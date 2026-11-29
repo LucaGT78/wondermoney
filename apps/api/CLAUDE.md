@@ -266,8 +266,12 @@ Every integration is optional and fails closed: unconfigured, its feature report
 - **Email** (`services/email/email-transport.ts`): Resend when `RESEND_API_KEY` is set, SMTP
   when `SMTP_HOST` is, otherwise the log driver writes the whole message, links included, to
   the log. `EMAIL_DRIVER` overrides; `EMAIL_FROM`/`EMAIL_FROM_NAME` set the sender (`RESEND_FROM_*`
-  are deprecated fallbacks; don't document them). Templates come from `@wondermoney/react-email`. Sends run as
-  pg-boss jobs.
+  are deprecated fallbacks; don't document them). Every email is a `@wondermoney/react-email` template that owns its copy;
+  the API passes facts and sends the `render*Email` result as is (the `wondermoney/email-from-templates`
+  lint rule, `src/lint/email-from-templates.ts`, fails on email HTML, text or a subject built here).
+  A notification email carries `notificationUnsubscribe` for its own `EmailCategory` (footer link and
+  one-click `List-Unsubscribe`); account emails carry neither. Emails that invite a reply set
+  `SUPPORT_EMAIL` as reply-to, and only offer it when it is set. Sends run as pg-boss jobs.
 - **Mobile push** (`services/push`): off unless `PUSH_ENABLED=true`; sends through the Expo push
   service over HTTP (`expo-push-client.ts`, optional `EXPO_ACCESS_TOKEN`) from the `push-send`
   queue, which also reads Expo's receipts and disables tokens reported as `DeviceNotRegistered`.
@@ -284,7 +288,9 @@ Every integration is optional and fails closed: unconfigured, its feature report
   fetched and no logo URL is built.
 - Sentry and PostHog are optional too. Analytics outbox rows are written and delivered only
   with `ANALYTICS_OUTBOX_MODE=live` (`isAnalyticsOutboxEnabled`); the worker purges undelivered
-  rows older than 30 days, and delivered ones 30 days after delivery (below).
+  rows older than 30 days, and delivered ones 30 days after delivery (below). Under the same
+  switch, a new signup that brought a website visitor id queues `analytics.visitor-alias`, which
+  links that visitor to the account in PostHog (`docs/landing-attribution.md`).
 - **Retention.** The daily `privacy.retention-purge` job (`services/privacy/retention-purge.service.ts`)
   deletes the personal data the privacy policy keeps for `PERSONAL_DATA_RETENTION_DAYS` (30): a
   household its owner's account deletion dissolved and the anonymised account record, retired

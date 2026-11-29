@@ -26,7 +26,8 @@ const signupInput = {
   firstName: 'Person',
   language: SupportedLanguages.EN,
   method: 'email',
-};
+  platform: 'web',
+} as const;
 
 /**
  * An in-memory stand-in for the database: committed appusers keyed by external id, plus the
@@ -140,8 +141,16 @@ describe('recordSignup', () => {
       distinctId: signupInput.externalUserId,
       eventId: `signup.v1:${signupInput.externalUserId}`,
       eventName: 'signup',
-      properties: { locale: 'EN', method: 'email' },
+      properties: { locale: 'EN', method: 'email', platform: 'web' },
     });
+  });
+
+  it('records which app the person signed up in', async () => {
+    const db = fakeDatabase();
+
+    await recordSignup({ ...signupInput, platform: 'mobile' });
+
+    expect(db.outbox[0]?.properties).toMatchObject({ platform: 'mobile' });
   });
 
   it('records the landing page the signup came from on the signup event', async () => {
@@ -167,7 +176,7 @@ describe('recordSignup', () => {
     await recordSignup({ ...signupInput, landingSource: value as unknown as string, referrerClass: value as unknown as 'ai_assistant' });
 
     expect(db.outbox).toHaveLength(1);
-    expect(db.outbox[0]?.properties).toEqual({ $insert_id: `signup.v1:${signupInput.externalUserId}`, locale: 'EN', method: 'email' });
+    expect(db.outbox[0]?.properties).toEqual({ $insert_id: `signup.v1:${signupInput.externalUserId}`, locale: 'EN', method: 'email', platform: 'web' });
   });
 
   it('records the referrer class on the signup event, beside the landing source', async () => {
@@ -184,6 +193,41 @@ describe('recordSignup', () => {
     await recordSignup(signupInput);
 
     expect(db.outbox[0]?.properties).not.toHaveProperty('referrer_class');
+  });
+
+  it("links a new account to the website visit it came from", async () => {
+    fakeDatabase();
+    const landingVisitorId = '019d5d0b-d629-73b4-a00a-901f7c2392e9';
+
+    const result = await recordSignup({ ...signupInput, landingVisitorId });
+
+    expect(result.visitorAlias).toEqual({ alias: landingVisitorId, distinctId: signupInput.externalUserId });
+  });
+
+  it('links no visit to a signup that brought none, or while delivery is off', async () => {
+    fakeDatabase();
+    expect((await recordSignup(signupInput)).visitorAlias).toBeUndefined();
+
+    vi.stubEnv('ANALYTICS_OUTBOX_MODE', 'off');
+    fakeDatabase();
+    expect((await recordSignup({ ...signupInput, landingVisitorId: '019d5d0b-d629-73b4-a00a-901f7c2392e9' })).visitorAlias).toBeUndefined();
+  });
+
+  it('links a visit only to a new account, never to one that already existed', async () => {
+    fakeDatabase();
+    await recordSignup(signupInput);
+
+    const replay = await recordSignup({ ...signupInput, landingVisitorId: '019d5d0b-d629-73b4-a00a-901f7c2392e9' });
+
+    expect(replay.created).toBe(false);
+    expect(replay.visitorAlias).toBeUndefined();
+  });
+
+  it("never links an account's own id, or anything but a visitor id, as a visit", async () => {
+    for (const landingVisitorId of [signupInput.externalUserId, '5b0e7e1e-3f7a-4c41-9a43-2f1d4f6f0b11', 'person@example.com']) {
+      fakeDatabase();
+      expect((await recordSignup({ ...signupInput, landingVisitorId })).visitorAlias).toBeUndefined();
+    }
   });
 
   it('creates the appuser but no analytics event while delivery is off', async () => {

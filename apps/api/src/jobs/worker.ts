@@ -28,6 +28,7 @@ import {
   scheduleAnalyticsOutboxJob,
 } from '@app/jobs/analytics-outbox.queue';
 import { handleAnalyticsOutboxJob } from '@app/jobs/analytics-outbox.worker';
+import { ANALYTICS_VISITOR_ALIAS_QUEUE, ensureAnalyticsVisitorAliasQueue } from '@app/jobs/analytics-visitor-alias.queue';
 import {
   API_TOKEN_EXPIRY_CRON,
   API_TOKEN_EXPIRY_QUEUE,
@@ -354,6 +355,7 @@ export const createWorker = (deps: WorkerDeps = {}) => {
     await ensureAccountAutoSyncScheduleQueue(boss);
     await ensureAccountAutoSyncRequisitionQueue(boss);
     await ensureAnalyticsOutboxQueue(boss);
+    await ensureAnalyticsVisitorAliasQueue(boss);
     await ensureBackgroundOperationRecoveryQueue(boss);
     await ensureAssetPriceRefreshQueue(boss);
     await ensureDemoDataRefreshQueue(boss);
@@ -399,9 +401,11 @@ export const createWorker = (deps: WorkerDeps = {}) => {
       await scheduleQueueDepthMonitorJob(boss);
       await scheduleAnalyticsOutboxJob(boss);
       await scheduleBackgroundOperationRecoveryJob(boss);
-      // Paused as part of the free/BYOK pivot — chasing incomplete bank connections to pull more
-      // hosted financial data contradicts the cost-driven reason for this pivot. Revert this one
-      // line if there's a support-ticket-reduction reason to keep it (flagged for founder review).
+      // Only the five-minute backup dispatcher is unscheduled (since the free/BYOK pivot). The
+      // bank recovery email itself still goes out: a failed initial sync enqueues
+      // `bank-recovery.send` directly (`account-initial-sync.worker.ts`), and that queue is
+      // worked below. What the dispatcher adds is a retry for a send that could not be enqueued
+      // then, and marking stale claims for reconciliation; without it those wait.
       await unscheduleBankRecoveryDispatchJob(boss);
       await scheduleAssetPriceRefreshJob(boss);
       if (demoRefreshOwnerEnabled) {
@@ -785,6 +789,10 @@ export const createWorker = (deps: WorkerDeps = {}) => {
     await boss.work(PUSH_SEND_QUEUE, workJobs<Job<unknown>>(PUSH_SEND_QUEUE, async (job) => {
       const { handlePushSendJob } = await import('@app/jobs/push-send.worker');
       await runInRequestContext(() => handlePushSendJob(job, { enqueue, logger: log }));
+    }));
+    await boss.work(ANALYTICS_VISITOR_ALIAS_QUEUE, workJobs<Job<unknown>>(ANALYTICS_VISITOR_ALIAS_QUEUE, async (job) => {
+      const { handleAnalyticsVisitorAliasJob } = await import('@app/jobs/analytics-visitor-alias.worker');
+      await runInRequestContext(() => handleAnalyticsVisitorAliasJob(job, { logger: log }));
     }));
     await boss.work(CREDIT_CARD_DUE_REMINDER_QUEUE, workCronJobs<Job<unknown>>(
       CREDIT_CARD_DUE_REMINDER_QUEUE,

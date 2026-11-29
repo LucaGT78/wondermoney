@@ -1,8 +1,9 @@
 import { type Request, type Response } from 'express';
 
 import { DI } from '@app/app';
+import { enqueueAnalyticsVisitorAlias } from '@app/jobs/analytics-visitor-alias.queue';
 import { Appuser, AppuserAccountType } from '@entity/Appuser';
-import { analyticsSignInMethod, loginEventId, recordServiceEvent } from '@service/analytics/service-events.service';
+import { type AnalyticsPlatform, analyticsSignInMethod, loginEventId, recordServiceEvent, requestPlatform } from '@service/analytics/service-events.service';
 import { isAppError, provisionHomeTenant } from '@service/auth/auth-callback.service';
 import { getAuthUserFullName } from '@service/auth/auth-callback.utils';
 import { type AuthContext, betterAuthUserExists, getPrimaryAuthProvider, sendReconnectVerificationEmail } from '@service/auth/better-auth';
@@ -31,6 +32,7 @@ export async function authCallback(req: Request, res: Response) {
   }
 
   const method = await getAuthMethod(externalUserId);
+  const platform = requestPlatform(req);
   let committedSignupAppuserKey: number | undefined;
   let provisioningStage = 'tenant';
 
@@ -42,7 +44,7 @@ export async function authCallback(req: Request, res: Response) {
       // confirming on the /join screen (`POST /v1/household/invites/:token/accept`).
       const sessionId = getAuthSessionId(authUser);
       if (sessionId) {
-        await recordServiceEvent(DI.em, { analyticsObjectedAt: existingUserByExternalId.analyticsObjectedAt, externalUserId }, 'login', getBaseAnalyticsProperties(existingUserByExternalId, method), {
+        await recordServiceEvent(DI.em, { analyticsObjectedAt: existingUserByExternalId.analyticsObjectedAt, externalUserId }, 'login', getBaseAnalyticsProperties(existingUserByExternalId, method, platform), {
           eventId: loginEventId(sessionId),
         });
       } else {
@@ -106,7 +108,7 @@ export async function authCallback(req: Request, res: Response) {
     const validatedInvite = body.inviteToken ? await validateInviteForEmail(DI.em, body.inviteToken, email) : null;
 
     const [firstName, lastName] = fullName ? fullName.split(' ') : [undefined, undefined];
-    const { appuser: appUser, created: signupCreated } = await recordSignup({
+    const { appuser: appUser, created: signupCreated, visitorAlias } = await recordSignup({
       // With OIDC_ADMIN_GROUPS, the identity provider's groups at sign-in (services/auth/oidc.ts),
       // kept in step at every later OIDC sign-in; without, null: the first account on the instance
       // is its admin (instance-admin.service.ts).
@@ -115,12 +117,15 @@ export async function authCallback(req: Request, res: Response) {
       externalUserId,
       firstName: firstName ?? email.split('@')[0],
       landingSource: body.landingSource,
+      landingVisitorId: body.landingVisitorId,
       language: mapRouteLocaleToEmailLanguage(body.locale),
       lastName,
       method,
+      platform,
       referrerClass: body.referrerClass,
     });
     committedSignupAppuserKey = appUser.appuserKey;
+    if (visitorAlias) fireAndForget(enqueueAnalyticsVisitorAlias(visitorAlias, { enqueue: req.enqueue }), { task: 'analyticsVisitorAlias' });
 
     if (validatedInvite) {
       // Household member: join the owner's tenant as a member, so skip creating a
@@ -193,8 +198,8 @@ function getAuthSessionId(authUser: AuthContext | undefined): string | undefined
   return authUser?.session.id;
 }
 
-function getBaseAnalyticsProperties(appUser: Appuser, method: string) {
-  return { locale: appUser.language, method: analyticsSignInMethod(method) };
+function getBaseAnalyticsProperties(appUser: Appuser, method: string, platform: AnalyticsPlatform) {
+  return { locale: appUser.language, method: analyticsSignInMethod(method), platform };
 }
 
 function isDemoAccount(appuser: Appuser) {
