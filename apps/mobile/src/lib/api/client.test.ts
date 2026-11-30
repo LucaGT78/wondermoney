@@ -67,7 +67,46 @@ describe('API client', () => {
     if (!(error instanceof ApiError)) throw new Error('Expected ApiError')
     expect(error).not.toHaveProperty('cause')
     expect(JSON.stringify(error)).not.toContain('secret-value')
-    expect(error.message).toBe('The server response was invalid.')
+    expect(error.message).toBe('The server response was invalid. GET /safe-fixture: amount (invalid_format)')
+    expect(error.message).not.toContain('secret-value')
+  })
+
+  it('names the route template and the failing schema path of a drifted response, with no ids or values', async () => {
+    const accountsEndpoint = readEndpoint({
+      method: 'GET',
+      path: '/v1/account/481/metrics?fromDate=2026-11-01',
+      schema: z.object({ accounts: z.array(z.object({ accountName: z.string(), balance: z.number() })) }),
+    })
+    const { client } = setup(async () => ({
+      status: 200,
+      body: { accounts: [{ accountName: 'Joana savings', balance: 10 }, { accountName: 'Joana current', balance: '1234.56' }] },
+    }))
+
+    const error = await client.read(accountsEndpoint).catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(ApiError)
+    if (!(error instanceof ApiError)) throw new Error('Expected ApiError')
+    expect(error.code).toBe('invalid-response')
+    expect(error.contractDrift).toEqual({
+      route: 'GET /v1/account/:param/metrics',
+      schemaIssues: ['accounts[].balance (invalid_type, expected number)'],
+    })
+    expect(mockCaptureError).toHaveBeenCalledWith(error)
+    expect(error.message).toBe('The server response was invalid. GET /v1/account/:param/metrics: accounts[].balance (invalid_type, expected number)')
+    for (const value of ['481', '2026-11-01', 'Joana', '1234.56']) {
+      expect(error.message).not.toContain(value)
+      expect(error.stack ?? '').not.toContain(value)
+      expect(JSON.stringify(error)).not.toContain(value)
+    }
+  })
+
+  it('names the write endpoint whose response drifted', async () => {
+    const endpoint = writeEndpoint({ method: 'PATCH', path: '/v1/goals/9', schema: z.object({ goal: z.object({ name: z.string() }) }) })
+    const { client } = setup(async () => ({ status: 200, body: { goal: {} } }))
+
+    const error = await client.write(endpoint, { body: {}, commit: () => undefined }).catch((caught: unknown) => caught)
+
+    expect(error).toMatchObject({ code: 'invalid-response', message: 'The server response was invalid. PATCH /v1/goals/:param: goal.name (invalid_type, expected string)' })
   })
 
   it('sanitizes exceptions thrown while an endpoint schema executes', async () => {
@@ -87,7 +126,7 @@ describe('API client', () => {
     expect(error).toMatchObject({
       name: 'ApiError',
       code: 'invalid-response',
-      message: 'The server response was invalid.',
+      message: 'The server response was invalid. GET /throwing-schema',
     })
     expect(error).not.toHaveProperty('cause')
     expect(error).not.toHaveProperty('issues')
@@ -116,7 +155,7 @@ describe('API client', () => {
     expect(reported).toBe(thrown)
     expect(reported).toBeInstanceOf(ApiError)
     if (!(reported instanceof ApiError)) throw new Error('Expected ApiError')
-    expect(reported.message).toBe('The server response was invalid.')
+    expect(reported.message).toBe('The server response was invalid. GET /throwing-schema')
     expect(reported).not.toHaveProperty('cause')
     expect(reported.stack ?? '').not.toContain(sensitivePayload)
   })
@@ -481,6 +520,28 @@ describe('API client', () => {
     const endpoint = readEndpoint({ method: 'GET', path: '/empty', schema: z.undefined() })
     const { client } = setup(async () => ({ status: 204, body: { ignored: true } }))
     await expect(client.read(endpoint)).resolves.toBeUndefined()
+  })
+
+  describe('authenticator code on a write', () => {
+    const sensitiveEndpoint = writeEndpoint({ method: 'POST', path: '/sensitive', schema: z.object({ ok: z.boolean() }) })
+
+    it('sends the code as x-totp-code beside the bearer token', async () => {
+      const { client, transport } = setup(async () => ({ status: 200, body: { ok: true } }))
+      await client.write(sensitiveEndpoint, { commit: () => undefined, totpCode: '654321' })
+      expect(transport.request.mock.calls[0][0].headers).toEqual({ Authorization: 'Bearer token-0', 'x-totp-code': '654321' })
+    })
+
+    it('sends no code header without one', async () => {
+      const { client, transport } = setup(async () => ({ status: 200, body: { ok: true } }))
+      await client.write(sensitiveEndpoint, { commit: () => undefined, totpCode: '' })
+      expect(Object.keys(transport.request.mock.calls[0][0].headers)).toEqual(['Authorization'])
+    })
+
+    it('keeps the API code of a refused sensitive action', async () => {
+      const { client } = setup(async () => ({ status: 403, body: { code: 'session_not_fresh', message: 'Please sign in again to continue.' } }))
+      const error = await client.write(sensitiveEndpoint, { commit: () => undefined }).catch((caught: unknown) => caught)
+      expect(error).toMatchObject({ code: 'http', status: 403, serverCode: 'session_not_fresh' })
+    })
   })
 
   describe('readRaw', () => {

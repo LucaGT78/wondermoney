@@ -2,8 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sentry = vi.hoisted(() => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
 vi.mock('@sentry/node', () => sentry);
+const logger = vi.hoisted(() => ({ debug: vi.fn(), error: vi.fn(), info: vi.fn(), warn: vi.fn() }));
+vi.mock('@utils/logger', () => ({ default: logger }));
 
 import { kyselyDouble } from '@app/__tests__/__helpers__/kysely-double';
+import {
+  buildAnnouncementListingUrl,
+  buildAnnouncementUrl,
+  findAnnouncementUrls,
+  parseAnnouncementListing,
+} from '@app/jobs/certificado-aforro-announcement';
 import {
   CERTIFICADO_AFORRO_RATE_SYNC_CRON,
   CERTIFICADO_AFORRO_RATE_SYNC_QUEUE,
@@ -11,21 +19,24 @@ import {
   scheduleCertificadoAforroRateSyncAutoJob,
 } from '@app/jobs/certificado-aforro-rate-sync.queue';
 import {
+  ANNOUNCEMENT_OVERDUE_DAY,
   assertCapOffsetIdentity,
-  buildAnnouncementUrl,
-  buildFallbackPdfUrl,
+  BACKFILL_MONTHS,
   buildRateUpsertQuery,
   type CertificadoAforroRateSyncDeps,
   crossCheckGrossRates,
   extractPdfLink,
   extractSerieFRateTenthBps,
   handleCertificadoAforroRateSyncAutoJob,
+  IGCP_RATES_PAGE_URL,
   type RateSyncStore,
   tenthBpsToBps,
 } from '@app/jobs/certificado-aforro-rate-sync.worker';
 import { CERTIFICADO_AFORRO_SERIES_CONSTANTS } from '@service/portfolio/certificado-aforro-calculation.service';
 
 import { pgBossJob } from '../../__tests__/__helpers__/pgboss-job';
+
+import { NEWS_LISTING_PAGE_0, NEWS_LISTING_PAGE_1, NEWS_LISTING_PAGE_2, OCTOBER_2026_ANNOUNCEMENT_HTML } from './fixtures/igcp-news';
 
 /**
  * Verbatim excerpt of the real https://www.igcp.pt/pt/noticias/...-em-agosto-de-2026 page
@@ -41,6 +52,36 @@ const AUGUST_2026_HTML = `
 <p class="text-align-justify">» <a href="/sites/default/files/2026-07/Taxa_Anual_D%2BPP.pdf" target="_blank">Informação de taxas de juro dos Certificados de Aforro - Série D</a></p>
 <p class="text-align-justify">» <a href="/sites/default/files/2026-07/Taxa_Anual_B%2BPP.pdf" target="_blank">Informação de taxas de juro dos Certificados de Aforro - Série B</a></p>
 </div>`;
+
+/**
+ * Verbatim excerpt of the real ...-em-novembro-de-2026 announcement page (fetched live
+ * 2026-11-30). Since September 2026 the announcement links no rate tables at all; the body's own
+ * sentence even names the wrong year, so only the description field matches.
+ */
+const NOVEMBER_2026_HTML = `
+<h1 class="page-title">
+            Taxas de Juro dos Certificados de Aforro das Séries A, B, D, E e F em novembro de 2026
+          </h1>
+<div class="field field--name-field-news-description field--type-string-long field--label-hidden field__item">A taxa de juro bruta para novas subscrições de Certificados de Aforro, Série F, em novembro  de 2026 foi fixada em 2,500%</div>
+<div class="field field--name-body field--type-text-with-summary field--label-hidden field__item"><p>A taxa de juro bruta para novas subscrições de Certificados de Aforro, Série F, em novembro de 2025 foi fixada em 2,500%.</p>
+<p>Para mais informações, consultar o <a href="/pt/aforristas/simuladores/simulador-certificados-de-aforro">Simulador de Certificados de Aforro</a>.</p></div>`;
+
+/**
+ * Verbatim excerpt of the real Certificados de Aforro page (IGCP_RATES_PAGE_URL, fetched live
+ * 2026-11-30): its "Taxas de Juro" section is a form that computes each cohort's rate in the
+ * browser, with no table to download.
+ */
+const RATES_PAGE_HTML_WITHOUT_TABLES = `
+<p>A taxa de juro bruta para novas subscrições de Certificados de Aforro, Série F, em novembro de 2026 foi fixada em 2,500%.</p>
+<p><a href="/pt/ficha-tecnica-certificados-de-aforro-serie-d">Ficha Técnica</a></p>
+<h3>Taxas de Juro</h3>
+<form class="webform-submission-form webform-submission-simulador-taxas-form" action="/pt/aforristas/produtos-de-aforro/certificados-de-aforro" method="post" id="webform-submission-simulador-taxas-node-60-add-form" accept-charset="UTF-8">`;
+
+/** The rates page as it would read if IGCP linked the tables from it again. */
+const RATES_PAGE_HTML_WITH_TABLES = `
+<h3>Taxas de Juro</h3>
+<p>» <a href="/sites/default/files/2026-12/Taxa_Anual_E%2BPP_1.pdf">Série E</a></p>
+<p>» <a href="/sites/default/files/2026-12/Taxa_Anual_D%2BPP_1.pdf">Série D</a></p>`;
 
 const NOW = () => new Date(Date.UTC(2026, 7, 6));
 const AUGUST_2026 = new Date(Date.UTC(2026, 7, 1));
@@ -65,6 +106,8 @@ const ASSET_KEYS: Record<string, number> = { 'CA-SERIE-C': 11, 'CA-SERIE-D': 12,
 
 interface Harness {
   deps: CertificadoAforroRateSyncDeps;
+  fetch: ReturnType<typeof vi.fn>;
+  findSyncedMonths: ReturnType<typeof vi.fn>;
   ocr: ReturnType<typeof vi.fn>;
   upsert: ReturnType<typeof vi.fn>;
 }
@@ -73,13 +116,32 @@ function htmlResponse(body: string) {
   return { arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)), ok: true, status: 200, text: () => Promise.resolve(body) };
 }
 
+/** `YYYY-MM-01` months from `fromMonth` on, for a store in which every month already synced. */
+function monthsFrom(fromMonth: string, count = 24): string[] {
+  const start = new Date(`${fromMonth}T00:00:00Z`);
+  return Array.from({ length: count }, (_, index) =>
+    new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + index, 1)).toISOString().slice(0, 10));
+}
+
+const LISTING_PAGES = [NEWS_LISTING_PAGE_0, NEWS_LISTING_PAGE_1, NEWS_LISTING_PAGE_2];
+const OCTOBER_2026_URL = 'https://www.igcp.pt/pt/noticias/taxas-de-juro-dos-certificados-de-aforro-das-series-b-d-e-e-f-em-outubro-2026';
+const NOVEMBER_2026_URL = 'https://www.igcp.pt/pt/noticias/taxas-de-juro-dos-certificados-de-aforro-das-series-b-d-e-e-f-em-novembro-de-2026';
+
 function makeHarness(
   options: {
     html?: string;
+    /** The news listing's pages, by page number; past the last, an empty results block. */
+    listingPages?: string[];
+    listingResponse?: () => unknown;
     missingAssets?: string[];
     ocrAnswer?: (series: string) => string;
+    /** Announcement pages by address; an address not named here answers `pageResponse` or `html`. */
     pageResponse?: () => unknown;
+    pages?: Record<string, string>;
     pdfResponse?: () => unknown;
+    ratesPageResponse?: () => unknown;
+    /** Months whose Série F row exists; by default every month, so nothing is backfilled. */
+    syncedMonths?: string[];
   } = {},
 ): Harness {
   const upsert = vi.fn().mockResolvedValue(undefined);
@@ -91,19 +153,28 @@ function makeHarness(
     }),
   );
 
+  const findSyncedMonths = vi.fn((_financialAssetKey: number, fromMonth: string) =>
+    Promise.resolve(options.syncedMonths ?? monthsFrom(fromMonth)));
   const store: RateSyncStore = {
     findFinancialAssetKey: (symbol) =>
       Promise.resolve(options.missingAssets?.includes(symbol) ? undefined : ASSET_KEYS[symbol]),
+    findSyncedMonths,
     upsertRatePeriod: upsert,
   };
 
-  const fetchImpl = vi.fn((url: string) =>
-    Promise.resolve(
-      url.endsWith('.pdf')
-        ? (options.pdfResponse?.() ?? pdfResponse())
-        : (options.pageResponse?.() ?? htmlResponse(options.html ?? AUGUST_2026_HTML)),
-    ),
-  );
+  const fetchImpl = vi.fn((url: string) => {
+    if (url.endsWith('.pdf')) return Promise.resolve(options.pdfResponse?.() ?? pdfResponse());
+    if (url === IGCP_RATES_PAGE_URL) {
+      return Promise.resolve(options.ratesPageResponse?.() ?? htmlResponse(RATES_PAGE_HTML_WITHOUT_TABLES));
+    }
+    if (url.startsWith('https://www.igcp.pt/pt/noticias?')) {
+      const page = Number(new URL(url).searchParams.get('page'));
+      return Promise.resolve(options.listingResponse?.() ?? htmlResponse((options.listingPages ?? LISTING_PAGES)[page] ?? '<div class="view-content row"></div>'));
+    }
+    const page = options.pages?.[url];
+    if (page !== undefined) return Promise.resolve(htmlResponse(page));
+    return Promise.resolve(options.pageResponse?.() ?? htmlResponse(options.html ?? AUGUST_2026_HTML));
+  });
 
   return {
     deps: {
@@ -113,6 +184,8 @@ function makeHarness(
       ocr,
       store,
     },
+    fetch: fetchImpl,
+    findSyncedMonths,
     ocr,
     upsert,
   };
@@ -126,10 +199,14 @@ function pdfResponse() {
   return { arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)), ok: true, status: 200, text: () => Promise.resolve('') };
 }
 
-/** Collapses the dry-run store's calls into `{ symbol: baseRateBps }` via the fake asset keys. */
-function writtenRates(upsert: ReturnType<typeof vi.fn>): Record<string, number> {
+/**
+ * Collapses the dry-run store's calls into `{ symbol: baseRateBps }` via the fake asset keys, for
+ * one month when `effectiveMonth` is given.
+ */
+function writtenRates(upsert: ReturnType<typeof vi.fn>, effectiveMonth?: string): Record<string, number> {
   const bySymbol: Record<string, number> = {};
-  for (const [input] of upsert.mock.calls as [{ baseRateBps: number; financialAssetKey: number }][]) {
+  for (const [input] of upsert.mock.calls as [{ baseRateBps: number; effectiveMonth: string; financialAssetKey: number }][]) {
+    if (effectiveMonth && input.effectiveMonth !== effectiveMonth) continue;
     const symbol = Object.entries(ASSET_KEYS).find(([, key]) => key === input.financialAssetKey)?.[0];
     if (symbol) bySymbol[symbol] = input.baseRateBps;
   }
@@ -141,7 +218,13 @@ const JOB = pgBossJob<Record<string, never>>({});
 beforeEach(() => {
   sentry.captureException.mockReset();
   sentry.captureMessage.mockReset();
+  logger.warn.mockReset();
 });
+
+/** The series named by the warnings logged this run, in order. */
+function warnedSeries(): unknown[] {
+  return (logger.warn.mock.calls as [{ symbol?: unknown }, string][]).map(([context]) => context.symbol);
+}
 
 describe('certificado-aforro-rate-sync queue', () => {
   it('creates an exclusive, no-retry queue and schedules it daily in UTC', async () => {
@@ -181,11 +264,84 @@ describe('IGCP page/link addressing', () => {
     expect(extractPdfLink('<p>no links here</p>', 'D')).toBeNull();
   });
 
-  it('falls back to the prior-month folder pattern when no link is found', () => {
-    expect(buildFallbackPdfUrl('E', AUGUST_2026)).toBe('https://www.igcp.pt/sites/default/files/2026-07/Taxa_Anual_E%2BPP.pdf');
-    expect(buildFallbackPdfUrl('D', new Date(Date.UTC(2026, 0, 1)))).toBe(
-      'https://www.igcp.pt/sites/default/files/2025-12/Taxa_Anual_D%2BPP.pdf',
-    );
+  it('finds no table link on the real November-2026 announcement or rates page', () => {
+    for (const html of [NOVEMBER_2026_HTML, RATES_PAGE_HTML_WITHOUT_TABLES]) {
+      expect(extractPdfLink(html, 'D')).toBeNull();
+      expect(extractPdfLink(html, 'E')).toBeNull();
+    }
+  });
+});
+
+describe('IGCP announcement lookup on the news listing', () => {
+  it('reads every month on the real listing, October 2026 at its address without "de" before the year', () => {
+    const listed = parseAnnouncementListing(NEWS_LISTING_PAGE_0);
+
+    expect(listed.map(({ effectiveMonth }) => effectiveMonth)).toEqual(monthsFrom('2026-02-01', 10).reverse());
+    expect(listed.find(({ effectiveMonth }) => effectiveMonth === '2026-10-01')?.url).toBe(OCTOBER_2026_URL);
+    expect(listed.find(({ effectiveMonth }) => effectiveMonth === '2026-03-01')?.url).toMatch(/-em-marco-de-2026$/u);
+  });
+
+  it('reads titles cut short with "..." or with the month capitalised', () => {
+    const listed = new Map(parseAnnouncementListing(NEWS_LISTING_PAGE_1).map(({ effectiveMonth, url }) => [effectiveMonth, url]));
+
+    expect(listed.get('2025-06-01')).toMatch(/-em-junho-de-2025$/u);
+    expect(listed.get('2025-05-01')).toMatch(/-em-maio-de-2025$/u);
+    expect(listed.get('2025-01-01')).toMatch(/-series-b-c-d-e-e-f-em-janeiro-de-2025$/u);
+  });
+
+  it('falls back to the address when the title is cut before the month, and skips other news', () => {
+    const html = [
+      '<a href="/pt/noticias/taxas-de-juro-dos-certificados-de-aforro-das-series-b-d-e-e-f-em-julho-2027" rel="bookmark"><span>Taxas de Juro dos Certificados de Aforro das Séries A, B...</span></a>',
+      '<a href="/pt/noticias/alteracao-dos-limites-maximos-dos-valores-de-subscricao-certificados-de-aforro-da-serie-f" rel="bookmark"><span>Alteração dos limites máximos dos valores de subscrição - Certificados de Aforro da Série F</span></a>',
+      '<a href="/pt/noticias/premio-de-remuneracao-dos-certificados-do-tesouro-poupanca-valor-20" rel="bookmark"><span>Prémio de remuneração dos Certificados do Tesouro Poupança Valor</span></a>',
+    ].join('\n');
+
+    expect(parseAnnouncementListing(html)).toEqual([
+      { effectiveMonth: '2027-07-01', url: 'https://www.igcp.pt/pt/noticias/taxas-de-juro-dos-certificados-de-aforro-das-series-b-d-e-e-f-em-julho-2027' },
+    ]);
+  });
+
+  it('reads absolute links as well as relative ones', () => {
+    const html = '<a href="https://www.igcp.pt/pt/noticias/taxas-de-juro-dos-certificados-de-aforro-das-series-b-d-e-e-f-em-outubro-2026"><span>Taxas de Juro dos Certificados de Aforro das Séries A, B, D, E e F em outubro 2026</span></a>';
+
+    expect(parseAnnouncementListing(html)).toEqual([{ effectiveMonth: '2026-10-01', url: OCTOBER_2026_URL }]);
+  });
+
+  it('skips an item whose title and address name different months', () => {
+    const html = '<a href="/pt/noticias/taxas-de-juro-dos-certificados-de-aforro-das-series-b-d-e-e-f-em-novembro-de-2026"><span>Taxas de Juro dos Certificados de Aforro das Séries A, B, D, E e F em novembro de 2025</span></a>';
+
+    expect(parseAnnouncementListing(html)).toEqual([]);
+  });
+
+  it('warns when the first listing page names no announcement at all', async () => {
+    const { fetch } = makeHarness({ listingPages: ['<div class="view-content row"><p>Sem resultados</p></div>'] });
+
+    const lookup = await findAnnouncementUrls(['2026-11-01'], fetch as unknown as typeof globalThis.fetch);
+
+    expect(lookup).toEqual({ found: new Map(), listingRead: true });
+    expect((logger.warn.mock.calls as [unknown, string][]).some(([, message]) => message.includes('names no rate announcement'))).toBe(true);
+  });
+
+  it('reads only as many listing pages as the wanted months need', async () => {
+    const { fetch } = makeHarness();
+
+    const current = await findAnnouncementUrls(['2026-11-01'], fetch as unknown as typeof globalThis.fetch);
+    expect(current.found.get('2026-11-01')).toBe(NOVEMBER_2026_URL);
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    fetch.mockClear();
+    const backfill = await findAnnouncementUrls(['2025-12-01', '2026-10-01', '2026-11-01'], fetch as unknown as typeof globalThis.fetch);
+    expect(backfill.found.get('2025-12-01')).toMatch(/-em-dezembro-de-2025$/u);
+    expect(backfill.found.get('2026-10-01')).toBe(OCTOBER_2026_URL);
+    expect((fetch.mock.calls as [string][]).map(([url]) => url)).toEqual([buildAnnouncementListingUrl(0), buildAnnouncementListingUrl(1)]);
+  });
+
+  it('never throws when the listing cannot be read, and says so', async () => {
+    const { fetch } = makeHarness({ listingResponse: notFoundResponse });
+
+    const lookup = await findAnnouncementUrls(['2026-11-01'], fetch as unknown as typeof globalThis.fetch);
+
+    expect(lookup).toEqual({ found: new Map(), listingRead: false });
   });
 });
 
@@ -197,6 +353,10 @@ describe('Série F HTML extraction', () => {
   it('tolerates HTML entities and non-breaking spaces in the sentence', () => {
     const html = 'S&eacute;rie F,&nbsp;em mar&ccedil;o de 2026 foi fixada em 2,195 %';
     expect(extractSerieFRateTenthBps(html, new Date(Date.UTC(2026, 2, 1)))).toBe(2195);
+  });
+
+  it('reads the November-2026 page, whose only correctly dated sentence has a double space', () => {
+    expect(extractSerieFRateTenthBps(NOVEMBER_2026_HTML, new Date(Date.UTC(2026, 10, 1)))).toBe(2500);
   });
 
   it('returns null (no throw) when the sentence is absent or names another month', () => {
@@ -333,12 +493,12 @@ describe('handleCertificadoAforroRateSyncAutoJob', () => {
     }
   });
 
-  it('treats a 404 as not-yet-published: no writes, no Sentry noise', async () => {
+  it('treats a 404 before the overdue day as not-yet-published: no writes, no Sentry noise', async () => {
     const { deps, upsert } = makeHarness({ pageResponse: notFoundResponse });
 
     const result = await handleCertificadoAforroRateSyncAutoJob(JOB, deps);
 
-    expect(result).toEqual({ crossChecks: {}, outcome: 'not-published', written: [] });
+    expect(result).toEqual({ backfill: [], crossChecks: {}, outcome: 'not-published', written: [] });
     expect(upsert).not.toHaveBeenCalled();
     expect(sentry.captureException).not.toHaveBeenCalled();
     expect(sentry.captureMessage).not.toHaveBeenCalled();
@@ -351,7 +511,7 @@ describe('handleCertificadoAforroRateSyncAutoJob', () => {
 
     const result = await handleCertificadoAforroRateSyncAutoJob(JOB, deps);
 
-    expect(result).toEqual({ crossChecks: {}, outcome: 'fetch-failed', written: [] });
+    expect(result).toEqual({ backfill: [], crossChecks: {}, outcome: 'fetch-failed', written: [] });
     expect(upsert).not.toHaveBeenCalled();
     expect(sentry.captureException).toHaveBeenCalledWith(
       expect.anything(),
@@ -448,13 +608,89 @@ describe('handleCertificadoAforroRateSyncAutoJob', () => {
     });
   });
 
-  it('still writes C/D/E when the PDF itself cannot be fetched', async () => {
-    const { deps } = makeHarness({ pdfResponse: notFoundResponse });
+  it('still writes C/D/E, and alerts, when a linked PDF fails for a reason other than being gone', async () => {
+    const { deps } = makeHarness({
+      pdfResponse: () => ({ arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)), ok: false, status: 503, text: () => Promise.resolve('') }),
+    });
 
     const result = await handleCertificadoAforroRateSyncAutoJob(JOB, deps);
 
     expect(result.crossChecks).toEqual({ D: 'unavailable', E: 'unavailable' });
     expect(result.written).toEqual(['CA-SERIE-F', 'CA-SERIE-D', 'CA-SERIE-E', 'CA-SERIE-C']);
+    expect(sentry.captureException).toHaveBeenCalledTimes(2);
+  });
+
+  // --- cross-check SOURCE MISSING: IGCP no longer publishes the table (true since September 2026).
+  // That is the publisher's choice, not a fault of ours, so it is a warning in the log and never a
+  // daily Sentry error; the rates themselves still come from the official page. ---
+  describe('when IGCP publishes no table to cross-check against', () => {
+    const NOVEMBER_NOW = () => new Date(Date.UTC(2026, 10, 17));
+
+    it('writes every series from the official page and only warns, once per series', async () => {
+      const { deps, upsert } = makeHarness({ html: NOVEMBER_2026_HTML });
+
+      const result = await handleCertificadoAforroRateSyncAutoJob(JOB, { ...deps, now: NOVEMBER_NOW });
+
+      expect(result.outcome).toBe('completed');
+      expect(result.crossChecks).toEqual({ D: 'source-missing', E: 'source-missing' });
+      expect(result.written).toEqual(['CA-SERIE-F', 'CA-SERIE-D', 'CA-SERIE-E', 'CA-SERIE-C']);
+      expect(writtenRates(upsert)).toEqual({ 'CA-SERIE-C': 350, 'CA-SERIE-D': 350, 'CA-SERIE-E': 350, 'CA-SERIE-F': 250 });
+      expect(warnedSeries()).toEqual(['CA-SERIE-D', 'CA-SERIE-E']);
+      expect(sentry.captureException).not.toHaveBeenCalled();
+      expect(sentry.captureMessage).not.toHaveBeenCalled();
+    });
+
+    it('treats a linked PDF that answers 404 as missing, not as an error', async () => {
+      const { deps, upsert } = makeHarness({ pdfResponse: notFoundResponse });
+
+      const result = await handleCertificadoAforroRateSyncAutoJob(JOB, deps);
+
+      expect(result.crossChecks).toEqual({ D: 'source-missing', E: 'source-missing' });
+      expect(result.written).toEqual(['CA-SERIE-F', 'CA-SERIE-D', 'CA-SERIE-E', 'CA-SERIE-C']);
+      expect(writtenRates(upsert)['CA-SERIE-D']).toBe(SERIE_CDE_BPS);
+      expect(warnedSeries()).toEqual(['CA-SERIE-D', 'CA-SERIE-E']);
+      expect(sentry.captureException).not.toHaveBeenCalled();
+      expect(sentry.captureMessage).not.toHaveBeenCalled();
+    });
+
+    it('still writes every series when the rates page itself cannot be read', async () => {
+      const { deps } = makeHarness({
+        html: NOVEMBER_2026_HTML,
+        ratesPageResponse: () => ({ arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)), ok: false, status: 503, text: () => Promise.resolve('') }),
+      });
+
+      const result = await handleCertificadoAforroRateSyncAutoJob(JOB, { ...deps, now: NOVEMBER_NOW });
+
+      expect(result.crossChecks).toEqual({ D: 'source-missing', E: 'source-missing' });
+      expect(result.written).toEqual(['CA-SERIE-F', 'CA-SERIE-D', 'CA-SERIE-E', 'CA-SERIE-C']);
+      expect(sentry.captureException).not.toHaveBeenCalled();
+      expect(sentry.captureMessage).not.toHaveBeenCalled();
+    });
+  });
+
+  it('cross-checks against the tables the official rates page links when the announcement links none', async () => {
+    const { deps, fetch } = makeHarness({
+      html: '<p>A taxa de juro bruta para novas subscrições de Certificados de Aforro, Série F, em agosto de 2026 foi fixada em 2,474%.</p>',
+      ratesPageResponse: () => htmlResponse(RATES_PAGE_HTML_WITH_TABLES),
+    });
+
+    const result = await handleCertificadoAforroRateSyncAutoJob(JOB, deps);
+
+    expect(result.crossChecks).toEqual({ D: 'passed', E: 'passed' });
+    const fetched = (fetch.mock.calls as [string][]).map(([url]) => url);
+    expect(fetched).toContain('https://www.igcp.pt/sites/default/files/2026-12/Taxa_Anual_D%2BPP_1.pdf');
+    expect(fetched).toContain('https://www.igcp.pt/sites/default/files/2026-12/Taxa_Anual_E%2BPP_1.pdf');
+    // One read of the rates page serves both series.
+    expect(fetched.filter((url) => url === IGCP_RATES_PAGE_URL)).toHaveLength(1);
+    expect(sentry.captureException).not.toHaveBeenCalled();
+  });
+
+  it('does not read the rates page when the announcement links both tables', async () => {
+    const { deps, fetch } = makeHarness();
+
+    await handleCertificadoAforroRateSyncAutoJob(JOB, deps);
+
+    expect((fetch.mock.calls as [string][]).map(([url]) => url)).not.toContain(IGCP_RATES_PAGE_URL);
   });
 
   // --- cross-check DISAGREED: real evidence the derivation may be wrong, so withhold. ---
@@ -518,5 +754,158 @@ describe('handleCertificadoAforroRateSyncAutoJob', () => {
 
     expect(result.written).toEqual(['CA-SERIE-D', 'CA-SERIE-E', 'CA-SERIE-C']);
     expect(sentry.captureException).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('months that never synced, and announcements that cannot be found', () => {
+  const NOVEMBER_30 = () => new Date(Date.UTC(2026, 10, 30));
+  const EVERY_EARLIER_MONTH = monthsFrom('2025-11-01', BACKFILL_MONTHS);
+
+  it('fills a month that never synced from its own announcement, found on the listing without "de"', async () => {
+    const { deps, fetch, upsert } = makeHarness({
+      pages: { [NOVEMBER_2026_URL]: NOVEMBER_2026_HTML, [OCTOBER_2026_URL]: OCTOBER_2026_ANNOUNCEMENT_HTML },
+      syncedMonths: EVERY_EARLIER_MONTH.filter((month) => month !== '2026-10-01'),
+    });
+
+    const result = await handleCertificadoAforroRateSyncAutoJob(JOB, { ...deps, now: NOVEMBER_30 });
+
+    expect(result.outcome).toBe('completed');
+    expect(result.backfill).toEqual([
+      {
+        crossChecks: { D: 'source-missing', E: 'source-missing' },
+        effectiveMonth: '2026-10-01',
+        outcome: 'completed',
+        written: ['CA-SERIE-F', 'CA-SERIE-D', 'CA-SERIE-E', 'CA-SERIE-C'],
+      },
+    ]);
+    expect(writtenRates(upsert, '2026-10-01')).toEqual({
+      'CA-SERIE-C': 350,
+      'CA-SERIE-D': 350,
+      'CA-SERIE-E': 350,
+      'CA-SERIE-F': 250,
+    });
+    const fetched = (fetch.mock.calls as [string][]).map(([url]) => url);
+    expect(fetched).toContain(OCTOBER_2026_URL);
+    expect(fetched).not.toContain(buildAnnouncementUrl(new Date(Date.UTC(2026, 9, 1))));
+    // The current month goes first, so a long backfill can never cost it.
+    expect(fetched.indexOf(NOVEMBER_2026_URL)).toBeLessThan(fetched.indexOf(OCTOBER_2026_URL));
+    expect((upsert.mock.calls[0]?.[0] as { effectiveMonth: string }).effectiveMonth).toBe('2026-11-01');
+    // One read of the rates page serves every month of the run.
+    expect(fetched.filter((url) => url === IGCP_RATES_PAGE_URL)).toHaveLength(1);
+    expect(sentry.captureException).not.toHaveBeenCalled();
+    expect(sentry.captureMessage).not.toHaveBeenCalled();
+  });
+
+  it(`looks back no further than ${BACKFILL_MONTHS} months, and leaves synced months alone`, async () => {
+    const empty = makeHarness({ pageResponse: notFoundResponse, syncedMonths: [] });
+
+    const result = await handleCertificadoAforroRateSyncAutoJob(JOB, { ...empty.deps, now: NOVEMBER_30 });
+
+    expect(empty.findSyncedMonths).toHaveBeenCalledWith(ASSET_KEYS['CA-SERIE-F'], '2025-11-01');
+    expect(result.backfill.map(({ effectiveMonth }) => effectiveMonth)).toEqual(EVERY_EARLIER_MONTH);
+
+    const synced = makeHarness({ pages: { [NOVEMBER_2026_URL]: NOVEMBER_2026_HTML } });
+    const steady = await handleCertificadoAforroRateSyncAutoJob(JOB, { ...synced.deps, now: NOVEMBER_30 });
+    expect(steady.backfill).toEqual([]);
+    expect(writtenRates(synced.upsert)).toEqual({ 'CA-SERIE-C': 350, 'CA-SERIE-D': 350, 'CA-SERIE-E': 350, 'CA-SERIE-F': 250 });
+  });
+
+  it("never reads a page for another month as this month's, though its body names this month", async () => {
+    // The real November 2026 page's body says "em novembro de 2025 foi fixada em 2,500%".
+    const NOVEMBER_2025_URL = 'https://www.igcp.pt/pt/noticias/taxas-de-juro-dos-certificados-de-aforro-das-series-b-d-e-e-f-em-novembro-de-2025';
+    const { deps, upsert } = makeHarness({
+      pages: { [NOVEMBER_2025_URL]: NOVEMBER_2026_HTML, [NOVEMBER_2026_URL]: NOVEMBER_2026_HTML },
+      syncedMonths: EVERY_EARLIER_MONTH.filter((month) => month !== '2025-11-01'),
+    });
+
+    const result = await handleCertificadoAforroRateSyncAutoJob(JOB, { ...deps, now: NOVEMBER_30 });
+
+    expect(result.backfill).toEqual([{ crossChecks: {}, effectiveMonth: '2025-11-01', outcome: 'parse-failed', written: [] }]);
+    expect(writtenRates(upsert, '2025-11-01')).toEqual({});
+    expect(sentry.captureMessage).toHaveBeenCalledWith(
+      expect.stringContaining('names another month'),
+      expect.objectContaining({ tags: expect.objectContaining({ stage: 'wrong-announcement' }) }),
+    );
+  });
+
+  it("tries the built address once when the listing's address is gone", async () => {
+    const { deps, upsert } = makeHarness({
+      pageResponse: notFoundResponse,
+      pages: {
+        [buildAnnouncementUrl(new Date(Date.UTC(2026, 9, 1)))]: OCTOBER_2026_ANNOUNCEMENT_HTML,
+        [NOVEMBER_2026_URL]: NOVEMBER_2026_HTML,
+      },
+      syncedMonths: EVERY_EARLIER_MONTH.filter((month) => month !== '2026-10-01'),
+    });
+
+    const result = await handleCertificadoAforroRateSyncAutoJob(JOB, { ...deps, now: NOVEMBER_30 });
+
+    expect(result.backfill.map(({ outcome }) => outcome)).toEqual(['completed']);
+    expect(writtenRates(upsert, '2026-10-01')['CA-SERIE-F']).toBe(250);
+    expect(sentry.captureMessage).not.toHaveBeenCalled();
+  });
+
+  it('syncs the current month alone when the synced months cannot be read', async () => {
+    const { deps, findSyncedMonths } = makeHarness();
+    findSyncedMonths.mockRejectedValueOnce(new Error('db down'));
+
+    const result = await handleCertificadoAforroRateSyncAutoJob(JOB, deps);
+
+    expect(result.outcome).toBe('completed');
+    expect(result.backfill).toEqual([]);
+  });
+
+  it('falls back to the built address when the listing cannot be read', async () => {
+    const { deps, upsert } = makeHarness({ listingResponse: () => ({ ok: false, status: 503, text: () => Promise.resolve('') }) });
+
+    const result = await handleCertificadoAforroRateSyncAutoJob(JOB, deps);
+
+    expect(result.outcome).toBe('completed');
+    expect(writtenRates(upsert)['CA-SERIE-F']).toBe(SERIE_F_BPS);
+  });
+
+  describe(`when the month's announcement is still missing on day ${ANNOUNCEMENT_OVERDUE_DAY}`, () => {
+    const december = (day: number) => () => new Date(Date.UTC(2026, 11, day, 5));
+    const missingDecember = () => makeHarness({ pageResponse: notFoundResponse });
+    const reports = () => (sentry.captureMessage.mock.calls as [string, { fingerprint?: string[]; level?: string }][]).map(([, context]) => context);
+
+    it('stays quiet before that day', async () => {
+      const { deps } = missingDecember();
+
+      const result = await handleCertificadoAforroRateSyncAutoJob(JOB, { ...deps, now: december(ANNOUNCEMENT_OVERDUE_DAY - 1) });
+
+      expect(result.outcome).toBe('not-published');
+      expect(sentry.captureMessage).not.toHaveBeenCalled();
+    });
+
+    it('reports it as one warning per month, however many daily runs miss it', async () => {
+      const { deps, upsert } = missingDecember();
+
+      const first = await handleCertificadoAforroRateSyncAutoJob(JOB, { ...deps, now: december(ANNOUNCEMENT_OVERDUE_DAY) });
+      await handleCertificadoAforroRateSyncAutoJob(JOB, { ...deps, now: december(ANNOUNCEMENT_OVERDUE_DAY + 5) });
+
+      expect(first.outcome).toBe('announcement-missing');
+      expect(upsert).not.toHaveBeenCalled();
+      expect(reports()).toHaveLength(2);
+      // Same fingerprint every day: Sentry folds the runs into one issue for the month.
+      expect(new Set(reports().map(({ fingerprint }) => JSON.stringify(fingerprint)))).toEqual(
+        new Set([JSON.stringify(['certificado-aforro-rate-sync', 'announcement-missing', '2026-12-01'])]),
+      );
+      expect(reports().every(({ level }) => level === 'warning')).toBe(true);
+    });
+
+    it('reports an earlier month that never synced and cannot be found, under its own month', async () => {
+      const { deps } = makeHarness({
+        pageResponse: notFoundResponse,
+        pages: { [NOVEMBER_2026_URL]: NOVEMBER_2026_HTML },
+        syncedMonths: EVERY_EARLIER_MONTH.filter((month) => month !== '2026-09-01'),
+      });
+
+      const result = await handleCertificadoAforroRateSyncAutoJob(JOB, { ...deps, now: NOVEMBER_30 });
+
+      expect(result.outcome).toBe('completed');
+      expect(result.backfill).toEqual([{ crossChecks: {}, effectiveMonth: '2026-09-01', outcome: 'announcement-missing', written: [] }]);
+      expect(reports().map(({ fingerprint }) => fingerprint?.at(-1))).toEqual(['2026-09-01']);
+    });
   });
 });

@@ -1,23 +1,26 @@
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router'
 import * as WebBrowser from 'expo-web-browser'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { parseOnboardingVersionParam } from '@/features/onboarding/onboarding-bank-connect'
 import { useCompleteOnboarding } from '@/features/onboarding/use-complete-onboarding'
 import { captureAnalyticsEvent } from '@/lib/telemetry/analytics'
 
 import { BANK_CONNECTION_RETURN_URL, bankConnectionsHref, isBankConsentAbandoned, readBankConnectionResult } from './bank-connection-return'
+import { parseConnectBankEntry } from './connect-bank-entry'
 import type { ConnectBankScreenState } from './connect-bank-screen'
 import { ConnectBankScreen } from './connect-bank-screen'
+import { EnableBankingSetupRoute } from './enable-banking-setup-route'
+import { ENABLE_BANKING_SETUP_STEP } from './enable-banking-setup-view-model'
 import type { BankLinkCredentialState } from './bank-link-credential-policy'
 import { mapBankInstitutions } from './institutions-view-model'
 import { useBankInstitutions } from './use-bank-institutions'
+import { useBankKeySetupAnalytics } from './use-bank-key-setup-analytics'
 import { useBankLinkCredential } from './use-bank-link-credential'
 import { classifyStartBankConnectionFailure, type StartBankConnectionFailure, useStartBankConnection } from './use-start-bank-connection'
 
 function resolveViewState(credential: BankLinkCredentialState, query: ReturnType<typeof useBankInstitutions>): ConnectBankScreenState {
-  if (credential.status === 'loading') return { status: 'loading' }
-  if (credential.status === 'credential-required') return { sharedUnavailable: credential.sharedUnavailable, status: 'credential-required' }
+  if (credential.status !== 'ready') return { status: 'loading' }
   if (query.isAccessTransition) return { status: 'access-transition' }
   if (query.data) return { status: 'loaded', rows: mapBankInstitutions(query.data) }
   if (query.isInitialFailure) {
@@ -29,8 +32,9 @@ function resolveViewState(credential: BankLinkCredentialState, query: ReturnType
 
 /**
  * Institution picker → start authorization → consent in an auth session. Without a usable
- * Enable Banking key (their own, or the server's shared one for their household) the screen asks
- * for one instead of listing banks.
+ * Enable Banking key (their own, or the server's shared one for their household) the screen sets
+ * one up first (`enable-banking-setup-route.tsx`), and lists banks once it is active: the setup's
+ * last step. A household the shared credential covers goes straight to the list.
  *
  * The connection is started with `returnTo=mobile`, so the API's callback
  * redirects to the app's own return link and the session closes itself.
@@ -46,12 +50,41 @@ function resolveViewState(credential: BankLinkCredentialState, query: ReturnType
  */
 export function ConnectBankRoute() {
   const router = useRouter()
-  const onboardingVersion = parseOnboardingVersionParam(useLocalSearchParams<{ onboarding?: string }>().onboarding)
+  const params = useLocalSearchParams<{ onboarding?: string; entry?: string }>()
+  const onboardingVersion = parseOnboardingVersionParam(params.onboarding)
+  const entry = parseConnectBankEntry(params.entry, onboardingVersion)
+  const reportSetupStep = useBankKeySetupAnalytics(entry)
   const completion = useCompleteOnboarding()
   const credential = useBankLinkCredential()
   const institutions = useBankInstitutions({ enabled: credential.status === 'ready' })
   const start = useStartBankConnection()
   const [startFailure, setStartFailure] = useState<StartBankConnectionFailure | null>(null)
+  const [activated, setActivated] = useState(false)
+
+  // The setup's last step is the bank list itself, once the key it just activated is in place.
+  const bankListShown = activated && credential.status === 'ready'
+  useEffect(() => {
+    if (bankListShown) reportSetupStep(ENABLE_BANKING_SETUP_STEP.chooseBank)
+  }, [bankListShown, reportSetupStep])
+
+  const leave = () => {
+    if (router.canGoBack()) router.back()
+    else router.replace((onboardingVersion === null ? '/more/banking' : '/onboarding') as Href)
+  }
+
+  if (credential.status === 'credential-required') {
+    return (
+      <EnableBankingSetupRoute
+        sharedUnavailable={credential.sharedUnavailable}
+        returnHref={onboardingVersion === null
+          ? `/more/banking/connect?entry=${entry}`
+          : `/more/banking/connect?onboarding=${onboardingVersion}`}
+        onBack={leave}
+        onStepShown={reportSetupStep}
+        onActivated={() => setActivated(true)}
+      />
+    )
+  }
 
   async function completeOnboarding(version: number): Promise<boolean> {
     try {
@@ -71,12 +104,10 @@ export function ConnectBankRoute() {
   return (
     <ConnectBankScreen
       state={resolveViewState(credential, institutions)}
+      keyActivated={activated}
       pendingBankId={start.isPending ? (start.variables ?? null) : null}
       startFailure={startFailure}
-      onBack={() => {
-        if (router.canGoBack()) router.back()
-        else router.replace((onboardingVersion === null ? '/more/banking' : '/onboarding') as Href)
-      }}
+      onBack={leave}
       onRetry={() => { void institutions.refetch() }}
       onSelectBank={(row) => {
         setStartFailure(null)

@@ -2,11 +2,13 @@ import type { Event } from '@sentry/react-native'
 
 const mockInit = jest.fn()
 const mockCaptureException = jest.fn()
+const mockClose = jest.fn(async () => undefined)
 
 jest.mock('@sentry/react-native', () => ({
   __esModule: true,
   init: (options: Record<string, unknown>) => mockInit(options),
   captureException: (...args: unknown[]) => mockCaptureException(...args),
+  close: () => mockClose(),
 }))
 
 // Required after Jest has installed the mock, so the module under test never
@@ -76,10 +78,18 @@ describe('createSentryErrorClient', () => {
     expect(mockCaptureException.mock.calls[0]).toHaveLength(1)
   })
 
-  it('exposes captureException alone, so no setUser or scope can be reached through it', () => {
+  it('closes the SDK when the person turns crash reports off', () => {
     const client = createSentryErrorClient({ environment: 'local' })
 
-    expect(Object.keys(client)).toEqual(['captureException'])
+    client.close()
+
+    expect(mockClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('exposes captureException and close alone, so no setUser or scope can be reached through it', () => {
+    const client = createSentryErrorClient({ environment: 'local' })
+
+    expect(Object.keys(client)).toEqual(['captureException', 'close'])
     expect(client).not.toHaveProperty('setUser')
     expect(client).not.toHaveProperty('withScope')
     expect(Object.isFrozen(client)).toBe(true)
@@ -209,16 +219,15 @@ describe('scrubSentryEvent', () => {
   })
 
   it('keeps the exception and event identity a report is useless without', () => {
+    // An invalid response names its route template and schema path in the message (`contract-drift.ts`).
+    const value = 'The server response was invalid. GET /v1/portfolio: portfolios[].balance (invalid_type, expected number)'
     const scrubbed = scrubSentryEvent({
       event_id: 'event_1',
-      exception: { values: [{ type: 'ApiError', value: 'The server response was invalid.' }] },
+      exception: { values: [{ type: 'ApiError', value }] },
     })
 
     expect(scrubbed.event_id).toBe('event_1')
-    expect(scrubbed.exception?.values?.[0]).toEqual({
-      type: 'ApiError',
-      value: 'The server response was invalid.',
-    })
+    expect(scrubbed.exception?.values?.[0]).toEqual({ type: 'ApiError', value })
   })
 
   it('does not mutate the event it was given', () => {

@@ -1,3 +1,5 @@
+import type { ZodError } from 'zod'
+
 import { captureError } from '@/lib/telemetry/error-reporting'
 
 import type {
@@ -11,6 +13,7 @@ import {
   type SessionOperationLease,
   type SessionOperationScope,
 } from '../auth/session-operation-scope'
+import { describeContractDrift, type ContractDrift } from './contract-drift'
 import { ApiError } from './errors'
 import type { WriteDispatchState } from './errors'
 import {
@@ -20,6 +23,9 @@ import {
   type WriteEndpoint,
   type WriteMethod,
 } from './runtime-schema'
+
+/** The header the API reads an authenticator code from for a sensitive action. */
+export const TOTP_CODE_HEADER = 'x-totp-code'
 
 export type HttpRequest = Readonly<{
   method: ReadMethod | WriteMethod
@@ -67,6 +73,11 @@ export type ApiClientDependencies = Readonly<{
 export type WriteOptions<Value> = Readonly<{
   body?: unknown
   commit: (value: Value) => void
+  /**
+   * The authenticator code for an action the API gates on a fresh session and TOTP
+   * (`requireSensitiveSession`), sent as `x-totp-code`, never in the URL or body.
+   */
+  totpCode?: string
 }>
 
 export type ApiClient = Readonly<{
@@ -114,20 +125,32 @@ const responseBodyForSchema = (
  * account names and balances into Sentry. Per the ADR that is a source-level
  * problem, not something `beforeSend` should be asked to rescue — so the unsafe
  * error simply never becomes the captured one.
+ *
+ * What it does carry is where the drift is: the route template and the schema paths of the
+ * failing fields (`contract-drift.ts`), built from the endpoint's path literals and its schema's
+ * field names, never from the response, so the report names the endpoint without a value.
  */
 const parseSuccess = <Value>(
   endpoint: ReadEndpoint<Value> | WriteEndpoint<Value>,
   response: HttpResponse,
 ): Value => {
+  let schemaError: ZodError | undefined
   try {
     const parsed = endpoint.schema.safeParse(responseBodyForSchema(endpoint.method, response))
-    if (!parsed.success) throw new ApiError('invalid-response')
-    return parsed.data
+    if (parsed.success) return parsed.data
+    schemaError = parsed.error
   } catch {
-    const contractDrift = new ApiError('invalid-response')
-    captureError(contractDrift)
-    throw contractDrift
+    // The schema threw (a transform): only the route is known.
   }
+  let contractDrift: ContractDrift | undefined
+  try {
+    contractDrift = describeContractDrift(endpoint, schemaError)
+  } catch {
+    contractDrift = undefined
+  }
+  const error = new ApiError('invalid-response', undefined, contractDrift ? { contractDrift } : undefined)
+  captureError(error)
+  throw error
 }
 
 /** Longest 400 message kept for a `keepsBadRequestMessage` endpoint; anything longer is dropped. */
@@ -192,11 +215,15 @@ export const createApiClient = ({
     authAttempt: 0 | 1,
     body?: unknown,
     responseType?: 'json' | 'text',
+    totpCode?: string,
   ): Promise<HttpResponse> => {
     const request: HttpRequest = {
       method: endpoint.method,
       path: endpoint.path,
-      headers: { Authorization: `Bearer ${snapshot.accessToken}` },
+      headers: {
+        Authorization: `Bearer ${snapshot.accessToken}`,
+        ...(totpCode ? { [TOTP_CODE_HEADER]: totpCode } : {}),
+      },
       ...(body === undefined ? {} : { body }),
       signal,
       tokenGeneration: snapshot.tokenGeneration,
@@ -306,7 +333,7 @@ export const createApiClient = ({
 
   const write = async <Value>(
     endpoint: WriteEndpoint<Value>,
-    { body, commit }: WriteOptions<Value>,
+    { body, commit, totpCode }: WriteOptions<Value>,
   ): Promise<Value> => {
     let dispatchState: WriteDispatchState = 'pre-dispatch'
     try {
@@ -327,7 +354,7 @@ export const createApiClient = ({
           try {
             // From this point the transport may have delivered the unsafe write.
             dispatchState = 'post-dispatch'
-            response = await dispatch(endpoint, initial.snapshot, signal, 0, body)
+            response = await dispatch(endpoint, initial.snapshot, signal, 0, body, undefined, totpCode)
           } catch {
             if (signal.aborted) throw new SessionOperationCancelledError()
             throw new ApiError('network')
