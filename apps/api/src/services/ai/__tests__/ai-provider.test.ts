@@ -34,7 +34,7 @@ describe('resolveAiRoute', () => {
   });
 
   it('routes every feature to an OpenAI-compatible endpoint with one default model', () => {
-    const env = { AI_BASE_URL: 'http://localhost:11434/v1/', AI_MODEL: 'llama3.1', MONTHLY_STORY_AI_ENABLED: 'true' };
+    const env = { AI_BASE_URL: 'http://localhost:11434/v1/', AI_MODEL: 'llama3.1' };
     expect(resolveAiRoute('enrichment', env)).toEqual({ apiKey: null, baseURL: 'http://localhost:11434/v1', kind: 'openai-compatible', model: 'llama3.1' });
     // Statement import sends page images: the default model is not trusted to read them.
     expect(aiCapabilities(env)).toEqual({ assistant: true, csvMapping: true, enrichment: true, monthlyStory: true, ocr: true, statementImport: false });
@@ -52,7 +52,7 @@ describe('resolveAiRoute', () => {
   });
 
   it('routes every feature to Anthropic when AI_PROVIDER names it and a key is set', () => {
-    const env = { AI_MODEL: 'claude-sonnet-4-5', AI_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'sk-ant-test', MONTHLY_STORY_AI_ENABLED: 'true' };
+    const env = { AI_MODEL: 'claude-sonnet-4-5', AI_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'sk-ant-test' };
     expect(resolveAiRoute('assistant', env)).toEqual({ apiKey: 'sk-ant-test', kind: 'anthropic', model: 'claude-sonnet-4-5' });
     expect(aiCapabilities(env)).toEqual({ assistant: true, csvMapping: true, enrichment: true, monthlyStory: true, ocr: true, statementImport: true });
   });
@@ -78,24 +78,23 @@ describe('resolveAiRoute', () => {
 });
 
 describe('monthly story routing', () => {
-  // The operator opts in: a self-hosted server with a model for everything else does not send
-  // every person's monthly figures to it once a month unless asked to.
-  it('keeps the monthly story off the model until MONTHLY_STORY_AI_ENABLED is on, whatever the provider', () => {
+  // No setting of its own: the story takes the route every other text feature takes.
+  it('routes the monthly story wherever the instance has an AI provider', () => {
     const providers = [
       { ...AZURE_OPENAI },
       { AI_MODEL: 'claude-sonnet-4-5', AI_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'sk-ant-test' },
       { AI_BASE_URL: 'http://localhost:11434/v1', AI_MODEL: 'llama3.1' },
     ];
     for (const env of providers) {
-      expect(resolveAiRoute('monthlyStory', env)).toEqual({ kind: 'disabled' });
-      expect(resolveAiRoute('monthlyStory', { ...env, MONTHLY_STORY_AI_ENABLED: 'false' })).toEqual({ kind: 'disabled' });
-      expect(aiCapabilities(env)).toMatchObject({ csvMapping: true, monthlyStory: false });
-      expect(resolveAiRoute('monthlyStory', { ...env, MONTHLY_STORY_AI_ENABLED: 'true' }).kind).not.toBe('disabled');
+      expect(resolveAiRoute('monthlyStory', env).kind).toBe(resolveAiRoute('csvMapping', env).kind);
+      expect(resolveAiRoute('monthlyStory', env).kind).not.toBe('disabled');
+      expect(aiCapabilities(env)).toMatchObject({ csvMapping: true, monthlyStory: true });
     }
   });
 
-  it('stays off with the setting on but no provider', () => {
-    expect(resolveAiRoute('monthlyStory', { MONTHLY_STORY_AI_ENABLED: 'true' })).toEqual({ kind: 'disabled' });
+  it('stays off without a provider', () => {
+    expect(resolveAiRoute('monthlyStory', {})).toEqual({ kind: 'disabled' });
+    expect(aiCapabilities({})).toMatchObject({ monthlyStory: false });
   });
 });
 
@@ -118,15 +117,33 @@ describe('statement import routing', () => {
     expect(resolveAiRoute('csvMapping', { ...anthropic, AI_MODEL: 'claude-2.1' })).toMatchObject({ kind: 'anthropic' });
   });
 
-  it('uses its own Azure deployment, and falls through to the next provider without one', () => {
-    expect(resolveAiRoute('statementImport', AZURE_OPENAI)).toEqual({ kind: 'disabled' });
+  it('borrows the receipt-scanning deployment on Azure, which reads images, unless it has its own', () => {
+    expect(resolveAiRoute('statementImport', AZURE_OPENAI)).toMatchObject({ kind: 'azure-openai', model: 'ocr-deployment' });
+    expect(aiCapabilities(AZURE_OPENAI)).toMatchObject({ ocr: true, statementImport: true });
     expect(resolveAiRoute('statementImport', { ...AZURE_OPENAI, AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT: 'statements' })).toMatchObject({ kind: 'azure-openai', model: 'statements' });
+    expect(resolveAiRoute('statementImport', { ...AZURE_OPENAI, AZURE_OPENAI_OCR_DEPLOYMENT: '', AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT: 'statements' })).toMatchObject({ kind: 'azure-openai', model: 'statements' });
+    // Receipt scanning keeps its own deployment whatever statement import uses.
+    expect(resolveAiRoute('ocr', { ...AZURE_OPENAI, AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT: 'statements' })).toMatchObject({ kind: 'azure-openai', model: 'ocr-deployment' });
+  });
+
+  it('never borrows the assistant deployment on Azure, which may read text only, and stays off without a vision one', () => {
+    const assistantOnly = { ...AZURE_OPENAI, AZURE_OPENAI_OCR_DEPLOYMENT: '  ' };
+    expect(resolveAiRoute('statementImport', assistantOnly)).toEqual({ kind: 'disabled' });
+    expect(resolveAiRoute('ocr', assistantOnly)).toEqual({ kind: 'disabled' });
+    expect(aiCapabilities(assistantOnly)).toMatchObject({ assistant: true, ocr: false, statementImport: false });
+  });
+
+  it('falls through to the next provider when Azure has no vision deployment, under the rules of that provider', () => {
+    const azureWithoutVision = { ...AZURE_OPENAI, AZURE_OPENAI_OCR_DEPLOYMENT: '' };
+    expect(resolveAiRoute('statementImport', { ...azureWithoutVision, AI_MODEL: 'claude-sonnet-4-5', AI_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'sk-ant-test' })).toMatchObject({ kind: 'anthropic', model: 'claude-sonnet-4-5' });
+    expect(resolveAiRoute('statementImport', { ...azureWithoutVision, AI_BASE_URL: 'https://api.openai.com/v1', AI_MODEL: 'gpt-4.1-mini' })).toEqual({ kind: 'disabled' });
   });
 
   it('names the provider the pages go to, for the consent line', () => {
     expect(aiProviderLabel('statementImport', {})).toBeNull();
     expect(aiProviderLabel('statementImport', { AI_MODEL: 'claude-sonnet-4-5', AI_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'sk-ant-test' })).toEqual({ kind: 'anthropic', name: 'Anthropic' });
     expect(aiProviderLabel('statementImport', { ...AZURE_OPENAI, AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT: 'statements' })).toEqual({ kind: 'azure-openai', name: 'Azure OpenAI' });
+    expect(aiProviderLabel('statementImport', AZURE_OPENAI)).toEqual({ kind: 'azure-openai', name: 'Azure OpenAI' });
     // An OpenAI-compatible endpoint is often an internal host: its address is never a label.
     expect(aiProviderLabel('statementImport', { AI_BASE_URL: 'http://ollama.internal.example:11434/v1', AI_MODEL_STATEMENT_IMPORT: 'qwen2.5vl' })).toEqual({ kind: 'openai-compatible', name: null });
   });

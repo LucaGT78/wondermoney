@@ -88,12 +88,12 @@ AI_MODEL=claude-sonnet-4-5
 
 `AI_MODEL`, ou `AI_MODEL_<FUNCIONALIDADE>` para uma funcionalidade, é obrigatório: não há modelo predefinido. A leitura de recibos precisa de um modelo que leia imagens, por isso define `AI_MODEL_OCR` se o teu modelo predefinido não o fizer. A Anthropic tem prioridade sobre `AI_BASE_URL`, mas uma configuração Azure completa continua a ter precedência. Vê [Azure](#azure).
 
-A [importação de extratos em PDF](/pt/docs/accounts-transactions/import-pdf-statements) envia cada página do extrato ao modelo como imagem, por isso precisa de um modelo que leia imagens. Num endpoint compatível com OpenAI fica desligada até indicares um com `AI_MODEL_STATEMENT_IMPORT`; o `AI_MODEL` não é usado para ela, porque um modelo local predefinido muitas vezes só lê texto. Na Anthropic usa `AI_MODEL_STATEMENT_IMPORT`, ou `AI_MODEL` quando esse estiver vazio. A aplicação diz à pessoa qual é o fornecedor antes de enviar qualquer página: a Anthropic ou o Azure OpenAI pelo nome, um endpoint compatível com OpenAI como o fornecedor de IA configurado no servidor. O endereço do endpoint nunca é mostrado, e `GET /v1/instance` indica apenas o tipo de fornecedor.
+A [importação de extratos em PDF](/pt/docs/accounts-transactions/import-pdf-statements) envia cada página do extrato ao modelo como imagem, por isso precisa de um modelo que leia imagens. Num endpoint compatível com OpenAI fica desligada até indicares um com `AI_MODEL_STATEMENT_IMPORT`; o `AI_MODEL` não é usado para ela, porque um modelo local predefinido muitas vezes só lê texto. Na Anthropic usa `AI_MODEL_STATEMENT_IMPORT`, ou `AI_MODEL` quando esse estiver vazio. No Azure usa `AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT`, ou o deployment da leitura de recibos, `AZURE_OPENAI_OCR_DEPLOYMENT`, quando esse estiver vazio; nunca o do assistente. A aplicação diz à pessoa qual é o fornecedor antes de enviar qualquer página: a Anthropic ou o Azure OpenAI pelo nome, um endpoint compatível com OpenAI como o fornecedor de IA configurado no servidor. O endereço do endpoint nunca é mostrado, e `GET /v1/instance` indica apenas o tipo de fornecedor.
 
 | Definição | O que faz |
 |---|---|
 | `AI_MODEL_STATEMENT_IMPORT` | O modelo que lê os extratos em PDF. Obrigatório num endpoint compatível com OpenAI |
-| `AI_DAILY_LIMIT_STATEMENT_IMPORT` | Extratos em PDF que um agregado pode importar por dia; cada extrato conta como um, tenha as páginas que tiver. Vazio significa sem limite |
+| `AI_DAILY_LIMIT_STATEMENT_IMPORT` | Extratos em PDF que um agregado pode importar por dia; cada extrato conta como um, tenha as páginas que tiver. Predefinição: `10`; `0` não permite nenhum. Para mais, define um número maior |
 | `STATEMENT_IMPORT_MAX_BYTES` | O maior PDF aceite, em bytes. Por omissão `10485760` (10 MB) |
 | `STATEMENT_IMPORT_MAX_PAGES` | O número máximo de páginas de um extrato. Cada página é um pedido ao modelo, por isso também limita quanto custa um extrato. Por omissão `20` |
 
@@ -105,9 +105,9 @@ Para limitar o que cada agregado pode gastar no modelo por dia, define `AI_DAILY
 
 ### História financeira mensal
 
-O email da história financeira mensal sai no dia 1 de cada mês, às 09:00 de Lisboa, do worker que corre o agendador, sempre que há um fornecedor de email configurado, para todas as pessoas que não o desligaram e tiveram nesse mês alguma transação, que não uma transferência, numa conta aberta que seja sua. Fala do mês que acabou de terminar, e cada pessoa recebe-o no máximo uma vez por mês. As frases de abertura são texto simples construído a partir dos números do mês.
+O email da história financeira mensal sai no dia 1 de cada mês, às 09:00 de Lisboa, do worker que corre o agendador, sempre que há um fornecedor de email configurado, para todas as pessoas que não o desligaram e tiveram nesse mês alguma transação, que não uma transferência, numa conta aberta que seja sua. Fala do mês que acabou de terminar, e cada pessoa recebe-o no máximo uma vez por mês. As frases de abertura são construídas a partir dos números do mês.
 
-Para que o fornecedor de IA as reescreva, define `MONTHLY_STORY_AI_ENABLED=true` no worker. Os números do mês e os nomes das categorias de cada pessoa passam então a ser enviados ao modelo uma vez por mês; uma salvaguarda mantém as frases simples quando o modelo altera um número ou um nome. Está desligado por omissão, mesmo com um fornecedor configurado para as outras funcionalidades. Por cada pedido, o worker escreve no registo uma linha `Monthly story narrative` com os tokens usados e sem números, por isso a soma dessas linhas é o custo de cada envio. Quem ativar **Ocultar funcionalidades de IA** continua a receber as frases simples.
+Quando o worker tem um fornecedor de IA configurado, como acima, o modelo reescreve-as: os números do mês e os nomes das categorias de cada pessoa são-lhe enviados uma vez por mês, e uma salvaguarda mantém as frases simples quando o modelo altera um número ou um nome. Não há uma definição própria; `AI_MODEL_MONTHLY_STORY` escolhe outro modelo para ela. Sem fornecedor, o email mantém as frases simples. Por cada pedido, o worker escreve no registo uma linha `Monthly story narrative` com os tokens usados e sem números, por isso a soma dessas linhas é o custo de cada envio. Quem ativar **Ocultar funcionalidades de IA** continua a receber as frases simples, e nada sobre o seu mês é enviado ao modelo.
 
 ### Azure
 
@@ -118,7 +118,7 @@ O Azure OpenAI e o Azure AI Foundry são decididos funcionalidade a funcionalida
 | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_API_VERSION` | O teu recurso Azure OpenAI, a sua chave e a versão da API a chamar. As três são necessárias para o assistente, a leitura de recibos, o mapeamento de colunas de CSV, a história mensal e a importação de extratos em PDF |
 | `AZURE_OPENAI_DEPLOYMENT` | O deployment que o assistente usa. Sem ele, o assistente não usa o Azure |
 | `AZURE_OPENAI_OCR_DEPLOYMENT` | O deployment que lê recibos; tem de ler imagens. Sem ele, a leitura de recibos não usa o Azure |
-| `AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT` | O deployment que lê extratos em PDF; tem de ler imagens. Sem ele, a importação de extratos em PDF não usa o Azure |
+| `AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT` | O deployment que lê extratos em PDF; tem de ler imagens. Quando está vazio, a importação de extratos em PDF usa o `AZURE_OPENAI_OCR_DEPLOYMENT`; sem nenhum dos dois, não usa o Azure |
 | `AZURE_AI_FOUNDRY_ENDPOINT`, `AZURE_AI_FOUNDRY_API_KEY`, `AZURE_AI_FOUNDRY_API_VERSION` | O teu recurso Azure AI Foundry, apenas para a categorização de transações. As três são necessárias |
 
 Dois nomes estão fixos no código. No Azure OpenAI, o mapeamento de colunas de CSV e a história mensal chamam um deployment chamado `gpt-5.4-nano`, por isso o recurso precisa de um deployment com esse nome. No Azure AI Foundry, a categorização de transações chama o modelo `DeepSeek-V4-Flash`; define `TRANSACTION_ENRICHMENT_GPT_MODEL_VERSION` no worker para indicares outro. Define as definições de Azure na API e no worker.
@@ -335,7 +335,7 @@ Nada é enviado para o projeto WonderMoney. Cada serviço externo que a tua inst
 |---|---|---|
 | Banco Central Europeu | O worker, uma vez por dia, para descarregar as taxas de câmbio do euro. Não envia dados sobre ti nem sobre os teus utilizadores | Sempre ligado |
 | Email (o teu servidor SMTP ou o Resend) | A API e o worker, para enviar redefinições de palavra-passe, convites e notificações | `SMTP_HOST` ou `RESEND_API_KEY` |
-| IA (o teu endpoint compatível com OpenAI ou a Anthropic) | A API e o worker, com o recibo, as colunas do CSV, as páginas do extrato, as transações ou as mensagens de chat de que a funcionalidade precisa | `AI_BASE_URL` e `AI_MODEL`, ou `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY` e `AI_MODEL` |
+| IA (o teu endpoint compatível com OpenAI ou a Anthropic) | A API e o worker, com o recibo, as colunas do CSV, as páginas do extrato, as transações, as mensagens de chat ou as frases da história financeira mensal de que a funcionalidade precisa | `AI_BASE_URL` e `AI_MODEL`, ou `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY` e `AI_MODEL` |
 | IA (o teu recurso Azure OpenAI ou Azure AI Foundry) | A API e o worker, com os mesmos dados da linha acima | As definições `AZURE_OPENAI_*` ou `AZURE_AI_FOUNDRY_*` ([Azure](#azure)) |
 | Dados de mercado (EODHD) | A API e o worker, com símbolos de cotação, não dados de utilizadores | `EODHD_API_KEY` |
 | Dados de mercado (Stooq) | A API e o worker, com símbolos de cotação, não dados de utilizadores | `stooq` em `MARKET_DATA_PROVIDERS` |

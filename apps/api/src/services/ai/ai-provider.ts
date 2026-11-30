@@ -15,19 +15,17 @@
  * capabilities list instead of as a failure on the first request.
  *
  * **PDF statement import** (`statementImport`) sends page images, so it is on only where the model
- * is known to read them: on Azure, its own `AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT`; on Anthropic,
+ * is known to read them: on Azure, its own `AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT`, or else receipt
+ * scanning's `AZURE_OPENAI_OCR_DEPLOYMENT` (never the assistant's `AZURE_OPENAI_DEPLOYMENT`); on Anthropic,
  * `AI_MODEL_STATEMENT_IMPORT` or `AI_MODEL` (every current Claude model takes images; the legacy
  * text-only `claude-2` and `claude-instant` families are refused); on an OpenAI-compatible endpoint,
  * only an explicit `AI_MODEL_STATEMENT_IMPORT`, because the default `AI_MODEL` there is often a
  * text-only local model. An operator who names a model for it says it reads images.
  *
- * **The monthly story** (`monthlyStory`) is also off until the operator sets
- * `MONTHLY_STORY_AI_ENABLED` (`config/monthly-story-ai.ts`): it sends every person's monthly
- * figures to the model once a month, so a provider set up for the other features is not enough.
- * Without it the email keeps the template's plain sentences.
+ * **The monthly story** (`monthlyStory`) has no setting of its own: it takes the same route as the
+ * other text features, and without one the email keeps the template's plain sentences. A person
+ * who hides AI features is never sent to the model (`services/budget/monthly-story-narrative.service.ts`).
  */
-
-import { isMonthlyStoryAiEnabled } from '@config/monthly-story-ai';
 
 export type AiFeature = 'assistant' | 'csvMapping' | 'enrichment' | 'monthlyStory' | 'ocr' | 'statementImport';
 
@@ -67,7 +65,6 @@ export function aiCapabilities(env: Env = process.env): Record<AiFeature, boolea
 }
 
 export function resolveAiRoute(feature: AiFeature, env: Env = process.env): AiRoute {
-  if (feature === 'monthlyStory' && !isMonthlyStoryAiEnabled(env)) return { kind: 'disabled' };
   return resolveAzure(feature, env) ?? resolveAnthropic(feature, env) ?? resolveOpenAiCompatible(feature, env) ?? { kind: 'disabled' };
 }
 
@@ -77,7 +74,8 @@ export function resolveAiRoute(feature: AiFeature, env: Env = process.env): AiRo
  */
 function azureDeployment(feature: AiFeature, env: Env): null | string {
   if (feature === 'ocr') return read(env, 'AZURE_OPENAI_OCR_DEPLOYMENT');
-  if (feature === 'statementImport') return read(env, 'AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT');
+  // Receipt scanning's deployment reads images too, so a statement's pages can go to it.
+  if (feature === 'statementImport') return read(env, 'AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT') ?? read(env, 'AZURE_OPENAI_OCR_DEPLOYMENT');
   if (feature === 'assistant') return read(env, 'AZURE_OPENAI_DEPLOYMENT');
   return null;
 }

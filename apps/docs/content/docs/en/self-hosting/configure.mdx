@@ -88,12 +88,12 @@ AI_MODEL=claude-sonnet-4-5
 
 `AI_MODEL`, or `AI_MODEL_<FEATURE>` for one feature, is required: there is no built-in default model. Receipt scanning needs a model that reads images, so set `AI_MODEL_OCR` if your default does not. Anthropic wins over `AI_BASE_URL`, but a complete Azure setup still takes precedence. See [Azure](#azure).
 
-[PDF statement import](/en/docs/accounts-transactions/import-pdf-statements) sends each page of a statement to the model as an image, so it needs a model that reads images. On an OpenAI-compatible endpoint it stays off until you name one with `AI_MODEL_STATEMENT_IMPORT`; `AI_MODEL` is not used for it, since a default local model often reads text only. On Anthropic it uses `AI_MODEL_STATEMENT_IMPORT`, or `AI_MODEL` when that is empty. The app names the provider to the person before any page is sent: Anthropic or Azure OpenAI by name, an OpenAI-compatible endpoint as the AI provider the server is set up with. The endpoint's address is never shown, and `GET /v1/instance` reports only the provider's family.
+[PDF statement import](/en/docs/accounts-transactions/import-pdf-statements) sends each page of a statement to the model as an image, so it needs a model that reads images. On an OpenAI-compatible endpoint it stays off until you name one with `AI_MODEL_STATEMENT_IMPORT`; `AI_MODEL` is not used for it, since a default local model often reads text only. On Anthropic it uses `AI_MODEL_STATEMENT_IMPORT`, or `AI_MODEL` when that is empty. On Azure it uses `AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT`, or the receipt-scanning deployment, `AZURE_OPENAI_OCR_DEPLOYMENT`, when that is empty; never the assistant's. The app names the provider to the person before any page is sent: Anthropic or Azure OpenAI by name, an OpenAI-compatible endpoint as the AI provider the server is set up with. The endpoint's address is never shown, and `GET /v1/instance` reports only the provider's family.
 
 | Setting | What it does |
 |---|---|
 | `AI_MODEL_STATEMENT_IMPORT` | The model that reads PDF statements. Required on an OpenAI-compatible endpoint |
-| `AI_DAILY_LIMIT_STATEMENT_IMPORT` | PDF statements a household can import per day; each statement counts as one, however many pages it has. Empty means no limit |
+| `AI_DAILY_LIMIT_STATEMENT_IMPORT` | PDF statements a household can import per day; each statement counts as one, however many pages it has. Defaults to `10`; `0` allows none. For more, set a higher number |
 | `STATEMENT_IMPORT_MAX_BYTES` | The largest PDF accepted, in bytes. Defaults to `10485760` (10 MB) |
 | `STATEMENT_IMPORT_MAX_PAGES` | The most pages a statement can have. Every page is one request to the model, so this also caps what one statement costs. Defaults to `20` |
 
@@ -105,9 +105,9 @@ To cap what each household can spend on the model per day, set `AI_DAILY_LIMIT_A
 
 ### Monthly story
 
-The monthly story email goes out on the 1st of each month at 09:00 Lisbon time, from the worker that runs the scheduler, whenever an email provider is configured, to everyone who has not turned it off and had a transaction, other than a transfer, on an open account of their own in the month. It covers the month that just ended, and each person gets it at most once a month. Its opening sentences are plain text built from the month's figures.
+The monthly story email goes out on the 1st of each month at 09:00 Lisbon time, from the worker that runs the scheduler, whenever an email provider is configured, to everyone who has not turned it off and had a transaction, other than a transfer, on an open account of their own in the month. It covers the month that just ended, and each person gets it at most once a month. Its opening sentences are built from the month's figures.
 
-To have the AI provider rephrase them, set `MONTHLY_STORY_AI_ENABLED=true` on the worker. Each person's monthly figures and category names are then sent to the model once a month; a guardrail keeps the plain sentences when the model changes a number or a name. It is off by default, even with a provider set up for the other features. For each call the worker logs a `Monthly story narrative` line with the tokens used and no figures, so the sum of those lines is what a run cost. People who turn on **Hide AI features** keep the plain sentences.
+When the worker has an AI provider set up, as above, the model rephrases them: each person's monthly figures and category names are sent to it once a month, and a guardrail keeps the plain sentences when the model changes a number or a name. There is no separate setting; `AI_MODEL_MONTHLY_STORY` picks a different model for it. Without a provider, the email keeps the plain sentences. For each call the worker logs a `Monthly story narrative` line with the tokens used and no figures, so the sum of those lines is what a run cost. People who turn on **Hide AI features** keep the plain sentences, and nothing about their month is sent to the model.
 
 ### Azure
 
@@ -118,7 +118,7 @@ Azure OpenAI and Azure AI Foundry are decided feature by feature. A feature whos
 | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_API_VERSION` | Your Azure OpenAI resource, its key and the API version to call. All three are needed for the assistant, receipt scanning, CSV column mapping, the monthly story and PDF statement import |
 | `AZURE_OPENAI_DEPLOYMENT` | The deployment the assistant uses. Without it, the assistant does not use Azure |
 | `AZURE_OPENAI_OCR_DEPLOYMENT` | The deployment that reads receipts; it must read images. Without it, receipt scanning does not use Azure |
-| `AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT` | The deployment that reads PDF statements; it must read images. Without it, PDF statement import does not use Azure |
+| `AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT` | The deployment that reads PDF statements; it must read images. When it is empty, PDF statement import uses `AZURE_OPENAI_OCR_DEPLOYMENT`; without either, it does not use Azure |
 | `AZURE_AI_FOUNDRY_ENDPOINT`, `AZURE_AI_FOUNDRY_API_KEY`, `AZURE_AI_FOUNDRY_API_VERSION` | Your Azure AI Foundry resource, for transaction categorisation only. All three are needed |
 
 Two names are fixed in the code. On Azure OpenAI, CSV column mapping and the monthly story call a deployment named `gpt-5.4-nano`, so the resource needs a deployment with that name. On Azure AI Foundry, transaction categorisation calls the model `DeepSeek-V4-Flash`; set `TRANSACTION_ENRICHMENT_GPT_MODEL_VERSION` on the worker to name another one. Set the Azure settings on the API and the worker.
@@ -335,7 +335,7 @@ Nothing is sent to the WonderMoney project. Each outside service your instance c
 |---|---|---|
 | European Central Bank | The worker, once a day, to download euro exchange rates. It sends no data about you or your users | Always on |
 | Email (your SMTP server or Resend) | The API and the worker, to send password resets, invites and notifications | `SMTP_HOST` or `RESEND_API_KEY` |
-| AI (your OpenAI-compatible endpoint or Anthropic) | The API and the worker, with the receipt, CSV columns, statement pages, transactions or chat messages the feature needs | `AI_BASE_URL` and `AI_MODEL`, or `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY` and `AI_MODEL` |
+| AI (your OpenAI-compatible endpoint or Anthropic) | The API and the worker, with the receipt, CSV columns, statement pages, transactions, chat messages or monthly story sentences the feature needs | `AI_BASE_URL` and `AI_MODEL`, or `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY` and `AI_MODEL` |
 | AI (your Azure OpenAI or Azure AI Foundry resource) | The API and the worker, with the same data as the row above | The `AZURE_OPENAI_*` or `AZURE_AI_FOUNDRY_*` settings ([Azure](#azure)) |
 | Market data (EODHD) | The API and the worker, with ticker symbols, not user data | `EODHD_API_KEY` |
 | Market data (Stooq) | The API and the worker, with ticker symbols, not user data | `stooq` in `MARKET_DATA_PROVIDERS` |
