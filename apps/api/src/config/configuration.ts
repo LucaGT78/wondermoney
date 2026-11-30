@@ -206,8 +206,6 @@ const sharedSchema = z.object({
   ENABLE_BANKING_PRIVATE_KEY_FILE: z.string().trim().optional(),
   // Lifts the single-household limit on the instance credential (`instance-credential-policy.ts`).
   ENABLE_BANKING_PRODUCTION_CONTRACT: boolFlag('Enable Banking production contract flag').optional(),
-  // The activation nudge email (`config/activation-emails.ts`). Off unless set.
-  ACTIVATION_EMAILS_ENABLED: boolFlag('Activation emails flag').optional(),
   // Mobile push through the Expo push service (`config/push.ts`). Off unless set.
   EXPO_ACCESS_TOKEN: z.string().trim().optional(),
   PUSH_ENABLED: boolFlag('Push notifications flag').optional(),
@@ -240,6 +238,8 @@ const sharedSchema = z.object({
   AZURE_OPENAI_OCR_DEPLOYMENT: z.string().trim().optional(),
   AZURE_OPENAI_STATEMENT_IMPORT_DEPLOYMENT: z.string().trim().optional(),
   EODHD_API_KEY: z.string().trim().optional(),
+  // Lets the monthly story's sentences go to the model (`config/monthly-story-ai.ts`). Off unless set.
+  MONTHLY_STORY_AI_ENABLED: boolFlag('Monthly story AI flag').optional(),
   // Crypto wallets (`config/crypto-explorers.ts`): the block explorer each chain reads balances
   // from. Read by the API (the feature is on) and the worker (the sync). Unset: off, nothing sent.
   CRYPTO_BTC_EXPLORER_URL: cryptoExplorerUrl(CRYPTO_EXPLORER_ENV.bitcoin, 'mempool.space / Esplora API root, such as https://mempool.example.org/api'),

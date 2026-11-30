@@ -7,7 +7,7 @@ fullnameOverride: ""
 
 image:
   # Every image's tag, unless a component sets its own. Empty: the chart's appVersion, which a
-  # published chart sets to its release (1.19.0 for chart 1.19.0).
+  # published chart sets to its release (1.21.0 for chart 1.21.0).
   tag: ""
   # Empty: Kubernetes' default, Always for `latest` and IfNotPresent for a release tag.
   pullPolicy: ""
@@ -91,9 +91,6 @@ config:
   SMTP_HOST: ""
   SMTP_PORT: "587"
   SMTP_USER: ""
-  # "true": the worker emails one reminder to each account that has not added an account two days
-  # after signing up, once. Empty: off.
-  ACTIVATION_EMAILS_ENABLED: ""
 
   # ─── File storage (optional) ─────────────────────────────────────────────────
   # Any S3-compatible service. AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY go in `secrets`.
@@ -118,6 +115,9 @@ config:
   AI_DAILY_LIMIT_OCR: ""
   AI_DAILY_LIMIT_CSV_MAPPING: ""
   AI_DAILY_LIMIT_STATEMENT_IMPORT: ""
+  # "true": the monthly story email sends its sentences (each person's monthly figures) to the AI
+  # provider to be rephrased. Empty: off, and the email keeps its plain sentences.
+  MONTHLY_STORY_AI_ENABLED: ""
   # The largest PDF statement read, in bytes and pages (10485760 and 20 when empty).
   STATEMENT_IMPORT_MAX_BYTES: ""
   STATEMENT_IMPORT_MAX_PAGES: ""
