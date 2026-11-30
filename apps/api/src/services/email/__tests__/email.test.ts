@@ -212,7 +212,10 @@ describe('bank recovery email provider seam', () => {
     recipient: 'private@example.com',
     recoveryUrl: 'https://app.wonder.money/accounts',
     templateVersion: 'bank-recovery-v1',
-    unsubscribeUrl: 'https://api.wonder.money/v1/marketing/email-opt-out?token=abc',
+    unsubscribe: {
+      headers: { 'List-Unsubscribe': '<https://api.wonder.money/v1/marketing/email-opt-out?token=abc>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+      url: 'https://app.wonder.money/en/unsubscribe?token=abc',
+    },
   };
 
   const ACCEPTED_ID = '11111111-2222-4333-8444-555555555555';
@@ -253,8 +256,8 @@ describe('bank recovery email provider seam', () => {
     const payload = resendSendMock.mock.calls[0]?.[0];
     expect(payload.html).toContain(heading);
     expect(payload.html).toContain('https://app.wonder.money/accounts');
-    // A notification: its footer links its own unsubscribe and the notification settings.
-    expect(payload.html).toContain('href="https://api.wonder.money/v1/marketing/email-opt-out?token=abc"');
+    // A notification: its footer links its own unsubscribe page and the notification settings.
+    expect(payload.html).toContain('href="https://app.wonder.money/en/unsubscribe?token=abc"');
     expect(payload.html).toContain(`https://app.example.test/${language.toLowerCase()}/settings?tab=notifications`);
     // The copy offers help by reply, and replies reach the team inbox.
     expect(payload.replyTo).toBe('support@wonder.money');
@@ -442,6 +445,15 @@ describe('transactional user emails (welcome)', () => {
     expect(payload.html).not.toContain('https://app.example.test/en');
   });
 
+  it('tells a member who joined a household whose it is, and opens the app rather than the first-account page', async () => {
+    const { sendWelcomeEmail } = await loadModule('production');
+    await sendWelcomeEmail({ ...user, householdOwnerName: 'Grace' });
+    const payload = resendSendMock.mock.calls[0]?.[0];
+    expect(payload.text).toContain('Grace');
+    expect(payload.html).toContain('href="https://app.example.test/en"');
+    expect(payload.html).not.toContain('https://app.example.test/en/accounts');
+  });
+
   it('omits the recipient name when the user has no first name', async () => {
     const { sendWelcomeEmail } = await loadModule('production');
     await sendWelcomeEmail({ ...user, firstName: undefined });
@@ -617,7 +629,7 @@ describe('without an email provider or a team inbox', () => {
       recipient: 'private@example.com',
       recoveryUrl: 'https://app.example.com/accounts',
       templateVersion: 'bank-recovery-v1',
-      unsubscribeUrl: 'https://api.example.com/v1/marketing/email-opt-out?token=abc',
+      unsubscribe: { headers: {}, url: 'https://app.example.com/en/unsubscribe?token=abc' },
     });
 
     expect(outcome).toEqual({ messageId: expect.stringMatching(/^[0-9a-f-]{36}$/u) });

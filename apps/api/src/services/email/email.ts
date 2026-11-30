@@ -18,7 +18,7 @@ import { loadDotenv } from '@config/load-dotenv';
 import { SupportedLanguages } from '@entity/Appuser';
 import { formatAddress } from '@service/email/email-address';
 import { type EmailOutcome, emailSender, resolveEmailDriver, sendWithTransport, supportInbox } from '@service/email/email-transport';
-import { oneClickUnsubscribeHeaders } from '@service/email/notification-unsubscribe';
+import type { NotificationUnsubscribe } from '@service/email/notification-unsubscribe';
 import { type AccountLanguage, accountLocale, copyLocale } from '@utils/account-language';
 import { FRONTEND_URL } from '@utils/constants';
 import logger from '@utils/logger';
@@ -168,10 +168,10 @@ export interface BankRecoveryEmailInput {
   signal?: AbortSignal;
   templateVersion: string;
   /**
-   * Unsubscribe link for account recovery emails only (`notificationUnsubscribe` with
-   * `EmailCategory.ACCOUNT_RECOVERY`): the footer shows it and the one-click `List-Unsubscribe` carries it.
+   * The unsubscribe for account recovery emails only (`notificationUnsubscribe` with
+   * `EmailCategory.ACCOUNT_RECOVERY`): the footer shows its link and the headers carry its one-click POST.
    */
-  unsubscribeUrl: string;
+  unsubscribe: NotificationUnsubscribe;
 }
 
 export type BankRecoveryEmailOutcome =
@@ -348,7 +348,7 @@ export async function sendBankRecoveryEmail(
       recoveryUrl: input.recoveryUrl,
       replyEnabled: Boolean(inbox),
       settingsUrl: notificationSettingsUrl(input.language),
-      unsubscribeUrl: input.unsubscribeUrl,
+      unsubscribeUrl: input.unsubscribe.url,
     });
   } catch {
     return { code: 'local_provider_setup_failed', status: 'pre_acceptance_retryable' };
@@ -356,7 +356,7 @@ export async function sendBankRecoveryEmail(
   const sender = emailSender();
   const payload: CreateEmailOptions = {
     from: formatAddress(sender.email, sender.name),
-    headers: oneClickUnsubscribeHeaders(input.unsubscribeUrl),
+    headers: input.unsubscribe.headers,
     html: rendered.html,
     ...(inbox ? { replyTo: inbox } : {}),
     subject: rendered.subject,
@@ -442,17 +442,25 @@ export interface TransactionalUserEmailInput {
 
 const userRecipient = (input: TransactionalUserEmailInput) => ({ email: input.emailAddress, ...(input.firstName ? { name: input.firstName } : {}) });
 
+export interface WelcomeEmailInput extends TransactionalUserEmailInput {
+  /** The household owner's name, for an account that joined their household through an invite. */
+  householdOwnerName?: string;
+}
+
 /**
  * Welcome to a new account; its button opens the accounts page, where the first account is added.
- * With a support inbox the email invites a reply and replies go there; without one it does not.
+ * An account that joined someone's household is told whose instead, and its button opens the app,
+ * where the household's accounts already are. With a support inbox the email invites a reply and
+ * replies go there; without one it does not. Sent once per account (`sendWelcomeEmailOnce`).
  */
-export async function sendWelcomeEmail(input: TransactionalUserEmailInput) {
+export async function sendWelcomeEmail(input: WelcomeEmailInput) {
   const link = accountLocale(input.language);
   const inbox = supportInbox();
   const rendered = await renderWelcomeEmail({
     brandName: instanceName(),
-    ctaUrl: `${appBase()}/${link}/accounts`,
+    ctaUrl: input.householdOwnerName ? `${appBase()}/${link}` : `${appBase()}/${link}/accounts`,
     ...(input.firstName ? { firstName: input.firstName } : {}),
+    ...(input.householdOwnerName ? { householdOwnerName: input.householdOwnerName } : {}),
     language: copyLang(input.language),
     replyEnabled: Boolean(inbox),
     settingsUrl: `${appBase()}/${link}/settings`,

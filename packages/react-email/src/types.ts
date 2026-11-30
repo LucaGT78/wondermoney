@@ -183,7 +183,7 @@ export interface CreditCardDueReminderEmailProps {
   settingsUrl: string;
   /** Absolute link to the card's statements. */
   statementUrl: string;
-  /** Absolute one-click unsubscribe link for card payment reminders only (also sent as List-Unsubscribe). */
+  /** Absolute link to the unsubscribe page for card payment reminders only (its token is also sent as List-Unsubscribe). */
   unsubscribeUrl: string;
 }
 
@@ -204,7 +204,7 @@ export interface BankSyncAlertEmailProps {
   reconnectUrl: string;
   /** Absolute link to the notification settings. */
   settingsUrl: string;
-  /** Absolute one-click unsubscribe link for bank connection alerts only (also sent as List-Unsubscribe). */
+  /** Absolute link to the unsubscribe page for bank connection alerts only (its token is also sent as List-Unsubscribe). */
   unsubscribeUrl: string;
 }
 
@@ -229,9 +229,18 @@ export type InternalAlertEmailProps = { brandName?: string } & (
 export interface WelcomeEmailProps {
   /** Instance name (the API's `INSTANCE_NAME`); defaults to WonderMoney. */
   brandName?: string;
-  /** Absolute link to where the first account is added. */
+  /**
+   * Absolute link for the button: where the first account is added, or the app's home for an
+   * account that joined a household.
+   */
   ctaUrl: string;
   firstName?: string;
+  /**
+   * The household owner's name when this account joined their household through an invite: their
+   * first name, or their email address when they have none. Switches to the household-member
+   * copy: whose household it joined, no first-account steps, and a button that opens the app.
+   */
+  householdOwnerName?: string;
   language: TransactionalEmailLanguage;
   /**
    * True when replies reach someone who reads them (the server has a support inbox, which the API
@@ -268,7 +277,7 @@ export interface BankRecoveryEmailProps {
   replyEnabled?: boolean;
   /** Absolute link to the notification settings. */
   settingsUrl: string;
-  /** Absolute one-click unsubscribe link for account recovery emails only (also sent as List-Unsubscribe). */
+  /** Absolute link to the unsubscribe page for account recovery emails only (its token is also sent as List-Unsubscribe). */
   unsubscribeUrl: string;
 }
 
