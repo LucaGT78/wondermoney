@@ -19,7 +19,7 @@ docker compose up -d
 | `POSTGRES_PASSWORD` | The password of the bundled Postgres database, set when the database is first created |
 | `BETTER_AUTH_SECRET` | The sign-in secret, which protects sessions |
 | `CREDENTIAL_ENCRYPTION_KEY_V1` | Encrypts each user's stored bank credentials. Never change it once in use, and keep a copy apart from your database backups: a restored database is unreadable without it |
-| `EMAIL_OPT_OUT_SIGNING_SECRET` | Signs the unsubscribe links in emails. The worker creates them and the API checks them, so both need the same value |
+| `EMAIL_OPT_OUT_SIGNING_SECRET` | Signs and encrypts the unsubscribe links in emails. The worker creates them and the API checks them, so both need the same value. Changing it voids the links already sent |
 | `ADMIN_API_KEY` | The key for the admin endpoints, sent in the `x-api-key` header (see [Bank sync health](/en/docs/self-hosting/bank-sync-health#from-a-script)) |
 | `INTERNAL_SERVICE_API_KEY` | An internal service key the API requires at start-up. Keep the generated value |
 
@@ -49,6 +49,8 @@ Or set `RESEND_API_KEY` to use Resend instead. To test without a real provider, 
 The API picks the provider from what is set: Resend when `RESEND_API_KEY` is set, otherwise SMTP when `SMTP_HOST` is. To choose yourself, set `EMAIL_DRIVER` to `smtp`, `resend` or `log`; `log` writes every message to the API log instead of sending it. `EMAIL_FROM_NAME` sets the sender's name, which is `INSTANCE_NAME` when it is empty.
 
 With no provider configured, the API writes each message to its log, and the worker sends no background reminders (card payment reminders, API token expiry). Card payment reminders go out a few days before a statement is due: set `CREDIT_CARD_DUE_REMINDER_DAYS` on the worker to change the lead time (3 by default, a whole number of days).
+
+To remind people who sign up and never add an account, set `ACTIVATION_EMAILS_ENABLED=true` on the worker. Once a day, at 10:00 Lisbon time, the worker that runs the scheduler emails each account created about two days earlier that has a verified email address and whose household still has no account, with the three ways to add the first one. Each account gets it at most once, and people can turn it off under **Tips to get started** in their notification settings. It is off by default and needs an email provider.
 
 ## File storage
 

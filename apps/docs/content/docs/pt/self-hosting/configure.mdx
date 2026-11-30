@@ -19,7 +19,7 @@ O `generate-env.sh`, que o script de instalação executa, escreve estes valores
 | `POSTGRES_PASSWORD` | A palavra-passe da base de dados Postgres incluída, definida quando a base de dados é criada pela primeira vez |
 | `BETTER_AUTH_SECRET` | O segredo de início de sessão, que protege as sessões |
 | `CREDENTIAL_ENCRYPTION_KEY_V1` | Cifra as credenciais bancárias guardadas de cada utilizador. Nunca a alteres depois de estar em uso, e guarda uma cópia separada das cópias de segurança da base de dados: sem ela, uma base de dados restaurada é ilegível |
-| `EMAIL_OPT_OUT_SIGNING_SECRET` | Assina as ligações para cancelar a subscrição nos emails. O worker cria-as e a API verifica-as, por isso ambos precisam do mesmo valor |
+| `EMAIL_OPT_OUT_SIGNING_SECRET` | Assina e cifra as ligações para cancelar a subscrição nos emails. O worker cria-as e a API verifica-as, por isso ambos precisam do mesmo valor. Se o alterares, as ligações já enviadas deixam de funcionar |
 | `ADMIN_API_KEY` | A chave dos endpoints de administração, enviada no cabeçalho `x-api-key` (vê [Estado da sincronização bancária](/pt/docs/self-hosting/bank-sync-health)) |
 | `INTERNAL_SERVICE_API_KEY` | Uma chave de serviço interna que a API exige no arranque. Mantém o valor gerado |
 
@@ -49,6 +49,8 @@ O `SMTP_PORT` é `587` por omissão. A ligação usa TLS implícito na porta 465
 A API escolhe o fornecedor a partir do que está definido: o Resend quando `RESEND_API_KEY` está definida, caso contrário SMTP quando `SMTP_HOST` está. Para escolheres tu, define `EMAIL_DRIVER` como `smtp`, `resend` ou `log`; `log` escreve cada mensagem no registo da API em vez de a enviar. `EMAIL_FROM_NAME` define o nome do remetente, que é o `INSTANCE_NAME` quando está vazio.
 
 Sem um fornecedor configurado, a API escreve cada mensagem no seu registo e o worker não envia lembretes em segundo plano (lembretes de pagamento do cartão, expiração de tokens de API). Os lembretes de pagamento do cartão saem alguns dias antes do vencimento de um extrato: define `CREDIT_CARD_DUE_REMINDER_DAYS` no worker para mudar a antecedência (3 por omissão, um número inteiro de dias).
+
+Para lembrar quem cria conta e nunca adiciona nenhuma conta, define `ACTIVATION_EMAILS_ENABLED=true` no worker. Uma vez por dia, às 10:00 de Lisboa, o worker que corre o agendador envia um email a cada conta criada há cerca de dois dias, com o endereço de email verificado e cujo agregado ainda não tem nenhuma conta, com as três formas de adicionar a primeira. Cada conta recebe-o no máximo uma vez, e cada pessoa pode desligá-lo em **Dicas para começar** nas definições de notificações. Está desligado por omissão e precisa de um fornecedor de email.
 
 ## Armazenamento de ficheiros
 

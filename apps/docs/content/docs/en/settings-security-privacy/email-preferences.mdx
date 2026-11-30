@@ -22,6 +22,7 @@ Each email category covers a set of related messages. You can enable or disable 
 - **Account recovery emails** send one email when a bank connection you started did not finish, with a button to try again.
 - **Bank connection alerts** tell you when a bank connection needs you. You get one email about 7 days and another within the last day before a bank's access ends, one when the bank ends access early, and one when a bank has failed to sync for more than 2 days for a reason that needs you, such as a rejected consent or Enable Banking key. Temporary problems, like the bank being briefly unavailable or limiting requests, do not send an email. Each alert is sent once per connection, and only to the household member who connected the bank.
 - **Card payment reminders** send an email a few days before a closed credit card statement is due, if it still has a balance to pay. At most one email is sent per statement.
+- **Tips to get started** sends one email a couple of days after you sign up, if your household has no account yet, with the three ways to add your first one: connect your bank, import a statement or add an account by hand. It is sent once, never again, and only by a server whose operator has turned it on.
 
 Every category is on by default, so its emails are sent unless you turn it off. Emails are sent in your account language. Each category shows whether it is **Active**, **Paused** or **Off**; a category is paused while you are unsubscribed from all marketing emails, or while email cannot be delivered to your address.
 
@@ -35,7 +36,7 @@ To stop one of these emails, you have three ways, and each turns off that catego
 
 Unsubscribe links work for 30 days after the email was sent. An expired or incomplete link opens a page that says so and links to these settings, where you can sign in and turn the category off. An older budget alert or weekly insights email may carry the earlier unsubscribe, which turns off both of those categories together; it is still accepted until it expires.
 
-If the server has a support inbox, replying to an account recovery email reaches the team that runs it.
+If the server has a support inbox, replying to an account recovery email or to the tips to get started email reaches the team that runs it.
 
 ## Master switch
 
@@ -50,9 +51,22 @@ Some emails are about your account itself, so no category or master switch stops
 - the password reset email;
 - the email saying the data export you asked for is ready;
 - the warning that one of your API tokens expires in a week;
-- a household invitation, sent to the address you invite.
+- a household invitation, sent to the address you invite;
+- the security emails below.
 
 Each says at the bottom why you got it.
+
+### Security emails
+
+You get an email when something changes how your account is signed in to:
+
+- **New sign-in**: your account was signed in to from a device it hasn't been used on in the last 30 days. A device here is a kind of browser on a system, such as Firefox on Windows, or the mobile app on iOS or Android, so a browser update is not a new device. The sign-in that creates your account sends none. When this email was introduced, the devices you had signed in on in the previous 30 days counted as known; if there were none, the first device you then signed in on did. Each device sends at most one, and only another one after 30 days without using it. A sign-in from a browser or app that doesn't say what it is always sends one;
+- **Password changed**: your password was changed in the settings or reset from the sign-in page;
+- **Password added**: an account that signed in only with Google, Apple or single sign-on got a password through a reset;
+- **Two-factor authentication turned on** or **turned off**;
+- **Passkey added** or **removed**.
+
+Each says when it happened, to the minute in UTC, and the kind of device, as far as the browser tells. It never contains your password, a code, a sign-in link or your IP address. If it wasn't you, reset your password from the sign-in page straight away, then open **Settings** and choose **Security** (in the mobile app, **More > Settings > Security**) to sign out of the devices you don't recognise and check your two-factor authentication and passkeys. The email's button opens that page. If the server has a support inbox, you can reply to the email for help. The demo account gets no security emails.
 
 ## Where to find it
 

@@ -22,6 +22,7 @@ Cada categoria de email cobre um conjunto de mensagens relacionadas. Podes ativa
 - **Emails de recuperação de conta** enviam um email quando uma ligação bancária que começaste não ficou concluída, com um botão para tentar novamente.
 - **Alertas de ligações bancárias** avisam-te quando uma ligação bancária precisa de ti. Recebes um email cerca de 7 dias antes e outro no último dia antes de o acesso a um banco terminar, um quando o banco termina o acesso mais cedo e um quando um banco não sincroniza há mais de 2 dias por um motivo que precisa de ti, como um consentimento ou uma chave do Enable Banking recusados. Problemas temporários, como o banco estar indisponível por pouco tempo ou limitar os pedidos, não enviam email. Cada alerta é enviado uma vez por ligação e apenas ao membro do agregado que ligou o banco.
 - **Lembretes de pagamento do cartão** enviam um email alguns dias antes do vencimento de um extrato de cartão de crédito fechado, se ainda tiver saldo por pagar. É enviado, no máximo, um email por extrato.
+- **Dicas para começar** envia um email uns dias depois de criares a conta, se o teu agregado ainda não tiver nenhuma conta, com as três formas de adicionar a primeira: ligar o teu banco, importar um extrato ou criar uma conta à mão. É enviado uma única vez, e só por um servidor em que o administrador o tenha ativado.
 
 Todas as categorias estão ativas por predefinição, por isso os emails são enviados a menos que as desatives. Os emails são enviados no idioma da tua conta. Cada categoria mostra se está em **Envio ativo**, **Em pausa** ou **Envio desativado**; uma categoria fica em pausa enquanto tiveres a subscrição de todos os emails de marketing cancelada, ou enquanto não for possível entregar email no teu endereço.
 
@@ -35,7 +36,7 @@ Para deixares de receber um destes emails, tens três formas, e cada uma desativ
 
 As ligações para cancelar a subscrição funcionam durante 30 dias depois do envio do email. Uma ligação expirada ou incompleta abre uma página que o explica e tem uma ligação para estas definições, onde podes iniciar sessão e desligar a categoria. Um alerta de orçamento ou um resumo semanal mais antigo pode trazer a ligação anterior, que desativa essas duas categorias em conjunto; continua a ser aceite até expirar.
 
-Se o servidor tiver uma caixa de suporte, responder a um email de recuperação de conta chega à equipa que o gere.
+Se o servidor tiver uma caixa de suporte, responder a um email de recuperação de conta ou ao email de dicas para começar chega à equipa que o gere.
 
 ## Interruptor principal
 
@@ -50,9 +51,22 @@ Alguns emails são sobre a tua própria conta, por isso nenhuma categoria nem o 
 - o email de reposição da palavra-passe;
 - o email que avisa que a exportação de dados que pediste está pronta;
 - o aviso de que um dos teus tokens de API expira dentro de uma semana;
-- um convite para um agregado, enviado para o endereço que convidas.
+- um convite para um agregado, enviado para o endereço que convidas;
+- os emails de segurança abaixo.
 
 Cada um diz no fim porque o recebeste.
+
+### Emails de segurança
+
+Recebes um email quando algo muda na forma de iniciar sessão na tua conta:
+
+- **Novo início de sessão**: foi iniciada sessão na tua conta num dispositivo onde não era usada há mais de 30 dias. Um dispositivo é aqui um tipo de navegador num sistema, como o Firefox no Windows, ou a aplicação móvel no iOS ou no Android, por isso uma atualização do navegador não é um dispositivo novo. O início de sessão que cria a tua conta não envia nenhum. Quando este email foi introduzido, os dispositivos onde tinhas iniciado sessão nos 30 dias anteriores passaram a contar como conhecidos; se não havia nenhum, contou o primeiro onde iniciaste sessão a seguir. Cada dispositivo envia no máximo um, e só volta a enviar depois de 30 dias sem ser usado. Um início de sessão num navegador ou aplicação que não diz o que é envia sempre um;
+- **Palavra-passe alterada**: a tua palavra-passe foi alterada nas definições ou reposta na página de início de sessão;
+- **Palavra-passe adicionada**: uma conta que só iniciava sessão com Google, Apple ou início de sessão único passou a ter uma palavra-passe através de uma reposição;
+- **Autenticação de dois fatores ativada** ou **desativada**;
+- **Chave de acesso adicionada** ou **removida**.
+
+Cada um diz quando aconteceu, ao minuto em UTC, e o tipo de dispositivo, tanto quanto o navegador o indica. Nunca contém a tua palavra-passe, um código, uma ligação para iniciar sessão nem o teu endereço IP. Se não foste tu, repõe já a tua palavra-passe na página de início de sessão e depois abre **Definições** e escolhe **Segurança** (na aplicação móvel, **Mais > Definições > Segurança**) para terminar a sessão nos dispositivos que não reconheces e verificar a autenticação de dois fatores e as chaves de acesso. O botão do email abre essa página. Se o servidor tiver uma caixa de suporte, podes responder ao email para pedir ajuda. A conta de demonstração não recebe emails de segurança.
 
 ## Onde encontrar
 
