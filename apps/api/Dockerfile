@@ -90,19 +90,13 @@ RUN pnpm --filter @wondermoney/shared --filter @wondermoney/react-email run buil
 FROM scratch AS dist
 COPY --from=builder /repo/apps/api/dist /
 
-# node-prune strips docs/tests/typings out of node_modules.
-#
-# This is a third-party Docker Hub image that is handed the entire production
-# `node_modules` tree with read and write access, so it was pulled at `:latest`
-# — meaning whoever controls that repo could silently alter what ships. It is now
-# pinned by digest (softonic/node-prune:latest as of 2026-09-15); Dependabot's
-# `docker` ecosystem will propose digest bumps that a human can review.
-#
-# Measured on 2026-09-15 with @sentry/cli, swagger-autogen and cross-env already
-# out of the production closure: node_modules 497 MB -> 365 MB. That 132 MB is why
-# the stage survives rather than being deleted outright. Note the image is
-# amd64-only, which is fine on CI but warns on an arm64 laptop.
-FROM softonic/node-prune:latest@sha256:468f604c94b81f07fc79e15fa7fdd22f0ac826b7f412708ac6c5b148f71f1df8 AS pruner
+# node-prune strips docs/tests/typings out of node_modules (497 MB -> 365 MB).
+# Install the upstream source on the build platform so pruning runs natively
+# even when the production dependencies target another CPU. The Go image and
+# pruner stay in this stage. The runtime image copies only node_modules.
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS pruner
+
+RUN go install github.com/tj/node-prune@v1.2.0
 
 COPY --from=prod-deps /out/node_modules /home/node/app/node_modules
 
