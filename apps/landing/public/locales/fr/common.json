@@ -8963,5 +8963,11 @@
       "source": "Code source",
       "sourceDescription": "Le dépôt public sur GitHub, sous licence AGPL"
     }
+  },
+  "learnGuideCards": {
+    "payslipToIrs": {
+      "title": "De la Fiche de Paie à l'IRS",
+      "description": "Lire la fiche de paie ligne par ligne, reporter les trois bons chiffres dans le simulateur annuel de l'IRS et décider quoi faire du remboursement ou de l'impôt à payer."
+    }
   }
 }

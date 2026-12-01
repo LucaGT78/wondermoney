@@ -8965,5 +8965,11 @@ self.__WM_TRANSLATIONS__.it = {
       "source": "Codice sorgente",
       "sourceDescription": "Il repository pubblico su GitHub, con licenza AGPL"
     }
+  },
+  "learnGuideCards": {
+    "payslipToIrs": {
+      "title": "Dalla Busta Paga all'IRS",
+      "description": "Leggi la busta paga riga per riga, porta i tre numeri giusti nel simulatore annuale dell'IRS e decidi cosa fare con il rimborso o con l'imposta da pagare."
+    }
   }
 };

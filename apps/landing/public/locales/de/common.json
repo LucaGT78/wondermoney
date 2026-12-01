@@ -8963,5 +8963,11 @@
       "source": "Quellcode",
       "sourceDescription": "Das öffentliche Repository auf GitHub, unter der AGPL"
     }
+  },
+  "learnGuideCards": {
+    "payslipToIrs": {
+      "title": "Vom Gehaltszettel zur IRS-Erklärung",
+      "description": "Lesen Sie den Gehaltszettel Zeile für Zeile, nehmen Sie die drei richtigen Zahlen in den IRS-Jahresrechner mit und entscheiden Sie, was mit der Rückerstattung oder der Steuernachzahlung geschieht."
+    }
   }
 }

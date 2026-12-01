@@ -8965,5 +8965,11 @@ self.__WM_TRANSLATIONS__.es = {
       "source": "Código fuente",
       "sourceDescription": "El repositorio público en GitHub, bajo la AGPL"
     }
+  },
+  "learnGuideCards": {
+    "payslipToIrs": {
+      "title": "Del Recibo de Nómina al IRS",
+      "description": "Lee el recibo línea a línea, lleva las tres cifras correctas al simulador anual del IRS y decide qué hacer con la devolución o con el impuesto a pagar."
+    }
   }
 };

@@ -8965,5 +8965,11 @@ self.__WM_TRANSLATIONS__.pt = {
       "source": "Código-fonte",
       "sourceDescription": "O repositório público no GitHub, sob a AGPL"
     }
+  },
+  "learnGuideCards": {
+    "payslipToIrs": {
+      "title": "Do Recibo de Vencimento ao IRS",
+      "description": "Lê o recibo linha a linha, leva os três números certos ao simulador do IRS anual e decide o que fazer com o reembolso ou com o imposto a pagar."
+    }
   }
 };

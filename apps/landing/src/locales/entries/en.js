@@ -8965,5 +8965,11 @@ self.__WM_TRANSLATIONS__.en = {
       "source": "Source code",
       "sourceDescription": "The public repository on GitHub, under the AGPL"
     }
+  },
+  "learnGuideCards": {
+    "payslipToIrs": {
+      "title": "From Payslip to IRS Return",
+      "description": "Read the payslip line by line, take the three right numbers to the annual IRS calculator, and decide what to do with the refund or the tax still to pay."
+    }
   }
 };
