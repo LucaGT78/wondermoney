@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ALLOWANCE_EXAMPLE, HOLIDAY_HIRING_YEAR_EXAMPLE, computeAllowance } from "@/lib/calculators/allowance"
+import { ALLOWANCE_EXAMPLE, HOLIDAY_HIRING_YEAR_EXAMPLE, computeAllowance, computeAllowancePair } from "@/lib/calculators/allowance"
 import { NET_SALARY_EXAMPLE, computeNetSalary } from "@/lib/calculators/payroll"
 import { formatMoney } from "@/lib/numberFormat"
 import { SUPPORTED_LANGS } from "@/lib/routes"
@@ -50,6 +50,27 @@ describe("allowance guides content", () => {
 			)
 			expect(total.grossCents - total.withholdingCents - total.socialSecurityCents).toBe(total.netCents)
 		}
+	})
+
+	it.each(SUPPORTED_LANGS)("works the two allowances through together from the calculator in %s", (lang) => {
+		const pair = computeAllowancePair(ALLOWANCE_EXAMPLE)
+		if (!pair.ok) throw new Error("The allowance pair example must be valid")
+		const { christmas, holiday, combined, monthlyCents } = pair.result
+		const guide = buildAllowanceGuide(lang, "christmas")
+
+		expectFigures(guide.annualFlow)
+		// Holiday, then Christmas, then the two together: the same order as the calculator.
+		expect(guide.annualFlow.map((figure) => figure.value)).toEqual(
+			[holiday.total.netCents, christmas.total.netCents, combined.netCents].map((cents) => euros(lang, cents)),
+		)
+		expect(guide.annualFlowOperators).toHaveLength(guide.annualFlow.length - 1)
+		// The guide's total is the two it shows added up, to the cent.
+		expect(combined.netCents).toBe(christmas.total.netCents + holiday.total.netCents)
+		expect(guide.values.monthly).toBe(euros(lang, monthlyCents))
+		// Both pages of the pair show the same two figures side by side.
+		expect(buildAllowanceGuide(lang, "holiday").annualFlow.map((figure) => figure.value)).toEqual(
+			guide.annualFlow.map((figure) => figure.value),
+		)
 	})
 })
 

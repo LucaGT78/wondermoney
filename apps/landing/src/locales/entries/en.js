@@ -4309,6 +4309,15 @@ self.__WM_TRANSLATIONS__.en = {
         "ruleAmount": "The Christmas allowance equals one month's pay and is due by 15 December (Código do Trabalho, art. 263, n.º 1).",
         "ruleHiringYear": "In the year you are hired, the allowance is proportional to the time worked in the calendar year (art. 263, n.º 2). The calculator counts calendar days from your start date to 31 December; some employers count months, which can differ by a few euros.",
         "methodPlan": "The net figure is extra money that arrives once a year, so it works best with a plan: goals first, then the expenses it has to cover."
+      },
+      "annual": {
+        "title": "Both allowances in a year",
+        "intro": "The holiday and Christmas allowances come from the same salary and the same start date, so here they are together: each one on its own, then the total that reaches your account.",
+        "combined": "Net of the two allowances together",
+        "monthlyLumpSum": "The same total for each month",
+        "monthlyHelp": "Paid in twelfths, this is what the two allowances add to each monthly salary. Paid as lump sums, it is the same annual net spread over the twelve months of the year.",
+        "reconcileNote": "The total is exactly the sum of the two amounts, to the cent: each allowance is withheld on its own, with the same 2026 tables and the same 11% Social Security.",
+        "worked": "Employed for the whole year at {{salary}} a month, the holiday allowance is {{holiday}} net and the Christmas allowance {{christmas}} net. The two together put {{combined}} in your account, {{monthly}} of it for each of the twelve months."
       }
     },
     "holidayAllowance": {
@@ -4326,6 +4335,15 @@ self.__WM_TRANSLATIONS__.en = {
         "ruleAmount": "The holiday allowance covers the minimum length of holidays, on top of your holiday pay (Código do Trabalho, art. 264, n.º 2), and is paid before the holidays start unless agreed otherwise in writing (n.º 3). For a full year it equals one month's pay.",
         "ruleHiringYear": "In the year you are hired you earn 2 working days of holiday per complete month of the contract, up to 20 days (art. 239, n.º 1). The calculator scales the allowance by those days over the 22 working days of a full year, so 18 days gives 18/22 of a month's pay.",
         "methodPlan": "The net figure is money meant for time off, so it helps to set it aside for the trip, with a target and a date, before it is spent."
+      },
+      "annual": {
+        "title": "Both allowances in a year",
+        "intro": "The holiday and Christmas allowances come from the same salary and the same start date, so here they are together: each one on its own, then the total that reaches your account.",
+        "combined": "Net of the two allowances together",
+        "monthlyLumpSum": "The same total for each month",
+        "monthlyHelp": "Paid in twelfths, this is what the two allowances add to each monthly salary. Paid as lump sums, it is the same annual net spread over the twelve months of the year.",
+        "reconcileNote": "The total is exactly the sum of the two amounts, to the cent: each allowance is withheld on its own, with the same 2026 tables and the same 11% Social Security.",
+        "worked": "Employed for the whole year at {{salary}} a month, the holiday allowance is {{holiday}} net and the Christmas allowance {{christmas}} net. The two together put {{combined}} in your account, {{monthly}} of it for each of the twelve months."
       }
     },
     "allowance": {

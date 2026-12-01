@@ -4309,6 +4309,15 @@ self.__WM_TRANSLATIONS__.it = {
         "ruleAmount": "La tredicesima equivale a una mensilità e va pagata entro il 15 dicembre (Código do Trabalho, art. 263, n. 1).",
         "ruleHiringYear": "Nell'anno di assunzione la tredicesima è proporzionale al tempo lavorato nell'anno solare (art. 263, n. 2). Il calcolatore conta i giorni di calendario dalla data di inizio al 31 dicembre; alcuni datori di lavoro contano i mesi, il che può dare una differenza di pochi euro.",
         "methodPlan": "Il netto è un'entrata extra che arriva una volta all'anno e rende di più con un piano: prima gli obiettivi, poi le spese che deve coprire."
+      },
+      "annual": {
+        "title": "Le due mensilità aggiuntive in un anno",
+        "intro": "L'indennità di ferie e la tredicesima nascono dallo stesso stipendio e dalla stessa data di inizio, quindi eccole insieme: ognuna per conto suo e poi il totale che arriva sul tuo conto.",
+        "combined": "Netto delle due mensilità insieme",
+        "monthlyLumpSum": "Lo stesso totale per ogni mese",
+        "monthlyHelp": "In dodicesimi è quanto le due mensilità aggiungono a ogni stipendio mensile. In un'unica soluzione è lo stesso netto annuo diviso sui dodici mesi dell'anno.",
+        "reconcileNote": "Il totale è esattamente la somma dei due importi, al centesimo: ogni mensilità è tassata per conto suo, con le stesse tabelle 2026 e lo stesso 11% di contributi.",
+        "worked": "Con uno stipendio di {{salary}} al mese e un anno intero di lavoro, l'indennità di ferie è {{holiday}} netti e la tredicesima {{christmas}} netti. Insieme mettono {{combined}} sul tuo conto, {{monthly}} per ciascuno dei dodici mesi."
       }
     },
     "holidayAllowance": {
@@ -4326,6 +4335,15 @@ self.__WM_TRANSLATIONS__.it = {
         "ruleAmount": "L'indennità di ferie copre la durata minima delle ferie, in aggiunta alla retribuzione del periodo di ferie (Código do Trabalho, art. 264, n. 2), e si paga prima dell'inizio delle ferie salvo diverso accordo scritto (n. 3). In un anno intero equivale a una mensilità.",
         "ruleHiringYear": "Nell'anno di assunzione hai diritto a 2 giorni lavorativi di ferie per ogni mese completo di contratto, fino a 20 giorni (art. 239, n. 1). Il calcolatore calcola l'indennità in proporzione a quei giorni sui 22 giorni lavorativi di un anno intero: 18 giorni danno 18/22 di una mensilità.",
         "methodPlan": "Il netto è denaro pensato per riposarsi: conviene accantonarlo per il viaggio, con un obiettivo e una data, prima di spenderlo."
+      },
+      "annual": {
+        "title": "Le due mensilità aggiuntive in un anno",
+        "intro": "L'indennità di ferie e la tredicesima nascono dallo stesso stipendio e dalla stessa data di inizio, quindi eccole insieme: ognuna per conto suo e poi il totale che arriva sul tuo conto.",
+        "combined": "Netto delle due mensilità insieme",
+        "monthlyLumpSum": "Lo stesso totale per ogni mese",
+        "monthlyHelp": "In dodicesimi è quanto le due mensilità aggiungono a ogni stipendio mensile. In un'unica soluzione è lo stesso netto annuo diviso sui dodici mesi dell'anno.",
+        "reconcileNote": "Il totale è esattamente la somma dei due importi, al centesimo: ogni mensilità è tassata per conto suo, con le stesse tabelle 2026 e lo stesso 11% di contributi.",
+        "worked": "Con uno stipendio di {{salary}} al mese e un anno intero di lavoro, l'indennità di ferie è {{holiday}} netti e la tredicesima {{christmas}} netti. Insieme mettono {{combined}} sul tuo conto, {{monthly}} per ciascuno dei dodici mesi."
       }
     },
     "allowance": {

@@ -4309,6 +4309,15 @@ self.__WM_TRANSLATIONS__.pt = {
         "ruleAmount": "O subsídio de Natal equivale a um mês de retribuição e deve ser pago até 15 de dezembro (Código do Trabalho, art. 263.º, n.º 1).",
         "ruleHiringYear": "No ano de admissão, o subsídio é proporcional ao tempo de serviço prestado no ano civil (art. 263.º, n.º 2). O simulador conta os dias de calendário entre a data de início e 31 de dezembro; algumas empresas contam meses, o que pode dar uma diferença de poucos euros.",
         "methodPlan": "O líquido é um dinheiro extra que chega uma vez por ano, por isso rende mais com um plano: primeiro os objetivos, depois as despesas que tem de cobrir."
+      },
+      "annual": {
+        "title": "Os dois subsídios num ano",
+        "intro": "O subsídio de férias e o de Natal saem do mesmo salário e da mesma data de início, por isso estão aqui juntos: cada um por si e depois o total que chega à tua conta.",
+        "combined": "Líquido dos dois subsídios juntos",
+        "monthlyLumpSum": "O mesmo total em cada mês",
+        "monthlyHelp": "Em duodécimos, é isto que os dois subsídios somam a cada salário mensal. De uma só vez, é o mesmo líquido anual repartido pelos doze meses do ano.",
+        "reconcileNote": "O total é exatamente a soma dos dois valores, ao cêntimo: cada subsídio é tributado por si, com as mesmas tabelas de 2026 e os mesmos 11% de Segurança Social.",
+        "worked": "Com um salário de {{salary}} por mês e o ano de trabalho completo, o subsídio de férias dá {{holiday}} líquidos e o de Natal {{christmas}} líquidos. Juntos põem {{combined}} na tua conta, {{monthly}} por cada um dos doze meses."
       }
     },
     "holidayAllowance": {
@@ -4326,6 +4335,15 @@ self.__WM_TRANSLATIONS__.pt = {
         "ruleAmount": "O subsídio de férias cobre a duração mínima das férias, além da retribuição do período de férias (Código do Trabalho, art. 264.º, n.º 2), e é pago antes do início das férias, salvo acordo escrito em contrário (n.º 3). Num ano completo equivale a um mês de retribuição.",
         "ruleHiringYear": "No ano de admissão tens direito a 2 dias úteis de férias por cada mês completo de contrato, até 20 dias (art. 239.º, n.º 1). O simulador pondera o subsídio por esses dias sobre os 22 dias úteis de um ano completo, pelo que 18 dias dão 18/22 de um mês de retribuição.",
         "methodPlan": "O líquido é dinheiro pensado para descansar, por isso ajuda reservá-lo para a viagem, com um valor e uma data, antes de ser gasto."
+      },
+      "annual": {
+        "title": "Os dois subsídios num ano",
+        "intro": "O subsídio de férias e o de Natal saem do mesmo salário e da mesma data de início, por isso estão aqui juntos: cada um por si e depois o total que chega à tua conta.",
+        "combined": "Líquido dos dois subsídios juntos",
+        "monthlyLumpSum": "O mesmo total em cada mês",
+        "monthlyHelp": "Em duodécimos, é isto que os dois subsídios somam a cada salário mensal. De uma só vez, é o mesmo líquido anual repartido pelos doze meses do ano.",
+        "reconcileNote": "O total é exatamente a soma dos dois valores, ao cêntimo: cada subsídio é tributado por si, com as mesmas tabelas de 2026 e os mesmos 11% de Segurança Social.",
+        "worked": "Com um salário de {{salary}} por mês e o ano de trabalho completo, o subsídio de férias dá {{holiday}} líquidos e o de Natal {{christmas}} líquidos. Juntos põem {{combined}} na tua conta, {{monthly}} por cada um dos doze meses."
       }
     },
     "allowance": {

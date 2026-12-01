@@ -4307,6 +4307,15 @@
         "ruleAmount": "La prime de Noël équivaut à un mois de salaire et doit être versée avant le 15 décembre (Código do Trabalho, art. 263, n.º 1).",
         "ruleHiringYear": "L'année d'embauche, la prime est proportionnelle au temps travaillé dans l'année civile (art. 263, n.º 2). Le calculateur compte les jours calendaires entre la date de début et le 31 décembre ; certains employeurs comptent des mois, ce qui peut différer de quelques euros.",
         "methodPlan": "Le net est un revenu supplémentaire qui arrive une fois par an : il sert mieux avec un plan, d'abord les objectifs, puis les dépenses à couvrir."
+      },
+      "annual": {
+        "title": "Les deux primes sur une année",
+        "intro": "La prime de vacances et la prime de Noël viennent du même salaire et de la même date de début : les voici ensemble, chacune de son côté, puis le total qui arrive sur votre compte.",
+        "combined": "Net des deux primes ensemble",
+        "monthlyLumpSum": "Le même total pour chaque mois",
+        "monthlyHelp": "En douzièmes, voici ce que les deux primes ajoutent à chaque salaire mensuel. En une fois, c'est le même net annuel réparti sur les douze mois de l'année.",
+        "reconcileNote": "Le total est exactement la somme des deux montants, au centime près : chaque prime est retenue séparément, avec les mêmes barèmes 2026 et les mêmes 11 % de sécurité sociale.",
+        "worked": "Avec un salaire de {{salary}} par mois et une année complète travaillée, la prime de vacances représente {{holiday}} nets et la prime de Noël {{christmas}} nets. Ensemble, elles mettent {{combined}} sur votre compte, soit {{monthly}} pour chacun des douze mois."
       }
     },
     "holidayAllowance": {
@@ -4324,6 +4333,15 @@
         "ruleAmount": "La prime de vacances couvre la durée minimale des congés, en plus de la rémunération des congés (Código do Trabalho, art. 264, n.º 2), et se verse avant le début des congés sauf accord écrit contraire (n.º 3). Sur une année complète, elle équivaut à un mois de salaire.",
         "ruleHiringYear": "L'année d'embauche, vous avez droit à 2 jours ouvrables de congés par mois complet de contrat, dans la limite de 20 jours (art. 239, n.º 1). Le calculateur pondère la prime par ces jours rapportés aux 22 jours ouvrables d'une année complète : 18 jours donnent 18/22 d'un mois de salaire.",
         "methodPlan": "Le montant net est destiné à vos congés : mieux vaut le mettre de côté pour le voyage, avec un objectif et une date, avant de le dépenser."
+      },
+      "annual": {
+        "title": "Les deux primes sur une année",
+        "intro": "La prime de vacances et la prime de Noël viennent du même salaire et de la même date de début : les voici ensemble, chacune de son côté, puis le total qui arrive sur votre compte.",
+        "combined": "Net des deux primes ensemble",
+        "monthlyLumpSum": "Le même total pour chaque mois",
+        "monthlyHelp": "En douzièmes, voici ce que les deux primes ajoutent à chaque salaire mensuel. En une fois, c'est le même net annuel réparti sur les douze mois de l'année.",
+        "reconcileNote": "Le total est exactement la somme des deux montants, au centime près : chaque prime est retenue séparément, avec les mêmes barèmes 2026 et les mêmes 11 % de sécurité sociale.",
+        "worked": "Avec un salaire de {{salary}} par mois et une année complète travaillée, la prime de vacances représente {{holiday}} nets et la prime de Noël {{christmas}} nets. Ensemble, elles mettent {{combined}} sur votre compte, soit {{monthly}} pour chacun des douze mois."
       }
     },
     "allowance": {
