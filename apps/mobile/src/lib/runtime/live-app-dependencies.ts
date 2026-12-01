@@ -1,5 +1,5 @@
 import { createDefaultProductRuntime } from '@/components/providers/product-runtime-provider'
-import { createFetchTransport } from '@/lib/api/fetch-transport'
+import { createFetchTransport, isValidApiBaseUrl } from '@/lib/api/fetch-transport'
 import type { AppAuthAdapter, AuthSession } from '@/lib/auth/app-auth'
 import { createAppAuthAdapter, type BetterAuthClientPort } from '@/lib/auth/app-auth-adapter'
 import { createApiAuthClient } from '@/lib/auth/auth-client'
@@ -65,7 +65,10 @@ export function createLiveAppDependencies(
 ): LiveAppDependenciesResult {
   try {
     const parsed = parseEnv(env)
-    const apiBaseUrl = serverUrl ?? parsed.apiBaseUrl
+    // A corrupt or subpath custom URL saved in SecureStore must never brick startup:
+    // fall back to the build's default server when the saved override is invalid.
+    const validServerUrl = serverUrl !== null && isValidApiBaseUrl(serverUrl) ? serverUrl : null
+    const apiBaseUrl = validServerUrl ?? parsed.apiBaseUrl
     const client = createApiAuthClient({ baseUrl: apiBaseUrl, scheme: AUTH_SCHEME })
     // The better-auth client exposes a superset of both ports; the casts only
     // narrow it to the members each consumer is allowed to touch.

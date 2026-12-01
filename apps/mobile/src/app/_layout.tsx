@@ -16,6 +16,7 @@ import { ServerSwitchProvider } from '@/components/providers/server-switch-provi
 import { SessionPreferencesProvider, useSessionPreferences } from '@/components/providers/session-preferences-provider'
 import { AppStatusBar } from '@/components/shell/app-status-bar'
 import { RootRouter } from '@/features/root/root-router'
+import { isValidApiBaseUrl } from '@/lib/api/fetch-transport'
 import {
   createLiveAppDependencies,
   type LiveAppDependenciesResult,
@@ -45,7 +46,15 @@ const environment = {
 }
 
 // The server the user chose on the sign-in screen, if any, replaces the build default.
-const createDependencies = () => createLiveAppDependencies(environment, appStatePort, globalThis.fetch, readSavedServerUrl())
+// Self-heal if SecureStore contains a malformed or subpath URL from an older build.
+const readSafeSavedServerUrl = (): string | null => {
+  const saved = readSavedServerUrl()
+  if (saved === null) return null
+  if (isValidApiBaseUrl(saved)) return saved
+  void saveServerUrl(null)
+  return null
+}
+const createDependencies = () => createLiveAppDependencies(environment, appStatePort, globalThis.fetch, readSafeSavedServerUrl())
 const liveDependencies = createDependencies()
 
 // One install, from the validated public environment, before any
@@ -145,6 +154,7 @@ export function RootRuntime({
   }, [])
 
   const switchServer = useCallback(async (url: string | null) => {
+    if (url !== null && !isValidApiBaseUrl(url)) return
     await saveServerUrl(url)
     const next = createDependencies()
     if (next.status !== 'available' || !next.dependencies.usesDefaultServer) {

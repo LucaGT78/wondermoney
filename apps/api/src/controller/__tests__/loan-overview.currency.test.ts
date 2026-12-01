@@ -73,4 +73,21 @@ describe('loan overview currencies', () => {
 
     await expect(overview(household)).resolves.toMatchObject({ monthlyRepaymentTotal: 415, netWorthImpact: -10_000, totalOutstandingDebt: 12_300 });
   });
+
+  it('excludes closed and paid-off loans from overview totals', async () => {
+    const { em, household, loan } = await seed();
+    loan('Active car', household.currency, 10_000, 300);
+    const closed = loan('Closed loan', household.currency, 5_000, 200);
+    closed.status = LoanStatus.CLOSED;
+    const paidOff = loan('Paid off loan', household.currency, 8_000, 250);
+    paidOff.status = LoanStatus.PAID_OFF;
+    await em.flush();
+
+    await expect(overview(household)).resolves.toMatchObject({
+      monthlyRepaymentTotal: 300,
+      netWorthImpact: -10_000,
+      totalOutstandingDebt: 10_000,
+      unconvertedLoanCount: 0,
+    });
+  });
 });

@@ -5,6 +5,8 @@ import type { Account } from '@entity/Account';
 import {
   accumulateChain,
   type ChainRow,
+  isBankLinkedAccount,
+  isManualAccount,
   isSettledStatusName,
   loadChainRows,
   openingFromTail,
@@ -69,6 +71,21 @@ describe('balance chain — membership', () => {
     expect(isSettledStatusName('PENDING')).toBe(false);
     expect(isSettledStatusName('EXPIRED')).toBe(false);
     expect(isSettledStatusName(undefined)).toBe(false);
+  });
+
+  it('classifies manual vs bank-linked accounts consistently across Nordigen, Enable Banking, and SimpleFIN', () => {
+    const manual = { bankConnectionKey: undefined, enableBankingConnectionKey: undefined, nordigenRequisitionKey: undefined } as unknown as Account;
+    const nordigen = { bankConnectionKey: undefined, enableBankingConnectionKey: undefined, nordigenRequisitionKey: { nordigenRequisitionKey: 1 } } as unknown as Account;
+    const enableBanking = { bankConnectionKey: undefined, enableBankingConnectionKey: { enableBankingConnectionKey: 2 }, nordigenRequisitionKey: undefined } as unknown as Account;
+    const simplefin = { bankConnectionKey: { bankConnectionKey: 3 }, enableBankingConnectionKey: undefined, nordigenRequisitionKey: undefined } as unknown as Account;
+
+    expect(isManualAccount(manual)).toBe(true);
+    expect(isBankLinkedAccount(manual)).toBe(false);
+
+    for (const linked of [nordigen, enableBanking, simplefin]) {
+      expect(isManualAccount(linked)).toBe(false);
+      expect(isBankLinkedAccount(linked)).toBe(true);
+    }
   });
 
   it('loads live settled rows only, hidden rows included, in chain order', async () => {

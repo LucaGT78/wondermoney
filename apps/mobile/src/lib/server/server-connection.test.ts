@@ -21,6 +21,9 @@ describe('normalizeServerUrl', () => {
     expect(normalizeServerUrl('')).toBeNull()
     expect(normalizeServerUrl('ftp://example.com')).toBeNull()
     expect(normalizeServerUrl('not a url')).toBeNull()
+    expect(normalizeServerUrl('https://money.example.com/api')).toBeNull()
+    expect(normalizeServerUrl('https://user:pass@money.example.com')).toBeNull()
+    expect(normalizeServerUrl('https://money.example.com?x=1')).toBeNull()
   })
 })
 

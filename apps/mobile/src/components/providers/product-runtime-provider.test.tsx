@@ -645,6 +645,46 @@ describe('ProductRuntimeProvider integration', () => {
     queryClient.clear()
   })
 
+  it('does not clobber a newer activation when a failed activation finishes signOutLocal late', async () => {
+    const signOutGate = deferred<{ error: null }>()
+    ;(provisionAppUser as jest.Mock)
+      .mockReset()
+      .mockResolvedValueOnce('failed')
+      .mockResolvedValueOnce('provisioned')
+    const auth = createAuth()
+    auth.signOutLocal.mockReturnValueOnce(signOutGate.promise)
+    let latest!: ProductRuntimeContextValue
+    const queryClient = new QueryClient()
+    const tree = (value: ReturnType<typeof session>) => (
+      <QueryClientProvider client={queryClient}>
+        <AppSessionProvider session={value}>
+          <ProductRuntimeProvider auth={auth as never} transport={{ request: jest.fn() } as never}>
+            <Probe capture={(captured) => { latest = captured }} />
+          </ProductRuntimeProvider>
+        </AppSessionProvider>
+      </QueryClientProvider>
+    )
+    const view = await render(tree(session('a')))
+    await waitFor(() => expect(auth.signOutLocal).toHaveBeenCalledTimes(1))
+
+    // User B signs in while User A's failed activation is still awaiting signOutLocal.
+    await view.rerender(tree(session('b')))
+    await waitFor(() => expect(latest.routeState.status).toBe('authenticated'))
+    expect(latest.runtime?.principalId).toBe('b')
+
+    // Now User A's stale signOutLocal resolves — it must not clobber User B's active runtime.
+    await act(async () => {
+      signOutGate.resolve({ error: null })
+      await signOutGate.promise
+    })
+
+    expect(latest.routeState.status).toBe('authenticated')
+    expect(latest.runtime?.principalId).toBe('b')
+    expect(latest.activationError).toBeNull()
+    await view.unmount()
+    queryClient.clear()
+  })
+
   it('does not let a stale provisioning result overwrite a newer activation outcome', async () => {
     const provisioning = [deferred<'provisioned' | 'failed'>(), deferred<'provisioned' | 'failed'>()]
     let callIndex = 0

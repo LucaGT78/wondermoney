@@ -18,7 +18,7 @@ import { linkReceiptAttachment } from '@service/transaction/transaction-attachme
 import { transactionCreationService } from '@service/transaction/transaction-creation.service';
 import { STORAGE_OCR_PREFIX } from '@utils/constants';
 import { convertPDFToImage } from '@utils/documents';
-import { BadRequestError, FeatureDisabledError, InternalServerError, NotFoundError } from '@utils/errors';
+import { BadRequestError, ConflictError, FeatureDisabledError, InternalServerError, NotFoundError } from '@utils/errors';
 import logger from '@utils/logger';
 import { fromMimetypeToExtension } from '@utils/mimetype';
 import {
@@ -80,6 +80,10 @@ export async function confirmTransactionOCRImportAndCreateTransaction(req: Reque
     next(new NotFoundError('Transaction OCR import not found'));
     return;
   }
+  if (transactionOCRImport.status !== TransactionOCRImportStatus.STARTED) {
+    next(new ConflictError('Transaction OCR import has already been processed'));
+    return;
+  }
 
   const account = await DI.em.findOne(Account, {
     accountKey: accountId,
@@ -91,6 +95,26 @@ export async function confirmTransactionOCRImportAndCreateTransaction(req: Reque
   }
   await assertAccountWritable(DI.em, account, accountActor(req));
 
+  // Atomically claim the import before creating the transaction so concurrent confirms or a
+  // racing reject cannot produce duplicate transactions from the same receipt.
+  const claimed = await DI.em.nativeUpdate(
+    TransactionOCRImport,
+    {
+      appuserKey: req.user,
+      status: TransactionOCRImportStatus.STARTED,
+      transactionOCRImportKey: transactionOCRImportId,
+    },
+    {
+      accountKey: account,
+      status: TransactionOCRImportStatus.SUCCESS,
+    },
+  );
+  if (claimed === 0) {
+    next(new ConflictError('Transaction OCR import has already been processed'));
+    return;
+  }
+
+  let transactionCreated = false;
   try {
     const transaction = await transactionCreationService.createTransaction({
       accountId,
@@ -111,6 +135,7 @@ export async function confirmTransactionOCRImportAndCreateTransaction(req: Reque
       transactionMerchantName,
       transactionTypeId,
     });
+    transactionCreated = true;
 
     transactionOCRImport.transactionKey = transaction;
     transactionOCRImport.accountKey = account;
@@ -125,6 +150,25 @@ export async function confirmTransactionOCRImportAndCreateTransaction(req: Reque
 
     return res.sendStatus(201);
   } catch (err) {
+    if (!transactionCreated) {
+      try {
+        await DI.em.nativeUpdate(
+          TransactionOCRImport,
+          {
+            appuserKey: req.user,
+            status: TransactionOCRImportStatus.SUCCESS,
+            transactionKey: null,
+            transactionOCRImportKey: transactionOCRImportId,
+          },
+          {
+            accountKey: null,
+            status: TransactionOCRImportStatus.STARTED,
+          },
+        );
+      } catch (releaseError) { // no-excuse-ok: catch -- preserve the primary transaction creation error
+        logger.warn({ error: releaseError instanceof Error ? releaseError.message : String(releaseError), transactionOCRImportId }, 'Could not release OCR import claim after transaction creation failed');
+      }
+    }
     next(err);
     return;
   }
@@ -197,7 +241,6 @@ export async function createTransactionOCRImport(req: Request, res: Response, ne
   const recordFailure = async () => {
     if (!saved) return;
     transactionOCRImport.status = TransactionOCRImportStatus.FAILED;
-    transactionOCRImport.tokensSpent = 0;
     await save();
   };
 
@@ -279,9 +322,39 @@ export async function rejectTransactionOCRImport(req: Request, res: Response, ne
     next(new NotFoundError('Transaction OCR import not found'));
     return;
   }
+  if (transactionOCRImport.status === TransactionOCRImportStatus.SUCCESS) {
+    next(new ConflictError('Transaction OCR import has already been confirmed'));
+    return;
+  }
+  if (transactionOCRImport.status === TransactionOCRImportStatus.FAILED) {
+    return res.sendStatus(200);
+  }
 
-  transactionOCRImport.status = TransactionOCRImportStatus.FAILED;
-  await DI.em.persist(transactionOCRImport).flush();
+  const updated = await DI.em.nativeUpdate(
+    TransactionOCRImport,
+    {
+      appuserKey: req.user,
+      status: TransactionOCRImportStatus.STARTED,
+      transactionOCRImportKey: transactionOCRImportId,
+    },
+    {
+      status: TransactionOCRImportStatus.FAILED,
+    },
+  );
+  if (updated === 0) {
+    const current = await DI.em.findOne(
+      TransactionOCRImport,
+      {
+        appuserKey: req.user,
+        transactionOCRImportKey: transactionOCRImportId,
+      },
+      { refresh: true },
+    );
+    if (current?.status === TransactionOCRImportStatus.SUCCESS) {
+      next(new ConflictError('Transaction OCR import has already been confirmed'));
+      return;
+    }
+  }
   return res.sendStatus(200);
 }
 

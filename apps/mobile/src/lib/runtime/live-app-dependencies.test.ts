@@ -88,6 +88,17 @@ describe('createLiveAppDependencies', () => {
     expect(result).toMatchObject({ dependencies: { usesDefaultServer: true }, status: 'available' })
   })
 
+  it('falls back to the build default when a saved custom server URL has a subpath or is invalid', () => {
+    const result = createLiveAppDependencies({
+      EXPO_PUBLIC_APP_ENV: 'production',
+      EXPO_PUBLIC_API_BASE_URL: 'https://api.wonder.money',
+      EXPO_PUBLIC_POSTHOG_KEY: 'phc_test',
+    }, appState, jest.fn() as never, 'https://money.example.com/api')
+
+    expect(createApiAuthClient).toHaveBeenCalledWith({ baseUrl: 'https://api.wonder.money', scheme: 'wondermoney' })
+    expect(result).toMatchObject({ dependencies: { apiBaseUrl: 'https://api.wonder.money', usesDefaultServer: true }, status: 'available' })
+  })
+
   it('fails safely when the PostHog key is not a public project key', () => {
     expect(createLiveAppDependencies({
       EXPO_PUBLIC_APP_ENV: 'local',

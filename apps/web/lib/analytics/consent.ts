@@ -116,7 +116,7 @@ export function setGoogleTagsConsent(value: Choice) {
  */
 export function hasStoredChoice(which: TelemetrySwitch): boolean {
   const value = read(which === "analytics" ? ANALYTICS_CONSENT_KEY : CRASH_REPORTS_KEY);
-  return value !== null && value !== LEGACY_GRANTED;
+  return typeof value === "string" && value !== LEGACY_GRANTED;
 }
 
 function readUnsaved(): TelemetrySwitch[] {

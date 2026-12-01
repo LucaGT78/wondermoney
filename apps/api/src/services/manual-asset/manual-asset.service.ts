@@ -10,6 +10,7 @@ import { Tenant } from '@entity/Tenant';
 import { type CryptoWalletDto, markWalletPartsDeleted, walletOf } from '@service/crypto-wallet/wallet-parts';
 import { type CurrencyPair, loadRateTable, type RateScope, rateScope, type RateTable } from '@service/currency/exchange-rate';
 import { outstandingPrincipalsOn } from '@service/loan/loan-balance';
+import { LoanStatus } from '@service/loan/loan-types';
 import { getRef } from '@utils/em-helpers';
 import { BadRequestError, ConflictError, ERROR_CODE, ForbiddenError, NotFoundError } from '@utils/errors';
 import { Money } from '@utils/money';
@@ -315,7 +316,7 @@ export async function loadLinkedLoans(em: EntityManager, viewer: Pick<AssetViewe
   const assetsByKey = new Map(assets.map(({ asset }) => [asset.manualAssetKey, asset]));
   const loans = await em.find(
     Loan,
-    { deletedAt: undefined, ownerAppuserKey: { appuserKey: viewer.appuserKey }, securedAssetKey: { $in: assets.map(({ asset }) => asset) }, tenantKey: { tenantKey: viewer.tenantKey } },
+    { deletedAt: undefined, ownerAppuserKey: { appuserKey: viewer.appuserKey }, securedAssetKey: { $in: assets.map(({ asset }) => asset) }, status: LoanStatus.ACTIVE, tenantKey: { tenantKey: viewer.tenantKey } },
     { orderBy: { loanKey: 'ASC' }, populate: ['currencyKey'] },
   );
   if (loans.length === 0) return byAsset;

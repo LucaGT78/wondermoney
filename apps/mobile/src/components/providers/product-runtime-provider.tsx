@@ -342,6 +342,9 @@ export function ProductRuntimeProvider({
     }
     if (outcome === 'failed') {
       await auth.signOutLocal().catch(() => undefined)
+      // Re-check staleness across the async signOutLocal boundary so a newer activation
+      // started while signing out is never clobbered.
+      if (startVersion !== activationVersion.current || epoch !== epochCounter.current) return
       runtimeRef.current = null
       setRuntime(null)
       setActivationError('provision-failed')

@@ -104,7 +104,11 @@ export async function completeAuthAndRedirect(
   } catch (error) {
     // no-excuse-ok: catch -- best-effort rollback of an orphaned session;
     // the caller surfaces the failure to the user via a toast.
-    await signOutOnPurpose();
+    try {
+      await signOutOnPurpose();
+    } catch {
+      // Never mask the original provisioning error if rollback fails too.
+    }
     return { error, ok: false };
   }
 }

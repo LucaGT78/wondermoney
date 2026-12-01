@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 
 import { Account } from '@entity/Account';
 import { Transaction } from '@entity/Transaction';
+import { isBankLinkedAccount } from '@service/transaction/balance-chain.service';
 import { excludeExpired } from '@service/transaction/transaction-status';
 import { InternalServerError, NotFoundError } from '@utils/errors';
 import { getRecentTransactionsRequestSchema } from '@validators/account';
@@ -44,9 +45,9 @@ const TRANSFER_TYPES = new Set(['TRANSFER_IN', 'TRANSFER_OUT']);
 
 type RecentTransactionEntryType = 'persisted_transaction' | 'synthetic_initial_balance';
 
-/** Manual/offline accounts have neither an Open Banking requisition nor a bank account id. */
-function isManualAccount(account: Account): boolean {
-  return account.nordigenRequisitionKey == null && account.accountId == null;
+/** Manual/offline accounts have no bank provider link (Enable Banking, SimpleFIN, Nordigen) and no provider account id. */
+function isManualOfflineAccount(account: Account): boolean {
+  return !isBankLinkedAccount(account) && account.accountId == null;
 }
 
 /**
@@ -95,7 +96,7 @@ export async function getRecentTransactions(req: Request, res: Response) {
 
   // A manual account with no persisted activity yields a single synthetic opening row.
   // Never for Open Banking accounts, and never when real transactions exist.
-  if (transactions.length === 0 && isManualAccount(account)) {
+  if (transactions.length === 0 && isManualOfflineAccount(account)) {
     return res.json({ transactions: [buildSyntheticInitialBalance(account)] });
   }
 

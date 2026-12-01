@@ -427,4 +427,31 @@ describe('portfolio import finalize service', () => {
     expect(result).toMatchObject({ importedRows: 1, status: PortfolioImportSessionStatus.SUCCEEDED });
     expect(em.persist).toHaveBeenCalledWith(expect.objectContaining({ summaryJson: expect.objectContaining({ importMaintenanceError: 'maintenance failed' }) }));
   });
+
+  it('triggers maintenance only after the finalization transaction commits', async () => {
+    let inTransaction = false;
+    let seenInTransaction: boolean | undefined;
+    em.transactional.mockImplementationOnce(async (callback: (entityManager: typeof em) => Promise<unknown>) => {
+      inTransaction = true;
+      try {
+        return await callback(em);
+      } finally {
+        inTransaction = false;
+      }
+    });
+    mockFindOneForImport({ createdTransactions: { 'row-1': { internalTransactionId: 'row-1', transactionDate: new Date('2026-01-01T00:00:00.000Z'), transactionKey: 900 } } });
+    em.find.mockResolvedValueOnce([
+      { financialAssetKey: { symbol: 'ABC' }, importedFinancialTransactionKey: undefined, internalTransactionId: 'row-1', normalizedJson: { date: '2026-01-01', quantity: 2, settlementCurrencyCode: 'EUR', transactionType: 'BUY', unitPrice: 10 }, portfolioImportRowKey: 1, status: PortfolioImportRowStatus.READY },
+    ]);
+    createPortfolioTransaction.mockResolvedValue(undefined);
+    const triggerMaintenance = vi.fn().mockImplementation(() => {
+      seenInTransaction = inTransaction;
+      return Promise.resolve();
+    });
+
+    await service.finalizeImportSession({ importSessionId: 456 }, { triggerMaintenance });
+
+    expect(triggerMaintenance).toHaveBeenCalledTimes(1);
+    expect(seenInTransaction).toBe(false);
+  });
 });

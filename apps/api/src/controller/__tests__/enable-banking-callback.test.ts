@@ -31,6 +31,7 @@ vi.mock('@service/enable-banking/enable-banking-initial-accounts.service', () =>
 vi.mock('@service/account/account-initial-sync-enqueue.service', () => ({ AccountInitialSyncQueueError, default: { enqueue } }));
 vi.mock('@utils/logger', () => ({ default: logger }));
 
+import { EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
 import { ENABLE_BANKING_CALLBACK_REDIRECT_URL } from '@utils/constants';
 
 import { mockReq, mockRes } from '../../__tests__/__helpers__/mock-request';
@@ -106,6 +107,45 @@ describe('enableBankingCallback', () => {
     expect(exchangeSession).toHaveBeenCalledWith('code-123');
     expect(changeToLinked).toHaveBeenCalledWith(connection, 'session-abc', new Date('2027-06-01T00:00:00.000Z'), 7_776_000);
     expect(redirect).toHaveBeenCalledWith(ENABLE_BANKING_CALLBACK_REDIRECT_URL({ status: 'success' }));
+  });
+
+  it('does not clobber a LINKED connection to ERROR when the callback URL is reloaded with a spent code', async () => {
+    const connection = {
+      bankConnectionKey: { bankConnectionKey: 42 },
+      enableBankingConnectionKey: 42,
+      enableBankingCredentialKey: credentialEntity,
+      maxConsentValiditySeconds: 7_776_000,
+      status: EnableBankingConnectionStatus.LINKED,
+    };
+    findByState.mockResolvedValue(connection);
+    const { redirect, res } = createRes();
+
+    await enableBankingCallback(createReq({ code: 'spent-code', state: 'state-1' }), res);
+
+    expect(exchangeSession).not.toHaveBeenCalled();
+    expect(changeToError).not.toHaveBeenCalled();
+    expect(changeToLinked).not.toHaveBeenCalled();
+    expect(createInitialEnableBankingAccounts).not.toHaveBeenCalled();
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(redirect).toHaveBeenCalledWith(ENABLE_BANKING_CALLBACK_REDIRECT_URL({ status: 'success' }));
+  });
+
+  it('rejects a callback for an already-ERROR connection without calling exchangeSession', async () => {
+    const connection = {
+      bankConnectionKey: { bankConnectionKey: 42 },
+      enableBankingConnectionKey: 42,
+      enableBankingCredentialKey: credentialEntity,
+      maxConsentValiditySeconds: 7_776_000,
+      status: EnableBankingConnectionStatus.ERROR,
+    };
+    findByState.mockResolvedValue(connection);
+    const { redirect, res } = createRes();
+
+    await enableBankingCallback(createReq({ code: 'code-123', state: 'state-1' }), res);
+
+    expect(exchangeSession).not.toHaveBeenCalled();
+    expect(changeToError).not.toHaveBeenCalled();
+    expect(redirect).toHaveBeenCalledWith(ENABLE_BANKING_CALLBACK_REDIRECT_URL({ status: 'error' }));
   });
 
   // After a successful link, the callback persists Account rows from the session's

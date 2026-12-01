@@ -59,6 +59,7 @@ interface FinalizeDeps {
 class PortfolioImportFinalizeService {
   async finalizeImportSession(input: FinalizePortfolioImportSessionInput, deps: FinalizeDeps = {}): Promise<FinalizePortfolioImportSessionResult> {
     let committed: undefined | { importer: PortfolioImportSession['appuserKey']; importId: string; partial: boolean };
+    let maintenance: undefined | { earliestTransactionDate?: Date; portfolioId: number; session: PortfolioImportSession };
     const result = await DI.em.transactional(async (em) => {
       const session = await em.findOne(PortfolioImportSession, { deletedAt: undefined, portfolioImportSessionKey: input.importSessionId }, { lockMode: LockMode.PESSIMISTIC_WRITE, populate: ['appuserKey.currencyKey', 'portfolioKey', 'tenantKey', 'financialBrokerKey'] });
       if (!session) throw new NotFoundError('Import session not found');
@@ -243,10 +244,26 @@ class PortfolioImportFinalizeService {
         }
       }
       if (newlyImportedRows > 0 && deps.triggerMaintenance) {
-        try { await deps.triggerMaintenance({ earliestTransactionDate: earliestNewlyImportedDate, portfolioId: session.portfolioKey.portfolioKey }); } catch (error) { session.summaryJson = { ...(session.summaryJson ?? {}), importMaintenanceError: error instanceof Error ? error.message : 'Maintenance trigger failed' }; await em.persist(session).flush(); }
+        maintenance = { earliestTransactionDate: earliestNewlyImportedDate, portfolioId: session.portfolioKey.portfolioKey, session };
       }
       return { ...summary, status: session.status, terminalKind: sessionTerminalKind };
     }, { clear: true });
+    // Trigger maintenance *after* the transaction commits so queries on outer `DI.em` can see the
+    // newly imported `FinancialTransaction` rows under Postgres MVCC.
+    if (maintenance && deps.triggerMaintenance) {
+      try {
+        await deps.triggerMaintenance({ earliestTransactionDate: maintenance.earliestTransactionDate, portfolioId: maintenance.portfolioId });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Maintenance trigger failed';
+        const target = (await DI.em.findOne(PortfolioImportSession, { deletedAt: undefined, portfolioImportSessionKey: input.importSessionId })) ?? maintenance.session;
+        target.summaryJson = { ...(target.summaryJson ?? {}), importMaintenanceError: message };
+        try {
+          await DI.em.persist(target).flush();
+        } catch (persistError) { // no-excuse-ok: catch -- the import itself already committed
+          logger.warn({ error: persistError, importSessionId: input.importSessionId }, 'Could not persist portfolio import maintenance error');
+        }
+      }
+    }
     if (committed) {
       await recordServiceEvent(DI.em, committed.importer, 'import_committed', {
         format: 'broker_csv',

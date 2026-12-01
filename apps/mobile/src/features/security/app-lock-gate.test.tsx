@@ -58,4 +58,18 @@ describe('AppLockGate', () => {
     await fireEvent.press(view.getByRole('button', { name: 'Unlock' }))
     expect(view.queryByRole('alert')).not.toBeOnTheScreen()
   })
+
+  it('recovers from a thrown biometric error instead of leaving the button stuck pending', async () => {
+    mockAppLock = { isLoaded: true, enabled: true, locked: true, unlock: mockUnlock }
+    mockUnlock.mockRejectedValueOnce(new Error('native keychain error'))
+    const view = await renderGate()
+
+    await fireEvent.press(view.getByRole('button', { name: 'Unlock' }))
+    expect(view.getByRole('alert')).toHaveTextContent(/could not unlock/i)
+
+    mockUnlock.mockResolvedValueOnce(true)
+    await fireEvent.press(view.getByRole('button', { name: 'Unlock' }))
+    expect(mockUnlock).toHaveBeenCalledTimes(2)
+    expect(view.queryByRole('alert')).not.toBeOnTheScreen()
+  })
 })

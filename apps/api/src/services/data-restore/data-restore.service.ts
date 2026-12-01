@@ -248,17 +248,28 @@ export class DataRestoreService {
     const size = await this.storage.getObjectSize(progress.bucket, progress.key).catch(() => undefined);
     if (size === undefined) throw new ConflictError('The file has not been uploaded', ERROR_CODE.DATA_RESTORE_NOT_UPLOADED);
     if (size > RESTORE_LIMITS.maxArchiveBytes) {
-      await this.setPhase(operation.correlationId, { ...progress, error: { code: 'upload_too_large' }, phase: 'invalid' });
+      await this.setPhase(operation.correlationId, { ...progress, error: { code: 'upload_too_large' }, phase: 'invalid' }, ['upload', 'invalid', 'ready']);
       return this.view((await this.load(operation.correlationId))!);
     }
 
-    await this.em.transactional(async (tx) => {
-      const secrets = new OperationSecretService(tx, { now: () => this.now });
-      await secrets.discard([operation.correlationId]);
-      if (input.password !== undefined) await secrets.put(operation.correlationId, input.password, new Date(this.now.getTime() + PASSWORD_TTL_MS));
-    });
     const { error: _error, summary: _summary, ...rest } = progress;
-    await this.setPhase(operation.correlationId, { ...rest, phase: 'validate', size });
+    const moved = await this.setPhase(operation.correlationId, { ...rest, phase: 'validate', size }, ['upload', 'invalid', 'ready']);
+    if (!moved) {
+      const latest = await this.load(operation.correlationId);
+      if (latest) {
+        const latestView = await this.view(latest);
+        if (latestView.status === 'validating') return latestView;
+      }
+      throw new ConflictError('This restore cannot be validated now', ERROR_CODE.DATA_RESTORE_NOT_READY);
+    }
+    const { password } = input;
+    if (password !== undefined) {
+      await this.em.transactional(async (tx) => {
+        const secrets = new OperationSecretService(tx, { now: () => this.now });
+        await secrets.discard([operation.correlationId]);
+        await secrets.put(operation.correlationId, password, new Date(this.now.getTime() + PASSWORD_TTL_MS));
+      });
+    }
     await this.enqueue(operation.correlationId, 'validate');
     return this.view((await this.load(operation.correlationId))!);
   }
@@ -270,7 +281,15 @@ export class DataRestoreService {
     if (view.status === 'restoring' || view.status === 'restored') return view;
     if (view.status !== 'ready') throw new ConflictError('Validate the file before restoring it', ERROR_CODE.DATA_RESTORE_NOT_READY);
     await this.assertCanRestore(scope);
-    await this.setPhase(operation.correlationId, { ...progressOf(operation), phase: 'commit' });
+    const moved = await this.setPhase(operation.correlationId, { ...progressOf(operation), phase: 'commit' }, ['ready']);
+    if (!moved) {
+      const latest = await this.load(operation.correlationId);
+      if (latest) {
+        const latestView = await this.view(latest);
+        if (latestView.status === 'restoring' || latestView.status === 'restored') return latestView;
+      }
+      throw new ConflictError('Validate the file before restoring it', ERROR_CODE.DATA_RESTORE_NOT_READY);
+    }
     await this.enqueue(operation.correlationId, 'commit');
     return this.view((await this.load(operation.correlationId))!);
   }
@@ -288,38 +307,54 @@ export class DataRestoreService {
     const target = this.targetOf(operation);
     const stopHeartbeat = this.heartbeat(correlationId, queueJobId);
     try {
-      // The household is the one the restore was started in; its owner must still be its owner.
-      if ((await this.availability(target)).reason === 'owner_required') throw new RestoreRefused('owner_required');
-      const password = mode === 'validate' ? await this.secrets.read(correlationId) : await this.secrets.take(correlationId);
-      const bytes = await this.storage.getObjectBuffer(progress.bucket, progress.key);
-      const parsed = await readRestoreArchive(new Uint8Array(bytes), password ? { password } : {});
-      const outcome = await restoreHousehold(this.em.fork(), target, parsed, { deps: this.deps.restore ?? {}, dryRun: mode === 'validate' });
-      const done: RestoreProgress = { ...progress, appVersion: parsed.manifest.appVersion, encrypted: parsed.encrypted, exportedAt: parsed.manifest.exportedAt, phase: mode === 'validate' ? 'ready' : 'commit', summary: outcome.summary };
-      if (mode === 'validate') {
-        await this.requeue(correlationId, queueJobId, done);
-        return true;
-      }
-      await backgroundOperationService.heartbeatJob(correlationId, queueJobId, { progress: done as unknown as Record<string, unknown> });
-      await backgroundOperationService.finishJob(correlationId, queueJobId, { stage: `${DATA_RESTORE_OPERATION}:restored`, status: BackgroundOperationStatus.SUCCEEDED });
-      await this.afterRestore(correlationId, target, outcome);
-      return true;
-    } catch (error) {
-      const known = error instanceof RestoreError || error instanceof RestoreRefused;
-      const failure: DataRestoreError = error instanceof RestoreError ? { code: error.code, ...error.detail } : error instanceof RestoreRefused ? { code: error.code } : { code: 'internal' };
-      if (!known) {
-        logger.error({ correlationId, error, mode }, 'Restore failed');
-        Sentry.captureException(error, { tags: { job: DATA_RESTORE_OPERATION } });
-      }
-      if (mode === 'validate' && known) {
-        if (failure.code === 'password_incorrect') await this.secrets.discard([correlationId]);
-        await this.requeue(correlationId, queueJobId, { ...progress, error: failure, phase: 'invalid' });
+      let outcome: Awaited<ReturnType<typeof restoreHousehold>>;
+      let done: RestoreProgress;
+      try {
+        // The household is the one the restore was started in; its owner must still be its owner.
+        if ((await this.availability(target)).reason === 'owner_required') throw new RestoreRefused('owner_required');
+        const password = mode === 'validate' ? await this.secrets.read(correlationId) : await this.secrets.take(correlationId);
+        const bytes = await this.storage.getObjectBuffer(progress.bucket, progress.key);
+        const parsed = await readRestoreArchive(new Uint8Array(bytes), password ? { password } : {});
+        outcome = await restoreHousehold(this.em.fork(), target, parsed, { deps: this.deps.restore ?? {}, dryRun: mode === 'validate' });
+        done = { ...progress, appVersion: parsed.manifest.appVersion, encrypted: parsed.encrypted, exportedAt: parsed.manifest.exportedAt, phase: mode === 'validate' ? 'ready' : 'commit', summary: outcome.summary };
+        if (mode === 'validate') {
+          await this.requeue(correlationId, queueJobId, done);
+          return true;
+        }
+      } catch (error) {
+        const known = error instanceof RestoreError || error instanceof RestoreRefused;
+        const failure: DataRestoreError = error instanceof RestoreError ? { code: error.code, ...error.detail } : error instanceof RestoreRefused ? { code: error.code } : { code: 'internal' };
+        if (!known) {
+          logger.error({ correlationId, error, mode }, 'Restore failed');
+          Sentry.captureException(error, { tags: { job: DATA_RESTORE_OPERATION } });
+        }
+        if (mode === 'validate' && known) {
+          if (failure.code === 'password_incorrect') await this.secrets.discard([correlationId]);
+          await this.requeue(correlationId, queueJobId, { ...progress, error: failure, phase: 'invalid' });
+          return false;
+        }
+        await backgroundOperationService.heartbeatJob(correlationId, queueJobId, { progress: { ...progress, error: failure } });
+        await backgroundOperationService.finishJob(correlationId, queueJobId, { errorCode: `${DATA_RESTORE_OPERATION}:${failure.code}`, stage: `${DATA_RESTORE_OPERATION}:failed`, status: BackgroundOperationStatus.FAILED });
+        await this.secrets.discard([correlationId]).catch(() => undefined);
+        await this.deleteUpload(correlationId);
         return false;
       }
-      await backgroundOperationService.heartbeatJob(correlationId, queueJobId, { progress: { ...progress, error: failure } });
-      await backgroundOperationService.finishJob(correlationId, queueJobId, { errorCode: `${DATA_RESTORE_OPERATION}:${failure.code}`, stage: `${DATA_RESTORE_OPERATION}:failed`, status: BackgroundOperationStatus.FAILED });
-      await this.secrets.discard([correlationId]).catch(() => undefined);
-      await this.deleteUpload(correlationId);
-      return false;
+
+      // `restoreHousehold` has already committed all household data in Postgres; never overwrite
+      // the operation to `FAILED` if a post-commit bookkeeping write hits a transient error.
+      try {
+        await backgroundOperationService.heartbeatJob(correlationId, queueJobId, { progress: done as unknown as Record<string, unknown> });
+      } catch (error) {
+        logger.warn({ correlationId, error }, 'Restore progress update failed after household commit');
+      }
+      try {
+        await backgroundOperationService.finishJob(correlationId, queueJobId, { stage: `${DATA_RESTORE_OPERATION}:restored`, status: BackgroundOperationStatus.SUCCEEDED });
+      } catch (error) {
+        logger.error({ correlationId, error }, 'Restore committed household data but finishJob failed');
+        Sentry.captureException(error, { tags: { job: DATA_RESTORE_OPERATION } });
+      }
+      await this.afterRestore(correlationId, target, outcome);
+      return true;
     } finally {
       stopHeartbeat();
     }
@@ -436,13 +471,16 @@ export class DataRestoreService {
     );
   }
 
-  /** Move a waiting attempt to `progress.phase`, restarting its window. */
-  private async setPhase(correlationId: string, progress: RestoreProgress): Promise<void> {
-    await this.em.getConnection().execute(
+  /** Move a waiting attempt to `progress.phase`, restarting its window; returns false if the phase moved first. */
+  private async setPhase(correlationId: string, progress: RestoreProgress, expectedPhases: readonly Phase[]): Promise<boolean> {
+    const placeholders = expectedPhases.map(() => '?').join(', ');
+    const rows = await this.em.getConnection().execute<{ background_operation_key: number }[]>(
       `update background_operation set progress = ?, stage = ?, queued_at = ?, queue_job_id = null, updated_at = now()
-       where correlation_id = ? and status = 'queued' and deleted_at is null`,
-      [JSON.stringify(progress), `${DATA_RESTORE_OPERATION}:${progress.phase}`, this.now, correlationId],
+       where correlation_id = ? and status = 'queued' and deleted_at is null and progress->>'phase' in (${placeholders})
+       returning background_operation_key`,
+      [JSON.stringify(progress), `${DATA_RESTORE_OPERATION}:${progress.phase}`, this.now, correlationId, ...expectedPhases],
     );
+    return rows.length > 0;
   }
 
   private targetOf(operation: BackgroundOperation): RestoreTarget {

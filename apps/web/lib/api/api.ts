@@ -2,6 +2,7 @@ import Axios, { type InternalAxiosRequestConfig } from "axios";
 
 import { attachRateLimitInfo } from "@/lib/api/rate-limit";
 import { authClient } from "@/lib/auth/client";
+import { hasSignedOut } from "@/lib/auth/sign-out-state";
 import { env } from "@/lib/utils/env";
 
 type AuthRetryRequestConfig = InternalAxiosRequestConfig & {
@@ -78,7 +79,8 @@ api.interceptors.response.use(
       !originalRequest ||
       !isBrowserRequest() ||
       !isGetRequest(originalRequest) ||
-      originalRequest._authRetry
+      originalRequest._authRetry ||
+      hasSignedOut()
     ) {
       throw error;
     }
@@ -86,7 +88,7 @@ api.interceptors.response.use(
     originalRequest._authRetry = true;
 
     const hasValidSession = await revalidateSession();
-    if (!hasValidSession) {
+    if (!hasValidSession || hasSignedOut()) {
       throw error;
     }
 
