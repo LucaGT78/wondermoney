@@ -88,7 +88,7 @@ export function buildFamilyAllowanceGuide(locale: Lang) {
 	// The reference income: the household's income over the children plus one.
 	const flow: GuideFigure[] = [
 		{ label: guide("labels.income"), value: values.income, icon: Coins },
-		{ label: guide("labels.divisor"), value: values.divisor, detail: values.count, icon: Users },
+		{ label: guide("labels.divisor"), value: values.divisor, icon: Users },
 		{ label: guide("labels.reference"), value: values.reference, detail: tool("bands.value", values), icon: Percent },
 	];
 	const flowOperators = ["÷", "="] as const;
