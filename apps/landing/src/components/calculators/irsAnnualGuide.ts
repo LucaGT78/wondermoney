@@ -96,7 +96,8 @@ export function buildIrsAnnualGuide(locale: Lang): IrsAnnualGuideContent {
     {
       result: variable(guide("methodBalanceTerm"), ids.settlement),
       expression: [
-        variable(tool("result.tax"), ids.brackets),
+        // The coleta before the deductions, so the line reads like the calculator's ledger.
+        variable(tool("result.taxBeforeDeductions"), ids.brackets),
         operator("−"),
         variable(tool("result.deductionsFromTax"), ids.deductions),
         operator("−"),
