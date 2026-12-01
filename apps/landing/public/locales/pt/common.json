@@ -511,7 +511,7 @@
       "subtitle": "Calcula o escalão do abono de família a partir dos rendimentos e da composição do teu agregado e vê o que cada criança traz por mês e por ano.",
       "description": "Estima o abono de família com o rendimento do agregado e a idade dos filhos: escalão, valor por criança, majorações e total mensal e anual.",
       "pageTitle": "Simulador do abono de família 2026",
-      "pageDescription": "Estima o abono de família de 2026 com o rendimento do agregado e a idade das crianças: escalão, valor por criança, segunda criança, família monoparental e total mensal e anual.",
+      "pageDescription": "Estima o abono de família de 2026 com o rendimento do agregado e a idade dos filhos: escalão, valor por criança e total mensal e anual.",
       "fields": {
         "income": "Rendimentos anuais do agregado ({{year}})",
         "singleParent": "Só um adulto é responsável pelas crianças"

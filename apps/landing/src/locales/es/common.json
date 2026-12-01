@@ -511,7 +511,7 @@
       "subtitle": "Calcula el tramo del abono de familia a partir de los ingresos y la composición de tu hogar y mira lo que aporta cada hijo al mes y al año.",
       "description": "Estima el abono de familia con los ingresos del hogar y la edad de los hijos: tramo, importe por hijo, majoraciones y total mensual y anual.",
       "pageTitle": "Calculadora del abono de familia 2026",
-      "pageDescription": "Estima el abono de familia de 2026 con los ingresos del hogar y la edad de los hijos: tramo, importe por hijo, segundo hijo, familia monoparental y total mensual y anual.",
+      "pageDescription": "Estima el abono de familia de 2026 con los ingresos del hogar y la edad de los hijos: tramo, importe por hijo y total mensual y anual.",
       "fields": {
         "income": "Ingresos anuales del hogar ({{year}})",
         "singleParent": "Solo un adulto es responsable de los hijos"

@@ -511,7 +511,7 @@
       "subtitle": "Calcola la fascia dell'assegno familiare portoghese dal reddito e dalla composizione del tuo nucleo e vedi quanto porta ogni figlio al mese e all'anno.",
       "description": "Stima l'assegno familiare portoghese dal reddito del nucleo e dall'età dei figli: fascia, importo per figlio, maggiorazioni e totale mensile e annuale.",
       "pageTitle": "Calcolatore assegno familiare 2026",
-      "pageDescription": "Stima l'abono de família 2026 dal reddito del nucleo e dall'età dei figli: fascia, importo per figlio, secondo figlio, famiglia monoparentale e totale mensile e annuale.",
+      "pageDescription": "Stima l'abono de família 2026 dal reddito del nucleo e dall'età dei figli: fascia, importo per figlio e totale mensile e annuale.",
       "fields": {
         "income": "Reddito annuo del nucleo ({{year}})",
         "singleParent": "Un solo adulto è responsabile dei figli"

@@ -513,7 +513,7 @@ self.__WM_TRANSLATIONS__.de = {
       "subtitle": "Ermitteln Sie aus dem Einkommen und der Zusammensetzung Ihres Haushalts die Stufe des portugiesischen Kindergelds und sehen Sie, was jedes Kind im Monat und im Jahr bringt.",
       "description": "Schätzen Sie das portugiesische Kindergeld aus dem Haushaltseinkommen und dem Alter der Kinder: Stufe, Betrag je Kind, Zuschläge sowie Monats- und Jahressumme.",
       "pageTitle": "Portugiesisches Kindergeld berechnen 2026",
-      "pageDescription": "Schätzen Sie das Abono de Família 2026 aus dem Einkommen Ihres Haushalts und dem Alter der Kinder: Stufe, Betrag je Kind, zweites Kind, Alleinerziehende und Monats- und Jahressumme.",
+      "pageDescription": "Schätzen Sie das Abono de Família 2026 aus dem Haushaltseinkommen und dem Alter der Kinder: Stufe, Betrag je Kind und Summe pro Monat und Jahr.",
       "fields": {
         "income": "Jahreseinkommen des Haushalts ({{year}})",
         "singleParent": "Nur ein Erwachsener ist für die Kinder verantwortlich"
@@ -521,6 +521,9 @@ self.__WM_TRANSLATIONS__.de = {
       "help": {
         "income": "Die Summe der Bruttojahreseinkommen aller Haushaltsmitglieder, vor Steuern und Beiträgen. Die Sozialversicherung betrachtet die Einkommen des Jahres vor dem Antrag.",
         "singleParent": "Ankreuzen, wenn die Kinder nur bei Ihnen oder bei einem einzigen verantwortlichen Erwachsenen leben. Jedes Kind zählt dann 50 % mehr."
+      },
+      "household": {
+        "title": "Zusammensetzung des Haushalts"
       },
       "children": {
         "title": "Kinder und Jugendliche mit Anspruch",

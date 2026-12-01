@@ -513,7 +513,7 @@ self.__WM_TRANSLATIONS__.pt = {
       "subtitle": "Calcula o escalão do abono de família a partir dos rendimentos e da composição do teu agregado e vê o que cada criança traz por mês e por ano.",
       "description": "Estima o abono de família com o rendimento do agregado e a idade dos filhos: escalão, valor por criança, majorações e total mensal e anual.",
       "pageTitle": "Simulador do abono de família 2026",
-      "pageDescription": "Estima o abono de família de 2026 com o rendimento do agregado e a idade das crianças: escalão, valor por criança, segunda criança, família monoparental e total mensal e anual.",
+      "pageDescription": "Estima o abono de família de 2026 com o rendimento do agregado e a idade dos filhos: escalão, valor por criança e total mensal e anual.",
       "fields": {
         "income": "Rendimentos anuais do agregado ({{year}})",
         "singleParent": "Só um adulto é responsável pelas crianças"
@@ -521,6 +521,9 @@ self.__WM_TRANSLATIONS__.pt = {
       "help": {
         "income": "A soma dos rendimentos anuais ilíquidos de todos os elementos do agregado, antes de impostos e contribuições. A Segurança Social olha para os rendimentos do ano anterior ao pedido.",
         "singleParent": "Marca se as crianças vivem só contigo ou com um único adulto responsável. Cada criança vale então 50% a mais."
+      },
+      "household": {
+        "title": "Composição do agregado"
       },
       "children": {
         "title": "Crianças e jovens com direito ao abono",
@@ -581,7 +584,7 @@ self.__WM_TRANSLATIONS__.pt = {
         "method": {
           "reference": "Somam-se os rendimentos anuais de todos os elementos do agregado e divide-se pelo número de crianças com direito ao abono mais um. É o passo que a Segurança Social descreve no guia prático do abono.",
           "bands": "O resultado compara-se com 0,5, 1, 1,7 e 2,5 vezes o IAS vezes 14. Com o IAS de {{incomeYear}}, de {{ias}}, o 1.º escalão vai até {{firstLimit}} e o 4.º até {{fourthLimit}}; acima disso, o 5.º escalão não dá abono.",
-          "amounts": "Cada criança recebe o valor do escalão para a sua idade: até 36 meses, de 37 a 72 meses ou mais de 72 meses. No 4.º escalão, a partir dos 72 meses já não há abono.",
+          "amounts": "Cada criança recebe o valor do escalão para a idade que tem: até 36 meses, de 37 a 72 meses ou mais de 72 meses. No 4.º escalão, a partir dos 72 meses já não há abono.",
           "secondChild": "A segunda criança e as seguintes, enquanto tiverem 36 meses ou menos, somam a majoração do quadro das majorações, mais abaixo. O valor depende de o agregado ter duas crianças ou mais de duas, e a criança mais velha é a primeira titular, por isso não conta para este aumento.",
           "singleParent": "Numa família monoparental cada criança vale mais 50%: no 1.º escalão, até aos 36 meses, {{singleBase}} passam a {{singleTotal}}. O acréscimo aplica-se também à majoração da segunda criança.",
           "annual": "O abono é pago todos os meses, {{payments}} vezes num ano. Em setembro, as crianças entre os 6 e os 16 anos do 1.º escalão que estejam a estudar recebem o abono a dobrar, o que não entra nesta conta."

@@ -513,7 +513,7 @@ self.__WM_TRANSLATIONS__.en = {
       "subtitle": "Work out which band your household falls in from its income and children, and see what each child brings a month and a year.",
       "description": "Estimate Portugal's family allowance from the household's income and the children's ages: the band, each child's amount, the increases and the monthly and yearly totals.",
       "pageTitle": "Portugal family allowance calculator 2026",
-      "pageDescription": "Estimate the 2026 abono de família from your household income and your children's ages: the band, each child's amount, the second child, single parents, and the monthly and yearly totals.",
+      "pageDescription": "Estimate the 2026 abono de família from your household income and your children's ages: the band, each child's amount and the monthly and yearly totals.",
       "fields": {
         "income": "Household income for {{year}}",
         "singleParent": "One adult is responsible for the children"
@@ -521,6 +521,9 @@ self.__WM_TRANSLATIONS__.en = {
       "help": {
         "income": "Every member's gross annual income, before tax and contributions. Social Security looks at the income of the year before the request.",
         "singleParent": "Tick if the children live with you alone or with a single responsible adult. Each child is then worth 50% more."
+      },
+      "household": {
+        "title": "Household composition"
       },
       "children": {
         "title": "Children and young people entitled to the allowance",

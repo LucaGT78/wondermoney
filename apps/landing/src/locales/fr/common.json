@@ -511,7 +511,7 @@
       "subtitle": "Calculez la tranche de l'allocation familiale portugaise à partir des revenus et de la composition de votre foyer, et voyez ce que chaque enfant apporte par mois et par an.",
       "description": "Estimez l'allocation familiale portugaise à partir des revenus du foyer et de l'âge des enfants : tranche, montant par enfant, majorations et total mensuel et annuel.",
       "pageTitle": "Calculateur d'allocations familiales 2026",
-      "pageDescription": "Estimez l'abono de família 2026 à partir des revenus de votre foyer et de l'âge de vos enfants : tranche, montant par enfant, deuxième enfant, famille monoparentale et total mensuel et annuel.",
+      "pageDescription": "Estimez l'abono de família 2026 selon les revenus de votre foyer et l'âge de vos enfants : tranche, montant par enfant et total mensuel et annuel.",
       "fields": {
         "income": "Revenus annuels du foyer ({{year}})",
         "singleParent": "Un seul adulte est responsable des enfants"
