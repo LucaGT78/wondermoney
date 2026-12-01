@@ -5,7 +5,7 @@
  * the calculator starts from, and the tables from the same module, so a new Portaria updates
  * the page with the calculator.
  */
-import { Baby, Coins, Family, HandCoins, Percent, UserRound } from "lucide-react";
+import { Baby, CalendarClock, Coins, HandCoins, Percent, Users } from "lucide-react";
 import {
 	AGE_GROUPS,
 	FAMILY_ALLOWANCE_EXAMPLE,
@@ -88,7 +88,7 @@ export function buildFamilyAllowanceGuide(locale: Lang) {
 	// The reference income: the household's income over the children plus one.
 	const flow: GuideFigure[] = [
 		{ label: guide("labels.income"), value: values.income, icon: Coins },
-		{ label: guide("labels.divisor"), value: values.divisor, detail: values.count, icon: Family },
+		{ label: guide("labels.divisor"), value: values.divisor, detail: values.count, icon: Users },
 		{ label: guide("labels.reference"), value: values.reference, detail: tool("bands.value", values), icon: Percent },
 	];
 	const flowOperators = ["÷", "="] as const;
@@ -109,7 +109,7 @@ export function buildFamilyAllowanceGuide(locale: Lang) {
 			shareLabel: `${share(child.monthlyCents)}%`,
 		})),
 		{ label: tool("result.monthlyTotal"), value: values.monthly, icon: HandCoins },
-		{ label: tool("result.annualTotal"), value: values.annual, icon: UserRound },
+		{ label: tool("result.annualTotal"), value: values.annual, icon: CalendarClock },
 	];
 
 	const formulas: GuideFormulaLine[] = [
