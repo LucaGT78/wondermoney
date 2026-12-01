@@ -1,5 +1,6 @@
 import {
 	ArrowLeftRight,
+	Baby,
 	BadgePercent,
 	Banknote,
 	Briefcase,
@@ -282,6 +283,14 @@ export const TOOLS_CATALOG = [
 		icon: Landmark,
 		comparator: true,
 		related: ["toolRemuneratedAccounts", "toolHouseholdBudget", "toolEmergencyFund", "toolSavingsRate"],
+	},
+	{
+		key: "childcare",
+		routeId: "toolChildcare",
+		group: "budgetAndSave",
+		icon: Baby,
+		subgroup: "planAndSave",
+		related: ["toolHouseholdBudget", "toolNetSalary", "toolSavingsGoal"],
 	},
 	// Borrow and buy a home
 	{
