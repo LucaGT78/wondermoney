@@ -415,6 +415,14 @@ export const TOOLS_CATALOG = [
 		subgroup: "buyingAndTaxes",
 		related: ["toolHouseholdBudget", "toolBuyVsRent", "toolPropertyTax"],
 	},
+	{
+		key: "porta65",
+		routeId: "toolPorta65",
+		group: "borrowAndBuyHome",
+		icon: House,
+		subgroup: "buyingAndTaxes",
+		related: ["toolHouseholdBudget", "toolRentUpdate", "toolBuyVsRent"],
+	},
 	// Invest and grow
 	{
 		key: "compoundInterest",

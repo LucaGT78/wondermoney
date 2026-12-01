@@ -6921,6 +6921,188 @@
       "nextStepHeadline": "Dall'IRS al tuo budget",
       "nextStepDescription": "Rimborso o imposta da pagare, WonderMoney mostra quanto vale al mese e ti aiuta a pianificare il resto dell'anno.",
       "nextStepCta": "Inserisci l'IRS nel budget"
+    },
+    "porta65": {
+      "title": "Simulatore Porta 65 Jovem",
+      "shortName": "Porta 65 Jovem",
+      "description": "Scopri quali condizioni del Porta 65 Jovem rispetta il tuo nucleo, quanta sovvenzione mensile puoi ricevere e quanto ti resta da pagare d’affitto.",
+      "pageTitle": "Simulatore Porta 65 Jovem 2026",
+      "pageDescription": "Stima il sostegno all’affitto del Porta 65 Jovem: le condizioni, il tasso di sforzo, la rendita di riferimento del comune e l’affitto che ti resta.",
+      "subtitle": "Indica l’età, il nucleo, il reddito, il comune e l’affitto che pensi di pagare. Vedi condizione per condizione cosa rispetti, il sostegno indicativo e quanto resta a carico tuo.",
+      "years": "anni",
+      "fields": {
+        "applicantAge": "La tua età",
+        "monthlyIncome": "Reddito lordo mensile del nucleo",
+        "municipality": "Comune",
+        "referenceRent": "Rendita di riferimento del comune",
+        "typology": "Tipologia della casa",
+        "rent": "Affitto mensile"
+      },
+      "help": {
+        "applicantAge": "L’età il primo giorno del mese in cui presenti la domanda (articolo 7, comma 6, della Portaria n.º 277-A/2010).",
+        "household": "Contano solo i giovani richiedenti (dai 18 ai 35 anni, e in una coppia uno fino ai 37) e i loro familiari a carico : figli, figliastri e fratelli senza reddito. Non includere altre persone che vivono con te.",
+        "monthlyIncome": "La somma dei redditi lordi delle categorie A e B di tutti i membri, al mese. Per le prestazioni di servizi con ricevuta conta il 70 % di quel valore.",
+        "municipality": "Il comune della casa che vuoi affittare. La tabella ufficiale della rendita di riferimento del {{year}} copre tutti i 308 comuni.",
+        "referenceRent": "La rendita di riferimento della tua tipologia nel tuo comune, come appare nella tabella del Portal da Habitação.",
+        "typology": "La T della casa. Un nucleo di questa dimensione ammette fino alla {{maxTypology}}.",
+        "rent": "L’affitto che pensi di pagare, senza spese e senza condominio."
+      },
+      "household": {
+        "title": "Nucleo",
+        "person": "Età della persona {{index}}",
+        "remove": "Rimuovi la persona {{index}}",
+        "removeLabel": "Rimuovi",
+        "add": "Aggiungi persona",
+        "roleCandidate": "Conta come giovane richiedente.",
+        "roleDependent": "Conta come familiare a carico.",
+        "roleOther": "Non entra nel nucleo giovane del programma."
+      },
+      "municipalities": {
+        "manual": "Altro comune",
+        "manualOption": "Altro comune (inserisco la rendita di riferimento)"
+      },
+      "typologies": {
+        "t0": "T0",
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5"
+      },
+      "bands": {
+        "1": "1ª fascia",
+        "2": "2ª fascia",
+        "3": "3ª fascia"
+      },
+      "errors": {
+        "required": "Inserisci un numero valido.",
+        "negative": "Inserisci un numero positivo.",
+        "tooSmall": "Inserisci un valore valido per questo campo.",
+        "tooLarge": "Inserisci un valore fino a {{max}}.",
+        "unknown": "Scegli un’opzione dell’elenco.",
+        "summary": "Controlla i campi segnalati per vedere la stima."
+      },
+      "conditions": {
+        "title": "Le condizioni del programma",
+        "note": "Le condizioni richieste dal programma sono qui, una per una. Quelle da confermare non entrano nella stima : la domanda deve dimostrarle.",
+        "age": {
+          "label": "Età tra 18 e 35 anni",
+          "met": "Rispettata. Il programma sostiene i giovani dai {{minAge}} ai {{maxAge}} anni, e in una coppia un membro può avere fino a {{coupleMaxAge}} anni.",
+          "unmet": "Non rispettata. Possono presentare domanda solo i giovani dai {{minAge}} ai {{maxAge}} anni, e in una coppia uno fino a {{coupleMaxAge}} anni (articolo 4 del Decreto-Lei n.º 308/2007)."
+        },
+        "typology": {
+          "label": "Tipologia adatta al nucleo",
+          "met": "Rispettata. Una casa {{typology}} è adatta a un nucleo di {{members}} persone.",
+          "unmet": "Non rispettata. Per {{members}} persone la tipologia arriva solo alla {{maxTypology}} (Quadro III della Portaria n.º 277-A/2010)."
+        },
+        "effortRate": {
+          "label": "Affitto entro il 60 % del reddito",
+          "met": "Rispettata. Un affitto di {{rent}} è il {{effortRate}} del reddito di {{income}} ; il limite è il {{effortLimit}}.",
+          "unmet": "Non rispettata. Un affitto di {{rent}} pesa per il {{effortRate}} del reddito di {{income}}; il massimo è il {{effortLimit}} (articolo 7, comma 1, lettera e))."
+        },
+        "incomeRmmg": {
+          "label": "Reddito corretto entro {{rmmgMultiple}} salari minimi",
+          "met": "Rispettata. Il reddito corretto è {{correctedIncome}} e il limite è {{incomeRmmgLimit}} ({{rmmgMultiple}} volte il salario minimo di {{rmmg}}).",
+          "unmet": "Non rispettata. Il reddito corretto è {{correctedIncome}}, sopra il limite di {{incomeRmmgLimit}} ({{rmmgMultiple}} volte il salario minimo di {{rmmg}}, articolo 7, comma 1, lettera f))."
+        },
+        "incomeReference": {
+          "label": "Reddito entro {{referenceMultiple}} rendite di riferimento",
+          "met": "Rispettata. Il reddito di {{income}} resta sotto il limite di {{incomeReferenceLimit}}, quattro volte la rendita di riferimento.",
+          "unmet": "Non rispettata. Il reddito di {{income}} supera il limite di {{incomeReferenceLimit}}, quattro volte la rendita di riferimento (articolo 7, comma 1, lettera d))."
+        },
+        "rentReference": {
+          "label": "Affitto entro la rendita di riferimento",
+          "met": "Rispettata. Un affitto di {{rent}} sta nella rendita di riferimento di {{referenceRent}}.",
+          "warning": "Sopra il riferimento. Il sostegno si calcola su {{referenceRent}}, non sui {{rent}} dell’affitto."
+        },
+        "otherHome": {
+          "label": "Nessuno è proprietario o affittuario di un’altra casa",
+          "check": "Da confermare nella domanda : nessun membro può essere proprietario o affittuario di un’altra casa per abitazione (articolo 7, comma 1, lettera b))."
+        },
+        "landlord": {
+          "label": "Nessuno è parente del locatore",
+          "check": "Da confermare : nessun membro può essere parente o affine del locatore, in linea retta o collaterale (articolo 7, comma 1, lettera c))."
+        }
+      },
+      "result": {
+        "subsidy": "Sostegno mensile stimato",
+        "subsidyNone": "Nessun sostegno con questi dati",
+        "outOfPocket": "Affitto che ti resta",
+        "subsidyBase": "Base del calcolo (la minore tra l’affitto e il riferimento)",
+        "referenceRent": "Rendita di riferimento ({{typology}})",
+        "referenceRentShort": "Rendita di riferimento",
+        "percentageLabel": "Percentuale di sostegno",
+        "effortRate": "Tasso di sforzo",
+        "correctedIncome": "Reddito mensile corretto",
+        "score": "Punteggio stimato",
+        "band": "Fascia e percentuale",
+        "tableNote": "Rendita di riferimento di {{municipality}} ({{typology}}) : {{referenceRent}}. Tabella ufficiale del {{year}}, letta il {{date}}.",
+        "manualNote": "La rendita di riferimento che hai inserito : {{referenceRent}}. Non viene dalla tabella ufficiale, che copre i 308 comuni per tipologia.",
+        "periodNote": "{{percentage}} è la percentuale della {{band}} nei primi {{monthsPerApplication}} mesi di sostegno ; il programma paga fino a {{maxMonths}} mesi, con la percentuale che scende ogni 12.",
+        "coverage": "Stima indicativa : l’IHRU decide la domanda, il punteggio e l’assegnazione, per ordine di reddito e nucleo e entro il bilancio dell’anno. Non copre le liste d’attesa, le condizioni del locatore, le maggiorazioni per le aree storiche o dell’interno, i familiari con disabilità e il rinnovo annuale. Non è una garanzia di sostegno."
+      },
+      "guide": {
+        "exampleTitle": "Esempio pratico",
+        "example": "Una coppia di {{applicantAge}} e {{partnerAge}} anni con un figlio di {{childAge}} anni, {{members}} persone, guadagna {{income}} al mese e vuole affittare un {{typology}} nel comune di {{municipality}} per {{rent}}. La rendita di riferimento è {{referenceRent}}, il tasso di sforzo è {{effortRate}} e il reddito corretto {{correctedIncome}}. Il punteggio arriva a {{score}} punti, che danno la {{band}} e il {{percentage}} : il sostegno è {{subsidy}} al mese e l’affitto resta a {{outOfPocket}}.",
+        "flowCaption": "Il sostegno è la percentuale applicata alla minore delle due rendite.",
+        "breakdownCaption": "Lo sforzo, il punteggio e quanto resta a carico tuo.",
+        "methodTitle": "Come si calcola",
+        "formulasLabel": "Formule",
+        "terms": {
+          "base": "Base del calcolo",
+          "percentage": "Percentuale di sostegno",
+          "band": "Fascia",
+          "household": "Nucleo",
+          "effortRate": "Tasso di sforzo",
+          "income": "Reddito mensile",
+          "rent": "Affitto",
+          "scale": "Scala di equivalenza",
+          "typology": "Tipologia"
+        },
+        "method": {
+          "base": "Il programma applica la percentuale alla minore delle due rendite : quella che pagherai e la rendita massima di riferimento del comune per la tipologia. Se il tuo affitto è più alto, il sostegno non cresce con lui.",
+          "percentage": "La percentuale viene dal Quadro I della Portaria n.º 277-A/2010 : 50 %, 40 % o 30 % per i primi 12 mesi, secondo la fascia in cui cade il punteggio della domanda.",
+          "band": "Il punteggio del Quadro V somma quattro criteri, fino a 240 punti : il nucleo (fino a 90), il tasso di sforzo (fino a 90), il reddito (fino a 30) e l’affitto (fino a 30). Da 120 punti in su è la 1ª fascia, da 90 a 120 la 2ª e sotto 90 la 3ª.",
+          "household": "Il nucleo dà 1 nella scala al primo adulto, 0,7 a ciascuno degli altri e 0,25 a ogni familiare a carico, più 0,25 per ogni familiare a carico in una famiglia monoparentale. Ogni punto di scala vale 30 punti, fino a 90. Nell’esempio, {{members}} persone danno la scala {{scale}} e {{householdPoints}} punti.",
+          "effortRate": "Il tasso di sforzo è l’affitto sul reddito lordo mensile, senza correzione, e il limite è il 60 % : sopra, la domanda non passa. Il criterio B vale la proporzione tra il tuo tasso e quel limite, fino a 90 punti ; nell’esempio, {{effortRate}} dà {{effortPoints}} punti.",
+          "income": "Il reddito mensile corretto non può superare quattro volte il salario minimo di {{rmmg}}, cioè {{incomeRmmgLimit}}, né quattro volte la rendita di riferimento, {{incomeReferenceLimit}}. Il criterio C dà 30 punti sotto 2,5 rendite di riferimento, 20 tra 2,5 e 3,5 e 10 sopra.",
+          "rent": "Il criterio D confronta l’affitto con la rendita di riferimento : fino al 50 % vale 30 punti ; sopra, ogni punto percentuale ne toglie, e dal 100 % non vale nessun punto.",
+          "scale": "La scala di equivalenza pesa 1 per il primo adulto, 0,7 per ogni altro adulto e 0,25 per ogni familiare a carico (articolo 5, comma 3, del Decreto-Lei n.º 308/2007). Nell’esempio, {{income}} diviso per {{scale}} dà {{correctedIncome}}.",
+          "typology": "La tipologia ammessa dipende dalla dimensione del nucleo (Quadro III) : fino a due persone T2 ; tre T3 ; quattro T4 ; cinque T5 ; sei o più T5, l’ultima che la tabella delle rendite stampa. Nell’esempio, {{members}} persone ammettono fino alla {{maxTypology}}."
+        },
+        "bandsTitle": "Percentuali di sostegno",
+        "bandsNote": "Quadro I della Portaria n.º 277-A/2010, con l’ultima colonna estesa ai {{maxMonths}} mesi che il Decreto-Lei n.º 308/2007 consente. La percentuale scende ogni 12 mesi di sostegno.",
+        "bandColumn": "Fascia",
+        "pointsColumn": "Punti (minimo)",
+        "firstPeriod": "Fino a 12 pagamenti",
+        "secondPeriod": "Da 13 a 24",
+        "thirdPeriod": "Da 25 a 60",
+        "labels": {
+          "effortRate": "Tasso di sforzo",
+          "correctedIncome": "Reddito corretto",
+          "scale": "Scala",
+          "householdCriterion": "Nucleo",
+          "effortCriterion": "Tasso di sforzo",
+          "incomeCriterion": "Reddito",
+          "rentCriterion": "Affitto"
+        },
+        "scopeTitle": "Cosa copre la stima",
+        "scopeSupportedTerm": "Coperto",
+        "scopeSupportedBody": "Le condizioni di accesso che dipendono dai dati che inserisci (età, nucleo, reddito, comune, tipologia e affitto), il punteggio dei quattro criteri del Quadro V e la percentuale del Quadro I per i primi 12 mesi.",
+        "scopeUnsupportedTerm": "Fuori dalla stima",
+        "scopeUnsupportedBody": "L’ordine con cui le domande vengono approvate e la lista d’attesa, che dipendono dal reddito, dal nucleo e dal bilancio dell’anno ; le condizioni del locatore e del contratto ; le maggiorazioni del 20 % nelle aree storiche o di riqualificazione urbana, del 10 % nell’interno e del 15 % o 20 % per i familiari a carico, con il 10 % o 5 % in più per le famiglie monoparentali ; i limiti più favorevoli del Quadro II per NUTS III ; il rinnovo annuale e le domande successive. Non è una garanzia di sostegno né una consulenza legale.",
+        "sourcesTitle": "Fonti",
+        "sourceDecree": "Decreto-Lei n.º 308/2007, nella versione del Decreto-Lei n.º 42/2024 : condizioni, reddito e sostegno",
+        "sourcePortaria": "Portaria n.º 277-A/2010, consolidata : Quadri I, III e V",
+        "sourcePortariaPdf": "Portaria n.º 277-A/2010, sul Portal da Habitação : la tabella dei punteggi",
+        "sourceReferenceRents": "Portal da Habitação : rendita massima ammessa per comune nel {{year}}",
+        "sourceRmmg": "Portal da Habitação : salario minimo del {{year}}",
+        "sourceProgramme": "Portal da Habitação : domande frequenti del Porta 65 Jovem",
+        "reviewed": "Regole, tabella e limiti rivisti il {{reviewed}}."
+      },
+      "nextStepHeadline": "Dal sostegno al budget del mese",
+      "nextStepDescription": "Porta l’affitto che ti resta nel budget familiare di WonderMoney e vedi quanto avanza dopo tutto.",
+      "nextStepCta": "Apri il budget familiare"
     }
   },
   "resources": {

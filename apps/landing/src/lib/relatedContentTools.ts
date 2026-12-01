@@ -148,6 +148,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolRentUpdate",
   },
   {
+    sources: ["toolHouseholdBudget", "toolBuyVsRent", "toolRentUpdate"],
+    destination: "toolPorta65",
+  },
+  {
     sources: ["toolBrokerFees", "toolInvestmentReturn", "toolSp500History", "toolPropertyCapitalGains"],
     destination: "toolInvestmentTax",
   },
