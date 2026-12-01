@@ -78,7 +78,6 @@ describe("tools catalog", () => {
 			borrowAndBuyHome: ["toolMortgage", "toolDebtToIncome", "toolBorrowingCapacity", "toolEarlyRepayment", "toolMortgageTransfer", "toolBuyVsRent", "toolRateRevision", "toolEuribor", "toolCarLoan", "toolPropertyTax", "toolPurchaseTaxes", "toolYouthMortgage", "toolVehicleTax", "toolPropertyCapitalGains", "toolPersonalLoan", "toolRentUpdate"],
 			investAndGrow: ["toolCompoundInterest", "toolInvestmentReturn", "toolSp500History", "toolInvestorProfile", "pageFireCalculator", "toolStatePension", "toolTermDeposit", "toolSavingsCertificates", "toolDepositRateIndex", "toolTermDepositOffers", "toolRemuneratedAccounts", "toolBrokerFees", "toolPprComparison", "toolInvestmentTax"],
 			trackWealth: ["toolNetWorth", "toolGoldPrice"],
-			trackWealth: ["toolNetWorth", "toolGoldPrice"],
 		})
 	})
 
