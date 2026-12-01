@@ -55,8 +55,6 @@ import UnemploymentBenefitCalculatorComp from "@/components/calculators/Unemploy
 import UnemploymentBenefitGuide from "@/components/calculators/UnemploymentBenefitGuide.astro";
 import SickPayCalculatorComp from "@/components/calculators/SickPayCalculatorComp";
 import SickPayGuide from "@/components/calculators/SickPayGuide.astro";
-import ParentalLeaveCalculatorComp from "@/components/calculators/ParentalLeaveCalculatorComp";
-import ParentalLeaveGuide from "@/components/calculators/ParentalLeaveGuide.astro";
 import DismissalCompensationCalculatorComp from "@/components/calculators/DismissalCompensationCalculatorComp";
 import DismissalCompensationGuide from "@/components/calculators/DismissalCompensationGuide.astro";
 import AllowanceCalculatorComp from "@/components/calculators/AllowanceCalculatorComp";
@@ -93,12 +91,14 @@ import BrokerFeesComp from "@/components/calculators/BrokerFeesComp";
 import BrokerFeesGuide from "@/components/calculators/BrokerFeesGuide.astro";
 import PprComparisonComp from "@/components/calculators/PprComparisonComp";
 import PprComparisonGuide from "@/components/calculators/PprComparisonGuide.astro";
-import Porta65CalculatorComp from "@/components/calculators/Porta65CalculatorComp";
-import Porta65Guide from "@/components/calculators/Porta65Guide.astro";
 import RentUpdateCalculatorComp from "@/components/calculators/RentUpdateCalculatorComp";
 import RentUpdateGuide from "@/components/calculators/RentUpdateGuide.astro";
 import ChildcareCalculatorComp from "@/components/calculators/ChildcareCalculatorComp";
 import ChildcareGuide from "@/components/calculators/ChildcareGuide.astro";
+import ParentalLeaveCalculatorComp from "@/components/calculators/ParentalLeaveCalculatorComp";
+import ParentalLeaveGuide from "@/components/calculators/ParentalLeaveGuide.astro";
+import Porta65CalculatorComp from "@/components/calculators/Porta65CalculatorComp";
+import Porta65Guide from "@/components/calculators/Porta65Guide.astro";
 import InvestmentTaxCalculatorComp from "@/components/calculators/InvestmentTaxCalculatorComp";
 import InvestmentTaxGuide from "@/components/calculators/InvestmentTaxGuide.astro";
 import ArticleHero from "@/components/shared/ArticleHero.astro";
@@ -266,12 +266,6 @@ const nextStepCtaByRouteId: Partial<
     description: t("tools.sickPay.nextStepDescription"),
     ctaText: t("tools.sickPay.nextStepCta"),
   },
-  toolParentalLeave: {
-    headline: t("tools.parentalLeave.nextStepHeadline"),
-    description: t("tools.parentalLeave.nextStepDescription"),
-    ctaText: t("tools.parentalLeave.nextStepCta"),
-    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
-  },
   toolDismissalCompensation: {
     headline: t("tools.dismissalCompensation.nextStepHeadline"),
     description: t("tools.dismissalCompensation.nextStepDescription"),
@@ -378,6 +372,14 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.childcare.nextStepHeadline"),
     description: t("tools.childcare.nextStepDescription"),
     ctaText: t("tools.childcare.nextStepCta"),
+    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+  },
+  toolParentalLeave: {
+    headline: t("tools.parentalLeave.nextStepHeadline"),
+    description: t("tools.parentalLeave.nextStepDescription"),
+    ctaText: t("tools.parentalLeave.nextStepCta"),
+    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+  },
   toolPorta65: {
     headline: t("tools.porta65.nextStepHeadline"),
     description: t("tools.porta65.nextStepDescription"),
@@ -504,7 +506,6 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolIrsAnnual" && <IrsAnnualCalculatorComp locale={locale} client:load />}
         {routeId === "toolUnemploymentBenefit" && <UnemploymentBenefitCalculatorComp locale={locale} client:load />}
         {routeId === "toolSickPay" && <SickPayCalculatorComp locale={locale} client:load />}
-        {routeId === "toolParentalLeave" && <ParentalLeaveCalculatorComp locale={locale} client:load />}
         {routeId === "toolDismissalCompensation" && <DismissalCompensationCalculatorComp locale={locale} client:load />}
         {routeId === "toolPersonalLoan" && <PersonalLoanCalculatorComp locale={locale} client:load />}
         {routeId === "toolPropertyTax" && <PropertyTaxCalculatorComp locale={locale} client:load />}
@@ -519,7 +520,6 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolRemuneratedAccounts" && <RemuneratedAccountsComp locale={locale} client:load />}
         {routeId === "toolBrokerFees" && <BrokerFeesComp locale={locale} client:load />}
         {routeId === "toolPprComparison" && <PprComparisonComp locale={locale} client:load />}
-        {routeId === "toolPorta65" && <Porta65CalculatorComp locale={locale} client:load />}
         {routeId === "toolInvestmentTax" && <InvestmentTaxCalculatorComp locale={locale} client:load />}
         {routeId === "toolElectricityIndex" && <ElectricityIndexComp locale={locale} client:load />}
         {routeId === "toolElectricityTariffComparison" && <ElectricityTariffComparisonComp locale={locale} client:load />}
@@ -527,6 +527,8 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolGoldPrice" && <GoldPriceComp locale={locale} client:load />}
         {routeId === "toolRentUpdate" && <RentUpdateCalculatorComp locale={locale} client:load />}
         {routeId === "toolChildcare" && <ChildcareCalculatorComp locale={locale} client:load />}
+        {routeId === "toolParentalLeave" && <ParentalLeaveCalculatorComp locale={locale} client:load />}
+        {routeId === "toolPorta65" && <Porta65CalculatorComp locale={locale} client:load />}
       </div>
 
       {hasGuide && (
@@ -557,7 +559,6 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolIrsAnnual" && <IrsAnnualGuide locale={locale} />}
           {routeId === "toolUnemploymentBenefit" && <UnemploymentBenefitGuide locale={locale} />}
           {routeId === "toolSickPay" && <SickPayGuide locale={locale} />}
-          {routeId === "toolParentalLeave" && <ParentalLeaveGuide locale={locale} />}
           {routeId === "toolDismissalCompensation" && <DismissalCompensationGuide locale={locale} />}
           {routeId === "toolPersonalLoan" && <PersonalLoanGuide locale={locale} />}
           {routeId === "toolPropertyTax" && <PropertyTaxGuide locale={locale} />}
@@ -572,7 +573,6 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolRemuneratedAccounts" && <RemuneratedAccountsGuide locale={locale} />}
           {routeId === "toolBrokerFees" && <BrokerFeesGuide locale={locale} />}
           {routeId === "toolPprComparison" && <PprComparisonGuide locale={locale} />}
-          {routeId === "toolPorta65" && <Porta65Guide locale={locale} />}
           {routeId === "toolInvestmentTax" && <InvestmentTaxGuide locale={locale} />}
           {routeId === "toolElectricityIndex" && <ElectricityIndexGuide locale={locale} />}
           {routeId === "toolElectricityTariffComparison" && <ElectricityTariffComparisonGuide locale={locale} />}
@@ -580,6 +580,8 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolGoldPrice" && <GoldPriceGuide locale={locale} />}
           {routeId === "toolRentUpdate" && <RentUpdateGuide locale={locale} />}
           {routeId === "toolChildcare" && <ChildcareGuide locale={locale} />}
+          {routeId === "toolParentalLeave" && <ParentalLeaveGuide locale={locale} />}
+          {routeId === "toolPorta65" && <Porta65Guide locale={locale} />}
         </div>
       )}
 

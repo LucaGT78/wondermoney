@@ -721,6 +721,7 @@ const ROUTE_SLUGS = {
 		fr: "calculateur-cout-creche-portugal",
 		de: "kita-kosten-rechner-portugal",
 		it: "calcolatore-costo-asilo-nido-portogallo",
+	},
 	toolParentalLeave: {
 		pt: "simulador-licenca-parental",
 		en: "portugal-parental-leave-calculator",
