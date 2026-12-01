@@ -1,13 +1,13 @@
 ---
 // Prerendered worked example, method and IMT table for the purchase taxes calculator, on the
 // guide building blocks. The figures, rates and table come from the calculator's own module
-// (purchaseTaxesGuide.ts).
+// (purchaseTaxesGuide.ts), and so do the closing costs and their sources.
 import ToolGuide from "./ToolGuide.astro";
 import GuideFigures from "./GuideFigures.astro";
 import GuideFormula from "./GuideFormula.astro";
 import GuideTermList from "./GuideTermList.astro";
 import { PURCHASE_TAXES_GUIDE_IDS, buildPurchaseTaxesGuide } from "./purchaseTaxesGuide";
-import { PURCHASE_TAXES_TABLE } from "@/lib/calculators/purchaseTaxes";
+import { HOME_PURCHASE_COSTS, PURCHASE_TAXES_TABLE } from "@/lib/calculators/purchaseTaxes";
 import type { Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
 
@@ -21,13 +21,14 @@ const k = (key: string) => `tools.purchaseTaxes.guide.${key}`;
 const guide = buildPurchaseTaxesGuide(locale);
 const { values } = guide;
 const cell = "px-3 py-2.5 text-right font-mono whitespace-nowrap text-foreground";
+const link = "font-medium text-primary underline underline-offset-4 hover:opacity-80";
 ---
 
 <ToolGuide>
   <section>
     <h2>{t(k("exampleTitle"))}</h2>
     <p>{t(k("example"), values)}</p>
-    <GuideFigures variant="grid" items={guide.taxes} />
+    <GuideFigures variant="grid" items={guide.expenses} />
   </section>
 
   <section>
@@ -60,12 +61,22 @@ const cell = "px-3 py-2.5 text-right font-mono whitespace-nowrap text-foreground
       </table>
     </div>
     <p>{t(k("tableNote"), values)}</p>
-    <p>
-      <a href={PURCHASE_TAXES_TABLE.sources.cimt}>{t(k("sourceImt"))}</a>
+    <p class="text-sm">
+      {t(k("sourcesTitle"))}
+      {" "}
+      <a class={link} href={PURCHASE_TAXES_TABLE.sources.cimt}>{t(k("sourceImt"))}</a>
       {" · "}
-      <a href={PURCHASE_TAXES_TABLE.sources.circular}>{t(k("sourceCircular"))}</a>
+      <a class={link} href={PURCHASE_TAXES_TABLE.sources.circular}>{t(k("sourceCircular"))}</a>
       {" · "}
-      <a href={PURCHASE_TAXES_TABLE.sources.stampDuty}>{t(k("sourceStamp"))}</a>
+      <a class={link} href={PURCHASE_TAXES_TABLE.sources.stampDuty}>{t(k("sourceStamp"))}</a>
+      {" · "}
+      <a class={link} href={HOME_PURCHASE_COSTS.sources.registration}>{t(k("sourceRegistration"))}</a>
+      {" · "}
+      <a class={link} href={HOME_PURCHASE_COSTS.sources.cgd}>{t(k("sourceCgd"))}</a>
+      {" · "}
+      <a class={link} href={HOME_PURCHASE_COSTS.sources.millenniumBcp}>{t(k("sourceMillennium"))}</a>
+      {" · "}
+      <a class={link} href={HOME_PURCHASE_COSTS.sources.ltv}>{t(k("sourceLtv"))}</a>
     </p>
     <p class="text-sm">{t(k("review"), values)}</p>
     <h3 class="font-semibold text-foreground">{t(k("assumptionsTitle"))}</h3>

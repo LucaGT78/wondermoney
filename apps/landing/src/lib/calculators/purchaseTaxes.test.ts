@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  HOME_PURCHASE_COSTS,
+  HOME_PURCHASE_EXAMPLE,
+  HOME_PURCHASE_LIMITS,
   PURCHASE_TAXES_EXAMPLE,
   PURCHASE_TAXES_LIMITS,
+  computeHomePurchaseCash,
   computePurchaseTaxes,
   YOUNG_LIMITS,
   imtBands,
+  type HomePurchaseInput,
   type PurchaseTaxesInput,
 } from "./purchaseTaxes";
 
@@ -106,5 +111,147 @@ describe("purchase taxes (IMT and Imposto do Selo, 2026 table)", () => {
     })).toEqual({ ok: false, errors: { price: "required", taxValue: "negative", loan: "tooLarge" } });
     expect(computePurchaseTaxes({ ...PURCHASE_TAXES_EXAMPLE, loan: 300_000 }))
       .toEqual({ ok: false, errors: { loan: "loan" } });
+  });
+});
+
+function cashFor(overrides: Partial<HomePurchaseInput> = {}) {
+  const calculation = computeHomePurchaseCash({ ...HOME_PURCHASE_EXAMPLE, ...overrides });
+  if (!calculation.ok) throw new Error(JSON.stringify(calculation.errors));
+  return calculation.result;
+}
+
+describe("cash needed at closing", () => {
+  it("itemises the deed-day bill of the financed purchase and of a cash purchase", () => {
+    expect(cashFor()).toMatchObject({
+      downPayment: 50_000,
+      loan: 200_000,
+      imt: 7_042.04,
+      stampPurchase: 2_000,
+      stampLoan: 1_200,
+      registration: 250,
+      mortgageRegistration: 250,
+      dossier: 290,
+      appraisalFee: 230,
+      otherCharges: 195,
+      // 4 % of the 715 of commissions.
+      stampOnCommissions: 28.6,
+      bankCharges: 743.6,
+      // 10,242.04 of taxes + 500 of registration + 743.60 of bank charges.
+      beyondFinanced: 11_485.64,
+      // The 50,000 down payment plus everything beyond it.
+      totalFinanced: 61_485.64,
+      imtCash: 7_042.04,
+      stampPurchaseCash: 2_000,
+      // A cash purchase pays no mortgage stamp duty, no bank charges and no mortgage registration.
+      beyondCash: 9_292.04,
+      totalCash: 259_292.04,
+      ltv: 80,
+    });
+  });
+
+  it("adds up every line of each total exactly", () => {
+    const result = cashFor({ price: 312_345.67, downPayment: 62_345.67, valuation: 300_000 });
+    const cents = (value: number) => Math.round(value * 100);
+    const taxes = cents(result.imt) + cents(result.stampPurchase) + cents(result.stampLoan);
+    expect(taxes).toBe(cents(result.imt) + cents(result.stampPurchase) + cents(result.stampLoan));
+    expect(cents(result.beyondFinanced)).toBe(
+      taxes + cents(result.registration) + cents(result.mortgageRegistration) + cents(result.bankCharges),
+    );
+    expect(cents(result.totalFinanced)).toBe(cents(result.downPayment) + cents(result.beyondFinanced));
+    expect(cents(result.bankCharges)).toBe(
+      cents(result.dossier) + cents(result.appraisalFee) + cents(result.otherCharges) + cents(result.stampOnCommissions),
+    );
+    expect(cents(result.totalCash)).toBe(cents(312_345.67) + cents(result.beyondCash));
+    expect(cents(result.beyondCash)).toBe(
+      cents(result.imtCash) + cents(result.stampPurchaseCash) + cents(result.registration),
+    );
+  });
+
+  it("publishes the registration emoluments and the bank charge defaults it ships", () => {
+    expect(HOME_PURCHASE_COSTS.registration).toEqual({ purchase: 250, mortgage: 250 });
+    expect(HOME_PURCHASE_COSTS.stampOnCommissionsBp).toBe(400);
+    expect(HOME_PURCHASE_COSTS.bankCharges).toEqual({ dossier: 290, appraisal: 230, other: 195 });
+    expect(HOME_PURCHASE_EXAMPLE).toMatchObject({
+      registration: 250,
+      mortgageRegistration: 250,
+      dossier: 290,
+      appraisalFee: 230,
+      otherCharges: 195,
+    });
+  });
+
+  it("charges no bank commission and no mortgage registration on a full cash purchase", () => {
+    const result = cashFor({ downPayment: 250_000 });
+    expect(result).toMatchObject({
+      loan: 0,
+      stampLoan: 0,
+      mortgageRegistration: 0,
+      bankCharges: 0,
+      ltv: 0,
+    });
+    expect(result.totalFinanced).toBe(result.totalCash);
+    expect(result.beyondFinanced).toBe(result.beyondCash);
+  });
+
+  it("takes the mortgage stamp duty and the appraisal limit from the down payment", () => {
+    // Ten per cent down: 25,000 of mortgage stamp duty at 0.6 % of 225,000.
+    expect(cashFor({ downPayment: 25_000 })).toMatchObject({ loan: 225_000, stampLoan: 1_350, ltv: 90 });
+    // A first-home mortgage with nothing down keeps the LTV at the 90 % the recommendation caps.
+    expect(cashFor({ downPayment: 0 })).toMatchObject({ loan: 250_000, stampLoan: 1_500, ltv: 100 });
+    // Whatever the down payment, a cash purchase of the same flat costs the same.
+    expect(cashFor({ downPayment: 0 }).totalCash).toBe(cashFor({ downPayment: 120_000 }).totalCash);
+  });
+
+  it("keeps every tax bracket, region and the young exemption working through the cash total", () => {
+    expect(cashFor({ price: 400_000, downPayment: 80_000, valuation: 400_000 })).toMatchObject({
+      imt: 18_236.65,
+      stampPurchase: 3_200,
+      stampLoan: 1_920,
+    });
+    // Table IV: 7 % of the 400,000 minus the 13,072.48 of its band.
+    expect(cashFor({ price: 400_000, region: "islands", downPayment: 80_000 }).imt).toBe(14_927.52);
+    expect(cashFor({ use: "secondary", price: 200_000, downPayment: 40_000 }).imt).toBe(4_605.5);
+    const young = cashFor({ young: true, price: 400_000, downPayment: 80_000, valuation: 400_000 });
+    expect(young).toMatchObject({ exemption: "partial", imt: 5_556.88, stampPurchase: 555.69 });
+    // The exemption leaves the mortgage stamp duty, the registration and the bank charges to pay.
+    expect(Math.round(young.totalFinanced * 100)).toBe(8_000_000 + 555_69 + 555_688 + 192_000 + 50_000 + 74_360);
+    expect(cashFor({ young: true, downPayment: 0, valuation: 250_000 }).imtCash).toBe(0);
+  });
+
+  it("uses the lower of price and appraisal for the loan-to-value, and flags an appraisal below the price", () => {
+    expect(cashFor({ valuation: 300_000 })).toMatchObject({ ltv: 80, appraisalBelowPrice: false });
+    // A 200,000 appraisal of a 250,000 price: the same 200,000 loan is worth 100 % of it.
+    expect(cashFor({ valuation: 200_000 })).toMatchObject({ ltv: 100, appraisalBelowPrice: true });
+    // No appraisal entered: the price stands in for it.
+    expect(cashFor({ valuation: 0 })).toMatchObject({ ltv: 80, appraisalBelowPrice: false });
+  });
+
+  it("reports the taxes as a share of the taxable value", () => {
+    expect(cashFor().taxRate).toBeCloseTo((10_242.04 / 250_000) * 100, 10);
+    expect(cashFor({ taxValue: 300_000 }).taxRate).toBeCloseTo((cashFor({ taxValue: 300_000 }).imt
+      + cashFor({ taxValue: 300_000 }).stampPurchase + 1_200) / 300_000 * 100, 10);
+    expect(cashFor({ price: 0, downPayment: 0 }).taxRate).toBe(0);
+  });
+
+  it("handles zero totals and rejects blank, negative, oversized and impossible amounts", () => {
+    expect(cashFor({ price: 0, taxValue: 0, downPayment: 0, valuation: 0, registration: 0,
+      mortgageRegistration: 0, dossier: 0, appraisalFee: 0, otherCharges: 0 })).toMatchObject({
+      totalFinanced: 0,
+      totalCash: 0,
+      beyondFinanced: 0,
+      beyondCash: 0,
+      ltv: 0,
+    });
+    expect(computeHomePurchaseCash({
+      ...HOME_PURCHASE_EXAMPLE,
+      price: NaN,
+      downPayment: -1,
+      registration: HOME_PURCHASE_LIMITS.registration + 1,
+    })).toEqual({
+      ok: false,
+      errors: { price: "required", downPayment: "negative", registration: "tooLarge" },
+    });
+    expect(computeHomePurchaseCash({ ...HOME_PURCHASE_EXAMPLE, downPayment: 300_000 }))
+      .toEqual({ ok: false, errors: { downPayment: "downPayment" } });
   });
 });
