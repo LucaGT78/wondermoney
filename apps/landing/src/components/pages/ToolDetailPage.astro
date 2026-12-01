@@ -89,6 +89,8 @@ import BrokerFeesComp from "@/components/calculators/BrokerFeesComp";
 import BrokerFeesGuide from "@/components/calculators/BrokerFeesGuide.astro";
 import PprComparisonComp from "@/components/calculators/PprComparisonComp";
 import PprComparisonGuide from "@/components/calculators/PprComparisonGuide.astro";
+import InvestmentTaxCalculatorComp from "@/components/calculators/InvestmentTaxCalculatorComp";
+import InvestmentTaxGuide from "@/components/calculators/InvestmentTaxGuide.astro";
 import ArticleHero from "@/components/shared/ArticleHero.astro";
 import CTABanner from "@/components/shared/CTABanner";
 import FigureCards from "@/components/shared/FigureCards.astro";
@@ -180,6 +182,12 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.pprComparison.nextStepHeadline"),
     description: t("tools.pprComparison.nextStepDescription"),
     ctaText: t("tools.pprComparison.nextStepCta"),
+    ctaHref: toLocalizedPath("featurePortfolio", locale),
+  },
+  toolInvestmentTax: {
+    headline: t("tools.investmentTax.nextStepHeadline"),
+    description: t("tools.investmentTax.nextStepDescription"),
+    ctaText: t("tools.investmentTax.nextStepCta"),
     ctaHref: toLocalizedPath("featurePortfolio", locale),
   },
   toolRateRevision: {
@@ -472,6 +480,7 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolRemuneratedAccounts" && <RemuneratedAccountsComp locale={locale} client:load />}
         {routeId === "toolBrokerFees" && <BrokerFeesComp locale={locale} client:load />}
         {routeId === "toolPprComparison" && <PprComparisonComp locale={locale} client:load />}
+        {routeId === "toolInvestmentTax" && <InvestmentTaxCalculatorComp locale={locale} client:load />}
         {routeId === "toolElectricityIndex" && <ElectricityIndexComp locale={locale} client:load />}
         {routeId === "toolElectricityTariffComparison" && <ElectricityTariffComparisonComp locale={locale} client:load />}
         {routeId === "toolFuelPrices" && <FuelPricesComp locale={locale} client:load />}
@@ -519,6 +528,7 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolRemuneratedAccounts" && <RemuneratedAccountsGuide locale={locale} />}
           {routeId === "toolBrokerFees" && <BrokerFeesGuide locale={locale} />}
           {routeId === "toolPprComparison" && <PprComparisonGuide locale={locale} />}
+          {routeId === "toolInvestmentTax" && <InvestmentTaxGuide locale={locale} />}
           {routeId === "toolElectricityIndex" && <ElectricityIndexGuide locale={locale} />}
           {routeId === "toolElectricityTariffComparison" && <ElectricityTariffComparisonGuide locale={locale} />}
           {routeId === "toolFuelPrices" && <FuelPricesGuide locale={locale} />}

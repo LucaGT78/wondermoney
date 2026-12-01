@@ -682,6 +682,14 @@ const ROUTE_SLUGS = {
 		de: "rentenrechner-portugal",
 		it: "calcolatore-pensione-vecchiaia-portogallo",
 	},
+	toolInvestmentTax: {
+		pt: "simulador-imposto-mais-valias-acoes-etfs",
+		en: "portugal-shares-etf-capital-gains-calculator",
+		es: "calculadora-plusvalias-acciones-etf-portugal",
+		fr: "calculateur-plus-values-actions-etf-portugal",
+		de: "aktien-etf-veraeusserungsgewinn-rechner-portugal",
+		it: "calcolatore-plusvalenze-azioni-etf-portogallo",
+	},
 	pagePersonalFinanceApp: {
 		pt: "app-de-financas-pessoais",
 		en: "personal-finance-app",
@@ -875,6 +883,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolRemuneratedAccounts",
 	"toolBrokerFees",
 	"toolPprComparison",
+	"toolInvestmentTax",
 ] as const satisfies ReadonlyArray<RouteId>
 
 export type ToolRouteId = (typeof TOOL_ROUTE_IDS)[number]
@@ -1281,6 +1290,11 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	toolgoldprice: "toolGoldPrice",
 	"gold-price": "toolGoldPrice",
 	"preco-do-ouro": "toolGoldPrice",
+	toolinvestmenttax: "toolInvestmentTax",
+	"shares-etf-tax": "toolInvestmentTax",
+	"investment-tax": "toolInvestmentTax",
+	"imposto-acoes-etfs": "toolInvestmentTax",
+	"mais-valias-acoes-etfs": "toolInvestmentTax",
 }
 
 function normalizeRouteLookupKey(value: string): string {
