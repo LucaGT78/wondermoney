@@ -26,7 +26,7 @@ const sources = [
   ["sourceCivilCode", "https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?nid=775&tabela=leis"],
   ["sourceWithholding", RENT_UPDATE_LIMITS_2026.withholdingSourceUrl],
   ["sourceModerate", RENT_UPDATE_LIMITS_2026.moderateRateSourceUrl],
-  ["sourceRmna", RENT_UPDATE_LIMITS_2026.sourceUrl],
+  ["sourceDispensation", RENT_UPDATE_LIMITS_2026.dispensationSourceUrl],
   ["sourceCompensation", RENT_UPDATE_LIMITS_2026.compensationSourceUrl],
 ] as const;
 ---
@@ -45,12 +45,10 @@ const sources = [
     <GuideTermList items={guide.notes} />
     <h3 class="font-semibold text-foreground">{t(k("oldRentTitle"))}</h3>
     <GuideTermList items={guide.oldRent} />
-    <h3 class="font-semibold text-foreground">{t(k("householdTitle"))}</h3>
-    <GuideTermList items={guide.household} />
     <h3 class="font-semibold text-foreground">{t(k("scopeTitle"))}</h3>
     <GuideTermList items={guide.scope} />
     <h3 class="font-semibold text-foreground">{t(k("nextCoefficientTitle"))}</h3>
-    <p>{t(k("nextCoefficient"))}</p>
+    <p>{t(k("nextCoefficient"), values)}</p>
     <h3 class="font-semibold text-foreground">{t(k("sourcesTitle"))}</h3>
     <ul class="list-disc space-y-2 pl-6">
       {sources.map(([key, href]) => (

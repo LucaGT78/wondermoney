@@ -92,11 +92,16 @@ describe("localized rent update tool page", () => {
     expect(localeCopy("pt", "src").result.coverage).toContain("Não é aconselhamento jurídico");
   });
 
-  it("names the years the coefficients cover and when the next one appears", () => {
+  it("states the years the coefficients cover and when the next one appears, from the data", () => {
     for (const lang of SUPPORTED_LANGS) {
       const copy = localeCopy(lang, "src");
-      expect(copy.guide.nextCoefficient, lang).toMatch(/2027/);
-      expect(copy.guide.nextCoefficient, lang).toMatch(/2028/);
+      // The years and the figure come from the series, so a new coefficient updates the sentence.
+      expect(copy.guide.nextCoefficient, lang).toContain("{{firstYear}}");
+      expect(copy.guide.nextCoefficient, lang).toContain("{{lastYear}}");
+      expect(copy.guide.nextCoefficient, lang).toContain("{{lastCoefficient}}");
+      expect(copy.guide.nextCoefficient, lang).toContain("{{lastAct}}");
+      expect(copy.guide.nextCoefficient, lang).toContain("{{nextYear}}");
+      expect(copy.guide.nextCoefficient, lang).not.toMatch(/\d{4}/);
       expect(copy.guide.nextCoefficientTitle, lang).toMatch(/\S/);
     }
   });

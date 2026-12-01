@@ -57,8 +57,9 @@ it("catches up on the years without an update", () => {
     target: { value: "accumulated" },
   });
   fireEvent.change(screen.getByLabelText("Year of the last update"), { target: { value: "2023" } });
-  // 2024, 2025 and 2026 on 800: 893.58.
+  // 2024, 2025 and 2026 on 800: 893.58, the product applied and rounded up once.
   expect(screen.getByText("€893.58")).toBeTruthy();
+  expect(screen.getByText("1.116971")).toBeTruthy();
   expect(screen.getByText("+11.70%")).toBeTruthy();
   expect(document.getElementById("rentUpdate-year-2024")?.textContent).toContain("1.0694");
   expect(document.getElementById("rentUpdate-year-2026")?.textContent).toContain("1.0224");
@@ -77,19 +78,30 @@ it("withholds the tenant's IRS and says what reaches the landlord", () => {
   expect(screen.getByText("−€81.79")).toBeTruthy();
 });
 
-it("shows the NRAU limits only for the figures it is given", () => {
+it("withholds nothing when each retention would be under 25 euros", () => {
+  render(<RentUpdateCalculatorComp locale="en" />);
+
+  // A 2010 rent keeps its value, so 99.96 at 25% would withhold 24.99: under the threshold.
+  fireEvent.change(screen.getByRole("spinbutton", { name: "Rent in force" }), { target: { value: "99.96" } });
+  fireEvent.change(screen.getByLabelText("Year of the update"), { target: { value: "2010" } });
+  fireEvent.change(screen.getByLabelText("Who pays the rent"), { target: { value: "company" } });
+
+  expect(screen.getByText(/each retention would come to €24.99, under €25.00/)).toBeTruthy();
+  expect(screen.getByText(/article 101.º-B no. 1, alínea d\) dispenses it/)).toBeTruthy();
+  expect(screen.queryByText("IRS withheld")).toBeNull();
+  expect(screen.queryByText("−€24.99")).toBeNull();
+});
+
+it("shows the old-rent reference only for a lease signed before 1990", () => {
   render(<RentUpdateCalculatorComp locale="en" />);
   expect(screen.getByText(/1\/15 of the VPT comes to €833.34 a month/)).toBeTruthy();
-  expect(screen.getByText(/below it: the lease does not move to the NRAU/)).toBeTruthy();
+  expect(screen.getByText(/stays below that reference/)).toBeTruthy();
+  expect(screen.getByText(/a compensation of about €33.34 a month/)).toBeTruthy();
+  expect(screen.getByText(/Not legal or tax advice/)).toBeTruthy();
 
-  fireEvent.change(screen.getByRole("spinbutton", { name: "Property tax value (VPT)" }), {
-    target: { value: "0" },
-  });
-  fireEvent.change(screen.getByRole("spinbutton", { name: "Household yearly income (RABC)" }), {
-    target: { value: "0" },
-  });
+  fireEvent.click(screen.getByLabelText("Lease signed before 1990"));
   expect(screen.queryByText(/1\/15 of the VPT/)).toBeNull();
-  expect(screen.queryByText(/the lease does not move to the NRAU/)).toBeNull();
+  expect(screen.queryByRole("spinbutton", { name: /Property tax value/ })).toBeNull();
   expect(screen.getByText(/Not legal or tax advice/)).toBeTruthy();
 });
 

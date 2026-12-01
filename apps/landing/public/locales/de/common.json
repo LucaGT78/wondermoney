@@ -6689,7 +6689,7 @@
         "year": "Jahr der Anpassung",
         "tenant": "Wer die Miete zahlt",
         "vpt": "Steuerlicher Immobilienwert (VPT)",
-        "rabc": "Jahreseinkommen des Haushalts (RABC)"
+        "pre1990": "Vertrag von vor 1990"
       },
       "help": {
         "rent": "Der Betrag aus dem Vertrag, ohne Nebenkosten und Hausgeld.",
@@ -6699,7 +6699,7 @@
         "year": "Der Koeffizient jedes Jahres gilt für die Anpassungen, die in diesem Jahr erfolgen.",
         "tenant": "Eine Gesellschaft mit organisierter Buchführung behält Steuer ein; eine Privatperson behält nichts ein.",
         "vpt": "Er steht in der Bescheinigung über den steuerlichen Immobilienwert (caderneta predial). Lassen Sie das Feld auf 0, wenn Sie sie nicht zur Hand haben.",
-        "rabc": "Das rendimento anual bruto corrigido steht auf der Bescheinigung des Finanzamts. Lassen Sie das Feld auf 0, wenn Sie es nicht haben."
+        "pre1990": "Aktivieren Sie dies, wenn der Vertrag vor 1990 geschlossen wurde und nie in das NRAU übergegangen ist. Nur dann gilt der Ausgleich für Altmieten und der VPT zählt."
       },
       "periodicities": {
         "monthly": "Monatlich",
@@ -6723,8 +6723,8 @@
         "companyModerate": "Gesellschaft, moderate Miete, 10 % Einbehalt"
       },
       "capsSection": {
-        "title": "NRAU-Grenzen (optional)",
-        "note": "Füllen Sie aus, was Sie wissen. Sie zeigen, ob die NRAU-Grenzen in Ihrem Fall gelten."
+        "title": "Miete aus der Zeit vor 1990 (optional)",
+        "note": "Für Verträge von vor 1990, die außerhalb des NRAU geblieben sind, wo die Miete auf dem Wert von 2023 eingefroren ist (Decreto-Lei n.º 132/2023)."
       },
       "errors": {
         "required": "Geben Sie eine gültige Zahl ein.",
@@ -6738,7 +6738,7 @@
         "newRent": "Neue Miete {{period}}",
         "coefficient": "Koeffizient {{year}}",
         "change": "Veränderung des Koeffizienten",
-        "accumulatedChange": "Aufgelaufene Veränderung",
+        "accumulatedChange": "Veränderung der Miete",
         "monthlyRent": "Monatlicher Gegenwert",
         "increase": "Erhöhung {{period}}",
         "annualIncrease": "Wirkung auf das Jahresbudget",
@@ -6750,14 +6750,13 @@
         "yearsTitle": "Die Koeffizienten, die Sie anwenden",
         "overThreeYears": "Seit der ersten möglichen Anpassung sind mehr als drei Jahre vergangen. Das Zivilgesetzbuch erlaubt nur die Koeffizienten von drei Jahren (Artikel 1077, Nr. 2, Buchstabe d)), prüfen Sie also, welche noch gelten.",
         "moderateAboveLimit": "Die Monatsmiete liegt über den {{limit}} einer moderaten Miete, daher gilt der Satz von 10 % nicht und es bleibt der allgemeine Satz von {{rate}} (Estatuto dos Benefícios Fiscais, Artikel 45.º-C).",
-        "rounding": "Die Miete wird auf den nächsten ganzen Cent aufgerundet, wie es Artikel 25 des NRAU vorschreibt; die einbehaltene Steuer wird auf den nächsten Cent gerundet. Alles in Euro.",
+        "rounding": "Die Miete wird einmal am Ende der Berechnung auf den nächsten Cent aufgerundet, wie es Artikel 25.º des NRAU verlangt; der Steuereinbehalt wird auf den nächsten Cent gerundet. Alles in Euro.",
         "coverage": "Schätzung für Wohnraummiete zu freien Mieten mit dem Koeffizienten {{year}}. Keine Rechts- oder Steuerberatung.",
-        "oldRentReference": "Bei einem Mietverhältnis von vor 1990 ergibt 1/15 des VPT {{reference}} pro Monat.",
-        "oldRentBelow": "Die neue Miete bleibt unter dieser Referenz, daher kann der Vermieter die Ausgleichszahlung des IHRU beantragen (Decreto-Lei n.º 132/2023).",
-        "oldRentAbove": "Die neue Miete liegt über dieser Referenz: die Ausgleichszahlung nach Decreto-Lei n.º 132/2023 entfällt.",
-        "household": "Die Grenze von fünf jährlichen Mindestlöhnen liegt bei {{fiveRmna}}.",
-        "householdBelow": "Der Haushalt liegt darunter: der Vertrag geht nicht in das NRAU über und nur der Koeffizient darf die Miete erhöhen (Artikel 35).",
-        "householdAbove": "Der Haushalt liegt darüber: die Grenze von fünf jährlichen Mindestlöhnen gilt nicht."
+        "oldRentReference": "Bei einer Miete aus der Zeit vor 1990 außerhalb des NRAU ergibt 1/15 des VPT {{reference}} pro Monat (Artikel 3.º und 5.º des Decreto-Lei n.º 132/2023).",
+        "oldRentBelow": "Die geltende Miete von {{rent}} bleibt unter dieser Referenz, daher kann der Vermieter beim IHRU einen Ausgleich von rund {{compensation}} pro Monat beantragen, der bei jeder Anpassung neu berechnet wird (Artikel 8.º).",
+        "oldRentAbove": "Die geltende Miete von {{rent}} liegt bereits über dieser Referenz, daher entfällt der Ausgleich nach Decreto-Lei n.º 132/2023 (Artikel 3.º).",
+        "multiplier": "Koeffizienten multipliziert",
+        "withholdingDispensed": "Es wird nichts einbehalten: der Einbehalt betrüge {{amount}}, also unter {{threshold}}, und Artikel 101.º-B Nr. 1 Buchstabe d) des Código do IRS befreit davon. Der Vermieter erhält die volle Miete."
       },
       "guide": {
         "exampleTitle": "Rechenbeispiel",
@@ -6771,29 +6770,24 @@
           "rounding": "Rundung",
           "periodicity": "Zahlungsweise",
           "withholding": "Einbehaltene Steuer",
-          "annual": "Jahr",
-          "caps": "NRAU-Grenzen"
+          "annual": "Jahr"
         },
         "method": {
           "coefficient": "Der Koeffizient ist die Veränderung des Verbraucherpreisindex ohne Wohnen über die 12 Monate, deren Werte am 31. August vorliegen, ermittelt vom INE und bis zum 30. Oktober als Bekanntmachung im Diário da República veröffentlicht (Artikel 24 des NRAU). Er gilt für alle Wohnraummieten zu freien Mieten.",
           "accumulated": "Ist die Miete jahrelang nicht gestiegen, werden die Koeffizienten dieser Jahre multipliziert und das Produkt einmal angewendet. Das Zivilgesetzbuch erlaubt, die Koeffizienten von drei Jahren nachzuholen, gerechnet ab dem Zeitpunkt der ersten möglichen Anpassung (Artikel 1077, Nr. 2, Buchstabe d)).",
           "rounding": "Die Miete aus der Anpassung wird auf den nächsten ganzen Cent aufgerundet (Artikel 25 des NRAU). Der Rechner macht es genauso und nennt daher nie eine Miete unter dem gesetzlich zulässigen Betrag.",
           "periodicity": "Der Koeffizient gilt für ein Jahr. Bei einer vierteljährlichen, halbjährlichen oder jährlichen Miete wendet der Rechner ihn auf den Betrag jeder Periode an, zeigt den monatlichen Gegenwert und zählt die Zahlungen des Jahres für die Jahreskosten.",
-          "withholding": "Eine Gesellschaft mit organisierter Buchführung behält Steuer von der Miete ein: 25 % in der Regel (Artikel 101, Nr. 1, Buchstabe e) des Código do IRS) und 10 %, wenn der Vertrag ausschließlich Wohnen betrifft und die Monatsmiete {{limit}} nicht übersteigt (Buchstabe f) und Artikel 45.º-C des Estatuto dos Benefícios Fiscais, bis 31. Dezember 2029). Im Beispiel mit einer Gesellschaft als Mieter werden {{withheld}} einbehalten und {{net}} erreichen den Vermieter.",
-          "annual": "Die Wirkung auf das Budget ist die Erhöhung einer Periode mal den Zahlungen des Jahres, die jährlichen Kosten sind die neue Miete mal diesen Zahlungen. Weitere Kosten des Jahres bleiben außen vor.",
-          "caps": "Liegt das rendimento anual bruto corrigido Ihres Haushalts unter fünf jährlichen Mindestlöhnen ({{fiveRmna}} im Jahr 2026 bei einem Mindestlohn von {{rmmg}}), geht der Vertrag nicht in das NRAU über und nur der Koeffizient darf die Miete anpassen (Artikel 35 des NRAU)."
+          "withholding": "Eine Gesellschaft mit organisierter Buchführung behält Steuer von der Miete ein: 25 % in der Regel (Artikel 101.º Nr. 1 Buchstabe e) des Código do IRS) und 10 %, wenn der Vertrag ausschließlich Wohnen betrifft und die Monatsmiete {{limit}} nicht übersteigt (Buchstabe f) und Artikel 45.º-C des Estatuto dos Benefícios Fiscais, bis 31. Dezember 2029). Nichts wird einbehalten, wenn der Einbehalt jeder Zahlung unter {{threshold}} bleibt (Artikel 101.º-B Nr. 1 Buchstabe d)). Im Beispiel mit einer Gesellschaft als Mieter werden {{withheld}} einbehalten und {{net}} erreichen den Vermieter.",
+          "annual": "Die Wirkung auf das Budget ist die Erhöhung einer Periode mal den Zahlungen des Jahres, die jährlichen Kosten sind die neue Miete mal diesen Zahlungen. Weitere Kosten des Jahres bleiben außen vor."
         },
         "oldRentTitle": "Mieten von vor 1990",
         "oldRentTerm": "Alte Miete",
-        "oldRentBody": "Bei Wohnungsmietverträgen von vor 1990, die außerhalb des NRAU blieben, darf die Miete über den Wert von 2023 hinaus nur um den Koeffizienten jedes Jahres steigen (Artikel 2 des Decreto-Lei n.º 132/2023). Bei einem VPT von {{vpt}} ergibt 1/15 davon durch 12 geteilt {{reference}} pro Monat, eine Miete von {{newRent}} bleibt also unter dieser Referenz und der Vermieter kann die Ausgleichszahlung des IHRU beantragen.",
-        "householdTitle": "Das Einkommen des Haushalts",
-        "householdTerm": "RABC unter fünf jährlichen Mindestlöhnen",
-        "householdBody": "Bei einem rendimento anual bruto corrigido von {{rabc}} liegt der Haushalt unter {{fiveRmna}} und der Vertrag geht nicht in das NRAU über: nur der Koeffizient darf die Miete anpassen, ohne weitere Erhöhungen.",
+        "oldRentBody": "Bei Wohnungsverträgen von vor 1990, die außerhalb des NRAU geblieben sind, ist die Miete auf dem Wert von 2023 eingefroren und steigt nur um den Koeffizienten des jeweiligen Jahres (Artikel 2.º des Decreto-Lei n.º 132/2023). Bei einem VPT von {{vpt}} ergibt 1/15 dieses Werts auf 12 Monate {{reference}} pro Monat; liegt die geltende Miete unter dieser Referenz, kann der Vermieter den Ausgleich beim IHRU beantragen, der bei jeder Anpassung neu berechnet wird (Artikel 3.º, 5.º und 8.º).",
         "scopeTitle": "Was die Schätzung abdeckt",
         "scopeSupportedTerm": "Abgedeckt",
         "scopeSupportedBody": "Wohnraummieten zu freien Mieten, mit der Miete in Euro, der Zahlungsweise des Vertrags und dem offiziellen Koeffizienten des gewählten Jahres.",
         "scopeUnsupportedTerm": "Nicht abgedeckt",
-        "scopeUnsupportedBody": "Gewerbemieten, die schrittweise Anpassung alter Mieten, zwischen den Parteien ausgehandelte Mieten, der Mietzuschuss, die endgültige Steuer des Vermieters (die von den Kosten und dem anexo F abhängt) und die Mitteilungen zwischen Vermieter und Mieter. Keine Rechts- oder Steuerberatung.",
+        "scopeUnsupportedBody": "Gewerbliche Mietverhältnisse, der Übergang von Verträgen von vor 1990 in das NRAU, die stufenweise Anpassung alter Mieten, zwischen den Parteien ausgehandelte Mieten, der Mietzuschuss, die endgültige IRS des Vermieters (die von den Ausgaben und Anhang F abhängt) und die Mitteilungen zwischen Vermieter und Mieter. Keine rechtliche oder steuerliche Beratung.",
         "nextCoefficientTitle": "Der Koeffizient des nächsten Jahres",
         "sourcesTitle": "Quellen",
         "sourceCoefficients": "Portal da Habitação: Koeffizienten der Mietanpassung seit 1982",
@@ -6801,10 +6795,10 @@
         "sourceCivilCode": "Código Civil, Artikel 1077: die jährliche Anpassung und die fehlenden Koeffizienten",
         "sourceWithholding": "Código do IRS, Artikel 101: der Einbehalt auf Mieten",
         "sourceModerate": "Estatuto dos Benefícios Fiscais, Artikel 45.º-C und Decreto-Lei n.º 97/2026: der Satz von 10 % und die Grenze der moderaten Miete",
-        "sourceRmna": "Portal da Habitação: der jährliche Mindestlohn und seine Stufen",
         "sourceCompensation": "Decreto-Lei n.º 132/2023: Ausgleich für Vermieter und Grenzen der Miete",
-        "nextCoefficient": "Die Koeffizienten auf dieser Seite reichen von 1986 bis 2027. Der für 2027, 1,0256, wurde mit dem Aviso n.º 24199/2026/2 vom 1. Oktober 2026 veröffentlicht; der für 2028 erscheint bis zum 30. Oktober 2027.",
-        "reviewed": "Koeffizienten und Grenzen geprüft am {{reviewed}}."
+        "nextCoefficient": "Die Koeffizienten dieser Tabelle reichen von {{firstYear}} bis {{lastYear}}. Der für {{lastYear}}, {{lastCoefficient}}, wurde mit dem {{lastAct}} veröffentlicht; der für {{nextYear}} erscheint bis zum 30. Oktober {{lastYear}} (Artikel 24.º Nr. 2 des NRAU).",
+        "reviewed": "Koeffizienten und Grenzen geprüft am {{reviewed}}.",
+        "sourceDispensation": "Portal das Finanças: Artikel 101.º-B des Código do IRS (Befreiung vom Einbehalt)"
       },
       "nextStepHeadline": "Von der neuen Miete zum Budget des Monats",
       "nextStepDescription": "Übernehmen Sie die angepasste Miete in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allen Ausgaben übrig bleibt.",

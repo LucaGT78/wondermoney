@@ -10,6 +10,7 @@ import {
   RENT_TENANT_TYPES,
   RENT_UPDATE_EXAMPLE,
   RENT_UPDATE_INPUT_LIMITS,
+  RENT_UPDATE_LIMITS_2026,
   RENT_UPDATE_MODES,
   SUPPORTED_RENT_UPDATE_YEARS,
   computeRentUpdate,
@@ -156,30 +157,31 @@ function RentUpdateCalculator() {
           <legend className="float-left w-full text-sm font-semibold text-foreground">{t(k("capsSection.title"))}</legend>
           <div className="clear-left space-y-4 pt-3">
             <p className="text-sm text-muted-foreground">{t(k("capsSection.note"))}</p>
-            <CalculatorInput
-              id="rentUpdate-vpt"
-              label={t(k("fields.vpt"))}
-              value={input.vpt}
-              onChange={(value) => update("vpt", value)}
-              min={0}
-              max={RENT_UPDATE_INPUT_LIMITS.vpt}
-              step={1}
-              prefix="€"
-              helpText={t(k("help.vpt"))}
-              error={err("vpt", { max: formatMoney(locale, RENT_UPDATE_INPUT_LIMITS.vpt, { decimals: 0 }) })}
-            />
-            <CalculatorInput
-              id="rentUpdate-rabc"
-              label={t(k("fields.rabc"))}
-              value={input.rabc}
-              onChange={(value) => update("rabc", value)}
-              min={0}
-              max={RENT_UPDATE_INPUT_LIMITS.rabc}
-              step={1}
-              prefix="€"
-              helpText={t(k("help.rabc"))}
-              error={err("rabc", { max: formatMoney(locale, RENT_UPDATE_INPUT_LIMITS.rabc, { decimals: 0 }) })}
-            />
+            <label className="flex items-start gap-3 text-sm font-medium text-foreground">
+              <input
+                type="checkbox"
+                id="rentUpdate-pre1990"
+                checked={input.pre1990}
+                onChange={(event) => update("pre1990", event.target.checked)}
+                className="mt-1 h-4 w-4"
+              />
+              <span>{t(k("fields.pre1990"))}</span>
+            </label>
+            <p className="text-xs text-muted-foreground">{t(k("help.pre1990"))}</p>
+            {input.pre1990 && (
+              <CalculatorInput
+                id="rentUpdate-vpt"
+                label={t(k("fields.vpt"))}
+                value={input.vpt}
+                onChange={(value) => update("vpt", value)}
+                min={0}
+                max={RENT_UPDATE_INPUT_LIMITS.vpt}
+                step={1}
+                prefix="€"
+                helpText={t(k("help.vpt"))}
+                error={err("vpt", { max: formatMoney(locale, RENT_UPDATE_INPUT_LIMITS.vpt, { decimals: 0 }) })}
+              />
+            )}
           </div>
         </fieldset>
       </div>
@@ -198,17 +200,23 @@ function RentUpdateCalculator() {
                       },
                       { label: t(k("result.change")), value: percent(result.applied[0].rateBp) },
                     ]
-                  : [{ label: t(k("result.accumulatedChange")), value: percent(result.changeBp) }]),
+                  : [
+                      { label: t(k("result.multiplier")), value: formatNumber(locale, result.multiplier, 6), id: "rentUpdate-multiplier" },
+                      { label: t(k("result.accumulatedChange")), value: percent(result.changeBp) },
+                    ]),
                 ...(result.periodicity === "monthly"
                   ? []
                   : [{ label: t(k("result.monthlyRent")), value: money(result.monthlyRentCents) }]),
                 { label: t(k("result.increase"), values), value: change(result.increaseCents) },
                 { label: t(k("result.annualIncrease")), value: change(result.annualIncreaseCents) },
                 { label: t(k("result.annualCost")), value: money(result.annualCostCents) },
-                ...(result.withholding
+                ...(result.withholding && !result.withholding.dispensed
                   ? [
                       { label: t(k("result.withholdingRate")), value: percent(result.withholding.rateBp) },
-                      { label: t(k("result.withholdingAmount"), values), value: `−${money(result.withholding.amountCents)}` },
+                      {
+                        label: t(k("result.withholdingAmount"), values),
+                        value: `−${money(result.withholding.amountCents)}`,
+                      },
                       { label: t(k("result.netRent"), values), value: money(result.withholding.netCents) },
                     ]
                   : []),
@@ -234,6 +242,14 @@ function RentUpdateCalculator() {
                 {result.accumulation.overThreeYears && <p className="mt-2">{t(k("result.overThreeYears"))}</p>}
               </div>
             )}
+            {result.withholding?.dispensed && (
+              <p id="rentUpdate-dispensation" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
+                {t(k("result.withholdingDispensed"), {
+                  threshold: money(RENT_UPDATE_LIMITS_2026.withholdingDispensationUnderCents),
+                  amount: money(result.withholding.rateAmountCents),
+                })}
+              </p>
+            )}
             {result.withholding?.aboveModerateLimit && (
               <p id="rentUpdate-moderate" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
                 {t(k("result.moderateAboveLimit"), {
@@ -246,13 +262,12 @@ function RentUpdateCalculator() {
             {result.oldRent && (
               <p id="rentUpdate-oldRent" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
                 {t(k("result.oldRentReference"), { reference: money(result.oldRent.referenceCents) })}{" "}
-                {result.oldRent.belowReference ? t(k("result.oldRentBelow")) : t(k("result.oldRentAbove"))}
-              </p>
-            )}
-            {result.household && (
-              <p id="rentUpdate-household" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
-                {t(k("result.household"), { fiveRmna: money(result.household.fiveRmnaCents) })}{" "}
-                {result.household.belowFiveRmna ? t(k("result.householdBelow")) : t(k("result.householdAbove"))}
+                {result.oldRent.belowReference
+                  ? t(k("result.oldRentBelow"), {
+                      rent: money(result.oldRent.rentInForceCents),
+                      compensation: money(result.oldRent.compensationCents),
+                    })
+                  : t(k("result.oldRentAbove"), { rent: money(result.oldRent.rentInForceCents) })}
               </p>
             )}
             <p className="text-sm text-muted-foreground">{t(k("result.coverage"), values)}</p>

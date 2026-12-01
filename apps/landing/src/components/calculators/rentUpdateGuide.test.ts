@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RENT_UPDATE_EXAMPLE, computeRentUpdate } from "@/lib/calculators/rentUpdate";
+import { RENT_UPDATE_COEFFICIENTS, RENT_UPDATE_EXAMPLE, computeRentUpdate } from "@/lib/calculators/rentUpdate";
 import { formatMoney, formatNumber } from "@/lib/numberFormat";
 import { SUPPORTED_LANGS } from "@/lib/routes";
 import { formulaHrefs } from "./guideBlocks";
@@ -17,10 +17,10 @@ describe("rent update guide content", () => {
 	it.each(SUPPORTED_LANGS)("builds every term, figure and formula in %s", (lang) => {
 		const guide = buildRentUpdateGuide(lang);
 
-		expectTerms([...guide.notes, ...guide.oldRent, ...guide.household, ...guide.scope]);
+		expectTerms([...guide.notes, ...guide.oldRent, ...guide.scope]);
 		expectFigures(guide.flow);
 		expectFigures(guide.breakdown);
-		expectFormulaLinks(guide.formulas, [...guide.notes, ...guide.oldRent, ...guide.household]);
+		expectFormulaLinks(guide.formulas, [...guide.notes, ...guide.oldRent]);
 		expect(formulaHrefs(guide.formulas)).toHaveLength(6);
 		expect(guide.flowOperators).toHaveLength(guide.flow.length - 1);
 	});
@@ -28,10 +28,10 @@ describe("rent update guide content", () => {
 	it("keeps the same note ids in every locale", () => {
 		expectStableIds((lang) => {
 			const guide = buildRentUpdateGuide(lang);
-			return [...guide.notes, ...guide.oldRent, ...guide.household];
+			return [...guide.notes, ...guide.oldRent];
 		}, "rent-update");
 		const guide = buildRentUpdateGuide("en");
-		expect([...guide.notes, ...guide.oldRent, ...guide.household].map((note) => note.id)).toEqual(
+		expect([...guide.notes, ...guide.oldRent].map((note) => note.id)).toEqual(
 			Object.values(RENT_UPDATE_GUIDE_IDS),
 		);
 	});
@@ -50,6 +50,20 @@ describe("rent update guide content", () => {
 			money(result.annualCostCents),
 			money(companyWithholding.netCents),
 		]);
+	});
+
+	it("states the ends of the series and the year of the next notice from the data", () => {
+		const newest = RENT_UPDATE_COEFFICIENTS[0];
+
+		for (const lang of SUPPORTED_LANGS) {
+			const guide = buildRentUpdateGuide(lang);
+
+			expect(guide.values.firstYear).toBe(String(RENT_UPDATE_COEFFICIENTS.at(-1)?.year));
+			expect(guide.values.lastYear).toBe(String(newest.year));
+			expect(guide.values.lastCoefficient).toBe(formatNumber(lang, 1 + newest.rateBp / 10_000, 4));
+			expect(guide.values.lastAct).toBe(newest.act);
+			expect(guide.values.nextYear).toBe(String(newest.year + 1));
+		}
 	});
 
 	it("works the example out the way the figures say", () => {
