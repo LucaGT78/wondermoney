@@ -5136,6 +5136,11 @@
   },
   "settings": {
     "title": "Settings",
+    "about": {
+      "heading": "About",
+      "appVersion": "App version",
+      "updateId": "Update ID"
+    },
     "groups": {
       "account": "Account",
       "money": "Money",

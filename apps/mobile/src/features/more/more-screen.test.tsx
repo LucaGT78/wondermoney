@@ -13,6 +13,7 @@ async function renderScreen(overrides: Partial<React.ComponentProps<typeof MoreS
   const i18n = await initMobileI18n('en')
   const props = {
     appInfo: { version: '1.0.0', environment: 'local' as const },
+    appVersion: { version: '1.0.0', buildNumber: null, updateId: null },
     onOpenHelp: jest.fn().mockResolvedValue(undefined),
     onOpenWhatsNew: jest.fn().mockResolvedValue(undefined),
     onOpenPrivacy: jest.fn().mockResolvedValue(undefined),
@@ -188,11 +189,14 @@ describe('MoreScreen', () => {
 
   it('copies the app and server versions on one line for a bug report', async () => {
     const { view } = await renderScreen({
+      appInfo: null,
+      appVersion: { version: '1.0.13', buildNumber: '37', updateId: '01234567-abcd-4567-89ab-cdef01234567' },
       serverInfo: { version: '1.2.0', commit: 'abc1234' },
     })
+    expect(view.getByText('Version 1.0.13 (37)')).toBeOnTheScreen()
     await fireEvent.press(view.getByRole('button', { name: 'Copy version info' }))
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith(
-      'WonderMoney app 1.0.0, server 1.2.0 (abc1234)',
+      'WonderMoney app 1.0.13 (37), update 01234567-abcd-4567-89ab-cdef01234567, server 1.2.0 (abc1234)',
     )
     expect(view.getByText('Version info copied')).toBeOnTheScreen()
   })
