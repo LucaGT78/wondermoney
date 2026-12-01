@@ -13,7 +13,7 @@ import {
 	validateRentUpdate,
 } from "./rentUpdate";
 
-const base = { ...RENT_UPDATE_EXAMPLE, vpt: 0, rabc: 0 };
+const base = { ...RENT_UPDATE_EXAMPLE, pre1990: false, vpt: 0 };
 
 describe("rent update coefficients", () => {
 	it("publishes one coefficient for every year from 1986, the oldest free-housing figure", () => {
@@ -94,6 +94,11 @@ describe("rounding to the cent", () => {
 		expect(roundUpCents(81_802.224, 1)).toBe(81_803);
 		expect(roundUpCents(75_315.795, 1)).toBe(75_316);
 	});
+
+	it("rounds a fraction of whole cents up once and leaves an exact one alone", () => {
+		expect(roundUpCents(96_000, 12)).toBe(8_000);
+		expect(roundUpCents(96_001, 12)).toBe(8_001);
+	});
 });
 
 describe("annual rent update", () => {
@@ -105,6 +110,7 @@ describe("annual rent update", () => {
 		expect(result.year).toBe(2026);
 		expect(result.applied.map((entry) => entry.act)).toEqual(["Aviso n.º 23174/2025/2"]);
 		expect(result.changeBp).toBe(224);
+		expect(result.multiplier).toBeCloseTo(1.0224, 10);
 		expect(result.rentCents).toBe(80_000);
 		expect(result.newRentCents).toBe(81_792);
 		expect(result.increaseCents).toBe(1_792);
@@ -120,10 +126,23 @@ describe("annual rent update", () => {
 		if (!calculation.ok) throw new Error(`${year} must be supported`);
 
 		const expected = roundUpCents((85_055 * (10_000 + rateBp)) / 10_000, 1);
+		expect(calculation.result.changeBp).toBe(rateBp);
 		expect(calculation.result.newRentCents).toBe(expected);
 		expect(calculation.result.increaseCents).toBe(expected - 85_055);
 		expect(calculation.result.annualIncreaseCents).toBe((expected - 85_055) * 12);
 		expect(calculation.result.annualCostCents).toBe(expected * 12);
+	});
+
+	it("gives the figures a rent of 850,55 euros comes to in four of the years", () => {
+		// Worked by hand from the coefficients: the cents the page must print.
+		const rents = { 2026: 86_961, 2015: 84_792, 1992: 94_837, 1986: 96_113 };
+
+		for (const [year, newRentCents] of Object.entries(rents)) {
+			const calculation = computeRentUpdate({ ...base, rent: 850.55, year: Number(year) });
+			if (!calculation.ok) throw new Error(`${year} must be supported`);
+
+			expect(calculation.result.newRentCents, year).toBe(newRentCents);
+		}
 	});
 
 	it("rounds the new rent up, never down, and leaves an exact figure alone", () => {
@@ -161,13 +180,11 @@ describe("annual rent update", () => {
 		expect(calculation.result.newRentCents).toBe(11_300);
 	});
 
-	it("reports no NRAU limit without the figures it needs", () => {
+	it("reports no old-rent figure without a pre-1990 lease and a property value", () => {
 		const calculation = computeRentUpdate(base);
 		if (!calculation.ok) throw new Error("The example must be valid");
 
 		expect(calculation.result.oldRent).toBeNull();
-		expect(calculation.result.household).toBeNull();
-		expect(calculation.result.fiveRmnaCents).toBe(6_440_000);
 	});
 });
 
@@ -211,9 +228,61 @@ describe("catching up on years without an update", () => {
 		if (!calculation.ok) throw new Error("The years must be supported");
 
 		expect(calculation.result.applied.map((entry) => entry.year)).toEqual([2024, 2025, 2026]);
-		expect(calculation.result.changeBp).toBe(1_170);
 		expect(calculation.result.newRentCents).toBe(89_358);
+		expect(calculation.result.changeBp).toBe(1_170);
 		expect(calculation.result.accumulation).toEqual({ fromYear: 2024, years: 3, overThreeYears: false });
+	});
+
+	it("rounds the catch-up once at the end, so the rent is the legal one", () => {
+		// Rounding each year up would quote 91 210 and 97 295 cents, two and three cents over what
+		// NRAU article 25 allows on the product: the figures below are the single round-up's.
+		const fourYears = computeRentUpdate({
+			...base,
+			rent: 800.55,
+			year: 2026,
+			mode: "accumulated",
+			lastUpdateYear: 2022,
+		});
+		const sixYears = computeRentUpdate({
+			...base,
+			rent: 850.55,
+			year: 2026,
+			mode: "accumulated",
+			lastUpdateYear: 2020,
+		});
+		if (!fourYears.ok || !sixYears.ok) throw new Error("The years must be supported");
+
+		expect(fourYears.result.newRentCents).toBe(91_208);
+		expect(sixYears.result.newRentCents).toBe(97_292);
+	});
+
+	it("prints a multiplier that reproduces the new rent to the cent", () => {
+		const cases = [
+			{ rent: 800, lastUpdateYear: 2023, newRentCents: 89_358 },
+			{ rent: 850.55, lastUpdateYear: 2020, newRentCents: 97_292 },
+			{ rent: 450, lastUpdateYear: 2015, newRentCents: 53_289 },
+			{ rent: 233.33, lastUpdateYear: EARLIEST_LAST_UPDATE_YEAR, newRentCents: 103_481 },
+		];
+
+		for (const { rent, lastUpdateYear, newRentCents } of cases) {
+			const calculation = computeRentUpdate({ ...base, rent, year: 2026, mode: "accumulated", lastUpdateYear });
+			if (!calculation.ok) throw new Error("The years must be supported");
+
+			expect(calculation.result.newRentCents).toBe(newRentCents);
+			expect(calculation.result.multiplier).toBeGreaterThan(1);
+			// The six decimals the page prints, times the rent, land on that rent.
+			expect(Math.abs(Math.round(rent * 100) * calculation.result.multiplier - newRentCents)).toBeLessThan(1);
+		}
+	});
+
+	it("counts three years from the first coefficient it applies, not from the last update", () => {
+		// Last update 2022: 2023, 2024, 2025 and 2026 are within the three years the Civil Code allows.
+		const three = computeRentUpdate({ ...base, rent: 800, year: 2026, mode: "accumulated", lastUpdateYear: 2022 });
+		const four = computeRentUpdate({ ...base, rent: 800, year: 2026, mode: "accumulated", lastUpdateYear: 2021 });
+		if (!three.ok || !four.ok) throw new Error("The years must be supported");
+
+		expect(three.result.accumulation).toEqual({ fromYear: 2023, years: 4, overThreeYears: false });
+		expect(four.result.accumulation).toEqual({ fromYear: 2022, years: 5, overThreeYears: true });
 	});
 
 	it("flags a catch-up longer than the three years the Civil Code allows", () => {
@@ -264,6 +333,8 @@ describe("the tenant's withholding", () => {
 			aboveModerateLimit: false,
 			monthlyRentCents: 81_792,
 			moderateLimitCents: 230_000,
+			dispensed: false,
+			rateAmountCents: 20_448,
 			amountCents: 20_448,
 			netCents: 61_344,
 		});
@@ -300,57 +371,120 @@ describe("the tenant's withholding", () => {
 		expect(calculation.result.withholding?.aboveModerateLimit).toBe(false);
 	});
 
+	it("keeps the 10% rate when an annual rent only looks higher once rounded", () => {
+		// 27 600,05 euros a year is 2 300,004 a month: over the ceiling, though the rounded monthly
+		// figure the result also prints is 2 300,00.
+		const calculation = computeRentUpdate({
+			...base,
+			rent: 27_600.05,
+			year: 2010,
+			periodicity: "annual",
+			tenant: "companyModerate",
+		});
+		if (!calculation.ok) throw new Error("2010 must be supported");
+
+		expect(calculation.result.withholding?.monthlyRentCents).toBe(230_000);
+		expect(calculation.result.withholding?.aboveModerateLimit).toBe(true);
+		expect(calculation.result.withholding?.rateBp).toBe(2_500);
+	});
+
+	it("withholds nothing when each retention would be under 25 euros", () => {
+		// CIRS art. 101.º-B n.º 1, alínea d): under 25 euros of retention there is none.
+		const under = computeRentUpdate({ ...base, rent: 99.96, year: 2010, tenant: "company" });
+		const at = computeRentUpdate({ ...base, rent: 100, year: 2010, tenant: "company" });
+		const underModerate = computeRentUpdate({ ...base, rent: 249.9, year: 2010, tenant: "companyModerate" });
+		const atModerate = computeRentUpdate({ ...base, rent: 250, year: 2010, tenant: "companyModerate" });
+
+		for (const calculation of [under, at, underModerate, atModerate]) {
+			if (!calculation.ok) throw new Error("2010 must be supported");
+		}
+		if (!under.ok || !at.ok || !underModerate.ok || !atModerate.ok) throw new Error("unreachable");
+
+		expect(under.result.withholding).toMatchObject({
+			dispensed: true,
+			rateAmountCents: 2_499,
+			amountCents: 0,
+			netCents: 9_996,
+		});
+		expect(at.result.withholding).toMatchObject({
+			dispensed: false,
+			rateAmountCents: 2_500,
+			amountCents: 2_500,
+			netCents: 7_500,
+		});
+		expect(underModerate.result.withholding).toMatchObject({
+			dispensed: true,
+			rateAmountCents: 2_499,
+			amountCents: 0,
+			netCents: 24_990,
+		});
+		expect(atModerate.result.withholding).toMatchObject({
+			dispensed: false,
+			rateAmountCents: 2_500,
+			amountCents: 2_500,
+			netCents: 22_500,
+		});
+	});
+
 	it("sets the 10% ceiling at 2,5 times the 2026 minimum wage", () => {
 		expect(RENT_UPDATE_LIMITS_2026.moderateRentLimitCents).toBe(RENT_UPDATE_LIMITS_2026.rmmgCents * 2.5);
 	});
 });
 
-describe("the NRAU limits", () => {
-	it("sets 5 RMNA from the 2026 minimum wage, as the portal da habitação publishes it", () => {
-		expect(RENT_UPDATE_LIMITS_2026.rmmgCents).toBe(92_000);
-		expect(RENT_UPDATE_LIMITS_2026.fiveRmnaCents).toBe(6_440_000);
-		expect(RENT_UPDATE_LIMITS_2026.rmmgCents * RENT_UPDATE_LIMITS_2026.rmnaMonths * RENT_UPDATE_LIMITS_2026.rmnaBelow).toBe(
-			RENT_UPDATE_LIMITS_2026.fiveRmnaCents,
-		);
-	});
-
-	it("compares the new rent with 1/15 of the property's value over 12 months", () => {
-		const calculation = computeRentUpdate({ ...base, rent: 800, year: 2026, vpt: 150_000, rabc: 0 });
+describe("the old rent of a pre-1990 lease", () => {
+	it("compares the rent in force with 1/15 of the property's value over 12 months", () => {
+		const calculation = computeRentUpdate({ ...base, rent: 800, year: 2026, pre1990: true, vpt: 150_000 });
 		if (!calculation.ok) throw new Error("The example must be valid");
 
 		expect(calculation.result.oldRent).toEqual({
 			vptCents: 15_000_000,
 			referenceCents: 83_334,
+			rentInForceCents: 80_000,
 			belowReference: true,
+			compensationCents: 3_334,
 		});
 	});
 
-	it("finds the new rent above the 1/15 reference when it is high", () => {
-		const calculation = computeRentUpdate({ ...base, rent: 2_000, year: 2026, vpt: 150_000, rabc: 0 });
+	it("keeps the compensation when the new rent alone would pass the reference", () => {
+		// 820 euros this year comes to 838,37, over the 833,34 reference, but what Decreto-Lei
+		// n.º 132/2023 measures is the rent in force, which is still under it.
+		const calculation = computeRentUpdate({ ...base, rent: 820, year: 2026, pre1990: true, vpt: 150_000 });
+		if (!calculation.ok) throw new Error("The example must be valid");
+
+		expect(calculation.result.newRentCents).toBe(83_837);
+		expect(calculation.result.oldRent?.belowReference).toBe(true);
+		expect(calculation.result.oldRent?.compensationCents).toBe(1_334);
+	});
+
+	it("finds the rent in force above the 1/15 reference when it is high", () => {
+		const calculation = computeRentUpdate({ ...base, rent: 2_000, year: 2026, pre1990: true, vpt: 150_000 });
 		if (!calculation.ok) throw new Error("The example must be valid");
 
 		expect(calculation.result.oldRent?.referenceCents).toBe(83_334);
 		expect(calculation.result.oldRent?.belowReference).toBe(false);
+		expect(calculation.result.oldRent?.compensationCents).toBe(0);
 	});
 
-	it("holds the household below 5 RMNA or above it", () => {
-		const below = computeRentUpdate({ ...base, rent: 800, year: 2026, vpt: 0, rabc: 30_000 });
-		const above = computeRentUpdate({ ...base, rent: 800, year: 2026, vpt: 0, rabc: 70_000 });
-		if (!below.ok || !above.ok) throw new Error("Both must be valid");
-
-		expect(below.result.household).toEqual({
-			rabcCents: 3_000_000,
-			fiveRmnaCents: 6_440_000,
-			belowFiveRmna: true,
+	it("gives the rent in force a month, whatever the periodicity", () => {
+		const quarterly = computeRentUpdate({
+			...base,
+			rent: 2_400,
+			year: 2026,
+			periodicity: "quarterly",
+			pre1990: true,
+			vpt: 150_000,
 		});
-		expect(above.result.household?.belowFiveRmna).toBe(false);
+		if (!quarterly.ok) throw new Error("The example must be valid");
+
+		expect(quarterly.result.oldRent?.rentInForceCents).toBe(80_000);
+		expect(quarterly.result.oldRent?.compensationCents).toBe(3_334);
 	});
 
-	it("counts a household exactly at 5 RMNA as not below it", () => {
-		const calculation = computeRentUpdate({ ...base, rent: 800, year: 2026, vpt: 0, rabc: 64_400 });
+	it("leaves the old-rent figures out unless the lease dates from before 1990", () => {
+		const calculation = computeRentUpdate({ ...base, rent: 800, year: 2026, pre1990: false, vpt: 150_000 });
 		if (!calculation.ok) throw new Error("The example must be valid");
 
-		expect(calculation.result.household?.belowFiveRmna).toBe(false);
+		expect(calculation.result.oldRent).toBeNull();
 	});
 });
 
@@ -377,12 +511,15 @@ describe("input checks", () => {
 		expect(validateRentUpdate({ ...base, year: Number.NaN })).toEqual({ year: "unknownYear" });
 	});
 
-	it("lets the NRAU figures stay empty at zero and rejects a negative one", () => {
-		expect(validateRentUpdate({ ...base, vpt: 0, rabc: 0 })).toEqual({});
-		expect(validateRentUpdate({ ...base, vpt: -1 })).toEqual({ vpt: "tooSmall" });
-		expect(validateRentUpdate({ ...base, rabc: -1 })).toEqual({ rabc: "tooSmall" });
-		expect(validateRentUpdate({ ...base, vpt: Number.NaN })).toEqual({ vpt: "tooSmall" });
-		expect(validateRentUpdate({ ...base, rabc: RENT_UPDATE_INPUT_LIMITS.rabc + 1 })).toEqual({ rabc: "tooLarge" });
+	it("lets the property value stay empty at zero and reads it only for a pre-1990 lease", () => {
+		expect(validateRentUpdate({ ...base, pre1990: true, vpt: 0 })).toEqual({});
+		expect(validateRentUpdate({ ...base, pre1990: true, vpt: -1 })).toEqual({ vpt: "tooSmall" });
+		expect(validateRentUpdate({ ...base, pre1990: true, vpt: Number.NaN })).toEqual({ vpt: "tooSmall" });
+		expect(validateRentUpdate({ ...base, pre1990: true, vpt: RENT_UPDATE_INPUT_LIMITS.vpt + 1 })).toEqual({
+			vpt: "tooLarge",
+		});
+		// The field is not on screen for a newer lease, so a stale value is not an error.
+		expect(validateRentUpdate({ ...base, pre1990: false, vpt: -1 })).toEqual({});
 	});
 
 	it("does not compute with an invalid rent or year", () => {
@@ -401,6 +538,8 @@ describe("input checks", () => {
 			calculation.result.monthlyRentCents,
 			calculation.result.annualIncreaseCents,
 			calculation.result.annualCostCents,
+			calculation.result.oldRent?.referenceCents,
+			calculation.result.oldRent?.compensationCents,
 		]) {
 			expect(Number.isInteger(cents)).toBe(true);
 		}

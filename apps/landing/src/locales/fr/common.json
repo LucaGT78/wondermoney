@@ -6466,7 +6466,7 @@
         "year": "Année de la revalorisation",
         "tenant": "Qui paie le loyer",
         "vpt": "Valeur patrimoniale du bien (VPT)",
-        "rabc": "Revenu annuel du ménage (RABC)"
+        "pre1990": "Bail antérieur à 1990"
       },
       "help": {
         "rent": "Le montant du bail, sans charges ni frais de copropriété.",
@@ -6476,7 +6476,7 @@
         "year": "Le coefficient de chaque année s'applique aux revalorisations faites cette année-là.",
         "tenant": "Une société avec comptabilité organisée retient l'impôt ; un particulier ne retient rien.",
         "vpt": "Il figure sur la caderneta predial du bien. Laissez 0 si vous ne l'avez pas sous la main.",
-        "rabc": "Le rendimento anual bruto corrigido figure sur l'attestation du service des finances. Laissez 0 si vous ne l'avez pas."
+        "pre1990": "Cochez cette case si le bail date d'avant 1990 et n'est jamais passé au NRAU. C'est alors seulement que la compensation pour loyer ancien s'applique et que le VPT compte."
       },
       "periodicities": {
         "monthly": "Mensuel",
@@ -6500,8 +6500,8 @@
         "companyModerate": "Société, loyer modéré, retenue de 10 %"
       },
       "capsSection": {
-        "title": "Limites du NRAU (facultatif)",
-        "note": "Remplissez ce que vous savez. Elles indiquent si les limites du NRAU s'appliquent à votre cas."
+        "title": "Loyer antérieur à 1990 (facultatif)",
+        "note": "Pour les baux antérieurs à 1990 restés hors du NRAU, où le loyer est gelé à sa valeur de 2023 (Decreto-Lei n.º 132/2023)."
       },
       "errors": {
         "required": "Saisissez un nombre valide.",
@@ -6515,7 +6515,7 @@
         "newRent": "Nouveau loyer {{period}}",
         "coefficient": "Coefficient de {{year}}",
         "change": "Variation du coefficient",
-        "accumulatedChange": "Variation cumulée",
+        "accumulatedChange": "Variation du loyer",
         "monthlyRent": "Équivalent mensuel",
         "increase": "Hausse {{period}}",
         "annualIncrease": "Impact sur le budget de l'année",
@@ -6527,14 +6527,13 @@
         "yearsTitle": "Les coefficients que vous appliquez",
         "overThreeYears": "Plus de trois ans se sont écoulés depuis la première revalorisation possible. Le Code civil ne permet d'appliquer que trois années de coefficients (article 1077, n.º 2, alinéa d)), vérifiez donc ceux qui restent possibles.",
         "moderateAboveLimit": "Le loyer mensuel dépasse les {{limit}} d'un loyer modéré : la retenue de 10 % ne s'applique pas et le taux général de {{rate}} reste (Estatuto dos Benefícios Fiscais, article 45.º-C).",
-        "rounding": "Le loyer est arrondi au centime supérieur, comme l'exige l'article 25 du NRAU ; la retenue est arrondie au centime le plus proche. Le tout en euros.",
+        "rounding": "Le loyer est arrondi au centime supérieur une seule fois, à la fin du calcul, comme l'exige l'article 25.º du NRAU ; la retenue d'IRS est arrondie au centime le plus proche. Tout en euros.",
         "coverage": "Estimation pour les baux d'habitation à loyer libre avec le coefficient de {{year}}. Ce n'est pas un conseil juridique ou fiscal.",
-        "oldRentReference": "Pour un bail antérieur à 1990, 1/15 du VPT donne {{reference}} par mois.",
-        "oldRentBelow": "Le nouveau loyer reste sous cette référence : le bailleur peut donc demander la compensation de l'IHRU (Decreto-Lei n.º 132/2023).",
-        "oldRentAbove": "Le nouveau loyer dépasse cette référence : la compensation du Decreto-Lei n.º 132/2023 ne s'applique pas.",
-        "household": "La limite de cinq salaires minimums nationaux annuels est de {{fiveRmna}}.",
-        "householdBelow": "Le ménage reste en dessous : le bail ne passe pas au NRAU et seul le coefficient peut augmenter le loyer (article 35).",
-        "householdAbove": "Le ménage est au-dessus : la limite de cinq salaires minimums annuels ne s'applique pas."
+        "oldRentReference": "Pour un loyer antérieur à 1990 resté hors du NRAU, 1/15 du VPT donne {{reference}} par mois (articles 3.º et 5.º du Decreto-Lei n.º 132/2023).",
+        "oldRentBelow": "Le loyer en vigueur, {{rent}}, reste sous cette référence : le bailleur peut donc demander à l'IHRU une compensation d'environ {{compensation}} par mois, recalculée à chaque revalorisation (article 8.º).",
+        "oldRentAbove": "Le loyer en vigueur, {{rent}}, dépasse déjà cette référence : il n'y a donc pas de compensation au titre du Decreto-Lei n.º 132/2023 (article 3.º).",
+        "multiplier": "Coefficients multipliés",
+        "withholdingDispensed": "Aucune retenue : chaque retenue s'élèverait à {{amount}}, sous {{threshold}}, et l'article 101.º-B, n.º 1, alinéa d) du Código do IRS en dispense. Le bailleur reçoit tout le loyer."
       },
       "guide": {
         "exampleTitle": "Exemple chiffré",
@@ -6548,29 +6547,24 @@
           "rounding": "Arrondi",
           "periodicity": "Périodicité",
           "withholding": "Impôt retenu",
-          "annual": "Année",
-          "caps": "Limites du NRAU"
+          "annual": "Année"
         },
         "method": {
           "coefficient": "Le coefficient est la variation de l'indice des prix à la consommation hors logement sur les 12 mois dont les valeurs sont disponibles au 31 août, calculée par l'INE, et publiée par avis au Diário da República avant le 30 octobre (article 24 du NRAU). Il est le même pour tous les baux d'habitation à loyer libre.",
           "accumulated": "Si le loyer n'a pas augmenté pendant des années, les coefficients de ces années se multiplient et le produit s'applique une fois. Le Code civil permet de récupérer les coefficients de trois années, à compter de la date de la première revalorisation possible (article 1077, n.º 2, alinéa d)).",
           "rounding": "Le loyer issu de la revalorisation est arrondi au centime supérieur (article 25 du NRAU). Le calculateur fait de même et ne donne donc jamais un loyer inférieur à celui que la loi permet.",
           "periodicity": "Le coefficient est annuel. Pour un loyer trimestriel, semestriel ou annuel, le calculateur l'applique au montant de chaque période, affiche l'équivalent mensuel et compte les paiements de l'année pour le coût annuel.",
-          "withholding": "Une société avec comptabilité organisée retient l'impôt sur le loyer : 25 % en règle générale (article 101, n.º 1, alinéa e) du Código do IRS) et 10 % lorsque le bail est uniquement à usage d'habitation et que le loyer mensuel ne dépasse pas {{limit}} (alinéa f) et article 45.º-C de l'Estatuto dos Benefícios Fiscais, jusqu'au 31 décembre 2029). Dans l'exemple, avec une société comme locataire, {{withheld}} sont retenus et {{net}} reviennent au bailleur.",
-          "annual": "L'impact sur le budget est la hausse d'une période multipliée par les paiements de l'année, et le coût annuel est le nouveau loyer multiplié par ces paiements. Les autres charges de l'année sont laissées de côté.",
-          "caps": "Si le rendimento anual bruto corrigido de votre ménage est inférieur à cinq salaires minimums nationaux annuels ({{fiveRmna}} en 2026, avec un salaire minimum de {{rmmg}}), le bail ne passe pas au NRAU et seul le coefficient peut revaloriser le loyer (article 35 du NRAU)."
+          "withholding": "Une société avec comptabilité organisée retient l'impôt sur le loyer : 25 % en règle générale (article 101.º, n.º 1, alinéa e) du Código do IRS) et 10 % lorsque le bail est uniquement à usage d'habitation et que le loyer mensuel ne dépasse pas {{limit}} (alinéa f) et article 45.º-C de l'Estatuto dos Benefícios Fiscais, jusqu'au 31 décembre 2029). Rien n'est retenu lorsque la retenue de chaque paiement tombe sous {{threshold}} (article 101.º-B, n.º 1, alinéa d)). Dans l'exemple, avec une société comme locataire, {{withheld}} sont retenus et {{net}} reviennent au bailleur.",
+          "annual": "L'impact sur le budget est la hausse d'une période multipliée par les paiements de l'année, et le coût annuel est le nouveau loyer multiplié par ces paiements. Les autres charges de l'année sont laissées de côté."
         },
         "oldRentTitle": "Les loyers antérieurs à 1990",
         "oldRentTerm": "Loyer ancien",
-        "oldRentBody": "Pour les baux d'habitation antérieurs à 1990 restés hors du NRAU, le loyer ne peut pas dépasser le montant qu'il avait en 2023 autrement que par le coefficient de chaque année (article 2 du Decreto-Lei n.º 132/2023). Avec un VPT de {{vpt}}, 1/15 de ce montant divisé par 12 donne {{reference}} par mois : un loyer de {{newRent}} reste sous cette référence et le bailleur peut demander la compensation de l'IHRU.",
-        "householdTitle": "Le revenu du ménage",
-        "householdTerm": "RABC sous cinq salaires minimums annuels",
-        "householdBody": "Avec un rendimento anual bruto corrigido de {{rabc}}, le ménage reste sous {{fiveRmna}} et le bail ne passe pas au NRAU : seul le coefficient peut revaloriser le loyer, sans autre hausse.",
+        "oldRentBody": "Pour les baux d'habitation antérieurs à 1990 restés hors du NRAU, le loyer est gelé à sa valeur de 2023 et n'augmente que du coefficient de chaque année (article 2.º du Decreto-Lei n.º 132/2023). Avec un VPT de {{vpt}}, 1/15 de cette valeur sur 12 mois donne {{reference}} par mois ; si le loyer en vigueur est sous cette référence, le bailleur peut demander la compensation à l'IHRU, recalculée à chaque revalorisation (articles 3.º, 5.º et 8.º).",
         "scopeTitle": "Ce que l'estimation couvre",
         "scopeSupportedTerm": "Couvert",
         "scopeSupportedBody": "Les baux d'habitation à loyer libre, avec le montant du loyer en euros, la périodicité du bail et le coefficient officiel de l'année choisie.",
         "scopeUnsupportedTerm": "Hors estimation",
-        "scopeUnsupportedBody": "Les baux non résidentiels, les revalorisations par étapes des loyers anciens, un loyer négocié entre les parties, l'allocation de loyer, l'impôt final du bailleur (qui dépend des charges et de l'anexo F) et les notifications entre bailleur et locataire. Ce n'est pas un conseil juridique ou fiscal.",
+        "scopeUnsupportedBody": "Les baux non résidentiels, le passage d'un bail antérieur à 1990 au NRAU, la revalorisation par étapes des loyers anciens, un loyer négocié entre les parties, l'aide au loyer, l'IRS final du bailleur (qui dépend des charges et de l'annexe F) et les communications entre bailleur et locataire. Ce n'est pas un conseil juridique ou fiscal.",
         "nextCoefficientTitle": "Le coefficient de l'année suivante",
         "sourcesTitle": "Sources",
         "sourceCoefficients": "Portal da Habitação : coefficients de revalorisation des loyers depuis 1982",
@@ -6578,10 +6572,10 @@
         "sourceCivilCode": "Código Civil, article 1077 : la revalorisation annuelle et les coefficients manquants",
         "sourceWithholding": "Código do IRS, article 101 : la retenue sur les loyers",
         "sourceModerate": "Estatuto dos Benefícios Fiscais, article 45.º-C et Decreto-Lei n.º 97/2026 : le taux de 10 % et le plafond du loyer modéré",
-        "sourceRmna": "Portal da Habitação : le salaire minimum national annuel et ses tranches",
         "sourceCompensation": "Decreto-Lei n.º 132/2023 : la compensation aux bailleurs et les limites du loyer",
-        "nextCoefficient": "Les coefficients de cette page vont de 1986 à 2027. Celui de 2027, 1,0256, a été publié par l'Aviso n.º 24199/2026/2 du 1er octobre 2026 ; celui de 2028 paraît avant le 30 octobre 2027.",
-        "reviewed": "Coefficients et limites vérifiés le {{reviewed}}."
+        "nextCoefficient": "Les coefficients de ce tableau vont de {{firstYear}} à {{lastYear}}. Celui de {{lastYear}}, {{lastCoefficient}}, a été publié par l'{{lastAct}} ; celui de {{nextYear}} paraît avant le 30 octobre {{lastYear}} (article 24.º, n.º 2, du NRAU).",
+        "reviewed": "Coefficients et limites vérifiés le {{reviewed}}.",
+        "sourceDispensation": "Portal das Finanças : article 101.º-B du Código do IRS (dispense de retenue)"
       },
       "nextStepHeadline": "Du nouveau loyer au budget du mois",
       "nextStepDescription": "Portez le loyer revalorisé dans le budget familial WonderMoney et voyez ce qu'il reste après toutes les dépenses.",

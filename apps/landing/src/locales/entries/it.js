@@ -6468,7 +6468,7 @@ self.__WM_TRANSLATIONS__.it = {
         "year": "Anno dell'aggiornamento",
         "tenant": "Chi paga l'affitto",
         "vpt": "Valore catastale dell'immobile (VPT)",
-        "rabc": "Reddito annuo del nucleo familiare (RABC)"
+        "pre1990": "Contratto anteriore al 1990"
       },
       "help": {
         "rent": "L'importo del contratto, senza spese né condominio.",
@@ -6478,7 +6478,7 @@ self.__WM_TRANSLATIONS__.it = {
         "year": "Il coefficiente di ogni anno si applica agli aggiornamenti fatti in quell'anno.",
         "tenant": "Una società con contabilità organizzata applica la ritenuta; un privato non trattiene nulla.",
         "vpt": "È nella caderneta predial. Lascia 0 se non lo hai a portata di mano.",
-        "rabc": "Il rendimento anual bruto corrigido compare nell'attestazione dell'ufficio delle imposte. Lascia 0 se non lo hai."
+        "pre1990": "Attiva questa opzione se il contratto è anteriore al 1990 e non è mai passato al NRAU. Solo in questi casi si applica l'indennizzo per l'affitto antico e il VPT conta."
       },
       "periodicities": {
         "monthly": "Mensile",
@@ -6502,8 +6502,8 @@ self.__WM_TRANSLATIONS__.it = {
         "companyModerate": "Società, affitto moderato, ritenuta del 10%"
       },
       "capsSection": {
-        "title": "Limiti del NRAU (facoltativo)",
-        "note": "Compila quello che sai. Servono a dirti se i limiti del NRAU si applicano al tuo caso."
+        "title": "Affitto anteriore al 1990 (facoltativo)",
+        "note": "Per i contratti anteriori al 1990 rimasti fuori dal NRAU, dove l'affitto è congelato al valore del 2023 (Decreto-Lei n.º 132/2023)."
       },
       "errors": {
         "required": "Inserisci un numero valido.",
@@ -6517,7 +6517,7 @@ self.__WM_TRANSLATIONS__.it = {
         "newRent": "Affitto nuovo {{period}}",
         "coefficient": "Coefficiente del {{year}}",
         "change": "Variazione del coefficiente",
-        "accumulatedChange": "Variazione accumulata",
+        "accumulatedChange": "Variazione dell'affitto",
         "monthlyRent": "Equivalente mensile",
         "increase": "Aumento {{period}}",
         "annualIncrease": "Impatto sul budget dell'anno",
@@ -6529,14 +6529,13 @@ self.__WM_TRANSLATIONS__.it = {
         "yearsTitle": "I coefficienti che stai applicando",
         "overThreeYears": "Sono passati più di tre anni dal primo aggiornamento possibile. Il Codice civile permette di applicare solo tre anni di coefficienti (articolo 1077, n.º 2, lettera d)), quindi controlla quali valgono ancora.",
         "moderateAboveLimit": "L'affitto mensile supera i {{limit}} di un affitto moderato, quindi la ritenuta del 10% non si applica e resta l'aliquota generale del {{rate}} (Estatuto dos Benefícios Fiscais, articolo 45.º-C).",
-        "rounding": "L'affitto è arrotondato al centesimo successivo, per eccesso, come chiede l'articolo 25 del NRAU; la ritenuta è arrotondata al centesimo più vicino. Tutto in euro.",
+        "rounding": "L'affitto è arrotondato al centesimo successivo, per eccesso, una sola volta alla fine del calcolo, come impone l'articolo 25.º del NRAU; la ritenuta IRS è arrotondata al centesimo più vicino. Tutto in euro.",
         "coverage": "Stima per contratti abitativi a canone libero con il coefficiente del {{year}}. Non è consulenza legale né fiscale.",
-        "oldRentReference": "In un affitto anteriore al 1990, 1/15 del VPT dà {{reference}} al mese.",
-        "oldRentBelow": "L'affitto nuovo resta sotto questo riferimento, quindi il proprietario può chiedere l'indennizzo all'IHRU (Decreto-Lei n.º 132/2023).",
-        "oldRentAbove": "L'affitto nuovo supera questo riferimento: l'indennizzo del Decreto-Lei n.º 132/2023 non si applica.",
-        "household": "Il limite di cinque salari minimi nazionali annui è {{fiveRmna}}.",
-        "householdBelow": "Il nucleo familiare resta sotto: il contratto non passa al NRAU e solo il coefficiente può aumentare l'affitto (articolo 35).",
-        "householdAbove": "Il nucleo familiare è sopra: il limite di cinque salari minimi annui non si applica."
+        "oldRentReference": "In un affitto anteriore al 1990 fuori dal NRAU, 1/15 del VPT dà {{reference}} al mese (articoli 3.º e 5.º del Decreto-Lei n.º 132/2023).",
+        "oldRentBelow": "L'affitto in vigore, {{rent}}, resta sotto questa riferimento, quindi il locatore può chiedere all'IHRU un indennizzo di circa {{compensation}} al mese, ricalcolato a ogni aggiornamento (articolo 8.º).",
+        "oldRentAbove": "L'affitto in vigore, {{rent}}, è già sopra questa riferimento, quindi non c'è indennizzo ai sensi del Decreto-Lei n.º 132/2023 (articolo 3.º).",
+        "multiplier": "Coefficienti moltiplicati",
+        "withholdingDispensed": "Non c'è ritenuta: ogni ritenuta sarebbe di {{amount}}, sotto {{threshold}}, e l'articolo 101.º-B, n.º 1, alinea d), del Código do IRS la esonera. Il locatore riceve l'affitto intero."
       },
       "guide": {
         "exampleTitle": "Esempio pratico",
@@ -6550,29 +6549,24 @@ self.__WM_TRANSLATIONS__.it = {
           "rounding": "Arrotondamento",
           "periodicity": "Periodicità",
           "withholding": "Ritenuta",
-          "annual": "Anno",
-          "caps": "Limiti del NRAU"
+          "annual": "Anno"
         },
         "method": {
           "coefficient": "Il coefficiente è la variazione dell'indice dei prezzi al consumo senza abitazione nei 12 mesi con valori disponibili al 31 agosto, calcolata dall'INE, e viene pubblicato con avviso nel Diário da República entro il 30 ottobre (articolo 24 del NRAU). È lo stesso per tutti i contratti abitativi a canone libero.",
           "accumulated": "Se l'affitto non è salito per anni, i coefficienti di quegli anni si moltiplicano e il prodotto si applica una volta. Il Codice civile permette di recuperare i coefficienti di tre anni, contati dalla data del primo aggiornamento possibile (articolo 1077, n.º 2, lettera d)).",
           "rounding": "L'affitto che risulta dall'aggiornamento è arrotondato al centesimo successivo, per eccesso (articolo 25 del NRAU). Il calcolatore fa lo stesso, quindi non ti dà mai un affitto sotto quello che la legge consente.",
           "periodicity": "Il coefficiente è annuale. Con un affitto trimestrale, semestrale o annuale il calcolatore lo applica all'importo di ogni periodo, mostra l'equivalente mensile e conta i pagamenti dell'anno per il costo annuo.",
-          "withholding": "Una società con contabilità organizzata applica la ritenuta sull'affitto: il 25% in regola (articolo 101, n.º 1, lettera e) del Código do IRS) e il 10% quando il contratto è solo abitativo e l'affitto mensile non supera {{limit}} (lettera f) e articolo 45.º-C dell'Estatuto dos Benefícios Fiscais, fino al 31 dicembre 2029). Nell'esempio, con una società come inquilino, vengono trattenuti {{withheld}} e arrivano {{net}} al proprietario.",
-          "annual": "L'impatto sul budget è l'aumento di un periodo per i pagamenti dell'anno e il costo annuo è l'affitto nuovo per quegli pagamenti. Le altre spese dell'anno restano fuori.",
-          "caps": "Se il rendimento anual bruto corrigido del tuo nucleo familiare è sotto cinque salari minimi nazionali annui ({{fiveRmna}} nel 2026, con un salario minimo di {{rmmg}}), il contratto non passa al NRAU e solo il coefficiente può aggiornare l'affitto (articolo 35 del NRAU)."
+          "withholding": "Una società con contabilità organizzata opera una ritenuta IRS sull'affitto: 25 % di regola (articolo 101.º, n.º 1, alinea e), del Código do IRS) e 10 % quando il contratto è solo per abitazione e l'affitto mensile non supera {{limit}} (alinea f) e articolo 45.º-C dell'Estatuto dos Benefícios Fiscais, fino al 31 dicembre 2029). Nulla è trattenuto quando la ritenuta di ogni pagamento scende sotto {{threshold}} (articolo 101.º-B, n.º 1, alinea d)). Nell'esempio, con una società come inquilino, la ritenuta è {{withheld}} e arrivano {{net}} al locatore.",
+          "annual": "L'impatto sul budget è l'aumento di un periodo per i pagamenti dell'anno e il costo annuo è l'affitto nuovo per quegli pagamenti. Le altre spese dell'anno restano fuori."
         },
         "oldRentTitle": "Affitti anteriori al 1990",
         "oldRentTerm": "Affitto vecchio",
-        "oldRentBody": "Nei contratti abitativi anteriori al 1990 rimasti fuori dal NRAU, l'affitto non può salire sopra il valore che aveva nel 2023 se non con il coefficiente di ogni anno (articolo 2 del Decreto-Lei n.º 132/2023). Con un VPT di {{vpt}}, 1/15 di quel valore diviso per 12 dà {{reference}} al mese, quindi un affitto di {{newRent}} resta sotto questo riferimento e il proprietario può chiedere l'indennizzo all'IHRU.",
-        "householdTitle": "Il reddito del nucleo familiare",
-        "householdTerm": "RABC sotto cinque salari minimi annui",
-        "householdBody": "Con un rendimento anual bruto corrigido di {{rabc}}, il nucleo familiare resta sotto {{fiveRmna}} e il contratto non passa al NRAU: solo il coefficiente può aggiornare l'affitto, senza altri aumenti.",
+        "oldRentBody": "Nei contratti di abitazione anteriori al 1990 rimasti fuori dal NRAU, l'affitto è congelato al valore del 2023 e sale solo con il coefficiente di ogni anno (articolo 2.º del Decreto-Lei n.º 132/2023). Con un VPT di {{vpt}}, 1/15 di quel valore su 12 mesi dà {{reference}} al mese; se l'affitto in vigore resta sotto questa riferimento, il locatore può chiedere l'indennizzo all'IHRU, ricalcolato a ogni aggiornamento (articoli 3.º, 5.º e 8.º).",
         "scopeTitle": "Cosa copre la stima",
         "scopeSupportedTerm": "Coperto",
         "scopeSupportedBody": "Contratti abitativi a canone libero, con l'importo dell'affitto in euro, la periodicità del contratto e il coefficiente ufficiale dell'anno scelto.",
         "scopeUnsupportedTerm": "Fuori dalla stima",
-        "scopeUnsupportedBody": "Locazioni non abitative, aggiornamenti a fasi degli affitti vecchi, affitti negoziati tra le parti, il sussidio d'affitto, l'imposta finale del proprietario (che dipende dalle spese e dall'anexo F) e le comunicazioni tra proprietario e inquilino. Non è consulenza legale né fiscale.",
+        "scopeUnsupportedBody": "Contratti non abitativi, il passaggio al NRAU dei contratti anteriori al 1990, l'aggiornamento per fasi degli affitti antichi, affitti negoziati tra le parti, il sussidio d'affitto, l'IRS finale del locatore (che dipende dalle spese e dall'allegato F) e le comunicazioni tra locatore e inquilino. Non è consulenza legale o fiscale.",
         "nextCoefficientTitle": "Il coefficiente del prossimo anno",
         "sourcesTitle": "Fonti",
         "sourceCoefficients": "Portal da Habitação: coefficienti di aggiornamento degli affitti dal 1982",
@@ -6580,10 +6574,10 @@ self.__WM_TRANSLATIONS__.it = {
         "sourceCivilCode": "Código Civil, articolo 1077: l'aggiornamento annuale e i coefficienti mancanti",
         "sourceWithholding": "Código do IRS, articolo 101: la ritenuta sugli affitti",
         "sourceModerate": "Estatuto dos Benefícios Fiscais, articolo 45.º-C e Decreto-Lei n.º 97/2026: l'aliquota del 10% e il limite dell'affitto moderato",
-        "sourceRmna": "Portal da Habitação: salario minimo nazionale annuo e relative fasce",
         "sourceCompensation": "Decreto-Lei n.º 132/2023: indennizzo ai proprietari e limiti dell'affitto",
-        "nextCoefficient": "I coefficienti di questa pagina vanno dal 1986 al 2027. Quello del 2027, 1,0256, è stato pubblicato con l'Aviso n.º 24199/2026/2 del 1 ottobre 2026; quello del 2028 esce entro il 30 ottobre 2027.",
-        "reviewed": "Coefficienti e limiti verificati il {{reviewed}}."
+        "nextCoefficient": "I coefficienti di questa tabella vanno dal {{firstYear}} al {{lastYear}}. Quello del {{lastYear}}, {{lastCoefficient}}, è stato pubblicato con l'{{lastAct}}; quello del {{nextYear}} esce entro il 30 ottobre {{lastYear}} (articolo 24.º, n.º 2, del NRAU).",
+        "reviewed": "Coefficienti e limiti verificati il {{reviewed}}.",
+        "sourceDispensation": "Portal das Finanças: articolo 101.º-B del Código do IRS (esonero dalla ritenuta)"
       },
       "nextStepHeadline": "Dall'affitto nuovo al budget del mese",
       "nextStepDescription": "Porta l'affitto aggiornato nel budget familiare di WonderMoney e vedi cosa resta dopo tutte le spese.",

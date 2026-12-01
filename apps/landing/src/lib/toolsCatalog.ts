@@ -325,14 +325,6 @@ export const TOOLS_CATALOG = [
 		related: ["toolMortgage", "toolNetWorth", "toolCompoundInterest"],
 	},
 	{
-		key: "rentUpdate",
-		routeId: "toolRentUpdate",
-		group: "borrowAndBuyHome",
-		icon: CalendarSync,
-		subgroup: "buyingAndTaxes",
-		related: ["toolHouseholdBudget", "toolBuyVsRent", "toolPropertyTax"],
-	},
-	{
 		key: "rateRevision",
 		routeId: "toolRateRevision",
 		group: "borrowAndBuyHome",
@@ -405,6 +397,14 @@ export const TOOLS_CATALOG = [
 		icon: HandCoins,
 		subgroup: "carAndPersonalLoans",
 		related: ["toolDebtToIncome", "toolHouseholdBudget", "toolEarlyRepayment"],
+	},
+	{
+		key: "rentUpdate",
+		routeId: "toolRentUpdate",
+		group: "borrowAndBuyHome",
+		icon: CalendarSync,
+		subgroup: "buyingAndTaxes",
+		related: ["toolHouseholdBudget", "toolBuyVsRent", "toolPropertyTax"],
 	},
 	// Invest and grow
 	{

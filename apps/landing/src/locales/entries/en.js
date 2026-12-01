@@ -6468,7 +6468,7 @@ self.__WM_TRANSLATIONS__.en = {
         "year": "Year of the update",
         "tenant": "Who pays the rent",
         "vpt": "Property tax value (VPT)",
-        "rabc": "Household yearly income (RABC)"
+        "pre1990": "Lease signed before 1990"
       },
       "help": {
         "rent": "The amount on the lease, without bills or condominium fees.",
@@ -6478,7 +6478,7 @@ self.__WM_TRANSLATIONS__.en = {
         "year": "Each year's coefficient applies to the updates made in that year.",
         "tenant": "A company with organised accounting withholds IRS; a private individual withholds nothing.",
         "vpt": "It is on the property's caderneta predial. Leave it at 0 if you do not have it at hand.",
-        "rabc": "The rendimento anual bruto corrigido is on the tax office's statement. Leave it at 0 if you do not have it."
+        "pre1990": "Tick this if the lease dates from before 1990 and never moved to the NRAU. Only then does the old-rent compensation apply and the VPT matter."
       },
       "periodicities": {
         "monthly": "Monthly",
@@ -6502,8 +6502,8 @@ self.__WM_TRANSLATIONS__.en = {
         "companyModerate": "Company, moderate rent, 10% withheld"
       },
       "capsSection": {
-        "title": "NRAU limits (optional)",
-        "note": "Fill in what you know. They say whether the NRAU limits apply to your case."
+        "title": "A rent from before 1990 (optional)",
+        "note": "For leases signed before 1990 that stayed outside the NRAU, where the rent is frozen at its 2023 value (Decreto-Lei n.º 132/2023)."
       },
       "errors": {
         "required": "Enter a valid number.",
@@ -6517,7 +6517,7 @@ self.__WM_TRANSLATIONS__.en = {
         "newRent": "New rent {{period}}",
         "coefficient": "{{year}} coefficient",
         "change": "Coefficient change",
-        "accumulatedChange": "Accumulated change",
+        "accumulatedChange": "Change in the rent",
         "monthlyRent": "Monthly equivalent",
         "increase": "Increase {{period}}",
         "annualIncrease": "Added to the year's budget",
@@ -6529,14 +6529,13 @@ self.__WM_TRANSLATIONS__.en = {
         "yearsTitle": "The coefficients you are applying",
         "overThreeYears": "More than three years have gone by since you could first have updated. The Civil Code only allows the coefficients of three years (article 1077, no. 2, alínea d)), so check which ones still apply.",
         "moderateAboveLimit": "The monthly rent is above the {{limit}} of a moderate rent, so the 10% rate does not apply and the general {{rate}} rate stands (Estatuto dos Benefícios Fiscais, article 45.º-C).",
-        "rounding": "The rent is rounded up to the next whole cent, as article 25 of the NRAU requires; the IRS withheld is rounded to the nearest cent. All in euros.",
+        "rounding": "The rent is rounded up to the next cent once, at the end of the calculation, as NRAU article 25 requires; the IRS withheld is rounded to the nearest cent. Everything in euros.",
         "coverage": "An estimate for free-market residential leases with the {{year}} coefficient. Not legal or tax advice.",
-        "oldRentReference": "On a lease from before 1990, 1/15 of the VPT comes to {{reference}} a month.",
-        "oldRentBelow": "The new rent stays below that reference, so the landlord may claim the IHRU compensation (Decreto-Lei n.º 132/2023).",
-        "oldRentAbove": "The new rent is above that reference: the Decreto-Lei n.º 132/2023 compensation does not apply.",
-        "household": "The limit of five annual national minimum wages is {{fiveRmna}}.",
-        "householdBelow": "The household is below it: the lease does not move to the NRAU and only the coefficient may raise the rent (article 35).",
-        "householdAbove": "The household is above it: the limit of five annual minimum wages does not apply."
+        "oldRentReference": "On a lease from before 1990 that stayed outside the NRAU, 1/15 of the VPT comes to {{reference}} a month (Decreto-Lei n.º 132/2023, articles 3 and 5).",
+        "oldRentBelow": "The rent in force, {{rent}}, stays below that reference, so the landlord may claim a compensation of about {{compensation}} a month from the IHRU, recalculated at every update (article 8).",
+        "oldRentAbove": "The rent in force, {{rent}}, already sits above that reference, so there is no compensation under Decreto-Lei n.º 132/2023 (article 3).",
+        "multiplier": "Coefficients multiplied",
+        "withholdingDispensed": "Nothing is withheld: each retention would come to {{amount}}, under {{threshold}}, and CIRS article 101.º-B no. 1, alínea d) dispenses it. The landlord receives the whole rent."
       },
       "guide": {
         "exampleTitle": "Worked example",
@@ -6550,29 +6549,24 @@ self.__WM_TRANSLATIONS__.en = {
           "rounding": "Rounding",
           "periodicity": "How often it is paid",
           "withholding": "IRS withheld",
-          "annual": "Year",
-          "caps": "NRAU limits"
+          "annual": "Year"
         },
         "method": {
           "coefficient": "The coefficient is the change in the consumer price index without housing over the 12 months with figures available on 31 August, worked out by INE, and published by notice in the Diário da República by 30 October (article 24 of the NRAU). It is the same for every free-market residential lease.",
           "accumulated": "Where the rent did not go up for years, those years' coefficients are multiplied and the product applied once. The Civil Code allows the coefficients of three years, counted from the date you could first have updated (article 1077, no. 2, alínea d)).",
           "rounding": "The rent that comes out of the update is rounded up to the next whole cent (article 25 of the NRAU). The calculator does the same, so it never quotes a rent below the one the law allows.",
           "periodicity": "The coefficient is yearly. On a quarterly, half-yearly or yearly rent the calculator applies it to the amount of each period, shows the monthly equivalent and counts the year's payments for the yearly cost.",
-          "withholding": "A company with organised accounting withholds IRS from the rent: 25% as a rule (CIRS article 101, no. 1, alínea e)) and 10% where the lease is for housing only and the monthly rent stays within {{limit}} (alínea f) and Estatuto dos Benefícios Fiscais article 45.º-C, up to 31 December 2029). In the example, with a company as the tenant, {{withheld}} is withheld and {{net}} reaches the landlord.",
-          "annual": "The impact on the budget is one period's increase times the year's payments, and the yearly cost is the new rent times those payments. Other charges over the year are left out.",
-          "caps": "Where the household's rendimento anual bruto corrigido is below five annual national minimum wages ({{fiveRmna}} in 2026, on a minimum wage of {{rmmg}}), the lease does not move to the NRAU and only the coefficient may update the rent (article 35 of the NRAU)."
+          "withholding": "A company with organised accounting withholds IRS from the rent: 25% as a rule (CIRS article 101, no. 1, alínea e)) and 10% where the lease is for housing only and the monthly rent stays within {{limit}} (alínea f) and Estatuto dos Benefícios Fiscais article 45.º-C, up to 31 December 2029). Nothing is withheld when each payment's retention comes to less than {{threshold}} (article 101.º-B, no. 1, alínea d)). In the example, with a company as the tenant, {{withheld}} is withheld and {{net}} reaches the landlord.",
+          "annual": "The impact on the budget is one period's increase times the year's payments, and the yearly cost is the new rent times those payments. Other charges over the year are left out."
         },
         "oldRentTitle": "Rents from before 1990",
         "oldRentTerm": "Old rent",
-        "oldRentBody": "On housing leases from before 1990 that stayed out of the NRAU, the rent cannot rise above what it was in 2023 by more than each year's coefficient (article 2 of Decreto-Lei n.º 132/2023). On a VPT of {{vpt}}, 1/15 of it over 12 months comes to {{reference}} a month, so a rent of {{newRent}} stays below that reference and the landlord may claim the IHRU compensation.",
-        "householdTitle": "The household's income",
-        "householdTerm": "RABC below five annual minimum wages",
-        "householdBody": "On a rendimento anual bruto corrigido of {{rabc}}, the household is below {{fiveRmna}} and the lease does not move to the NRAU: only the coefficient may update the rent, with no other increase.",
+        "oldRentBody": "On housing leases signed before 1990 that stayed outside the NRAU, the rent is frozen at its 2023 value and rises only by each year's coefficient (Decreto-Lei n.º 132/2023, article 2). With a VPT of {{vpt}}, 1/15 of it over 12 months comes to {{reference}} a month; where the rent in force is below that reference, the landlord may claim the IHRU compensation, recalculated at every update (articles 3, 5 and 8).",
         "scopeTitle": "What the estimate covers",
         "scopeSupportedTerm": "Covered",
         "scopeSupportedBody": "Free-market residential leases, with the rent in euros, the lease's periodicity and the official coefficient of the year chosen.",
         "scopeUnsupportedTerm": "Left out",
-        "scopeUnsupportedBody": "Non-residential leases, the phased update of old rents, a rent the two sides negotiate, the rent subsidy, the landlord's final IRS (which depends on expenses and the anexo F) and the notices between landlord and tenant. Not legal or tax advice.",
+        "scopeUnsupportedBody": "Non-residential leases, the move of a pre-1990 lease into the NRAU, the phased update of old rents, a rent the two sides negotiate, the tenant's rent subsidy, the landlord's final IRS (which depends on expenses and annex F) and the notices between landlord and tenant. Not legal or tax advice.",
         "nextCoefficientTitle": "Next year's coefficient",
         "sourcesTitle": "Sources",
         "sourceCoefficients": "Portal da Habitação: rent update coefficients since 1982",
@@ -6580,10 +6574,10 @@ self.__WM_TRANSLATIONS__.en = {
         "sourceCivilCode": "Código Civil, article 1077: the yearly update and the missed coefficients",
         "sourceWithholding": "Código do IRS, article 101: the withholding on rent",
         "sourceModerate": "Estatuto dos Benefícios Fiscais, article 45.º-C and Decreto-Lei n.º 97/2026: the 10% rate and the moderate rent ceiling",
-        "sourceRmna": "Portal da Habitação: the annual national minimum wage and its bands",
         "sourceCompensation": "Decreto-Lei n.º 132/2023: the landlord compensation and the rent limits",
-        "nextCoefficient": "The coefficients on this page run from 1986 to 2027. The 2027 one, 1.0256, was published by Aviso n.º 24199/2026/2 of 1 October 2026; the 2028 one is out by 30 October 2027.",
-        "reviewed": "Coefficients and limits reviewed on {{reviewed}}."
+        "nextCoefficient": "The coefficients on this page run from {{firstYear}} to {{lastYear}}. The {{lastYear}} one, {{lastCoefficient}}, came with {{lastAct}}; the {{nextYear}} one is published by 30 October {{lastYear}} (NRAU article 24, no. 2).",
+        "reviewed": "Coefficients and limits reviewed on {{reviewed}}.",
+        "sourceDispensation": "Portal das Finanças: CIRS article 101.º-B (dispensation from withholding)"
       },
       "nextStepHeadline": "From the new rent to the month's budget",
       "nextStepDescription": "Take the updated rent into the WonderMoney household budget and see what is left after every expense.",

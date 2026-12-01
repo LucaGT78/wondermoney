@@ -1,11 +1,13 @@
 /**
  * The rent update guide's content for one locale (RentUpdateGuide.astro): the worked example's
- * figures, the method's formulas with the notes they link to, the NRAU limits and the withholding,
- * the scope and the sources. Every figure comes from `computeRentUpdate` on the example the
- * calculator starts from, and on the same example with a company as the tenant.
+ * figures, the method's formulas with the notes they link to, the old-rent compensation and the
+ * withholding, the scope and the sources. Every figure comes from `computeRentUpdate` on the
+ * example the calculator starts from, and on the same example with a company as the tenant; the
+ * years the coverage sentence states come from `RENT_UPDATE_COEFFICIENTS`.
  */
 import { CalendarCheck, House, Percent, Receipt, TrendingUp } from "lucide-react";
 import {
+	RENT_UPDATE_COEFFICIENTS,
 	RENT_UPDATE_EXAMPLE,
 	RENT_UPDATE_LIMITS_2026,
 	computeRentUpdate,
@@ -30,9 +32,7 @@ export const RENT_UPDATE_GUIDE_IDS = {
 	periodicity: "rent-update-note-periodicity",
 	withholding: "rent-update-note-withholding",
 	annual: "rent-update-note-annual",
-	caps: "rent-update-note-caps",
 	oldRent: "rent-update-note-old-rent",
-	household: "rent-update-note-household",
 } as const;
 
 export function buildRentUpdateGuide(locale: Lang) {
@@ -47,9 +47,16 @@ export function buildRentUpdateGuide(locale: Lang) {
 	const withCompany = computeRentUpdate({ ...RENT_UPDATE_EXAMPLE, tenant: "company" });
 	if (!withCompany.ok) throw new Error("Invalid rent update worked example");
 	const company = withCompany.result;
-	if (!result.oldRent || !result.household) throw new Error("The rent update example should carry both NRAU figures");
+	if (!result.oldRent) throw new Error("The rent update example should carry the old-rent figures");
 	if (!company.withholding) throw new Error("The company example should withhold IRS");
 
+	// The coverage sentence states the ends of the series and the year of the next notice from the
+	// data itself, so a new coefficient updates it: the notice comes out by 30 October of each year
+	// (NRAU art. 24.º n.º 2).
+	const newest = {
+		firstYear: RENT_UPDATE_COEFFICIENTS[RENT_UPDATE_COEFFICIENTS.length - 1].year,
+		lastYear: RENT_UPDATE_COEFFICIENTS[0].year,
+	};
 	const money = (cents: number) => formatMoney(locale, cents / 100, { decimals: 2 });
 	const change = (cents: number) => formatMoney(locale, cents / 100, { decimals: 2, sign: "always" });
 	const percent = (basisPoints: number) => formatPercent(locale, basisPoints / 100, { decimals: 2, sign: "always" });
@@ -68,11 +75,16 @@ export function buildRentUpdateGuide(locale: Lang) {
 		withheld: money(company.withholding.amountCents),
 		net: money(company.withholding.netCents),
 		limit: money(RENT_UPDATE_LIMITS_2026.moderateRentLimitCents),
+		threshold: money(RENT_UPDATE_LIMITS_2026.withholdingDispensationUnderCents),
 		vpt: money(result.oldRent.vptCents),
 		reference: money(result.oldRent.referenceCents),
-		rabc: money(result.household.rabcCents),
-		fiveRmna: money(result.household.fiveRmnaCents),
-		rmmg: money(RENT_UPDATE_LIMITS_2026.rmmgCents),
+		rentInForce: money(result.oldRent.rentInForceCents),
+		compensation: money(result.oldRent.compensationCents),
+		firstYear: String(newest.firstYear),
+		lastYear: String(newest.lastYear),
+		lastCoefficient: formatNumber(locale, 1 + RENT_UPDATE_COEFFICIENTS[0].rateBp / 10_000, 4),
+		lastAct: RENT_UPDATE_COEFFICIENTS[0].act,
+		nextYear: String(newest.lastYear + 1),
 		reviewed: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(
 			new Date(RENT_UPDATE_LIMITS_2026.reviewed),
 		),
@@ -132,18 +144,14 @@ export function buildRentUpdateGuide(locale: Lang) {
 		{ term: guide("terms.periodicity"), body: guide("method.periodicity"), id: ids.periodicity },
 		{ term: guide("terms.withholding"), body: guide("method.withholding", values), id: ids.withholding },
 		{ term: guide("terms.annual"), body: guide("method.annual"), id: ids.annual },
-		{ term: guide("terms.caps"), body: guide("method.caps", values), id: ids.caps },
 	];
 	const oldRent: GuideTerm[] = [
 		{ term: guide("oldRentTerm"), body: guide("oldRentBody", values), id: ids.oldRent },
-	];
-	const household: GuideTerm[] = [
-		{ term: guide("householdTerm"), body: guide("householdBody", values), id: ids.household },
 	];
 	const scope: GuideTerm[] = [
 		{ term: guide("scopeSupportedTerm"), body: guide("scopeSupportedBody") },
 		{ term: guide("scopeUnsupportedTerm"), body: guide("scopeUnsupportedBody") },
 	];
 
-	return { values, flow, flowOperators, breakdown, formulas, notes, oldRent, household, scope, ids };
+	return { values, flow, flowOperators, breakdown, formulas, notes, oldRent, scope, ids };
 }

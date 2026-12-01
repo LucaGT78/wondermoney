@@ -87,10 +87,10 @@ describe("personal loan tool page", () => {
 		expect(resolveToolRouteIdFromLegacy("credito-habitacao", "pt")).toBe("toolMortgage")
 	})
 
-	it.each(SUPPORTED_LANGS)("is listed on the %s tools hub, last in the borrowing tools", (lang) => {
+	it.each(SUPPORTED_LANGS)("is listed on the %s tools hub among the borrowing tools", (lang) => {
 		const group = buildToolsHub(lang).find((candidate) => candidate.id === "borrowAndBuyHome")
 
-		expect(group?.tools.at(-1)).toMatchObject({
+		expect(group?.tools.find((tool) => tool.routeId === "toolPersonalLoan")).toMatchObject({
 			key: "personalLoan",
 			routeId: "toolPersonalLoan",
 			href: expectedPaths[lang],
