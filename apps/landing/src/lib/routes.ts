@@ -690,6 +690,14 @@ const ROUTE_SLUGS = {
 		de: "mietanpassung-rechner-portugal",
 		it: "calcolatore-aggiornamento-affitto-portogallo",
 	},
+	toolPorta65: {
+		pt: "simulador-porta-65-jovem",
+		en: "portugal-porta-65-jovem-calculator",
+		es: "calculadora-porta-65-jovem-portugal",
+		fr: "calculateur-porta-65-jovem-portugal",
+		de: "porta-65-jovem-rechner-portugal",
+		it: "calcolatore-porta-65-jovem-portogallo",
+	},
 	toolStatePension: {
 		pt: "simulador-pensao-reforma",
 		en: "portugal-state-pension-calculator",
@@ -919,6 +927,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolInvestmentTax",
 	"toolChildcare",
 	"toolParentalLeave",
+	"toolPorta65",
 ] as const satisfies ReadonlyArray<RouteId>
 
 export type ToolRouteId = (typeof TOOL_ROUTE_IDS)[number]
@@ -1349,6 +1358,11 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	"childcare-costs": "toolChildcare",
 	"custo-da-creche": "toolChildcare",
 	"creche-gratuita": "toolChildcare",
+	toolporta65: "toolPorta65",
+	"porta-65": "toolPorta65",
+	"porta-65-jovem": "toolPorta65",
+	"simulador-porta-65": "toolPorta65",
+	"renda-jovem": "toolPorta65",
 }
 
 function normalizeRouteLookupKey(value: string): string {

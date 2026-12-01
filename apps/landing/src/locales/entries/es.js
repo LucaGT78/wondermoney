@@ -7175,6 +7175,188 @@ self.__WM_TRANSLATIONS__.es = {
       "nextStepHeadline": "Pon los meses del permiso en tu presupuesto",
       "nextStepDescription": "WonderMoney muestra qué gastas, qué ahorras y durante cuánto tiempo tus ahorros cubren un mes con menos ingresos.",
       "nextStepCta": "Planificar el permiso en el presupuesto"
+    },
+    "porta65": {
+      "title": "Simulador del Porta 65 Jovem",
+      "shortName": "Porta 65 Jovem",
+      "description": "Comprueba qué condiciones del Porta 65 Jovem cumple tu hogar, cuánta ayuda mensual puedes recibir y cuánto te queda del alquiler por pagar.",
+      "pageTitle": "Simulador del Porta 65 Jovem 2026",
+      "pageDescription": "Calcula la ayuda del Porta 65 Jovem: las condiciones del programa, la tasa de esfuerzo, la renta de referencia del municipio y el alquiler que te queda.",
+      "subtitle": "Indica tu edad, el hogar, los ingresos, el municipio y el alquiler que piensas pagar. Mira condición por condición lo que cumples, la ayuda indicativa y lo que te queda.",
+      "years": "años",
+      "fields": {
+        "applicantAge": "Tu edad",
+        "monthlyIncome": "Ingresos brutos mensuales del hogar",
+        "municipality": "Municipio",
+        "referenceRent": "Renta de referencia del municipio",
+        "typology": "Tipología de la vivienda",
+        "rent": "Alquiler mensual"
+      },
+      "help": {
+        "applicantAge": "La edad el primer día del mes en que te presentas (artículo 7.º, n.º 6, de la Portaria n.º 277-A/2010).",
+        "household": "Solo cuentan los jóvenes solicitantes (de 18 a 35 años, y en una pareja uno hasta los 37) y sus dependientes: hijos, hijastros y hermanos sin ingresos. No incluyas a otras personas que vivan contigo.",
+        "monthlyIncome": "La suma de los ingresos brutos de las categorías A y B de todos los miembros, al mes. En los recibos verdes de servicios cuenta el 70 % de ese valor.",
+        "municipality": "El municipio de la vivienda que quieres alquilar. La tabla oficial de la renta de referencia de {{year}} tiene los 308 municipios.",
+        "referenceRent": "La renta de referencia de tu tipología en tu municipio, tal como aparece en la tabla del Portal da Habitação.",
+        "typology": "La T de la vivienda. Un hogar de este tamaño admite hasta la {{maxTypology}}.",
+        "rent": "El alquiler que piensas pagar, sin gastos ni comunidad."
+      },
+      "household": {
+        "title": "Hogar",
+        "person": "Edad de la persona {{index}}",
+        "remove": "Quitar a la persona {{index}}",
+        "removeLabel": "Quitar",
+        "add": "Añadir persona",
+        "roleCandidate": "Cuenta como joven solicitante.",
+        "roleDependent": "Cuenta como dependiente.",
+        "roleOther": "No entra en el hogar joven del programa."
+      },
+      "municipalities": {
+        "manual": "Otro municipio",
+        "manualOption": "Otro municipio (introduzco la renta de referencia)"
+      },
+      "typologies": {
+        "t0": "T0",
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5"
+      },
+      "bands": {
+        "1": "1.er tramo",
+        "2": "2.º tramo",
+        "3": "3.er tramo"
+      },
+      "errors": {
+        "required": "Introduce un número válido.",
+        "negative": "Introduce un número positivo.",
+        "tooSmall": "Introduce un valor válido para este campo.",
+        "tooLarge": "Introduce un valor de hasta {{max}}.",
+        "unknown": "Elige una opción de la lista.",
+        "summary": "Revisa los campos marcados para ver la estimación."
+      },
+      "conditions": {
+        "title": "Condiciones del programa",
+        "note": "Aquí están, una a una, las condiciones que exige el programa. Las que necesitan confirmación no entran en la estimación: tienen que demostrarse en la solicitud.",
+        "age": {
+          "label": "Edad entre 18 y 35 años",
+          "met": "Cumple. El programa apoya a jóvenes de {{minAge}} a {{maxAge}} años, y en una pareja uno de sus miembros puede tener hasta {{coupleMaxAge}}.",
+          "unmet": "No cumple. Solo se presentan jóvenes de {{minAge}} a {{maxAge}} años, y en una pareja uno hasta los {{coupleMaxAge}} (artículo 4.º del Decreto-Lei n.º 308/2007)."
+        },
+        "typology": {
+          "label": "Tipología adecuada al hogar",
+          "met": "Cumple. Una vivienda {{typology}} es adecuada para un hogar de {{members}} personas.",
+          "unmet": "No cumple. Para {{members}} personas la tipología llega hasta la {{maxTypology}} (Quadro III de la Portaria n.º 277-A/2010)."
+        },
+        "effortRate": {
+          "label": "Alquiler de hasta el 60 % de los ingresos",
+          "met": "Cumple. Un alquiler de {{rent}} es el {{effortRate}} de los ingresos de {{income}}; el límite es el {{effortLimit}}.",
+          "unmet": "No cumple. Un alquiler de {{rent}} pesa el {{effortRate}} de los ingresos de {{income}}; el máximo es el {{effortLimit}} (artículo 7.º, n.º 1, letra e))."
+        },
+        "incomeRmmg": {
+          "label": "Ingresos corregidos de hasta {{rmmgMultiple}} salarios mínimos",
+          "met": "Cumple. Los ingresos corregidos son {{correctedIncome}} y el límite es {{incomeRmmgLimit}} ({{rmmgMultiple}} veces el salario mínimo de {{rmmg}}).",
+          "unmet": "No cumple. Los ingresos corregidos son {{correctedIncome}}, por encima del límite de {{incomeRmmgLimit}} ({{rmmgMultiple}} veces el salario mínimo de {{rmmg}}, artículo 7.º, n.º 1, letra f))."
+        },
+        "incomeReference": {
+          "label": "Ingresos de hasta {{referenceMultiple}} rentas de referencia",
+          "met": "Cumple. Los ingresos de {{income}} quedan por debajo del límite de {{incomeReferenceLimit}}, cuatro veces la renta de referencia.",
+          "unmet": "No cumple. Los ingresos de {{income}} superan el límite de {{incomeReferenceLimit}}, cuatro veces la renta de referencia (artículo 7.º, n.º 1, letra d))."
+        },
+        "rentReference": {
+          "label": "Alquiler dentro de la renta de referencia",
+          "met": "Cumple. Un alquiler de {{rent}} cabe en la renta de referencia de {{referenceRent}}.",
+          "warning": "Por encima de la referencia. La ayuda se calcula sobre {{referenceRent}}, no sobre los {{rent}} del alquiler."
+        },
+        "otherHome": {
+          "label": "Nadie es propietario ni arrendatario de otra vivienda",
+          "check": "Confirma en la solicitud: ningún miembro puede ser propietario ni arrendatario de otra vivienda para habitar (artículo 7.º, n.º 1, letra b))."
+        },
+        "landlord": {
+          "label": "Nadie es pariente del arrendador",
+          "check": "Confirma: ningún miembro puede ser pariente del arrendador, en línea recta o colateral (artículo 7.º, n.º 1, letra c))."
+        }
+      },
+      "result": {
+        "subsidy": "Ayuda mensual estimada",
+        "subsidyNone": "Sin ayuda con estos datos",
+        "outOfPocket": "Alquiler que te queda",
+        "subsidyBase": "Base del cálculo (la menor entre el alquiler y la referencia)",
+        "referenceRent": "Renta de referencia ({{typology}})",
+        "referenceRentShort": "Renta de referencia",
+        "percentageLabel": "Porcentaje de ayuda",
+        "effortRate": "Tasa de esfuerzo",
+        "correctedIncome": "Ingresos mensuales corregidos",
+        "score": "Puntuación estimada",
+        "band": "Tramo y porcentaje",
+        "tableNote": "Renta de referencia de {{municipality}} ({{typology}}): {{referenceRent}}. Tabla oficial de {{year}}, leída el {{date}}.",
+        "manualNote": "Renta de referencia que has introducido: {{referenceRent}}. No viene de la tabla oficial, que cubre los 308 municipios por tipología.",
+        "periodNote": "{{percentage}} es el porcentaje del {{band}} en los primeros {{monthsPerApplication}} meses de ayuda; el programa paga hasta {{maxMonths}} meses, con el porcentaje bajando cada 12.",
+        "coverage": "Estimación indicativa: el IHRU decide la solicitud, la puntuación y la concesión, por orden de ingresos y hogar y hasta el presupuesto del año. No cubre las listas de espera, las condiciones del arrendador, las majoraciones de áreas históricas o del interior, los dependientes con discapacidad ni la renovación anual. No es una garantía de ayuda."
+      },
+      "guide": {
+        "exampleTitle": "Ejemplo práctico",
+        "example": "Una pareja de {{applicantAge}} y {{partnerAge}} años con un hijo de {{childAge}} años, {{members}} personas, gana {{income}} al mes y quiere alquilar un {{typology}} en el municipio de {{municipality}} por {{rent}}. La renta de referencia es {{referenceRent}}, la tasa de esfuerzo queda en el {{effortRate}} y los ingresos corregidos en {{correctedIncome}}. La puntuación llega a {{score}} puntos, lo que da el {{band}} y el {{percentage}}: la ayuda es {{subsidy}} al mes y el alquiler queda en {{outOfPocket}}.",
+        "flowCaption": "La ayuda es el porcentaje aplicado a la menor de las dos rentas.",
+        "breakdownCaption": "El esfuerzo, la puntuación y lo que te queda por pagar.",
+        "methodTitle": "Cómo se calcula",
+        "formulasLabel": "Fórmulas",
+        "terms": {
+          "base": "Base del cálculo",
+          "percentage": "Porcentaje de ayuda",
+          "band": "Tramo",
+          "household": "Hogar",
+          "effortRate": "Tasa de esfuerzo",
+          "income": "Ingresos mensuales",
+          "rent": "Alquiler",
+          "scale": "Escala de equivalencia",
+          "typology": "Tipología"
+        },
+        "method": {
+          "base": "El programa aplica el porcentaje a la menor de las dos rentas: la que vas a pagar y la renta máxima de referencia del municipio para la tipología. Si tu alquiler es más alto, la ayuda no crece con él.",
+          "percentage": "El porcentaje viene del Quadro I de la Portaria n.º 277-A/2010: 50 %, 40 % o 30 % en los primeros 12 meses, según el tramo en que quede la puntuación de la solicitud.",
+          "band": "La puntuación del Quadro V suma cuatro criterios, hasta 240 puntos: el hogar (hasta 90), la tasa de esfuerzo (hasta 90), los ingresos (hasta 30) y el alquiler (hasta 30). De 120 puntos en adelante es el 1.er tramo, de 90 a 120 el 2.º y por debajo de 90 el 3.º.",
+          "household": "El hogar da 1 en la escala al primer adulto, 0,7 a cada uno de los demás y 0,25 a cada dependiente, más 0,25 por cada dependiente en familia monoparental. Cada punto de escala vale 30 puntos, hasta un máximo de 90. En el ejemplo, {{members}} personas dan una escala de {{scale}} y {{householdPoints}} puntos.",
+          "effortRate": "La tasa de esfuerzo es el alquiler sobre los ingresos brutos mensuales, sin corrección, y el límite es el 60 %: por encima, la solicitud no pasa. El criterio B vale la proporción entre tu tasa y ese límite, hasta 90 puntos; en el ejemplo, el {{effortRate}} da {{effortPoints}} puntos.",
+          "income": "Los ingresos mensuales corregidos no pueden superar cuatro veces el salario mínimo de {{rmmg}}, que son {{incomeRmmgLimit}}, ni cuatro veces la renta de referencia, {{incomeReferenceLimit}}. El criterio C da 30 puntos por debajo de 2,5 rentas de referencia, 20 entre 2,5 y 3,5 y 10 por encima.",
+          "rent": "El criterio D compara el alquiler con la renta de referencia: hasta el 50 % vale 30 puntos; por encima, cada punto porcentual resta puntos, y a partir del 100 % no vale ninguno.",
+          "scale": "La escala de equivalencia pesa 1 para el primer adulto, 0,7 para cada otro adulto y 0,25 para cada dependiente (artículo 5.º, n.º 3, del Decreto-Lei n.º 308/2007). En el ejemplo, {{income}} dividido por {{scale}} da {{correctedIncome}}.",
+          "typology": "La tipología admitida depende del tamaño del hogar (Quadro III): hasta dos personas, T2; tres, T3; cuatro, T4; cinco, T5; seis o más, T5, la última que imprime la tabla de rentas. En el ejemplo, {{members}} personas admiten hasta la {{maxTypology}}."
+        },
+        "bandsTitle": "Porcentajes de ayuda",
+        "bandsNote": "Quadro I de la Portaria n.º 277-A/2010, con la última columna ampliada a los {{maxMonths}} meses que permite el Decreto-Lei n.º 308/2007. El porcentaje baja cada 12 meses de ayuda.",
+        "bandColumn": "Tramo",
+        "pointsColumn": "Puntos (mínimo)",
+        "firstPeriod": "Hasta 12 pagos",
+        "secondPeriod": "13 a 24",
+        "thirdPeriod": "25 a 60",
+        "labels": {
+          "effortRate": "Tasa de esfuerzo",
+          "correctedIncome": "Ingresos corregidos",
+          "scale": "Escala",
+          "householdCriterion": "Hogar",
+          "effortCriterion": "Tasa de esfuerzo",
+          "incomeCriterion": "Ingresos",
+          "rentCriterion": "Alquiler"
+        },
+        "scopeTitle": "Qué cubre la estimación",
+        "scopeSupportedTerm": "Cubierto",
+        "scopeSupportedBody": "Las condiciones de acceso que dependen de los datos que introduces (edad, hogar, ingresos, municipio, tipología y alquiler), la puntuación de los cuatro criterios del Quadro V y el porcentaje del Quadro I para los primeros 12 meses.",
+        "scopeUnsupportedTerm": "Fuera de la estimación",
+        "scopeUnsupportedBody": "El orden en que se aprueban las solicitudes y la lista de espera, que dependen de los ingresos, del hogar y del presupuesto del año; las condiciones del arrendador y del contrato; las majoraciones del 20 % en áreas históricas o de rehabilitación urbana, del 10 % en el interior y del 15 % o 20 % por dependientes, con un 10 % o 5 % más en familias monoparentales; los límites más favorables del Quadro II por NUTS III; la renovación anual y las solicitudes siguientes. No es una garantía de ayuda ni asesoramiento jurídico.",
+        "sourcesTitle": "Fuentes",
+        "sourceDecree": "Decreto-Lei n.º 308/2007, en la redacción del Decreto-Lei n.º 42/2024: condiciones, ingresos y ayuda",
+        "sourcePortaria": "Portaria n.º 277-A/2010, consolidada: Quadros I, III y V",
+        "sourcePortariaPdf": "Portaria n.º 277-A/2010, en el Portal da Habitação: el mapa de puntuación",
+        "sourceReferenceRents": "Portal da Habitação: renta máxima admitida por municipio en {{year}}",
+        "sourceRmmg": "Portal da Habitação: salario mínimo de {{year}}",
+        "sourceProgramme": "Portal da Habitação: preguntas frecuentes del Porta 65 Jovem",
+        "reviewed": "Reglas, tabla y límites revisados el {{reviewed}}."
+      },
+      "nextStepHeadline": "De la ayuda al presupuesto del mes",
+      "nextStepDescription": "Lleva el alquiler que te queda al presupuesto familiar de WonderMoney y mira lo que sobra después de todo.",
+      "nextStepCta": "Abrir el presupuesto familiar"
     }
   },
   "resources": {

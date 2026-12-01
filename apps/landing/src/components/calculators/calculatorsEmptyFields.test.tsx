@@ -19,6 +19,7 @@ import MortgageTransferCalculatorComp from "./MortgageTransferCalculatorComp";
 import NetWorthCalculatorComp from "./NetWorthCalculatorComp";
 import RateRevisionCalculatorComp from "./RateRevisionCalculatorComp";
 import PersonalLoanCalculatorComp from "./PersonalLoanCalculatorComp";
+import Porta65CalculatorComp from "./Porta65CalculatorComp";
 import SavingsGoalCalculatorComp from "./SavingsGoalCalculatorComp";
 import SavingsRateCalculatorComp from "./SavingsRateCalculatorComp";
 import TermDepositCalculatorComp from "./TermDepositCalculatorComp";
@@ -38,6 +39,7 @@ const CALCULATORS: Array<[string, ComponentType<{ locale: Lang }>]> = [
   ["net worth", NetWorthCalculatorComp],
   ["rate revision", RateRevisionCalculatorComp],
   ["personal loan", PersonalLoanCalculatorComp],
+  ["Porta 65 Jovem", Porta65CalculatorComp],
   ["savings goal", SavingsGoalCalculatorComp],
   ["savings rate", SavingsRateCalculatorComp],
   ["term deposit", TermDepositCalculatorComp],

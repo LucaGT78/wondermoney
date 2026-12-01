@@ -7173,6 +7173,188 @@
       "nextStepHeadline": "Legen Sie die Monate der Elternzeit ins Budget",
       "nextStepDescription": "WonderMoney zeigt, was Sie ausgeben, was Sie sparen und wie lange Ihre Ersparnisse einen Monat mit kleinerem Einkommen decken.",
       "nextStepCta": "Die Elternzeit im Budget planen"
+    },
+    "porta65": {
+      "title": "Porta-65-Jovem-Rechner",
+      "shortName": "Porta 65 Jovem",
+      "description": "Prüfen Sie, welche Bedingungen des Porta 65 Jovem Ihr Haushalt erfüllt, wie viel monatliche Unterstützung möglich ist und was von der Miete für Sie bleibt.",
+      "pageTitle": "Porta-65-Jovem-Rechner 2026",
+      "pageDescription": "Schätzen Sie die Mietunterstützung des Porta 65 Jovem: die Bedingungen, Ihre Mietbelastung, die Referenzmiete der Gemeinde und die Miete, die für Sie bleibt.",
+      "subtitle": "Geben Sie Ihr Alter, den Haushalt, das Einkommen, die Gemeinde und die erwartete Miete ein. Sehen Sie Bedingung für Bedingung, was erfüllt ist, die indikative Unterstützung und was von der Miete bleibt.",
+      "years": "Jahre",
+      "fields": {
+        "applicantAge": "Ihr Alter",
+        "monthlyIncome": "Bruttomonatseinkommen des Haushalts",
+        "municipality": "Gemeinde",
+        "referenceRent": "Referenzmiete der Gemeinde",
+        "typology": "Typologie der Wohnung",
+        "rent": "Monatsmiete"
+      },
+      "help": {
+        "applicantAge": "Ihr Alter am ersten Tag des Monats, in dem Sie sich bewerben (Artikel 7, Absatz 6 der Portaria n.º 277-A/2010).",
+        "household": "Es zählen nur die jungen Antragsteller (18 bis 35 Jahre, bei einem Paar einer bis 37) und ihre Angehörigen : Kinder, Stiefkinder und Geschwister ohne Einkommen. Lassen Sie andere Personen, die bei Ihnen wohnen, weg.",
+        "monthlyIncome": "Die Summe der Bruttoeinkünfte der Kategorien A und B aller Mitglieder, pro Monat. Bei Dienstleistungen auf Rechnung zählen 70 % dieses Betrags.",
+        "municipality": "Die Gemeinde der Wohnung, die Sie mieten möchten. Die offizielle Tabelle der Referenzmiete für {{year}} umfasst alle 308 Gemeinden.",
+        "referenceRent": "Die Referenzmiete Ihrer Typologie in Ihrer Gemeinde, so wie sie in der Tabelle des Portal da Habitação steht.",
+        "typology": "Das T der Wohnung. Ein Haushalt dieser Größe darf bis {{maxTypology}} mieten.",
+        "rent": "Die Miete, die Sie zahlen möchten, ohne Nebenkosten und ohne Hausgeld."
+      },
+      "household": {
+        "title": "Haushalt",
+        "person": "Alter der Person {{index}}",
+        "remove": "Person {{index}} entfernen",
+        "removeLabel": "Entfernen",
+        "add": "Person hinzufügen",
+        "roleCandidate": "Zählt als junger Antragsteller.",
+        "roleDependent": "Zählt als Angehöriger.",
+        "roleOther": "Gehört nicht zum jungen Haushalt des Programms."
+      },
+      "municipalities": {
+        "manual": "Andere Gemeinde",
+        "manualOption": "Andere Gemeinde (ich gebe die Referenzmiete ein)"
+      },
+      "typologies": {
+        "t0": "T0",
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5"
+      },
+      "bands": {
+        "1": "1. Stufe",
+        "2": "2. Stufe",
+        "3": "3. Stufe"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "negative": "Geben Sie eine positive Zahl ein.",
+        "tooSmall": "Geben Sie einen gültigen Wert für dieses Feld ein.",
+        "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
+        "unknown": "Wählen Sie eine Option aus der Liste.",
+        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen."
+      },
+      "conditions": {
+        "title": "Die Bedingungen des Programms",
+        "note": "Alle Bedingungen des Programms stehen hier, eine nach der anderen. Die noch zu bestätigenden zählen nicht in die Schätzung : der Antrag muss sie belegen.",
+        "age": {
+          "label": "Alter zwischen 18 und 35 Jahren",
+          "met": "Erfüllt. Das Programm unterstützt junge Menschen von {{minAge}} bis {{maxAge}} Jahren, bei einem Paar darf eine Person bis {{coupleMaxAge}} Jahre alt sein.",
+          "unmet": "Nicht erfüllt. Bewerben können sich nur junge Menschen von {{minAge}} bis {{maxAge}} Jahren, bei einem Paar eine Person bis {{coupleMaxAge}} Jahre (Artikel 4 des Decreto-Lei n.º 308/2007)."
+        },
+        "typology": {
+          "label": "Zum Haushalt passende Typologie",
+          "met": "Erfüllt. Eine Wohnung {{typology}} passt zu einem Haushalt von {{members}} Personen.",
+          "unmet": "Nicht erfüllt. Für {{members}} Personen geht die Typologie nur bis {{maxTypology}} (Quadro III der Portaria n.º 277-A/2010)."
+        },
+        "effortRate": {
+          "label": "Miete bis 60 % des Einkommens",
+          "met": "Erfüllt. Eine Miete von {{rent}} sind {{effortRate}} des Einkommens von {{income}} ; die Grenze liegt bei {{effortLimit}}.",
+          "unmet": "Nicht erfüllt. Eine Miete von {{rent}} macht {{effortRate}} des Einkommens von {{income}} aus; die Grenze liegt bei {{effortLimit}} (Artikel 7, Absatz 1, Buchstabe e))."
+        },
+        "incomeRmmg": {
+          "label": "Korrigiertes Einkommen bis {{rmmgMultiple}} Mindestlöhne",
+          "met": "Erfüllt. Das korrigierte Einkommen beträgt {{correctedIncome}}, die Grenze {{incomeRmmgLimit}} ({{rmmgMultiple}} Mal der Mindestlohn von {{rmmg}}).",
+          "unmet": "Nicht erfüllt. Das korrigierte Einkommen beträgt {{correctedIncome}} und liegt über der Grenze von {{incomeRmmgLimit}} ({{rmmgMultiple}} Mal der Mindestlohn von {{rmmg}}, Artikel 7, Absatz 1, Buchstabe f))."
+        },
+        "incomeReference": {
+          "label": "Einkommen bis {{referenceMultiple}} Referenzmieten",
+          "met": "Erfüllt. Das Einkommen von {{income}} bleibt unter der Grenze von {{incomeReferenceLimit}}, dem Vierfachen der Referenzmiete.",
+          "unmet": "Nicht erfüllt. Das Einkommen von {{income}} überschreitet die Grenze von {{incomeReferenceLimit}}, das Vierfache der Referenzmiete (Artikel 7, Absatz 1, Buchstabe d))."
+        },
+        "rentReference": {
+          "label": "Miete innerhalb der Referenzmiete",
+          "met": "Erfüllt. Eine Miete von {{rent}} passt in die Referenzmiete von {{referenceRent}}.",
+          "warning": "Über der Referenz. Die Unterstützung wird auf {{referenceRent}} berechnet, nicht auf die {{rent}} der Miete."
+        },
+        "otherHome": {
+          "label": "Niemand besitzt oder mietet eine andere Wohnung",
+          "check": "Im Antrag zu bestätigen : kein Mitglied darf Eigentümer oder Mieter einer anderen Wohnung zum Wohnen sein (Artikel 7, Absatz 1, Buchstabe b))."
+        },
+        "landlord": {
+          "label": "Niemand ist mit dem Vermieter verwandt",
+          "check": "Zu bestätigen : kein Mitglied darf mit dem Vermieter verwandt oder verschwägert sein, in gerader oder Seitenlinie (Artikel 7, Absatz 1, Buchstabe c))."
+        }
+      },
+      "result": {
+        "subsidy": "Geschätzte monatliche Unterstützung",
+        "subsidyNone": "Keine Unterstützung mit diesen Angaben",
+        "outOfPocket": "Miete, die für Sie bleibt",
+        "subsidyBase": "Berechnungsgrundlage (das Niedrigere aus Miete und Referenz)",
+        "referenceRent": "Referenzmiete ({{typology}})",
+        "referenceRentShort": "Referenzmiete",
+        "percentageLabel": "Unterstützungssatz",
+        "effortRate": "Mietbelastung",
+        "correctedIncome": "Korrigiertes Monatseinkommen",
+        "score": "Geschätzte Punktzahl",
+        "band": "Stufe und Satz",
+        "tableNote": "Referenzmiete von {{municipality}} ({{typology}}) : {{referenceRent}}. Offizielle Tabelle von {{year}}, gelesen am {{date}}.",
+        "manualNote": "Die von Ihnen eingegebene Referenzmiete : {{referenceRent}}. Sie stammt nicht aus der offiziellen Tabelle, die alle 308 Gemeinden nach Typologie abdeckt.",
+        "periodNote": "{{percentage}} ist der Satz der {{band}} für die ersten {{monthsPerApplication}} Monate ; das Programm zahlt bis zu {{maxMonths}} Monate, mit einem niedrigeren Satz alle 12 Monate.",
+        "coverage": "Eine indikative Schätzung : das IHRU entscheidet über Antrag, Punktzahl und Zuteilung, nach Einkommen und Haushalt und innerhalb des Jahresbudgets. Nicht abgedeckt sind Wartelisten, die Bedingungen des Vermieters, die Zuschläge für historische Gebiete oder das Landesinnere, Angehörige mit Behinderung und die jährliche Erneuerung. Es ist keine Garantie auf Unterstützung."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Ein Paar von {{applicantAge}} und {{partnerAge}} Jahren mit einem Kind von {{childAge}} Jahren, {{members}} Personen, verdient {{income}} im Monat und möchte ein {{typology}} in der Gemeinde {{municipality}} für {{rent}} mieten. Die Referenzmiete beträgt {{referenceRent}}, die Mietbelastung liegt bei {{effortRate}} und das korrigierte Einkommen bei {{correctedIncome}}. Die Punktzahl erreicht {{score}} Punkte, was die {{band}} und {{percentage}} ergibt : die Unterstützung beträgt {{subsidy}} im Monat und die Miete bleibt bei {{outOfPocket}}.",
+        "flowCaption": "Die Unterstützung ist der Satz, angewendet auf die niedrigere der beiden Mieten.",
+        "breakdownCaption": "Die Belastung, die Punktzahl und was für Sie bleibt.",
+        "methodTitle": "So wird gerechnet",
+        "formulasLabel": "Formeln",
+        "terms": {
+          "base": "Berechnungsgrundlage",
+          "percentage": "Unterstützungssatz",
+          "band": "Stufe",
+          "household": "Haushalt",
+          "effortRate": "Mietbelastung",
+          "income": "Monatseinkommen",
+          "rent": "Miete",
+          "scale": "Äquivalenzskala",
+          "typology": "Typologie"
+        },
+        "method": {
+          "base": "Das Programm wendet den Satz auf die niedrigere der beiden Mieten an : auf die Miete, die Sie zahlen werden, und auf die höchste Referenzmiete der Gemeinde für die Typologie. Ist Ihre Miete höher, wächst die Unterstützung nicht mit.",
+          "percentage": "Der Satz stammt aus Quadro I der Portaria n.º 277-A/2010 : 50 %, 40 % oder 30 % für die ersten 12 Monate, je nach Stufe der Punktzahl des Antrags.",
+          "band": "Die Punktzahl in Quadro V addiert vier Kriterien, bis 240 Punkte : den Haushalt (bis 90), die Mietbelastung (bis 90), das Einkommen (bis 30) und die Miete (bis 30). Ab 120 Punkten ist es die 1. Stufe, von 90 bis 120 die 2. und unter 90 die 3.",
+          "household": "Der Haushalt ergibt den Skalenwert 1 für den ersten Erwachsenen, 0,7 für jeden weiteren und 0,25 für jeden Angehörigen, dazu 0,25 für jeden Angehörigen in einer Ein-Eltern-Familie. Jeder Skalenpunkt zählt 30 Punkte, bis höchstens 90. Im Beispiel ergeben {{members}} Personen die Skala {{scale}} und {{householdPoints}} Punkte.",
+          "effortRate": "Die Mietbelastung ist die Miete über dem Bruttomonatseinkommen, unkorrigiert, und ihre Grenze liegt bei 60 % : darüber kommt der Antrag nicht durch. Kriterium B zählt das Verhältnis zwischen Ihrer Belastung und dieser Grenze, bis 90 Punkte ; im Beispiel ergeben {{effortRate}} insgesamt {{effortPoints}} Punkte.",
+          "income": "Das korrigierte Monatseinkommen darf das Vierfache des Mindestlohns von {{rmmg}}, also {{incomeRmmgLimit}}, nicht überschreiten, ebenso wenig das Vierfache der Referenzmiete, {{incomeReferenceLimit}}. Kriterium C gibt 30 Punkte unter 2,5 Referenzmieten, 20 zwischen 2,5 und 3,5 und 10 darüber.",
+          "rent": "Kriterium D vergleicht die Miete mit der Referenzmiete : bis 50 % zählt es 30 Punkte ; darüber kostet jeder Prozentpunkt Punkte, und ab 100 % zählt es keine mehr.",
+          "scale": "Die Äquivalenzskala wiegt 1 für den ersten Erwachsenen, 0,7 für jeden weiteren Erwachsenen und 0,25 für jeden Angehörigen (Artikel 5, Absatz 3 des Decreto-Lei n.º 308/2007). Im Beispiel ergeben {{income}} geteilt durch {{scale}} den Wert {{correctedIncome}}.",
+          "typology": "Die zulässige Typologie hängt von der Größe des Haushalts ab (Quadro III) : bis zwei Personen T2 ; drei T3 ; vier T4 ; fünf T5 ; sechs oder mehr T5, die letzte, die die Mietentabelle ausgibt. Im Beispiel erlauben {{members}} Personen bis {{maxTypology}}."
+        },
+        "bandsTitle": "Unterstützungssätze",
+        "bandsNote": "Quadro I der Portaria n.º 277-A/2010, deren letzte Spalte auf die {{maxMonths}} Monate erweitert ist, die das Decreto-Lei n.º 308/2007 zulässt. Der Satz sinkt alle 12 Monate.",
+        "bandColumn": "Stufe",
+        "pointsColumn": "Punkte (Minimum)",
+        "firstPeriod": "Bis 12 Zahlungen",
+        "secondPeriod": "13 bis 24",
+        "thirdPeriod": "25 bis 60",
+        "labels": {
+          "effortRate": "Mietbelastung",
+          "correctedIncome": "Korrigiertes Einkommen",
+          "scale": "Skala",
+          "householdCriterion": "Haushalt",
+          "effortCriterion": "Mietbelastung",
+          "incomeCriterion": "Einkommen",
+          "rentCriterion": "Miete"
+        },
+        "scopeTitle": "Was die Schätzung abdeckt",
+        "scopeSupportedTerm": "Abgedeckt",
+        "scopeSupportedBody": "Die Zugangsbedingungen, die von Ihren Angaben abhängen (Alter, Haushalt, Einkommen, Gemeinde, Typologie und Miete), die Punktzahl der vier Kriterien aus Quadro V und der Satz aus Quadro I für die ersten 12 Monate.",
+        "scopeUnsupportedTerm": "Nicht abgedeckt",
+        "scopeUnsupportedBody": "Die Reihenfolge, in der Anträge bewilligt werden, und die Warteliste, die von Einkommen, Haushalt und Jahresbudget abhängen ; die Bedingungen des Vermieters und des Vertrags ; die Zuschläge von 20 % in historischen oder Sanierungsgebieten, von 10 % im Landesinneren und von 15 % oder 20 % für Angehörige, mit 10 % oder 5 % mehr für Ein-Eltern-Familien ; die günstigeren Grenzen von Quadro II nach NUTS III ; die jährliche Erneuerung und Folge-Anträge. Es ist keine Garantie auf Unterstützung und keine Rechtsberatung.",
+        "sourcesTitle": "Quellen",
+        "sourceDecree": "Decreto-Lei n.º 308/2007 in der Fassung des Decreto-Lei n.º 42/2024 : Bedingungen, Einkommen und Unterstützung",
+        "sourcePortaria": "Portaria n.º 277-A/2010, konsolidiert : Quadros I, III und V",
+        "sourcePortariaPdf": "Portaria n.º 277-A/2010 auf dem Portal da Habitação : die Punktetabelle",
+        "sourceReferenceRents": "Portal da Habitação : höchste zulässige Miete je Gemeinde {{year}}",
+        "sourceRmmg": "Portal da Habitação : Mindestlohn {{year}}",
+        "sourceProgramme": "Portal da Habitação : häufige Fragen zum Porta 65 Jovem",
+        "reviewed": "Regeln, Tabelle und Grenzen überprüft am {{reviewed}}."
+      },
+      "nextStepHeadline": "Von der Unterstützung zum Monatsbudget",
+      "nextStepDescription": "Übertragen Sie die Miete, die für Sie bleibt, in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allem anderen übrig bleibt.",
+      "nextStepCta": "Haushaltsbudget öffnen"
     }
   },
   "resources": {

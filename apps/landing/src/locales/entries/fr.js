@@ -7175,6 +7175,188 @@ self.__WM_TRANSLATIONS__.fr = {
       "nextStepHeadline": "Placez les mois de congé dans votre budget",
       "nextStepDescription": "WonderMoney montre ce que vous dépensez, ce que vous épargnez et combien de temps votre épargne couvre un mois au revenu plus faible.",
       "nextStepCta": "Planifier le congé dans le budget"
+    },
+    "porta65": {
+      "title": "Simulateur Porta 65 Jovem",
+      "shortName": "Porta 65 Jovem",
+      "description": "Vérifiez quelles conditions du Porta 65 Jovem votre ménage remplit, l’aide mensuelle que vous pouvez recevoir et ce que le loyer vous laisse à payer.",
+      "pageTitle": "Simulateur Porta 65 Jovem 2026",
+      "pageDescription": "Estimez l’aide au loyer du Porta 65 Jovem : les conditions du programme, le taux d’effort, le loyer de référence de la commune et le loyer qui vous reste.",
+      "subtitle": "Indiquez votre âge, le ménage, les revenus, la commune et le loyer que vous pensez payer. Voyez condition par condition ce qui est rempli, l’aide indicative et ce qui reste à votre charge.",
+      "years": "ans",
+      "fields": {
+        "applicantAge": "Votre âge",
+        "monthlyIncome": "Revenus bruts mensuels du ménage",
+        "municipality": "Commune",
+        "referenceRent": "Loyer de référence de la commune",
+        "typology": "Typologie du logement",
+        "rent": "Loyer mensuel"
+      },
+      "help": {
+        "applicantAge": "L’âge au premier jour du mois de la candidature (article 7, paragraphe 6, de la Portaria n.º 277-A/2010).",
+        "household": "Seuls comptent les jeunes candidats (de 18 à 35 ans, et dans un couple l’un des deux jusqu’à 37 ans) et leurs personnes à charge : enfants, beaux-enfants et frères et sœurs sans revenus. N’incluez pas les autres personnes qui vivent avec vous.",
+        "monthlyIncome": "La somme des revenus bruts des catégories A et B de tous les membres, par mois. Pour les prestations de services en reçus verts, comptez 70 % de ce montant.",
+        "municipality": "La commune du logement que vous voulez louer. Le tableau officiel du loyer de référence de {{year}} couvre les 308 communes.",
+        "referenceRent": "Le loyer de référence de votre typologie dans votre commune, tel qu’il figure dans le tableau du Portal da Habitação.",
+        "typology": "Le T du logement. Un ménage de cette taille admet jusqu’au {{maxTypology}}.",
+        "rent": "Le loyer que vous pensez payer, hors charges et hors copropriété."
+      },
+      "household": {
+        "title": "Ménage",
+        "person": "Âge de la personne {{index}}",
+        "remove": "Retirer la personne {{index}}",
+        "removeLabel": "Retirer",
+        "add": "Ajouter une personne",
+        "roleCandidate": "Compte comme jeune candidat.",
+        "roleDependent": "Compte comme personne à charge.",
+        "roleOther": "N’entre pas dans le ménage jeune du programme."
+      },
+      "municipalities": {
+        "manual": "Autre commune",
+        "manualOption": "Autre commune (je saisis le loyer de référence)"
+      },
+      "typologies": {
+        "t0": "T0",
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5"
+      },
+      "bands": {
+        "1": "1re tranche",
+        "2": "2e tranche",
+        "3": "3e tranche"
+      },
+      "errors": {
+        "required": "Saisissez un nombre valide.",
+        "negative": "Saisissez un nombre positif.",
+        "tooSmall": "Saisissez une valeur valide pour ce champ.",
+        "tooLarge": "Saisissez une valeur jusqu’à {{max}}.",
+        "unknown": "Choisissez une option de la liste.",
+        "summary": "Vérifiez les champs signalés pour voir l’estimation."
+      },
+      "conditions": {
+        "title": "Les conditions du programme",
+        "note": "Toutes les conditions exigées par le programme sont ici, une par une. Celles qui restent à confirmer ne comptent pas dans l’estimation : la candidature doit les prouver.",
+        "age": {
+          "label": "Un âge entre 18 et 35 ans",
+          "met": "Remplie. Le programme soutient les jeunes de {{minAge}} à {{maxAge}} ans, et dans un couple l’un des deux peut avoir jusqu’à {{coupleMaxAge}} ans.",
+          "unmet": "Non remplie. Seuls les jeunes de {{minAge}} à {{maxAge}} ans, et dans un couple l’un des deux jusqu’à {{coupleMaxAge}} ans, peuvent candidater (article 4 du Decreto-Lei n.º 308/2007)."
+        },
+        "typology": {
+          "label": "Une typologie adaptée au ménage",
+          "met": "Remplie. Un logement {{typology}} convient à un ménage de {{members}} personnes.",
+          "unmet": "Non remplie. Pour {{members}} personnes, la typologie va jusqu’au {{maxTypology}} (Quadro III de la Portaria n.º 277-A/2010)."
+        },
+        "effortRate": {
+          "label": "Un loyer jusqu’à 60 % des revenus",
+          "met": "Remplie. Un loyer de {{rent}} représente {{effortRate}} des revenus de {{income}} ; la limite est de {{effortLimit}}.",
+          "unmet": "Non remplie. Un loyer de {{rent}} pèse {{effortRate}} des revenus de {{income}} ; le maximum est de {{effortLimit}} (article 7, paragraphe 1, alinéa e))."
+        },
+        "incomeRmmg": {
+          "label": "Des revenus corrigés jusqu’à {{rmmgMultiple}} salaires minimums",
+          "met": "Remplie. Les revenus corrigés sont de {{correctedIncome}} et la limite est de {{incomeRmmgLimit}} ({{rmmgMultiple}} fois le salaire minimum de {{rmmg}}).",
+          "unmet": "Non remplie. Les revenus corrigés sont de {{correctedIncome}}, au-dessus de la limite de {{incomeRmmgLimit}} ({{rmmgMultiple}} fois le salaire minimum de {{rmmg}}, article 7, paragraphe 1, alinéa f))."
+        },
+        "incomeReference": {
+          "label": "Des revenus jusqu’à {{referenceMultiple}} loyers de référence",
+          "met": "Remplie. Les revenus de {{income}} restent sous la limite de {{incomeReferenceLimit}}, quatre fois le loyer de référence.",
+          "unmet": "Non remplie. Les revenus de {{income}} dépassent la limite de {{incomeReferenceLimit}}, quatre fois le loyer de référence (article 7, paragraphe 1, alinéa d))."
+        },
+        "rentReference": {
+          "label": "Un loyer dans le loyer de référence",
+          "met": "Remplie. Un loyer de {{rent}} tient dans le loyer de référence de {{referenceRent}}.",
+          "warning": "Au-dessus de la référence. L’aide se calcule sur {{referenceRent}}, pas sur les {{rent}} du loyer."
+        },
+        "otherHome": {
+          "label": "Personne n’est propriétaire ou locataire d’un autre logement",
+          "check": "À confirmer dans la candidature : aucun membre ne peut être propriétaire ou locataire d’un autre logement d’habitation (article 7, paragraphe 1, alinéa b))."
+        },
+        "landlord": {
+          "label": "Personne n’est parent du bailleur",
+          "check": "À confirmer : aucun membre ne peut être parent ou allié du bailleur, en ligne directe ou collatérale (article 7, paragraphe 1, alinéa c))."
+        }
+      },
+      "result": {
+        "subsidy": "Aide mensuelle estimée",
+        "subsidyNone": "Aucune aide avec ces données",
+        "outOfPocket": "Loyer qui vous reste",
+        "subsidyBase": "Base du calcul (le plus faible du loyer et de la référence)",
+        "referenceRent": "Loyer de référence ({{typology}})",
+        "referenceRentShort": "Loyer de référence",
+        "percentageLabel": "Pourcentage d’aide",
+        "effortRate": "Taux d’effort",
+        "correctedIncome": "Revenus mensuels corrigés",
+        "score": "Score estimé",
+        "band": "Tranche et pourcentage",
+        "tableNote": "Loyer de référence de {{municipality}} ({{typology}}) : {{referenceRent}}. Tableau officiel de {{year}}, lu le {{date}}.",
+        "manualNote": "Le loyer de référence que vous avez saisi : {{referenceRent}}. Il ne vient pas du tableau officiel, qui couvre les 308 communes par typologie.",
+        "periodNote": "{{percentage}} est le pourcentage de la {{band}} pour les {{monthsPerApplication}} premiers mois d’aide ; le programme paie jusqu’à {{maxMonths}} mois, le pourcentage baissant tous les 12 mois.",
+        "coverage": "Estimation indicative : l’IHRU décide de la candidature, du score et de l’attribution, par ordre de revenus et de ménage et dans la limite du budget de l’année. Elle ne couvre pas les listes d’attente, les conditions du bailleur, les majorations pour les zones historiques ou de l’intérieur, les personnes à charge en situation de handicap ni le renouvellement annuel. Ce n’est pas une garantie d’aide."
+      },
+      "guide": {
+        "exampleTitle": "Exemple concret",
+        "example": "Un couple de {{applicantAge}} et {{partnerAge}} ans avec un enfant de {{childAge}} ans, {{members}} personnes, gagne {{income}} par mois et veut louer un {{typology}} dans la commune de {{municipality}} pour {{rent}}. Le loyer de référence est de {{referenceRent}}, le taux d’effort s’établit à {{effortRate}} et les revenus corrigés à {{correctedIncome}}. Le score atteint {{score}} points, ce qui donne la {{band}} et {{percentage}} : l’aide est de {{subsidy}} par mois et le loyer reste à {{outOfPocket}}.",
+        "flowCaption": "L’aide est le pourcentage appliqué au plus faible des deux loyers.",
+        "breakdownCaption": "L’effort, le score et ce qui reste à votre charge.",
+        "methodTitle": "Comment le calcul se fait",
+        "formulasLabel": "Formules",
+        "terms": {
+          "base": "Base du calcul",
+          "percentage": "Pourcentage d’aide",
+          "band": "Tranche",
+          "household": "Ménage",
+          "effortRate": "Taux d’effort",
+          "income": "Revenus mensuels",
+          "rent": "Loyer",
+          "scale": "Échelle d’équivalence",
+          "typology": "Typologie"
+        },
+        "method": {
+          "base": "Le programme applique le pourcentage au plus faible des deux loyers : celui que vous allez payer et le loyer de référence maximal de la commune pour la typologie. Si votre loyer est plus élevé, l’aide n’augmente pas avec lui.",
+          "percentage": "Le pourcentage vient du Quadro I de la Portaria n.º 277-A/2010 : 50 %, 40 % ou 30 % pour les 12 premiers mois, selon la tranche où tombe le score de la candidature.",
+          "band": "Le score du Quadro V additionne quatre critères, jusqu’à 240 points : le ménage (jusqu’à 90), le taux d’effort (jusqu’à 90), les revenus (jusqu’à 30) et le loyer (jusqu’à 30). À partir de 120 points, c’est la 1re tranche, de 90 à 120 la 2e et sous 90 la 3e.",
+          "household": "Le ménage donne une échelle de 1 au premier adulte, de 0,7 à chacun des autres et de 0,25 à chaque personne à charge, plus 0,25 par personne à charge dans une famille monoparentale. Chaque point d’échelle vaut 30 points, jusqu’à 90. Dans l’exemple, {{members}} personnes donnent une échelle de {{scale}} et {{householdPoints}} points.",
+          "effortRate": "Le taux d’effort est le loyer sur les revenus bruts mensuels, sans correction, et sa limite est de 60 % : au-delà, la candidature ne passe pas. Le critère B vaut la proportion entre votre taux et cette limite, jusqu’à 90 points ; dans l’exemple, {{effortRate}} donne {{effortPoints}} points.",
+          "income": "Les revenus mensuels corrigés ne peuvent dépasser quatre fois le salaire minimum de {{rmmg}}, soit {{incomeRmmgLimit}}, ni quatre fois le loyer de référence, {{incomeReferenceLimit}}. Le critère C donne 30 points sous 2,5 loyers de référence, 20 entre 2,5 et 3,5 et 10 au-delà.",
+          "rent": "Le critère D compare le loyer au loyer de référence : jusqu’à 50 %, il vaut 30 points ; au-delà, chaque point de pourcentage en retire, et à partir de 100 % il ne vaut plus rien.",
+          "scale": "L’échelle d’équivalence pèse 1 pour le premier adulte, 0,7 pour chaque autre adulte et 0,25 pour chaque personne à charge (article 5, paragraphe 3, du Decreto-Lei n.º 308/2007). Dans l’exemple, {{income}} divisés par {{scale}} donnent {{correctedIncome}}.",
+          "typology": "La typologie admise dépend de la taille du ménage (Quadro III) : jusqu’à deux personnes, T2 ; trois, T3 ; quatre, T4 ; cinq, T5 ; six ou plus, T5, la dernière que le tableau des loyers imprime. Dans l’exemple, {{members}} personnes admettent jusqu’au {{maxTypology}}."
+        },
+        "bandsTitle": "Pourcentages d’aide",
+        "bandsNote": "Quadro I de la Portaria n.º 277-A/2010, sa dernière colonne étant étendue aux {{maxMonths}} mois que le Decreto-Lei n.º 308/2007 permet. Le pourcentage baisse tous les 12 mois d’aide.",
+        "bandColumn": "Tranche",
+        "pointsColumn": "Points (minimum)",
+        "firstPeriod": "Jusqu’à 12 versements",
+        "secondPeriod": "13 à 24",
+        "thirdPeriod": "25 à 60",
+        "labels": {
+          "effortRate": "Taux d’effort",
+          "correctedIncome": "Revenus corrigés",
+          "scale": "Échelle",
+          "householdCriterion": "Ménage",
+          "effortCriterion": "Taux d’effort",
+          "incomeCriterion": "Revenus",
+          "rentCriterion": "Loyer"
+        },
+        "scopeTitle": "Ce que l’estimation couvre",
+        "scopeSupportedTerm": "Couvert",
+        "scopeSupportedBody": "Les conditions d’accès qui dépendent des données saisies (âge, ménage, revenus, commune, typologie et loyer), le score des quatre critères du Quadro V et le pourcentage du Quadro I pour les 12 premiers mois.",
+        "scopeUnsupportedTerm": "Hors estimation",
+        "scopeUnsupportedBody": "L’ordre d’approbation des candidatures et la liste d’attente, qui dépendent des revenus, du ménage et du budget de l’année ; les conditions du bailleur et du contrat ; les majorations de 20 % dans les zones historiques ou de réhabilitation urbaine, de 10 % à l’intérieur et de 15 % ou 20 % pour les personnes à charge, avec 10 % ou 5 % de plus pour les familles monoparentales ; les limites plus favorables du Quadro II par NUTS III ; le renouvellement annuel et les candidatures suivantes. Ce n’est pas une garantie d’aide ni un conseil juridique.",
+        "sourcesTitle": "Sources",
+        "sourceDecree": "Decreto-Lei n.º 308/2007, dans la rédaction du Decreto-Lei n.º 42/2024 : conditions, revenus et aide",
+        "sourcePortaria": "Portaria n.º 277-A/2010, consolidée : Quadros I, III et V",
+        "sourcePortariaPdf": "Portaria n.º 277-A/2010, sur le Portal da Habitação : le tableau de score",
+        "sourceReferenceRents": "Portal da Habitação : loyer maximal admis par commune en {{year}}",
+        "sourceRmmg": "Portal da Habitação : salaire minimum de {{year}}",
+        "sourceProgramme": "Portal da Habitação : questions fréquentes du Porta 65 Jovem",
+        "reviewed": "Règles, tableau et limites revus le {{reviewed}}."
+      },
+      "nextStepHeadline": "De l’aide au budget du mois",
+      "nextStepDescription": "Portez le loyer qui vous reste au budget familial de WonderMoney et voyez ce qu’il reste après tout le reste.",
+      "nextStepCta": "Ouvrir le budget familial"
     }
   },
   "resources": {

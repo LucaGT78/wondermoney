@@ -7173,6 +7173,188 @@
       "nextStepHeadline": "Põe os meses da licença no orçamento",
       "nextStepDescription": "O WonderMoney mostra o que gastas, o que poupas e durante quanto tempo as tuas poupanças cobrem um mês com menos rendimento.",
       "nextStepCta": "Planear a licença no orçamento"
+    },
+    "porta65": {
+      "title": "Simulador do Porta 65 Jovem",
+      "shortName": "Porta 65 Jovem",
+      "description": "Vê quais condições do Porta 65 Jovem o teu agregado cumpre, quanto apoio mensal podes receber e quanto fica da renda para pagares.",
+      "pageTitle": "Simulador do Porta 65 Jovem 2026",
+      "pageDescription": "Estima o apoio do Porta 65 Jovem: as condições do programa, a taxa de esforço, a renda de referência do concelho, o escalão e a renda que fica para ti.",
+      "subtitle": "Indica a idade, o agregado, o rendimento, o concelho e a renda que pensas pagar. Vê condição a condição o que cumpre, o apoio indicativo e o que sobra para o teu bolso.",
+      "years": "anos",
+      "fields": {
+        "applicantAge": "A tua idade",
+        "monthlyIncome": "Rendimento mensal bruto do agregado",
+        "municipality": "Concelho",
+        "referenceRent": "Renda de referência do concelho",
+        "typology": "Tipologia da casa",
+        "rent": "Renda mensal"
+      },
+      "help": {
+        "applicantAge": "A idade no primeiro dia do mês em que te candidatas (artigo 7.º, n.º 6, da Portaria n.º 277-A/2010).",
+        "household": "Só contam os jovens candidatos (dos 18 aos 35 anos, e num casal um até aos 37) e os dependentes: filhos, enteados e irmãos sem rendimentos. Não incluas outras pessoas que vivam contigo.",
+        "monthlyIncome": "A soma dos rendimentos brutos das categorias A e B de todos os membros, por mês. Nos recibos verdes de serviços conta 70% desse valor.",
+        "municipality": "O concelho da casa que queres arrendar. A tabela oficial da renda de referência de {{year}} tem os 308 concelhos.",
+        "referenceRent": "A renda de referência da tua tipologia no teu concelho, tal como aparece na tabela do Portal da Habitação.",
+        "typology": "O T da casa. Um agregado deste tamanho admite até à {{maxTypology}}.",
+        "rent": "A renda que pensas pagar, sem despesas nem condomínio."
+      },
+      "household": {
+        "title": "Agregado",
+        "person": "Idade da pessoa {{index}}",
+        "remove": "Remover a pessoa {{index}}",
+        "removeLabel": "Remover",
+        "add": "Adicionar pessoa",
+        "roleCandidate": "Conta como jovem candidato.",
+        "roleDependent": "Conta como dependente.",
+        "roleOther": "Não entra no agregado jovem do programa."
+      },
+      "municipalities": {
+        "manual": "Outro concelho",
+        "manualOption": "Outro concelho (introduzo a renda de referência)"
+      },
+      "typologies": {
+        "t0": "T0",
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5"
+      },
+      "bands": {
+        "1": "1.º escalão",
+        "2": "2.º escalão",
+        "3": "3.º escalão"
+      },
+      "errors": {
+        "required": "Introduz um número válido.",
+        "negative": "Introduz um número positivo.",
+        "tooSmall": "Introduz um valor válido para este campo.",
+        "tooLarge": "Introduz um valor até {{max}}.",
+        "unknown": "Escolhe uma opção da lista.",
+        "summary": "Verifica os campos assinalados para ver a estimativa."
+      },
+      "conditions": {
+        "title": "Condições do programa",
+        "note": "Estão aqui uma a uma as condições que o programa exige. As que precisam de confirmação não entram na estimativa: tens de as comprovar na candidatura.",
+        "age": {
+          "label": "Idade entre 18 e 35 anos",
+          "met": "Cumpre. O programa apoia jovens dos {{minAge}} aos {{maxAge}} anos, e num casal um dos elementos pode ter até aos {{coupleMaxAge}}.",
+          "unmet": "Não cumpre. Só se candidatam jovens dos {{minAge}} aos {{maxAge}} anos, e num casal um dos elementos até aos {{coupleMaxAge}} (artigo 4.º do Decreto-Lei n.º 308/2007)."
+        },
+        "typology": {
+          "label": "Tipologia adequada ao agregado",
+          "met": "Cumpre. Uma casa {{typology}} é adequada a um agregado de {{members}} pessoas.",
+          "unmet": "Não cumpre. Para {{members}} pessoas a tipologia vai até à {{maxTypology}} (Quadro III da Portaria n.º 277-A/2010)."
+        },
+        "effortRate": {
+          "label": "Renda até 60% do rendimento",
+          "met": "Cumpre. A renda de {{rent}} é {{effortRate}} do rendimento de {{income}}; o limite é {{effortLimit}}.",
+          "unmet": "Não cumpre. A renda de {{rent}} pesa {{effortRate}} do rendimento de {{income}}; o máximo é {{effortLimit}} (artigo 7.º, n.º 1, alínea e))."
+        },
+        "incomeRmmg": {
+          "label": "Rendimento corrigido até {{rmmgMultiple}} salários mínimos",
+          "met": "Cumpre. O rendimento corrigido é {{correctedIncome}} e o limite é {{incomeRmmgLimit}} ({{rmmgMultiple}} vezes a RMMG de {{rmmg}}).",
+          "unmet": "Não cumpre. O rendimento corrigido é {{correctedIncome}}, acima do limite de {{incomeRmmgLimit}} ({{rmmgMultiple}} vezes a RMMG de {{rmmg}}, artigo 7.º, n.º 1, alínea f))."
+        },
+        "incomeReference": {
+          "label": "Rendimento até {{referenceMultiple}} rendas de referência",
+          "met": "Cumpre. O rendimento de {{income}} fica abaixo do limite de {{incomeReferenceLimit}}, quatro vezes a renda de referência.",
+          "unmet": "Não cumpre. O rendimento de {{income}} passa o limite de {{incomeReferenceLimit}}, quatro vezes a renda de referência (artigo 7.º, n.º 1, alínea d))."
+        },
+        "rentReference": {
+          "label": "Renda dentro da renda de referência",
+          "met": "Cumpre. A renda de {{rent}} cabe na renda de referência de {{referenceRent}}.",
+          "warning": "Acima da referência. O apoio calcula-se sobre {{referenceRent}}, não sobre os {{rent}} da renda."
+        },
+        "otherHome": {
+          "label": "Ninguém é proprietário ou arrendatário de outra casa",
+          "check": "Confirma na candidatura: nenhum membro pode ser proprietário ou arrendatário de outra casa para habitação (artigo 7.º, n.º 1, alínea b))."
+        },
+        "landlord": {
+          "label": "Ninguém é parente do senhorio",
+          "check": "Confirma: nenhum membro pode ser parente ou afim do senhorio, na linha reta ou na colateral (artigo 7.º, n.º 1, alínea c))."
+        }
+      },
+      "result": {
+        "subsidy": "Apoio mensal estimado",
+        "subsidyNone": "Sem apoio com estes dados",
+        "outOfPocket": "Renda que fica para ti",
+        "subsidyBase": "Base do cálculo (a menor entre a renda e a referência)",
+        "referenceRent": "Renda de referência ({{typology}})",
+        "referenceRentShort": "Renda de referência",
+        "percentageLabel": "Percentagem de apoio",
+        "effortRate": "Taxa de esforço",
+        "correctedIncome": "Rendimento mensal corrigido",
+        "score": "Pontuação estimada",
+        "band": "Escalão e percentagem",
+        "tableNote": "Renda de referência de {{municipality}} ({{typology}}): {{referenceRent}}. Tabela oficial de {{year}}, lida a {{date}}.",
+        "manualNote": "Renda de referência que introduziste: {{referenceRent}}. Não vem da tabela oficial, que cobre os 308 concelhos por tipologia.",
+        "periodNote": "{{percentage}} é a percentagem do {{band}} nos primeiros {{monthsPerApplication}} meses de apoio; o programa paga até {{maxMonths}} meses, com a percentagem a descer a cada 12.",
+        "coverage": "Estimativa indicativa: o IHRU decide a candidatura, a pontuação e a atribuição, por ordem de rendimento e agregado e até ao orçamento do ano. Não cobre as listas de espera, as condições do senhorio, as majorações de áreas históricas ou do interior, os dependentes com deficiência nem a renovação anual. Não é uma garantia de apoio."
+      },
+      "guide": {
+        "exampleTitle": "Exemplo prático",
+        "example": "Um casal de {{applicantAge}} e {{partnerAge}} anos com uma criança de {{childAge}} anos, {{members}} pessoas, ganha {{income}} por mês e quer arrendar um {{typology}} no concelho de {{municipality}} por {{rent}}. A renda de referência é {{referenceRent}}, a taxa de esforço fica em {{effortRate}} e o rendimento corrigido em {{correctedIncome}}. A pontuação chega a {{score}} pontos, o que dá o {{band}} e {{percentage}}: o apoio é {{subsidy}} por mês e a renda fica em {{outOfPocket}}.",
+        "flowCaption": "O apoio é a percentagem aplicada à menor das duas rendas.",
+        "breakdownCaption": "O esforço, a pontuação e o que sobra para o teu bolso.",
+        "methodTitle": "Como se calcula",
+        "formulasLabel": "Fórmulas",
+        "terms": {
+          "base": "Base de cálculo",
+          "percentage": "Percentagem de apoio",
+          "band": "Escalão",
+          "household": "Agregado",
+          "effortRate": "Taxa de esforço",
+          "income": "Rendimento mensal",
+          "rent": "Renda",
+          "scale": "Escala de equivalência",
+          "typology": "Tipologia"
+        },
+        "method": {
+          "base": "O programa aplica a percentagem à menor das duas rendas: a que vais pagar e a renda máxima de referência do concelho para a tipologia. Se a tua renda for mais alta, o apoio não cresce com ela.",
+          "percentage": "A percentagem vem do Quadro I da Portaria n.º 277-A/2010: 50%, 40% ou 30% nos primeiros 12 meses, conforme o escalão em que fica a pontuação da candidatura.",
+          "band": "A pontuação do Quadro V soma quatro critérios, até 240 pontos: o agregado (até 90), a taxa de esforço (até 90), o rendimento (até 30) e a renda (até 30). Dos 120 pontos para cima é o 1.º escalão, dos 90 aos 120 o 2.º e abaixo de 90 o 3.º.",
+          "household": "O agregado dá 1 à escala ao primeiro adulto, 0,7 a cada um dos outros e 0,25 a cada dependente, mais 0,25 por cada dependente em família monoparental. Cada ponto de escala vale 30 pontos, até ao máximo de 90. No exemplo, {{members}} pessoas dão a escala {{scale}} e {{householdPoints}} pontos.",
+          "effortRate": "A taxa de esforço é a renda sobre o rendimento bruto mensal, sem correção, e o limite é 60%: acima disso a candidatura não passa. O critério B vale a proporção entre a tua taxa e esse limite, até 90 pontos; no exemplo, {{effortRate}} dá {{effortPoints}} pontos.",
+          "income": "O rendimento mensal corrigido não pode passar quatro vezes a RMMG de {{rmmg}}, que são {{incomeRmmgLimit}}, nem quatro vezes a renda de referência, {{incomeReferenceLimit}}. O critério C dá 30 pontos abaixo de 2,5 rendas de referência, 20 entre 2,5 e 3,5 e 10 acima disso.",
+          "rent": "O critério D compara a renda com a renda de referência: até 50% vale 30 pontos; acima disso cada ponto percentual tira pontos, e a partir de 100% não vale nenhum.",
+          "scale": "A escala de equivalência pesa 1 ao primeiro adulto, 0,7 a cada outro adulto e 0,25 a cada dependente (artigo 5.º, n.º 3, do Decreto-Lei n.º 308/2007). No exemplo, {{income}} a dividir por {{scale}} dão {{correctedIncome}}.",
+          "typology": "A tipologia admitida depende do tamanho do agregado (Quadro III): até duas pessoas, T2; três, T3; quatro, T4; cinco, T5; seis ou mais, T5, a última que a tabela das rendas imprime. No exemplo, {{members}} pessoas admitem até à {{maxTypology}}."
+        },
+        "bandsTitle": "Percentagens de apoio",
+        "bandsNote": "Quadro I da Portaria n.º 277-A/2010, com a última coluna alargada aos {{maxMonths}} meses que o Decreto-Lei n.º 308/2007 permite. A percentagem desce a cada 12 meses de apoio.",
+        "bandColumn": "Escalão",
+        "pointsColumn": "Pontos (mínimo)",
+        "firstPeriod": "Até 12 prestações",
+        "secondPeriod": "13 a 24",
+        "thirdPeriod": "25 a 60",
+        "labels": {
+          "effortRate": "Taxa de esforço",
+          "correctedIncome": "Rendimento corrigido",
+          "scale": "Escala",
+          "householdCriterion": "Agregado",
+          "effortCriterion": "Taxa de esforço",
+          "incomeCriterion": "Rendimento",
+          "rentCriterion": "Renda"
+        },
+        "scopeTitle": "O que a estimativa cobre",
+        "scopeSupportedTerm": "Coberto",
+        "scopeSupportedBody": "As condições de acesso que dependem dos dados que introduzes (idade, agregado, rendimento, concelho, tipologia e renda), a pontuação dos quatro critérios do Quadro V e a percentagem do Quadro I para os primeiros 12 meses.",
+        "scopeUnsupportedTerm": "Fora da estimativa",
+        "scopeUnsupportedBody": "A ordem por que as candidaturas são aprovadas e a lista de espera, que depende do rendimento, do agregado e do orçamento do ano; as condições do senhorio e do contrato; as majorações de 20% em áreas históricas ou de reabilitação urbana, de 10% no interior e de 15% ou 20% por dependentes, com 10% ou 5% mais em famílias monoparentais; os limites mais favoráveis do Quadro II por NUTS III; a renovação anual e as candidaturas subsequentes. Não é uma garantia de apoio nem aconselhamento jurídico.",
+        "sourcesTitle": "Fontes",
+        "sourceDecree": "Decreto-Lei n.º 308/2007, na redação do Decreto-Lei n.º 42/2024: condições, rendimento e apoio",
+        "sourcePortaria": "Portaria n.º 277-A/2010, consolidada: Quadros I, III e V",
+        "sourcePortariaPdf": "Portaria n.º 277-A/2010, no Portal da Habitação: o mapa de pontuação",
+        "sourceReferenceRents": "Portal da Habitação: renda máxima admitida por concelho em {{year}}",
+        "sourceRmmg": "Portal da Habitação: retribuição mínima mensal garantida de {{year}}",
+        "sourceProgramme": "Portal da Habitação: perguntas frequentes do Porta 65 Jovem",
+        "reviewed": "Regras, tabela e limites revistos a {{reviewed}}."
+      },
+      "nextStepHeadline": "Do apoio ao orçamento do mês",
+      "nextStepDescription": "Leva a renda que ficas a pagar ao orçamento familiar da WonderMoney e vê o que sobra depois de tudo.",
+      "nextStepCta": "Abrir o orçamento familiar"
     }
   },
   "resources": {
