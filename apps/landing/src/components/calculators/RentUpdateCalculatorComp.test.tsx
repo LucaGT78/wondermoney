@@ -25,7 +25,7 @@ it("shows the example, validates, and tracks one edit with metadata only", () =>
   expect(screen.getByText("€9,815.04")).toBeTruthy();
   expect(pushGtmEvent).not.toHaveBeenCalled();
 
-  const rent = screen.getByRole("spinbutton", { name: "Rent paid each month" });
+  const rent = screen.getByRole("spinbutton", { name: "Rent in force" });
   fireEvent.change(rent, { target: { value: "" } });
   expect(rent.getAttribute("aria-invalid")).toBe("true");
   expect(screen.queryByText("€817.92")).toBeNull();
@@ -38,6 +38,43 @@ it("shows the example, validates, and tracks one edit with metadata only", () =>
   expect(pushGtmEvent).toHaveBeenCalledExactlyOnceWith({
     event: "tool_used", tool: "rent_update", page_type: "tools/portugal-rent-update-calculator",
   });
+});
+
+it("converts a rent that is not paid monthly", () => {
+  render(<RentUpdateCalculatorComp locale="en" />);
+
+  fireEvent.change(screen.getByLabelText("How often the rent is paid"), { target: { value: "quarterly" } });
+  expect(screen.getByText("Monthly equivalent")).toBeTruthy();
+  // 817.92 a quarter is 272.64 a month, and four payments make 3,271.68 over the year.
+  expect(screen.getByText("€272.64")).toBeTruthy();
+  expect(screen.getByText("€3,271.68")).toBeTruthy();
+});
+
+it("catches up on the years without an update", () => {
+  render(<RentUpdateCalculatorComp locale="en" />);
+
+  fireEvent.change(screen.getByLabelText("Update"), {
+    target: { value: "accumulated" },
+  });
+  fireEvent.change(screen.getByLabelText("Year of the last update"), { target: { value: "2023" } });
+  // 2024, 2025 and 2026 on 800: 893.58.
+  expect(screen.getByText("€893.58")).toBeTruthy();
+  expect(screen.getByText("+11.70%")).toBeTruthy();
+  expect(document.getElementById("rentUpdate-year-2024")?.textContent).toContain("1.0694");
+  expect(document.getElementById("rentUpdate-year-2026")?.textContent).toContain("1.0224");
+});
+
+it("withholds the tenant's IRS and says what reaches the landlord", () => {
+  render(<RentUpdateCalculatorComp locale="en" />);
+
+  fireEvent.change(screen.getByLabelText("Who pays the rent"), { target: { value: "company" } });
+  expect(screen.getByText("IRS withheld")).toBeTruthy();
+  // 25% of 817.92 is 204.48, so 613.44 reaches the landlord.
+  expect(screen.getByText("−€204.48")).toBeTruthy();
+  expect(screen.getByText("€613.44")).toBeTruthy();
+
+  fireEvent.change(screen.getByLabelText("Who pays the rent"), { target: { value: "companyModerate" } });
+  expect(screen.getByText("−€81.79")).toBeTruthy();
 });
 
 it("shows the NRAU limits only for the figures it is given", () => {
@@ -53,12 +90,12 @@ it("shows the NRAU limits only for the figures it is given", () => {
   });
   expect(screen.queryByText(/1\/15 of the VPT/)).toBeNull();
   expect(screen.queryByText(/the lease does not move to the NRAU/)).toBeNull();
-  expect(screen.getByText(/Not legal advice/)).toBeTruthy();
+  expect(screen.getByText(/Not legal or tax advice/)).toBeTruthy();
 });
 
-it("says which years it covers when the year is not one of them", () => {
+it("asks for a positive rent, and says which years it covers", () => {
   render(<RentUpdateCalculatorComp locale="en" />);
-  fireEvent.change(screen.getByRole("spinbutton", { name: "Rent paid each month" }), {
+  fireEvent.change(screen.getByRole("spinbutton", { name: "Rent in force" }), {
     target: { value: "0" },
   });
   expect(screen.getByText("Enter a positive number.")).toBeTruthy();

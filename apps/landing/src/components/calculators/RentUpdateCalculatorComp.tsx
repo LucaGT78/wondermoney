@@ -5,11 +5,18 @@ import CalculatorResult from "./CalculatorResult";
 import { FieldMessage } from "@/components/ui/fieldMessage";
 import { Select } from "@/components/ui/select";
 import {
+  EARLIEST_LAST_UPDATE_YEAR,
+  RENT_PERIODICITIES,
+  RENT_TENANT_TYPES,
   RENT_UPDATE_EXAMPLE,
   RENT_UPDATE_INPUT_LIMITS,
+  RENT_UPDATE_MODES,
   SUPPORTED_RENT_UPDATE_YEARS,
   computeRentUpdate,
+  type RentPeriodicity,
+  type RentTenantType,
   type RentUpdateInput,
+  type RentUpdateMode,
 } from "@/lib/calculators/rentUpdate";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
@@ -18,11 +25,43 @@ import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslati
 
 const k = (key: string) => `tools.rentUpdate.${key}`;
 
+/** The years the last-update field offers: before the series' first coefficient up to the last year. */
+const LAST_UPDATE_YEARS = Array.from(
+  { length: SUPPORTED_RENT_UPDATE_YEARS[0] - EARLIEST_LAST_UPDATE_YEAR + 1 },
+  (_, index) => SUPPORTED_RENT_UPDATE_YEARS[0] - index,
+);
+
 export default function RentUpdateCalculatorComp({ locale }: { locale: Lang }) {
   return (
     <ReactTranslationsProvider locale={locale}>
       <RentUpdateCalculator />
     </ReactTranslationsProvider>
+  );
+}
+
+function SelectField<T extends string>({
+  id, label, value, options, onChange, help,
+}: {
+  id: string;
+  label: string;
+  value: T;
+  options: ReadonlyArray<{ value: T; label: string }>;
+  onChange: (value: T) => void;
+  help?: string;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</label>
+      <Select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.currentTarget.value as T)}
+        aria-describedby={help ? `${id}-help` : undefined}
+      >
+        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </Select>
+      {help && <FieldMessage id={`${id}-help`}>{help}</FieldMessage>}
+    </div>
   );
 }
 
@@ -44,11 +83,16 @@ function RentUpdateCalculator() {
 
   const money = (cents: number) => formatMoney(locale, cents / 100, { decimals: 2 });
   const change = (cents: number) => formatMoney(locale, cents / 100, { decimals: 2, sign: "always" });
+  const percent = (basisPoints: number) => formatPercent(locale, basisPoints / 100, { decimals: 2, sign: "always" });
+  const coefficient = (basisPoints: number) => formatNumber(locale, 1 + basisPoints / 10_000, 4);
   const update = <K extends keyof RentUpdateInput>(key: K, value: RentUpdateInput[K]) =>
     setInput((current) => ({ ...current, [key]: value }));
   const err = (field: keyof typeof errors, params?: Record<string, string>) =>
     errors[field] ? t(k(`errors.${errors[field]}`), params) : undefined;
-  const values = result ? { year: String(result.year) } : {};
+
+  const single = result?.applied.length === 1;
+  const period = result ? t(k(`periodUnits.${result.periodicity}`)) : "";
+  const values = { period, year: String(result?.year ?? input.year) };
 
   return (
     <CalculatorLayout>
@@ -65,24 +109,49 @@ function RentUpdateCalculator() {
           helpText={t(k("help.rent"))}
           error={err("rent", { max: formatMoney(locale, RENT_UPDATE_INPUT_LIMITS.rent, { decimals: 0 }) })}
         />
-        <div className="space-y-1.5">
-          <label htmlFor="rentUpdate-year" className="block text-sm font-medium text-foreground">
-            {t(k("fields.year"))}
-          </label>
-          <Select
-            id="rentUpdate-year"
-            value={String(input.year)}
-            onChange={(event) => update("year", Number(event.currentTarget.value))}
-            aria-describedby="rentUpdate-year-help"
-          >
-            {SUPPORTED_RENT_UPDATE_YEARS.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </Select>
-          <FieldMessage id="rentUpdate-year-help">{t(k("help.year"))}</FieldMessage>
-        </div>
+        <SelectField<RentPeriodicity>
+          id="rentUpdate-periodicity"
+          label={t(k("fields.periodicity"))}
+          value={input.periodicity}
+          options={RENT_PERIODICITIES.map((value) => ({ value, label: t(k(`periodicities.${value}`)) }))}
+          onChange={(value) => update("periodicity", value)}
+          help={t(k("help.periodicity"))}
+        />
+        <SelectField<RentUpdateMode>
+          id="rentUpdate-mode"
+          label={t(k("fields.mode"))}
+          value={input.mode}
+          options={RENT_UPDATE_MODES.map((value) => ({ value, label: t(k(`modeOptions.${value}`)) }))}
+          onChange={(value) => update("mode", value)}
+          help={t(k("help.mode"))}
+        />
+        {input.mode === "accumulated" && (
+          <SelectField<string>
+            id="rentUpdate-lastUpdateYear"
+            label={t(k("fields.lastUpdateYear"))}
+            value={String(input.lastUpdateYear)}
+            options={LAST_UPDATE_YEARS.map((year) => ({ value: String(year), label: String(year) }))}
+            onChange={(value) => update("lastUpdateYear", Number(value))}
+            help={t(k("help.lastUpdateYear"))}
+          />
+        )}
+        <SelectField<string>
+          id="rentUpdate-year"
+          label={t(k("fields.year"))}
+          value={String(input.year)}
+          options={SUPPORTED_RENT_UPDATE_YEARS.map((year) => ({ value: String(year), label: String(year) }))}
+          onChange={(value) => update("year", Number(value))}
+          help={t(k("help.year"))}
+        />
+        {err("lastUpdateYear") && <FieldMessage tone="error">{err("lastUpdateYear")}</FieldMessage>}
+        <SelectField<RentTenantType>
+          id="rentUpdate-tenant"
+          label={t(k("fields.tenant"))}
+          value={input.tenant}
+          options={RENT_TENANT_TYPES.map((value) => ({ value, label: t(k(`tenantOptions.${value}`)) }))}
+          onChange={(value) => update("tenant", value)}
+          help={t(k("help.tenant"))}
+        />
         <fieldset className="rounded-md bg-muted p-4">
           <legend className="float-left w-full text-sm font-semibold text-foreground">{t(k("capsSection.title"))}</legend>
           <div className="clear-left space-y-4 pt-3">
@@ -119,20 +188,31 @@ function RentUpdateCalculator() {
           {result ? (
             <CalculatorResult
               items={[
-                { label: t(k("result.newRent")), value: money(result.newRentCents), highlight: true },
-                {
-                  label: t(k("result.coefficient"), { year: String(result.year) }),
-                  value: formatNumber(locale, 1 + result.rateBp / 10_000, 4),
-                  id: "rentUpdate-coefficient",
-                },
-                {
-                  label: t(k("result.change")),
-                  value: formatPercent(locale, result.rateBp / 100, { decimals: 2, sign: "always" }),
-                },
-                { label: t(k("result.monthlyIncrease")), value: change(result.monthlyIncreaseCents) },
+                { label: t(k("result.newRent"), values), value: money(result.newRentCents), highlight: true },
+                ...(single
+                  ? [
+                      {
+                        label: t(k("result.coefficient"), values),
+                        value: coefficient(result.applied[0].rateBp),
+                        id: "rentUpdate-coefficient",
+                      },
+                      { label: t(k("result.change")), value: percent(result.applied[0].rateBp) },
+                    ]
+                  : [{ label: t(k("result.accumulatedChange")), value: percent(result.changeBp) }]),
+                ...(result.periodicity === "monthly"
+                  ? []
+                  : [{ label: t(k("result.monthlyRent")), value: money(result.monthlyRentCents) }]),
+                { label: t(k("result.increase"), values), value: change(result.increaseCents) },
                 { label: t(k("result.annualIncrease")), value: change(result.annualIncreaseCents) },
                 { label: t(k("result.annualCost")), value: money(result.annualCostCents) },
-                { label: t(k("result.act")), value: result.act, text: true },
+                ...(result.withholding
+                  ? [
+                      { label: t(k("result.withholdingRate")), value: percent(result.withholding.rateBp) },
+                      { label: t(k("result.withholdingAmount"), values), value: `−${money(result.withholding.amountCents)}` },
+                      { label: t(k("result.netRent"), values), value: money(result.withholding.netCents) },
+                    ]
+                  : []),
+                ...(single ? [{ label: t(k("result.act")), value: result.applied[0].act, text: true }] : []),
               ]}
             />
           ) : (
@@ -141,6 +221,27 @@ function RentUpdateCalculator() {
         </div>
         {result && (
           <>
+            {result.accumulation && (
+              <div id="rentUpdate-years" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
+                <p className="font-medium text-foreground">{t(k("result.yearsTitle"))}</p>
+                <ul className="mt-1 space-y-0.5">
+                  {result.applied.map((entry) => (
+                    <li key={entry.year} id={`rentUpdate-year-${entry.year}`}>
+                      <span className="font-mono">{coefficient(entry.rateBp)}</span> · {entry.year} · {entry.act}
+                    </li>
+                  ))}
+                </ul>
+                {result.accumulation.overThreeYears && <p className="mt-2">{t(k("result.overThreeYears"))}</p>}
+              </div>
+            )}
+            {result.withholding?.aboveModerateLimit && (
+              <p id="rentUpdate-moderate" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
+                {t(k("result.moderateAboveLimit"), {
+                  limit: money(result.withholding.moderateLimitCents),
+                  rate: percent(result.withholding.rateBp),
+                })}
+              </p>
+            )}
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("result.rounding"))}</p>
             {result.oldRent && (
               <p id="rentUpdate-oldRent" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">

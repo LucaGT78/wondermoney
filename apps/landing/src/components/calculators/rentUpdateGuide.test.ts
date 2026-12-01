@@ -9,6 +9,9 @@ import { RENT_UPDATE_GUIDE_IDS, buildRentUpdateGuide } from "./rentUpdateGuide";
 const calculation = computeRentUpdate(RENT_UPDATE_EXAMPLE);
 if (!calculation.ok) throw new Error("invalid example");
 const result = calculation.result;
+const withCompany = computeRentUpdate({ ...RENT_UPDATE_EXAMPLE, tenant: "company" });
+if (!withCompany.ok || !withCompany.result.withholding) throw new Error("invalid company example");
+const companyWithholding = withCompany.result.withholding;
 
 describe("rent update guide content", () => {
 	it.each(SUPPORTED_LANGS)("builds every term, figure and formula in %s", (lang) => {
@@ -18,7 +21,7 @@ describe("rent update guide content", () => {
 		expectFigures(guide.flow);
 		expectFigures(guide.breakdown);
 		expectFormulaLinks(guide.formulas, [...guide.notes, ...guide.oldRent, ...guide.household]);
-		expect(formulaHrefs(guide.formulas)).toHaveLength(7);
+		expect(formulaHrefs(guide.formulas)).toHaveLength(6);
 		expect(guide.flowOperators).toHaveLength(guide.flow.length - 1);
 	});
 
@@ -39,19 +42,22 @@ describe("rent update guide content", () => {
 
 		expect(guide.flow.map((figure) => figure.value)).toEqual([
 			money(result.rentCents),
-			formatNumber(lang, 1 + result.rateBp / 10_000, 4),
+			formatNumber(lang, 1 + result.applied[0].rateBp / 10_000, 4),
 			money(result.newRentCents),
 		]);
 		expect(guide.breakdown.map((figure) => figure.value)).toEqual([
-			formatMoney(lang, result.monthlyIncreaseCents / 100, { decimals: 2, sign: "always" }),
 			formatMoney(lang, result.annualIncreaseCents / 100, { decimals: 2, sign: "always" }),
 			money(result.annualCostCents),
+			money(companyWithholding.netCents),
 		]);
 	});
 
 	it("works the example out the way the figures say", () => {
-		expect(result.rentCents + result.monthlyIncreaseCents).toBe(result.newRentCents);
-		expect(result.monthlyIncreaseCents * 12).toBe(result.annualIncreaseCents);
-		expect(result.newRentCents * 12).toBe(result.annualCostCents);
+		expect(result.rentCents + result.increaseCents).toBe(result.newRentCents);
+		expect(result.increaseCents * result.paymentsPerYear).toBe(result.annualIncreaseCents);
+		expect(result.newRentCents * result.paymentsPerYear).toBe(result.annualCostCents);
+		expect(companyWithholding.amountCents + companyWithholding.netCents).toBe(
+			withCompany.result.newRentCents,
+		);
 	});
 });

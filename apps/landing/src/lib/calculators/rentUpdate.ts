@@ -1,6 +1,7 @@
 /**
- * Annual rent updates in Portugal: the official coefficient for each year, the new monthly rent
- * and what it costs over a year, in integer cents. Educational estimate only.
+ * Annual rent updates in Portugal: the official coefficient for each year, the new rent, the
+ * landlord's net after the tenant withholds IRS, and the NRAU limits that bind, in integer cents.
+ * Educational estimate only.
  *
  * The coefficient is one figure for every residential lease ("habitação renda livre"), set once a
  * year by the NRAU (Lei n.º 6/2006, de 27 de fevereiro): article 24.º makes it the full variation
@@ -15,16 +16,23 @@
  * housing figure (only renda condicionada), so the series starts at 1986. Each row quotes the act
  * the page attributes the figure to, and the (a) column of the years that have several.
  *
- * The NRAU limits the page shows beside the result are dated too: the 2026 minimum wage
- * (Decreto-Lei n.º 139/2025, de 29 de dezembro), the annual minimum wage of 14 of them
- * (Decreto-Lei n.º 158/2006, art. 2.º, alínea a)) and the 1/15 of the property's tax value that
- * Decreto-Lei n.º 132/2023 uses as the reference for a landlord's compensation. They are
- * informative: the estimate's answer is the coefficient and the rent it gives.
+ * Catching up on years without an update follows Código Civil art. 1077.º n.º 2, alínea d), in the
+ * wording of the NRAU's republication: a year's coefficient can still be applied later, as long as
+ * no more than three years have gone by since it could first have been applied. The accumulated
+ * coefficients are multiplied and the product applied once, so the figure the page prints and the
+ * rent it shows agree.
+ *
+ * The tenant withholds IRS on the rent when it keeps (or should keep) organised accounting: CIRS
+ * art. 101.º n.º 1, alínea e) sets 25% on category F income, and alínea f) 10% on the income that
+ * Estatuto dos Benefícios Fiscais art. 45.º-C n.º 1 covers (a lease for housing only, at a monthly
+ * rent within Decreto-Lei n.º 97/2026 art. 2.º n.º 2, that is 2,5 times the 2026 minimum wage, for
+ * income up to 31 December 2029). Art. 101.º-B dispenses the withholding on a small rent income and
+ * on a withholding under 25 euros; the page only names it.
  *
  * Not supported: non-residential leases (their coefficients part company with these from 1991
- * back), the phaseamento of old rents (NRAU arts. 38.º to 41.º), a negotiated rent (NRAU art.
- * 37.º), the tenant's rent subsidy, and the income bands the transition to the NRAU used to cap a
- * rent by. Not legal advice.
+ * back), the phaseamento of old rents (NRAU arts. 38.º to 41.º), a rent the two sides negotiate
+ * (art. 37.º), the tenant's rent subsidy, and the income bands the transition to the NRAU used to
+ * cap a rent by. Not legal advice.
  */
 
 /** One year of the series: the coefficient and the act that set it. */
@@ -86,10 +94,10 @@ export const RENT_UPDATE_COEFFICIENTS = [
 ] as const satisfies ReadonlyArray<RentUpdateCoefficient>;
 
 /**
- * The NRAU figures the result quotes beside the estimate, for the year they were set (2026):
- * the minimum wage, the annual minimum wage of 14 monthly ones (RMNA) and the 5 RMNA that keep a
- * lease out of the NRAU, plus the 1/15 of the property's value that Decreto-Lei n.º 132/2023 uses
- * as the monthly reference for a landlord's compensation.
+ * The dated figures the result quotes beside the estimate, all read on 2026-12-01: the 2026
+ * minimum wage and the annual one (RMNA) that NRAU art. 35.º compares a household's income with,
+ * the 1/15 of the property's value Decreto-Lei n.º 132/2023 uses, and the IRS withholding rates of
+ * CIRS art. 101.º with the moderate rent ceiling of Decreto-Lei n.º 97/2026.
  */
 export const RENT_UPDATE_LIMITS_2026 = {
 	year: 2026,
@@ -104,6 +112,14 @@ export const RENT_UPDATE_LIMITS_2026 = {
 	/** Decreto-Lei n.º 132/2023, arts. 3.º and 5.º: 1/15 of the VPT, in 12 months. */
 	vptDivisor: 15,
 	months: 12,
+	/** CIRS art. 101.º n.º 1, alínea e): the withholding on category F income. */
+	generalWithholdingBp: 2500,
+	/** CIRS art. 101.º n.º 1, alínea f) and EBF art. 45.º-C n.º 1: the moderate-rent withholding, to 31 December 2029. */
+	moderateWithholdingBp: 1000,
+	/** Decreto-Lei n.º 97/2026, art. 2.º n.º 2, alínea a): 2,5 times the 2026 minimum wage. */
+	moderateRentLimitCents: 230_000,
+	/** Código Civil art. 1077.º n.º 2, alínea d): a coefficient can be applied up to three years late. */
+	accumulationYears: 3,
 	/** The portal da habitação's table of the RMMG, the RMNA and its 3, 5 and 15 RMNA bands. */
 	sourceUrl:
 		"https://www.portaldahabitacao.pt/retribuicao-minima-nacional-anual-rmna-e-respectivos-escaloes-previstos-no-nrau",
@@ -113,11 +129,46 @@ export const RENT_UPDATE_LIMITS_2026 = {
 	compensationSourceUrl: "https://files.diariodarepublica.pt/1s/2023/12/24800/0000800013.pdf",
 	/** The page the coefficients come from, and the day it was read. */
 	coefficientsSourceUrl: "https://www.portaldahabitacao.pt/coeficientes-de-atualizacao-de-rendas",
+	/** CIRS art. 101.º on the Portal das Finanças. */
+	withholdingSourceUrl:
+		"https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs101.aspx",
+	/** EBF art. 45.º-C, added by Decreto-Lei n.º 97/2026, on the Portal das Finanças. */
+	moderateRateSourceUrl:
+		"https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/bf_rep/Pages/ebf45c.aspx",
+	/** Decreto-Lei n.º 97/2026, de 20 de maio, in the Diário da República. */
+	moderateLimitSourceUrl:
+		"https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/decreto-lei-97-2026.pdf",
+	/** CIRS art. 101.º-B, the cases a tenant need not withhold in. */
+	dispensationSourceUrl:
+		"https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs101b.aspx",
 	reviewed: "2026-12-01",
 } as const;
 
 /** The years the year field offers, newest first. */
 export const SUPPORTED_RENT_UPDATE_YEARS: ReadonlyArray<number> = RENT_UPDATE_COEFFICIENTS.map((entry) => entry.year);
+
+/** The earliest year the last-update field offers: 1985, so 1986's coefficient can still be applied. */
+export const EARLIEST_LAST_UPDATE_YEAR = 1985;
+
+/** How often the rent is paid, which only changes the arithmetic: the coefficient is annual. */
+export const RENT_PERIODICITIES = ["monthly", "quarterly", "semiAnnual", "annual"] as const;
+export type RentPeriodicity = (typeof RENT_PERIODICITIES)[number];
+
+/** Rent payments in a year, per periodicity. */
+export const RENT_PAYMENTS_PER_YEAR = {
+	monthly: 12,
+	quarterly: 4,
+	semiAnnual: 2,
+	annual: 1,
+} as const satisfies Record<RentPeriodicity, number>;
+
+/** Apply the chosen year's coefficient only, or catch up on the years without an update. */
+export const RENT_UPDATE_MODES = ["single", "accumulated"] as const;
+export type RentUpdateMode = (typeof RENT_UPDATE_MODES)[number];
+
+/** Who pays the rent, because it decides whether the tenant withholds IRS from it. */
+export const RENT_TENANT_TYPES = ["individual", "company", "companyModerate"] as const;
+export type RentTenantType = (typeof RENT_TENANT_TYPES)[number];
 
 export const RENT_UPDATE_INPUT_LIMITS = {
 	rent: 100_000,
@@ -140,10 +191,15 @@ export function findRentUpdateCoefficient(year: number): RentUpdateCoefficient |
 }
 
 export interface RentUpdateInput {
-	/** The rent in force, in euros per month. */
+	/** The rent in force, in euros, for one `periodicity` period. */
 	rent: number;
+	periodicity: RentPeriodicity;
 	/** The year the update takes effect: one of `SUPPORTED_RENT_UPDATE_YEARS`. */
 	year: number;
+	mode: RentUpdateMode;
+	/** The year of the last update, read in accumulated mode only. */
+	lastUpdateYear: number;
+	tenant: RentTenantType;
 	/** The property's tax value (VPT) in euros, or 0 when the reader does not have it. */
 	vpt: number;
 	/** The household's rendimento anual bruto corrigido (RABC) in euros, or 0 when not given. */
@@ -152,7 +208,11 @@ export interface RentUpdateInput {
 
 export const RENT_UPDATE_EXAMPLE: RentUpdateInput = {
 	rent: 800,
+	periodicity: "monthly",
 	year: 2026,
+	mode: "single",
+	lastUpdateYear: 2025,
+	tenant: "individual",
 	vpt: 150_000,
 	rabc: 30_000,
 };
@@ -174,29 +234,62 @@ export interface RentUpdateHouseholdCap {
 	readonly belowFiveRmna: boolean;
 }
 
+/** What the tenant withholds from each rent payment (CIRS art. 101.º). */
+export interface RentUpdateWithholding {
+	/** The rate the tenant applies, in basis points. */
+	readonly rateBp: number;
+	/** The rate the choice implies, before the moderate-rent ceiling is checked. */
+	readonly chosenRateBp: number;
+	/** The 10% rate was chosen but the rent is above the moderate ceiling, so the general rate applies. */
+	readonly aboveModerateLimit: boolean;
+	/** The monthly rent the ceiling is compared with, and the ceiling itself (2,5 x the 2026 wage). */
+	readonly monthlyRentCents: number;
+	readonly moderateLimitCents: number;
+	/** Withheld from one rent payment. */
+	readonly amountCents: number;
+	/** What reaches the landlord, per payment. */
+	readonly netCents: number;
+}
+
+/** How many years the accumulated coefficients cover, and whether the three-year rule is met. */
+export interface RentUpdateAccumulation {
+	/** The first year whose coefficient is applied. */
+	readonly fromYear: number;
+	readonly years: number;
+	/** More than three years went by: the oldest coefficients can no longer be applied. */
+	readonly overThreeYears: boolean;
+}
+
 export interface RentUpdateResult {
 	readonly year: number;
-	readonly rateBp: number;
-	/** The act that set the year's coefficient. */
-	readonly act: string;
-	/** The rent as entered, in cents. */
+	/** The years whose coefficients are applied, oldest first. */
+	readonly applied: ReadonlyArray<RentUpdateCoefficient>;
+	/** The compound change of `applied`, in basis points (224 for a single year at +2.24%). */
+	readonly changeBp: number;
+	readonly periodicity: RentPeriodicity;
+	readonly paymentsPerYear: number;
+	/** The rent as entered, in cents, for one period. */
 	readonly rentCents: number;
-	/** The rent the coefficient gives, rounded up to the cent. */
+	/** The rent the coefficients give, rounded up to the cent, for one period. */
 	readonly newRentCents: number;
-	readonly monthlyIncreaseCents: number;
-	/** Twelve months of the increase: what the update adds to the year's budget. */
+	readonly increaseCents: number;
+	/** The new rent a month, whichever the periodicity. */
+	readonly monthlyRentCents: number;
+	/** What the update adds to the year's budget. */
 	readonly annualIncreaseCents: number;
-	/** Twelve months of the new rent: what the year costs after the update. */
+	/** What the year costs after the update. */
 	readonly annualCostCents: number;
 	readonly fiveRmnaCents: number;
+	readonly withholding: RentUpdateWithholding | null;
+	readonly accumulation: RentUpdateAccumulation | null;
 	/** Null without a property value. */
 	readonly oldRent: RentUpdateOldRentCap | null;
 	/** Null without a household income. */
 	readonly household: RentUpdateHouseholdCap | null;
 }
 
-export type RentUpdateField = "rent" | "year" | "vpt" | "rabc";
-type RentUpdateFieldError = "required" | "tooSmall" | "tooLarge" | "unknownYear";
+export type RentUpdateField = "rent" | "year" | "lastUpdateYear" | "vpt" | "rabc";
+type RentUpdateFieldError = "required" | "tooSmall" | "tooLarge" | "unknownYear" | "notBefore";
 
 export function validateRentUpdate(input: RentUpdateInput): Partial<Record<RentUpdateField, RentUpdateFieldError>> {
 	const errors: Partial<Record<RentUpdateField, RentUpdateFieldError>> = {};
@@ -206,6 +299,12 @@ export function validateRentUpdate(input: RentUpdateInput): Partial<Record<RentU
 	else if (input.rent > RENT_UPDATE_INPUT_LIMITS.rent) errors.rent = "tooLarge";
 
 	if (!findRentUpdateCoefficient(input.year)) errors.year = "unknownYear";
+
+	if (input.mode === "accumulated") {
+		const last = input.lastUpdateYear;
+		if (Number.isNaN(last) || !Number.isInteger(last)) errors.lastUpdateYear = "required";
+		else if (last >= input.year || last < EARLIEST_LAST_UPDATE_YEAR) errors.lastUpdateYear = "notBefore";
+	}
 
 	// The two NRAU figures are optional: zero means the reader left them empty.
 	const optional = (field: "vpt" | "rabc", value: number, max: number) => {
@@ -219,18 +318,72 @@ export function validateRentUpdate(input: RentUpdateInput): Partial<Record<RentU
 	return errors;
 }
 
-export function computeRentUpdate(input: RentUpdateInput): { ok: true; result: RentUpdateResult } | { ok: false; errors: Partial<Record<RentUpdateField, RentUpdateFieldError>> } {
+/** The years whose coefficients an accumulated update applies, oldest first. */
+function accumulatedYears(year: number, lastUpdateYear: number): ReadonlyArray<RentUpdateCoefficient> {
+	const from = Math.max(lastUpdateYear + 1, EARLIEST_LAST_UPDATE_YEAR + 1);
+	return RENT_UPDATE_COEFFICIENTS.filter((entry) => entry.year >= from && entry.year <= year).sort(
+		(a, b) => a.year - b.year,
+	);
+}
+
+export function computeRentUpdate(
+	input: RentUpdateInput,
+): { ok: true; result: RentUpdateResult } | { ok: false; errors: Partial<Record<RentUpdateField, RentUpdateFieldError>> } {
 	const errors = validateRentUpdate(input);
 	if (Object.keys(errors).length > 0) return { ok: false, errors };
 
-	const coefficient = findRentUpdateCoefficient(input.year);
-	if (!coefficient) return { ok: false, errors: { year: "unknownYear" } };
+	const chosen = findRentUpdateCoefficient(input.year);
+	if (!chosen) return { ok: false, errors: { year: "unknownYear" } };
 
-	const { rmmgCents, rmnaMonths, rmnaBelow, vptDivisor, months } = RENT_UPDATE_LIMITS_2026;
+	const { rmmgCents, rmnaMonths, rmnaBelow, vptDivisor, months, generalWithholdingBp, moderateWithholdingBp } =
+		RENT_UPDATE_LIMITS_2026;
 	const fiveRmnaCents = rmmgCents * rmnaMonths * rmnaBelow;
+
+	const applied = input.mode === "accumulated" ? accumulatedYears(input.year, input.lastUpdateYear) : [chosen];
+	if (applied.length === 0) return { ok: false, errors: { lastUpdateYear: "notBefore" } };
+
+	const paymentsPerYear = RENT_PAYMENTS_PER_YEAR[input.periodicity];
 	const rentCents = Math.round(input.rent * 100);
-	const newRentCents = roundUpCents(rentCents * (10_000 + coefficient.rateBp), 10_000);
-	const monthlyIncreaseCents = newRentCents - rentCents;
+	// Each year's coefficient on the one before it, so the compound figure and the rent agree.
+	let newRentCents = rentCents;
+	let factor = 1;
+	for (const entry of applied) {
+		newRentCents = roundUpCents(newRentCents * (10_000 + entry.rateBp), 10_000);
+		factor *= (10_000 + entry.rateBp) / 10_000;
+	}
+	const increaseCents = newRentCents - rentCents;
+	const monthlyRentCents = Math.round((newRentCents * paymentsPerYear) / months);
+
+	const chosenRateBp =
+		input.tenant === "company"
+			? generalWithholdingBp
+			: input.tenant === "companyModerate"
+				? moderateWithholdingBp
+				: 0;
+	const aboveModerateLimit = chosenRateBp === moderateWithholdingBp && monthlyRentCents > RENT_UPDATE_LIMITS_2026.moderateRentLimitCents;
+	const rateBp = aboveModerateLimit ? generalWithholdingBp : chosenRateBp;
+	const withholding: RentUpdateWithholding | null =
+		rateBp === 0
+			? null
+			: {
+					rateBp,
+					chosenRateBp,
+					aboveModerateLimit,
+					monthlyRentCents,
+					moderateLimitCents: RENT_UPDATE_LIMITS_2026.moderateRentLimitCents,
+					amountCents: Math.round((newRentCents * rateBp) / 10_000),
+					netCents: newRentCents - Math.round((newRentCents * rateBp) / 10_000),
+				};
+
+	const firstYear = applied[0].year;
+	const accumulation: RentUpdateAccumulation | null =
+		input.mode === "accumulated"
+			? {
+					fromYear: firstYear,
+					years: applied.length,
+					overThreeYears: applied.length > RENT_UPDATE_LIMITS_2026.accumulationYears,
+				}
+			: null;
 
 	const vptCents = Math.round(input.vpt * 100);
 	const referenceCents = roundUpCents(vptCents, vptDivisor * months);
@@ -244,15 +397,20 @@ export function computeRentUpdate(input: RentUpdateInput): { ok: true; result: R
 	return {
 		ok: true,
 		result: {
-			year: coefficient.year,
-			rateBp: coefficient.rateBp,
-			act: coefficient.act,
+			year: chosen.year,
+			applied,
+			changeBp: Math.round((factor - 1) * 10_000),
+			periodicity: input.periodicity,
+			paymentsPerYear,
 			rentCents,
 			newRentCents,
-			monthlyIncreaseCents,
-			annualIncreaseCents: monthlyIncreaseCents * months,
-			annualCostCents: newRentCents * months,
+			increaseCents,
+			monthlyRentCents,
+			annualIncreaseCents: increaseCents * paymentsPerYear,
+			annualCostCents: newRentCents * paymentsPerYear,
 			fiveRmnaCents,
+			withholding,
+			accumulation,
 			oldRent,
 			household,
 		},

@@ -1,6 +1,7 @@
 ---
-// Prerendered worked example, method and NRAU limits for the rent update calculator, on the guide
-// building blocks. The figures come from the same function the calculator runs (rentUpdateGuide.ts).
+// Prerendered worked example, method, NRAU limits and withholding for the rent update calculator,
+// on the guide building blocks. The figures come from the same function the calculator runs
+// (rentUpdateGuide.ts).
 import ToolGuide from "./ToolGuide.astro";
 import GuideFigures from "./GuideFigures.astro";
 import GuideFormula from "./GuideFormula.astro";
@@ -22,6 +23,9 @@ const { values } = guide;
 const sources = [
   ["sourceCoefficients", RENT_UPDATE_LIMITS_2026.coefficientsSourceUrl],
   ["sourceNrau", "https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?nid=691&tabela=leis&ficha=1&pagina=1&so_miolo="],
+  ["sourceCivilCode", "https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?nid=775&tabela=leis"],
+  ["sourceWithholding", RENT_UPDATE_LIMITS_2026.withholdingSourceUrl],
+  ["sourceModerate", RENT_UPDATE_LIMITS_2026.moderateRateSourceUrl],
   ["sourceRmna", RENT_UPDATE_LIMITS_2026.sourceUrl],
   ["sourceCompensation", RENT_UPDATE_LIMITS_2026.compensationSourceUrl],
 ] as const;
@@ -45,6 +49,8 @@ const sources = [
     <GuideTermList items={guide.household} />
     <h3 class="font-semibold text-foreground">{t(k("scopeTitle"))}</h3>
     <GuideTermList items={guide.scope} />
+    <h3 class="font-semibold text-foreground">{t(k("nextCoefficientTitle"))}</h3>
+    <p>{t(k("nextCoefficient"))}</p>
     <h3 class="font-semibold text-foreground">{t(k("sourcesTitle"))}</h3>
     <ul class="list-disc space-y-2 pl-6">
       {sources.map(([key, href]) => (
