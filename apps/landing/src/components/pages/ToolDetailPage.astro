@@ -61,6 +61,8 @@ import AllowanceCalculatorComp from "@/components/calculators/AllowanceCalculato
 import AllowanceGuide from "@/components/calculators/AllowanceGuide.astro";
 import WithholdingTablesComp from "@/components/calculators/WithholdingTablesComp";
 import WithholdingTablesGuide from "@/components/calculators/WithholdingTablesGuide.astro";
+import IrsAnnualCalculatorComp from "@/components/calculators/IrsAnnualCalculatorComp";
+import IrsAnnualGuide from "@/components/calculators/IrsAnnualGuide.astro";
 import PropertyCapitalGainsCalculatorComp from "@/components/calculators/PropertyCapitalGainsCalculatorComp";
 import PropertyCapitalGainsGuide from "@/components/calculators/PropertyCapitalGainsGuide.astro";
 import StatePensionCalculatorComp from "@/components/calculators/StatePensionCalculatorComp";
@@ -270,6 +272,11 @@ const nextStepCtaByRouteId: Partial<
     description: t("tools.withholdingTables.nextStepDescription"),
     ctaText: t("tools.withholdingTables.nextStepCta"),
   },
+  toolIrsAnnual: {
+    headline: t("tools.irsAnnual.nextStepHeadline"),
+    description: t("tools.irsAnnual.nextStepDescription"),
+    ctaText: t("tools.irsAnnual.nextStepCta"),
+  },
   toolSp500History: {
     headline: t("tools.sp500History.nextStepHeadline"),
     description: t("tools.sp500History.nextStepDescription"),
@@ -464,6 +471,7 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolChristmasAllowance" && <AllowanceCalculatorComp locale={locale} kind="christmas" client:load />}
         {routeId === "toolHolidayAllowance" && <AllowanceCalculatorComp locale={locale} kind="holiday" client:load />}
         {routeId === "toolWithholdingTables" && <WithholdingTablesComp locale={locale} client:load />}
+        {routeId === "toolIrsAnnual" && <IrsAnnualCalculatorComp locale={locale} client:load />}
         {routeId === "toolUnemploymentBenefit" && <UnemploymentBenefitCalculatorComp locale={locale} client:load />}
         {routeId === "toolSickPay" && <SickPayCalculatorComp locale={locale} client:load />}
         {routeId === "toolDismissalCompensation" && <DismissalCompensationCalculatorComp locale={locale} client:load />}
@@ -512,6 +520,7 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolChristmasAllowance" && <AllowanceGuide locale={locale} kind="christmas" />}
           {routeId === "toolHolidayAllowance" && <AllowanceGuide locale={locale} kind="holiday" />}
           {routeId === "toolWithholdingTables" && <WithholdingTablesGuide locale={locale} />}
+          {routeId === "toolIrsAnnual" && <IrsAnnualGuide locale={locale} />}
           {routeId === "toolUnemploymentBenefit" && <UnemploymentBenefitGuide locale={locale} />}
           {routeId === "toolSickPay" && <SickPayGuide locale={locale} />}
           {routeId === "toolDismissalCompensation" && <DismissalCompensationGuide locale={locale} />}
