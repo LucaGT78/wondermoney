@@ -1,0 +1,343 @@
+import { describe, expect, it } from "vitest";
+import {
+	BAND_LIMIT_RATIO_BP,
+	FAMILY_ALLOWANCE_EXAMPLE,
+	FAMILY_ALLOWANCE_LIMITS,
+	FAMILY_ALLOWANCE_TABLE,
+	MONTHLY_AMOUNTS_CENTS,
+	SECOND_CHILD_INCREASE_CENTS,
+	ageGroupOf,
+	bandLimitsCents,
+	bandOf,
+	computeFamilyAllowance,
+	validateFamilyAllowance,
+	type Band,
+	type FamilyAllowanceInput,
+} from "./familyAllowance";
+
+function result(input: FamilyAllowanceInput) {
+	const calculation = computeFamilyAllowance(input);
+	if (!calculation.ok) throw new Error(`invalid input: ${JSON.stringify(calculation.validation)}`);
+	return calculation.result;
+}
+
+/** The annual income that lands a household of `children` children on `reference` euros of reference income. */
+function incomeFor(reference: number, children: number) {
+	return reference * (children + 1);
+}
+
+describe("family allowance table", () => {
+	it("models 2026, on the previous year's incomes and that year's IAS", () => {
+		expect(FAMILY_ALLOWANCE_TABLE.year).toBe(2026);
+		expect(FAMILY_ALLOWANCE_TABLE.incomeYear).toBe(2025);
+		expect(FAMILY_ALLOWANCE_TABLE.iasCents).toBe(52_250);
+		expect(FAMILY_ALLOWANCE_TABLE.iasOfYearCents).toBe(53_713);
+		expect(FAMILY_ALLOWANCE_TABLE.paymentsPerYear).toBe(12);
+		expect(FAMILY_ALLOWANCE_TABLE.reviewed).toBe("2026-12-01");
+	});
+
+	it("links only official sources, over https", () => {
+		for (const url of Object.values(FAMILY_ALLOWANCE_TABLE.sources)) {
+			expect(url).toMatch(/^https:\/\//);
+			expect(url).toMatch(/diariodarepublica\.pt|seg-social\.pt/);
+		}
+	});
+
+	it("keeps the 2026 amounts of Portaria n.º 60/2026/1, article 2.º", () => {
+		expect(MONTHLY_AMOUNTS_CENTS).toEqual([
+			{ band: 1, upTo36: 19_098, from36To72: 7_513, over72: 7_513 },
+			{ band: 2, upTo36: 16_165, from36To72: 7_513, over72: 7_513 },
+			{ band: 3, upTo36: 13_207, from36To72: 5_933, over72: 5_435 },
+			{ band: 4, upTo36: 8_843, from36To72: 4_477, over72: 0 },
+			{ band: 5, upTo36: 0, from36To72: 0, over72: 0 },
+		]);
+	});
+
+	it("keeps the second child's increase of article 3.º, up to four bands", () => {
+		expect(SECOND_CHILD_INCREASE_CENTS.twoChildren).toEqual([6_496, 5_764, 5_435, 3_928]);
+		expect(SECOND_CHILD_INCREASE_CENTS.moreThanTwo).toEqual([10_696, 9_232, 8_576, 5_570]);
+	});
+
+	it("pays nothing in the fifth band and nothing for a child over 72 months in the fourth", () => {
+		expect(MONTHLY_AMOUNTS_CENTS[4]).toEqual({ band: 5, upTo36: 0, from36To72: 0, over72: 0 });
+		expect(MONTHLY_AMOUNTS_CENTS[3].over72).toBe(0);
+	});
+});
+
+describe("bands", () => {
+	it("builds the four band limits from 0,5, 1, 1,7 and 2,5 times the IAS times fourteen", () => {
+		expect(BAND_LIMIT_RATIO_BP).toEqual([5_000, 10_000, 17_000, 25_000]);
+		// The five bands of the Instituto's 2026 guide, on the 2025 incomes' IAS of 522,50 euros.
+		expect(bandLimitsCents()).toEqual([365_750, 731_500, 1_243_550, 1_828_750]);
+	});
+
+	it("scales with the IAS it is given", () => {
+		// The 2024 column of the same guide, for a household already receiving the allowance.
+		expect(bandLimitsCents(50_926)).toEqual([356_482, 712_964, 1_212_039, 1_782_410]);
+	});
+
+	it("puts the last cent of a band inside it and the next one above", () => {
+		const limits = bandLimitsCents();
+
+		expect(bandOf(0)).toBe(1);
+		expect(bandOf(limits[0])).toBe(1);
+		expect(bandOf(limits[0] + 1)).toBe(2);
+		expect(bandOf(limits[1])).toBe(2);
+		expect(bandOf(limits[1] + 1)).toBe(3);
+		expect(bandOf(limits[2])).toBe(3);
+		expect(bandOf(limits[2] + 1)).toBe(4);
+		expect(bandOf(limits[3])).toBe(4);
+		expect(bandOf(limits[3] + 1)).toBe(5);
+		expect(bandOf(10_000_000)).toBe(5);
+	});
+
+	it("reads the household's reference income as its income over the children plus one", () => {
+		const one = result({ income: incomeFor(3_000, 1), childrenMonths: [24], singleParent: false });
+		expect(one.referenceIncomeCents).toBe(300_000);
+
+		const three = result({ income: incomeFor(3_000, 3), childrenMonths: [24, 60, 96], singleParent: false });
+		expect(three.referenceIncomeCents).toBe(300_000);
+	});
+
+	it("rounds the reference income to the nearest cent", () => {
+		// 10 000 euros over three children plus one is 2 500,00 exactly; 10 000,01 is not.
+		expect(result({ income: 10_000, childrenMonths: [12, 24, 36], singleParent: false }).referenceIncomeCents).toBe(250_000);
+		expect(result({ income: 10_000.01, childrenMonths: [12, 24, 36], singleParent: false }).referenceIncomeCents).toBe(250_000);
+		expect(result({ income: 10_000.02, childrenMonths: [12, 24, 36], singleParent: false }).referenceIncomeCents).toBe(250_001);
+	});
+});
+
+describe("age groups", () => {
+	it("holds each boundary on the law's side of the line", () => {
+		expect(ageGroupOf(0)).toBe("upTo36");
+		expect(ageGroupOf(36)).toBe("upTo36");
+		expect(ageGroupOf(37)).toBe("from36To72");
+		expect(ageGroupOf(72)).toBe("from36To72");
+		expect(ageGroupOf(73)).toBe("over72");
+	});
+
+	it("pays the amount of the child's group in each band", () => {
+		// The reference income that lands one child in each band, and that band's amounts.
+		const perBand: ReadonlyArray<[Band, number]> = [
+			[1, 1_000],
+			[2, 5_000],
+			[3, 10_000],
+			[4, 15_000],
+			[5, 20_000],
+		];
+
+		for (const [band, reference] of perBand) {
+			const amounts = MONTHLY_AMOUNTS_CENTS[band - 1];
+			// One child only, so no second-child increase: the band's own amount by age group.
+			for (const [months, expected] of [
+				[36, amounts.upTo36],
+				[37, amounts.from36To72],
+				[72, amounts.from36To72],
+				[73, amounts.over72],
+			] as const) {
+				const paid = result({
+					income: incomeFor(reference, 1),
+					childrenMonths: [months],
+					singleParent: false,
+				});
+				expect(paid.band, `${band}/${months}`).toBe(band);
+				expect(paid.monthlyTotalCents, `${band}/${months}`).toBe(expected);
+			}
+		}
+	});
+});
+
+describe("the second child and the following ones", () => {
+	const inFirstBand = (childrenMonths: number[]) =>
+		result({ income: incomeFor(3_000, childrenMonths.length), childrenMonths, singleParent: false });
+
+	it("adds nothing to an only child", () => {
+		expect(inFirstBand([24]).children[0].secondChildCents).toBe(0);
+		expect(inFirstBand([24]).monthlyTotalCents).toBe(19_098);
+	});
+
+	it("adds the two-children amount to the younger one", () => {
+		const household = inFirstBand([96, 30]);
+		const youngest = household.children[1];
+		const eldest = household.children[0];
+
+		expect(eldest.firstTitular).toBe(true);
+		expect(eldest.secondChildCents).toBe(0);
+		expect(youngest.firstTitular).toBe(false);
+		expect(youngest.secondChildCents).toBe(6_496);
+		expect(youngest.monthlyCents).toBe(19_098 + 6_496);
+		expect(household.monthlyTotalCents).toBe(7_513 + 19_098 + 6_496);
+	});
+
+	it("reads the same household whatever order the children come in", () => {
+		expect(inFirstBand([96, 30]).monthlyTotalCents).toBe(inFirstBand([30, 96]).monthlyTotalCents);
+		expect(inFirstBand([96, 30]).children.map((child) => child.monthlyCents)).toEqual(
+			inFirstBand([30, 96]).children.map((child) => child.monthlyCents).reverse(),
+		);
+	});
+
+	it("gives nothing to a second child over 36 months", () => {
+		const household = inFirstBand([96, 60]);
+
+		expect(household.children.every((child) => child.secondChildCents === 0)).toBe(true);
+		expect(household.monthlyTotalCents).toBe(7_513 + 7_513);
+	});
+
+	it("pays the larger amount in a household with more than two children", () => {
+		const household = inFirstBand([96, 30, 12]);
+
+		expect(household.children.map((child) => child.secondChildCents)).toEqual([0, 10_696, 10_696]);
+		expect(household.monthlyTotalCents).toBe(7_513 + 2 * (19_098 + 10_696));
+	});
+
+	it("gives the first titular's place to the eldest, so a younger child takes the increase", () => {
+		// The eldest is over 36 months, so the increase goes to the younger one, not to nobody.
+		const household = inFirstBand([96, 24]);
+		expect(household.children[0].secondChildCents).toBe(0);
+		expect(household.children[1].secondChildCents).toBe(6_496);
+	});
+
+	it("pays it in the second, third and fourth bands, and never in the fifth", () => {
+		const byBand = (reference: number) =>
+			result({ income: incomeFor(reference, 2), childrenMonths: [96, 24], singleParent: false }).children[1]
+				.secondChildCents;
+
+		expect(byBand(1_000)).toBe(6_496);
+		expect(byBand(5_000)).toBe(5_764);
+		expect(byBand(10_000)).toBe(5_435);
+		expect(byBand(15_000)).toBe(3_928);
+		expect(byBand(20_000)).toBe(0);
+	});
+});
+
+describe("a single-parent household", () => {
+	it("adds 50% to the child's amount", () => {
+		const household = result({ income: incomeFor(1_000, 1), childrenMonths: [24], singleParent: true });
+		expect(household.children[0].singleParentCents).toBe(9_549);
+		expect(household.children[0].monthlyCents).toBe(19_098 + 9_549);
+		expect(household.monthlyTotalCents).toBe(28_647);
+	});
+
+	it("adds 50% to the second child's increase too, rounded to the cent", () => {
+		// 5 435 euros of increase is an odd number of cents, so the half is rounded.
+		const household = result({
+			income: incomeFor(10_000, 2),
+			childrenMonths: [96, 24],
+			singleParent: true,
+		});
+		const youngest = household.children[1];
+
+		expect(youngest.secondChildCents).toBe(5_435);
+		expect(youngest.singleParentCents).toBe(Math.round(((13_207 + 5_435) * 5_000) / 10_000));
+		expect(youngest.singleParentCents).toBe(9_321);
+		expect(youngest.monthlyCents).toBe(13_207 + 5_435 + 9_321);
+	});
+
+	it("pays nothing extra where the band pays nothing", () => {
+		const household = result({ income: incomeFor(20_000, 2), childrenMonths: [96, 24], singleParent: true });
+		expect(household.monthlyTotalCents).toBe(0);
+	});
+});
+
+describe("household totals", () => {
+	it("multiplies the month by twelve for the year", () => {
+		const household = result(FAMILY_ALLOWANCE_EXAMPLE);
+		expect(household.annualTotalCents).toBe(household.monthlyTotalCents * 12);
+	});
+
+	it("adds every child's amount, and nothing else", () => {
+		const household = result({ income: 15_000, childrenMonths: [12, 48, 120], singleParent: false });
+		const sum = household.children.reduce((total, child) => total + child.monthlyCents, 0);
+
+		expect(household.monthlyTotalCents).toBe(sum);
+		expect(household.children.map((child) => child.group)).toEqual(["upTo36", "from36To72", "over72"]);
+	});
+
+	it("pays nothing to a household in the fifth band", () => {
+		const household = result({ income: incomeFor(20_000, 2), childrenMonths: [12, 24], singleParent: false });
+
+		expect(household.band).toBe(5);
+		expect(household.withinBands).toBe(false);
+		expect(household.monthlyTotalCents).toBe(0);
+		expect(household.annualTotalCents).toBe(0);
+	});
+
+	it("works the example the page shows", () => {
+		const household = result(FAMILY_ALLOWANCE_EXAMPLE);
+
+		expect(FAMILY_ALLOWANCE_EXAMPLE.income).toBe(21_000);
+		expect(household.referenceIncomeCents).toBe(700_000);
+		expect(household.band).toBe(2);
+		expect(household.children.map((child) => child.monthlyCents)).toEqual([16_165 + 5_764, 7_513]);
+		expect(household.monthlyTotalCents).toBe(29_442);
+		expect(household.annualTotalCents).toBe(353_304);
+	});
+});
+
+describe("inputs it refuses", () => {
+	const base: FamilyAllowanceInput = { income: 21_000, childrenMonths: [30], singleParent: false };
+
+	it("asks for an income", () => {
+		expect(validateFamilyAllowance({ ...base, income: Number.NaN }).income).toBe("required");
+	});
+
+	it("refuses a negative or an absurd income", () => {
+		expect(validateFamilyAllowance({ ...base, income: -1 }).income).toBe("negative");
+		expect(validateFamilyAllowance({ ...base, income: FAMILY_ALLOWANCE_LIMITS.income + 1 }).income).toBe("tooLarge");
+		expect(validateFamilyAllowance({ ...base, income: FAMILY_ALLOWANCE_LIMITS.income }).income).toBeUndefined();
+	});
+
+	it("accepts a household with no income at all", () => {
+		const household = result({ ...base, income: 0 });
+
+		expect(household.band).toBe(1);
+		expect(household.monthlyTotalCents).toBe(19_098);
+	});
+
+	it("asks for at least one child and caps the list", () => {
+		expect(validateFamilyAllowance({ ...base, childrenMonths: [] }).children).toBe("required");
+		expect(
+			validateFamilyAllowance({ ...base, childrenMonths: Array(FAMILY_ALLOWANCE_LIMITS.children + 1).fill(24) })
+				.children,
+		).toBe("tooMany");
+		expect(
+			validateFamilyAllowance({ ...base, childrenMonths: Array(FAMILY_ALLOWANCE_LIMITS.children).fill(24) }).children,
+		).toBeUndefined();
+	});
+
+	it("checks each child's age", () => {
+		const ages = (childrenMonths: number[]) => validateFamilyAllowance({ ...base, childrenMonths }).ages;
+
+		expect(ages([Number.NaN])).toEqual({ 0: "required" });
+		expect(ages([-1])).toEqual({ 0: "negative" });
+		expect(ages([FAMILY_ALLOWANCE_LIMITS.ageMonths + 1])).toEqual({ 0: "tooLarge" });
+		expect(ages([24.5])).toEqual({ 0: "whole" });
+		expect(ages([0])).toEqual({});
+		expect(ages([FAMILY_ALLOWANCE_LIMITS.ageMonths])).toEqual({});
+		expect(ages([24, -2])).toEqual({ 1: "negative" });
+	});
+
+	it("returns no result while an input is missing", () => {
+		const calculation = computeFamilyAllowance({ ...base, income: Number.NaN });
+
+		expect(calculation.ok).toBe(false);
+		if (!calculation.ok) expect(calculation.validation).toEqual({ income: "required", ages: {} });
+	});
+
+	it("reads a child of no months as a newborn", () => {
+		expect(result({ ...base, childrenMonths: [0] }).children[0].group).toBe("upTo36");
+	});
+
+	it("keeps the whole household in whole cents", () => {
+		const household = result({ ...base, income: 12_345.67, childrenMonths: [7, 40] });
+
+		for (const child of household.children) {
+			expect(Number.isInteger(child.baseCents)).toBe(true);
+			expect(Number.isInteger(child.secondChildCents)).toBe(true);
+			expect(Number.isInteger(child.singleParentCents)).toBe(true);
+			expect(Number.isInteger(child.monthlyCents)).toBe(true);
+		}
+		expect(Number.isInteger(household.monthlyTotalCents)).toBe(true);
+		expect(Number.isInteger(household.annualTotalCents)).toBe(true);
+	});
+});

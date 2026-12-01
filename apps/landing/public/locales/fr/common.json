@@ -505,6 +505,131 @@
     "microcopy": "Gratuit et open source"
   },
   "tools": {
+    "familyAllowance":     {
+      "title": "Calculateur d'allocations familiales",
+      "shortName": "Allocations familiales",
+      "subtitle": "Calculez la tranche de l'allocation familiale portugaise à partir des revenus et de la composition de votre foyer, et voyez ce que chaque enfant apporte par mois et par an.",
+      "description": "Estimez l'allocation familiale portugaise à partir des revenus du foyer et de l'âge des enfants : tranche, montant par enfant, majorations et total mensuel et annuel.",
+      "pageTitle": "Calculateur d'allocations familiales 2026",
+      "pageDescription": "Estimez l'abono de família 2026 à partir des revenus de votre foyer et de l'âge de vos enfants : tranche, montant par enfant, deuxième enfant, famille monoparentale et total mensuel et annuel.",
+      "fields": {
+        "income": "Revenus annuels du foyer ({{year}})",
+        "singleParent": "Un seul adulte est responsable des enfants"
+      },
+      "help": {
+        "income": "La somme des revenus annuels bruts de tous les membres du foyer, avant impôts et cotisations. La Sécurité sociale regarde les revenus de l'année précédant la demande.",
+        "singleParent": "Cochez si les enfants vivent avec vous seul ou avec un seul adulte responsable. Chaque enfant vaut alors 50 % de plus."
+      },
+      "children": {
+        "title": "Enfants et jeunes ayant droit à l'allocation",
+        "label": "Enfant {{n}}",
+        "ageLabel": "Âge : {{name}}",
+        "ageUnit": "mois",
+        "add": "Ajouter un enfant",
+        "remove": "Retirer {{name}}",
+        "removed": "{{name}} retiré.",
+        "help": "L'âge en mois, car c'est ainsi que la loi sépare les montants : jusqu'à 36 mois, de 37 à 72 mois et plus de 72 mois.",
+        "max": "Le calculateur accepte jusqu'à {{max}} enfants."
+      },
+      "groups": {
+        "upTo36": "jusqu'à 36 mois",
+        "from36To72": "de 37 à 72 mois",
+        "over72": "plus de 72 mois"
+      },
+      "bands": {
+        "value": "Tranche {{band}}",
+        "none": "Tranche 5, aucune allocation"
+      },
+      "errors": {
+        "required": "Saisissez un nombre valide.",
+        "negative": "Saisissez un nombre positif.",
+        "tooLarge": "Saisissez une valeur jusqu'à {{max}}.",
+        "whole": "Indiquez les mois en nombre entier.",
+        "tooMany": "Ce calculateur accepte jusqu'à huit enfants.",
+        "summary": "Vérifiez les champs signalés pour voir l'estimation."
+      },
+      "result": {
+        "monthlyTotal": "Allocation par mois",
+        "band": "Tranche de revenus",
+        "referenceIncome": "Revenu de référence",
+        "annualTotal": "Allocation par an",
+        "perChildTitle": "Par enfant",
+        "row": "{{name}}, {{age}} mois ({{group}})",
+        "rowSecondChild": "Comprend {{amount}} de majoration au titre du deuxième enfant ou d'un enfant suivant.",
+        "rowSingleParent": "Comprend {{amount}} de majoration pour famille monoparentale.",
+        "aboveBands": "Au-delà de {{limit}} de revenu de référence, le foyer est dans la tranche 5 et ne reçoit rien.",
+        "bandLimits": "La tranche 1 va jusqu'à {{first}} de revenu de référence par an et la tranche 4 jusqu'à {{fourth}}.",
+        "tableNote": "Montants mensuels de {{year}}, sur les revenus de {{incomeYear}} et l'IAS de cette année-là ({{ias}}). Vérifié le {{date}}.",
+        "coverage": "Une estimation pour un foyer avec enfants à charge au Portugal. Elle laisse de côté la bonification pour handicap, la garantie pour l'enfance, l'allocation prénatale et les arriérés, et ce n'est pas un conseil."
+      },
+      "guide": {
+        "exampleTitle": "Exemple chiffré",
+        "example": "Un foyer avec {{income}} de revenus en {{incomeYear}} et {{count}} enfants divise ce montant par {{divisor}} : le revenu de référence est {{reference}}, ce qui le place dans la tranche {{band}}. Les enfants apportent {{monthly}} par mois, soit {{annual}} par an.",
+        "breakdownCaption": "Ce que chaque enfant apporte par mois dans l'exemple, et ce que cela donne sur un mois et sur un an.",
+        "methodTitle": "Comment c'est calculé",
+        "formulasLabel": "Formules",
+        "terms": {
+          "reference": "Revenu de référence",
+          "bands": "Tranches",
+          "amounts": "Montant par enfant",
+          "secondChild": "Deuxième enfant et suivants",
+          "singleParent": "Famille monoparentale",
+          "annual": "Année"
+        },
+        "method": {
+          "reference": "On additionne les revenus annuels de tous les membres du foyer et on divise par le nombre d'enfants ayant droit à l'allocation plus un. C'est l'étape que décrit la Sécurité sociale dans son guide pratique de l'allocation.",
+          "bands": "Le résultat est comparé à 0,5, 1, 1,7 et 2,5 fois l'IAS multiplié par 14. Avec l'IAS de {{incomeYear}}, soit {{ias}}, la tranche 1 va jusqu'à {{firstLimit}} et la tranche 4 jusqu'à {{fourthLimit}} ; au-delà, la tranche 5 ne donne rien.",
+          "amounts": "Chaque enfant reçoit le montant de la tranche selon son âge : jusqu'à 36 mois, de 37 à 72 mois ou plus de 72 mois. Dans la tranche 4, il n'y a plus rien à partir de 72 mois.",
+          "secondChild": "Le deuxième enfant et les suivants, tant qu'ils ont 36 mois ou moins, ajoutent la majoration du tableau plus bas. Le montant dépend du fait que le foyer a deux enfants ou plus de deux, et l'aîné est le premier titulaire : il ne compte donc pas pour cette majoration.",
+          "singleParent": "Dans une famille monoparentale, chaque enfant vaut 50 % de plus : dans la tranche 1, jusqu'à 36 mois, {{singleBase}} passent à {{singleTotal}}. La majoration s'applique aussi à celle du deuxième enfant.",
+          "annual": "L'allocation est versée chaque mois, {{payments}} fois par an. En septembre, les enfants de 6 à 16 ans de la tranche 1 qui vont à l'école reçoivent le double, ce que cette estimation ne compte pas."
+        },
+        "labels": {
+          "income": "Revenus du foyer sur un an",
+          "divisor": "Enfants ayant droit plus un",
+          "reference": "Revenu de référence",
+          "child": "{{name}}, {{age}} mois ({{group}})",
+          "limit": "Plafond de la tranche",
+          "ratio": "0,5 à 2,5",
+          "ias": "IAS de {{incomeYear}}",
+          "amounts": "Montants par âge",
+          "increases": "Majorations"
+        },
+        "none": "aucune",
+        "tableTitle": "Montant mensuel par enfant en {{year}}",
+        "tableAge": "Âge de l'enfant",
+        "tableFirst": "Tranche 1",
+        "tableSecond": "Tranche 2",
+        "tableThird": "Tranche 3",
+        "tableFourth": "Tranche 4",
+        "tableNote": "Portaria n.º 60/2026/1, article 2.º. La tranche 5 ne donne rien à aucun âge, et la tranche 4 s'arrête au-delà de 72 mois.",
+        "increaseTitle": "Majoration du deuxième enfant et des suivants",
+        "increaseBody": "Uniquement pour les enfants jusqu'à 36 mois, jusqu'à la tranche 4, et selon que le foyer a deux enfants ou plus de deux. Elle s'ajoute au montant du tableau précédent.",
+        "increaseBand": "Tranche",
+        "increaseTwo": "Avec 2 enfants",
+        "increaseMore": "Avec plus de 2 enfants",
+        "scopeTitle": "Ce que l'estimation couvre",
+        "scopeSupportedTerm": "Elle couvre",
+        "scopeSupportedBody": "Un foyer avec enfants à charge au Portugal, avec les revenus de l'année précédente et l'IAS de cette année-là, les montants de 2026 par tranche et par âge, la majoration du deuxième enfant et des suivants et celle de famille monoparentale.",
+        "scopeUnsupportedTerm": "Elle laisse de côté",
+        "scopeUnsupportedBody": "La bonification pour handicap, la garantie pour l'enfance (avec une valeur de référence de {{guarantee}} par an), le double versement de septembre, les arriérés et le lien avec le revenu d'insertion sociale, qui suit d'autres règles.",
+        "scopePrenatalTerm": "Allocation prénatale",
+        "scopePrenatalBody": "Elle existe toujours en 2026, avec les mêmes montants que la ligne jusqu'à 36 mois et 35 % de plus dans une famille monoparentale, mais elle est versée à la femme enceinte dès la 13e semaine et non à un enfant : elle n'entre donc pas dans cette estimation.",
+        "scopeIncomeTerm": "Revenus qui changent et épargne",
+        "scopeIncomeBody": "Si les revenus changent pendant l'année, la tranche est réévaluée ; un foyer qui reçoit déjà l'allocation est évalué sur les revenus de deux ans plus tôt et l'IAS de cette année-là, ce qui peut donner une autre tranche. Le foyer ne doit pas non plus détenir plus de {{patrimony}} en dépôts, actions et autres actifs financiers.",
+        "sourcesTitle": "Sources",
+        "sourceAmounts": "Portaria n.º 60/2026/1, du 5 février, qui fixe les montants de 2026 (Diário da República)",
+        "sourceGuide": "Guide pratique de l'allocation familiale pour les enfants et les jeunes, Instituto da Segurança Social",
+        "sourceIncreases": "Guide pratique des majorations de l'allocation familiale, de l'allocation prénatale et de la bonification pour handicap",
+        "sourceBands": "Guide pratique de l'allocation prénatale : les cinq tranches de revenu de référence",
+        "sourceIas": "Portaria n.º 480-A/2025/1, du 30 décembre, qui actualise l'IAS pour 2026",
+        "sourceLaw": "Decreto-Lei n.º 176/2003, du 2 août, qui crée l'allocation familiale (Diário da República)",
+        "reviewed": "Vérifié le {{date}}."
+      },
+      "nextStepHeadline": "Mettez l'allocation dans le budget du foyer",
+      "nextStepDescription": "WonderMoney ajoute l'allocation au salaire et aux dépenses du mois pour voir ce qu'il reste à la fin.",
+      "nextStepCta": "Ouvrir le budget du foyer"
+    },
     "investmentTax": {
       "title": "Calculateur d'impôt sur les plus-values d'actions et d'ETF",
       "shortName": "Impôt actions et ETF",
