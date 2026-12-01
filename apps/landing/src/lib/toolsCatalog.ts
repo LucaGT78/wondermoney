@@ -12,6 +12,7 @@ import {
 	ChartColumn,
 	ChartLine,
 	DoorOpen,
+	FileText,
 	Flag,
 	Flame,
 	Fuel,
@@ -214,6 +215,15 @@ export const TOOLS_CATALOG = [
 		icon: Table,
 		subgroup: "salaryAndBenefits",
 		related: ["toolNetSalary", "toolHouseholdBudget", "toolBorrowingCapacity"],
+	},
+	{
+		key: "irsAnnual",
+		routeId: "toolIrsAnnual",
+		group: "budgetAndSave",
+		icon: FileText,
+		subgroup: "salaryAndBenefits",
+		related: ["toolWithholdingTables", "toolNetSalary", "toolHouseholdBudget", "toolSavingsGoal", "toolPprComparison"],
+		footer: true,
 	},
 	{
 		key: "unemploymentBenefit",

@@ -312,6 +312,20 @@ export function annualBracketTaxCents(taxableIncomeCents: number): number {
   return Math.round(tax);
 }
 
+/**
+ * Dedução específica da categoria A (CIRS art. 25.º, n.º 1, alínea a)): 8,54 vezes o valor do IAS,
+ * em centésimos do IAS. O n.º 2 do mesmo artigo manda usar o total das contribuições obrigatórias
+ * para a Segurança Social quando estas forem maiores. Partilhada com o apuramento anual do IRS
+ * (irsAnnual.ts), que a usa antes dos escalões.
+ */
+export const SPECIFIC_DEDUCTION_IAS_HUNDREDTHS = 854;
+
+/** A dedução específica da categoria A, em cêntimos, com o IAS do ano e as contribuições pagas. */
+export function specificDeductionCents(iasCents: number, socialSecurityCents: number): number {
+  const statutory = Math.round((iasCents * SPECIFIC_DEDUCTION_IAS_HUNDREDTHS) / 100);
+  return Math.max(0, statutory, socialSecurityCents);
+}
+
 export interface WithholdingContext {
   region: PayrollRegion;
   status: HolderStatus;
