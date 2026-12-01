@@ -6507,6 +6507,142 @@ self.__WM_TRANSLATIONS__.pt = {
           "brokersBody": "Os custos de investir para a reforma fora de um PPR, com ETF."
         }
       }
+    },
+    "rentUpdate": {
+      "title": "Simulador de atualização de rendas",
+      "shortName": "Atualização de rendas",
+      "description": "Aplica o coeficiente oficial do ano à tua renda e vê a renda nova, o aumento, o que pesa no orçamento e o que sobra depois do IRS retido.",
+      "pageTitle": "Simulador de atualização de rendas 2026",
+      "pageDescription": "Calcula a renda nova com o coeficiente oficial do ano ou os coeficientes acumulados, o aumento mensal e anual, o IRS retido e os limites do NRAU.",
+      "subtitle": "Indica a renda, a periodicidade e o ano da atualização. Vê o coeficiente oficial, a renda nova e o que ela custa ao longo do ano.",
+      "fields": {
+        "rent": "Renda atual",
+        "periodicity": "Periodicidade da renda",
+        "mode": "Atualização",
+        "lastUpdateYear": "Ano da última atualização",
+        "year": "Ano da atualização",
+        "tenant": "Quem paga a renda",
+        "vpt": "Valor patrimonial do imóvel (VPT)",
+        "rabc": "Rendimento anual do agregado (RABC)"
+      },
+      "help": {
+        "rent": "O valor que está no contrato, sem despesas nem condomínio.",
+        "periodicity": "As rendas de habitação são quase sempre mensais; nos arrendamentos comerciais ou rústicos pode ser outra.",
+        "mode": "Só o coeficiente do ano escolhido, ou também os dos anos em que a renda não subiu.",
+        "lastUpdateYear": "O último ano em que a renda foi atualizada. A partir do ano seguinte contam os coeficientes em falta.",
+        "year": "O coeficiente de cada ano aplica-se às atualizações feitas nesse ano.",
+        "tenant": "Uma empresa com contabilidade organizada retém IRS na fonte; um particular não retém nada.",
+        "vpt": "Vem na caderneta predial. Deixa a 0 se não o tiveres à mão.",
+        "rabc": "O rendimento anual bruto corrigido consta do comprovativo do serviço de finanças. Deixa a 0 se não o tiveres."
+      },
+      "periodicities": {
+        "monthly": "Mensal",
+        "quarterly": "Trimestral",
+        "semiAnnual": "Semestral",
+        "annual": "Anual"
+      },
+      "periodUnits": {
+        "monthly": "por mês",
+        "quarterly": "por trimestre",
+        "semiAnnual": "por semestre",
+        "annual": "por ano"
+      },
+      "modeOptions": {
+        "single": "Só o coeficiente do ano escolhido",
+        "accumulated": "Coeficientes acumulados dos anos sem atualização"
+      },
+      "tenantOptions": {
+        "individual": "Particular, sem retenção",
+        "company": "Empresa com contabilidade organizada, retenção de 25%",
+        "companyModerate": "Empresa, renda moderada, retenção de 10%"
+      },
+      "capsSection": {
+        "title": "Limites do NRAU (opcional)",
+        "note": "Preenche o que souberes. Servem para dizer se os limites do NRAU se aplicam ao teu caso."
+      },
+      "errors": {
+        "required": "Introduz um número válido.",
+        "tooSmall": "Introduz um número positivo.",
+        "tooLarge": "Introduz um valor até {{max}}.",
+        "unknownYear": "O coeficiente oficial só existe de 1986 a 2027.",
+        "notBefore": "O ano da última atualização tem de ser anterior ao ano que estás a calcular.",
+        "summary": "Verifica os campos assinalados para ver a estimativa."
+      },
+      "result": {
+        "newRent": "Renda nova {{period}}",
+        "coefficient": "Coeficiente de {{year}}",
+        "change": "Variação do coeficiente",
+        "accumulatedChange": "Variação acumulada",
+        "monthlyRent": "Equivalente mensal",
+        "increase": "Aumento {{period}}",
+        "annualIncrease": "Impacto no orçamento do ano",
+        "annualCost": "Custo da renda num ano",
+        "withholdingRate": "Retenção de IRS",
+        "withholdingAmount": "IRS retido {{period}}",
+        "netRent": "Renda líquida {{period}}",
+        "act": "Norma que fixou o coeficiente",
+        "yearsTitle": "Coeficientes que estás a aplicar",
+        "overThreeYears": "Passaram mais de três anos desde que podias ter atualizado pela primeira vez. O Código Civil só deixa aplicar os coeficientes de três anos (artigo 1077.º, n.º 2, alínea d)), por isso confirma quais ainda podes usar.",
+        "moderateAboveLimit": "A renda mensal passa dos {{limit}} da renda moderada, por isso a retenção de 10% não se aplica e fica a taxa geral de {{rate}} (Estatuto dos Benefícios Fiscais, artigo 45.º-C).",
+        "rounding": "A renda é arredondada ao cêntimo seguinte, para cima, como manda o artigo 25.º do NRAU; a retenção de IRS é arredondada ao cêntimo mais próximo. Tudo em euros.",
+        "coverage": "Estimativa para arrendamentos habitacionais de renda livre com o coeficiente de {{year}}. Não é aconselhamento jurídico nem fiscal.",
+        "oldRentReference": "Numa renda anterior a 1990, 1/15 do VPT dá {{reference}} por mês.",
+        "oldRentBelow": "A renda nova fica abaixo desta referência, por isso o senhorio pode pedir a compensação ao IHRU (Decreto-Lei n.º 132/2023).",
+        "oldRentAbove": "A renda nova fica acima desta referência: não há lugar à compensação do Decreto-Lei n.º 132/2023.",
+        "household": "O limite de cinco retribuições mínimas nacionais anuais é {{fiveRmna}}.",
+        "householdBelow": "O agregado fica abaixo: o contrato não transita para o NRAU e a renda só pode subir pelo coeficiente (artigo 35.º).",
+        "householdAbove": "O agregado está acima: o limite de cinco retribuições mínimas anuais não se aplica."
+      },
+      "guide": {
+        "exampleTitle": "Exemplo prático",
+        "example": "Com uma renda de {{rent}} {{period}} e o coeficiente de {{year}}, que é {{coefficient}} ({{change}}), a renda passa a {{newRent}}. São mais {{increase}} {{period}} e {{annualIncrease}} no ano, e a renda fica a custar {{annualCost}} em 12 meses.",
+        "breakdownCaption": "O que a atualização pesa no ano e o que chega ao senhorio quando o inquilino retém IRS.",
+        "methodTitle": "Como se calcula",
+        "formulasLabel": "Fórmulas",
+        "terms": {
+          "coefficient": "Coeficiente",
+          "accumulated": "Coeficientes acumulados",
+          "rounding": "Arredondamento",
+          "periodicity": "Periodicidade",
+          "withholding": "Retenção de IRS",
+          "annual": "Ano",
+          "caps": "Limites do NRAU"
+        },
+        "method": {
+          "coefficient": "O coeficiente é a variação do índice de preços no consumidor sem habitação nos 12 meses com valores disponíveis a 31 de agosto, apurada pelo INE, e sai em aviso no Diário da República até 30 de outubro (artigo 24.º do NRAU). É igual para todos os arrendamentos habitacionais de renda livre.",
+          "accumulated": "Se a renda não subiu durante anos, os coeficientes desses anos multiplicam-se e o produto aplica-se uma vez. O Código Civil deixa recuperar os coeficientes de três anos, contados da data em que podias ter atualizado pela primeira vez (artigo 1077.º, n.º 2, alínea d)).",
+          "rounding": "A renda que resulta da atualização é arredondada ao cêntimo seguinte, para cima (artigo 25.º do NRAU). O simulador faz o mesmo, por isso nunca te dá uma renda abaixo da que a lei permite.",
+          "periodicity": "O coeficiente é anual. Se a renda for trimestral, semestral ou anual, o simulador aplica-o ao valor de cada período, mostra o equivalente mensal e conta os pagamentos do ano para o custo anual.",
+          "withholding": "Uma empresa com contabilidade organizada retém IRS na fonte sobre a renda: 25% em regra (artigo 101.º, n.º 1, alínea e), do Código do IRS) e 10% quando o arrendamento é só para habitação e a renda mensal não passa de {{limit}} (alínea f) e artigo 45.º-C do Estatuto dos Benefícios Fiscais, até 31 de dezembro de 2029). No exemplo, com uma empresa como inquilina, a retenção é {{withheld}} e chegam {{net}} ao senhorio.",
+          "annual": "O impacto no orçamento é o aumento de um período vezes os pagamentos do ano e o custo anual é a renda nova vezes esses pagamentos. Outros encargos do ano ficam de fora.",
+          "caps": "Se o teu agregado tem um rendimento anual bruto corrigido abaixo de cinco retribuições mínimas nacionais anuais ({{fiveRmna}} em 2026, com o salário mínimo de {{rmmg}}), o contrato não transita para o NRAU e a renda só pode ser atualizada pelo coeficiente (artigo 35.º do NRAU)."
+        },
+        "oldRentTitle": "Rendas anteriores a 1990",
+        "oldRentTerm": "Renda antiga",
+        "oldRentBody": "Nos contratos de habitação anteriores a 1990 que ficaram fora do NRAU, a renda não pode subir acima do valor que tinha em 2023, só pelo coeficiente de cada ano (artigo 2.º do Decreto-Lei n.º 132/2023). Com um VPT de {{vpt}}, 1/15 desse valor dividido por 12 dá {{reference}} por mês, pelo que uma renda de {{newRent}} fica abaixo da referência e o senhorio pode pedir a compensação ao IHRU.",
+        "householdTitle": "Rendimento do agregado",
+        "householdTerm": "RABC abaixo de cinco RMNA",
+        "householdBody": "Com um rendimento anual bruto corrigido de {{rabc}}, o agregado fica abaixo de {{fiveRmna}} e o contrato não transita para o NRAU: a renda só pode ser atualizada pelo coeficiente, sem outras subidas.",
+        "scopeTitle": "O que a estimativa cobre",
+        "scopeSupportedTerm": "Coberto",
+        "scopeSupportedBody": "Arrendamentos habitacionais de renda livre, com o valor da renda em euros, a periodicidade do contrato e o coeficiente oficial do ano escolhido.",
+        "scopeUnsupportedTerm": "Fora da estimativa",
+        "scopeUnsupportedBody": "Arrendamentos não habitacionais, atualizações por fases das rendas antigas, rendas negociadas entre as partes, o subsídio de renda, o IRS final do senhorio (que depende das despesas e do anexo F) e as comunicações entre senhorio e arrendatário. Não é aconselhamento jurídico nem fiscal.",
+        "nextCoefficientTitle": "O coeficiente do próximo ano",
+        "sourcesTitle": "Fontes",
+        "sourceCoefficients": "Portal da Habitação: coeficientes de atualização de rendas desde 1982",
+        "sourceNrau": "Lei n.º 6/2006 (NRAU): coeficiente, arredondamento e rendas antigas",
+        "sourceCivilCode": "Código Civil, artigo 1077.º: atualização anual e coeficientes em falta",
+        "sourceWithholding": "Código do IRS, artigo 101.º: retenção na fonte sobre rendas",
+        "sourceModerate": "Estatuto dos Benefícios Fiscais, artigo 45.º-C e Decreto-Lei n.º 97/2026: taxa de 10% e limite da renda moderada",
+        "sourceRmna": "Portal da Habitação: retribuição mínima nacional anual e escalões",
+        "sourceCompensation": "Decreto-Lei n.º 132/2023: compensação aos senhorios e limites da renda",
+        "nextCoefficient": "Os coeficientes desta tabela vão de 1986 a 2027. O de 2027, 1,0256, foi publicado pelo Aviso n.º 24199/2026/2, de 1 de outubro de 2026; o de 2028 sai até 30 de outubro de 2027.",
+        "reviewed": "Coeficientes e limites revistos a {{reviewed}}."
+      },
+      "nextStepHeadline": "Da renda nova para o orçamento do mês",
+      "nextStepDescription": "Leva a renda atualizada ao orçamento familiar da WonderMoney e vê o que sobra depois de todas as despesas.",
+      "nextStepCta": "Abrir o orçamento familiar"
     }
   },
   "resources": {

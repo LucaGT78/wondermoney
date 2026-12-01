@@ -6,6 +6,7 @@ import {
 	Building,
 	Calculator,
 	CalendarClock,
+	CalendarSync,
 	Car,
 	CarFront,
 	ChartCandlestick,
@@ -322,6 +323,14 @@ export const TOOLS_CATALOG = [
 		icon: Scale,
 		subgroup: "buyingAndTaxes",
 		related: ["toolMortgage", "toolNetWorth", "toolCompoundInterest"],
+	},
+	{
+		key: "rentUpdate",
+		routeId: "toolRentUpdate",
+		group: "borrowAndBuyHome",
+		icon: CalendarSync,
+		subgroup: "buyingAndTaxes",
+		related: ["toolHouseholdBudget", "toolBuyVsRent", "toolPropertyTax"],
 	},
 	{
 		key: "rateRevision",
