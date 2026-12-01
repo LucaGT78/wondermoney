@@ -91,4 +91,26 @@ describe("localized rent update tool page", () => {
     }
     expect(localeCopy("pt", "src").result.coverage).toContain("Não é aconselhamento jurídico");
   });
+
+  it("names the years the coefficients cover and when the next one appears", () => {
+    for (const lang of SUPPORTED_LANGS) {
+      const copy = localeCopy(lang, "src");
+      expect(copy.guide.nextCoefficient, lang).toMatch(/2027/);
+      expect(copy.guide.nextCoefficient, lang).toMatch(/2028/);
+      expect(copy.guide.nextCoefficientTitle, lang).toMatch(/\S/);
+    }
+  });
+
+  it("explains the withholding and the moderate rent ceiling in every locale", () => {
+    for (const lang of SUPPORTED_LANGS) {
+      const copy = localeCopy(lang, "src");
+      expect(copy.tenantOptions.company, lang).toMatch(/\S/);
+      expect(copy.tenantOptions.companyModerate, lang).toMatch(/\S/);
+      expect(copy.result.withholdingRate, lang).toMatch(/\S/);
+      expect(copy.result.moderateAboveLimit, lang).toContain("{{limit}}");
+      expect(copy.result.overThreeYears, lang).toMatch(/1077/);
+      expect(copy.periodicities.quarterly, lang).toMatch(/\S/);
+      expect(copy.periodUnits.quarterly, lang).toMatch(/\S/);
+    }
+  });
 });

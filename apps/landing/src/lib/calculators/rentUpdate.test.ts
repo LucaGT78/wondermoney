@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+	EARLIEST_LAST_UPDATE_YEAR,
+	RENT_PAYMENTS_PER_YEAR,
 	RENT_UPDATE_COEFFICIENTS,
 	RENT_UPDATE_EXAMPLE,
 	RENT_UPDATE_INPUT_LIMITS,
@@ -101,13 +103,16 @@ describe("annual rent update", () => {
 
 		const result = calculation.result;
 		expect(result.year).toBe(2026);
-		expect(result.rateBp).toBe(224);
-		expect(result.act).toBe("Aviso n.º 23174/2025/2");
+		expect(result.applied.map((entry) => entry.act)).toEqual(["Aviso n.º 23174/2025/2"]);
+		expect(result.changeBp).toBe(224);
 		expect(result.rentCents).toBe(80_000);
 		expect(result.newRentCents).toBe(81_792);
-		expect(result.monthlyIncreaseCents).toBe(1_792);
+		expect(result.increaseCents).toBe(1_792);
+		expect(result.monthlyRentCents).toBe(81_792);
 		expect(result.annualIncreaseCents).toBe(21_504);
 		expect(result.annualCostCents).toBe(981_504);
+		expect(result.withholding).toBeNull();
+		expect(result.accumulation).toBeNull();
 	});
 
 	it.each(RENT_UPDATE_COEFFICIENTS)("applies the $year coefficient to the rent", ({ year, rateBp }) => {
@@ -116,7 +121,7 @@ describe("annual rent update", () => {
 
 		const expected = roundUpCents((85_055 * (10_000 + rateBp)) / 10_000, 1);
 		expect(calculation.result.newRentCents).toBe(expected);
-		expect(calculation.result.monthlyIncreaseCents).toBe(expected - 85_055);
+		expect(calculation.result.increaseCents).toBe(expected - 85_055);
 		expect(calculation.result.annualIncreaseCents).toBe((expected - 85_055) * 12);
 		expect(calculation.result.annualCostCents).toBe(expected * 12);
 	});
@@ -134,9 +139,9 @@ describe("annual rent update", () => {
 		const calculation = computeRentUpdate({ ...base, rent: 755.5, year: 2015 });
 		if (!calculation.ok) throw new Error("2015 must be supported");
 
-		expect(calculation.result.rateBp).toBe(-31);
+		expect(calculation.result.changeBp).toBe(-31);
 		expect(calculation.result.newRentCents).toBe(75_316);
-		expect(calculation.result.monthlyIncreaseCents).toBe(-234);
+		expect(calculation.result.increaseCents).toBe(-234);
 		expect(calculation.result.annualIncreaseCents).toBe(-2_808);
 	});
 
@@ -145,7 +150,7 @@ describe("annual rent update", () => {
 		if (!calculation.ok) throw new Error("2010 must be supported");
 
 		expect(calculation.result.newRentCents).toBe(60_000);
-		expect(calculation.result.monthlyIncreaseCents).toBe(0);
+		expect(calculation.result.increaseCents).toBe(0);
 		expect(calculation.result.annualIncreaseCents).toBe(0);
 	});
 
@@ -163,6 +168,140 @@ describe("annual rent update", () => {
 		expect(calculation.result.oldRent).toBeNull();
 		expect(calculation.result.household).toBeNull();
 		expect(calculation.result.fiveRmnaCents).toBe(6_440_000);
+	});
+});
+
+describe("rent periodicity", () => {
+	it.each(Object.entries(RENT_PAYMENTS_PER_YEAR))("counts the payments of a %s rent", (periodicity, payments) => {
+		const calculation = computeRentUpdate({
+			...base,
+			rent: 800,
+			year: 2010,
+			periodicity: periodicity as keyof typeof RENT_PAYMENTS_PER_YEAR,
+		});
+		if (!calculation.ok) throw new Error("2010 must be supported");
+
+		expect(calculation.result.paymentsPerYear).toBe(payments);
+		expect(calculation.result.annualCostCents).toBe(80_000 * payments);
+	});
+
+	it("keeps a quarterly rent quarterly and gives its monthly and yearly figures", () => {
+		const calculation = computeRentUpdate({ ...base, rent: 800, year: 2026, periodicity: "quarterly" });
+		if (!calculation.ok) throw new Error("2026 must be supported");
+
+		expect(calculation.result.newRentCents).toBe(81_792);
+		expect(calculation.result.monthlyRentCents).toBe(27_264);
+		expect(calculation.result.annualCostCents).toBe(327_168);
+		expect(calculation.result.annualIncreaseCents).toBe(7_168);
+	});
+
+	it("takes an annual rent to the same monthly figure the monthly rent gives", () => {
+		const monthly = computeRentUpdate({ ...base, rent: 800, year: 2026 });
+		const annual = computeRentUpdate({ ...base, rent: 9_600, year: 2026, periodicity: "annual" });
+		if (!monthly.ok || !annual.ok) throw new Error("2026 must be supported");
+
+		expect(annual.result.newRentCents).toBe(981_504);
+		expect(annual.result.monthlyRentCents).toBe(monthly.result.monthlyRentCents);
+	});
+});
+
+describe("catching up on years without an update", () => {
+	it("multiplies the coefficients of every year since the last update", () => {
+		const calculation = computeRentUpdate({ ...base, rent: 800, year: 2026, mode: "accumulated", lastUpdateYear: 2023 });
+		if (!calculation.ok) throw new Error("The years must be supported");
+
+		expect(calculation.result.applied.map((entry) => entry.year)).toEqual([2024, 2025, 2026]);
+		expect(calculation.result.changeBp).toBe(1_170);
+		expect(calculation.result.newRentCents).toBe(89_358);
+		expect(calculation.result.accumulation).toEqual({ fromYear: 2024, years: 3, overThreeYears: false });
+	});
+
+	it("flags a catch-up longer than the three years the Civil Code allows", () => {
+		const calculation = computeRentUpdate({ ...base, rent: 800, year: 2026, mode: "accumulated", lastUpdateYear: 2020 });
+		if (!calculation.ok) throw new Error("The years must be supported");
+
+		expect(calculation.result.applied).toHaveLength(6);
+		expect(calculation.result.accumulation).toEqual({ fromYear: 2021, years: 6, overThreeYears: true });
+	});
+
+	it("applies the whole series when the rent was never updated", () => {
+		const calculation = computeRentUpdate({
+			...base,
+			rent: 100,
+			year: 2026,
+			mode: "accumulated",
+			lastUpdateYear: EARLIEST_LAST_UPDATE_YEAR,
+		});
+		if (!calculation.ok) throw new Error("The years must be supported");
+
+		// 1986 to 2026: every year of the series up to the update.
+		expect(calculation.result.applied).toHaveLength(SUPPORTED_RENT_UPDATE_YEARS.length - 1);
+	});
+
+	it("needs a last update before the year it updates to", () => {
+		expect(validateRentUpdate({ ...base, year: 2026, mode: "accumulated", lastUpdateYear: 2026 })).toEqual({
+			lastUpdateYear: "notBefore",
+		});
+		expect(computeRentUpdate({ ...base, year: 2026, mode: "accumulated", lastUpdateYear: 2026 }).ok).toBe(false);
+	});
+});
+
+describe("the tenant's withholding", () => {
+	it("withholds nothing when the landlord is an individual", () => {
+		const calculation = computeRentUpdate({ ...base, rent: 800, year: 2026, tenant: "individual" });
+		if (!calculation.ok) throw new Error("2026 must be supported");
+
+		expect(calculation.result.withholding).toBeNull();
+	});
+
+	it("withholds the general 25% from a company's rent", () => {
+		const calculation = computeRentUpdate({ ...base, rent: 800, year: 2026, tenant: "company" });
+		if (!calculation.ok) throw new Error("2026 must be supported");
+
+		expect(calculation.result.withholding).toEqual({
+			rateBp: 2_500,
+			chosenRateBp: 2_500,
+			aboveModerateLimit: false,
+			monthlyRentCents: 81_792,
+			moderateLimitCents: 230_000,
+			amountCents: 20_448,
+			netCents: 61_344,
+		});
+	});
+
+	it("withholds 10% on a moderate rent and 25% once the rent passes the ceiling", () => {
+		const moderate = computeRentUpdate({ ...base, rent: 800, year: 2026, tenant: "companyModerate" });
+		const above = computeRentUpdate({ ...base, rent: 3_000, year: 2010, tenant: "companyModerate" });
+		if (!moderate.ok || !above.ok) throw new Error("Both must be valid");
+
+		expect(moderate.result.withholding?.rateBp).toBe(1_000);
+		expect(moderate.result.withholding?.amountCents).toBe(8_179);
+		expect(moderate.result.withholding?.aboveModerateLimit).toBe(false);
+
+		expect(above.result.newRentCents).toBe(300_000);
+		expect(above.result.withholding?.chosenRateBp).toBe(1_000);
+		expect(above.result.withholding?.rateBp).toBe(2_500);
+		expect(above.result.withholding?.aboveModerateLimit).toBe(true);
+		expect(above.result.withholding?.amountCents).toBe(75_000);
+	});
+
+	it("compares the ceiling with the monthly rent, whatever the periodicity", () => {
+		// 6 000 euros a quarter is 2 000 a month: still a moderate rent.
+		const calculation = computeRentUpdate({
+			...base,
+			rent: 6_000,
+			year: 2010,
+			periodicity: "quarterly",
+			tenant: "companyModerate",
+		});
+		if (!calculation.ok) throw new Error("2010 must be supported");
+
+		expect(calculation.result.withholding?.monthlyRentCents).toBe(200_000);
+		expect(calculation.result.withholding?.aboveModerateLimit).toBe(false);
+	});
+
+	it("sets the 10% ceiling at 2,5 times the 2026 minimum wage", () => {
+		expect(RENT_UPDATE_LIMITS_2026.moderateRentLimitCents).toBe(RENT_UPDATE_LIMITS_2026.rmmgCents * 2.5);
 	});
 });
 
@@ -258,7 +397,8 @@ describe("input checks", () => {
 		for (const cents of [
 			calculation.result.rentCents,
 			calculation.result.newRentCents,
-			calculation.result.monthlyIncreaseCents,
+			calculation.result.increaseCents,
+			calculation.result.monthlyRentCents,
 			calculation.result.annualIncreaseCents,
 			calculation.result.annualCostCents,
 		]) {
