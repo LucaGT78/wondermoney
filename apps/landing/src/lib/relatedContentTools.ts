@@ -151,6 +151,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     sources: ["toolBrokerFees", "toolInvestmentReturn", "toolSp500History", "toolPropertyCapitalGains"],
     destination: "toolInvestmentTax",
   },
+  {
+    sources: ["toolPurchaseTaxes", "toolYouthMortgage"],
+    destination: "toolSavingsGoal",
+  },
 ];
 
 export function getRelatedContentTools(
