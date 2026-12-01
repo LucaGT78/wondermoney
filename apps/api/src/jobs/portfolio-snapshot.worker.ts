@@ -47,9 +47,10 @@ const readCursor = (value: unknown): number => {
 export const handlePortfolioSnapshotAutoJob = async (job: Job<PortfolioSnapshotAutoJobPayload>, deps: AutoDeps = {}) => {
   const bg = deps.backgroundOperationService ?? backgroundOperationService;
   const cursor = readCursor(job.data.cursor);
-  // The correlation id carries the cursor so each page is its own operation rather
-  // than every page fighting over one row's claim.
-  const correlationId = job.data.correlationId ?? `portfolio.snapshot.auto:${job.id}`;
+  const runId = typeof job.data.runId === 'string' && job.data.runId.length > 0 ? job.data.runId : job.id;
+  // The correlation id carries both the root run id and cursor so each page is its own
+  // operation within a nightly sweep and subsequent nights never collide with completed rows.
+  const correlationId = job.data.correlationId ?? `portfolio.snapshot.auto:${runId}`;
   const pageSize = Math.min(Math.max(deps.pageSize ?? PAGE_SIZE, 1), 1_000);
   try { await bg.createQueuedOperation({ correlationId, operationType: OPERATION_TYPE, resourceId: `portfolio-snapshot:auto:cursor:${cursor}`, retryable: false }); } catch (error) { if (!isDuplicate(error)) throw error; }
   if (!(await bg.claimJobStart(correlationId, job.id))) return false;
@@ -77,7 +78,10 @@ export const handlePortfolioSnapshotAutoJob = async (job: Job<PortfolioSnapshotA
     // failure loses one page rather than the rest of the night.
     const continued = portfolios.length >= pageSize;
     if (continued && deps.boss) {
-      await enqueuePortfolioSnapshotAutoContinuation({ enqueue: createWorkerEnqueueAdapter(deps.boss) }, { correlationId: `portfolio.snapshot.auto:cursor:${nextCursor}`, cursor: nextCursor });
+      await enqueuePortfolioSnapshotAutoContinuation(
+        { enqueue: createWorkerEnqueueAdapter(deps.boss) },
+        { correlationId: `portfolio.snapshot.auto:${runId}:cursor:${nextCursor}`, cursor: nextCursor, runId },
+      );
     }
     await bg.heartbeatJob(correlationId, job.id, { progress: { continued, cursor: nextCursor, processed }, stage: 'portfolio.snapshot:auto:page-complete' });
     return await finish(bg, correlationId, job.id, BackgroundOperationStatus.SUCCEEDED, false, 'portfolio.snapshot:auto:completed');

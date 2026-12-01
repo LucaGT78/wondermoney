@@ -4,8 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { findMock } = vi.hoisted(() => ({ findMock: vi.fn() }));
 vi.mock('@app/database/di', () => ({ DI: { em: { find: findMock } } }));
 
-import { PORTFOLIO_SNAPSHOT_AUTO_QUEUE } from '@app/jobs/portfolio-snapshot.queue';
+import { PORTFOLIO_SNAPSHOT_AUTO_QUEUE, type PortfolioSnapshotAutoJobPayload } from '@app/jobs/portfolio-snapshot.queue';
 import { handlePortfolioSnapshotAutoJob } from '@app/jobs/portfolio-snapshot.worker';
+import { BackgroundOperationStatus } from '@entity/BackgroundOperation';
 
 type SnapshotService = NonNullable<NonNullable<Parameters<typeof handlePortfolioSnapshotAutoJob>[1]>['portfolioSnapshotService']>;
 
@@ -55,9 +56,70 @@ describe('portfolio snapshot auto job', () => {
 
     expect(send).toHaveBeenCalledWith(
       PORTFOLIO_SNAPSHOT_AUTO_QUEUE,
-      expect.objectContaining({ cursor: 2 }),
-      expect.objectContaining({ singletonKey: 'portfolio.snapshot.auto:cursor:2' }),
+      expect.objectContaining({ correlationId: 'portfolio.snapshot.auto:job-1:cursor:2', cursor: 2, runId: 'job-1' }),
+      expect.objectContaining({ singletonKey: 'portfolio.snapshot.auto:job-1:cursor:2' }),
     );
+  });
+
+  it('gives each nightly sweep distinct continuation keys so day 2 does not collide with day 1 completed operations', async () => {
+    const operations = new Map<string, BackgroundOperationStatus>();
+    const statefulBg = {
+      attachQueueJob: vi.fn().mockResolvedValue(true),
+      claimJobStart: vi.fn((correlationId: string) => {
+        if (operations.get(correlationId) !== BackgroundOperationStatus.QUEUED) return Promise.resolve(false);
+        operations.set(correlationId, BackgroundOperationStatus.RUNNING);
+        return Promise.resolve(true);
+      }),
+      createQueuedOperation: vi.fn(({ correlationId }: { correlationId: string }) => {
+        if (operations.has(correlationId)) return Promise.reject(new Error('duplicate key value violates unique constraint'));
+        operations.set(correlationId, BackgroundOperationStatus.QUEUED);
+        return Promise.resolve();
+      }),
+      finishJob: vi.fn((correlationId: string, _jobId: string, input: { status: BackgroundOperationStatus }) => {
+        operations.set(correlationId, input.status);
+        return Promise.resolve(true);
+      }),
+      heartbeatJob: vi.fn().mockResolvedValue(true),
+    };
+
+    const runSweep = async (rootJobId: string) => {
+      const queued: { data: PortfolioSnapshotAutoJobPayload; singletonKey?: string }[] = [];
+      const send = vi.fn((_queue: string, data: null | object, options?: { singletonKey?: string }) => {
+        queued.push({ data: data ?? {}, singletonKey: options?.singletonKey });
+        return Promise.resolve(`${rootJobId}-cont`);
+      });
+      const snapshots = { backfillSnapshotsForPortfolio: vi.fn(), updateSnapshotForToday: vi.fn().mockResolvedValue(undefined) };
+
+      findMock.mockResolvedValueOnce(portfolios([1, 2])).mockResolvedValueOnce(portfolios([3]));
+      await handlePortfolioSnapshotAutoJob({ data: {}, id: rootJobId } as Job<PortfolioSnapshotAutoJobPayload>, {
+        backgroundOperationService: statefulBg,
+        boss: { send },
+        pageSize: 2,
+        portfolioSnapshotService: snapshots as unknown as SnapshotService,
+      });
+
+      const [continuation] = queued;
+      expect(continuation).toBeDefined();
+      if (!continuation) throw new Error('Expected a continuation job');
+      const claimed = await handlePortfolioSnapshotAutoJob(
+        { data: continuation.data, id: `${rootJobId}-page-2` } as Job<PortfolioSnapshotAutoJobPayload>,
+        {
+          backgroundOperationService: statefulBg,
+          boss: { send },
+          pageSize: 2,
+          portfolioSnapshotService: snapshots as unknown as SnapshotService,
+        },
+      );
+      expect(claimed).toBe(true);
+      expect(snapshots.updateSnapshotForToday).toHaveBeenCalledWith(3);
+      return continuation;
+    };
+
+    const day1 = await runSweep('nightly-day-1');
+    const day2 = await runSweep('nightly-day-2');
+
+    expect(day1.data.correlationId).not.toBe(day2.data.correlationId);
+    expect(day1.singletonKey).not.toBe(day2.singletonKey);
   });
 
   it('does not chain when the page is short — that is the end of the sweep', async () => {

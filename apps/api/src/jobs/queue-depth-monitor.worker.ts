@@ -145,7 +145,7 @@ const normalizeRows = (rows: unknown): QueueDepthRow[] => {
     const name = record['name'];
     const state = record['state'];
     if (typeof name !== 'string' || typeof state !== 'string') return [];
-    return [{ count: toCount(record['count']), name, oldestCreatedOn: toDate(record['oldest_created_on']), state }];
+    return [{ count: toCount(record['count']), name, oldestCreatedOn: toDate(record['oldest_start_after'] ?? record['oldest_created_on']), state }];
   });
 };
 
@@ -184,10 +184,12 @@ export async function handleQueueDepthMonitorJob(deps: QueueDepthDeps = {}): Pro
   const now = (deps.now ?? (() => new Date()))();
   const execute = deps.execute ?? ((sql: string) => DI.em.getConnection().execute(sql));
 
+  // Measure from `start_after` (and exclude jobs not yet due), matching readiness.service.ts,
+  // so deferred `sendAfter` cleanup jobs and backing-off retries do not trigger false alerts.
   const rows = normalizeRows(await execute(
-    `select "name", "state", count(*)::int as "count", min("created_on") as "oldest_created_on"
+    `select "name", "state", count(*)::int as "count", min("start_after") as "oldest_start_after"
        from "${schema}"."job"
-      where "state" in (${WAITING_STATES.map((state) => `'${state}'`).join(', ')})
+      where "state" in (${WAITING_STATES.map((state) => `'${state}'`).join(', ')}) and "start_after" <= now()
       group by "name", "state"`,
   ));
 

@@ -12,7 +12,7 @@ import { enqueueFinancialEmailCoordinator, enqueueFinancialEmailUser } from '../
 import { enqueueFxReconvertJob } from '../fx-reconvert.queue';
 import { enqueuePortfolioCsvImportConfirmedJob } from '../portfolio-csv-import-confirmed.queue';
 import { enqueuePortfolioCsvParsePreviewJob } from '../portfolio-csv-parse-preview.queue';
-import { enqueuePortfolioSnapshotManualJob } from '../portfolio-snapshot.queue';
+import { enqueuePortfolioSnapshotAutoContinuation, enqueuePortfolioSnapshotManualJob } from '../portfolio-snapshot.queue';
 import { enqueueFoundationJob } from '../queue';
 import { enqueueRuleApplyJob } from '../rule-apply.queue';
 import { enqueueTransactionEnrichmentGptJob } from '../transaction-enrichment.queue';
@@ -170,6 +170,10 @@ const ENQUEUE_HELPERS: { invoke: (recorder: Recorder) => Promise<unknown>; name:
   {
     invoke: (r) => enqueuePortfolioCsvParsePreviewJob({ correlationId: 'corr-1', importSessionId: 9 }, asEnqueueDeps(r)),
     name: 'enqueuePortfolioCsvParsePreviewJob',
+  },
+  {
+    invoke: (r) => Promise.resolve(enqueuePortfolioSnapshotAutoContinuation(asEnqueueDeps(r), { correlationId: 'portfolio.snapshot.auto:run-1:cursor:200', cursor: 200, runId: 'run-1' })),
+    name: 'enqueuePortfolioSnapshotAutoContinuation',
   },
   {
     invoke: (r) => Promise.resolve(enqueuePortfolioSnapshotManualJob({ correlationId: 'corr-1', portfolioId: 9 }, asEnqueueDeps(r))),
