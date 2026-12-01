@@ -41,6 +41,18 @@ function PurchaseTaxesCalculator() {
   const calculation = computeHomePurchaseCash(effective);
   const valid = calculation.ok;
   const money = (value: number) => formatMoney(locale, value, { decimals: 2 });
+  const euros = (value: number) => formatMoney(locale, value, { decimals: 0 });
+  // The published emoluments and charge defaults, so the help texts cannot drift from the data.
+  const costValues = {
+    registration: euros(HOME_PURCHASE_COSTS.registration.purchase),
+    mortgageRegistration: euros(HOME_PURCHASE_COSTS.registration.mortgage),
+    registrationBoth: euros(
+      HOME_PURCHASE_COSTS.registration.purchase + HOME_PURCHASE_COSTS.registration.mortgage,
+    ),
+    dossier: euros(HOME_PURCHASE_COSTS.bankCharges.dossier),
+    appraisalFee: euros(HOME_PURCHASE_COSTS.bankCharges.appraisal),
+    otherCharges: euros(HOME_PURCHASE_COSTS.bankCharges.other),
+  };
 
   useEffect(() => {
     if (effective === HOME_PURCHASE_EXAMPLE || !valid || used.current) return;
@@ -55,7 +67,7 @@ function PurchaseTaxesCalculator() {
         key={id}
         id={`purchaseTaxes-${id}`}
         label={t(k(`fields.${id}`))}
-        helpText={t(k(`help.${id}`))}
+        helpText={t(k(`help.${id}`), costValues)}
         value={input[id]}
         onChange={(value) => setInput((current) => ({ ...current, [id]: value }))}
         min={0}
@@ -155,6 +167,7 @@ function PurchaseTaxesCalculator() {
         {!result && <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>}
         {result && (
           <>
+            {!cashPurchase && (
             <div>
               <h2 className="mb-3 text-lg font-semibold">{t(k("result.financedTitle"))}</h2>
               <CalculatorResult
@@ -195,7 +208,8 @@ function PurchaseTaxesCalculator() {
                 <p className="mt-1 text-sm text-muted-foreground">{t(k("result.appraisalBelow"))}</p>
               )}
             </div>
-            <div className="border-t border-border pt-5">
+            )}
+            <div className={cashPurchase ? "" : "border-t border-border pt-5"}>
               <h2 className="mb-3 text-lg font-semibold">{t(k("result.cashTitle"))}</h2>
               <CalculatorResult
                 items={[

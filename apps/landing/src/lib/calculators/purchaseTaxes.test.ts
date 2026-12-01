@@ -153,7 +153,7 @@ describe("cash needed at closing", () => {
     const result = cashFor({ price: 312_345.67, downPayment: 62_345.67, valuation: 300_000 });
     const cents = (value: number) => Math.round(value * 100);
     const taxes = cents(result.imt) + cents(result.stampPurchase) + cents(result.stampLoan);
-    expect(taxes).toBe(cents(result.imt) + cents(result.stampPurchase) + cents(result.stampLoan));
+    expect(cents(result.taxesTotal)).toBe(taxes);
     expect(cents(result.beyondFinanced)).toBe(
       taxes + cents(result.registration) + cents(result.mortgageRegistration) + cents(result.bankCharges),
     );
@@ -182,10 +182,15 @@ describe("cash needed at closing", () => {
 
   it("charges no bank commission and no mortgage registration on a full cash purchase", () => {
     const result = cashFor({ downPayment: 250_000 });
+    // Every commission line reads zero, not just their total, so the rows of the bill add up.
     expect(result).toMatchObject({
       loan: 0,
       stampLoan: 0,
       mortgageRegistration: 0,
+      dossier: 0,
+      appraisalFee: 0,
+      otherCharges: 0,
+      stampOnCommissions: 0,
       bankCharges: 0,
       ltv: 0,
     });
@@ -193,13 +198,52 @@ describe("cash needed at closing", () => {
     expect(result.beyondFinanced).toBe(result.beyondCash);
   });
 
-  it("takes the mortgage stamp duty and the appraisal limit from the down payment", () => {
-    // Ten per cent down: 25,000 of mortgage stamp duty at 0.6 % of 225,000.
+  it("takes the mortgage stamp duty from the down payment and measures the ratio on the appraisal", () => {
+    // Ten per cent down: 1,350 of mortgage stamp duty at 0.6 % of the 225,000 borrowed, and the
+    // loan is 90 % of the 250,000 appraisal.
     expect(cashFor({ downPayment: 25_000 })).toMatchObject({ loan: 225_000, stampLoan: 1_350, ltv: 90 });
-    // A first-home mortgage with nothing down keeps the LTV at the 90 % the recommendation caps.
+    // With nothing down the same flat is borrowed in full: the ratio is reported as 100 %, and the
+    // calculator applies no cap of its own to it.
     expect(cashFor({ downPayment: 0 })).toMatchObject({ loan: 250_000, stampLoan: 1_500, ltv: 100 });
+    // An appraisal of 225,000 is the lower value, so the same loan is 100 % of it.
+    expect(cashFor({ downPayment: 25_000, valuation: 225_000 })).toMatchObject({ ltv: 100 });
     // Whatever the down payment, a cash purchase of the same flat costs the same.
     expect(cashFor({ downPayment: 0 }).totalCash).toBe(cashFor({ downPayment: 120_000 }).totalCash);
+  });
+
+  it("taxes the higher of price and tax value through both totals", () => {
+    // A 250,000 price with a 300,000 VPT: the base is the VPT, the price is what you pay.
+    const result = cashFor({ price: 250_000, taxValue: 300_000, downPayment: 50_000 });
+    expect(result).toMatchObject({
+      reference: 300_000,
+      imt: 10_542.04,
+      stampPurchase: 2_400,
+      stampLoan: 1_200,
+      // 14,142.04 of taxes, 500 of registration and 743.60 of bank charges.
+      beyondFinanced: 15_385.64,
+      totalFinanced: 65_385.64,
+      // 12,942.04 of taxes on the cash purchase plus the deed's 250.
+      beyondCash: 13_192.04,
+      totalCash: 263_192.04,
+    });
+  });
+
+  it("switches bands at the published limits", () => {
+    // The top of the 0 % band pays nothing, one euro more starts the 2 % band.
+    expect(cashFor({ price: 106_346, downPayment: 6_346 })).toMatchObject({ imt: 0 });
+    expect(cashFor({ price: 106_347, downPayment: 6_347 })).toMatchObject({ imt: 0.02 });
+    // At the young full-exemption limit the exemption is total; one euro more makes it partial.
+    expect(cashFor({ price: 330_539, young: true, downPayment: 80_539 })).toMatchObject({
+      exemption: "full",
+      imt: 0,
+      stampPurchase: 0,
+    });
+    expect(cashFor({ price: 330_540, young: true, downPayment: 80_540 })).toMatchObject({
+      exemption: "partial",
+      imt: 0.08,
+      stampPurchase: 0.01,
+    });
+    expect(cashFor({ price: 330_539, downPayment: 80_539 })).toMatchObject({ imt: 12_679.77 });
   });
 
   it("keeps every tax bracket, region and the young exemption working through the cash total", () => {

@@ -2911,11 +2911,11 @@
         "downPayment": "L'argent que vous payez vous-même. Le reste est le prêt, qui porte 0,6 % de droit de timbre.",
         "cashPurchase": "Cochez pour le jour de l'acte sans banque : le prix entier, sans prêt, sans évaluation et sans frais bancaires.",
         "valuation": "La valeur que l'expert de la banque donne au bien. Elle n'est pas imposée ; elle fixe seulement le ratio du prêt, que les banques mesurent sur la plus basse du prix et de l'évaluation.",
-        "registration": "250 € pour inscrire un achat (Regulamento Emolumentar, art. 21.º, n.º 2.12).",
-        "mortgageRegistration": "250 € de plus si la banque inscrit l'hypothèque en même temps : le n.º 2.1 facture 500 € pour les deux.",
-        "dossier": "La commission d'étude de la banque : 290 € à la CGD (tarif en vigueur depuis le 2026-10-01). Vérifiez le tarif de votre banque.",
-        "appraisalFee": "L'évaluation commandée par la banque : 230 € à la CGD et chez Millennium bcp.",
-        "otherCharges": "Tout autre frais de la banque, comme la formalisation du contrat (195 € à la CGD)."
+        "registration": "{{registration}} pour inscrire un achat (Regulamento Emolumentar, art. 21.º, n.º 2.12).",
+        "mortgageRegistration": "{{mortgageRegistration}} de plus si la banque inscrit l'hypothèque en même temps : le n.º 2.1 facture {{registrationBoth}} pour les deux.",
+        "dossier": "La commission d'étude de la banque : {{dossier}} à la CGD (tarif en vigueur depuis le 2026-10-01). Vérifiez le tarif de votre banque.",
+        "appraisalFee": "L'évaluation commandée par la banque : {{appraisalFee}} à la CGD et chez Millennium bcp.",
+        "otherCharges": "Tout autre frais de la banque, comme la formalisation du contrat ({{otherCharges}} à la CGD)."
       },
       "regions": {
         "mainland": "Portugal continental",
@@ -2972,9 +2972,9 @@
         "methodBase": "La base d'imposition est la plus élevée du prix d'achat et de la valeur patrimoniale (VPT).",
         "methodImt": "Pour un logement, l'IMT est la base multipliée par le taux de sa tranche, moins un montant fixe à déduire qui rend l'impôt progressif. Au-delà de la dernière tranche progressive, le taux s'applique à toute la valeur sans déduction. Les terrains rustiques paient 5 % et les autres biens urbains ou terrains 6,5 %.",
         "methodStamp": "Le droit de timbre est de 0,8 % de la base sur l'achat (verba 1.1) et, si vous prenez un prêt, de 0,6 % du montant emprunté (verba 17.1.3, prêts de cinq ans ou plus).",
-        "methodRegistration": "L'inscription de l'achat est un émolument fixe de 250 €, et inscrire l'hypothèque en même temps le porte à 500 € : 250 € pour chacune (Regulamento Emolumentar dos Registos e Notariado, art. 21.º, n.os 2.12 et 2.1).",
+        "methodRegistration": "L'inscription de l'achat est un émolument fixe de {{registrationDefault}}, et inscrire l'hypothèque en même temps le porte à {{registrationBothDefault}} : {{mortgageRegistrationDefault}} pour chacune (Regulamento Emolumentar dos Registos e Notariado, art. 21.º, n.os 2.12 et 2.1).",
         "methodCommissions": "Les commissions de la banque sont ses tarifs, pas des impôts : la commission d'étude, l'évaluation et tout autre frais, avec 4 % de droit de timbre en plus (verba 17.3.4). Un achat comptant n'a pas de banque : il ne paie ni ces commissions ni l'évaluation.",
-        "methodRounding": "L'IMT et chaque droit de timbre sont arrondis au centime séparément, comme l'administration fiscale les liquide. Le droit de timbre sur les intérêts n'est pas inclus.",
+        "methodRounding": "L'IMT et chaque droit de timbre sont arrondis au centime séparément, comme l'administration fiscale les liquide. Le droit de timbre sur les intérêts n'est pas inclus. Le taux moyen divise les impôts par la valeur imposable, mais le droit de timbre du prêt porte sur l'emprunt : les deux bases diffèrent dès qu'il y a un apport.",
         "methodTotal": "Le total du jour de l'acte ajoute l'apport à tous les impôts, inscriptions et frais bancaires. Le prix lui-même va au vendeur : la banque paie à l'acte la part qu'elle finance, donc ce qui sort de votre compte est l'apport plus les frais.",
         "tableTitle": "Barème IMT {{year}} : résidence principale et permanente, continent",
         "tableAbove": "Valeurs supérieures",
@@ -2995,7 +2995,7 @@
         "assumptionScope": "L'estimation couvre un bien au Portugal, quel que soit votre pays de résidence : IMT, droit de timbre de l'achat et du prêt, l'inscription des deux, l'évaluation et les commissions de la banque avec leur droit de timbre. Elle est pédagogique et non un conseil fiscal.",
         "assumptionYoung": "L'exonération pour les jeunes (35 ans ou moins, première résidence principale et permanente, conditions réunies le jour de l'acte, logement conservé comme résidence permanente) est un choix à part, inclus seulement si vous le cochez. Elle est totale jusqu'à {{youngFull}} et partielle jusqu'à {{youngPartial}}. L'exonération du droit de timbre de l'achat (Code du droit de timbre, art. 7.º-A) est une déduction plafonnée à 0,8 % du plafond de l'exonération totale : au-delà, vous payez 0,8 % sur l'excédent seulement. Le droit de timbre du prêt reste dû.",
         "assumptionLoan": "Le droit de timbre du prêt suppose un emprunt de cinq ans ou plus et est toujours dû. Le prêt est le prix moins l'apport.",
-        "assumptionCharges": "Les frais bancaires partent du tarif de la Caixa Geral de Depósitos en vigueur depuis le {{cgdDate}} : étude 290 €, évaluation 230 €, formalisation du contrat 195 €. Millennium bcp facture 230 € pour l'évaluation d'un bien résidentiel (tarif en vigueur depuis le {{millenniumDate}}). Chaque banque publie son tarif : modifiez chaque champ. Le droit de timbre sur les commissions est de 4 % (verba 17.3.4).",
+        "assumptionCharges": "Les frais bancaires partent du tarif de la Caixa Geral de Depósitos en vigueur depuis le {{cgdDate}} : étude {{dossierDefault}}, évaluation {{appraisalDefault}}, formalisation du contrat {{otherChargesDefault}}. Millennium bcp facture {{millenniumAppraisalDefault}} pour l'évaluation d'un bien résidentiel (tarif en vigueur depuis le {{millenniumDate}}). Chaque banque publie son tarif : modifiez chaque champ. Le droit de timbre sur les commissions est de 4 % (verba 17.3.4).",
         "assumptionNotIncludedTerm": "Non inclus",
         "assumptionNotIncludedBody": "L'acte lui-même (acte notarié ou documento particular autenticado) et les honoraires du notaire ou de l'avocat, le déménagement et les meubles, l'IMI dû à partir de l'année suivante, les assurances, les charges de copropriété, et le droit de timbre sur les intérêts ou sur d'autres services bancaires.",
         "assumptionIslands": "Aux Açores et à Madère, le calculateur utilise les plafonds régionaux des barèmes IV à VI de l'Ofício Circulado 40129/2026, avec les mêmes taux que le continent.",
@@ -3003,10 +3003,10 @@
           "vpt": "VPT",
           "stampPurchase": "Droit de timbre de l'achat",
           "stampLoan": "Droit de timbre du prêt",
-          "registration": "Inscription",
           "commissions": "Commissions",
           "stampOnCommissions": "Droit de timbre des commissions",
-          "bankCharges": "Commissions bancaires"
+          "bankCharges": "Commissions bancaires",
+          "registrationTotal": "Inscription au total"
         },
         "terms": {
           "base": "Valeur imposable",

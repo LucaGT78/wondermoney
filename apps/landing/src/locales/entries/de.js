@@ -2913,11 +2913,11 @@ self.__WM_TRANSLATIONS__.de = {
         "downPayment": "Das Geld, das Sie selbst zahlen. Der Rest ist das Darlehen, darauf fallen 0,6 % Stempelsteuer an.",
         "cashPurchase": "Ankreuzen für den Tag des Notartermins ohne Bank: der volle Preis, kein Darlehen, kein Gutachten und keine Bankgebühren.",
         "valuation": "Der Wert, den der Gutachter der Bank der Immobilie gibt. Er wird nicht besteuert; er bestimmt nur die Beleihungsquote, die Banken am niedrigeren von Preis und Gutachten messen.",
-        "registration": "250 € für die Eintragung eines Kaufs (Regulamento Emolumentar, art. 21.º, n.º 2.12).",
-        "mortgageRegistration": "Weitere 250 €, wenn die Bank die Hypothek gleichzeitig einträgt: n.º 2.1 verlangt 500 € für beides.",
-        "dossier": "Die Bearbeitungsprovision der Bank: 290 € bei der CGD (Preisverzeichnis gültig seit 2026-10-01). Prüfen Sie das Preisverzeichnis Ihrer Bank.",
-        "appraisalFee": "Das von der Bank bestellte Gutachten: 230 € bei der CGD und bei Millennium bcp.",
-        "otherCharges": "Alles Weitere, was die Bank verlangt, etwa die Vertragsformalisierung (195 € bei der CGD)."
+        "registration": "{{registration}} für die Eintragung eines Kaufs (Regulamento Emolumentar, art. 21.º, n.º 2.12).",
+        "mortgageRegistration": "Weitere {{mortgageRegistration}}, wenn die Bank die Hypothek gleichzeitig einträgt: n.º 2.1 verlangt {{registrationBoth}} für beides.",
+        "dossier": "Die Bearbeitungsprovision der Bank: {{dossier}} bei der CGD (Preisverzeichnis gültig seit 2026-10-01). Prüfen Sie das Preisverzeichnis Ihrer Bank.",
+        "appraisalFee": "Das von der Bank bestellte Gutachten: {{appraisalFee}} bei der CGD und bei Millennium bcp.",
+        "otherCharges": "Alles Weitere, was die Bank verlangt, etwa die Vertragsformalisierung ({{otherCharges}} bei der CGD)."
       },
       "regions": {
         "mainland": "Portugal (Festland)",
@@ -2974,9 +2974,9 @@ self.__WM_TRANSLATIONS__.de = {
         "methodBase": "Bemessungsgrundlage ist der höhere Wert aus Kaufpreis und Steuerwert (VPT).",
         "methodImt": "Bei Wohnungen ist der IMT die Bemessungsgrundlage mal dem Satz der Stufe, abzüglich eines festen Abzugsbetrags, der die Steuer progressiv macht. Über der letzten progressiven Stufe gilt der Satz für den ganzen Wert ohne Abzug. Landwirtschaftliche Flächen zahlen 5 %, andere städtische Immobilien oder Grundstücke 6,5 %.",
         "methodStamp": "Die Stempelsteuer beträgt 0,8 % der Bemessungsgrundlage beim Kauf (verba 1.1) und, wenn Sie ein Darlehen aufnehmen, 0,6 % des geliehenen Betrags (verba 17.1.3, Darlehen ab fünf Jahren).",
-        "methodRegistration": "Die Eintragung des Kaufs ist ein festes Emolument von 250 €, und die gleichzeitige Eintragung der Hypothek hebt es auf 500 €: 250 € für jede (Regulamento Emolumentar dos Registos e Notariado, art. 21.º, n.os 2.12 und 2.1).",
+        "methodRegistration": "Die Eintragung des Kaufs ist ein festes Emolument von {{registrationDefault}}, und die gleichzeitige Eintragung der Hypothek hebt es auf {{registrationBothDefault}}: {{mortgageRegistrationDefault}} für jede (Regulamento Emolumentar dos Registos e Notariado, art. 21.º, n.os 2.12 und 2.1).",
         "methodCommissions": "Die Provisionen der Bank sind ihre Preise, keine Steuern: die Dossierprovision, das Gutachten und alles Weitere, mit 4 % Stempelsteuer obendrauf (verba 17.3.4). Ein Barkauf hat keine Bank und zahlt weder Provisionen noch Gutachten.",
-        "methodRounding": "IMT und jede Stempelsteuer werden getrennt auf den Cent gerundet, wie die Steuerbehörde sie festsetzt. Die Stempelsteuer auf Zinsen ist nicht enthalten.",
+        "methodRounding": "IMT und jede Stempelsteuer werden getrennt auf den Cent gerundet, wie die Steuerbehörde sie festsetzt. Die Stempelsteuer auf Zinsen ist nicht enthalten. Der Durchschnittssatz teilt die Steuern durch den Steuerwert, die Stempelsteuer des Darlehens aber wird auf das Darlehen erhoben, daher weichen die beiden Grundlagen ab jeder Anzahlung voneinander ab.",
         "methodTotal": "Die Summe am Tag des Notartermins addiert die Anzahlung zu allen Steuern, Eintragungen und Bankgebühren. Der Preis selbst geht an die Verkäuferin oder den Verkäufer: die Bank zahlt den von ihr finanzierten Teil beim Notartermin, aus Ihrem Konto geht also die Anzahlung plus die Kosten.",
         "tableTitle": "IMT-Tabelle {{year}}: eigener dauerhafter Wohnsitz, Festland",
         "tableAbove": "Höhere Werte",
@@ -2997,7 +2997,7 @@ self.__WM_TRANSLATIONS__.de = {
         "assumptionScope": "Die Schätzung gilt für Immobilien in Portugal, unabhängig von Ihrem Wohnsitzland: IMT, Stempelsteuer des Kaufs und des Darlehens, die Eintragung beider, das Gutachten und die Provisionen der Bank mit ihrer Stempelsteuer. Sie ist eine Lernrechnung und keine Steuerberatung.",
         "assumptionYoung": "Die Befreiung für junge Käufer (35 Jahre oder jünger, erster eigener dauerhafter Wohnsitz, Bedingungen am Tag des Notartermins erfüllt, Wohnung als dauerhafter Wohnsitz behalten) ist eine eigene Wahl und nur enthalten, wenn Sie sie ankreuzen. Sie ist vollständig bis {{youngFull}} und teilweise bis {{youngPartial}}. Die Befreiung der Stempelsteuer des Kaufs (Stempelsteuergesetz, art. 7.º-A) ist ein Abzug, begrenzt auf 0,8 % der Grenze der vollständigen Befreiung; darüber zahlen Sie 0,8 % nur auf den übersteigenden Betrag. Die Stempelsteuer des Darlehens bleibt fällig.",
         "assumptionLoan": "Die Stempelsteuer des Darlehens unterstellt ein Darlehen ab fünf Jahren und wird immer fällig. Das Darlehen ist der Preis minus Anzahlung.",
-        "assumptionCharges": "Die Bankgebühren gehen vom Preisverzeichnis der Caixa Geral de Depósitos aus, gültig seit {{cgdDate}}: Bearbeitung 290 €, Gutachten 230 €, Vertragsformalisierung 195 €. Millennium bcp verlangt 230 € für das Gutachten einer Wohnimmobilie (Preisverzeichnis gültig seit {{millenniumDate}}). Jede Bank veröffentlicht ihr eigenes Preisverzeichnis: ändern Sie jedes Feld. Die Stempelsteuer auf die Provisionen beträgt 4 % (verba 17.3.4).",
+        "assumptionCharges": "Die Bankgebühren gehen vom Preisverzeichnis der Caixa Geral de Depósitos aus, gültig seit {{cgdDate}}: Bearbeitung {{dossierDefault}}, Gutachten {{appraisalDefault}}, Vertragsformalisierung {{otherChargesDefault}}. Millennium bcp verlangt {{millenniumAppraisalDefault}} für das Gutachten einer Wohnimmobilie (Preisverzeichnis gültig seit {{millenniumDate}}). Jede Bank veröffentlicht ihr eigenes Preisverzeichnis: ändern Sie jedes Feld. Die Stempelsteuer auf die Provisionen beträgt 4 % (verba 17.3.4).",
         "assumptionNotIncludedTerm": "Nicht enthalten",
         "assumptionNotIncludedBody": "Die Urkunde selbst (Notarvertrag oder documento particular autenticado) und die Notar- oder Anwaltskosten, Umzug und Möbel, die IMI ab dem Folgejahr, Versicherungen, Hausgeld und die Stempelsteuer auf Zinsen oder andere Bankleistungen.",
         "assumptionIslands": "Auf den Azoren und Madeira nutzt der Rechner die regionalen Grenzen der Tabellen IV bis VI des Ofício Circulado 40129/2026, mit denselben Sätzen wie das Festland.",
@@ -3005,10 +3005,10 @@ self.__WM_TRANSLATIONS__.de = {
           "vpt": "VPT",
           "stampPurchase": "Stempelsteuer des Kaufs",
           "stampLoan": "Stempelsteuer des Darlehens",
-          "registration": "Eintragung",
           "commissions": "Provisionen",
           "stampOnCommissions": "Stempelsteuer der Provisionen",
-          "bankCharges": "Bankprovisionen"
+          "bankCharges": "Bankprovisionen",
+          "registrationTotal": "Eintragung insgesamt"
         },
         "terms": {
           "base": "Bemessungsgrundlage",
