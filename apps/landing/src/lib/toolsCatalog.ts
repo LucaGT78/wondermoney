@@ -1,5 +1,6 @@
 import {
 	ArrowLeftRight,
+	Baby,
 	BadgePercent,
 	Banknote,
 	Briefcase,
@@ -240,6 +241,16 @@ export const TOOLS_CATALOG = [
 		icon: HeartPulse,
 		subgroup: "salaryAndBenefits",
 		related: ["toolNetSalary", "toolEmergencyFund", "toolHouseholdBudget"],
+	},
+	{
+		key: "parentalLeave",
+		routeId: "toolParentalLeave",
+		group: "budgetAndSave",
+		icon: Baby,
+		// The salary and benefits heading holds eight links, its most; the leave is a cash-flow
+		// decision for the household's plan as much as a benefit.
+		subgroup: "planAndSave",
+		related: ["toolHouseholdBudget", "toolNetSalary", "toolEmergencyFund"],
 	},
 	{
 		key: "dismissalCompensation",
