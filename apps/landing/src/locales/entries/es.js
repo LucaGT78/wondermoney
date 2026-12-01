@@ -6941,7 +6941,7 @@ self.__WM_TRANSLATIONS__.es = {
       },
       "help": {
         "arrangement": "Los 120 días pagan el 100% de la remuneración de referencia, los 150 días el 80%, y compartir el permiso añade 30 días: 150 días al 100% con 30 días cada uno, 180 días al 83%, o 180 días al 90% cuando el padre toma 60 días.",
-        "children": "Gemelos, trillizos y más: cada niño además del primero añade 30 días pagados al 100% y 2 días laborables a cada uno de los periodos del padre.",
+        "children": "Gemelos, trillizos y más: cada niño además del primero añade 30 días pagados al 100% y 2 días a cada uno de los periodos del padre.",
         "flexibility": "Desde el día 121 los días que quedan pueden tomarse con trabajo a tiempo parcial: 30 días de permiso pasan a 60 medios días, cada uno pagado a la mitad del valor diario, y trabajas la otra mitad del día.",
         "regime": "El régimen general paga un porcentaje de la remuneración de referencia. El subsidio social parental es para quien no tiene derecho contributivo y pasa la condición de recursos, y paga una parte del indexante de apoyos sociales.",
         "reference": "La remuneración registrada en la Seguridad Social en los 6 meses más antiguos de los 8 anteriores al permiso, sin las pagas de vacaciones y de Navidad. Con un sueldo estable, un mes es un treintavo por día.",
@@ -7028,7 +7028,7 @@ self.__WM_TRANSLATIONS__.es = {
         "methodDaysTerm": "Quién toma qué días",
         "methodDays": "La madre toma sus 42 días después del parto; el padre sus 28 días obligatorios, 7 de ellos seguidos justo después del nacimiento, más 7 facultativos, todos dentro de los primeros 42 días de ella. El resto, y los 30 días que añade el reparto, son de quien los toma, y la tabla sigue el reparto que cada modalidad exige.",
         "methodHouseholdTerm": "El subsidio de la familia",
-        "methodHousehold": "Los días de cada progenitor a su valor diario, sumados. Cada niño además del primero añade 30 días al 100% y 2 días laborables a cada uno de los periodos del padre.",
+        "methodHousehold": "Los días de cada progenitor a su valor diario, sumados. Cada niño además del primero añade 30 días al 100% y 2 días a cada uno de los periodos del padre.",
         "methodChangeTerm": "La variación",
         "methodChange": "El subsidio del mes más el sueldo de quien ya trabaja (o la mitad en la ventana de tiempo parcial), frente a lo que la familia cobra en un mes normal. Una variación positiva significa que el subsidio paga más que el sueldo neto al que sustituye.",
         "methodCeilingTerm": "El límite máximo",
