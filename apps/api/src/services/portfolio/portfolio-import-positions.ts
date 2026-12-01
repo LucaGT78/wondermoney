@@ -187,7 +187,12 @@ export async function updatePositionRowInclusion(input: UpdatePositionRowInclusi
     const session = await portfolioImportSessionService.getOwnedSession({ appuser: input.appuser, importSessionId: input.importSessionId, tenant: input.tenant }, { em });
     if (portfolioImportSessionService.isExpired(session)) throw new ConflictError('Import session has expired');
     if (!isPositionsSession(session)) throw new ConflictError('Only a positions import has rows to include');
-    if (!REVIEWABLE_STATUSES.includes(session.status)) throw new ConflictError('Import session rows cannot be changed');
+    if (
+      !REVIEWABLE_STATUSES.includes(session.status)
+      || (session.status === PortfolioImportSessionStatus.PARTIAL && session.summaryJson?.['terminalKind'] !== undefined)
+    ) {
+      throw new ConflictError('Import session rows cannot be changed');
+    }
     const rowIds = input.rows.map((row) => row.rowId);
     if (new Set(rowIds).size !== rowIds.length) throw new BadRequestError('Duplicate row decision');
 

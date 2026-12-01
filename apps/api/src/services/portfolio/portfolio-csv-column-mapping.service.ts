@@ -141,17 +141,19 @@ class PortfolioCsvColumnMappingService {
       try {
         const resolution = await resolveImportSessionAssets({ importSessionId: session.portfolioImportSessionKey });
         session.status = resolution.status === PortfolioImportSessionStatus.READY_TO_IMPORT && (duplicateRows > 0 || invalidRows > 0) ? PortfolioImportSessionStatus.PARTIAL : resolution.status;
-        session.summaryJson = { ...(session.summaryJson ?? {}), status: session.status };
+        const resolvedCanConfirm = canConfirm(session);
+        session.summaryJson = { ...(session.summaryJson ?? {}), canConfirm: resolvedCanConfirm, status: session.status };
         await DI.em.persist(session).flush();
         await this.saveConfirmedParserSpecIfPossible({ appuser: input.appuser, confirmed: { ...confirmed, transformations: effectiveTransformations }, confirmedInput: input, invalidRows, positions, rawRows, readyRows, rows, session, suggestionSource });
-        return resolveConfirmColumnMappingResult(session, { blockingRows, canConfirm: confirmable, duplicateRows, invalidRows, readyRows, skippedRows: userSkippedRows, totalRows: rows.length });
+        return resolveConfirmColumnMappingResult(session, { blockingRows, canConfirm: resolvedCanConfirm, duplicateRows, invalidRows, readyRows, skippedRows: userSkippedRows, totalRows: rows.length });
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
         session.status = PortfolioImportSessionStatus.NEEDS_ASSET_REVIEW;
-        session.summaryJson = { ...(session.summaryJson ?? {}), assetResolutionError: { code: 'ASSET_RESOLUTION_FAILED', message }, blockingRows, canConfirm: confirmable, duplicateRows, importableRows: readyRows, invalidRows, readyRows, skippedRows: userSkippedRows, status: session.status, totalRows: rows.length, userSkippedRows };
+        const resolvedCanConfirm = canConfirm(session);
+        session.summaryJson = { ...(session.summaryJson ?? {}), assetResolutionError: { code: 'ASSET_RESOLUTION_FAILED', message }, blockingRows, canConfirm: resolvedCanConfirm, duplicateRows, importableRows: readyRows, invalidRows, readyRows, skippedRows: userSkippedRows, status: session.status, totalRows: rows.length, userSkippedRows };
         await DI.em.persist(session).flush();
         await this.saveConfirmedParserSpecIfPossible({ appuser: input.appuser, confirmed: { ...confirmed, transformations: effectiveTransformations }, confirmedInput: input, invalidRows, positions, rawRows, readyRows, rows, session, suggestionSource });
-        return resolveConfirmColumnMappingResult(session, { blockingRows, canConfirm: confirmable, duplicateRows, invalidRows, readyRows, skippedRows: userSkippedRows, totalRows: rows.length });
+        return resolveConfirmColumnMappingResult(session, { blockingRows, canConfirm: resolvedCanConfirm, duplicateRows, invalidRows, readyRows, skippedRows: userSkippedRows, totalRows: rows.length });
       }
     }
     if (invalidRows > 0) await this.saveConfirmedParserSpecIfPossible({ appuser: input.appuser, confirmed: { ...confirmed, transformations: effectiveTransformations }, confirmedInput: input, invalidRows, positions, rawRows, readyRows, rows, session, suggestionSource });

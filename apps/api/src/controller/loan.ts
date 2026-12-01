@@ -138,6 +138,7 @@ export async function createLoanAdjustment(req: Request, res: Response) {
   const { appuser, tenant } = await getLoanRequestContext(req);
   const loan = await loadOwnedLoan(loanId, appuser, tenant);
   if (!loan) return res.sendStatus(404);
+  assertLoanActive(loan);
   const adjustment = DI.em.create(LoanAdjustment, { ...body, createdByAppuserKey: appuser, loanKey: loan, tenantKey: tenant } as RequiredEntityData<LoanAdjustment>);
   await DI.em.persist(adjustment).flush();
   return res.status(201).json({ adjustment: serializeAdjustment(adjustment), outstandingPrincipal: await currentOutstandingPrincipal(loan, new Date()) });
@@ -148,6 +149,7 @@ export async function createLoanRatePeriod(req: Request, res: Response) {
   const { appuser, tenant } = await getLoanRequestContext(req);
   const loan = await loadOwnedLoan(loanId, appuser, tenant);
   if (!loan) return res.sendStatus(404);
+  assertLoanActive(loan);
   await assertUniqueRateDate(loan, body.effectiveDate);
   const ratePeriod = DI.em.create(LoanRatePeriod, { ...body, loanKey: loan, tenantKey: tenant } as RequiredEntityData<LoanRatePeriod>);
   try {
@@ -164,8 +166,17 @@ export async function deleteLoan(req: Request, res: Response) {
   const { appuser, tenant } = await getLoanRequestContext(req);
   const loan = await DI.em.findOne(Loan, { deletedAt: undefined, loanKey: loanId, ownerAppuserKey: appuser, tenantKey: tenant });
   if (!loan) return res.sendStatus(404);
-  loan.deletedAt = new Date();
-  await DI.em.persist(loan).flush();
+  const now = new Date();
+  const [repayments, adjustments, ratePeriods] = await Promise.all([
+    DI.em.find(LoanRepaymentLink, { deletedAt: undefined, loanKey: loan, tenantKey: tenant }),
+    DI.em.find(LoanAdjustment, { deletedAt: undefined, loanKey: loan, tenantKey: tenant }),
+    DI.em.find(LoanRatePeriod, { deletedAt: undefined, loanKey: loan, tenantKey: tenant }),
+  ]);
+  loan.deletedAt = now;
+  for (const repayment of repayments) repayment.deletedAt = now;
+  for (const adjustment of adjustments) adjustment.deletedAt = now;
+  for (const ratePeriod of ratePeriods) ratePeriod.deletedAt = now;
+  await DI.em.persist([loan, ...repayments, ...adjustments, ...ratePeriods]).flush();
   return res.sendStatus(204);
 }
 
@@ -217,7 +228,7 @@ export async function getLoan(req: Request, res: Response) {
 
 export async function getLoanOverview(req: Request, res: Response) {
   const { appuser, tenant } = await getLoanRequestContext(req);
-  const loans = await DI.em.find(Loan, { deletedAt: undefined, ownerAppuserKey: appuser, tenantKey: tenant }, { populate: ['currencyKey'] });
+  const loans = await DI.em.find(Loan, { deletedAt: undefined, ownerAppuserKey: appuser, status: LoanStatus.ACTIVE, tenantKey: tenant }, { populate: ['currencyKey'] });
   await DI.em.populate(appuser, ['currencyKey']);
   const userCurrency = appuser.currencyKey;
   const enriched = await Promise.all(loans.map((loan) => enrichLoan(loan)));
@@ -357,10 +368,11 @@ export async function linkLoanRepayment(req: Request, res: Response) {
   const { appuser, tenant } = await getLoanRequestContext(req);
   const loan = await loadOwnedLoan(loanId, appuser, tenant);
   if (!loan) return res.sendStatus(404);
+  assertLoanActive(loan);
   const transaction = await loadOwnedOutflowTransaction(transactionKey, tenant);
   if (!transaction) return res.sendStatus(404);
   await assertTransactionWritable(DI.em, transaction.transactionKey, accountActor(req));
-  const duplicate = await DI.em.findOne(LoanRepaymentLink, { deletedAt: undefined, loanKey: loan, transactionKey: transaction });
+  const duplicate = await DI.em.findOne(LoanRepaymentLink, { deletedAt: undefined, tenantKey: tenant, transactionKey: transaction });
   if (duplicate) throw new ConflictError('Repayment already linked');
   // A split already shares the payment out over categories; counting its interest on top would
   // count the payment twice. Remove the split first.
@@ -509,6 +521,7 @@ export async function updateLoanAdjustment(req: Request, res: Response) {
   const { appuser, tenant } = await getLoanRequestContext(req);
   const loan = await loadOwnedLoan(loanId, appuser, tenant);
   if (!loan) return res.sendStatus(404);
+  assertLoanActive(loan);
   const adjustment = await DI.em.findOne(LoanAdjustment, { deletedAt: undefined, loanAdjustmentKey: adjustmentId, loanKey: loan, tenantKey: tenant });
   if (!adjustment) return res.sendStatus(404);
   const type = body.type ?? adjustment.type;
@@ -524,6 +537,7 @@ export async function updateLoanRatePeriod(req: Request, res: Response) {
   const { appuser, tenant } = await getLoanRequestContext(req);
   const loan = await loadOwnedLoan(loanId, appuser, tenant);
   if (!loan) return res.sendStatus(404);
+  assertLoanActive(loan);
   const ratePeriod = await DI.em.findOne(LoanRatePeriod, { deletedAt: undefined, loanKey: loan, loanRatePeriodKey: ratePeriodId, tenantKey: tenant });
   if (!ratePeriod) return res.sendStatus(404);
   if (body.effectiveDate) await assertUniqueRateDate(loan, body.effectiveDate, ratePeriod);
@@ -542,6 +556,7 @@ export async function updateLoanRepayment(req: Request, res: Response) {
   const { appuser, tenant } = await getLoanRequestContext(req);
   const loan = await loadOwnedLoan(loanId, appuser, tenant);
   if (!loan) return res.sendStatus(404);
+  assertLoanActive(loan);
   const repayment = await DI.em.findOne(LoanRepaymentLink, { deletedAt: undefined, loanKey: loan, loanRepaymentLinkKey: repaymentLinkId, tenantKey: tenant }, { populate: ['loanKey', 'transactionKey'] });
   if (!repayment) return res.sendStatus(404);
   await assertTransactionWritable(DI.em, repayment.transactionKey.transactionKey, accountActor(req));
@@ -578,6 +593,12 @@ export function validateMergedLoanUpdate(
 
   if (mergedMaturityDate != null && mergedMaturityDate <= mergedOpeningBalanceDate) {
     throw new BadRequestError('maturityDate must be after openingBalanceDate');
+  }
+}
+
+function assertLoanActive(loan: Pick<Loan, 'status'>) {
+  if (loan.status === LoanStatus.CLOSED || loan.status === LoanStatus.PAID_OFF) {
+    throw new ConflictError('Cannot modify a closed or paid-off loan');
   }
 }
 

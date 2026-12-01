@@ -746,4 +746,24 @@ describe('portfolio csv column mapping confirmation service', () => {
     const { default: service } = await import('../portfolio-csv-column-mapping.service');
     await expect(service.confirmColumnMapping(input)).resolves.toMatchObject({ duplicateRows: 1, invalidRows: 0, readyRows: 1, skippedRows: 0, status: 'partial' });
   });
+
+  it('recomputes canConfirm to false when asset resolution fails and falls back to needs_asset_review', async () => {
+    const draftSession = session();
+    mocked.getOwnedSession.mockResolvedValue(draftSession);
+    mocked.getLimitedCsvObjectText.mockResolvedValue('csv');
+    mocked.parseCsvRows.mockReturnValue([{ Asset: 'ACME', Currency: 'EUR', Date: '2025-01-01', ExtId: 'abc-1', Qty: '2', Total: '20' }]);
+    mocked.find.mockResolvedValue([]);
+    mocked.findOne.mockResolvedValue(null);
+    mocked.resolveImportSessionAssets.mockRejectedValueOnce(new Error('provider unavailable'));
+
+    const { default: service } = await import('../portfolio-csv-column-mapping.service');
+    const result = await service.confirmColumnMapping(input);
+
+    expect(result.status).toBe('needs_asset_review');
+    expect(draftSession.summaryJson).toMatchObject({
+      assetResolutionError: { code: 'ASSET_RESOLUTION_FAILED', message: 'provider unavailable' },
+      canConfirm: false,
+      status: 'needs_asset_review',
+    });
+  });
 });
