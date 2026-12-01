@@ -150,12 +150,14 @@ export default function AccountTransactionsClient({
       },
       {
         enabled: !!accountId && !Number.isNaN(accountId),
-        // A table filter makes this a different query key, and the server payload
-        // describes the *unfiltered* set. Seeding it would count as fresh for the global 60s
-        // staleTime, so no fetch would fire and the filter would silently do nothing — the
-        // same trap the all-accounts page's date range hit.
+        // A table filter or custom date range makes this a different query key, and the server
+        // payload describes the *unfiltered* default-window set. Seeding it would count as fresh
+        // for the global 60s staleTime, so no fetch would fire and the filter would silently do
+        // nothing — the same trap the all-accounts page's date range hit.
         ...serverSeed(
-          hasTableFilters ? undefined : initialTransactionsData,
+          hasTableFilters || hasUsedDateFilter
+            ? undefined
+            : initialTransactionsData,
           serverRenderedAt,
         ),
       },

@@ -10,6 +10,7 @@ import {
   getCrashReportsConsent,
   getGoogleTagsConsent,
   GOOGLE_TAGS_KEY,
+  hasStoredChoice,
   markUnsaved,
   setAnalyticsConsent,
   setCrashReportsConsent,
@@ -66,6 +67,8 @@ describe("analytics in this browser", () => {
     assert.equal(getAnalyticsConsent(), "denied");
     assert.equal(getCrashReportsConsent(), "denied");
     assert.equal(getGoogleTagsConsent(), "denied");
+    assert.equal(hasStoredChoice("analytics"), false);
+    assert.equal(hasStoredChoice("crashReports"), false);
   });
 });
 

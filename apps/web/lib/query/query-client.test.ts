@@ -73,6 +73,14 @@ async function failTwiceWith401() {
 }
 
 test("a session that stops answering mid-use is logged out and reported", async () => {
+  let resolveSignOut!: () => void;
+  auth.signOut.mockImplementationOnce(
+    () =>
+      new Promise<Record<string, never>>((resolve) => {
+        resolveSignOut = () => resolve({});
+      }),
+  );
+
   await failTwiceWith401();
 
   await vi.waitFor(() =>
@@ -80,13 +88,19 @@ test("a session that stops answering mid-use is logged out and reported", async 
   );
   const [, context] = sentry.captureClientException.mock.calls[0] as [
     unknown,
-    { tags: Record<string, string> },
+    { extra: Record<string, unknown>; tags: Record<string, string> },
   ];
   assert.deepEqual(context.tags, {
     type: "forced_logout",
     reason: "consecutive_401_errors",
   });
-  assert.deepEqual(assign.mock.calls, [["/en/auth/login"]]);
+  assert.equal(context.extra.consecutive401Count, 2);
+  // Navigation waits for signOut so it does not abort cookie revocation.
+  assert.equal(assign.mock.calls.length, 0);
+
+  resolveSignOut();
+  await vi.waitFor(() => assert.equal(assign.mock.calls.length, 1));
+  assert.deepEqual(assign.mock.calls, [["/en/auth/login?reason=session-expired"]]);
 });
 
 test("after a deliberate sign-out, 401s still clear the cache and leave the page, unreported", async () => {
@@ -98,6 +112,7 @@ test("after a deliberate sign-out, 401s still clear the cache and leave the page
 
   await failTwiceWith401();
   // The report would be sent through a dynamic import; give it the chance to land.
+  await vi.waitFor(() => assert.equal(assign.mock.calls.length, 1));
   await new Promise((resolve) => setTimeout(resolve, 20));
 
   assert.equal(sentry.captureClientException.mock.calls.length, 0);
