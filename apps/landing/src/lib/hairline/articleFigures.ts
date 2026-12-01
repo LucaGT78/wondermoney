@@ -131,6 +131,7 @@ const TOOL_FIGURES: Readonly<Record<string, FigureName>> = {
   toolBuyVsRent: "house",
   toolRateRevision: "house",
   toolRentUpdate: "house",
+  toolChildcare: "calendar",
   toolPurchaseTaxes: "deed",
   toolPropertyTax: "deed",
   toolPropertyCapitalGains: "deed",

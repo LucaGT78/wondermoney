@@ -93,6 +93,8 @@ import PprComparisonComp from "@/components/calculators/PprComparisonComp";
 import PprComparisonGuide from "@/components/calculators/PprComparisonGuide.astro";
 import RentUpdateCalculatorComp from "@/components/calculators/RentUpdateCalculatorComp";
 import RentUpdateGuide from "@/components/calculators/RentUpdateGuide.astro";
+import ChildcareCalculatorComp from "@/components/calculators/ChildcareCalculatorComp";
+import ChildcareGuide from "@/components/calculators/ChildcareGuide.astro";
 import InvestmentTaxCalculatorComp from "@/components/calculators/InvestmentTaxCalculatorComp";
 import InvestmentTaxGuide from "@/components/calculators/InvestmentTaxGuide.astro";
 import ArticleHero from "@/components/shared/ArticleHero.astro";
@@ -362,6 +364,12 @@ const nextStepCtaByRouteId: Partial<
     ctaText: t("tools.rentUpdate.nextStepCta"),
     ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
   },
+  toolChildcare: {
+    headline: t("tools.childcare.nextStepHeadline"),
+    description: t("tools.childcare.nextStepDescription"),
+    ctaText: t("tools.childcare.nextStepCta"),
+    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+  },
 };
 
 const calculatorLabel = t("global.relatedContent.calculator");
@@ -502,6 +510,7 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolFuelPrices" && <FuelPricesComp locale={locale} client:load />}
         {routeId === "toolGoldPrice" && <GoldPriceComp locale={locale} client:load />}
         {routeId === "toolRentUpdate" && <RentUpdateCalculatorComp locale={locale} client:load />}
+        {routeId === "toolChildcare" && <ChildcareCalculatorComp locale={locale} client:load />}
       </div>
 
       {hasGuide && (
@@ -552,6 +561,7 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolFuelPrices" && <FuelPricesGuide locale={locale} />}
           {routeId === "toolGoldPrice" && <GoldPriceGuide locale={locale} />}
           {routeId === "toolRentUpdate" && <RentUpdateGuide locale={locale} />}
+          {routeId === "toolChildcare" && <ChildcareGuide locale={locale} />}
         </div>
       )}
 
