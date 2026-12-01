@@ -223,7 +223,6 @@ export const TOOLS_CATALOG = [
 		icon: FileText,
 		subgroup: "salaryAndBenefits",
 		related: ["toolWithholdingTables", "toolNetSalary", "toolHouseholdBudget", "toolSavingsGoal", "toolPprComparison"],
-		footer: true,
 	},
 	{
 		key: "unemploymentBenefit",
