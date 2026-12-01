@@ -6921,6 +6921,126 @@
       "nextStepHeadline": "Do IRS ao teu orçamento",
       "nextStepDescription": "Seja reembolso ou imposto a pagar, a WonderMoney mostra o que isso vale por mês e ajuda-te a planear o resto do ano.",
       "nextStepCta": "Planeia o IRS no teu orçamento"
+    },
+    "childcare": {
+      "title": "Simulador do custo da creche",
+      "shortName": "Custo da creche",
+      "description": "Vê quanto te custa a creche por mês depois do apoio público e o que o orçamento tem de suportar.",
+      "pageTitle": "Simulador do custo da creche depois do apoio",
+      "pageDescription": "Estima o custo mensal da creche em Portugal: a creche gratuita, a comparticipação familiar, o primeiro mês proporcional e o total do ano.",
+      "subtitle": "Indica o que a creche pede, o teu agregado e o mês em que a criança começa. Vê o que pagas por mês e o que o apoio vale.",
+      "fields": {
+        "quote": "Mensalidade que a creche pede",
+        "coverage": "A creche está no programa de creche gratuita?",
+        "birthDate": "Data de nascimento da criança",
+        "startDate": "Primeiro dia na creche",
+        "partMonth": "Como a creche cobra um mês incompleto",
+        "income": "Rendimento mensal do agregado",
+        "householdSize": "Pessoas no agregado",
+        "housing": "Renda ou prestação da casa"
+      },
+      "help": {
+        "quote": "O valor mensal que a creche pediu, antes de qualquer apoio. Deixa de fora as fraldas, o transporte e as atividades opcionais.",
+        "coverage": "Uma creche abrangida é uma creche da rede solidária com acordo de cooperação, ou uma creche privada da bolsa de creches aderentes.",
+        "birthDate": "Decide o limite de idade e o teste de rendimentos: uma criança nascida a partir de 1 de setembro de 2021 está abrangida, seja qual for o rendimento do agregado.",
+        "startDate": "O primeiro dia de frequência, em {{year}}. Um início a meio do mês é cobrado pelos dias de frequência.",
+        "partMonth": "A lei não fixa regra para um mês incompleto: a creche cobra os dias de frequência ou o mês inteiro.",
+        "income": "O rendimento do agregado por mês, já depois dos impostos que o formam, até {{incomeLimit}}.",
+        "householdSize": "As pessoas que partilham o rendimento, até {{people}}: o teste de rendimentos divide-o por elas.",
+        "housing": "A renda ou a prestação da casa por mês, que o teste de rendimentos desconta até ao salário mínimo ({{rmmg}})."
+      },
+      "coverageOptions": {
+        "programme": "Sim, está no programa",
+        "none": "Não, não tem acordo"
+      },
+      "partMonthOptions": {
+        "proRata": "Os dias de frequência",
+        "fullMonth": "O mês inteiro"
+      },
+      "errors": {
+        "required": "Introduz um número válido.",
+        "tooSmall": "Introduz um número positivo.",
+        "tooLarge": "Introduz um valor até {{max}}.",
+        "whole": "Introduz um número inteiro de pessoas.",
+        "invalidDate": "Introduz uma data válida.",
+        "outOfYear": "Esta estimativa cobre {{year}}: indica um início nesse ano.",
+        "beforeBirth": "A creche não pode começar antes de a criança nascer.",
+        "tooOld": "A creche recebe crianças até aos {{ageLimit}} anos, por isso o início tem de ser antes do terceiro aniversário.",
+        "summary": "Verifica os campos assinalados para ver a estimativa."
+      },
+      "result": {
+        "monthly": "Pagas por mês",
+        "support": "O que o apoio te poupa por mês",
+        "yearTotal": "No primeiro ano, {{year}}",
+        "yearAverage": "Média por mês em {{year}}",
+        "escalao": "Escalão de rendimento",
+        "escaloes": {
+          "1": "1.º escalão",
+          "2": "2.º escalão",
+          "3": "3.º escalão",
+          "4": "4.º escalão",
+          "5": "5.º escalão",
+          "6": "6.º escalão"
+        },
+        "familyShare": "Comparticipação familiar no teu escalão",
+        "eligibilityTitle": "Tens direito?",
+        "eligibility": {
+          "bornFrom2021": "A criança nasceu a partir de 1 de setembro de 2021, por isso o programa de creche gratuita cobre a mensalidade toda, seja qual for o rendimento do agregado (Portaria n.º 198/2022, artigo 2.º).",
+          "incomeBand": "A criança nasceu antes de 1 de setembro de 2021 e o agregado está num dos dois primeiros escalões de rendimento, por isso o programa cobre a mensalidade toda.",
+          "incomeTooHigh": "A criança nasceu antes de 1 de setembro de 2021 e o agregado está no {{escalao}}, por isso pagas a comparticipação familiar de {{cf}} por mês e não a mensalidade toda.",
+          "noAgreement": "Esta creche não está no programa, por isso pagas o que ela pede: o apoio não acompanha a criança para uma creche fora dele."
+        },
+        "inCoveredCreche": "Numa creche abrangida, este agregado pagaria {{covered}} por mês em vez de {{quoted}}.",
+        "coveredMonthly": "Numa creche abrangida",
+        "monthsTitle": "Os doze meses de {{year}}",
+        "monthPartial": "Cobrado por {{days}} dos {{total}} dias",
+        "assumptions": "A estimativa pega em {{income}} por mês, desconta {{deductible}} de habitação e divide por {{people}} pessoas: {{rc}} por pessoa. Aplica a percentagem do escalão e acaba a creche em {{ageLimitMonth}}, a idade até à qual a resposta recebe crianças, arredondando cada mês ao cêntimo.",
+        "coverage": "Estimativa para a mensalidade da creche, com as tabelas da comparticipação familiar de 2026 e os {{stateValue}} por mês que o Estado paga por uma vaga gratuita. Não é aconselhamento fiscal nem jurídico."
+      },
+      "guide": {
+        "exampleTitle": "Exemplo prático",
+        "example": "A creche pede {{quoted}} por mês e a criança começa em {{startMonth}}: {{firstMonthCost}} pelos {{firstMonthDays}} dos {{firstMonthDaysInMonth}} dias desse mês. A partir do mês seguinte a mensalidade é {{monthly}} e acaba em {{ageLimitMonth}}, o mês do terceiro aniversário. Ao longo de {{year}} a mensalidade soma {{total}} — uma média de {{average}} por mês — e o apoio poupa-te {{support}} por mês.",
+        "breakdownCaption": "O que pagas, o que o apoio te poupa, a comparticipação familiar do teu escalão e o que uma creche abrangida te cobraria.",
+        "methodTitle": "Como se calcula",
+        "formulasLabel": "Fórmulas",
+        "terms": {
+          "perCapita": "Rendimento per capita",
+          "band": "Escalão de rendimento",
+          "familyShare": "Comparticipação familiar",
+          "free": "O que pagas",
+          "months": "Os doze meses",
+          "ageLimit": "Limite de idade"
+        },
+        "method": {
+          "perCapita": "O rendimento do agregado menos as despesas fixas, dividido pelas pessoas que o partilham: {{income}} menos {{deductible}}, a dividir por {{people}}, dá {{rc}} por pessoa. As despesas que a regra desconta são os impostos que formam o rendimento líquido, a renda ou a prestação da casa, os transportes e a saúde; a estimativa parte do rendimento já líquido, desconta a renda que indicas e limita esse desconto ao salário mínimo ({{rmmg}}).",
+          "band": "O limite de cada escalão é uma fatia do salário mínimo: até 30 %, 50 %, 70 %, 100 % e 150 % dele, e um sexto escalão aberto acima. Com {{rc}} por pessoa, este agregado fica no {{escalao}}.",
+          "familyShare": "A percentagem da creche aplica-se ao rendimento per capita: {{cf}} por mês no teu escalão. As percentagens da tabela, que o regulamento de cada creche pode fixar de outra forma, são 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % e 35 %, e a comparticipação nunca passa da mensalidade da própria creche (n.os 11.1.1 e 11.1.2 do Regulamento anexo à Portaria n.º 196-A/2015).",
+          "free": "Desde 1 de setembro de 2021 o programa cobre todas as crianças nascidas a partir dessa data, seja qual for o rendimento do agregado, nas creches da rede solidária e nas privadas que aderiram à bolsa de creches aderentes; uma criança nascida antes só está abrangida nos dois primeiros escalões. O Estado paga à creche {{stateValue}} por mês por uma vaga gratuita, e a família não paga nada da mensalidade: só as atividades opcionais, as fraldas, as fardas, o transporte e uma caução de, no máximo, 25 euros.",
+          "months": "O primeiro ano são os doze meses do ano civil em que a creche começa: nada antes do primeiro dia, os dias de frequência num mês incompleto quando a creche os cobra, e a mensalidade inteira a partir daí. O total do ano soma esses meses e a média divide-o por doze.",
+          "ageLimit": "A creche recebe crianças até aos 3 anos, por isso a estimativa termina a frequência em {{ageLimitMonth}} e conta esse mês até ao dia anterior ao aniversário. Uma creche que fique com a criança até ao fim desse ano letivo cobra a mesma mensalidade pelos meses a mais."
+        },
+        "scopeTitle": "O que a estimativa cobre",
+        "scopeSupportedTerm": "Coberto",
+        "scopeSupportedBody": "Uma creche da rede solidária com acordo de cooperação, ou uma creche privada da bolsa de creches aderentes, para uma criança com menos de 3 anos em 2026, com a mensalidade que a creche pede, o rendimento líquido do agregado, quantas pessoas o compõem e a renda ou prestação da casa.",
+        "scopeUnsupportedTerm": "Fora da estimativa",
+        "scopeUnsupportedBody": "A dedução no IRS das despesas de educação, a redução para um segundo filho na mesma creche, as percentagens do regulamento de cada creche, as refeições e os extras que ela cobra, a caução, o transporte, as fraldas, os regimes regionais dos Açores e da Madeira e a lista de espera. Não é aconselhamento fiscal nem jurídico.",
+        "incomeTestTitle": "O teste de rendimentos",
+        "incomeTest": "Só decide alguma coisa para uma criança nascida antes de 1 de setembro de 2021. A creche recebe crianças até aos 3 anos, por isso qualquer criança numa creche hoje nasceu depois dessa data e não paga nada numa creche abrangida. Os escalões continuam a dizer quanto é que uma creche abrangida cobra a um agregado que o teste abrangia, e a estimativa mostra o preço de uma creche privada ao lado deles.",
+        "sourcesTitle": "Fontes",
+        "sourceGratuitude": "Portaria n.º 198/2022: a creche gratuita e o que ela cobre",
+        "sourceAdherent": "Portaria n.º 305/2022: as creches privadas e a bolsa de creches aderentes",
+        "sourceIncomeTest": "Portarias n.º 271/2020 e n.º 199/2021: os dois primeiros escalões de rendimento",
+        "sourceFamilyShare": "Portaria n.º 196-A/2015: o Regulamento das comparticipações familiares",
+        "sourceGuide": "Segurança Social: a fórmula e a tabela da comparticipação familiar",
+        "sourceCreche": "Portaria n.º 262/2011: a creche, os serviços que ela presta e o limite de idade",
+        "sourceProgramme": "Segurança Social: Creche Feliz, a rede de creches gratuitas",
+        "sourceMinimumWage": "Portal da Habitação: o salário mínimo de cada ano",
+        "sourceStateValue": "Governo: o valor de uma vaga gratuita, subido para 551,50 euros em 2026",
+        "reviewed": "Valores revistos a {{reviewed}}."
+      },
+      "nextStepHeadline": "Da creche para o orçamento do mês",
+      "nextStepDescription": "Leva o custo líquido ao orçamento familiar da WonderMoney e vê o que sobra depois de todas as despesas.",
+      "nextStepCta": "Abrir o orçamento familiar"
     }
   },
   "resources": {

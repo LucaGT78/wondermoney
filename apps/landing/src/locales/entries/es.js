@@ -6923,6 +6923,126 @@ self.__WM_TRANSLATIONS__.es = {
       "nextStepHeadline": "Del IRS a tu presupuesto",
       "nextStepDescription": "Ya sea reembolso o impuesto a pagar, WonderMoney te muestra cuánto vale al mes y te ayuda a planificar el resto del año.",
       "nextStepCta": "Incluye el IRS en tu presupuesto"
+    },
+    "childcare": {
+      "title": "Calculadora del coste de la guardería",
+      "shortName": "Coste de la guardería",
+      "description": "Mira cuánto te cuesta la guardería al mes después del apoyo público y qué tiene que soportar tu presupuesto.",
+      "pageTitle": "Calculadora del coste de la guardería después del apoyo",
+      "pageDescription": "Estima el coste mensual de la guardería en Portugal: la guardería gratuita, la comparticipação familiar, el primer mes proporcional y el total del año.",
+      "subtitle": "Indica lo que pide la guardería, tu hogar y el mes en que empieza el niño. Mira lo que pagas cada mes y lo que vale el apoyo.",
+      "fields": {
+        "quote": "Lo que pide la guardería al mes",
+        "coverage": "¿La guardería está en el programa de guardería gratuita?",
+        "birthDate": "Fecha de nacimiento del niño",
+        "startDate": "Primer día en la guardería",
+        "partMonth": "Cómo cobra la guardería un mes incompleto",
+        "income": "Ingreso mensual del hogar",
+        "householdSize": "Personas en el hogar",
+        "housing": "Alquiler o hipoteca al mes"
+      },
+      "help": {
+        "quote": "La cuota mensual que pidió la guardería, antes de cualquier apoyo. Deja fuera los pañales, el transporte y las actividades opcionales.",
+        "coverage": "Una guardería incluida es una de la rede solidária con acuerdo de cooperación, o una privada de la bolsa de creches aderentes.",
+        "birthDate": "Decide el límite de edad y la prueba de ingresos: un niño nacido a partir del 1 de septiembre de 2021 está cubierto gane lo que gane el hogar.",
+        "startDate": "El primer día de asistencia, en {{year}}. Un inicio a mitad de mes se cobra por los días de asistencia.",
+        "partMonth": "La ley no fija ninguna regla para un mes incompleto: la guardería cobra los días o el mes entero.",
+        "income": "El ingreso del hogar al mes, ya después de los impuestos que lo forman, hasta {{incomeLimit}}.",
+        "householdSize": "Las personas que comparten el ingreso, hasta {{people}}: la prueba de ingresos lo divide entre ellas.",
+        "housing": "El alquiler o la cuota de la casa al mes, que la prueba de ingresos descuenta hasta el salario mínimo ({{rmmg}})."
+      },
+      "coverageOptions": {
+        "programme": "Sí, está en el programa",
+        "none": "No, no tiene acuerdo"
+      },
+      "partMonthOptions": {
+        "proRata": "Los días de asistencia",
+        "fullMonth": "El mes entero"
+      },
+      "errors": {
+        "required": "Introduce un número válido.",
+        "tooSmall": "Introduce un número positivo.",
+        "tooLarge": "Introduce un importe de hasta {{max}}.",
+        "whole": "Introduce un número entero de personas.",
+        "invalidDate": "Introduce una fecha válida.",
+        "outOfYear": "Esta estimación cubre {{year}}: indica un inicio en ese año.",
+        "beforeBirth": "La guardería no puede empezar antes de que nazca el niño.",
+        "tooOld": "La guardería admite niños hasta los {{ageLimit}} años, así que el inicio tiene que ser antes del tercer cumpleaños.",
+        "summary": "Revisa los campos marcados para ver la estimación."
+      },
+      "result": {
+        "monthly": "Pagas al mes",
+        "support": "Lo que el apoyo te ahorra al mes",
+        "yearTotal": "En el primer año, {{year}}",
+        "yearAverage": "Media al mes en {{year}}",
+        "escalao": "Tramo de renta",
+        "escaloes": {
+          "1": "Tramo 1",
+          "2": "Tramo 2",
+          "3": "Tramo 3",
+          "4": "Tramo 4",
+          "5": "Tramo 5",
+          "6": "Tramo 6"
+        },
+        "familyShare": "Comparticipação familiar en tu tramo",
+        "eligibilityTitle": "¿Tienes derecho?",
+        "eligibility": {
+          "bornFrom2021": "El niño nació a partir del 1 de septiembre de 2021, así que el programa de guardería gratuita cubre toda la cuota, gane lo que gane el hogar (Portaria n.º 198/2022, artículo 2.º).",
+          "incomeBand": "El niño nació antes del 1 de septiembre de 2021 y el hogar está en uno de los dos primeros tramos de renta, así que el programa cubre toda la cuota.",
+          "incomeTooHigh": "El niño nació antes del 1 de septiembre de 2021 y el hogar está en el {{escalao}}, así que pagas la comparticipação familiar de {{cf}} al mes y no toda la cuota.",
+          "noAgreement": "Esta guardería no está en el programa, así que pagas lo que pide: el apoyo no acompaña al niño a una guardería fuera de él."
+        },
+        "inCoveredCreche": "En una guardería incluida, este hogar pagaría {{covered}} al mes en vez de {{quoted}}.",
+        "coveredMonthly": "En una guardería incluida",
+        "monthsTitle": "Los doce meses de {{year}}",
+        "monthPartial": "Cobrado por {{days}} de sus {{total}} días",
+        "assumptions": "La estimación toma {{income}} al mes, descuenta {{deductible}} de vivienda y lo divide entre {{people}} personas: {{rc}} por persona. Aplica el porcentaje del tramo y termina la guardería en {{ageLimitMonth}}, la edad hasta la que la respuesta admite niños, redondeando cada mes al céntimo.",
+        "coverage": "Estimación para la cuota de la guardería, con las tablas de la comparticipação familiar de 2026 y los {{stateValue}} al mes que el Estado paga por una plaza gratuita. No es asesoramiento fiscal ni jurídico."
+      },
+      "guide": {
+        "exampleTitle": "Ejemplo práctico",
+        "example": "La guardería pide {{quoted}} al mes y el niño empieza en {{startMonth}}: {{firstMonthCost}} por los {{firstMonthDays}} de sus {{firstMonthDaysInMonth}} días. Desde el mes siguiente la cuota es {{monthly}} y termina en {{ageLimitMonth}}, el mes del tercer cumpleaños. A lo largo de {{year}} la cuota suma {{total}} — una media de {{average}} al mes — y el apoyo te ahorra {{support}} al mes.",
+        "breakdownCaption": "Lo que pagas, lo que te ahorra el apoyo, la comparticipação familiar de tu tramo y lo que te cobraría una guardería incluida.",
+        "methodTitle": "Cómo se calcula",
+        "formulasLabel": "Fórmulas",
+        "terms": {
+          "perCapita": "Renta per cápita",
+          "band": "Tramo de renta",
+          "familyShare": "Comparticipação familiar",
+          "free": "Lo que pagas",
+          "months": "Los doce meses",
+          "ageLimit": "Límite de edad"
+        },
+        "method": {
+          "perCapita": "El ingreso del hogar menos sus gastos fijos, dividido entre las personas que lo comparten: {{income}} menos {{deductible}}, dividido entre {{people}}, da {{rc}} por persona. Los gastos que la regla descuenta son los impuestos que forman la renta neta, el alquiler o la hipoteca, el transporte y la salud; la estimación parte del ingreso ya neto, descuenta el alquiler que indicas y limita ese descuento al salario mínimo ({{rmmg}}).",
+          "band": "El techo de cada tramo es una parte del salario mínimo: hasta el 30 %, 50 %, 70 %, 100 % y 150 % de él, y un sexto tramo abierto por encima. Con {{rc}} por persona, este hogar queda en el {{escalao}}.",
+          "familyShare": "El porcentaje de la guardería se aplica a la renta per cápita: {{cf}} al mes en tu tramo. Los porcentajes de la tabla, que el reglamento de cada guardería puede fijar de otra manera, son 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % y 35 %, y la comparticipación nunca supera la cuota de la propia guardería (n.os 11.1.1 y 11.1.2 del Reglamento anexo a la Portaria n.º 196-A/2015).",
+          "free": "Desde el 1 de septiembre de 2021 el programa cubre a todos los niños nacidos a partir de esa fecha, gane lo que gane el hogar, en las guarderías de la rede solidária y en las privadas que se sumaron a la bolsa de creches aderentes; un niño nacido antes solo está cubierto en los dos primeros tramos. El Estado paga a la guardería {{stateValue}} al mes por una plaza gratuita, y la familia no paga nada de la cuota: solo las actividades opcionales, los pañales, los uniformes, el transporte y una fianza de 25 euros como máximo.",
+          "months": "El primer año son los doce meses del año natural en que empieza la guardería: nada antes del primer día, los días de asistencia en un mes incompleto cuando la guardería los cobra, y la cuota entera a partir de ahí. El total del año suma esos meses y la media lo divide entre doce.",
+          "ageLimit": "La guardería admite niños hasta los 3 años, así que la estimación termina la asistencia en {{ageLimitMonth}} y cuenta ese mes hasta el día anterior al cumpleaños. Una guardería que se quede con el niño hasta el final de ese curso cobra la misma cuota por los meses de más."
+        },
+        "scopeTitle": "Qué cubre la estimación",
+        "scopeSupportedTerm": "Cubierto",
+        "scopeSupportedBody": "Una guardería de la rede solidária con acuerdo de cooperación, o una privada de la bolsa de creches aderentes, para un niño menor de 3 años en 2026, con la cuota que pide la guardería, el ingreso neto del hogar, su tamaño y el alquiler o la hipoteca.",
+        "scopeUnsupportedTerm": "Fuera de la estimación",
+        "scopeUnsupportedBody": "La deducción en el IRS de los gastos de educación, la reducción por un segundo hijo en la misma guardería, los porcentajes del reglamento de cada guardería, las comidas y los extras que cobra, la fianza, el transporte, los pañales, los regímenes regionales de Azores y Madeira y la lista de espera. No es asesoramiento fiscal ni jurídico.",
+        "incomeTestTitle": "La prueba de ingresos",
+        "incomeTest": "Solo decide algo para un niño nacido antes del 1 de septiembre de 2021. La guardería admite niños hasta los 3 años, así que cualquier niño que esté hoy en una nació después y no paga nada en una guardería incluida. Los tramos siguen diciendo cuánto cobra una guardería incluida a un hogar al que la prueba cubría, y la estimación muestra el precio de una guardería privada al lado.",
+        "sourcesTitle": "Fuentes",
+        "sourceGratuitude": "Portaria n.º 198/2022: la guardería gratuita y lo que cubre",
+        "sourceAdherent": "Portaria n.º 305/2022: las guarderías privadas y la bolsa de creches aderentes",
+        "sourceIncomeTest": "Portarias n.º 271/2020 y n.º 199/2021: los dos primeros tramos de renta",
+        "sourceFamilyShare": "Portaria n.º 196-A/2015: el Regulamento das comparticipações familiares",
+        "sourceGuide": "Seguridad Social: la fórmula y la tabla de la comparticipação familiar",
+        "sourceCreche": "Portaria n.º 262/2011: la guardería, sus servicios y el límite de edad",
+        "sourceProgramme": "Seguridad Social: Creche Feliz, la red de guarderías gratuitas",
+        "sourceMinimumWage": "Portal da Habitação: el salario mínimo de cada año",
+        "sourceStateValue": "Gobierno: el valor de una plaza gratuita, subido a 551,50 euros en 2026",
+        "reviewed": "Datos revisados el {{reviewed}}."
+      },
+      "nextStepHeadline": "De la guardería al presupuesto del mes",
+      "nextStepDescription": "Lleva el coste neto al presupuesto familiar de WonderMoney y mira lo que queda después de todos los gastos.",
+      "nextStepCta": "Abrir el presupuesto familiar"
     }
   },
   "resources": {
