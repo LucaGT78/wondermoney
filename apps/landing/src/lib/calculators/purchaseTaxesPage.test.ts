@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { getToolStaticPaths } from "../pageStaticPaths";
 import { getRelatedContentTools } from "../relatedContentTools";
 import { SUPPORTED_LANGS, resolveToolRouteIdFromLegacy, toLocalizedPath, type Lang } from "../routes";
-import { buildToolsHub } from "../toolsCatalog";
+import { buildToolsHub, getToolCatalogEntry } from "../toolsCatalog";
 import { getTranslations } from "../translations";
 
 const slugs = {
@@ -54,5 +54,30 @@ describe("localized car loan tool page", () => {
     const copies = SUPPORTED_LANGS.map((lang) => localeCopy(lang, "src"));
     expect(new Set(copies.map((copy) => copy.pageTitle)).size).toBe(SUPPORTED_LANGS.length);
     expect(new Set(copies.map((copy) => copy.pageDescription)).size).toBe(SUPPORTED_LANGS.length);
+  });
+
+  it.each(SUPPORTED_LANGS)("shows the whole closing bill, not only the taxes, in %s", (lang) => {
+    const copy = localeCopy(lang, "src");
+    // Every line of the deed day has a label, and the page says where each figure comes from.
+    for (const key of ["downPayment", "registration", "mortgageRegistration", "dossier", "appraisalFee", "otherCharges", "stampOnCommissions"]) {
+      expect(copy.result[key].trim()).not.toBe("");
+    }
+    expect(copy.result.financedTitle.trim()).not.toBe("");
+    expect(copy.result.cashTitle.trim()).not.toBe("");
+    expect(copy.result.nextStepYouth).toMatch(/\{\{|youth|jovem|joven|jeune|jugend|giovani/i);
+    expect(copy.guide.assumptionNotIncludedBody.trim()).not.toBe("");
+    for (const source of ["sourceImt", "sourceCircular", "sourceStamp", "sourceRegistration", "sourceCgd", "sourceMillennium", "sourceLtv"]) {
+      expect(copy.guide[source].trim()).not.toBe("");
+    }
+  });
+
+  it.each(SUPPORTED_LANGS)("offers the youth mortgage tool and the savings goal as related tools in %s", (lang) => {
+    const { related } = getToolCatalogEntry("toolPurchaseTaxes");
+    expect(related).toContain("toolYouthMortgage");
+    expect(related).toContain("toolSavingsGoal");
+    // Each one is a real page of the locale, not the tools hub.
+    expect(toLocalizedPath("toolYouthMortgage", lang)).toMatch(new RegExp(`^/${lang}/tools/[a-z-]+$`));
+    expect(toLocalizedPath("toolSavingsGoal", lang)).toMatch(new RegExp(`^/${lang}/tools/[a-z-]+$`));
+    expect(localeCopy(lang, "src").result.nextStepSavingsGoal.trim()).not.toBe("");
   });
 });

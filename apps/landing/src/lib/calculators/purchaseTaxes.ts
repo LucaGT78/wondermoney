@@ -13,8 +13,10 @@ export const PURCHASE_TAXES_TABLE = {
   reviewedOn: "2026-11-19",
   sources: {
     cimt: "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimt/Pages/cimt17.aspx",
-    circular: "https://at.madeira.gov.pt/ficheiros/Oficio_circulado_40129_2026.pdf",
-    stampDuty: "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cis/Pages/cis.aspx",
+    circular:
+      "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/instrucoes_administrativas/Documents/Oficio_circulado_40129_2026.pdf",
+    stampDuty:
+      "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/selo/Pages/ccod-selo-tabgiselo.aspx",
   },
 } as const;
 
@@ -208,6 +210,201 @@ export function computePurchaseTaxes(input: PurchaseTaxesInput) {
       effectiveRate: referenceCents > 0 ? (total / referenceCents) * 100 : 0,
       exemption,
       youngSaving: (imtFull + stampFull - imt - stamp) / 100,
+    },
+  };
+}
+
+/**
+ * The rest of the bill on the deed day: the property registration (registo predial), the bank's
+ * appraisal, its dossier and appraisal commissions and the stamp duty charged on those
+ * commissions. Everything is effective-dated data with the source it was read from.
+ *
+ * Registo predial: Regulamento Emolumentar dos Registos e Notariado (Decreto-Lei n.º 322-A/2001),
+ * artigo 21.º, n.º 2.12 (a purchase alone) and n.º 2.1 (a purchase with one or more mortgages
+ * requested at the same time), as published by the IRN on its "Custos dos serviços" page, read on
+ * 2026-12-01: 250 € for the purchase, 500 € with the mortgage, so the mortgage adds 250 €.
+ *
+ * Bank charges: each bank's preçário. The defaults are Caixa Geral de Depósitos (preçário in force
+ * since 2026-10-01, section 2.1): study 290 €, appraisal 230 €, contract formalisation 195 €.
+ * Millennium bcp charges the same 230 € for a residential appraisal (preçário in force since
+ * 2026-03-25). Every preçário adds Imposto do Selo at 4 % to these commissions, the rate of verba
+ * 17.3.4 of the Tabela Geral do Imposto do Selo (commissions for financial services).
+ *
+ * LTV: the loan over the lower of the price and the appraisal, as Recomendação Macroprudencial
+ * n.º 1/2026 of Banco de Portugal defines it (artigo 3.º, n.º 1).
+ */
+export const HOME_PURCHASE_COSTS = {
+  reviewedOn: "2026-12-01",
+  /** Euros, published emoluments. */
+  registration: { purchase: 250, mortgage: 250 },
+  /** Stamp duty on the bank's commissions, verba 17.3.4 of the Tabela Geral. */
+  stampOnCommissionsBp: 400,
+  /** Euros, the defaults of the editable bank charges. */
+  bankCharges: { dossier: 290, appraisal: 230, other: 195 },
+  /** Date each price list came into force. */
+  inForce: { cgd: "2026-10-01", millenniumBcp: "2026-03-25" },
+  sources: {
+    registration: "https://irn.justica.gov.pt/Custos-dos-servicos",
+    stampDuty: "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/selo/Pages/ccod-selo-tabgiselo.aspx",
+    cgd: "https://www.cgd.pt/Precario/Documents/2.pdf",
+    millenniumBcp: "https://ind.millenniumbcp.pt/pt/Articles/Documents/precario/SECCAO_02.pdf",
+    ltv: "https://www.bportugal.pt/sites/default/files/documents/2026-07/Recomendacao_Macroprudencial_n.1-2026.pdf",
+  },
+} as const;
+
+/** Every amount the cash-at-closing calculator takes, in euros. */
+export const HOME_PURCHASE_LIMITS = {
+  price: PURCHASE_TAXES_LIMITS.price,
+  taxValue: PURCHASE_TAXES_LIMITS.taxValue,
+  downPayment: PURCHASE_TAXES_LIMITS.price,
+  valuation: PURCHASE_TAXES_LIMITS.price,
+  registration: 1_000_000,
+  mortgageRegistration: 1_000_000,
+  dossier: 1_000_000,
+  appraisalFee: 1_000_000,
+  otherCharges: 1_000_000,
+} as const;
+
+export type HomePurchaseNumberField = keyof typeof HOME_PURCHASE_LIMITS;
+
+export interface HomePurchaseInput {
+  price: number;
+  /** Patrimonial tax value (VPT); 0 when unknown. The higher of price and VPT is taxed. */
+  taxValue: number;
+  region: Region;
+  use: Use;
+  /** Eligibility toggle for the young-buyer exemption. Ignored unless use is ownPermanent. */
+  young: boolean;
+  /** Cash from savings on the deed day; the whole price for a cash purchase. */
+  downPayment: number;
+  /** The bank's appraisal; 0 when unknown. It is not taxed and only changes the LTV line. */
+  valuation: number;
+  /** Emolument of the purchase's registration. */
+  registration: number;
+  /** Extra emolument when the mortgage is registered at the same time; 0 for a cash purchase. */
+  mortgageRegistration: number;
+  /** Comissão de dossier, a bank charge. */
+  dossier: number;
+  /** Comissão de avaliação, a bank charge. */
+  appraisalFee: number;
+  /** Outros encargos, a bank charge. */
+  otherCharges: number;
+}
+
+/** The calculator's starting values, which are also the page's worked example. */
+export const HOME_PURCHASE_EXAMPLE: HomePurchaseInput = {
+  price: 250_000,
+  taxValue: 0,
+  region: "mainland",
+  use: "ownPermanent",
+  young: false,
+  downPayment: 50_000,
+  valuation: 250_000,
+  registration: HOME_PURCHASE_COSTS.registration.purchase,
+  mortgageRegistration: HOME_PURCHASE_COSTS.registration.mortgage,
+  dossier: HOME_PURCHASE_COSTS.bankCharges.dossier,
+  appraisalFee: HOME_PURCHASE_COSTS.bankCharges.appraisal,
+  otherCharges: HOME_PURCHASE_COSTS.bankCharges.other,
+};
+
+export type HomePurchaseError = "required" | "negative" | "tooLarge" | "downPayment";
+
+const taxCentsOf = (value: number) => Math.max(0, Math.round(value * 100));
+
+/**
+ * The whole cash bill of a purchase: the taxes of `computePurchaseTaxes` on the price and the
+ * mortgage, the registration of the purchase and of the mortgage, the appraisal and the bank's
+ * commissions with the stamp duty charged on them. It reports the deed-day total of the financed
+ * purchase and of a cash purchase of the same property, and the money each needs beyond the price.
+ */
+export function computeHomePurchaseCash(input: HomePurchaseInput) {
+  const errors: Partial<Record<HomePurchaseNumberField, HomePurchaseError>> = {};
+  for (const field of Object.keys(HOME_PURCHASE_LIMITS) as HomePurchaseNumberField[]) {
+    const value = input[field];
+    if (Number.isNaN(value)) errors[field] = "required";
+    else if (value < 0) errors[field] = "negative";
+    else if (value > HOME_PURCHASE_LIMITS[field]) errors[field] = "tooLarge";
+  }
+  if (!errors.price && !errors.downPayment && centsOf(input.downPayment) > centsOf(input.price)) {
+    errors.downPayment = "downPayment";
+  }
+  if (Object.keys(errors).length > 0) return { ok: false as const, errors };
+
+  const priceCents = centsOf(input.price);
+  const downCents = centsOf(input.downPayment);
+  const loanCents = priceCents - downCents;
+  const taxes = (loan: number) => {
+    const calculation = computePurchaseTaxes({
+      price: input.price,
+      taxValue: input.taxValue,
+      loan: loan / 100,
+      region: input.region,
+      use: input.use,
+      young: input.young,
+    });
+    if (!calculation.ok) throw new Error("Purchase taxes rejected a validated input");
+    return calculation.result;
+  };
+  const financed = taxes(loanCents);
+  const cash = taxes(0);
+
+  // Each commission is charged with stamp duty at 4 % on top (verba 17.3.4). A cash purchase has
+  // no bank and pays none of them.
+  const commissions =
+    taxCentsOf(input.dossier) + taxCentsOf(input.appraisalFee) + taxCentsOf(input.otherCharges);
+  const stampOnCommissions = Math.round((commissions * HOME_PURCHASE_COSTS.stampOnCommissionsBp) / BP);
+  const bankCharges = loanCents > 0 ? commissions + stampOnCommissions : 0;
+  const registrationCents = taxCentsOf(input.registration);
+  const mortgageRegistrationCents = loanCents > 0 ? taxCentsOf(input.mortgageRegistration) : 0;
+
+  const taxesFinanced = taxCentsOf(financed.imt) + taxCentsOf(financed.stampPurchase) + taxCentsOf(financed.stampLoan);
+  const taxesCash = taxCentsOf(cash.imt) + taxCentsOf(cash.stampPurchase);
+  const costsFinanced = taxesFinanced + registrationCents + mortgageRegistrationCents + bankCharges;
+  const costsCash = taxesCash + registrationCents;
+  const totalFinanced = downCents + costsFinanced;
+  const totalCash = priceCents + costsCash;
+  const referenceCents = Math.max(priceCents, centsOf(input.taxValue));
+  const appraisalCents = centsOf(input.valuation);
+  const ltvBase = Math.min(priceCents, appraisalCents > 0 ? appraisalCents : priceCents);
+
+  return {
+    ok: true as const,
+    result: {
+      reference: referenceCents / 100,
+      imt: financed.imt,
+      stampPurchase: financed.stampPurchase,
+      stampLoan: financed.stampLoan,
+      exemption: financed.exemption,
+      youngSaving: financed.youngSaving,
+      /** The three taxes of the financed purchase. */
+      taxesTotal: taxesFinanced / 100,
+      /** Taxes as a share of the taxable value, in percent. */
+      taxRate: referenceCents > 0 ? (taxesFinanced / referenceCents) * 100 : 0,
+      loan: loanCents / 100,
+      downPayment: downCents / 100,
+      registration: registrationCents / 100,
+      mortgageRegistration: mortgageRegistrationCents / 100,
+      dossier: taxCentsOf(input.dossier) / 100,
+      appraisalFee: taxCentsOf(input.appraisalFee) / 100,
+      otherCharges: taxCentsOf(input.otherCharges) / 100,
+      stampOnCommissions: stampOnCommissions / 100,
+      /** The commissions and their stamp duty as charged: nothing for a cash purchase. */
+      bankCharges: bankCharges / 100,
+      /** Everything the deed day takes beyond the price: taxes, registration and bank charges. */
+      beyondFinanced: costsFinanced / 100,
+      /** The deed-day cash of the financed purchase: the down payment plus everything beyond it. */
+      totalFinanced: totalFinanced / 100,
+      /** The taxes of a cash purchase: purchase stamp duty only, no mortgage. */
+      imtCash: cash.imt,
+      stampPurchaseCash: cash.stampPurchase,
+      taxesCashTotal: taxesCash / 100,
+      /** Everything a cash purchase takes beyond the price: taxes and the deed's registration. */
+      beyondCash: costsCash / 100,
+      /** The cash of a cash purchase: the price plus everything beyond it. */
+      totalCash: totalCash / 100,
+      /** The loan over the lower of price and appraisal, in percent (Recomendação 1/2026). */
+      ltv: ltvBase > 0 ? (loanCents / ltvBase) * 100 : 0,
+      appraisalBelowPrice: appraisalCents > 0 && appraisalCents < priceCents,
     },
   };
 }

@@ -362,7 +362,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: Receipt,
 		subgroup: "buyingAndTaxes",
-		related: ["toolMortgage", "toolBorrowingCapacity", "toolSavingsGoal"],
+		related: ["toolMortgage", "toolBorrowingCapacity", "toolSavingsGoal", "toolYouthMortgage"],
 		footer: true,
 	},
 	{
