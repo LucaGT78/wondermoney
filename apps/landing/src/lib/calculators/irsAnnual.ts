@@ -10,9 +10,10 @@
  * 1. Rendimento coletável = gross employment income − specific deduction (art. 25.º: 8,54 × IAS,
  *    or the Social Security contributions when higher) − the minimum-existence abatement
  *    (art. 70.º, n.º 2, in its three income bands; none above 2,2 × 14 × IAS, n.º 4).
- * 2. Tax = the 2026 annual brackets on it (art. 68.º, as amended by Decreto-Lei n.º 212/2026, the
- *    table kept in payroll.ts) plus the solidarity surcharge (art. 68.º-A: 2,5 % above EUR 80 000,
- *    5 % above EUR 250 000).
+ * 2. Coleta = the 2026 annual brackets on it (art. 68.º, as amended by Decreto-Lei n.º 212/2026,
+ *    the table kept in payroll.ts). The deductions of point 3 come off that coleta; the solidarity
+ *    surcharge of art. 68.º-A (2,5 % above EUR 80 000, 5 % above EUR 250 000) is then added and is
+ *    not reduced by them, so the panel can show both without the reader's sum going wrong.
  * 3. Deductions from tax, each with its cap: dependants by age (art. 78.º-A: 600 EUR each, 126 EUR
  *    more under 3 and 300 EUR more for the second and later under 6), general family expenses
  *    (art. 78.º-B: 35 % up to 250 EUR, 45 % up to 335 EUR in a single-parent household), health
@@ -87,8 +88,14 @@ export interface IrsAnnualTables {
   readonly generalExpensesSingleParent: DeductionBand;
   readonly health: DeductionBand;
   readonly education: DeductionBand;
-  /** Rent (art. 78.º-E, n.º 1 a)) and its own limit for lower incomes (n.º 4). */
-  readonly rent: DeductionBand & { readonly lowIncomeLimitCents: number };
+  /**
+   * Rent (art. 78.º-E, n.º 1 a), n.º 4 and n.º 10), with its limit for lower incomes and the floor
+   * n.º 10 puts under it.
+   */
+  readonly rent: DeductionBand & {
+    readonly lowIncomeLimitCents: number;
+    readonly minimumLimitCents: number;
+  };
   /** Mortgage interest on loans of up to 2011 (art. 78.º-E, n.º 1 b)) and its raise (n.º 5). */
   readonly mortgageInterest: DeductionBand & { readonly lowIncomeLimitCents: number };
   readonly invoiceIva: DeductionBand;
@@ -143,7 +150,14 @@ export const IRS_ANNUAL_TABLES_2026: IrsAnnualTables = {
   generalExpensesSingleParent: { rateBp: 4500, limitCents: 33_500 },
   health: { rateBp: 1500, limitCents: 100_000 },
   education: { rateBp: 3000, limitCents: 80_000 },
-  rent: { rateBp: 1500, limitCents: 80_000, lowIncomeLimitCents: 110_000 },
+  // Lei n.º 36/2024, de 7 de agosto, raises art. 78.º-E, n.º 1 a) from 600 to 800 EUR and n.º 4 a)
+  // from 900 to 1 100 EUR, and its art. 3 phases that in at 50 % in 2025, 75 % in 2026 and 100 % in
+  // 2027: 750 and 1 050 EUR for 2026 income (700 and 1 000 in 2025, 800 and 1 100 in 2027).
+  // Decreto-Lei n.º 97/2026, de 20 de maio, adds n.º 10 (1 000 EUR), but its art. 15, n.º 1 applies
+  // it from 2027 and sets 900 EUR for 2026; n.º 10 gives way to n.º 4 whenever that gives more, so
+  // the 2026 cap is max(900, the n.º 4 taper). Both transitional norms are printed at the foot of
+  // the consolidated art. 78.º-E on the Portal das Finanças, read on 2026-12-01.
+  rent: { rateBp: 1500, limitCents: 75_000, lowIncomeLimitCents: 105_000, minimumLimitCents: 90_000 },
   mortgageInterest: { rateBp: 1500, limitCents: 29_600, lowIncomeLimitCents: 45_000 },
   invoiceIva: { rateBp: 1500, limitCents: 25_000 },
   careHomes: { rateBp: 2500, limitCents: 40_375 },
@@ -208,12 +222,18 @@ function raisedLimitCents(limitCents: number, lowIncomeLimitCents: number, colet
  * 600 EUR each, 126 EUR more for a dependant of 3 or under (n.º 2, alínea a)) and 300 EUR more for
  * the second and later ones of 6 or under (n.º 3), the two extras never cumulative (n.º 4). A
  * missing age counts as over 6.
+ *
+ * The article does not say which dependant is the "second", so the ages are ordered oldest first
+ * before the reduction: that never loses the household money (an under-6 child then takes the
+ * 300 EUR where it can) and leaves the result the same however the ages were typed.
  */
 export function dependantDeductionCents(
   ages: readonly number[],
   tables: IrsAnnualTables = IRS_ANNUAL_TABLES_2026,
 ): number {
-  return ages.reduce((total, age, index) => {
+  const adult = (value: number) => (Number.isFinite(value) ? value : Number.POSITIVE_INFINITY);
+  const ordered = [...ages].sort((a, b) => adult(b) - adult(a));
+  return ordered.reduce((total, age, index) => {
     const known = Number.isFinite(age);
     const under3 = known && age <= tables.dependantUnder3MaxAge ? tables.dependantUnder3ExtraCents : 0;
     const secondUnder6 =
@@ -233,9 +253,15 @@ export function generalExpensesBand(
   return singleParent ? tables.generalExpensesSingleParent : tables.generalExpenses;
 }
 
-/** The cap on the rent deduction (art. 78.º-E, n.º 1 a) and n.º 4), in cents. */
+/**
+ * The cap on the rent deduction for the year's tables, in cents: the n.º 4 taper of art. 78.º-E
+ * (1 050 EUR down to 750 EUR in 2026), raised to n.º 10's figure for the year whenever the taper
+ * falls below it (900 EUR in 2026, 1 000 EUR from 2027, by Decreto-Lei n.º 97/2026, art. 15, n.º 1).
+ * It is its own wrapper because, unlike the mortgage-interest pair, this cap has that floor.
+ */
 export function rentLimitCents(coletavelCents: number, tables: IrsAnnualTables = IRS_ANNUAL_TABLES_2026): number {
-  return raisedLimitCents(tables.rent.limitCents, tables.rent.lowIncomeLimitCents, coletavelCents);
+  const tapered = raisedLimitCents(tables.rent.limitCents, tables.rent.lowIncomeLimitCents, coletavelCents);
+  return Math.max(tapered, tables.rent.minimumLimitCents);
 }
 
 /** The cap on the mortgage-interest deduction (art. 78.º-E, n.º 1 b) and n.º 5), in cents. */
@@ -283,7 +309,9 @@ export function solidaritySurchargeCents(
   return Math.round((low * lowBp) / 10_000 + (high * highBp) / 10_000);
 }
 
-export const IRS_ANNUAL_LIMITS = { amount: 10_000_000, dependants: 10 } as const;
+// The ceiling for every amount is high enough to reach art. 68.º-A's 250 000 EUR step, so the top
+// surcharge the guide describes can be seen from the page.
+export const IRS_ANNUAL_LIMITS = { amount: 1_000_000, dependants: 10 } as const;
 
 export type IrsAnnualField =
   | "grossAnnual" | "withholding" | "socialSecurity" | "dependants"
@@ -328,9 +356,15 @@ export interface IrsAnnualDeductions {
   cappedSumCents: number;
   /** That sum's cap for this income, or null when it has none. */
   limitCents: number | null;
-  /** What the tax actually loses: the sum above cut to the cap and to the tax itself. */
+  /** What the coleta actually loses: the sum above cut to the cap and to the coleta itself. */
   appliedCents: number;
+  /** The deductions whose own cap cut them, with what the expense would have given uncapped. */
+  cuts: ReadonlyArray<{ readonly field: CappedDeductionField; readonly requestedCents: number; readonly appliedCents: number }>;
 }
+
+/** The deductions with a cap of their own, which the page can name one by one. */
+export type CappedDeductionField =
+  | "generalExpenses" | "health" | "education" | "rent" | "mortgageInterest" | "careHomes" | "invoiceIva";
 
 export interface IrsAnnualResult {
   grossCents: number;
@@ -339,12 +373,14 @@ export interface IrsAnnualResult {
   minimumExistenceAbatementCents: number;
   /** Rendimento coletável, the income the brackets are applied to. */
   taxableIncomeCents: number;
-  /** Imposto sobre o rendimento coletável, before any deduction from tax. */
-  bracketTaxCents: number;
-  solidarityCents: number;
-  taxBeforeDeductionsCents: number;
+  /** Coleta: the art. 68.º brackets on it, before the deductions from tax. */
+  coletaCents: number;
   deductions: IrsAnnualDeductions;
-  /** IRS devido: what the year's tax comes to after the deductions from tax. */
+  /** The coleta less the deductions from tax: art. 68.º's tax for the year. */
+  taxAfterDeductionsCents: number;
+  /** The art. 68.º-A surcharge, which the deductions do not reduce. */
+  solidarityCents: number;
+  /** IRS devido: the art. 68.º tax plus the surcharge. */
   taxCents: number;
   withholdingCents: number;
   /** Positive: still to pay. Negative: refunded. */
@@ -372,12 +408,19 @@ export const IRS_ANNUAL_EXAMPLE: IrsAnnualInput = {
   invoiceIva: 0,
 };
 
-const toCents = (euros: number) => Math.round(euros * 100);
+/** A blank amount reads as zero, as in the site's other calculators; only the income is required. */
+const amountCents = (euros: number) => (Number.isFinite(euros) ? Math.round(euros * 100) : 0);
 
-function checkAmount(value: number, allowZero: boolean): FieldError | undefined {
-  if (Number.isNaN(value)) return "required";
+/** The income is the one field that must be a number; every other amount may be left blank. */
+function checkIncome(value: number): FieldError | undefined {
+  if (!Number.isFinite(value) || value === 0) return "required";
   if (value < 0) return "negative";
-  if (value === 0 && !allowZero) return "required";
+  return value > IRS_ANNUAL_LIMITS.amount ? "tooLarge" : undefined;
+}
+
+function checkAmount(value: number): FieldError | undefined {
+  if (!Number.isFinite(value)) return undefined;
+  if (value < 0) return "negative";
   return value > IRS_ANNUAL_LIMITS.amount ? "tooLarge" : undefined;
 }
 
@@ -387,9 +430,9 @@ export function validateIrsAnnual(input: IrsAnnualInput): Partial<Record<IrsAnnu
     if (error) errors[field] = error;
   };
 
-  set("grossAnnual", checkAmount(input.grossAnnual, false));
+  set("grossAnnual", checkIncome(input.grossAnnual));
   for (const field of ["withholding", "socialSecurity"] as const) {
-    set(field, checkAmount(input[field], true));
+    set(field, checkAmount(input[field]));
   }
   if (input.dependantAges.length > IRS_ANNUAL_LIMITS.dependants) set("dependants", "tooLarge");
   // An age can be left empty (a dependant over 6), but not be fractional or beyond a lifetime.
@@ -398,7 +441,7 @@ export function validateIrsAnnual(input: IrsAnnualInput): Partial<Record<IrsAnnu
   );
   if (badAge) set("dependants", "whole");
   for (const field of ["generalExpenses", "health", "education", "rent", "mortgageInterest", "careHomes", "alimony", "invoiceIva"] as const) {
-    set(field, checkAmount(input[field], true));
+    set(field, checkAmount(input[field]));
   }
   return errors;
 }
@@ -407,45 +450,56 @@ export function computeIrsAnnual(input: IrsAnnualInput, tables: IrsAnnualTables 
   const errors = validateIrsAnnual(input);
   if (Object.keys(errors).length > 0) return { ok: false as const, errors };
 
-  const grossCents = toCents(input.grossAnnual);
-  const socialSecurityCents = toCents(input.socialSecurity);
-  const withholdingCents = toCents(input.withholding);
+  const grossCents = amountCents(input.grossAnnual);
+  const socialSecurityCents = amountCents(input.socialSecurity);
+  const withholdingCents = amountCents(input.withholding);
 
   // Art. 25.º: the deduction is taken up to the income's amount, never past it.
   const specificCents = Math.min(grossCents, specificDeductionCents(tables.iasCents, socialSecurityCents));
   const abatementCents = minimumExistenceAbatementCents(grossCents, specificCents, tables);
   const taxableIncomeCents = Math.max(0, grossCents - specificCents - abatementCents);
 
-  const bracketTaxCents = annualBracketTaxCents(taxableIncomeCents);
-  const solidarityCents = solidaritySurchargeCents(taxableIncomeCents, tables);
-  const taxBeforeDeductionsCents = bracketTaxCents + solidarityCents;
+  // Art. 68.º alone: the deductions from tax come off this, and art. 68.º-A is added afterwards.
+  const coletaCents = annualBracketTaxCents(taxableIncomeCents);
 
-  const deductionOf = (valueCents: number, deduction: { rateBp: number; limitCents: number }) =>
-    Math.min(Math.round((valueCents * deduction.rateBp) / 10_000), deduction.limitCents);
+  const cuts: Array<{ field: CappedDeductionField; requestedCents: number; appliedCents: number }> = [];
+  const deductionOf = (
+    field: CappedDeductionField,
+    valueCents: number,
+    deduction: { rateBp: number; limitCents: number },
+  ) => {
+    const requestedCents = Math.round((valueCents * deduction.rateBp) / 10_000);
+    const appliedCents = Math.min(requestedCents, deduction.limitCents);
+    if (appliedCents < requestedCents) cuts.push({ field, requestedCents, appliedCents });
+    return appliedCents;
+  };
 
   const dependantsCents = dependantDeductionCents(input.dependantAges, tables);
-  const generalExpensesCents = deductionOf(toCents(input.generalExpenses), generalExpensesBand(input.singleParent, tables));
-  const healthCents = deductionOf(toCents(input.health), tables.health);
-  const educationCents = deductionOf(toCents(input.education), tables.education);
-  const rentCents = deductionOf(toCents(input.rent), {
+  const generalExpensesCents = deductionOf("generalExpenses", amountCents(input.generalExpenses), generalExpensesBand(input.singleParent, tables));
+  const healthCents = deductionOf("health", amountCents(input.health), tables.health);
+  const educationCents = deductionOf("education", amountCents(input.education), tables.education);
+  const rentCents = deductionOf("rent", amountCents(input.rent), {
     rateBp: tables.rent.rateBp,
     limitCents: rentLimitCents(taxableIncomeCents, tables),
   });
-  const mortgageInterestCents = deductionOf(toCents(input.mortgageInterest), {
+  const mortgageInterestCents = deductionOf("mortgageInterest", amountCents(input.mortgageInterest), {
     rateBp: tables.mortgageInterest.rateBp,
     limitCents: mortgageInterestLimitCents(taxableIncomeCents, tables),
   });
-  const careHomesCents = deductionOf(toCents(input.careHomes), tables.careHomes);
-  const alimonyCents = Math.round((toCents(input.alimony) * tables.alimony.rateBp) / 10_000);
-  const invoiceCents = deductionOf(toCents(input.invoiceIva), tables.invoiceIva);
+  const careHomesCents = deductionOf("careHomes", amountCents(input.careHomes), tables.careHomes);
+  // Alimony has no cap of its own (art. 83.º-A), so it never appears in the capped lines.
+  const alimonyCents = Math.round((amountCents(input.alimony) * tables.alimony.rateBp) / 10_000);
+  const invoiceCents = deductionOf("invoiceIva", amountCents(input.invoiceIva), tables.invoiceIva);
 
   const cappedSumCents =
     healthCents + educationCents + rentCents + mortgageInterestCents + careHomesCents + alimonyCents + invoiceCents;
   const limitCents = deductionLimitCents(taxableIncomeCents, input.dependantAges.length, tables);
   const cappedCents = limitCents === null ? cappedSumCents : Math.min(cappedSumCents, limitCents);
   const deductionsWantedCents = dependantsCents + generalExpensesCents + cappedCents;
-  const appliedCents = Math.min(deductionsWantedCents, taxBeforeDeductionsCents);
-  const taxCents = taxBeforeDeductionsCents - appliedCents;
+  const appliedCents = Math.min(deductionsWantedCents, coletaCents);
+  const taxAfterDeductionsCents = coletaCents - appliedCents;
+  const solidarityCents = solidaritySurchargeCents(taxableIncomeCents, tables);
+  const taxCents = taxAfterDeductionsCents + solidarityCents;
   const balanceCents = taxCents - withholdingCents;
 
   return {
@@ -456,9 +510,7 @@ export function computeIrsAnnual(input: IrsAnnualInput, tables: IrsAnnualTables 
       specificDeductionCents: specificCents,
       minimumExistenceAbatementCents: abatementCents,
       taxableIncomeCents,
-      bracketTaxCents,
-      solidarityCents,
-      taxBeforeDeductionsCents,
+      coletaCents,
       deductions: {
         dependantsCents,
         generalExpensesCents,
@@ -472,7 +524,10 @@ export function computeIrsAnnual(input: IrsAnnualInput, tables: IrsAnnualTables 
         cappedSumCents,
         limitCents,
         appliedCents,
+        cuts,
       },
+      taxAfterDeductionsCents,
+      solidarityCents,
       taxCents,
       withholdingCents,
       balanceCents,

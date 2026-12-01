@@ -15,6 +15,7 @@ import {
   solidaritySurchargeCents,
   validateIrsAnnual,
   type IrsAnnualInput,
+  type IrsAnnualTables,
 } from "./irsAnnual";
 
 /** The example with nothing filled in: a year of salary and no other input. */
@@ -56,7 +57,7 @@ describe("the 2026 figures", () => {
     expect(generalExpenses).toEqual({ rateBp: 3500, limitCents: 25_000 });
     expect(health).toEqual({ rateBp: 1500, limitCents: 100_000 });
     expect(education).toEqual({ rateBp: 3000, limitCents: 80_000 });
-    expect(rent).toEqual({ rateBp: 1500, limitCents: 80_000, lowIncomeLimitCents: 110_000 });
+    expect(rent).toEqual({ rateBp: 1500, limitCents: 75_000, lowIncomeLimitCents: 105_000, minimumLimitCents: 90_000 });
     expect(mortgageInterest).toEqual({ rateBp: 1500, limitCents: 29_600, lowIncomeLimitCents: 45_000 });
     expect(invoiceIva).toEqual({ rateBp: 1500, limitCents: 25_000 });
     expect(dependantCents).toBe(60_000);
@@ -91,7 +92,7 @@ describe("the minimum-existence abatement (art. 70.º)", () => {
     expect(minimumExistenceAbatementCents(1_288_000, specific)).toBe(1_288_000 - specific - generalIncome);
     const atReference = compute({ grossAnnual: 12_880, socialSecurity: 1_416.8 });
     expect(atReference.taxableIncomeCents).toBe(generalIncome);
-    expect(atReference.bracketTaxCents).toBe(25_000);
+    expect(atReference.coletaCents).toBe(25_000);
     // The 250 € of general expenses cancel exactly that tax: no IRS at the reference value.
     expect(compute({ grossAnnual: 12_880, socialSecurity: 1_416.8, generalExpenses: 8_000 }).taxCents).toBe(0);
   });
@@ -130,7 +131,22 @@ describe("the tax before deductions", () => {
   it("charges nothing on a taxable income the minimum existence has cancelled", () => {
     const result = compute({ grossAnnual: 8_000, socialSecurity: 880 });
     expect(result.taxableIncomeCents).toBe(0);
-    expect(result.taxBeforeDeductionsCents).toBe(0);
+    expect(result.coletaCents).toBe(0);
+  });
+
+  it("adds the solidarity surcharge after the deductions, which do not reduce it (art. 68.º-A)", () => {
+    const high = compute({ grossAnnual: 300_000, socialSecurity: 33_000, health: 7_000, rent: 12_000 });
+    expect(high.taxAfterDeductionsCents).toBe(high.coletaCents - high.deductions.appliedCents);
+    expect(high.taxCents).toBe(high.taxAfterDeductionsCents + high.solidarityCents);
+    // Without any deduction from tax the sum is clean, which is what the panel shows row by row.
+    const plain = compute({ grossAnnual: 300_000, socialSecurity: 33_000 });
+    expect(plain.deductions.appliedCents).toBe(0);
+    expect(plain.taxCents).toBe(plain.coletaCents + plain.solidarityCents);
+    // 5 % above 250 000 € and 2,5 % between 80 000 € and 250 000 € of taxable income.
+    expect(plain.taxableIncomeCents).toBeGreaterThan(25_000_000);
+    expect(plain.solidarityCents).toBe(
+      Math.round((25_000_000 - 8_000_000) * 0.025 + (plain.taxableIncomeCents - 25_000_000) * 0.05),
+    );
   });
 
   it("adds the solidarity surcharge above 80 000 € (art. 68.º-A)", () => {
@@ -177,7 +193,7 @@ describe("the deductions from tax", () => {
     expect(result.deductions.generalExpensesCents).toBe(25_000);
     expect(result.deductions.healthCents).toBe(100_000);
     expect(result.deductions.educationCents).toBe(80_000);
-    expect(result.deductions.rentCents).toBe(80_000);
+    expect(result.deductions.rentCents).toBe(90_000);
     expect(result.deductions.mortgageInterestCents).toBe(29_600);
     expect(result.deductions.careHomesCents).toBe(40_375);
     expect(result.deductions.alimonyCents).toBe(2_000_000);
@@ -207,14 +223,20 @@ describe("the deductions from tax", () => {
     expect(dependantDeductionCents([])).toBe(0);
     expect(dependantDeductionCents([9])).toBe(60_000);
     expect(dependantDeductionCents([2])).toBe(72_600);
-    expect(dependantDeductionCents([2, 12])).toBe(72_600 + 60_000);
+    expect(dependantDeductionCents([2, 12])).toBe(60_000 + 90_000);
     expect(dependantDeductionCents([12, 4])).toBe(60_000 + 90_000);
     expect(dependantDeductionCents([12, 2])).toBe(60_000 + 90_000);
-    // Three children of 5, 8 and 1: only the first two are within the second-and-later rule.
-    expect(dependantDeductionCents([5, 8, 1])).toBe(60_000 + 60_000 + 90_000);
+    // Children of 8, 5 and 1: the two under 6 take the 300 € each, whatever order they come in.
+    expect(dependantDeductionCents([5, 8, 1])).toBe(60_000 + 90_000 + 90_000);
     // A missing age counts as over 6.
     expect(dependantDeductionCents([Number.NaN])).toBe(60_000);
     expect(compute({ grossAnnual: 30_000, dependantAges: [12, 3] }).deductions.dependantsCents).toBe(150_000);
+    // The order the ages are typed in must not change the deduction: 1 500 € either way, the
+    // higher of the two readings, because the article does not say which dependant is the second.
+    expect(dependantDeductionCents([9, 2])).toBe(150_000);
+    expect(dependantDeductionCents([2, 9])).toBe(150_000);
+    expect(dependantDeductionCents([2, 9, 12])).toBe(150_000 + 60_000);
+    expect(dependantDeductionCents([12, 9, 2])).toBe(150_000 + 60_000);
   });
 
   it("takes 45 % of the general expenses up to 335 € in a single-parent household (art. 78.º-B, n.º 9)", () => {
@@ -235,14 +257,36 @@ describe("the deductions from tax", () => {
     expect(compute({ grossAnnual: 30_000, careHomes: 5_000 }).deductions.careHomesCents).toBe(40_375);
   });
 
-  it("raises the rent and interest limits for the lowest incomes (art. 78.º-E, n.º 4 and 5)", () => {
-    expect(rentLimitCents(834_200)).toBe(110_000);
-    expect(rentLimitCents(3_000_000)).toBe(80_000);
-    expect(rentLimitCents(9_000_000)).toBe(80_000);
-    // Halfway along the taper, the limit is halfway between 1 100 € and 800 €.
+  it("uses the rent cap of 2026, not the one the law reaches in 2027", () => {
+    // Lei n.º 36/2024 raises art. 78.º-E, n.º 1 a) from 600 € to 800 € and n.º 4 a) from 900 € to
+    // 1 100 €, at 50 % in 2025, 75 % in 2026 and 100 % in 2027 (its art. 3): 750 and 1 050 for 2026.
+    expect(rentLimitCents(0)).toBe(105_000);
+    expect(rentLimitCents(834_200)).toBe(105_000);
+    // Decreto-Lei n.º 97/2026, art. 15, n.º 1 gives n.º 10's 1 000 € only from 2027 and sets 900 €
+    // for 2026, so the taper (750 at 30 000 €) never falls below 900 €.
+    expect(rentLimitCents(3_000_000)).toBe(90_000);
+    expect(rentLimitCents(9_000_000)).toBe(90_000);
+    // Halfway along the taper: halfway between 1 050 € and 750 € is 900 €, the floor exactly.
     const halfway = Math.round(834_200 + (3_000_000 - 834_200) / 2);
-    expect(rentLimitCents(halfway)).toBe(95_000);
+    expect(rentLimitCents(halfway)).toBe(90_000);
+    // A quarter of the way in, the taper is still above the floor: 975 €.
+    const quarter = Math.round(834_200 + (3_000_000 - 834_200) / 4);
+    expect(rentLimitCents(quarter)).toBe(97_500);
+    // The same income on the 2027 tables (800/1 100 with 1 000 floor) is a different figure, so a
+    // stale year cannot pass: this is what the page would show if the phase-in were ignored.
+    const tables2027: IrsAnnualTables = {
+      ...IRS_ANNUAL_TABLES_2026,
+      rent: { rateBp: 1500, limitCents: 80_000, lowIncomeLimitCents: 110_000, minimumLimitCents: 100_000 },
+    };
+    expect(rentLimitCents(3_000_000, tables2027)).toBe(100_000);
+    expect(compute({ grossAnnual: 21_000, socialSecurity: 2_310, rent: 9_600 }).deductions.rentCents).toBe(93_820);
+    expect(computeIrsAnnual({ ...base, grossAnnual: 21_000, socialSecurity: 2_310, rent: 9_600 }, tables2027))
+      .toMatchObject({ ok: true, result: { deductions: { rentCents: 100_000 } } });
+  });
+
+  it("raises the mortgage-interest limit for lower incomes, with no floor (art. 78.º-E, n.º 5)", () => {
     expect(mortgageInterestLimitCents(0)).toBe(45_000);
+    expect(mortgageInterestLimitCents(834_200)).toBe(45_000);
     expect(mortgageInterestLimitCents(3_000_000)).toBe(29_600);
     expect(mortgageInterestLimitCents(4_000_000)).toBe(29_600);
   });
@@ -275,8 +319,8 @@ describe("the deductions from tax", () => {
 
   it("never exceeds the tax itself, which only the withholding can refund (art. 78.º, n.º 3)", () => {
     const result = compute({ grossAnnual: 12_000, socialSecurity: 1_320, health: 10_000, withholding: 0 });
-    expect(result.taxBeforeDeductionsCents).toBeGreaterThanOrEqual(0);
-    expect(result.deductions.appliedCents).toBeLessThanOrEqual(result.taxBeforeDeductionsCents);
+    expect(result.coletaCents).toBeGreaterThanOrEqual(0);
+    expect(result.deductions.appliedCents).toBeLessThanOrEqual(result.coletaCents);
     expect(result.taxCents).toBe(0);
     expect(result.balanceCents).toBe(0);
   });
@@ -309,20 +353,26 @@ describe("the settlement", () => {
     expect(result.minimumExistenceAbatementCents).toBe(0);
     expect(result.taxableIncomeCents).toBe(1_641_291);
     // 8 342 × 12,2 % + 4 245 × 15,2 % + 3 825,91 × 20,7 %, rounded once at the end.
-    expect(result.bracketTaxCents).toBe(Math.round(101_772.4 + 64_524 + 79_196.337));
-    expect(result.bracketTaxCents).toBe(245_493);
+    expect(result.coletaCents).toBe(Math.round(101_772.4 + 64_524 + 79_196.337));
+    expect(result.coletaCents).toBe(245_493);
     // 600 € per dependant, 250 € of general expenses, 120 € of health, 180 € of education and
     // the rent: 15 % of 9 600 € cut to that income's own limit of 988,20 €.
     expect(result.deductions.dependantsCents).toBe(60_000);
     expect(result.deductions.generalExpensesCents).toBe(25_000);
     expect(result.deductions.healthCents).toBe(12_000);
     expect(result.deductions.educationCents).toBe(18_000);
-    expect(result.deductions.rentCents).toBe(98_820);
-    expect(result.deductions.appliedCents).toBe(60_000 + 25_000 + 12_000 + 18_000 + 98_820);
-    expect(result.taxCents).toBe(245_493 - 213_820);
-    expect(result.balanceCents).toBe(31_673 - 235_438);
-    expect(result.monthlyBalanceCents).toBe(-16_980);
-    expect(result.effectiveRateBp).toBe(151);
+    // The rent: 15 % of 9 600 € cut to that income's own cap, 938,20 € (art. 78.º-E, n.º 4 in 2026).
+    expect(result.deductions.rentCents).toBe(93_820);
+    expect(result.deductions.cuts).toEqual([
+      // 35 % of 8 000 € cut to 250 €, and 15 % of 9 600 € cut to this income's 938,20 €.
+      { field: "generalExpenses", requestedCents: 280_000, appliedCents: 25_000 },
+      { field: "rent", requestedCents: 144_000, appliedCents: 93_820 },
+    ]);
+    expect(result.deductions.appliedCents).toBe(60_000 + 25_000 + 12_000 + 18_000 + 93_820);
+    expect(result.taxCents).toBe(245_493 - 208_820);
+    expect(result.balanceCents).toBe(36_673 - 235_438);
+    expect(result.monthlyBalanceCents).toBe(-16_564);
+    expect(result.effectiveRateBp).toBe(175);
   });
 
   it("keeps the page's own example valid", () => {
@@ -348,6 +398,19 @@ describe("invalid input", () => {
     ).toBe("tooLarge");
     expect(validateIrsAnnual({ ...base, dependantAges: [Number.NaN] }).dependants).toBeUndefined();
     expect(validateIrsAnnual({ ...base, rent: IRS_ANNUAL_LIMITS.amount + 1 }).rent).toBe("tooLarge");
+  });
+
+  it("reads a blank amount as zero and keeps the estimate alive", () => {
+    const blank = { ...base, generalExpenses: Number.NaN, health: Number.NaN, rent: Number.NaN };
+    expect(validateIrsAnnual(blank)).toEqual({});
+    const result = computeIrsAnnual(blank);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.result.deductions.rentCents).toBe(0);
+      expect(result.result.deductions.healthCents).toBe(0);
+    }
+    // The income itself is still the one number the page needs.
+    expect(validateIrsAnnual({ ...base, grossAnnual: Number.NaN }).grossAnnual).toBe("required");
   });
 
   it("returns the errors instead of a result", () => {

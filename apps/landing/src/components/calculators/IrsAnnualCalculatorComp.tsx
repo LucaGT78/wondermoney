@@ -170,12 +170,17 @@ function IrsAnnualCalculator() {
                   ? [{ label: t(k("result.minimumExistence")), value: `−${money(result.minimumExistenceAbatementCents)}`, id: "irsAnnual-minimum" }]
                   : []),
                 { label: t(k("result.taxableIncome")), value: money(result.taxableIncomeCents), id: "irsAnnual-taxable" },
-                { label: t(k("result.taxBeforeDeductions")), value: money(result.taxBeforeDeductionsCents), id: "irsAnnual-coleta" },
-                ...(result.solidarityCents > 0
-                  ? [{ label: t(k("result.solidarity")), value: money(result.solidarityCents), id: "irsAnnual-solidarity" }]
-                  : []),
+                { label: t(k("result.coleta")), value: money(result.coletaCents), id: "irsAnnual-coleta" },
                 { label: t(k("result.deductionsFromTax")), value: `−${money(result.deductions.appliedCents)}`, id: "irsAnnual-deductions" },
-                { label: t(k("result.tax")), value: money(result.taxCents), id: "irsAnnual-tax" },
+                { label: t(k("result.tax")), value: money(result.taxAfterDeductionsCents), id: "irsAnnual-tax" },
+                // The solidarity surcharge of art. 68.º-A is not a deduction, so it comes after and is
+                // shown on its own line, with the total that adds it.
+                ...(result.solidarityCents > 0
+                  ? [
+                      { label: t(k("result.solidarity")), value: `+${money(result.solidarityCents)}`, id: "irsAnnual-solidarity" },
+                      { label: t(k("result.totalTax")), value: money(result.taxCents), id: "irsAnnual-totalTax" },
+                    ]
+                  : []),
                 { label: t(k("result.withheld")), value: `−${money(result.withholdingCents)}`, id: "irsAnnual-withheld" },
                 {
                   label: settled
@@ -203,6 +208,25 @@ function IrsAnnualCalculator() {
             <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>
           )}
         </div>
+        {result && result.deductions.cuts.length > 0 && (
+          <div className="rounded-md bg-muted p-3">
+            <p className="text-sm font-medium text-foreground">{t(k("result.cutsTitle"))}</p>
+            <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+              {result.deductions.cuts.map((cut) => (
+                <li key={cut.field} className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span>{t(k(`fields.${cut.field}`))}</span>
+                  <span className="font-mono text-foreground">
+                    {"−"}
+                    {money(cut.appliedCents)}{" "}
+                    <span className="font-sans text-muted-foreground">
+                      {t(k("result.cutFrom"), { requested: money(cut.requestedCents) })}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {result && (
           <>
             {deductionsCut && (
