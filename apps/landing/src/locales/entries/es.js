@@ -2745,11 +2745,11 @@ self.__WM_TRANSLATIONS__.es = {
         "downPayment": "El dinero que pagas de tu bolsillo. El resto es la hipoteca, que lleva un 0,6 % de timbre.",
         "cashPurchase": "Márcalo para ver el día de la escritura sin banco: el precio completo, sin hipoteca, sin tasación y sin gastos del banco.",
         "valuation": "El valor que el tasador del banco da al inmueble. No tributa; solo fija el porcentaje de financiación, que los bancos miden sobre el menor entre precio y tasación.",
-        "registration": "250 € para registrar una compra (Regulamento Emolumentar, art. 21.º, n.º 2.12).",
-        "mortgageRegistration": "Otros 250 € si el banco registra la hipoteca a la vez: el n.º 2.1 cobra 500 € por los dos.",
-        "dossier": "La comisión de estudio del banco: 290 € en la CGD (tarifa en vigor desde el 2026-10-01). Comprueba la tarifa de tu banco.",
-        "appraisalFee": "La tasación que encarga el banco: 230 € en la CGD y en Millennium bcp.",
-        "otherCharges": "Lo que el banco cobre por lo demás, como la formalización del contrato (195 € en la CGD)."
+        "registration": "{{registration}} para registrar una compra (Regulamento Emolumentar, art. 21.º, n.º 2.12).",
+        "mortgageRegistration": "Otros {{mortgageRegistration}} si el banco registra la hipoteca a la vez: el n.º 2.1 cobra {{registrationBoth}} por los dos.",
+        "dossier": "La comisión de estudio del banco: {{dossier}} en la CGD (tarifa en vigor desde el 2026-10-01). Comprueba la tarifa de tu banco.",
+        "appraisalFee": "La tasación que encarga el banco: {{appraisalFee}} en la CGD y en Millennium bcp.",
+        "otherCharges": "Lo que el banco cobre por lo demás, como la formalización del contrato ({{otherCharges}} en la CGD)."
       },
       "regions": {
         "mainland": "Portugal continental",
@@ -2806,9 +2806,9 @@ self.__WM_TRANSLATIONS__.es = {
         "methodBase": "La base del impuesto es el mayor entre el precio de compra y el valor patrimonial (VPT).",
         "methodImt": "En la vivienda, el IMT es la base multiplicada por el tipo de su tramo menos una cantidad fija a deducir que lo hace progresivo. Por encima del último tramo progresivo el tipo se aplica a todo el valor sin deducción. Las fincas rústicas pagan el 5 % y los demás inmuebles urbanos o terrenos el 6,5 %.",
         "methodStamp": "El Impuesto del Timbre es el 0,8 % de la base en la compra (verba 1.1) y, si pides hipoteca, el 0,6 % del importe prestado (verba 17.1.3, préstamos de cinco años o más).",
-        "methodRegistration": "El registro de la compra es un arancel fijo de 250 €, y registrar la hipoteca a la vez lo sube a 500 €: 250 € por cada uno (Regulamento Emolumentar dos Registos e Notariado, art. 21.º, n.os 2.12 y 2.1).",
+        "methodRegistration": "El registro de la compra es un arancel fijo de {{registrationDefault}}, y registrar la hipoteca a la vez lo sube a {{registrationBothDefault}}: {{mortgageRegistrationDefault}} por cada uno (Regulamento Emolumentar dos Registos e Notariado, art. 21.º, n.os 2.12 y 2.1).",
         "methodCommissions": "Las comisiones del banco son precios suyos, no impuestos: la comisión de estudio, la tasación y lo que cobre por lo demás, con un 4 % de Impuesto del Timbre encima (verba 17.3.4). En una compra al contado no hay banco, así que no pagas nada de eso ni tasación.",
-        "methodRounding": "El IMT y cada timbre se redondean al céntimo por separado, como los liquida Hacienda. El timbre sobre intereses no está incluido.",
+        "methodRounding": "El IMT y cada timbre se redondean al céntimo por separado, como los liquida Hacienda. El timbre sobre intereses no está incluido. El tipo medio divide los impuestos por el valor para el impuesto, pero el timbre de la hipoteca se cobra sobre el préstamo, así que las dos bases difieren en cuanto hay entrada.",
         "methodTotal": "El total del día de la escritura suma la entrada a todos los impuestos, registros y gastos del banco. El precio en sí va al vendedor: el banco paga en la escritura la parte que financia, así que lo que sale de tu cuenta es la entrada más los gastos.",
         "tableTitle": "Tabla del IMT {{year}}: vivienda habitual y permanente, continente",
         "tableAbove": "Valores superiores",
@@ -2829,7 +2829,7 @@ self.__WM_TRANSLATIONS__.es = {
         "assumptionScope": "La estimación cubre inmuebles en Portugal, sea cual sea tu país de residencia: IMT, timbre de la compra y de la hipoteca, el registro de ambos, la tasación y las comisiones del banco con su timbre. Es educativa y no es asesoramiento fiscal.",
         "assumptionYoung": "La exención para jóvenes (35 años o menos, primera vivienda habitual y permanente, condiciones cumplidas el día de la escritura, casa mantenida como residencia permanente) es una opción aparte y solo entra si la marcas. Es total hasta {{youngFull}} y parcial hasta {{youngPartial}}. La exención del timbre de la compra (Código del Impuesto del Timbre, art. 7.º-A) es una deducción limitada al 0,8 % del límite de la exención total, así que por encima pagas el 0,8 % solo sobre el exceso. El timbre de la hipoteca se sigue cobrando.",
         "assumptionLoan": "El timbre de la hipoteca supone un préstamo de cinco años o más y se cobra siempre. La hipoteca es el precio menos la entrada.",
-        "assumptionCharges": "Los gastos del banco parten de la tarifa de Caixa Geral de Depósitos en vigor desde el {{cgdDate}}: estudio 290 €, tasación 230 €, formalización del contrato 195 €. Millennium bcp cobra 230 € por la tasación de un inmueble residencial (tarifa en vigor desde el {{millenniumDate}}). Cada banco publica su tarifa, así que edita cada campo. El timbre sobre las comisiones es del 4 % (verba 17.3.4).",
+        "assumptionCharges": "Los gastos del banco parten de la tarifa de Caixa Geral de Depósitos en vigor desde el {{cgdDate}}: estudio {{dossierDefault}}, tasación {{appraisalDefault}}, formalización del contrato {{otherChargesDefault}}. Millennium bcp cobra {{millenniumAppraisalDefault}} por la tasación de un inmueble residencial (tarifa en vigor desde el {{millenniumDate}}). Cada banco publica su tarifa, así que edita cada campo. El timbre sobre las comisiones es del 4 % (verba 17.3.4).",
         "assumptionNotIncludedTerm": "No incluido",
         "assumptionNotIncludedBody": "La escritura en sí (escritura pública o documento particular autenticado) y los honorarios del notario o del abogado, la mudanza y los muebles, el IMI que empiezas a pagar el año siguiente, los seguros, la comunidad y el timbre sobre intereses o sobre otros servicios del banco.",
         "assumptionIslands": "En Azores y Madeira la calculadora usa los límites regionales de las tablas IV a VI del Ofício Circulado 40129/2026, con los mismos tipos que el continente.",
@@ -2837,10 +2837,10 @@ self.__WM_TRANSLATIONS__.es = {
           "vpt": "VPT",
           "stampPurchase": "Timbre de la compra",
           "stampLoan": "Timbre de la hipoteca",
-          "registration": "Registro",
           "commissions": "Comisiones",
           "stampOnCommissions": "Timbre de las comisiones",
-          "bankCharges": "Comisiones del banco"
+          "bankCharges": "Comisiones del banco",
+          "registrationTotal": "Registro en total"
         },
         "terms": {
           "base": "Valor para el impuesto",

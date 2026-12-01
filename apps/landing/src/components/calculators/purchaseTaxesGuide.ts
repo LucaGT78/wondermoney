@@ -82,6 +82,16 @@ export function buildPurchaseTaxesGuide(locale: Lang) {
     exempt: money(ownPermanentExemptionLimit("mainland")),
     youngFull: money(young.full),
     youngPartial: money(young.partial),
+    // The published emoluments and charge defaults, as the prose quotes them.
+    registrationDefault: money(HOME_PURCHASE_COSTS.registration.purchase),
+    mortgageRegistrationDefault: money(HOME_PURCHASE_COSTS.registration.mortgage),
+    registrationBothDefault: money(
+      HOME_PURCHASE_COSTS.registration.purchase + HOME_PURCHASE_COSTS.registration.mortgage,
+    ),
+    dossierDefault: money(HOME_PURCHASE_COSTS.bankCharges.dossier),
+    appraisalDefault: money(HOME_PURCHASE_COSTS.bankCharges.appraisal),
+    otherChargesDefault: money(HOME_PURCHASE_COSTS.bankCharges.other),
+    millenniumAppraisalDefault: money(HOME_PURCHASE_COSTS.millenniumAppraisal),
   };
 
   const rate = (bp: number) => formatPercent(locale, bp / 100, { decimals: bp % 100 ? 1 : 0 });
@@ -98,7 +108,7 @@ export function buildPurchaseTaxesGuide(locale: Lang) {
     { label: tool("result.imt"), value: values.imt, amount: imt, icon: Landmark },
     { label: tool("result.stampPurchase"), value: values.stampPurchase, amount: stampPurchase, icon: Stamp },
     { label: tool("result.stampLoan"), value: values.stampLoan, amount: stampLoan, icon: Stamp },
-    { label: guide("labels.registration"), value: values.registration, amount: registration, icon: FileCheck2 },
+    { label: tool("result.registration"), value: values.registration, amount: registration, icon: FileCheck2 },
     { label: tool("result.mortgageRegistration"), value: values.mortgageRegistration, amount: mortgageRegistration, icon: FileCheck2 },
     { label: guide("labels.bankCharges"), value: values.commissions, amount: commissions, icon: Building2 },
     { label: tool("result.stampOnCommissions"), value: values.stampOnCommissions, amount: stampOnCommissions, icon: Stamp },
@@ -130,7 +140,7 @@ export function buildPurchaseTaxesGuide(locale: Lang) {
       expression: [variable(tool("fields.loan"), ids.loan), operator("×"), number(rate(STAMP_LOAN_BP))],
     },
     {
-      result: variable(guide("labels.registration"), ids.registration),
+      result: variable(guide("labels.registrationTotal"), ids.registration),
       expression: [
         variable(tool("result.registration"), ids.registration),
         operator("+"),
@@ -162,7 +172,7 @@ export function buildPurchaseTaxesGuide(locale: Lang) {
         operator("+"),
         variable(guide("labels.stampLoan"), ids.loan),
         operator("+"),
-        variable(guide("labels.registration"), ids.registration),
+        variable(guide("labels.registrationTotal"), ids.registration),
         operator("+"),
         variable(guide("labels.commissions"), ids.commissions),
         operator("+"),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { HOME_PURCHASE_EXAMPLE, computeHomePurchaseCash, imtBands } from "@/lib/calculators/purchaseTaxes"
+import { HOME_PURCHASE_COSTS, HOME_PURCHASE_EXAMPLE, computeHomePurchaseCash, imtBands } from "@/lib/calculators/purchaseTaxes"
 import { formatMoney } from "@/lib/numberFormat"
 import { SUPPORTED_LANGS } from "@/lib/routes"
 import { formulaHrefs } from "./guideBlocks"
@@ -49,6 +49,23 @@ describe("IMT, stamp duty and cash-at-closing guide content", () => {
 			].map(money),
 		)
 		expect(guide.rows).toHaveLength(imtBands("ownPermanent", "mainland").length)
+	})
+
+		it.each(SUPPORTED_LANGS)("quotes the published emoluments and charge defaults in %s", (lang) => {
+		const guide = buildPurchaseTaxesGuide(lang)
+		const euros = (value: number) => formatMoney(lang, value, { decimals: 0 })
+		const body = (id: string) => [...guide.notes, ...guide.assumptions].find((entry) => entry.id === id)?.body ?? ""
+		const charges = body(PURCHASE_TAXES_GUIDE_IDS.charges)
+		// The prose names the defaults, so a new price list cannot leave the copy behind.
+		expect(charges).toContain(euros(HOME_PURCHASE_COSTS.bankCharges.dossier))
+		expect(charges).toContain(euros(HOME_PURCHASE_COSTS.bankCharges.appraisal))
+		expect(charges).toContain(euros(HOME_PURCHASE_COSTS.bankCharges.other))
+		expect(charges).toContain(euros(HOME_PURCHASE_COSTS.millenniumAppraisal))
+		const registration = body(PURCHASE_TAXES_GUIDE_IDS.registration)
+		expect(registration).toContain(euros(HOME_PURCHASE_COSTS.registration.purchase))
+		expect(registration).toContain(
+			euros(HOME_PURCHASE_COSTS.registration.purchase + HOME_PURCHASE_COSTS.registration.mortgage),
+		)
 	})
 
 	it("adds the down payment and every cost up to the deed-day total", () => {

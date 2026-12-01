@@ -24,6 +24,18 @@ it("adds the down payment, the taxes, the registration and the bank charges to t
   expect(pushGtmEvent).not.toHaveBeenCalled();
 });
 
+it("takes the quoted emoluments and charge defaults from the data, with nothing left to interpolate", () => {
+  render(<PurchaseTaxesCalculatorComp locale="en" />);
+  // The help texts name the published figures, and a new price list can only change them there.
+  expect(screen.getByText("€250 to register a purchase (Regulamento Emolumentar, art. 21.º, n.º 2.12).")).toBeTruthy();
+  expect(screen.getByText("Another €250 when the bank registers the mortgage at the same time: n.º 2.1 charges €500 for both."))
+    .toBeTruthy();
+  expect(screen.getByText(/€290 at CGD/)).toBeTruthy();
+  expect(screen.getByText(/€230 at CGD and at Millennium bcp/)).toBeTruthy();
+  expect(screen.getByText(/€195 at CGD/)).toBeTruthy();
+  expect(document.body.textContent).not.toContain("{{");
+});
+
 it("keeps a bank charge editable and charges 4% of stamp duty on the commissions", () => {
   render(<PurchaseTaxesCalculatorComp locale="en" />);
   fireEvent.change(screen.getByRole("spinbutton", { name: /Dossier commission/ }), { target: { value: "0" } });
@@ -40,8 +52,17 @@ it("drops the bank, the appraisal and the mortgage stamp duty on a cash purchase
   // The down payment field goes away and the deed day is the price plus the taxes and the deed.
   expect(screen.queryByRole("spinbutton", { name: /Down payment/ })).toBeNull();
   expect(screen.queryByRole("spinbutton", { name: /Dossier commission/ })).toBeNull();
-  expect(screen.getByText("€259,292.04", { selector: "#purchaseTaxes-total" })).toBeTruthy();
+  // One bill, not two: the financed block goes away with its duplicated total.
+  expect(screen.queryByText("With a mortgage: cash on the deed day")).toBeNull();
+  expect(document.querySelector("#purchaseTaxes-total")).toBeNull();
+  expect(document.querySelectorAll("#purchaseTaxes-total, #purchaseTaxes-cash-total")).toHaveLength(1);
+  expect(screen.getByText("€259,292.04", { selector: "#purchaseTaxes-cash-total" })).toBeTruthy();
   expect(screen.getByText("€9,292.04 beyond the price: taxes and the registration of the purchase.")).toBeTruthy();
+
+  // Unticking brings the financed bill back beside it, for the comparison.
+  fireEvent.click(screen.getByRole("checkbox", { name: "Paying in cash, with no mortgage" }));
+  expect(screen.getByText("€61,485.64", { selector: "#purchaseTaxes-total" })).toBeTruthy();
+  expect(screen.getByText("€259,292.04", { selector: "#purchaseTaxes-cash-total" })).toBeTruthy();
 });
 
 it("rejects a down payment above the price and a blank field, and links the next steps", () => {

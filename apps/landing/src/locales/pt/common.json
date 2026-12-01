@@ -2743,11 +2743,11 @@
         "downPayment": "O dinheiro que pagas do teu bolso. O resto é o crédito, que leva 0,6% de Imposto do Selo.",
         "cashPurchase": "Marca para ver o dia da escritura sem banco: o preço por inteiro, sem crédito, sem avaliação e sem encargos do banco.",
         "valuation": "O valor que o avaliador do banco atribui ao imóvel. Não é tributado; só define o rácio do empréstimo, que os bancos medem sobre o menor entre o preço e a avaliação.",
-        "registration": "250 € para registar uma compra (Regulamento Emolumentar, art. 21.º, n.º 2.12).",
-        "mortgageRegistration": "Mais 250 € quando o banco registra a hipoteca ao mesmo tempo: o n.º 2.1 cobra 500 € pelos dois.",
-        "dossier": "A comissão de estudo do banco: 290 € na CGD (preçário em vigor desde 2026-10-01). Confirma o preçário do teu banco.",
-        "appraisalFee": "A avaliação que o banco manda fazer: 230 € na CGD e no Millennium bcp.",
-        "otherCharges": "O que mais o banco cobrar, como a formalização do contrato (195 € na CGD)."
+        "registration": "{{registration}} para registar uma compra (Regulamento Emolumentar, art. 21.º, n.º 2.12).",
+        "mortgageRegistration": "Mais {{mortgageRegistration}} quando o banco registra a hipoteca ao mesmo tempo: o n.º 2.1 cobra {{registrationBoth}} pelos dois.",
+        "dossier": "A comissão de estudo do banco: {{dossier}} na CGD (preçário em vigor desde 2026-10-01). Confirma o preçário do teu banco.",
+        "appraisalFee": "A avaliação que o banco manda fazer: {{appraisalFee}} na CGD e no Millennium bcp.",
+        "otherCharges": "O que mais o banco cobrar, como a formalização do contrato ({{otherCharges}} na CGD)."
       },
       "regions": {
         "mainland": "Portugal continental",
@@ -2804,9 +2804,9 @@
         "methodBase": "A base tributável é o maior entre o preço de compra e o valor patrimonial tributário (VPT).",
         "methodImt": "Na habitação, o IMT é a base multiplicada pela taxa do escalão, menos uma parcela fixa a abater que torna o imposto progressivo. Acima do último escalão progressivo a taxa aplica-se ao valor todo, sem abater nada. Os prédios rústicos pagam 5% e os outros prédios urbanos ou terrenos 6,5%.",
         "methodStamp": "O Imposto do Selo é 0,8% da base na compra (verba 1.1) e, se pedires crédito, 0,6% do montante emprestado (verba 17.1.3, créditos de cinco anos ou mais).",
-        "methodRegistration": "O registo da compra é um emolumento fixo de 250 €, e registar a hipoteca ao mesmo tempo sobe-o para 500 €: 250 € por cada um (Regulamento Emolumentar dos Registos e Notariado, art. 21.º, n.os 2.12 e 2.1).",
+        "methodRegistration": "O registo da compra é um emolumento fixo de {{registrationDefault}}, e registar a hipoteca ao mesmo tempo sobe-o para {{registrationBothDefault}}: {{mortgageRegistrationDefault}} por cada um (Regulamento Emolumentar dos Registos e Notariado, art. 21.º, n.os 2.12 e 2.1).",
         "methodCommissions": "As comissões do banco são preços dele, não impostos: a comissão de dossier (estudo), a avaliação e o que mais cobrar, com Imposto do Selo de 4% por cima (verba 17.3.4). Numa compra a pronto não há banco, por isso não pagas nada disto nem avaliação.",
-        "methodRounding": "O IMT e cada Imposto do Selo são arredondados ao cêntimo em separado, como as Finanças os liquidam. O Imposto do Selo sobre juros não está incluído.",
+        "methodRounding": "O IMT e cada Imposto do Selo são arredondados ao cêntimo em separado, como as Finanças os liquidam. O Imposto do Selo sobre juros não está incluído. A taxa média divide os impostos pelo valor tributável, mas o Imposto do Selo do crédito incide sobre o empréstimo, por isso as duas bases diferem assim que há entrada.",
         "methodTotal": "O total do dia da escritura soma a entrada a todos os impostos, registos e encargos do banco. O preço em si vai para o vendedor: o banco paga na escritura a parte que financia, por isso o que sai da tua conta é a entrada mais os custos.",
         "tableTitle": "Tabela do IMT {{year}}: habitação própria e permanente, continente",
         "tableAbove": "Valores superiores",
@@ -2827,7 +2827,7 @@
         "assumptionScope": "A estimativa cobre imóveis em Portugal, seja qual for o país onde vives: IMT, Imposto do Selo da compra e do crédito, o registo de ambos, a avaliação e as comissões do banco com o Imposto do Selo que levam. É educativa e não é aconselhamento fiscal.",
         "assumptionYoung": "A isenção para jovens (35 anos ou menos, primeira habitação própria e permanente, condições cumpridas no dia da escritura, casa mantida como residência permanente) é uma escolha à parte e só entra se a marcares. É total até {{youngFull}} e parcial até {{youngPartial}}. A isenção do Imposto do Selo da compra (Código do Imposto do Selo, art. 7.º-A) é uma dedução limitada a 0,8% do limite da isenção total, por isso acima dele pagas 0,8% só sobre o excesso. O Imposto do Selo do crédito continua a ser cobrado.",
         "assumptionLoan": "O Imposto do Selo do crédito assume um empréstimo de cinco anos ou mais e é sempre cobrado. O crédito é o preço menos a entrada.",
-        "assumptionCharges": "Os encargos do banco partem do preçário da Caixa Geral de Depósitos em vigor desde {{cgdDate}}: estudo 290 €, avaliação 230 €, formalização do contrato 195 €. O Millennium bcp cobra 230 € pela avaliação de um imóvel residencial (preçário em vigor desde {{millenniumDate}}). Cada banco publica o seu preçário, por isso edita cada campo. O Imposto do Selo sobre as comissões é 4% (verba 17.3.4).",
+        "assumptionCharges": "Os encargos do banco partem do preçário da Caixa Geral de Depósitos em vigor desde {{cgdDate}}: estudo {{dossierDefault}}, avaliação {{appraisalDefault}}, formalização do contrato {{otherChargesDefault}}. O Millennium bcp cobra {{millenniumAppraisalDefault}} pela avaliação de um imóvel residencial (preçário em vigor desde {{millenniumDate}}). Cada banco publica o seu preçário, por isso edita cada campo. O Imposto do Selo sobre as comissões é 4% (verba 17.3.4).",
         "assumptionNotIncludedTerm": "Não incluído",
         "assumptionNotIncludedBody": "A escritura em si (escritura pública ou documento particular autenticado) e os honorários do notário ou do advogado, mudanças e mobiliário, o IMI que começas a pagar no ano seguinte, seguros, condomínio e o Imposto do Selo sobre juros ou sobre outros serviços do banco.",
         "assumptionIslands": "Nos Açores e na Madeira a calculadora usa os limites regionais das tabelas IV a VI do Ofício Circulado 40129/2026, com as mesmas taxas do continente.",
@@ -2835,10 +2835,10 @@
           "vpt": "VPT",
           "stampPurchase": "Imposto do Selo da compra",
           "stampLoan": "Imposto do Selo do crédito",
-          "registration": "Registo",
           "commissions": "Comissões",
           "stampOnCommissions": "Imposto do Selo das comissões",
-          "bankCharges": "Comissões do banco"
+          "bankCharges": "Comissões do banco",
+          "registrationTotal": "Registo no total"
         },
         "terms": {
           "base": "Valor tributável",

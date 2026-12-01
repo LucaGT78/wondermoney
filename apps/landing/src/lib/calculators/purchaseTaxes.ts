@@ -239,8 +239,10 @@ export const HOME_PURCHASE_COSTS = {
   registration: { purchase: 250, mortgage: 250 },
   /** Stamp duty on the bank's commissions, verba 17.3.4 of the Tabela Geral. */
   stampOnCommissionsBp: 400,
-  /** Euros, the defaults of the editable bank charges. */
+  /** Euros, the defaults of the editable bank charges (CGD, section 2.1). */
   bankCharges: { dossier: 290, appraisal: 230, other: 195 },
+  /** Euros, Millennium bcp's appraisal of a residential property, which the page quotes. */
+  millenniumAppraisal: 230,
   /** Date each price list came into force. */
   inForce: { cgd: "2026-10-01", millenniumBcp: "2026-03-25" },
   sources: {
@@ -348,12 +350,17 @@ export function computeHomePurchaseCash(input: HomePurchaseInput) {
   const financed = taxes(loanCents);
   const cash = taxes(0);
 
-  // Each commission is charged with stamp duty at 4 % on top (verba 17.3.4). A cash purchase has
-  // no bank and pays none of them.
-  const commissions =
-    taxCentsOf(input.dossier) + taxCentsOf(input.appraisalFee) + taxCentsOf(input.otherCharges);
-  const stampOnCommissions = Math.round((commissions * HOME_PURCHASE_COSTS.stampOnCommissionsBp) / BP);
-  const bankCharges = loanCents > 0 ? commissions + stampOnCommissions : 0;
+  // A cash purchase has no bank: it pays no dossier or appraisal commission, no other charge and
+  // none of the 4 % stamp duty the banks add to them (verba 17.3.4). The four lines are reported
+  // as zero rather than as the fields' values, so every row of the bill adds up to its total.
+  const charged = loanCents > 0;
+  const commissions = charged
+    ? taxCentsOf(input.dossier) + taxCentsOf(input.appraisalFee) + taxCentsOf(input.otherCharges)
+    : 0;
+  const stampOnCommissions = charged
+    ? Math.round((commissions * HOME_PURCHASE_COSTS.stampOnCommissionsBp) / BP)
+    : 0;
+  const bankCharges = commissions + stampOnCommissions;
   const registrationCents = taxCentsOf(input.registration);
   const mortgageRegistrationCents = loanCents > 0 ? taxCentsOf(input.mortgageRegistration) : 0;
 
@@ -384,9 +391,9 @@ export function computeHomePurchaseCash(input: HomePurchaseInput) {
       downPayment: downCents / 100,
       registration: registrationCents / 100,
       mortgageRegistration: mortgageRegistrationCents / 100,
-      dossier: taxCentsOf(input.dossier) / 100,
-      appraisalFee: taxCentsOf(input.appraisalFee) / 100,
-      otherCharges: taxCentsOf(input.otherCharges) / 100,
+      dossier: charged ? taxCentsOf(input.dossier) / 100 : 0,
+      appraisalFee: charged ? taxCentsOf(input.appraisalFee) / 100 : 0,
+      otherCharges: charged ? taxCentsOf(input.otherCharges) / 100 : 0,
       stampOnCommissions: stampOnCommissions / 100,
       /** The commissions and their stamp duty as charged: nothing for a cash purchase. */
       bankCharges: bankCharges / 100,

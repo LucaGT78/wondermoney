@@ -2745,11 +2745,11 @@ self.__WM_TRANSLATIONS__.en = {
         "downPayment": "The cash you pay from your own money. The rest is the mortgage, and it carries 0.6% of stamp duty.",
         "cashPurchase": "Tick it for the deed day without a bank: the price in full, no mortgage, no appraisal and no bank charges.",
         "valuation": "The value the bank's appraiser gives the property. It is not taxed; it only sets the loan-to-value, which banks measure against the lower of price and appraisal.",
-        "registration": "250 € to register a purchase (Regulamento Emolumentar, art. 21.º, n.º 2.12).",
-        "mortgageRegistration": "Another 250 € when the bank registers the mortgage at the same time: n.º 2.1 charges 500 € for both.",
-        "dossier": "The bank's study commission: 290 € at CGD (price list in force since 2026-10-01). Check your bank's own price list.",
-        "appraisalFee": "The appraisal the bank orders: 230 € at CGD and at Millennium bcp.",
-        "otherCharges": "Anything else the bank charges, such as the contract formalisation (195 € at CGD)."
+        "registration": "{{registration}} to register a purchase (Regulamento Emolumentar, art. 21.º, n.º 2.12).",
+        "mortgageRegistration": "Another {{mortgageRegistration}} when the bank registers the mortgage at the same time: n.º 2.1 charges {{registrationBoth}} for both.",
+        "dossier": "The bank's study commission: {{dossier}} at CGD (price list in force since 2026-10-01). Check your bank's own price list.",
+        "appraisalFee": "The appraisal the bank orders: {{appraisalFee}} at CGD and at Millennium bcp.",
+        "otherCharges": "Anything else the bank charges, such as the contract formalisation ({{otherCharges}} at CGD)."
       },
       "regions": {
         "mainland": "Mainland Portugal",
@@ -2806,9 +2806,9 @@ self.__WM_TRANSLATIONS__.en = {
         "methodBase": "The tax base is the higher of the purchase price and the patrimonial tax value (VPT).",
         "methodImt": "For homes, IMT is the base multiplied by the rate of its band minus a fixed deduction (parcela a abater) that makes the tax progressive. Above the last progressive band the rate applies to the whole value without deduction. Rustic land pays 5% and other urban property or land 6.5%.",
         "methodStamp": "Stamp duty is 0.8% of the base on the purchase (verba 1.1) and, if you take a mortgage, 0.6% of the amount borrowed (verba 17.1.3, loans of five years or more).",
-        "methodRegistration": "The registration of the purchase is a fixed emolument of 250 €, and registering the mortgage at the same time raises it to 500 €: 250 € for each (Regulamento Emolumentar dos Registos e Notariado, art. 21.º, n.os 2.12 and 2.1).",
+        "methodRegistration": "The registration of the purchase is a fixed emolument of {{registrationDefault}}, and registering the mortgage at the same time raises it to {{registrationBothDefault}}: {{mortgageRegistrationDefault}} for each (Regulamento Emolumentar dos Registos e Notariado, art. 21.º, n.os 2.12 and 2.1).",
         "methodCommissions": "The bank's commissions are its own prices, not taxes: the dossier (study) commission, the appraisal and anything else it charges, with Imposto do Selo at 4% on top (verba 17.3.4). A cash purchase has no bank, so it pays none of them and no appraisal.",
-        "methodRounding": "IMT and each stamp duty are rounded to the cent separately, as the tax authority assesses them. Stamp duty on interest is not included.",
+        "methodRounding": "IMT and each stamp duty are rounded to the cent separately, as the tax authority assesses them. Stamp duty on interest is not included. The average rate divides the taxes by the taxable value, but the mortgage stamp duty is charged on the loan, so the two bases differ as soon as there is a down payment.",
         "methodTotal": "The deed-day total adds the down payment to every tax, registration and bank charge. The price itself goes to the seller: the bank pays the part it finances at the deed, so what leaves your account is the down payment plus the costs.",
         "tableTitle": "IMT table {{year}}: own permanent home, mainland",
         "tableAbove": "Higher values",
@@ -2829,7 +2829,7 @@ self.__WM_TRANSLATIONS__.en = {
         "assumptionScope": "The estimate covers property in Portugal, whatever your country of residence: IMT, stamp duty on the purchase and on the mortgage, the registration of both, the appraisal and the bank's commissions with the stamp duty they carry. It is educational and not tax advice.",
         "assumptionYoung": "The young-buyer exemption (35 or younger, first own permanent home, conditions met on the deed date, home kept as permanent residence) is a separate choice and not included unless you tick it. It is full up to {{youngFull}} and partial up to {{youngPartial}}. The purchase stamp duty exemption (Imposto do Selo Code, art. 7.º-A) is a deduction capped at 0.8% of the full-exemption limit, so above it you pay 0.8% only on the excess. Mortgage stamp duty is still charged.",
         "assumptionLoan": "Mortgage stamp duty assumes a loan of five years or more and is always charged. The mortgage is the price minus the down payment.",
-        "assumptionCharges": "The bank charges start from Caixa Geral de Depósitos' price list in force since {{cgdDate}}: study 290 €, appraisal 230 €, contract formalisation 195 €. Millennium bcp charges 230 € for a residential appraisal (price list in force since {{millenniumDate}}). Each bank publishes its own price list, so edit each field. Stamp duty on the commissions is 4% (verba 17.3.4).",
+        "assumptionCharges": "The bank charges start from Caixa Geral de Depósitos' price list in force since {{cgdDate}}: study {{dossierDefault}}, appraisal {{appraisalDefault}}, contract formalisation {{otherChargesDefault}}. Millennium bcp charges {{millenniumAppraisalDefault}} for a residential appraisal (price list in force since {{millenniumDate}}). Each bank publishes its own price list, so edit each field. Stamp duty on the commissions is 4% (verba 17.3.4).",
         "assumptionNotIncludedTerm": "Not included",
         "assumptionNotIncludedBody": "The deed itself (escritura or documento particular autenticado) and the notary's or solicitor's fee, moving and furnishing costs, the IMI you start paying in the following year, insurance, condominium charges, and stamp duty on interest or on other bank services.",
         "assumptionIslands": "For the Azores and Madeira the calculator uses the regional limits of tables IV to VI of Ofício Circulado 40129/2026, with the same rates as the mainland.",
@@ -2837,10 +2837,10 @@ self.__WM_TRANSLATIONS__.en = {
           "vpt": "VPT",
           "stampPurchase": "Stamp duty on the purchase",
           "stampLoan": "Stamp duty on the mortgage",
-          "registration": "Registration",
           "commissions": "Commissions",
           "stampOnCommissions": "Stamp duty on the commissions",
-          "bankCharges": "Bank commissions"
+          "bankCharges": "Bank commissions",
+          "registrationTotal": "Registration in total"
         },
         "terms": {
           "base": "Taxable value",
