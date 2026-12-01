@@ -80,6 +80,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolSickPay",
   },
   {
+    sources: ["toolHouseholdBudget", "toolNetSalary", "toolEmergencyFund"],
+    destination: "toolParentalLeave",
+  },
+  {
     sources: ["toolUnemploymentBenefit", "toolNetSalary", "toolEmergencyFund"],
     destination: "toolDismissalCompensation",
   },
