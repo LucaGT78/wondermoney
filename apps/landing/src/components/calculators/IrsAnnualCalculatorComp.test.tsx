@@ -55,8 +55,14 @@ it("adds an age field per dependant and deducts them by age", () => {
 
   const withChildren = computeIrsAnnual({ ...IRS_ANNUAL_EXAMPLE, dependantAges: [2, 4] });
   if (!withChildren.ok) throw new Error("children");
-  // A dependant of 2 is worth 726 €, and the second of 4 is worth 900 € (art. 78.º-A).
-  expect(withChildren.result.deductions.dependantsCents).toBe(162_600);
+  // Ordering the ages oldest first, the 4-year-old is the first dependant and is worth 600 €, and
+  // the 2-year-old comes second and adds the 300 € of art. 78.º-A, n.º 3, worth more than the 126 €
+  // of n.º 2: 900 €, for 1 500 € in all. Typed the other way round the figure does not change.
+  expect(withChildren.result.deductions.dependantsCents).toBe(150_000);
+  expect(computeIrsAnnual({ ...IRS_ANNUAL_EXAMPLE, dependantAges: [4, 2] })).toMatchObject({
+    ok: true,
+    result: { deductions: { dependantsCents: 150_000 } },
+  });
   expect(screen.getByText(money(withChildren.result.balanceCents), { selector: "#irsAnnual-balance" })).toBeTruthy();
 });
 

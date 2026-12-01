@@ -62,8 +62,11 @@ export function buildIrsAnnualGuide(locale: Lang): IrsAnnualGuideContent {
     education: money(deductions.educationCents),
     rent: money(deductions.rentCents),
     deductions: money(deductions.appliedCents),
-    coleta: money(result.taxBeforeDeductionsCents),
+    coleta: money(result.coletaCents),
+    // `tax` is the year's full bill, the figure the example's prose and the balance use; the income
+    // flow stops at the tax the deductions act on, and the settlement flow starts from the total.
     tax: money(result.taxCents),
+    taxAfterDeductions: money(result.taxAfterDeductionsCents),
     withheld: money(result.withholdingCents),
     refund: money(result.balanceCents),
     perMonth: money(result.monthlyBalanceCents),
@@ -73,11 +76,13 @@ export function buildIrsAnnualGuide(locale: Lang): IrsAnnualGuideContent {
     { label: tool("fields.grossAnnual"), value: values.gross, icon: Wallet },
     { label: tool("result.specificDeduction"), value: values.specific, icon: FileText },
     { label: tool("result.taxableIncome"), value: values.taxable, icon: Receipt },
-    { label: tool("result.tax"), value: values.tax, icon: Landmark },
+    { label: tool("result.tax"), value: values.taxAfterDeductions, icon: Landmark },
   ];
 
   const settlementFlow: GuideFigure[] = [
-    { label: tool("result.tax"), value: values.tax, icon: Landmark },
+    // The total: the surcharge of art. 68.º-A is not reduced by the deductions, so the settlement
+    // starts from it, not from the tax before it.
+    { label: tool("result.totalTax"), value: values.tax, icon: Landmark },
     { label: tool("result.withheld"), value: values.withheld, icon: Building2 },
     { label: tool("result.refund"), value: values.refund, icon: Receipt, tone: "positive" },
   ];
@@ -97,7 +102,7 @@ export function buildIrsAnnualGuide(locale: Lang): IrsAnnualGuideContent {
       result: variable(guide("methodBalanceTerm"), ids.settlement),
       expression: [
         // The coleta before the deductions, so the line reads like the calculator's ledger.
-        variable(tool("result.taxBeforeDeductions"), ids.brackets),
+        variable(tool("result.coleta"), ids.brackets),
         operator("−"),
         variable(tool("result.deductionsFromTax"), ids.deductions),
         operator("−"),
@@ -109,7 +114,7 @@ export function buildIrsAnnualGuide(locale: Lang): IrsAnnualGuideContent {
   const notes: GuideTerm[] = [
     { term: tool("result.taxableIncome"), body: guide("methodIncome"), id: ids.income },
     { term: guide("methodDependantsTerm"), body: guide("methodDependants"), id: ids.dependants },
-    { term: tool("result.taxBeforeDeductions"), body: guide("methodBrackets"), id: ids.brackets },
+    { term: tool("result.coleta"), body: guide("methodBrackets"), id: ids.brackets },
     { term: tool("result.deductionsFromTax"), body: guide("methodDeductions"), id: ids.deductions },
     { term: guide("methodCapTerm"), body: guide("methodCap"), id: ids.cap },
     { term: guide("methodBalanceTerm"), body: guide("methodSettlement"), id: ids.settlement },
