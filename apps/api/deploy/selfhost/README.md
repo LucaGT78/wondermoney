@@ -23,7 +23,7 @@ stack and waits up to three minutes for the API. It asks for the web app and the
 
 | Flag | What it does |
 |---|---|
-| `--version 1.22.0` | Install a specific release instead of the latest |
+| `--version 1.23.0` | Install a specific release instead of the latest |
 | `--dir /srv/wondermoney` | Where to install (default `./wondermoney`) |
 | `--yes` | No questions: default addresses, and upgrade an existing install |
 | `--app-url`, `--api-url` | The addresses the web app and the API are served at |
@@ -47,8 +47,8 @@ sh install.sh
 Or do the same steps by hand, from the release tag:
 
 ```sh
-# v1.22.0 here: the release you want
-git clone --depth 1 --branch v1.22.0 https://github.com/wondermoney/wondermoney.git
+# v1.23.0 here: the release you want
+git clone --depth 1 --branch v1.23.0 https://github.com/wondermoney/wondermoney.git
 cd wondermoney/apps/api/deploy/selfhost
 ./generate-env.sh        # writes .env with fresh secrets (refuses to overwrite an existing one)
 docker compose up -d
@@ -105,10 +105,11 @@ To read outgoing mail without a real provider, add `mail` to `COMPOSE_PROFILES` 
 ### What your instance sends
 
 Nothing leaves your server for the WonderMoney project. Without configuration, the only
-outside call is the worker's daily download of euro exchange rates from the European Central
-Bank. Everything else is switched on by its setting: email (SMTP or Resend), AI (`AI_BASE_URL` or
+outside calls are the worker's daily download of euro exchange rates from the European Central
+Bank and, for the people who turn a push category on in the mobile app, push notifications
+through the Expo push service. Everything else is switched on by its setting: email (SMTP or Resend), AI (`AI_BASE_URL` or
 `ANTHROPIC_API_KEY`), market data (EODHD, or Stooq and CoinGecko once listed in `MARKET_DATA_PROVIDERS`), crypto wallet explorers (`CRYPTO_BTC_EXPLORER_URL`,
-`CRYPTO_ETH_EXPLORER_URL`), merchant logos (`MERCHANT_LOGO_URL_TEMPLATE`), push notifications (`PUSH_ENABLED`), file storage (S3), off-site backups
+`CRYPTO_ETH_EXPLORER_URL`), merchant logos (`MERCHANT_LOGO_URL_TEMPLATE`), file storage (S3), off-site backups
 (`BACKUP_DESTINATION`), error tracking (`SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`), analytics
 (above), Google sign-in, single sign-on (`OIDC_ISSUER`), reCAPTCHA, and bank sync (Enable Banking, once a user adds their key or
 you set `ENABLE_BANKING_APP_ID`; SimpleFIN, once you list it in `BANK_PROVIDERS` and a user
