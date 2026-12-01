@@ -507,6 +507,131 @@ self.__WM_TRANSLATIONS__.en = {
     "microcopy": "Free and open source"
   },
   "tools": {
+    "familyAllowance":     {
+      "title": "Family allowance calculator",
+      "shortName": "Family allowance",
+      "subtitle": "Work out which band your household falls in from its income and children, and see what each child brings a month and a year.",
+      "description": "Estimate Portugal's family allowance from the household's income and the children's ages: the band, each child's amount, the increases and the monthly and yearly totals.",
+      "pageTitle": "Portugal family allowance calculator 2026",
+      "pageDescription": "Estimate the 2026 abono de família from your household income and your children's ages: the band, each child's amount, the second child, single parents, and the monthly and yearly totals.",
+      "fields": {
+        "income": "Household income for {{year}}",
+        "singleParent": "One adult is responsible for the children"
+      },
+      "help": {
+        "income": "Every member's gross annual income, before tax and contributions. Social Security looks at the income of the year before the request.",
+        "singleParent": "Tick if the children live with you alone or with a single responsible adult. Each child is then worth 50% more."
+      },
+      "children": {
+        "title": "Children and young people entitled to the allowance",
+        "label": "Child {{n}}",
+        "ageLabel": "Age: {{name}}",
+        "ageUnit": "months",
+        "add": "Add a child",
+        "remove": "Remove {{name}}",
+        "removed": "{{name}} removed.",
+        "help": "The age in months, which is how the law splits the amounts: up to 36 months, 37 to 72 months, and over 72 months.",
+        "max": "The calculator takes up to {{max}} children."
+      },
+      "groups": {
+        "upTo36": "up to 36 months",
+        "from36To72": "37 to 72 months",
+        "over72": "over 72 months"
+      },
+      "bands": {
+        "value": "Band {{band}}",
+        "none": "Band 5, no allowance"
+      },
+      "errors": {
+        "required": "Enter a valid number.",
+        "negative": "Enter a positive number.",
+        "tooLarge": "Enter a value up to {{max}}.",
+        "whole": "Enter the months as a whole number.",
+        "tooMany": "This calculator takes up to eight children.",
+        "summary": "Check the marked fields to see the estimate."
+      },
+      "result": {
+        "monthlyTotal": "Allowance a month",
+        "band": "Income band",
+        "referenceIncome": "Reference income",
+        "annualTotal": "Allowance in a year",
+        "perChildTitle": "Per child",
+        "row": "{{name}}, {{age}} months ({{group}})",
+        "rowSecondChild": "Includes {{amount}} for being the second child or a later one.",
+        "rowSingleParent": "Includes {{amount}} of the single-parent increase.",
+        "aboveBands": "Above {{limit}} of reference income the household is in band 5 and gets no allowance.",
+        "bandLimits": "Band 1 runs up to {{first}} of reference income a year, and band 4 up to {{fourth}}.",
+        "tableNote": "Monthly amounts for {{year}}, on the {{incomeYear}} incomes and that year's IAS ({{ias}}). Reviewed on {{date}}.",
+        "coverage": "An estimate for a household with children in Portugal. It leaves out the disability bonus, the child guarantee, the pre-natal allowance and arrears, and it is not advice."
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "A household with {{income}} of income in {{incomeYear}} and {{count}} children divides that by {{divisor}}: the reference income is {{reference}}, which puts it in band {{band}}. The children bring {{monthly}} a month, or {{annual}} in a year.",
+        "breakdownCaption": "What each child brings a month in the example, and what that adds up to over a month and a year.",
+        "methodTitle": "How it is worked out",
+        "formulasLabel": "Formulas",
+        "terms": {
+          "reference": "Reference income",
+          "bands": "Bands",
+          "amounts": "Each child's amount",
+          "secondChild": "Second child and later ones",
+          "singleParent": "Single-parent household",
+          "annual": "Year"
+        },
+        "method": {
+          "reference": "Every member's annual income is added up and divided by the number of children entitled to the allowance plus one. It is the step Social Security describes in the allowance's practical guide.",
+          "bands": "The result is compared with 0,5, 1, 1,7 and 2,5 times the IAS times 14. With the {{incomeYear}} IAS of {{ias}}, band 1 runs to {{firstLimit}} and band 4 to {{fourthLimit}}; above that, band 5 pays nothing.",
+          "amounts": "Each child gets the band's amount for their age: up to 36 months, 37 to 72 months, or over 72 months. In band 4 there is nothing from 72 months on.",
+          "secondChild": "The second child and the ones after, while they are 36 months or younger, add the increase in the table further down. The amount depends on whether the household has two children or more than two, and the eldest child is the first holder, so does not count towards it.",
+          "singleParent": "In a single-parent household each child is worth 50% more: in band 1, up to 36 months, {{singleBase}} becomes {{singleTotal}}. The increase applies to the second child's increase too.",
+          "annual": "The allowance is paid monthly, {{payments}} times a year. In September, children between 6 and 16 in band 1 who are in school are paid double, which this estimate leaves out."
+        },
+        "labels": {
+          "income": "Household income in a year",
+          "divisor": "Children with the allowance plus one",
+          "reference": "Reference income",
+          "child": "{{name}}, {{age}} months ({{group}})",
+          "limit": "Band limit",
+          "ratio": "0,5 to 2,5",
+          "ias": "{{incomeYear}} IAS",
+          "amounts": "Amounts by age",
+          "increases": "Increases"
+        },
+        "none": "none",
+        "tableTitle": "Monthly amount per child in {{year}}",
+        "tableAge": "Child's age",
+        "tableFirst": "Band 1",
+        "tableSecond": "Band 2",
+        "tableThird": "Band 3",
+        "tableFourth": "Band 4",
+        "tableNote": "Portaria n.º 60/2026/1, article 2.º. Band 5 pays nothing at any age, and band 4 stops paying over 72 months.",
+        "increaseTitle": "The second child's increase and the following ones",
+        "increaseBody": "Only for children up to 36 months, up to band 4, and depending on whether the household has two children or more than two. It is added to the amount in the table above.",
+        "increaseBand": "Band",
+        "increaseTwo": "With 2 children",
+        "increaseMore": "With more than 2 children",
+        "scopeTitle": "What the estimate covers",
+        "scopeSupportedTerm": "It covers",
+        "scopeSupportedBody": "A household with children in Portugal, on the previous year's income and that year's IAS, with the 2026 amounts by band and age, the second child's increase and the single-parent one.",
+        "scopeUnsupportedTerm": "It leaves out",
+        "scopeUnsupportedBody": "The disability bonus, the child guarantee (with a reference value of {{guarantee}} a year), September's double payment, arrears, and how the allowance interacts with the social insertion income, which follows other rules.",
+        "scopePrenatalTerm": "Pre-natal allowance",
+        "scopePrenatalBody": "It still exists in 2026, with the same amounts as the up-to-36-months line and 35% more in a single-parent household, but it is paid to the pregnant woman from the 13th week and not to a child, so it is not part of this estimate.",
+        "scopeIncomeTerm": "Income that changes, and savings",
+        "scopeIncomeBody": "If the income changes during the year the band is reassessed; a household already receiving the allowance is assessed on the income of two years before and that year's IAS, which can give another band. The household's savings, shares and other financial assets may also not exceed {{patrimony}}.",
+        "sourcesTitle": "Sources",
+        "sourceAmounts": "Portaria n.º 60/2026/1, of 5 February, which sets the 2026 amounts (Diário da República)",
+        "sourceGuide": "Practical guide to the family allowance for children and young people, Instituto da Segurança Social",
+        "sourceIncreases": "Practical guide to the increases of the family allowance, the pre-natal allowance and the disability bonus",
+        "sourceBands": "Practical guide to the pre-natal allowance: the five reference income bands",
+        "sourceIas": "Portaria n.º 480-A/2025/1, of 30 December, which updates the IAS for 2026",
+        "sourceLaw": "Decreto-Lei n.º 176/2003, of 2 August, which created the family allowance (Diário da República)",
+        "reviewed": "Reviewed on {{date}}."
+      },
+      "nextStepHeadline": "Take the allowance into the household budget",
+      "nextStepDescription": "WonderMoney adds the allowance to the month's pay and bills, so you can see what is left at the end.",
+      "nextStepCta": "Open the household budget"
+    },
     "investmentTax": {
       "title": "Shares and ETF tax calculator",
       "shortName": "Shares and ETF tax",

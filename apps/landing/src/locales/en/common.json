@@ -520,6 +520,9 @@
         "income": "Every member's gross annual income, before tax and contributions. Social Security looks at the income of the year before the request.",
         "singleParent": "Tick if the children live with you alone or with a single responsible adult. Each child is then worth 50% more."
       },
+      "household": {
+        "title": "Household composition"
+      },
       "children": {
         "title": "Children and young people entitled to the allowance",
         "label": "Child {{n}}",

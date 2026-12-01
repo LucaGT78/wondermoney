@@ -507,6 +507,131 @@ self.__WM_TRANSLATIONS__.es = {
     "microcopy": "Gratis y de código abierto"
   },
   "tools": {
+    "familyAllowance":     {
+      "title": "Calculadora del abono de familia",
+      "shortName": "Abono de familia",
+      "subtitle": "Calcula el tramo del abono de familia a partir de los ingresos y la composición de tu hogar y mira lo que aporta cada hijo al mes y al año.",
+      "description": "Estima el abono de familia con los ingresos del hogar y la edad de los hijos: tramo, importe por hijo, majoraciones y total mensual y anual.",
+      "pageTitle": "Calculadora del abono de familia 2026",
+      "pageDescription": "Estima el abono de familia de 2026 con los ingresos del hogar y la edad de los hijos: tramo, importe por hijo, segundo hijo, familia monoparental y total mensual y anual.",
+      "fields": {
+        "income": "Ingresos anuales del hogar ({{year}})",
+        "singleParent": "Solo un adulto es responsable de los hijos"
+      },
+      "help": {
+        "income": "La suma de los ingresos anuales brutos de todos los miembros del hogar, antes de impuestos y cotizaciones. La Seguridad Social mira los ingresos del año anterior a la solicitud.",
+        "singleParent": "Marca si los hijos viven solo contigo o con un único adulto responsable. Cada hijo vale entonces un 50 % más."
+      },
+      "children": {
+        "title": "Hijos y jóvenes con derecho al abono",
+        "label": "Hijo {{n}}",
+        "ageLabel": "Edad: {{name}}",
+        "ageUnit": "meses",
+        "add": "Añadir un hijo",
+        "remove": "Quitar {{name}}",
+        "removed": "{{name}} eliminado.",
+        "help": "La edad en meses, que es como la ley separa los importes: hasta 36 meses, de 37 a 72 meses y más de 72 meses.",
+        "max": "La calculadora admite hasta {{max}} hijos."
+      },
+      "groups": {
+        "upTo36": "hasta 36 meses",
+        "from36To72": "de 37 a 72 meses",
+        "over72": "más de 72 meses"
+      },
+      "bands": {
+        "value": "Tramo {{band}}",
+        "none": "Tramo 5, sin abono"
+      },
+      "errors": {
+        "required": "Introduce un número válido.",
+        "negative": "Introduce un número positivo.",
+        "tooLarge": "Introduce un valor de hasta {{max}}.",
+        "whole": "Indica los meses con un número entero.",
+        "tooMany": "Esta calculadora admite hasta ocho hijos.",
+        "summary": "Revisa los campos marcados para ver la estimación."
+      },
+      "result": {
+        "monthlyTotal": "Abono al mes",
+        "band": "Tramo de ingresos",
+        "referenceIncome": "Renta de referencia",
+        "annualTotal": "Abono al año",
+        "perChildTitle": "Por hijo",
+        "row": "{{name}}, {{age}} meses ({{group}})",
+        "rowSecondChild": "Incluye {{amount}} de la majoración por ser el segundo hijo o siguiente.",
+        "rowSingleParent": "Incluye {{amount}} de la majoración de familia monoparental.",
+        "aboveBands": "Con una renta de referencia superior a {{limit}}, el hogar queda en el tramo 5 y no recibe abono.",
+        "bandLimits": "El tramo 1 llega hasta {{first}} de renta de referencia al año y el tramo 4 hasta {{fourth}}.",
+        "tableNote": "Importes mensuales de {{year}}, con los ingresos de {{incomeYear}} y el IAS de ese año ({{ias}}). Revisado el {{date}}.",
+        "coverage": "Estimación para un hogar con hijos a cargo en Portugal. No incluye la bonificación por discapacidad, la garantía infantil, el abono prenatal ni los atrasos, y no es asesoramiento."
+      },
+      "guide": {
+        "exampleTitle": "Ejemplo práctico",
+        "example": "Un hogar con {{income}} de ingresos en {{incomeYear}} y {{count}} hijos divide esa cifra por {{divisor}}: la renta de referencia es {{reference}}, que queda en el tramo {{band}}. Los hijos aportan {{monthly}} al mes, es decir {{annual}} al año.",
+        "breakdownCaption": "Lo que aporta cada hijo al mes en el ejemplo y lo que suma al mes y al año.",
+        "methodTitle": "Cómo se calcula",
+        "formulasLabel": "Fórmulas",
+        "terms": {
+          "reference": "Renta de referencia",
+          "bands": "Tramos",
+          "amounts": "Importe por hijo",
+          "secondChild": "Segundo hijo y siguientes",
+          "singleParent": "Familia monoparental",
+          "annual": "Año"
+        },
+        "method": {
+          "reference": "Se suman los ingresos anuales de todos los miembros del hogar y se dividen por el número de hijos con derecho al abono más uno. Es el paso que describe la Seguridad Social en su guía práctica del abono.",
+          "bands": "El resultado se compara con 0,5, 1, 1,7 y 2,5 veces el IAS por 14. Con el IAS de {{incomeYear}}, de {{ias}}, el tramo 1 llega hasta {{firstLimit}} y el tramo 4 hasta {{fourthLimit}}; por encima, el tramo 5 no da abono.",
+          "amounts": "Cada hijo recibe el importe del tramo según su edad: hasta 36 meses, de 37 a 72 meses o más de 72 meses. En el tramo 4 ya no hay abono a partir de los 72 meses.",
+          "secondChild": "El segundo hijo y los siguientes, mientras tengan 36 meses o menos, suman la majoración del cuadro de más abajo. El importe depende de que el hogar tenga dos hijos o más de dos, y el hijo mayor es el primer titular, así que no cuenta para esta subida.",
+          "singleParent": "En una familia monoparental cada hijo vale un 50 % más: en el tramo 1, hasta los 36 meses, {{singleBase}} pasan a {{singleTotal}}. La subida se aplica también a la majoración del segundo hijo.",
+          "annual": "El abono se paga todos los meses, {{payments}} veces al año. En septiembre, los hijos de entre 6 y 16 años del tramo 1 que estudian reciben el abono doble, algo que esta estimación no incluye."
+        },
+        "labels": {
+          "income": "Ingresos del hogar al año",
+          "divisor": "Hijos con abono más uno",
+          "reference": "Renta de referencia",
+          "child": "{{name}}, {{age}} meses ({{group}})",
+          "limit": "Límite del tramo",
+          "ratio": "0,5 a 2,5",
+          "ias": "IAS de {{incomeYear}}",
+          "amounts": "Importes por edad",
+          "increases": "Majoraciones"
+        },
+        "none": "sin abono",
+        "tableTitle": "Importe mensual por hijo en {{year}}",
+        "tableAge": "Edad del hijo",
+        "tableFirst": "Tramo 1",
+        "tableSecond": "Tramo 2",
+        "tableThird": "Tramo 3",
+        "tableFourth": "Tramo 4",
+        "tableNote": "Portaria n.º 60/2026/1, artículo 2.º. En el tramo 5 no hay abono a ninguna edad, y en el tramo 4 deja de haberlo por encima de los 72 meses.",
+        "increaseTitle": "Majoración del segundo hijo y siguientes",
+        "increaseBody": "Solo para hijos de hasta 36 meses, hasta el tramo 4, y según el hogar tenga dos hijos o más de dos. Se suma al importe del cuadro anterior.",
+        "increaseBand": "Tramo",
+        "increaseTwo": "Con 2 hijos",
+        "increaseMore": "Con más de 2 hijos",
+        "scopeTitle": "Qué cubre la estimación",
+        "scopeSupportedTerm": "Cubre",
+        "scopeSupportedBody": "Un hogar con hijos a cargo en Portugal, con los ingresos del año anterior y el IAS de ese año, los importes de 2026 por tramo y edad, la majoración del segundo hijo y siguientes y la de familia monoparental.",
+        "scopeUnsupportedTerm": "No cubre",
+        "scopeUnsupportedBody": "La bonificación por discapacidad, la garantía infantil (con un valor de referencia de {{guarantee}} al año), el abono doble de septiembre, los atrasos y la relación con el ingreso social de inserción, que sigue otras reglas.",
+        "scopePrenatalTerm": "Abono prenatal",
+        "scopePrenatalBody": "Sigue existiendo en 2026, con los mismos importes de la línea hasta 36 meses y un 35 % más en una familia monoparental, pero se paga a la embarazada desde la semana 13 y no a un hijo, así que no entra en esta estimación.",
+        "scopeIncomeTerm": "Ingresos que cambian y patrimonio",
+        "scopeIncomeBody": "Si los ingresos cambian durante el año, el tramo se reevalúa; un hogar que ya recibe el abono se evalúa con los ingresos de dos años antes y el IAS de ese año, lo que puede dar otro tramo. Además, el hogar no puede tener más de {{patrimony}} en depósitos, acciones y otros activos financieros.",
+        "sourcesTitle": "Fuentes",
+        "sourceAmounts": "Portaria n.º 60/2026/1, de 5 de febrero, que fija los importes de 2026 (Diário da República)",
+        "sourceGuide": "Guía práctica del abono de familia para niños y jóvenes, del Instituto da Segurança Social",
+        "sourceIncreases": "Guía práctica de las majoraciones del abono de familia, del abono prenatal y de la bonificación por discapacidad",
+        "sourceBands": "Guía práctica del abono prenatal: los cinco tramos de renta de referencia",
+        "sourceIas": "Portaria n.º 480-A/2025/1, de 30 de diciembre, que actualiza el IAS para 2026",
+        "sourceLaw": "Decreto-Lei n.º 176/2003, de 2 de agosto, que crea el abono de familia (Diário da República)",
+        "reviewed": "Revisado el {{date}}."
+      },
+      "nextStepHeadline": "Lleva el abono al presupuesto familiar",
+      "nextStepDescription": "WonderMoney suma el abono al sueldo y a los gastos del mes para que veas lo que queda al final.",
+      "nextStepCta": "Abrir el presupuesto familiar"
+    },
     "investmentTax": {
       "title": "Calculadora de impuesto sobre plusvalías de acciones y ETF",
       "shortName": "Impuesto de acciones y ETF",

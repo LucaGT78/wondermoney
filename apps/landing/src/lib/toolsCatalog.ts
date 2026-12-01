@@ -1,5 +1,6 @@
 import {
 	ArrowLeftRight,
+	Baby,
 	BadgePercent,
 	Banknote,
 	Briefcase,
@@ -248,6 +249,14 @@ export const TOOLS_CATALOG = [
 		icon: DoorOpen,
 		subgroup: "salaryAndBenefits",
 		related: ["toolUnemploymentBenefit", "toolEmergencyFund", "toolNetSalary"],
+	},
+	{
+		key: "familyAllowance",
+		routeId: "toolFamilyAllowance",
+		group: "budgetAndSave",
+		icon: Baby,
+		subgroup: "planAndSave",
+		related: ["toolNetSalary", "toolChristmasAllowance", "toolHouseholdBudget"],
 	},
 	{
 		key: "electricityIndex",

@@ -706,6 +706,14 @@ const ROUTE_SLUGS = {
 		de: "aktien-etf-veraeusserungsgewinn-rechner-portugal",
 		it: "calcolatore-plusvalenze-azioni-etf-portogallo",
 	},
+	toolFamilyAllowance: {
+		pt: "simulador-abono-de-familia",
+		en: "portugal-family-allowance-calculator",
+		es: "calculadora-abono-de-familia-portugal",
+		fr: "calculateur-allocation-familiale-portugal",
+		de: "kindergeld-portugal-rechner",
+		it: "calcolatore-assegno-familiare-portogallo",
+	},
 	pagePersonalFinanceApp: {
 		pt: "app-de-financas-pessoais",
 		en: "personal-finance-app",
@@ -902,6 +910,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolPprComparison",
 	"toolRentUpdate",
 	"toolInvestmentTax",
+	"toolFamilyAllowance",
 ] as const satisfies ReadonlyArray<RouteId>
 
 export type ToolRouteId = (typeof TOOL_ROUTE_IDS)[number]
@@ -1323,6 +1332,10 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	"investment-tax": "toolInvestmentTax",
 	"imposto-acoes-etfs": "toolInvestmentTax",
 	"mais-valias-acoes-etfs": "toolInvestmentTax",
+	toolfamilyallowance: "toolFamilyAllowance",
+	"family-allowance-calculator": "toolFamilyAllowance",
+	"abono-de-familia": "toolFamilyAllowance",
+	"abono-familia": "toolFamilyAllowance",
 }
 
 function normalizeRouteLookupKey(value: string): string {

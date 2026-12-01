@@ -520,6 +520,9 @@
         "income": "Die Summe der Bruttojahreseinkommen aller Haushaltsmitglieder, vor Steuern und Beiträgen. Die Sozialversicherung betrachtet die Einkommen des Jahres vor dem Antrag.",
         "singleParent": "Ankreuzen, wenn die Kinder nur bei Ihnen oder bei einem einzigen verantwortlichen Erwachsenen leben. Jedes Kind zählt dann 50 % mehr."
       },
+      "household": {
+        "title": "Zusammensetzung des Haushalts"
+      },
       "children": {
         "title": "Kinder und Jugendliche mit Anspruch",
         "label": "Kind {{n}}",

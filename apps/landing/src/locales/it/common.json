@@ -520,6 +520,9 @@
         "income": "La somma dei redditi annui lordi di tutti i membri del nucleo, prima di imposte e contributi. La previdenza sociale guarda ai redditi dell'anno precedente alla domanda.",
         "singleParent": "Spunta se i figli vivono solo con te o con un unico adulto responsabile. Ogni figlio vale allora il 50% in più."
       },
+      "household": {
+        "title": "Composizione del nucleo"
+      },
       "children": {
         "title": "Figli e giovani con diritto all'assegno",
         "label": "Figlio {{n}}",

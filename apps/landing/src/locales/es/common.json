@@ -520,6 +520,9 @@
         "income": "La suma de los ingresos anuales brutos de todos los miembros del hogar, antes de impuestos y cotizaciones. La Seguridad Social mira los ingresos del año anterior a la solicitud.",
         "singleParent": "Marca si los hijos viven solo contigo o con un único adulto responsable. Cada hijo vale entonces un 50 % más."
       },
+      "household": {
+        "title": "Composición del hogar"
+      },
       "children": {
         "title": "Hijos y jóvenes con derecho al abono",
         "label": "Hijo {{n}}",
