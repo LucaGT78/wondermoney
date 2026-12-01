@@ -523,6 +523,14 @@ export const TOOLS_CATALOG = [
 		comparator: true,
 		related: ["toolStatePension", "toolCompoundInterest", "toolInvestorProfile", "toolBrokerFees"],
 	},
+	{
+		key: "investmentTax",
+		routeId: "toolInvestmentTax",
+		group: "investAndGrow",
+		icon: Receipt,
+		subgroup: "investing",
+		related: ["toolBrokerFees", "toolInvestmentReturn", "toolPropertyCapitalGains"],
+	},
 	// Track your wealth
 	{
 		key: "netWorth",
