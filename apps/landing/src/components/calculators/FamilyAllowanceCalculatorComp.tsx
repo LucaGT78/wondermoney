@@ -283,7 +283,9 @@ function FamilyAllowanceCalculator() {
                 year: String(FAMILY_ALLOWANCE_TABLE.year),
                 incomeYear: String(FAMILY_ALLOWANCE_TABLE.incomeYear),
                 ias: money(FAMILY_ALLOWANCE_TABLE.iasCents),
-                date: FAMILY_ALLOWANCE_TABLE.reviewed,
+                date: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(
+                  new Date(FAMILY_ALLOWANCE_TABLE.reviewed),
+                ),
               })}
             </p>
             <p className="text-sm text-muted-foreground">{t(k("result.coverage"))}</p>
