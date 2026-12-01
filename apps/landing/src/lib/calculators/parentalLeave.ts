@@ -12,7 +12,7 @@
  * - The initial leave lasts 120 or 150 consecutive days (DL 91/2009 art. 12 n.º 1), and the
  *   parents may share it after the birth. The mother takes 42 consecutive days after the birth,
  *   compulsory and inside the same period (art. 13); the father takes 28 compulsory days — 7
- *   consecutive immediately after the birth and the other 21 in the following 42 days, in
+ *   consecutive counted from the day of the birth and the other 21 in the following 42 days, in
  *   periods of at least 7 consecutive days — plus 7 optional days while the mother is on leave
  *   (art. 15 n.º 1). His exclusive period pays 100% of his reference remuneration whatever the
  *   arrangement (art. 31).

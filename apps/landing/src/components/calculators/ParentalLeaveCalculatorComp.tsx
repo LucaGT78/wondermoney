@@ -204,12 +204,12 @@ function ParentalLeaveCalculator() {
                   label: t(k("result.father"), { days: String(result.father.leaveDays) }),
                   value: money(result.father.benefitCents),
                 },
-                { label: t(k("result.days")), value: t(k("result.daysValue"), { days: String(result.totalDays) }), text: true },
+                { label: t(k("result.days")), value: t(k("result.daysValue"), { days: String(result.totalDays) }) },
                 {
                   label: t(k("result.lowestChange"), { month: String(result.lowestChangeMonth) }),
                   value: change(result.lowestChangeCents),
                 },
-                { label: t(k("result.rate")), value: rate(result.arrangement.rateBp), text: true },
+                { label: t(k("result.rate")), value: rate(result.arrangement.rateBp) },
               ]}
             />
           ) : (

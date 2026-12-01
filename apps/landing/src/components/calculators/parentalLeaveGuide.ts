@@ -98,7 +98,8 @@ export function buildParentalLeaveGuide(locale: Lang) {
 			value: values.lowestChange,
 			detail: guide("figureLowestMonth", { month: values.lowestMonth }),
 			icon: TrendingDown,
-			tone: "negative",
+			// The month whose income changes least: red when the household lives on less.
+			tone: result.lowestChangeCents < 0 ? "negative" : "positive",
 		},
 	];
 

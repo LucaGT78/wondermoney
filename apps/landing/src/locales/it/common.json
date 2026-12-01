@@ -7024,7 +7024,7 @@
         "methodRateTerm": "La percentuale",
         "methodRate": "Viene dalla modalità (articolo 30): 120 giorni al 100%, 150 all'80%, 150 condivisi al 100%, 180 condivisi con 30 giorni a testa all'83%, e 180 con 60 giorni del padre al 90%. I suoi 28 + 7 giorni esclusivi pagano sempre il 100% (articolo 31).",
         "methodDaysTerm": "Chi prende quali giorni",
-        "methodDays": "La madre prende i suoi 42 giorni dopo il parto; il padre i 28 giorni obbligatori, 7 dei quali subito dopo la nascita, più 7 facoltativi, tutti dentro i primi 42 giorni di lei. Il resto, e i 30 giorni aggiunti dalla condivisione, vanno a chi li prende, e la tabella segue la divisione che ogni modalità richiede.",
+        "methodDays": "La madre prende i suoi 42 giorni dopo il parto; il padre i 28 giorni obbligatori, 7 dei quali consecutivi dal giorno della nascita, più 7 facoltativi, tutti dentro i primi 42 giorni di lei. Il resto, e i 30 giorni aggiunti dalla condivisione, vanno a chi li prende, e la tabella segue la divisione che ogni modalità richiede.",
         "methodHouseholdTerm": "L'indennità della famiglia",
         "methodHousehold": "I giorni di ogni genitore al suo valore giornaliero, sommati. Ogni bambino dopo il primo aggiunge 30 giorni al 100% e 2 giorni lavorativi a ciascuno dei periodi del padre.",
         "methodChangeTerm": "La variazione",
