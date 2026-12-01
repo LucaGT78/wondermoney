@@ -6452,6 +6452,93 @@ self.__WM_TRANSLATIONS__.en = {
           "brokersBody": "The costs of investing for retirement outside a PPR, with ETFs."
         }
       }
+    },
+    "rentUpdate": {
+      "title": "Rent update calculator",
+      "shortName": "Rent update",
+      "description": "Apply the year's official coefficient to your rent and see the new rent, the monthly increase and what it adds to the year's budget.",
+      "pageTitle": "Portugal rent update calculator 2026",
+      "pageDescription": "Work out the new rent with the official coefficient of the year, the monthly and yearly increase, and the NRAU limits that apply to your case.",
+      "subtitle": "Enter the rent you pay today and the year of the update. See the official coefficient, the new rent and what it costs over the year.",
+      "fields": {
+        "rent": "Rent paid each month",
+        "year": "Year of the update",
+        "vpt": "Property tax value (VPT)",
+        "rabc": "Household yearly income (RABC)"
+      },
+      "help": {
+        "rent": "The rent on the lease, without bills or condominium fees.",
+        "year": "Each year's coefficient applies to the updates made in that year.",
+        "vpt": "It is on the property's caderneta predial. Leave it at 0 if you do not have it at hand.",
+        "rabc": "The rendimento anual bruto corrigido is on the tax office's statement. Leave it at 0 if you do not have it."
+      },
+      "capsSection": {
+        "title": "NRAU limits (optional)",
+        "note": "Fill in what you know. They say whether the NRAU limits apply to your case."
+      },
+      "errors": {
+        "required": "Enter a valid number.",
+        "tooSmall": "Enter a positive number.",
+        "tooLarge": "Enter a value up to {{max}}.",
+        "unknownYear": "The official coefficient only exists from 1986 to 2027.",
+        "summary": "Check the fields marked to see the estimate."
+      },
+      "result": {
+        "newRent": "New monthly rent",
+        "coefficient": "{{year}} coefficient",
+        "change": "Coefficient change",
+        "monthlyIncrease": "Increase a month",
+        "annualIncrease": "Added to the year's budget",
+        "annualCost": "Rent over a year",
+        "act": "The act that set the coefficient",
+        "rounding": "Every figure is rounded up to the whole cent, as article 25 of the NRAU requires, and shown in euros.",
+        "coverage": "An estimate for free-market residential leases with the {{year}} coefficient. Not legal advice.",
+        "oldRentReference": "On a lease from before 1990, 1/15 of the VPT comes to {{reference}} a month.",
+        "oldRentBelow": "The new rent stays below that reference, so the landlord may claim the IHRU compensation (Decreto-Lei n.º 132/2023).",
+        "oldRentAbove": "The new rent is above that reference: the Decreto-Lei n.º 132/2023 compensation does not apply.",
+        "household": "The limit of five annual national minimum wages is {{fiveRmna}}.",
+        "householdBelow": "The household is below it: the lease does not move to the NRAU and only the coefficient may raise the rent (article 35).",
+        "householdAbove": "The household is above it: the limit of five annual minimum wages does not apply."
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "On a rent of {{rent}} a month and the {{year}} coefficient of {{coefficient}} ({{change}}), the rent becomes {{newRent}}. That is {{monthlyIncrease}} more a month and {{annualIncrease}} over the year, and the rent costs {{annualCost}} across 12 months.",
+        "breakdownCaption": "The increase month by month and what the rent costs over the year.",
+        "methodTitle": "How it is worked out",
+        "formulasLabel": "Formulas",
+        "terms": {
+          "coefficient": "Coefficient",
+          "rounding": "Rounding",
+          "annual": "Year",
+          "caps": "NRAU limits"
+        },
+        "method": {
+          "coefficient": "The coefficient is the change in the consumer price index without housing over the 12 months with figures available on 31 August, worked out by INE, and published by notice in the Diário da República by 30 October (article 24 of the NRAU). It is the same for every free-market residential lease.",
+          "rounding": "The rent that comes out of the update is rounded up to the next whole cent (article 25 of the NRAU). The calculator does the same, so it never quotes a rent below the one the law allows.",
+          "annual": "The impact on the budget is the monthly increase times 12, and the yearly cost is the new rent times 12. Other charges over the year are left out.",
+          "caps": "Where the household's rendimento anual bruto corrigido is below five annual national minimum wages ({{fiveRmna}} in 2026, on a minimum wage of {{rmmg}}), the lease does not move to the NRAU and only the coefficient may update the rent (article 35 of the NRAU)."
+        },
+        "oldRentTitle": "Rents from before 1990",
+        "oldRentTerm": "Old rent",
+        "oldRentBody": "On housing leases from before 1990 that stayed out of the NRAU, the rent cannot rise above what it was in 2023 by more than each year's coefficient (article 2 of Decreto-Lei n.º 132/2023). On a VPT of {{vpt}}, 1/15 of it over 12 months comes to {{reference}} a month, so a rent of {{newRent}} stays below that reference and the landlord may claim the IHRU compensation.",
+        "householdTitle": "The household's income",
+        "householdTerm": "RABC below five annual minimum wages",
+        "householdBody": "On a rendimento anual bruto corrigido of {{rabc}}, the household is below {{fiveRmna}} and the lease does not move to the NRAU: only the coefficient may update the rent, with no other increase.",
+        "scopeTitle": "What the estimate covers",
+        "scopeSupportedTerm": "Covered",
+        "scopeSupportedBody": "Free-market residential leases, with a monthly rent in euros and the official coefficient of the year chosen.",
+        "scopeUnsupportedTerm": "Left out",
+        "scopeUnsupportedBody": "Non-residential leases, the phased update of old rents, a rent the two sides negotiate, the rent subsidy, and the notices between landlord and tenant. Not legal advice.",
+        "sourcesTitle": "Sources",
+        "sourceCoefficients": "Portal da Habitação: rent update coefficients since 1982",
+        "sourceNrau": "Lei n.º 6/2006 (NRAU): the coefficient, the rounding and old rents",
+        "sourceRmna": "Portal da Habitação: the annual national minimum wage and its bands",
+        "sourceCompensation": "Decreto-Lei n.º 132/2023: the landlord compensation and the rent limits",
+        "reviewed": "Coefficients and limits reviewed on {{reviewed}}."
+      },
+      "nextStepHeadline": "From the new rent to the month's budget",
+      "nextStepDescription": "Take the updated rent into the WonderMoney household budget and see what is left after every expense.",
+      "nextStepCta": "Open the household budget"
     }
   },
   "resources": {

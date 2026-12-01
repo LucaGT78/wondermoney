@@ -6450,6 +6450,93 @@
           "investmentReturnBody": "Sehen Sie, was eine Anlage über die Jahre gebracht hat."
         }
       }
+    },
+    "rentUpdate": {
+      "title": "Rechner für die Mietanpassung",
+      "shortName": "Mietanpassung",
+      "description": "Wenden Sie den offiziellen Koeffizienten des Jahres auf Ihre Miete an und sehen Sie die neue Miete, die monatliche Erhöhung und die Wirkung auf das Jahresbudget.",
+      "pageTitle": "Mietanpassung Portugal: Rechner 2026",
+      "pageDescription": "Berechnen Sie die neue Miete mit dem offiziellen Koeffizienten des Jahres, die monatliche und die jährliche Erhöhung und die geltenden NRAU-Grenzen.",
+      "subtitle": "Geben Sie die Miete ein, die Sie heute zahlen, und das Jahr der Anpassung. Sie sehen den offiziellen Koeffizienten, die neue Miete und die Kosten über das Jahr.",
+      "fields": {
+        "rent": "Aktuelle Monatsmiete",
+        "year": "Jahr der Anpassung",
+        "vpt": "Steuerlicher Immobilienwert (VPT)",
+        "rabc": "Jahreseinkommen des Haushalts (RABC)"
+      },
+      "help": {
+        "rent": "Die Miete aus dem Vertrag, ohne Nebenkosten und Hausgeld.",
+        "year": "Der Koeffizient jedes Jahres gilt für die Anpassungen, die in diesem Jahr erfolgen.",
+        "vpt": "Es steht in der Bescheinigung über den steuerlichen Immobilienwert (caderneta predial). Lassen Sie das Feld auf 0, wenn Sie sie nicht zur Hand haben.",
+        "rabc": "Das rendimento anual bruto corrigido steht auf der Bescheinigung des Finanzamts. Lassen Sie das Feld auf 0, wenn Sie es nicht haben."
+      },
+      "capsSection": {
+        "title": "NRAU-Grenzen (optional)",
+        "note": "Füllen Sie aus, was Sie wissen. Sie zeigen, ob die NRAU-Grenzen in Ihrem Fall gelten."
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "tooSmall": "Geben Sie eine positive Zahl ein.",
+        "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
+        "unknownYear": "Den offiziellen Koeffizienten gibt es nur von 1986 bis 2027.",
+        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen."
+      },
+      "result": {
+        "newRent": "Neue Monatsmiete",
+        "coefficient": "Koeffizient {{year}}",
+        "change": "Veränderung des Koeffizienten",
+        "monthlyIncrease": "Erhöhung pro Monat",
+        "annualIncrease": "Wirkung auf das Jahresbudget",
+        "annualCost": "Miete über ein Jahr",
+        "act": "Rechtsakt, der den Koeffizienten festlegt",
+        "rounding": "Alle Beträge werden auf den nächsten Cent aufgerundet, wie es Artikel 25 des NRAU vorschreibt, und in Euro angezeigt.",
+        "coverage": "Schätzung für Wohnraummiete zu freien Mieten mit dem Koeffizienten {{year}}. Keine Rechtsberatung.",
+        "oldRentReference": "Bei einem Mietverhältnis von vor 1990 ergibt 1/15 des VPT {{reference}} pro Monat.",
+        "oldRentBelow": "Die neue Miete bleibt unter dieser Referenz, daher kann der Vermieter die Ausgleichszahlung des IHRU beantragen (Decreto-Lei n.º 132/2023).",
+        "oldRentAbove": "Die neue Miete liegt über dieser Referenz: die Ausgleichszahlung nach Decreto-Lei n.º 132/2023 entfällt.",
+        "household": "Die Grenze von fünf jährlichen Mindestlöhnen liegt bei {{fiveRmna}}.",
+        "householdBelow": "Der Haushalt liegt darunter: der Vertrag geht nicht in das NRAU über und nur der Koeffizient darf die Miete erhöhen (Artikel 35).",
+        "householdAbove": "Der Haushalt liegt darüber: die Grenze von fünf jährlichen Mindestlöhnen gilt nicht."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Bei einer Miete von {{rent}} im Monat und dem Koeffizienten von {{year}}, also {{coefficient}} ({{change}}), wird die Miete zu {{newRent}}. Das sind {{monthlyIncrease}} mehr im Monat und {{annualIncrease}} im Jahr, und die Miete kostet {{annualCost}} in 12 Monaten.",
+        "breakdownCaption": "Die Erhöhung Monat für Monat und was die Miete über das Jahr kostet.",
+        "methodTitle": "So wird gerechnet",
+        "formulasLabel": "Formeln",
+        "terms": {
+          "coefficient": "Koeffizient",
+          "rounding": "Rundung",
+          "annual": "Jahr",
+          "caps": "NRAU-Grenzen"
+        },
+        "method": {
+          "coefficient": "Der Koeffizient ist die Veränderung des Verbraucherpreisindex ohne Wohnen über die 12 Monate, deren Werte am 31. August vorliegen, ermittelt vom INE und bis zum 30. Oktober als Bekanntmachung im Diário da República veröffentlicht (Artikel 24 des NRAU). Er gilt für alle Wohnraummieten zu freien Mieten.",
+          "rounding": "Die Miete aus der Anpassung wird auf den nächsten ganzen Cent aufgerundet (Artikel 25 des NRAU). Der Rechner macht es genauso und nennt daher nie eine Miete unter dem gesetzlich zulässigen Betrag.",
+          "annual": "Die Wirkung auf das Budget ist die monatliche Erhöhung mal 12, die jährlichen Kosten sind die neue Miete mal 12. Weitere Kosten des Jahres bleiben außen vor.",
+          "caps": "Liegt das rendimento anual bruto corrigido Ihres Haushalts unter fünf jährlichen Mindestlöhnen ({{fiveRmna}} im Jahr 2026 bei einem Mindestlohn von {{rmmg}}), geht der Vertrag nicht in das NRAU über und nur der Koeffizient darf die Miete anpassen (Artikel 35 des NRAU)."
+        },
+        "oldRentTitle": "Mieten von vor 1990",
+        "oldRentTerm": "Alte Miete",
+        "oldRentBody": "Bei Wohnungsmietverträgen von vor 1990, die außerhalb des NRAU blieben, darf die Miete über den Wert von 2023 hinaus nur um den Koeffizienten jedes Jahres steigen (Artikel 2 des Decreto-Lei n.º 132/2023). Bei einem VPT von {{vpt}} ergibt 1/15 davon durch 12 geteilt {{reference}} pro Monat, eine Miete von {{newRent}} bleibt also unter dieser Referenz und der Vermieter kann die Ausgleichszahlung des IHRU beantragen.",
+        "householdTitle": "Das Einkommen des Haushalts",
+        "householdTerm": "RABC unter fünf jährlichen Mindestlöhnen",
+        "householdBody": "Bei einem rendimento anual bruto corrigido von {{rabc}} liegt der Haushalt unter {{fiveRmna}} und der Vertrag geht nicht in das NRAU über: nur der Koeffizient darf die Miete anpassen, ohne weitere Erhöhungen.",
+        "scopeTitle": "Was die Schätzung abdeckt",
+        "scopeSupportedTerm": "Abgedeckt",
+        "scopeSupportedBody": "Wohnraummieten zu freien Mieten, mit einer Monatsmiete in Euro und dem offiziellen Koeffizienten des gewählten Jahres.",
+        "scopeUnsupportedTerm": "Nicht abgedeckt",
+        "scopeUnsupportedBody": "Gewerbemieten, die schrittweise Anpassung alter Mieten, zwischen den Parteien ausgehandelte Mieten, der Mietzuschuss und die Mitteilungen zwischen Vermieter und Mieter. Keine Rechtsberatung.",
+        "sourcesTitle": "Quellen",
+        "sourceCoefficients": "Portal da Habitação: Koeffizienten der Mietanpassung seit 1982",
+        "sourceNrau": "Lei n.º 6/2006 (NRAU): Koeffizient, Rundung und alte Mieten",
+        "sourceRmna": "Portal da Habitação: der jährliche Mindestlohn und seine Stufen",
+        "sourceCompensation": "Decreto-Lei n.º 132/2023: Ausgleich für Vermieter und Grenzen der Miete",
+        "reviewed": "Koeffizienten und Grenzen geprüft am {{reviewed}}."
+      },
+      "nextStepHeadline": "Von der neuen Miete zum Budget des Monats",
+      "nextStepDescription": "Übernehmen Sie die angepasste Miete in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allen Ausgaben übrig bleibt.",
+      "nextStepCta": "Das Haushaltsbudget öffnen"
     }
   },
   "resources": {

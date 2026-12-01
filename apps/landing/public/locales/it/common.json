@@ -6450,6 +6450,93 @@
           "investmentReturnBody": "Guarda quanto ha reso un investimento negli anni."
         }
       }
+    },
+    "rentUpdate": {
+      "title": "Calcolatore di aggiornamento dell'affitto",
+      "shortName": "Aggiornamento affitto",
+      "description": "Applica il coefficiente ufficiale dell'anno al tuo affitto e vedi l'affitto nuovo, l'aumento mensile e cosa pesa sul budget dell'anno.",
+      "pageTitle": "Calcolatore aggiornamento affitto 2026",
+      "pageDescription": "Calcola l'affitto nuovo con il coefficiente ufficiale dell'anno, l'aumento mensile e il costo annuo, con i limiti del NRAU che si applicano al tuo caso.",
+      "subtitle": "Indica l'affitto che paghi oggi e l'anno dell'aggiornamento. Vedi il coefficiente ufficiale, l'affitto nuovo e quanto costa nell'anno.",
+      "fields": {
+        "rent": "Affitto mensile attuale",
+        "year": "Anno dell'aggiornamento",
+        "vpt": "Valore catastale dell'immobile (VPT)",
+        "rabc": "Reddito annuo del nucleo familiare (RABC)"
+      },
+      "help": {
+        "rent": "L'affitto del contratto, senza spese né condominio.",
+        "year": "Il coefficiente di ogni anno si applica agli aggiornamenti fatti in quell'anno.",
+        "vpt": "È nella caderneta predial. Lascia 0 se non lo hai a portata di mano.",
+        "rabc": "Il rendimento anual bruto corrigido compare nell'attestazione dell'ufficio delle imposte. Lascia 0 se non lo hai."
+      },
+      "capsSection": {
+        "title": "Limiti del NRAU (facoltativo)",
+        "note": "Compila quello che sai. Servono a dirti se i limiti del NRAU si applicano al tuo caso."
+      },
+      "errors": {
+        "required": "Inserisci un numero valido.",
+        "tooSmall": "Inserisci un numero positivo.",
+        "tooLarge": "Inserisci un valore fino a {{max}}.",
+        "unknownYear": "Il coefficiente ufficiale esiste solo dal 1986 al 2027.",
+        "summary": "Controlla i campi segnalati per vedere la stima."
+      },
+      "result": {
+        "newRent": "Affitto mensile aggiornato",
+        "coefficient": "Coefficiente del {{year}}",
+        "change": "Variazione del coefficiente",
+        "monthlyIncrease": "Aumento al mese",
+        "annualIncrease": "Impatto sul budget dell'anno",
+        "annualCost": "Costo dell'affitto in un anno",
+        "act": "Norma che ha fissato il coefficiente",
+        "rounding": "Tutti gli importi sono arrotondati al centesimo successivo, per eccesso, come chiede l'articolo 25 del NRAU, e mostrati in euro.",
+        "coverage": "Stima per contratti di locazione abitativa a canone libero con il coefficiente del {{year}}. Non è consulenza legale.",
+        "oldRentReference": "In un affitto anteriore al 1990, 1/15 del VPT dà {{reference}} al mese.",
+        "oldRentBelow": "L'affitto nuovo resta sotto questo riferimento, quindi il proprietario può chiedere l'indennizzo all'IHRU (Decreto-Lei n.º 132/2023).",
+        "oldRentAbove": "L'affitto nuovo supera questo riferimento: l'indennizzo del Decreto-Lei n.º 132/2023 non si applica.",
+        "household": "Il limite di cinque salari minimi nazionali annui è {{fiveRmna}}.",
+        "householdBelow": "Il nucleo familiare resta sotto: il contratto non passa al NRAU e solo il coefficiente può aumentare l'affitto (articolo 35).",
+        "householdAbove": "Il nucleo familiare è sopra: il limite di cinque salari minimi annui non si applica."
+      },
+      "guide": {
+        "exampleTitle": "Esempio pratico",
+        "example": "Con un affitto di {{rent}} al mese e il coefficiente del {{year}}, cioè {{coefficient}} ({{change}}), l'affitto passa a {{newRent}}. Sono {{monthlyIncrease}} in più al mese e {{annualIncrease}} nell'anno, e l'affitto costa {{annualCost}} in 12 mesi.",
+        "breakdownCaption": "L'aumento mese per mese e quanto costa l'affitto nell'anno.",
+        "methodTitle": "Come si calcola",
+        "formulasLabel": "Formule",
+        "terms": {
+          "coefficient": "Coefficiente",
+          "rounding": "Arrotondamento",
+          "annual": "Anno",
+          "caps": "Limiti del NRAU"
+        },
+        "method": {
+          "coefficient": "Il coefficiente è la variazione dell'indice dei prezzi al consumo senza abitazione nei 12 mesi con valori disponibili al 31 agosto, calcolata dall'INE, e viene pubblicato con avviso nel Diário da República entro il 30 ottobre (articolo 24 del NRAU). È lo stesso per tutti i contratti abitativi a canone libero.",
+          "rounding": "L'affitto che risulta dall'aggiornamento è arrotondato al centesimo successivo, per eccesso (articolo 25 del NRAU). Il calcolatore fa lo stesso, quindi non ti dà mai un affitto sotto quello che la legge consente.",
+          "annual": "L'impatto sul budget è l'aumento mensile per 12 e il costo annuo è l'affitto nuovo per 12. Le altre spese dell'anno restano fuori.",
+          "caps": "Se il rendimento anual bruto corrigido del tuo nucleo familiare è sotto cinque salari minimi nazionali annui ({{fiveRmna}} nel 2026, con un salario minimo di {{rmmg}}), il contratto non passa al NRAU e solo il coefficiente può aggiornare l'affitto (articolo 35 del NRAU)."
+        },
+        "oldRentTitle": "Affitti anteriori al 1990",
+        "oldRentTerm": "Affitto vecchio",
+        "oldRentBody": "Nei contratti abitativi anteriori al 1990 rimasti fuori dal NRAU, l'affitto non può salire sopra il valore che aveva nel 2023 se non con il coefficiente di ogni anno (articolo 2 del Decreto-Lei n.º 132/2023). Con un VPT di {{vpt}}, 1/15 di quel valore diviso per 12 dà {{reference}} al mese, quindi un affitto di {{newRent}} resta sotto questo riferimento e il proprietario può chiedere l'indennizzo all'IHRU.",
+        "householdTitle": "Il reddito del nucleo familiare",
+        "householdTerm": "RABC sotto cinque salari minimi annui",
+        "householdBody": "Con un rendimento anual bruto corrigido di {{rabc}}, il nucleo familiare resta sotto {{fiveRmna}} e il contratto non passa al NRAU: solo il coefficiente può aggiornare l'affitto, senza altri aumenti.",
+        "scopeTitle": "Cosa copre la stima",
+        "scopeSupportedTerm": "Coperto",
+        "scopeSupportedBody": "Contratti abitativi a canone libero, con un affitto mensile in euro e il coefficiente ufficiale dell'anno scelto.",
+        "scopeUnsupportedTerm": "Fuori dalla stima",
+        "scopeUnsupportedBody": "Locazioni non abitative, aggiornamenti a fasi degli affitti vecchi, affitti negoziati tra le parti, il sussidio d'affitto e le comunicazioni tra proprietario e inquilino. Non è consulenza legale.",
+        "sourcesTitle": "Fonti",
+        "sourceCoefficients": "Portal da Habitação: coefficienti di aggiornamento degli affitti dal 1982",
+        "sourceNrau": "Lei n.º 6/2006 (NRAU): coefficiente, arrotondamento e affitti vecchi",
+        "sourceRmna": "Portal da Habitação: salario minimo nazionale annuo e relative fasce",
+        "sourceCompensation": "Decreto-Lei n.º 132/2023: indennizzo ai proprietari e limiti dell'affitto",
+        "reviewed": "Coefficienti e limiti verificati il {{reviewed}}."
+      },
+      "nextStepHeadline": "Dall'affitto nuovo al budget del mese",
+      "nextStepDescription": "Porta l'affitto aggiornato nel budget familiare di WonderMoney e vedi cosa resta dopo tutte le spese.",
+      "nextStepCta": "Aprire il budget familiare"
     }
   },
   "resources": {

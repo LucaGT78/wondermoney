@@ -139,6 +139,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     sources: ["toolNetWorth", "toolInflation", "toolInvestmentReturn"],
     destination: "toolGoldPrice",
   },
+  {
+    sources: ["toolHouseholdBudget", "toolBuyVsRent", "toolPropertyTax", "toolPurchaseTaxes"],
+    destination: "toolRentUpdate",
+  },
 ];
 
 export function getRelatedContentTools(

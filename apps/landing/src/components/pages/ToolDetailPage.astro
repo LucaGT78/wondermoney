@@ -89,6 +89,8 @@ import BrokerFeesComp from "@/components/calculators/BrokerFeesComp";
 import BrokerFeesGuide from "@/components/calculators/BrokerFeesGuide.astro";
 import PprComparisonComp from "@/components/calculators/PprComparisonComp";
 import PprComparisonGuide from "@/components/calculators/PprComparisonGuide.astro";
+import RentUpdateCalculatorComp from "@/components/calculators/RentUpdateCalculatorComp";
+import RentUpdateGuide from "@/components/calculators/RentUpdateGuide.astro";
 import ArticleHero from "@/components/shared/ArticleHero.astro";
 import CTABanner from "@/components/shared/CTABanner";
 import FigureCards from "@/components/shared/FigureCards.astro";
@@ -339,6 +341,12 @@ const nextStepCtaByRouteId: Partial<
     description: t("tools.personalLoan.nextStepDescription"),
     ctaText: t("tools.personalLoan.nextStepCta"),
   },
+  toolRentUpdate: {
+    headline: t("tools.rentUpdate.nextStepHeadline"),
+    description: t("tools.rentUpdate.nextStepDescription"),
+    ctaText: t("tools.rentUpdate.nextStepCta"),
+    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+  },
 };
 
 const calculatorLabel = t("global.relatedContent.calculator");
@@ -476,6 +484,7 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolElectricityTariffComparison" && <ElectricityTariffComparisonComp locale={locale} client:load />}
         {routeId === "toolFuelPrices" && <FuelPricesComp locale={locale} client:load />}
         {routeId === "toolGoldPrice" && <GoldPriceComp locale={locale} client:load />}
+        {routeId === "toolRentUpdate" && <RentUpdateCalculatorComp locale={locale} client:load />}
       </div>
 
       {hasGuide && (
@@ -523,6 +532,7 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolElectricityTariffComparison" && <ElectricityTariffComparisonGuide locale={locale} />}
           {routeId === "toolFuelPrices" && <FuelPricesGuide locale={locale} />}
           {routeId === "toolGoldPrice" && <GoldPriceGuide locale={locale} />}
+          {routeId === "toolRentUpdate" && <RentUpdateGuide locale={locale} />}
         </div>
       )}
 

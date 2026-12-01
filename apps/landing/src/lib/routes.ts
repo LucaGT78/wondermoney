@@ -674,6 +674,14 @@ const ROUTE_SLUGS = {
 		de: "ppr-vergleich-portugal",
 		it: "confronto-ppr-portogallo",
 	},
+	toolRentUpdate: {
+		pt: "simulador-atualizacao-rendas",
+		en: "portugal-rent-update-calculator",
+		es: "calculadora-actualizacion-rentas-portugal",
+		fr: "calculateur-revalorisation-loyer-portugal",
+		de: "mietanpassung-rechner-portugal",
+		it: "calcolatore-aggiornamento-affitto-portogallo",
+	},
 	toolStatePension: {
 		pt: "simulador-pensao-reforma",
 		en: "portugal-state-pension-calculator",
@@ -875,6 +883,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolRemuneratedAccounts",
 	"toolBrokerFees",
 	"toolPprComparison",
+	"toolRentUpdate",
 ] as const satisfies ReadonlyArray<RouteId>
 
 export type ToolRouteId = (typeof TOOL_ROUTE_IDS)[number]
@@ -1281,6 +1290,11 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	toolgoldprice: "toolGoldPrice",
 	"gold-price": "toolGoldPrice",
 	"preco-do-ouro": "toolGoldPrice",
+	toolrentupdate: "toolRentUpdate",
+	"rent-update-calculator": "toolRentUpdate",
+	"rent-increase-calculator": "toolRentUpdate",
+	"atualizacao-de-rendas": "toolRentUpdate",
+	"aumento-da-renda": "toolRentUpdate",
 }
 
 function normalizeRouteLookupKey(value: string): string {

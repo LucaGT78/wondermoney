@@ -6450,6 +6450,93 @@
           "investmentReturnBody": "Voyez ce qu'un placement a rapporté au fil des ans."
         }
       }
+    },
+    "rentUpdate": {
+      "title": "Calculateur de revalorisation des loyers",
+      "shortName": "Revalorisation du loyer",
+      "description": "Appliquez le coefficient officiel de l'année à votre loyer et voyez le nouveau loyer, la hausse mensuelle et ce qu'elle pèse sur le budget de l'année.",
+      "pageTitle": "Calculateur de revalorisation du loyer 2026",
+      "pageDescription": "Calculez le nouveau loyer avec le coefficient officiel de l'année, la hausse mensuelle et le coût annuel, avec les limites du NRAU.",
+      "subtitle": "Indiquez le loyer que vous payez aujourd'hui et l'année de la revalorisation. Voyez le coefficient officiel, le nouveau loyer et ce qu'il coûte sur l'année.",
+      "fields": {
+        "rent": "Loyer mensuel actuel",
+        "year": "Année de la revalorisation",
+        "vpt": "Valeur patrimoniale du bien (VPT)",
+        "rabc": "Revenu annuel du ménage (RABC)"
+      },
+      "help": {
+        "rent": "Le loyer du bail, sans charges ni frais de copropriété.",
+        "year": "Le coefficient de chaque année s'applique aux revalorisations faites cette année-là.",
+        "vpt": "Il figure sur la caderneta predial du bien. Laissez 0 si vous ne l'avez pas sous la main.",
+        "rabc": "Le rendimento anual bruto corrigido figure sur l'attestation du service des finances. Laissez 0 si vous ne l'avez pas."
+      },
+      "capsSection": {
+        "title": "Limites du NRAU (facultatif)",
+        "note": "Remplissez ce que vous savez. Elles indiquent si les limites du NRAU s'appliquent à votre cas."
+      },
+      "errors": {
+        "required": "Saisissez un nombre valide.",
+        "tooSmall": "Saisissez un nombre positif.",
+        "tooLarge": "Saisissez une valeur jusqu'à {{max}}.",
+        "unknownYear": "Le coefficient officiel n'existe que de 1986 à 2027.",
+        "summary": "Vérifiez les champs signalés pour voir l'estimation."
+      },
+      "result": {
+        "newRent": "Nouveau loyer mensuel",
+        "coefficient": "Coefficient de {{year}}",
+        "change": "Variation du coefficient",
+        "monthlyIncrease": "Hausse par mois",
+        "annualIncrease": "Impact sur le budget de l'année",
+        "annualCost": "Coût du loyer sur un an",
+        "act": "Texte qui a fixé le coefficient",
+        "rounding": "Tous les montants sont arrondis au centime supérieur, comme l'exige l'article 25 du NRAU, et affichés en euros.",
+        "coverage": "Estimation pour les baux d'habitation à loyer libre avec le coefficient de {{year}}. Ce n'est pas un conseil juridique.",
+        "oldRentReference": "Pour un bail antérieur à 1990, 1/15 du VPT donne {{reference}} par mois.",
+        "oldRentBelow": "Le nouveau loyer reste sous cette référence : le bailleur peut donc demander la compensation de l'IHRU (Decreto-Lei n.º 132/2023).",
+        "oldRentAbove": "Le nouveau loyer dépasse cette référence : la compensation du Decreto-Lei n.º 132/2023 ne s'applique pas.",
+        "household": "La limite de cinq salaires minimums nationaux annuels est de {{fiveRmna}}.",
+        "householdBelow": "Le ménage reste en dessous : le bail ne passe pas au NRAU et seul le coefficient peut augmenter le loyer (article 35).",
+        "householdAbove": "Le ménage est au-dessus : la limite de cinq salaires minimums annuels ne s'applique pas."
+      },
+      "guide": {
+        "exampleTitle": "Exemple chiffré",
+        "example": "Avec un loyer de {{rent}} par mois et le coefficient de {{year}}, soit {{coefficient}} ({{change}}), le loyer passe à {{newRent}}. Cela fait {{monthlyIncrease}} de plus par mois et {{annualIncrease}} sur l'année, et le loyer coûte {{annualCost}} sur 12 mois.",
+        "breakdownCaption": "La hausse mois après mois et ce que le loyer coûte ensuite sur l'année.",
+        "methodTitle": "Comment le calcul se fait",
+        "formulasLabel": "Formules",
+        "terms": {
+          "coefficient": "Coefficient",
+          "rounding": "Arrondi",
+          "annual": "Année",
+          "caps": "Limites du NRAU"
+        },
+        "method": {
+          "coefficient": "Le coefficient est la variation de l'indice des prix à la consommation hors logement sur les 12 mois dont les valeurs sont disponibles au 31 août, calculée par l'INE, et publiée par avis au Diário da República avant le 30 octobre (article 24 du NRAU). Il est le même pour tous les baux d'habitation à loyer libre.",
+          "rounding": "Le loyer issu de la revalorisation est arrondi au centime supérieur (article 25 du NRAU). Le calculateur fait de même et ne donne donc jamais un loyer inférieur à celui que la loi permet.",
+          "annual": "L'impact sur le budget est la hausse mensuelle multipliée par 12 et le coût annuel est le nouveau loyer multiplié par 12. Les autres charges de l'année sont laissées de côté.",
+          "caps": "Si le rendimento anual bruto corrigido de votre ménage est inférieur à cinq salaires minimums nationaux annuels ({{fiveRmna}} en 2026, avec un salaire minimum de {{rmmg}}), le bail ne passe pas au NRAU et seul le coefficient peut revaloriser le loyer (article 35 du NRAU)."
+        },
+        "oldRentTitle": "Les loyers antérieurs à 1990",
+        "oldRentTerm": "Loyer ancien",
+        "oldRentBody": "Pour les baux d'habitation antérieurs à 1990 restés hors du NRAU, le loyer ne peut pas dépasser le montant qu'il avait en 2023 autrement que par le coefficient de chaque année (article 2 du Decreto-Lei n.º 132/2023). Avec un VPT de {{vpt}}, 1/15 de ce montant divisé par 12 donne {{reference}} par mois : un loyer de {{newRent}} reste sous cette référence et le bailleur peut demander la compensation de l'IHRU.",
+        "householdTitle": "Le revenu du ménage",
+        "householdTerm": "RABC sous cinq salaires minimums annuels",
+        "householdBody": "Avec un rendimento anual bruto corrigido de {{rabc}}, le ménage reste sous {{fiveRmna}} et le bail ne passe pas au NRAU : seul le coefficient peut revaloriser le loyer, sans autre hausse.",
+        "scopeTitle": "Ce que l'estimation couvre",
+        "scopeSupportedTerm": "Couvert",
+        "scopeSupportedBody": "Les baux d'habitation à loyer libre, avec un loyer mensuel en euros et le coefficient officiel de l'année choisie.",
+        "scopeUnsupportedTerm": "Hors estimation",
+        "scopeUnsupportedBody": "Les baux non résidentiels, les revalorisations par étapes des loyers anciens, un loyer négocié entre les parties, l'allocation de loyer et les notifications entre bailleur et locataire. Ce n'est pas un conseil juridique.",
+        "sourcesTitle": "Sources",
+        "sourceCoefficients": "Portal da Habitação : coefficients de revalorisation des loyers depuis 1982",
+        "sourceNrau": "Lei n.º 6/2006 (NRAU) : le coefficient, l'arrondi et les loyers anciens",
+        "sourceRmna": "Portal da Habitação : le salaire minimum national annuel et ses tranches",
+        "sourceCompensation": "Decreto-Lei n.º 132/2023 : la compensation aux bailleurs et les limites du loyer",
+        "reviewed": "Coefficients et limites vérifiés le {{reviewed}}."
+      },
+      "nextStepHeadline": "Du nouveau loyer au budget du mois",
+      "nextStepDescription": "Portez le loyer revalorisé dans le budget familial WonderMoney et voyez ce qu'il reste après toutes les dépenses.",
+      "nextStepCta": "Ouvrir le budget familial"
     }
   },
   "resources": {
