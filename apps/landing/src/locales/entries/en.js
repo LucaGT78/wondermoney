@@ -6582,7 +6582,7 @@ self.__WM_TRANSLATIONS__.en = {
         "sourceModerate": "Estatuto dos Benefícios Fiscais, article 45.º-C and Decreto-Lei n.º 97/2026: the 10% rate and the moderate rent ceiling",
         "sourceRmna": "Portal da Habitação: the annual national minimum wage and its bands",
         "sourceCompensation": "Decreto-Lei n.º 132/2023: the landlord compensation and the rent limits",
-        "nextCoefficient": "The 2027 coefficient, 1.0256, was published by Aviso n.º 24199/2026/2 of 1 October 2026. The 2028 one is out by 30 October 2027.",
+        "nextCoefficient": "The coefficients on this page run from 1986 to 2027. The 2027 one, 1.0256, was published by Aviso n.º 24199/2026/2 of 1 October 2026; the 2028 one is out by 30 October 2027.",
         "reviewed": "Coefficients and limits reviewed on {{reviewed}}."
       },
       "nextStepHeadline": "From the new rent to the month's budget",

@@ -6582,7 +6582,7 @@ self.__WM_TRANSLATIONS__.pt = {
         "sourceModerate": "Estatuto dos Benefícios Fiscais, artigo 45.º-C e Decreto-Lei n.º 97/2026: taxa de 10% e limite da renda moderada",
         "sourceRmna": "Portal da Habitação: retribuição mínima nacional anual e escalões",
         "sourceCompensation": "Decreto-Lei n.º 132/2023: compensação aos senhorios e limites da renda",
-        "nextCoefficient": "O coeficiente de 2027, 1,0256, foi publicado pelo Aviso n.º 24199/2026/2, de 1 de outubro de 2026. O de 2028 sai até 30 de outubro de 2027.",
+        "nextCoefficient": "Os coeficientes desta tabela vão de 1986 a 2027. O de 2027, 1,0256, foi publicado pelo Aviso n.º 24199/2026/2, de 1 de outubro de 2026; o de 2028 sai até 30 de outubro de 2027.",
         "reviewed": "Coeficientes e limites revistos a {{reviewed}}."
       },
       "nextStepHeadline": "Da renda nova para o orçamento do mês",

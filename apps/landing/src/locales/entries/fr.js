@@ -6582,7 +6582,7 @@ self.__WM_TRANSLATIONS__.fr = {
         "sourceModerate": "Estatuto dos Benefícios Fiscais, article 45.º-C et Decreto-Lei n.º 97/2026 : le taux de 10 % et le plafond du loyer modéré",
         "sourceRmna": "Portal da Habitação : le salaire minimum national annuel et ses tranches",
         "sourceCompensation": "Decreto-Lei n.º 132/2023 : la compensation aux bailleurs et les limites du loyer",
-        "nextCoefficient": "Le coefficient de 2027, 1,0256, a été publié par l'Aviso n.º 24199/2026/2 du 1er octobre 2026. Celui de 2028 paraît avant le 30 octobre 2027.",
+        "nextCoefficient": "Les coefficients de cette page vont de 1986 à 2027. Celui de 2027, 1,0256, a été publié par l'Aviso n.º 24199/2026/2 du 1er octobre 2026 ; celui de 2028 paraît avant le 30 octobre 2027.",
         "reviewed": "Coefficients et limites vérifiés le {{reviewed}}."
       },
       "nextStepHeadline": "Du nouveau loyer au budget du mois",
