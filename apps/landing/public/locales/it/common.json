@@ -6939,7 +6939,7 @@
       },
       "help": {
         "arrangement": "I 120 giorni pagano il 100% della retribuzione di riferimento, i 150 giorni l'80%, e la condivisione aggiunge 30 giorni: 150 giorni al 100% con 30 giorni a testa, 180 giorni all'83%, o 180 giorni al 90% quando il padre prende 60 giorni.",
-        "children": "Gemelli, trigemini e oltre: ogni bambino dopo il primo aggiunge 30 giorni pagati al 100% e 2 giorni lavorativi a ciascuno dei periodi del padre.",
+        "children": "Gemelli, trigemini e oltre: ogni bambino dopo il primo aggiunge 30 giorni pagati al 100% e 2 giorni a ciascuno dei periodi del padre.",
         "flexibility": "Dal giorno 121 i giorni rimasti possono essere presi con lavoro a tempo parziale: 30 giorni di congedo diventano 60 mezze giornate, ognuna pagata metà del valore giornaliero, e l'altra metà della giornata viene lavorata.",
         "regime": "Il regime generale paga una percentuale della retribuzione di riferimento. L'indennità sociale parentale spetta a chi non ha diritto contributivo e supera la prova dei mezzi, e paga una parte dell'indice di sostegno sociale.",
         "reference": "La retribuzione registrata presso la Previdenza sociale nei 6 mesi più vecchi degli 8 precedenti il congedo, senza le mensilità aggiuntive di ferie e Natale. Con uno stipendio stabile, un mese vale un trentesimo al giorno.",
@@ -7026,7 +7026,7 @@
         "methodDaysTerm": "Chi prende quali giorni",
         "methodDays": "La madre prende i suoi 42 giorni dopo il parto; il padre i 28 giorni obbligatori, 7 dei quali consecutivi dal giorno della nascita, più 7 facoltativi, tutti dentro i primi 42 giorni di lei. Il resto, e i 30 giorni aggiunti dalla condivisione, vanno a chi li prende, e la tabella segue la divisione che ogni modalità richiede.",
         "methodHouseholdTerm": "L'indennità della famiglia",
-        "methodHousehold": "I giorni di ogni genitore al suo valore giornaliero, sommati. Ogni bambino dopo il primo aggiunge 30 giorni al 100% e 2 giorni lavorativi a ciascuno dei periodi del padre.",
+        "methodHousehold": "I giorni di ogni genitore al suo valore giornaliero, sommati. Ogni bambino dopo il primo aggiunge 30 giorni al 100% e 2 giorni a ciascuno dei periodi del padre.",
         "methodChangeTerm": "La variazione",
         "methodChange": "L'indennità del mese più lo stipendio di chi è già al lavoro (o metà nella finestra a tempo parziale), rispetto a quello che la famiglia incassa in un mese normale. Una variazione positiva significa che l'indennità paga più dello stipendio netto che sostituisce.",
         "methodCeilingTerm": "Il massimo",

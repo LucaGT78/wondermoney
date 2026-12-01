@@ -60,7 +60,7 @@ describe("the length of the leave", () => {
 		expect(days(twins)).toBe(150);
 		// The extra 30 days close the leave, and here the mother takes them.
 		expect(twins.mother.leaveDays).toBe(150);
-		// 28 + 7 days, plus 2 working days on each of them for the second child.
+		// 28 + 7 days, plus 2 days on each of them for the second child.
 		expect(twins.father.leaveDays).toBe(39);
 		expect(run({ arrangement: "days120", children: 4 }).multipleDays).toBe(90);
 	});

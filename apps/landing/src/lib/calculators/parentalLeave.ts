@@ -20,7 +20,7 @@
  *   15 consecutive days after the mother's 42 — adds 30 consecutive days (art. 12 n.º 2), so
  *   120 becomes 150 and 150 becomes 180.
  * - Each child beyond the first in a multiple birth adds 30 days (art. 12 n.º 3), always at 100%
- *   of the reference remuneration (art. 32), and adds 2 working days to each of the father's two
+ *   of the reference remuneration (art. 32), and adds 2 days to each of the father's two
  *   periods (art. 15 n.º 2).
  * - The rates of the initial benefit (art. 30): the 120 days at 100%; the 150 days at 80%; the
  *   150 days shared by both parents at 100%; the 180 days (150 + 30) shared at 30 days each at
@@ -136,7 +136,7 @@ export const PARENTAL_LEAVE_RULES_2026 = {
 	fatherCompulsoryDays: 28,
 	/** DL 91/2009 art. 15 n.º 1, alínea b): 7 optional days for the father. */
 	fatherOptionalDays: 7,
-	/** DL 91/2009 art. 15 n.º 2: 2 working days more for each child beyond the first, on each period. */
+	/** DL 91/2009 art. 15 n.º 2: 2 days more for each child beyond the first, on each period. */
 	fatherExtraDaysPerChild: 2,
 	/** DL 91/2009 art. 12 n.º 3: 30 days more for each child beyond the first. */
 	multipleDaysPerChild: 30,

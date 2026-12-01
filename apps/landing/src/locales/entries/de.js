@@ -6941,7 +6941,7 @@ self.__WM_TRANSLATIONS__.de = {
       },
       "help": {
         "arrangement": "Die 120 Tage zahlen 100 % des Referenzentgelts, die 150 Tage 80 %, und geteilte Elternzeit bringt 30 Tage mehr: 150 Tage zu 100 % mit je 30 Tagen, 180 Tage zu 83 % oder 180 Tage zu 90 %, wenn der Vater 60 Tage nimmt.",
-        "children": "Zwillinge, Drillinge und mehr: jedes Kind nach dem ersten bringt 30 Tage zu 100 % und 2 Arbeitstage für jeden Zeitraum des Vaters.",
+        "children": "Zwillinge, Drillinge und mehr: jedes Kind nach dem ersten bringt 30 Tage zu 100 % und 2 Tage für jeden Zeitraum des Vaters.",
         "flexibility": "Ab Tag 121 können die restlichen Tage in Teilzeit genommen werden: 30 Tage Elternzeit werden zu 60 halben Tagen, jeder zur Hälfte des Tagessatzes, und die andere Hälfte des Tages wird gearbeitet.",
         "regime": "Das allgemeine System zahlt einen Prozentsatz des Referenzentgelts. Die soziale Elternleistung erhalten Personen ohne Beitragsanspruch, die die Bedürftigkeitsprüfung bestehen; sie zahlt einen Anteil des Sozialindex.",
         "reference": "Das bei der Sozialversicherung gemeldete Entgelt der 6 ältesten der 8 Monate vor der Elternzeit, ohne Urlaubs- und Weihnachtsgeld. Bei gleichbleibendem Gehalt ist ein Monat ein Dreißigstel pro Tag.",
@@ -7028,7 +7028,7 @@ self.__WM_TRANSLATIONS__.de = {
         "methodDaysTerm": "Wer welche Tage nimmt",
         "methodDays": "Die Mutter nimmt ihre 42 Tage nach der Geburt; der Vater seine 28 Pflichttage, davon 7 direkt nach der Geburt, plus 7 freiwillige Tage, alle innerhalb ihrer ersten 42 Tage. Der Rest und die 30 Tage aus der Aufteilung gehören, wer sie nimmt, und die Tabelle folgt der Aufteilung, die jede Variante verlangt.",
         "methodHouseholdTerm": "Die Leistung des Haushalts",
-        "methodHousehold": "Die Tage jedes Elternteils zu seinem Tagessatz, addiert. Jedes Kind nach dem ersten bringt 30 Tage zu 100 % und 2 Arbeitstage für jeden Zeitraum des Vaters.",
+        "methodHousehold": "Die Tage jedes Elternteils zu seinem Tagessatz, addiert. Jedes Kind nach dem ersten bringt 30 Tage zu 100 % und 2 Tage für jeden Zeitraum des Vaters.",
         "methodChangeTerm": "Die Veränderung",
         "methodChange": "Die Leistungen des Monats plus das Gehalt der Person, die schon arbeitet (oder die Hälfte davon im Teilzeitfenster), gegenüber dem, was der Haushalt in einem normalen Monat erhält. Eine positive Veränderung heißt, dass die Leistung mehr zahlt als das ersetzte Nettogehalt.",
         "methodCeilingTerm": "Die Obergrenze",

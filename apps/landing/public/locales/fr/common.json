@@ -6939,7 +6939,7 @@
       },
       "help": {
         "arrangement": "Les 120 jours paient 100 % de la rémunération de référence, les 150 jours 80 %, et le partage ajoute 30 jours : 150 jours à 100 % avec 30 jours chacun, 180 jours à 83 %, ou 180 jours à 90 % quand le père prend 60 jours.",
-        "children": "Jumeaux, triplés et plus : chaque enfant au-delà du premier ajoute 30 jours payés à 100 % et 2 jours ouvrables à chacune des périodes du père.",
+        "children": "Jumeaux, triplés et plus : chaque enfant au-delà du premier ajoute 30 jours payés à 100 % et 2 jours à chacune des périodes du père.",
         "flexibility": "À partir du jour 121, les jours restants peuvent être pris avec un travail à temps partiel : 30 jours de congé deviennent 60 demi-journées payées la moitié du montant journalier, et vous travaillez l'autre moitié de la journée.",
         "regime": "Le régime général paie un pourcentage de la rémunération de référence. L'allocation sociale parentale s'adresse à qui n'a pas de droit contributif et passe le test de ressources, et paie une part de l'index d'aides sociales.",
         "reference": "La rémunération enregistrée pour la Sécurité Sociale sur les 6 mois les plus anciens des 8 mois avant le congé, sans les primes de vacances et de Noël. Avec un salaire stable, un mois en représente un trentième par jour.",
@@ -7026,7 +7026,7 @@
         "methodDaysTerm": "Qui prend quels jours",
         "methodDays": "La mère prend ses 42 jours après la naissance ; le père ses 28 jours obligatoires, dont 7 juste après la naissance, plus 7 jours facultatifs, tous dans les 42 premiers jours de la mère. Le reste, et les 30 jours ajoutés par le partage, reviennent à qui les prend, et le tableau suit la répartition qu'exige chaque formule.",
         "methodHouseholdTerm": "L'allocation du foyer",
-        "methodHousehold": "Les jours de chaque parent à sa journée, additionnés. Chaque enfant au-delà du premier ajoute 30 jours à 100 % et 2 jours ouvrables à chacune des périodes du père.",
+        "methodHousehold": "Les jours de chaque parent à sa journée, additionnés. Chaque enfant au-delà du premier ajoute 30 jours à 100 % et 2 jours à chacune des périodes du père.",
         "methodChangeTerm": "L'écart",
         "methodChange": "L'allocation du mois plus le salaire de qui a repris le travail (ou la moitié dans la fenêtre à temps partiel), comparés à ce que le foyer touche un mois normal. Un écart positif signifie que l'allocation paie plus que le salaire net qu'elle remplace.",
         "methodCeilingTerm": "Le plafond",

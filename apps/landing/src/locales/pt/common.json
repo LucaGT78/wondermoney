@@ -6939,7 +6939,7 @@
       },
       "help": {
         "arrangement": "Os 120 dias pagam 100% da remuneração de referência, os 150 dias 80%, e a partilha acrescenta 30 dias: 150 dias a 100% com 30 dias de cada progenitor, 180 dias a 83%, ou 180 dias a 90% quando o pai goza 60 dias.",
-        "children": "Gémeos, trigémeos e mais: cada criança além da primeira acrescenta 30 dias pagos a 100% e 2 dias úteis a cada um dos períodos do pai.",
+        "children": "Gémeos, trigémeos e mais: cada criança além da primeira acrescenta 30 dias pagos a 100% e 2 dias a cada um dos períodos do pai.",
         "flexibility": "A partir do 121.º dia, os dias que faltam podem ser gozados com trabalho a tempo parcial: 30 dias de licença passam a 60 meios-dias, cada um pago a metade do valor diário, e trabalhas a outra metade do dia.",
         "regime": "O regime geral paga uma percentagem da remuneração de referência. O subsídio social parental destina-se a quem não tem direito contributivo e passa a condição de recursos, e paga uma parte do indexante dos apoios sociais.",
         "reference": "A remuneração registada na Segurança Social nos 6 meses mais antigos dos 8 anteriores à licença, sem os subsídios de férias e de Natal. Com um salário estável, um mês é um trinta avos por dia.",
@@ -7026,7 +7026,7 @@
         "methodDaysTerm": "Quem goza o quê",
         "methodDays": "A mãe goza os 42 dias depois do parto; o pai os 28 dias obrigatórios, 7 deles seguidos logo a seguir ao nascimento, mais 7 facultativos, todos dentro dos primeiros 42 dias dela. O resto, e os 30 dias que a partilha acrescenta, ficam com quem os goza, e a tabela segue a divisão que cada modalidade exige.",
         "methodHouseholdTerm": "O subsídio da família",
-        "methodHousehold": "Os dias de cada progenitor ao valor diário que lhe corresponde, somados. Cada criança além da primeira acrescenta 30 dias a 100% e 2 dias úteis a cada um dos períodos do pai.",
+        "methodHousehold": "Os dias de cada progenitor ao valor diário que lhe corresponde, somados. Cada criança além da primeira acrescenta 30 dias a 100% e 2 dias a cada um dos períodos do pai.",
         "methodChangeTerm": "A variação",
         "methodChange": "O subsídio do mês mais o salário de quem já está a trabalhar (ou metade dele na janela de tempo parcial), comparados com o que a família recebe num mês normal. Uma variação positiva quer dizer que o subsídio paga mais do que o salário líquido que substitui.",
         "methodCeilingTerm": "O limite máximo",

@@ -6941,7 +6941,7 @@ self.__WM_TRANSLATIONS__.en = {
       },
       "help": {
         "arrangement": "The 120 days pay 100% of the reference remuneration, the 150 days 80%, and sharing the leave adds 30 days: 150 days at 100% with 30 days each, 180 days at 83%, or 180 days at 90% when the father takes 60 days.",
-        "children": "Twins, triplets and more: each child beyond the first adds 30 days paid at 100%, and 2 working days to each of the father's periods.",
+        "children": "Twins, triplets and more: each child beyond the first adds 30 days paid at 100%, and 2 days to each of the father's periods.",
         "flexibility": "From day 121 the remaining days can be taken with part-time work: 30 days of leave become 60 half-days, each paid half the daily amount, with the other half of each day worked.",
         "regime": "The general regime pays a percentage of the reference remuneration. The social parental subsidy is for whoever has no contributory entitlement and passes the means test, and pays a share of the social support index instead.",
         "reference": "The pay registered for Social Security in the 6 oldest of the 8 months before the leave, without the holiday and Christmas allowances. A steady month's pay is a thirtieth of it a day.",
@@ -7028,7 +7028,7 @@ self.__WM_TRANSLATIONS__.en = {
         "methodDaysTerm": "Who takes which days",
         "methodDays": "The mother takes her 42 days after the birth; the father his 28 compulsory days, 7 of them straight after the birth, plus 7 optional days, all inside her first 42 days. The rest, and the 30 days sharing adds, go to whoever takes them, and the table follows the split each arrangement needs.",
         "methodHouseholdTerm": "The household's benefit",
-        "methodHousehold": "Each parent's days at their own day, added up. Each child beyond the first adds 30 days at 100% and 2 working days to each of the father's periods.",
+        "methodHousehold": "Each parent's days at their own day, added up. Each child beyond the first adds 30 days at 100% and 2 days to each of the father's periods.",
         "methodChangeTerm": "The change",
         "methodChange": "The month's benefits plus the pay of whoever is back at work (or half of it in the part-time window), against what the household takes home in a normal month. A positive change means the benefit pays more than the net pay it replaces.",
         "methodCeilingTerm": "The ceiling",
