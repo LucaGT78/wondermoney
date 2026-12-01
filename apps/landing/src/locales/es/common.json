@@ -6450,6 +6450,93 @@
           "brokersBody": "Los costes de invertir para la jubilación fuera de un PPR, con ETF."
         }
       }
+    },
+    "rentUpdate": {
+      "title": "Calculadora de actualización de rentas",
+      "shortName": "Actualización de rentas",
+      "description": "Aplica el coeficiente oficial del año a tu renta y mira la renta nueva, la subida mensual y lo que pesa en el presupuesto del año.",
+      "pageTitle": "Calculadora de actualización de rentas 2026",
+      "pageDescription": "Calcula la renta nueva con el coeficiente oficial del año, la subida mensual y el coste anual, y mira los límites del NRAU que se aplican a tu caso.",
+      "subtitle": "Indica la renta que pagas hoy y el año de la actualización. Mira el coeficiente oficial, la renta nueva y lo que cuesta a lo largo del año.",
+      "fields": {
+        "rent": "Renta mensual actual",
+        "year": "Año de la actualización",
+        "vpt": "Valor patrimonial del inmueble (VPT)",
+        "rabc": "Ingreso anual del hogar (RABC)"
+      },
+      "help": {
+        "rent": "La renta del contrato, sin gastos ni comunidad.",
+        "year": "El coeficiente de cada año se aplica a las actualizaciones hechas ese año.",
+        "vpt": "Está en la caderneta predial. Déjalo en 0 si no lo tienes a mano.",
+        "rabc": "El rendimento anual bruto corrigido consta en el justificante de la oficina de impuestos. Déjalo en 0 si no lo tienes."
+      },
+      "capsSection": {
+        "title": "Límites del NRAU (opcional)",
+        "note": "Rellena lo que sepas. Sirven para decirte si los límites del NRAU se aplican a tu caso."
+      },
+      "errors": {
+        "required": "Introduce un número válido.",
+        "tooSmall": "Introduce un número positivo.",
+        "tooLarge": "Introduce un valor de hasta {{max}}.",
+        "unknownYear": "El coeficiente oficial solo existe de 1986 a 2027.",
+        "summary": "Revisa los campos marcados para ver la estimación."
+      },
+      "result": {
+        "newRent": "Renta mensual actualizada",
+        "coefficient": "Coeficiente de {{year}}",
+        "change": "Variación del coeficiente",
+        "monthlyIncrease": "Subida al mes",
+        "annualIncrease": "Impacto en el presupuesto del año",
+        "annualCost": "Coste de la renta en un año",
+        "act": "Norma que fijó el coeficiente",
+        "rounding": "Todas las cifras se redondean al céntimo siguiente, hacia arriba, como exige el artículo 25 del NRAU, y se muestran en euros.",
+        "coverage": "Estimación para arrendamientos de vivienda de renta libre con el coeficiente de {{year}}. No es asesoramiento jurídico.",
+        "oldRentReference": "En una renta anterior a 1990, 1/15 del VPT da {{reference}} al mes.",
+        "oldRentBelow": "La renta nueva queda por debajo de esta referencia, así que el arrendador puede pedir la compensación al IHRU (Decreto-Lei n.º 132/2023).",
+        "oldRentAbove": "La renta nueva supera esta referencia: no hay lugar a la compensación del Decreto-Lei n.º 132/2023.",
+        "household": "El límite de cinco salarios mínimos nacionales anuales es {{fiveRmna}}.",
+        "householdBelow": "El hogar queda por debajo: el contrato no pasa al NRAU y la renta solo puede subir por el coeficiente (artículo 35).",
+        "householdAbove": "El hogar queda por encima: el límite de cinco salarios mínimos anuales no se aplica."
+      },
+      "guide": {
+        "exampleTitle": "Ejemplo práctico",
+        "example": "Con una renta de {{rent}} al mes y el coeficiente de {{year}}, que es {{coefficient}} ({{change}}), la renta pasa a {{newRent}}. Son {{monthlyIncrease}} más al mes y {{annualIncrease}} al año, y la renta cuesta {{annualCost}} en 12 meses.",
+        "breakdownCaption": "La subida mes a mes y lo que la renta pasa a costar a lo largo del año.",
+        "methodTitle": "Cómo se calcula",
+        "formulasLabel": "Fórmulas",
+        "terms": {
+          "coefficient": "Coeficiente",
+          "rounding": "Redondeo",
+          "annual": "Año",
+          "caps": "Límites del NRAU"
+        },
+        "method": {
+          "coefficient": "El coeficiente es la variación del índice de precios de consumo sin vivienda en los 12 meses con valores disponibles a 31 de agosto, calculada por el INE, y sale en un aviso del Diário da República hasta el 30 de octubre (artículo 24 del NRAU). Es el mismo para todos los arrendamientos de vivienda de renta libre.",
+          "rounding": "La renta que resulta de la actualización se redondea al céntimo siguiente, hacia arriba (artículo 25 del NRAU). El simulador hace lo mismo, por eso nunca te da una renta por debajo de la que permite la ley.",
+          "annual": "El impacto en el presupuesto es la subida mensual por 12 y el coste anual es la renta nueva por 12. Otros gastos del año quedan fuera.",
+          "caps": "Si tu hogar tiene un rendimento anual bruto corrigido por debajo de cinco salarios mínimos nacionales anuales ({{fiveRmna}} en 2026, con el salario mínimo de {{rmmg}}), el contrato no pasa al NRAU y la renta solo puede actualizarse por el coeficiente (artículo 35 del NRAU)."
+        },
+        "oldRentTitle": "Rentas anteriores a 1990",
+        "oldRentTerm": "Renta antigua",
+        "oldRentBody": "En los contratos de vivienda anteriores a 1990 que quedaron fuera del NRAU, la renta no puede subir por encima del valor que tenía en 2023, solo por el coeficiente de cada año (artículo 2 del Decreto-Lei n.º 132/2023). Con un VPT de {{vpt}}, 1/15 de ese valor dividido por 12 da {{reference}} al mes, así que una renta de {{newRent}} queda por debajo de la referencia y el arrendador puede pedir la compensación al IHRU.",
+        "householdTitle": "El ingreso del hogar",
+        "householdTerm": "RABC por debajo de cinco salarios mínimos anuales",
+        "householdBody": "Con un rendimento anual bruto corrigido de {{rabc}}, el hogar queda por debajo de {{fiveRmna}} y el contrato no pasa al NRAU: la renta solo puede actualizarse por el coeficiente, sin otras subidas.",
+        "scopeTitle": "Qué cubre la estimación",
+        "scopeSupportedTerm": "Cubierto",
+        "scopeSupportedBody": "Arrendamientos de vivienda de renta libre, con una renta mensual en euros y el coeficiente oficial del año elegido.",
+        "scopeUnsupportedTerm": "Fuera de la estimación",
+        "scopeUnsupportedBody": "Arrendamientos no residenciales, actualizaciones por fases de rentas antiguas, rentas negociadas entre las partes, el subsidio de renta y las comunicaciones entre arrendador e inquilino. No es asesoramiento jurídico.",
+        "sourcesTitle": "Fuentes",
+        "sourceCoefficients": "Portal da Habitação: coeficientes de actualización de rentas desde 1982",
+        "sourceNrau": "Lei n.º 6/2006 (NRAU): coeficiente, redondeo y rentas antiguas",
+        "sourceRmna": "Portal da Habitação: retribución mínima nacional anual y sus tramos",
+        "sourceCompensation": "Decreto-Lei n.º 132/2023: compensación a los arrendadores y límites de la renta",
+        "reviewed": "Coeficientes y límites revisados el {{reviewed}}."
+      },
+      "nextStepHeadline": "De la renta nueva al presupuesto del mes",
+      "nextStepDescription": "Lleva la renta actualizada al presupuesto familiar de WonderMoney y mira qué queda después de todos los gastos.",
+      "nextStepCta": "Abrir el presupuesto familiar"
     }
   },
   "resources": {
