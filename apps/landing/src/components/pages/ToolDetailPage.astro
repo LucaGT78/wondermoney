@@ -61,6 +61,8 @@ import AllowanceCalculatorComp from "@/components/calculators/AllowanceCalculato
 import AllowanceGuide from "@/components/calculators/AllowanceGuide.astro";
 import WithholdingTablesComp from "@/components/calculators/WithholdingTablesComp";
 import WithholdingTablesGuide from "@/components/calculators/WithholdingTablesGuide.astro";
+import IrsAnnualCalculatorComp from "@/components/calculators/IrsAnnualCalculatorComp";
+import IrsAnnualGuide from "@/components/calculators/IrsAnnualGuide.astro";
 import PropertyCapitalGainsCalculatorComp from "@/components/calculators/PropertyCapitalGainsCalculatorComp";
 import PropertyCapitalGainsGuide from "@/components/calculators/PropertyCapitalGainsGuide.astro";
 import StatePensionCalculatorComp from "@/components/calculators/StatePensionCalculatorComp";
@@ -89,6 +91,10 @@ import BrokerFeesComp from "@/components/calculators/BrokerFeesComp";
 import BrokerFeesGuide from "@/components/calculators/BrokerFeesGuide.astro";
 import PprComparisonComp from "@/components/calculators/PprComparisonComp";
 import PprComparisonGuide from "@/components/calculators/PprComparisonGuide.astro";
+import RentUpdateCalculatorComp from "@/components/calculators/RentUpdateCalculatorComp";
+import RentUpdateGuide from "@/components/calculators/RentUpdateGuide.astro";
+import InvestmentTaxCalculatorComp from "@/components/calculators/InvestmentTaxCalculatorComp";
+import InvestmentTaxGuide from "@/components/calculators/InvestmentTaxGuide.astro";
 import ArticleHero from "@/components/shared/ArticleHero.astro";
 import CTABanner from "@/components/shared/CTABanner";
 import FigureCards from "@/components/shared/FigureCards.astro";
@@ -182,6 +188,12 @@ const nextStepCtaByRouteId: Partial<
     ctaText: t("tools.pprComparison.nextStepCta"),
     ctaHref: toLocalizedPath("featurePortfolio", locale),
   },
+  toolInvestmentTax: {
+    headline: t("tools.investmentTax.nextStepHeadline"),
+    description: t("tools.investmentTax.nextStepDescription"),
+    ctaText: t("tools.investmentTax.nextStepCta"),
+    ctaHref: toLocalizedPath("featurePortfolio", locale),
+  },
   toolRateRevision: {
     headline: t("tools.rateRevision.nextStepHeadline"),
     description: t("tools.rateRevision.nextStepDescription"),
@@ -268,6 +280,11 @@ const nextStepCtaByRouteId: Partial<
     description: t("tools.withholdingTables.nextStepDescription"),
     ctaText: t("tools.withholdingTables.nextStepCta"),
   },
+  toolIrsAnnual: {
+    headline: t("tools.irsAnnual.nextStepHeadline"),
+    description: t("tools.irsAnnual.nextStepDescription"),
+    ctaText: t("tools.irsAnnual.nextStepCta"),
+  },
   toolSp500History: {
     headline: t("tools.sp500History.nextStepHeadline"),
     description: t("tools.sp500History.nextStepDescription"),
@@ -338,6 +355,12 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.personalLoan.nextStepHeadline"),
     description: t("tools.personalLoan.nextStepDescription"),
     ctaText: t("tools.personalLoan.nextStepCta"),
+  },
+  toolRentUpdate: {
+    headline: t("tools.rentUpdate.nextStepHeadline"),
+    description: t("tools.rentUpdate.nextStepDescription"),
+    ctaText: t("tools.rentUpdate.nextStepCta"),
+    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
   },
 };
 
@@ -456,6 +479,7 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolChristmasAllowance" && <AllowanceCalculatorComp locale={locale} kind="christmas" client:load />}
         {routeId === "toolHolidayAllowance" && <AllowanceCalculatorComp locale={locale} kind="holiday" client:load />}
         {routeId === "toolWithholdingTables" && <WithholdingTablesComp locale={locale} client:load />}
+        {routeId === "toolIrsAnnual" && <IrsAnnualCalculatorComp locale={locale} client:load />}
         {routeId === "toolUnemploymentBenefit" && <UnemploymentBenefitCalculatorComp locale={locale} client:load />}
         {routeId === "toolSickPay" && <SickPayCalculatorComp locale={locale} client:load />}
         {routeId === "toolDismissalCompensation" && <DismissalCompensationCalculatorComp locale={locale} client:load />}
@@ -472,10 +496,12 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolRemuneratedAccounts" && <RemuneratedAccountsComp locale={locale} client:load />}
         {routeId === "toolBrokerFees" && <BrokerFeesComp locale={locale} client:load />}
         {routeId === "toolPprComparison" && <PprComparisonComp locale={locale} client:load />}
+        {routeId === "toolInvestmentTax" && <InvestmentTaxCalculatorComp locale={locale} client:load />}
         {routeId === "toolElectricityIndex" && <ElectricityIndexComp locale={locale} client:load />}
         {routeId === "toolElectricityTariffComparison" && <ElectricityTariffComparisonComp locale={locale} client:load />}
         {routeId === "toolFuelPrices" && <FuelPricesComp locale={locale} client:load />}
         {routeId === "toolGoldPrice" && <GoldPriceComp locale={locale} client:load />}
+        {routeId === "toolRentUpdate" && <RentUpdateCalculatorComp locale={locale} client:load />}
       </div>
 
       {hasGuide && (
@@ -503,6 +529,7 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolChristmasAllowance" && <AllowanceGuide locale={locale} kind="christmas" />}
           {routeId === "toolHolidayAllowance" && <AllowanceGuide locale={locale} kind="holiday" />}
           {routeId === "toolWithholdingTables" && <WithholdingTablesGuide locale={locale} />}
+          {routeId === "toolIrsAnnual" && <IrsAnnualGuide locale={locale} />}
           {routeId === "toolUnemploymentBenefit" && <UnemploymentBenefitGuide locale={locale} />}
           {routeId === "toolSickPay" && <SickPayGuide locale={locale} />}
           {routeId === "toolDismissalCompensation" && <DismissalCompensationGuide locale={locale} />}
@@ -519,10 +546,12 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolRemuneratedAccounts" && <RemuneratedAccountsGuide locale={locale} />}
           {routeId === "toolBrokerFees" && <BrokerFeesGuide locale={locale} />}
           {routeId === "toolPprComparison" && <PprComparisonGuide locale={locale} />}
+          {routeId === "toolInvestmentTax" && <InvestmentTaxGuide locale={locale} />}
           {routeId === "toolElectricityIndex" && <ElectricityIndexGuide locale={locale} />}
           {routeId === "toolElectricityTariffComparison" && <ElectricityTariffComparisonGuide locale={locale} />}
           {routeId === "toolFuelPrices" && <FuelPricesGuide locale={locale} />}
           {routeId === "toolGoldPrice" && <GoldPriceGuide locale={locale} />}
+          {routeId === "toolRentUpdate" && <RentUpdateGuide locale={locale} />}
         </div>
       )}
 

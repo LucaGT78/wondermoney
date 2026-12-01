@@ -6,12 +6,14 @@ import {
 	Building,
 	Calculator,
 	CalendarClock,
+	CalendarSync,
 	Car,
 	CarFront,
 	ChartCandlestick,
 	ChartColumn,
 	ChartLine,
 	DoorOpen,
+	FileText,
 	Flag,
 	Flame,
 	Fuel,
@@ -216,6 +218,14 @@ export const TOOLS_CATALOG = [
 		related: ["toolNetSalary", "toolHouseholdBudget", "toolBorrowingCapacity"],
 	},
 	{
+		key: "irsAnnual",
+		routeId: "toolIrsAnnual",
+		group: "budgetAndSave",
+		icon: FileText,
+		subgroup: "salaryAndBenefits",
+		related: ["toolWithholdingTables", "toolNetSalary", "toolHouseholdBudget", "toolSavingsGoal", "toolPprComparison"],
+	},
+	{
 		key: "unemploymentBenefit",
 		routeId: "toolUnemploymentBenefit",
 		group: "budgetAndSave",
@@ -362,7 +372,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: Receipt,
 		subgroup: "buyingAndTaxes",
-		related: ["toolMortgage", "toolBorrowingCapacity", "toolSavingsGoal"],
+		related: ["toolMortgage", "toolBorrowingCapacity", "toolSavingsGoal", "toolYouthMortgage"],
 		footer: true,
 	},
 	{
@@ -396,6 +406,14 @@ export const TOOLS_CATALOG = [
 		icon: HandCoins,
 		subgroup: "carAndPersonalLoans",
 		related: ["toolDebtToIncome", "toolHouseholdBudget", "toolEarlyRepayment"],
+	},
+	{
+		key: "rentUpdate",
+		routeId: "toolRentUpdate",
+		group: "borrowAndBuyHome",
+		icon: CalendarSync,
+		subgroup: "buyingAndTaxes",
+		related: ["toolHouseholdBudget", "toolBuyVsRent", "toolPropertyTax"],
 	},
 	// Invest and grow
 	{
@@ -504,6 +522,14 @@ export const TOOLS_CATALOG = [
 		icon: Umbrella,
 		comparator: true,
 		related: ["toolStatePension", "toolCompoundInterest", "toolInvestorProfile", "toolBrokerFees"],
+	},
+	{
+		key: "investmentTax",
+		routeId: "toolInvestmentTax",
+		group: "investAndGrow",
+		icon: Receipt,
+		subgroup: "investing",
+		related: ["toolBrokerFees", "toolInvestmentReturn", "toolPropertyCapitalGains"],
 	},
 	// Track your wealth
 	{

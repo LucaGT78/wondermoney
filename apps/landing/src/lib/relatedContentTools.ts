@@ -68,6 +68,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolWithholdingTables",
   },
   {
+    sources: ["toolNetSalary", "toolWithholdingTables"],
+    destination: "toolIrsAnnual",
+  },
+  {
     sources: ["toolNetSalary", "toolEmergencyFund", "toolHouseholdBudget"],
     destination: "toolUnemploymentBenefit",
   },
@@ -138,6 +142,14 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
   {
     sources: ["toolNetWorth", "toolInflation", "toolInvestmentReturn"],
     destination: "toolGoldPrice",
+  },
+  {
+    sources: ["toolHouseholdBudget", "toolBuyVsRent", "toolPropertyTax", "toolPurchaseTaxes"],
+    destination: "toolRentUpdate",
+  },
+  {
+    sources: ["toolBrokerFees", "toolInvestmentReturn", "toolSp500History", "toolPropertyCapitalGains"],
+    destination: "toolInvestmentTax",
   },
 ];
 
