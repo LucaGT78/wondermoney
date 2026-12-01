@@ -18,9 +18,27 @@ src/components/shared/ # Layout, SEO, structured data
 src/lib/               # Locale, routes, static paths, content collection readers
 src/content/           # Learn content (Markdown per locale) and local content modules
 src/locales/           # Translation catalogues (mirrored in public/locales/)
+src/locales/entries/   # Per-locale classic scripts the browser loads before any island hydrates
 scripts/               # Offer and claims alignment checks, and the data-snapshot refresh scripts
 public/                # Static assets
 ```
+
+## TRANSLATIONS
+
+Editing a catalogue under `src/locales/<locale>/common.json` is not enough on its own: the browser
+reads the catalogue from the generated classic script `src/locales/entries/<locale>.js`, which
+`Layout.astro` emits with `is:inline` before any island's module script runs (module scripts are
+deferred, so the entry always executes first and islands hydrate with the page's own catalogue
+registered — nothing else). After editing a catalogue, regenerate the entries:
+
+```bash
+node scripts/generate-locale-entries.mjs
+```
+
+`src/lib/localeEntries.test.ts` fails when an entry has drifted from its catalogue, so a stale
+one cannot ship unnoticed. The catalogues live in `src/lib/translations.ts` on the server side:
+`Layout.astro` imports `@/lib/translationsServer`, which fills `globalThis.__WM_TRANSLATIONS__`
+at build time, so a page's server render and its hydration see the same dictionary.
 
 ## WHERE TO LOOK
 
@@ -43,6 +61,7 @@ public/                # Static assets
 | Structured data | `src/lib/structuredData.ts`, `src/lib/toolDatasets.ts` | Organization, WebSite, the home page's SoftwareApplication, every FAQPage, the tool pages' WebApplication, BreadcrumbList and Dataset; only what the page shows |
 | FAQs | `src/lib/faq.ts`, `homepage/Faq.astro`, `landing/sections/FeatureFaq.tsx` | The home page and every feature page render their FAQ and build its FAQPage JSON-LD from one list; `pnpm build` fails when an FAQPage states text its page does not print |
 | AI assistants | `src/lib/llmsTxt.ts`, `src/pages/llms.txt.ts`, `public/robots.txt` | `/llms.txt` (English) and `/{locale}/llms.txt`, built from the route map and `llms.*` copy; `pnpm build` fails on a link to a page that is not built. `robots.txt` names the AI crawlers |
+| Bing and IndexNow | `src/components/shared/SEO.astro`, `src/lib/indexNow.ts`, `src/pages/indexnow-key.txt.ts`, `scripts/indexnow-submit.mjs` | The `msvalidate.01` tag from `BING_SITE_VERIFICATION`; after a production build, the URLs the new sitemap adds, removes or re-dates are sent to IndexNow with `INDEXNOW_KEY`, never failing the deploy. Both values live in Vercel; setup in `docs/ai-referral-measurement.md` at the repository root, step 4 |
 | Links to the app | `src/lib/appLinks.ts` | Sign-up, demo and FAQ on the hosted app in the page's language (`APP_LANGS`; English for `fr` and `de`, which the app lacks), the web app and the store listings; never write an `app.wonder.money` URL in a component |
 | Visual rules | `DESIGN.md` | Tokens shared with `apps/web/DESIGN.md` |
 | Redirects | `vercel.json` | Host-scoped 301s for retired pages |

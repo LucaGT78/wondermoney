@@ -17,7 +17,7 @@ import { toolsMenuClickEvent, type ToolsNavMenu } from "@/lib/toolsMenuTracking"
 import { getTranslations } from "@/lib/translations";
 import type { Lang } from "@/lib/i18nLocale";
 import { useNavMenus } from "./useNavMenus";
-import { APP_LOGIN_URL, appFaqUrl, appSignupUrl } from "@/lib/appLinks";
+import { APP_LOGIN_URL, appSignupUrl, homepageFaqUrl } from "@/lib/appLinks";
 
 export type Props = {
   locale: Lang;
@@ -135,7 +135,13 @@ export default function Header({ locale }: Props) {
         {/* Logo */}
         <div className="flex flex-none">
           <a href={homeHref} className="flex items-center">
-            <img src={logo.src} alt="WonderMoney" className="h-7 lg:h-8" />
+            <img
+              src={logo.src}
+              alt="WonderMoney"
+              width={logo.width}
+              height={logo.height}
+              className="h-7 lg:h-8 w-auto"
+            />
           </a>
         </div>
 
@@ -363,7 +369,7 @@ export default function Header({ locale }: Props) {
           </div>
 
           <a
-            href={appFaqUrl(locale)}
+            href={homepageFaqUrl(locale)}
             className="whitespace-nowrap rounded-sm text-sm font-medium leading-6 text-ink-2 transition-colors hover:text-foreground"
           >
             {t("header.faq")}
@@ -417,7 +423,13 @@ export default function Header({ locale }: Props) {
           <div className="flex items-center justify-between">
             <a href={homeHref} className="-m-1.5 p-1.5">
               <span className="sr-only">WonderMoney</span>
-              <img className="h-8 w-auto" src={logo.src} alt="WonderMoney" />
+              <img
+                className="h-8 w-auto"
+                src={logo.src}
+                alt="WonderMoney"
+                width={logo.width}
+                height={logo.height}
+              />
             </a>
             <button
               type="button"
@@ -539,7 +551,7 @@ export default function Header({ locale }: Props) {
                 </DrawerAccordion>
 
                 <a
-                  href={appFaqUrl(locale)}
+                  href={homepageFaqUrl(locale)}
                   className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-foreground hover:bg-accent"
                 >
                   {t("header.faq")}
