@@ -6550,9 +6550,11 @@ self.__WM_TRANSLATIONS__.pt = {
         "sourcesTitle": "Fontes",
         "sourceArt25": "CIRS, artigo 25.º: deduções da categoria A",
         "sourceArt68": "CIRS, artigo 68.º: escalões de 2026",
+        "sourceArt68a": "CIRS, artigo 68.º-A: taxa adicional de solidariedade",
         "sourceArt70": "CIRS, artigo 70.º: mínimo de existência",
         "sourceArt78": "CIRS, artigo 78.º: deduções à coleta e teto global",
         "sourceArt78e": "CIRS, artigo 78.º-E: encargos com imóveis",
+        "sourceArt84": "CIRS, artigo 84.º: encargos com lares",
         "sourceIas": "Portaria n.º 480-A/2025/1: IAS de 2026 (537,13 €)",
         "reviewed": "Regras e valores revistos a 1 de dezembro de 2026 no Portal das Finanças e no Diário da República."
       },
