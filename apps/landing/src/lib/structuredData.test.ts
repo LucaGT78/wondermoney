@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { ogImagePath, toolOgCard } from "./og/ogImages"
 import { SUPPORTED_LANGS, TOOL_ROUTE_IDS, toLocalizedPath, toToolsHubPath } from "./routes"
 import {
+	ORGANIZATION_SCHEMA,
 	SOFTWARE_PAGE_NAMESPACES,
 	buildSoftwarePageSchema,
 	buildToolStructuredData,
@@ -81,14 +82,66 @@ describe("tool page structured data", () => {
 			expect(dataset.dateModified).toMatch(ISO_DATE)
 			expect(dataset.dateModified).toBe(TOOL_DATASETS[routeId as (typeof DATASET_TOOLS)[number]].dateModified)
 			expect(dataset.isAccessibleForFree).toBe(true)
-			expect((dataset.creator as Node).name).toEqual(expect.any(String))
+			// One creator per source the page names, each a person or an organization.
+			const creators = (Array.isArray(dataset.creator) ? dataset.creator : [dataset.creator]) as Node[]
+			expect(creators.length).toBeGreaterThan(0)
+			for (const creator of creators) {
+				expect(creator.name).toEqual(expect.any(String))
+				expect(creator["@type"]).toMatch(/^(Organization|Person)$/)
+			}
+			// A source the page links, or several, always as an absolute address.
+			const sources = (Array.isArray(dataset.isBasedOn) ? dataset.isBasedOn : [dataset.isBasedOn]).filter(
+				(source): source is string => typeof source === "string",
+			)
+			for (const source of sources) expect(source).toMatch(/^https?:\/\//)
+			if (dataset.temporalCoverage !== undefined) {
+				// A year, a month, a day or a half-year ("2026-S1"), and an interval of two of them.
+				const point = String.raw`\d{4}(-(?:\d{2}|S[12])(-\d{2})?)?`
+				expect(String(dataset.temporalCoverage)).toMatch(new RegExp(`^${point}(/${point})?$`))
+			}
 		})
 	})
 
-	it("describes exactly the five data-snapshot tools", () => {
+	it("describes exactly the fourteen data-snapshot tools, each with a date and a creator", () => {
 		expect(Object.keys(TOOL_DATASETS).sort()).toEqual(
-			["toolElectricityTariffComparison", "toolEuribor", "toolFreeBankAccounts", "toolFuelPrices", "toolTermDepositOffers"],
+			[
+				"toolBrokerFees",
+				"toolDepositRateIndex",
+				"toolElectricityIndex",
+				"toolElectricityTariffComparison",
+				"toolEuribor",
+				"toolFreeBankAccounts",
+				"toolFuelPrices",
+				"toolGoldPrice",
+				"toolPprComparison",
+				"toolRemuneratedAccounts",
+				"toolSavingsCertificates",
+				"toolSp500History",
+				"toolTermDepositOffers",
+				"toolWithholdingTables",
+			],
 		)
+		for (const source of Object.values(TOOL_DATASETS)) {
+			expect(source.dateModified).toMatch(ISO_DATE)
+			expect(source.creator).toBeTruthy()
+		}
+	})
+})
+
+describe("the organization", () => {
+	it("claims the profiles the site links and no others", () => {
+		expect(ORGANIZATION_SCHEMA.sameAs).toEqual([
+			"https://github.com/wondermoney/wondermoney",
+			"https://apps.apple.com/app/id6800748899",
+			"https://play.google.com/store/apps/details?id=money.wonder.app",
+			"https://discord.gg/9qKZ7gEaAP",
+		])
+	})
+
+	it("lists every profile once, as an absolute address", () => {
+		const profiles = ORGANIZATION_SCHEMA.sameAs as string[]
+		expect(new Set(profiles).size).toBe(profiles.length)
+		for (const profile of profiles) expect(profile).toMatch(/^https:\/\//)
 	})
 })
 
