@@ -6582,7 +6582,7 @@ self.__WM_TRANSLATIONS__.it = {
         "sourceModerate": "Estatuto dos Benefícios Fiscais, articolo 45.º-C e Decreto-Lei n.º 97/2026: l'aliquota del 10% e il limite dell'affitto moderato",
         "sourceRmna": "Portal da Habitação: salario minimo nazionale annuo e relative fasce",
         "sourceCompensation": "Decreto-Lei n.º 132/2023: indennizzo ai proprietari e limiti dell'affitto",
-        "nextCoefficient": "Il coefficiente del 2027, 1,0256, è stato pubblicato con l'Aviso n.º 24199/2026/2 del 1 ottobre 2026. Quello del 2028 esce entro il 30 ottobre 2027.",
+        "nextCoefficient": "I coefficienti di questa pagina vanno dal 1986 al 2027. Quello del 2027, 1,0256, è stato pubblicato con l'Aviso n.º 24199/2026/2 del 1 ottobre 2026; quello del 2028 esce entro il 30 ottobre 2027.",
         "reviewed": "Coefficienti e limiti verificati il {{reviewed}}."
       },
       "nextStepHeadline": "Dall'affitto nuovo al budget del mese",
