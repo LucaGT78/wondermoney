@@ -25,13 +25,24 @@
  * 4. To pay or to be refunded = tax due − the IRS withheld during the year (art. 78.º, n.º 2). Only
  *    the withholding, not the deductions, gives a refund when it is higher than the tax.
  *
- * Not supported, and said on the page: a couple's joint return and the household quotient
- * (art. 69.º), IRS Jovem, category B and other income, pensions, the regional parliaments'
- * rates, the disability and ascendant deductions, the EUR 300 for a dependant in shared custody
- * (art. 78.º-A, n.º 1 b)), PPR, donations and the other tax benefits of art. 78.º, n.º 1 k), the
- * payments on account on other income, and the withholding tables themselves (payroll.ts). The
- * engine takes the year's tables as one object so a later year, a joint comparison or IRS Jovem
- * can be added without touching the formulas.
+ * 5. A two-holder household settles both ways from the same inputs (computeIrsAnnualCouple): two
+ *    returns of their own, and the one return they may deliver together. Art. 69.º, n.º 1 and 3: the
+ *    joint return's tax is the art. 68.º tax on half the couple's taxable income, doubled, and
+ *    art. 68.º-A, n.º 3 does the same for the surcharge. Art. 78.º, n.º 14 a): in the separate
+ *    regime every limit the Code refers to the household is halved for each of them, and n.º 9
+ *    halves the dependants' allowance in the same way, while the joint return has the household's
+ *    limits whole and its n.º 7 cap worked out on the half income (n.º 7's own words). Whether they
+ *    may opt at all is art. 13.º, n.º 2 to 4 and n.º 8, art. 14.º, n.º 2 and art. 59.º, n.º 2: see
+ *    jointFilingAvailable.
+ *
+ * Not supported, and said on the page: IRS Jovem, category B and other income, pensions, the
+ * regional parliaments' rates, the disability and ascendant deductions, the EUR 300 for a dependant
+ * in shared custody (art. 78.º-A, n.º 1 b)), PPR, donations and the other tax benefits of art. 78.º,
+ * n.º 1 k), the payments on account on other income, the expenses a dependant holds in their own
+ * NIF (the page asks for them split half to each holder), and the withholding tables themselves
+ * (payroll.ts). The engine takes the year's tables as one object, a filing mode and per-holder
+ * inputs, so a later year or IRS Jovem (a per-holder exempt part, already carried by
+ * holderShare) needs no new formulas.
  */
 
 import {
@@ -45,9 +56,13 @@ const CIRS = "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos
 
 /** The articles this settlement reads, each as the Portal das Finanças publishes it. */
 export const IRS_ANNUAL_SOURCE_URLS = {
+  art13: `${CIRS}/irs13.aspx`,
+  art14: `${CIRS}/irs14.aspx`,
   art25: `${CIRS}/irs25.aspx`,
+  art59: `${CIRS}/irs59.aspx`,
   art68: `${CIRS}/irs68.aspx`,
   art68a: `${CIRS}/irs68a.aspx`,
+  art69: `${CIRS}/irs69.aspx`,
   art70: `${CIRS}/irs70.aspx`,
   art78: `${CIRS}/irs78.aspx`,
   art78a: `${CIRS}/irs78a.aspx`,
@@ -446,21 +461,146 @@ export function validateIrsAnnual(input: IrsAnnualInput): Partial<Record<IrsAnnu
   return errors;
 }
 
-export function computeIrsAnnual(input: IrsAnnualInput, tables: IrsAnnualTables = IRS_ANNUAL_TABLES_2026) {
-  const errors = validateIrsAnnual(input);
-  if (Object.keys(errors).length > 0) return { ok: false as const, errors };
+/**
+ * How many returns a household files, which is what shapes every figure below: one return for a
+ * single holder (`single`), one for each of the two holders (`separate`), or one for the two of
+ * them together (`joint`, art. 59.º, n.º 2, and the quotient of art. 69.º).
+ */
+export type IrsFilingMode = "single" | "separate" | "joint";
 
-  const grossCents = amountCents(input.grossAnnual);
-  const socialSecurityCents = amountCents(input.socialSecurity);
-  const withholdingCents = amountCents(input.withholding);
+/** The amounts, in cents, that a return's deduction rates are applied to. */
+export interface IrsAnnualExpenses {
+  readonly generalExpensesCents: number;
+  readonly healthCents: number;
+  readonly educationCents: number;
+  readonly rentCents: number;
+  readonly mortgageInterestCents: number;
+  readonly careHomesCents: number;
+  readonly alimonyCents: number;
+  readonly invoiceCents: number;
+}
 
+/**
+ * One holder's income side, before the household's deductions from tax: what arts. 25.º and 70.º
+ * leave of the holder's own gross income for the brackets.
+ */
+export interface IrsAnnualHolderShare {
+  readonly grossCents: number;
+  readonly socialSecurityCents: number;
+  readonly specificDeductionCents: number;
+  readonly minimumExistenceAbatementCents: number;
+  /** Gross less the exempt part, the specific deduction and the abatement: what the brackets see. */
+  readonly taxableIncomeCents: number;
+  readonly withholdingCents: number;
+  readonly expenses: IrsAnnualExpenses;
+}
+
+/** Half a limit, to the cent (art. 78.º, n.º 9, and n.º 14, alínea a)). */
+const halved = (cents: number) => Math.round(cents / 2);
+
+function expensesOf(input: {
+  readonly generalExpenses: number;
+  readonly health: number;
+  readonly education: number;
+  readonly rent: number;
+  readonly mortgageInterest: number;
+  readonly careHomes: number;
+  readonly alimony: number;
+  readonly invoiceIva: number;
+}): IrsAnnualExpenses {
+  return {
+    generalExpensesCents: amountCents(input.generalExpenses),
+    healthCents: amountCents(input.health),
+    educationCents: amountCents(input.education),
+    rentCents: amountCents(input.rent),
+    mortgageInterestCents: amountCents(input.mortgageInterest),
+    careHomesCents: amountCents(input.careHomes),
+    alimonyCents: amountCents(input.alimony),
+    invoiceCents: amountCents(input.invoiceIva),
+  };
+}
+
+/** One holder, from the gross income down to the income the brackets see. */
+function holderShare(
+  holder: {
+    readonly grossCents: number;
+    readonly socialSecurityCents: number;
+    readonly withholdingCents: number;
+    /** A part of the income the law exempts, which never enters the coletável: 0 until #887. */
+    readonly exemptCents: number;
+    readonly expenses: IrsAnnualExpenses;
+  },
+  tables: IrsAnnualTables,
+  abatementAvailable: boolean,
+): IrsAnnualHolderShare {
   // Art. 25.º: the deduction is taken up to the income's amount, never past it.
-  const specificCents = Math.min(grossCents, specificDeductionCents(tables.iasCents, socialSecurityCents));
-  const abatementCents = minimumExistenceAbatementCents(grossCents, specificCents, tables);
-  const taxableIncomeCents = Math.max(0, grossCents - specificCents - abatementCents);
+  const specificCents = Math.min(holder.grossCents, specificDeductionCents(tables.iasCents, holder.socialSecurityCents));
+  // Art. 70.º, n.º 4, alínea a): the abatement is lost for every holder once the household's gross
+  // income passes 2,2 × 14 × IAS per taxpayer, which is why it is decided for the whole return.
+  const abatementCents = abatementAvailable ? minimumExistenceAbatementCents(holder.grossCents, specificCents, tables) : 0;
+  // The exempt part comes off the income, not off the deductions; the gross income still counts for
+  // art. 70.º, n.º 4, whose n.º 5, alínea a) counts the income "ainda que isentos ou excluídos".
+  const exemptCents = Number.isFinite(holder.exemptCents) ? Math.max(0, holder.exemptCents) : 0;
+  const taxableIncomeCents = Math.max(0, holder.grossCents - exemptCents - specificCents - abatementCents);
+  return {
+    grossCents: holder.grossCents,
+    socialSecurityCents: holder.socialSecurityCents,
+    specificDeductionCents: specificCents,
+    minimumExistenceAbatementCents: abatementCents,
+    taxableIncomeCents,
+    withholdingCents: holder.withholdingCents,
+    expenses: holder.expenses,
+  };
+}
 
+/**
+ * One return's figures, from the holders' shares to the balance. The filing mode is the whole of
+ * the difference between the three cases, and each of its two effects is a place in the CIRS:
+ *
+ * - `joint` divides the couple's taxable income by two before the brackets and doubles the tax
+ *   (art. 69.º, n.º 1 and n.º 3), and does the same for the solidarity surcharge (art. 68.º-A,
+ *   n.º 3); the deductions from tax are the household's, and art. 78.º, n.º 7's cap is worked out
+ *   on that same half and applies once to the household.
+ * - `separate` gives each holder a return of their own, in which every limit the Code refers to the
+ *   household is halved (art. 78.º, n.º 14, alínea a)), and the dependants' allowance with them
+ *   (n.º 9, the same dependant in two declarations).
+ */
+function settle(options: {
+  readonly mode: IrsFilingMode;
+  readonly holders: readonly IrsAnnualHolderShare[];
+  readonly dependantsCents: number;
+  readonly generalBand: DeductionBand;
+  readonly dependants: number;
+  readonly tables: IrsAnnualTables;
+}): IrsAnnualFiling {
+  const { mode, holders, dependants, generalBand, tables } = options;
+  const quotient = mode === "joint";
+  const halvesLimits = mode === "separate";
+
+  const sum = (pick: (holder: IrsAnnualHolderShare) => number) => holders.reduce((total, holder) => total + pick(holder), 0);
+  const grossCents = sum((holder) => holder.grossCents);
+  const socialSecurityCents = sum((holder) => holder.socialSecurityCents);
+  const specificDeductionCents = sum((holder) => holder.specificDeductionCents);
+  const minimumExistenceAbatementCents = sum((holder) => holder.minimumExistenceAbatementCents);
+  const taxableIncomeCents = sum((holder) => holder.taxableIncomeCents);
+  const withholdingCents = sum((holder) => holder.withholdingCents);
+  const expenses: IrsAnnualExpenses = {
+    generalExpensesCents: sum((holder) => holder.expenses.generalExpensesCents),
+    healthCents: sum((holder) => holder.expenses.healthCents),
+    educationCents: sum((holder) => holder.expenses.educationCents),
+    rentCents: sum((holder) => holder.expenses.rentCents),
+    mortgageInterestCents: sum((holder) => holder.expenses.mortgageInterestCents),
+    careHomesCents: sum((holder) => holder.expenses.careHomesCents),
+    alimonyCents: sum((holder) => holder.expenses.alimonyCents),
+    invoiceCents: sum((holder) => holder.expenses.invoiceCents),
+  };
+
+  // Art. 69.º: in a joint return the brackets and the surcharge take half the couple's income, and
+  // what they give is doubled. Every other return sees its own income whole.
+  const bracketIncomeCents = quotient ? Math.round(taxableIncomeCents / 2) : taxableIncomeCents;
+  const scale = quotient ? 2 : 1;
   // Art. 68.º alone: the deductions from tax come off this, and art. 68.º-A is added afterwards.
-  const coletaCents = annualBracketTaxCents(taxableIncomeCents);
+  const coletaCents = annualBracketTaxCents(bracketIncomeCents) * scale;
 
   const cuts: Array<{ field: CappedDeductionField; requestedCents: number; appliedCents: number }> = [];
   const deductionOf = (
@@ -469,70 +609,363 @@ export function computeIrsAnnual(input: IrsAnnualInput, tables: IrsAnnualTables 
     deduction: { rateBp: number; limitCents: number },
   ) => {
     const requestedCents = Math.round((valueCents * deduction.rateBp) / 10_000);
-    const appliedCents = Math.min(requestedCents, deduction.limitCents);
+    const limitCents = halvesLimits ? halved(deduction.limitCents) : deduction.limitCents;
+    const appliedCents = Math.min(requestedCents, limitCents);
     if (appliedCents < requestedCents) cuts.push({ field, requestedCents, appliedCents });
     return appliedCents;
   };
 
-  const dependantsCents = dependantDeductionCents(input.dependantAges, tables);
-  const generalExpensesCents = deductionOf("generalExpenses", amountCents(input.generalExpenses), generalExpensesBand(input.singleParent, tables));
-  const healthCents = deductionOf("health", amountCents(input.health), tables.health);
-  const educationCents = deductionOf("education", amountCents(input.education), tables.education);
-  const rentCents = deductionOf("rent", amountCents(input.rent), {
+  const generalExpensesCents = deductionOf("generalExpenses", expenses.generalExpensesCents, generalBand);
+  const healthCents = deductionOf("health", expenses.healthCents, tables.health);
+  const educationCents = deductionOf("education", expenses.educationCents, tables.education);
+  const rentCents = deductionOf("rent", expenses.rentCents, {
     rateBp: tables.rent.rateBp,
-    limitCents: rentLimitCents(taxableIncomeCents, tables),
+    limitCents: rentLimitCents(bracketIncomeCents, tables),
   });
-  const mortgageInterestCents = deductionOf("mortgageInterest", amountCents(input.mortgageInterest), {
+  const mortgageInterestCents = deductionOf("mortgageInterest", expenses.mortgageInterestCents, {
     rateBp: tables.mortgageInterest.rateBp,
-    limitCents: mortgageInterestLimitCents(taxableIncomeCents, tables),
+    limitCents: mortgageInterestLimitCents(bracketIncomeCents, tables),
   });
-  const careHomesCents = deductionOf("careHomes", amountCents(input.careHomes), tables.careHomes);
+  const careHomesCents = deductionOf("careHomes", expenses.careHomesCents, tables.careHomes);
   // Alimony has no cap of its own (art. 83.º-A), so it never appears in the capped lines.
-  const alimonyCents = Math.round((amountCents(input.alimony) * tables.alimony.rateBp) / 10_000);
-  const invoiceCents = deductionOf("invoiceIva", amountCents(input.invoiceIva), tables.invoiceIva);
+  const alimonyCents = Math.round((expenses.alimonyCents * tables.alimony.rateBp) / 10_000);
+  const invoiceCents = deductionOf("invoiceIva", expenses.invoiceCents, tables.invoiceIva);
 
   const cappedSumCents =
     healthCents + educationCents + rentCents + mortgageInterestCents + careHomesCents + alimonyCents + invoiceCents;
-  const limitCents = deductionLimitCents(taxableIncomeCents, input.dependantAges.length, tables);
+  // Art. 78.º, n.º 7: the cap is the household's, worked out on the income the brackets see (half of
+  // the couple's in a joint return) and halved again in a separate one (n.º 14, alínea a)).
+  const householdLimitCents = deductionLimitCents(bracketIncomeCents, dependants, tables);
+  const limitCents =
+    householdLimitCents === null ? null : halvesLimits ? halved(householdLimitCents) : householdLimitCents;
   const cappedCents = limitCents === null ? cappedSumCents : Math.min(cappedSumCents, limitCents);
-  const deductionsWantedCents = dependantsCents + generalExpensesCents + cappedCents;
+  const deductionsWantedCents = options.dependantsCents + generalExpensesCents + cappedCents;
   const appliedCents = Math.min(deductionsWantedCents, coletaCents);
   const taxAfterDeductionsCents = coletaCents - appliedCents;
-  const solidarityCents = solidaritySurchargeCents(taxableIncomeCents, tables);
+  const solidarityCents = solidaritySurchargeCents(bracketIncomeCents, tables) * scale;
   const taxCents = taxAfterDeductionsCents + solidarityCents;
   const balanceCents = taxCents - withholdingCents;
 
   return {
+    mode,
+    holders,
+    bracketIncomeCents,
+    grossCents,
+    socialSecurityCents,
+    specificDeductionCents,
+    minimumExistenceAbatementCents,
+    taxableIncomeCents,
+    coletaCents,
+    deductions: {
+      dependantsCents: options.dependantsCents,
+      generalExpensesCents,
+      healthCents,
+      educationCents,
+      rentCents,
+      mortgageInterestCents,
+      careHomesCents,
+      alimonyCents,
+      invoiceCents,
+      cappedSumCents,
+      limitCents,
+      appliedCents,
+      cuts,
+    },
+    taxAfterDeductionsCents,
+    solidarityCents,
+    taxCents,
+    withholdingCents,
+    balanceCents,
+    monthlyBalanceCents: Math.round(balanceCents / 12),
+    effectiveRateBp: grossCents > 0 ? Math.round((taxCents * 10_000) / grossCents) : 0,
+  } satisfies IrsAnnualFiling;
+}
+
+export function computeIrsAnnual(input: IrsAnnualInput, tables: IrsAnnualTables = IRS_ANNUAL_TABLES_2026) {
+  const errors = validateIrsAnnual(input);
+  if (Object.keys(errors).length > 0) return { ok: false as const, errors };
+
+  const share = holderShare(
+    {
+      grossCents: amountCents(input.grossAnnual),
+      socialSecurityCents: amountCents(input.socialSecurity),
+      withholdingCents: amountCents(input.withholding),
+      exemptCents: 0,
+      expenses: expensesOf(input),
+    },
+    tables,
+    true,
+  );
+
+  return {
     ok: true as const,
-    result: {
-      grossCents,
-      socialSecurityCents,
-      specificDeductionCents: specificCents,
-      minimumExistenceAbatementCents: abatementCents,
-      taxableIncomeCents,
-      coletaCents,
-      deductions: {
-        dependantsCents,
-        generalExpensesCents,
-        healthCents,
-        educationCents,
-        rentCents,
-        mortgageInterestCents,
-        careHomesCents,
-        alimonyCents,
-        invoiceCents,
-        cappedSumCents,
-        limitCents,
-        appliedCents,
-        cuts,
-      },
-      taxAfterDeductionsCents,
-      solidarityCents,
-      taxCents,
-      withholdingCents,
-      balanceCents,
-      monthlyBalanceCents: Math.round(balanceCents / 12),
-      effectiveRateBp: grossCents > 0 ? Math.round((taxCents * 10_000) / grossCents) : 0,
-    } satisfies IrsAnnualResult,
+    result: settle({
+      mode: "single",
+      holders: [share],
+      dependantsCents: dependantDeductionCents(input.dependantAges, tables),
+      generalBand: generalExpensesBand(input.singleParent, tables),
+      dependants: input.dependantAges.length,
+      tables,
+    }),
   };
 }
+
+/**
+ * The situation of the two holders on 31 December, which is the one the law looks at (art. 13.º,
+ * n.º 8, and the Modelo 3's own instructions: the civil status of 31 December is the one declared).
+ */
+export const IRS_ANNUAL_HOUSEHOLD_STATUSES = ["married", "uniaoDeFacto", "widowedInYear", "separated"] as const;
+export type IrsAnnualHouseholdStatus = (typeof IRS_ANNUAL_HOUSEHOLD_STATUSES)[number];
+
+/**
+ * Whether the two holders may deliver one joint return for the year, and so whether the page has a
+ * joint figure to print at all. Arts. 13.º, n.º 2 to 4, 14.º and 59.º, n.º 2:
+ *
+ * - spouses not judicially separated from each other, and unidos de facto, may **opt** for one
+ *   return, both of them, in that declaration and for that year alone (art. 59.º, n.º 2, alíneas b)
+ *   and c)). Nothing makes it compulsory;
+ * - an união de facto counts for it when the two had a common fiscal domicile through the two years
+ *   the Lei n.º 7/2001 asks for and through the tax year (art. 14.º, n.º 2);
+ * - the widow or widower may opt for the year of the death and only that one (quadro 5A, field 04 of
+ *   the Modelo 3), which is the one year in which the household survives the marriage;
+ * - separated in fact (art. 63.º, n.º 3) or in law, or divorced, each of them is a household of their
+ *   own (art. 13.º, n.º 4, alínea b)), and there is no option to model.
+ */
+export function jointFilingAvailable(status: IrsAnnualHouseholdStatus): boolean {
+  return status === "married" || status === "uniaoDeFacto" || status === "widowedInYear";
+}
+
+/** The amount fields of one holder of a couple, in the order the form shows them. */
+export const IRS_ANNUAL_HOLDER_AMOUNTS = [
+  "grossAnnual",
+  "socialSecurity",
+  "withholding",
+  "generalExpenses",
+  "health",
+  "education",
+  "rent",
+  "mortgageInterest",
+  "careHomes",
+  "alimony",
+  "invoiceIva",
+] as const;
+export type IrsAnnualHolderField = (typeof IRS_ANNUAL_HOLDER_AMOUNTS)[number];
+
+/** One holder of a couple: their own income, withholding, contributions and expenses. */
+export type IrsAnnualHolderInput = {
+  readonly [field in IrsAnnualHolderField]: number;
+} & {
+  /**
+   * A part of the holder's income the law exempts, in euros, which comes off the income before the
+   * specific deduction and never enters the coletável. Nothing in 2026 sets it: IRS Jovem (#887)
+   * will fill it per holder, and the arithmetic below already takes it.
+   */
+  readonly exemptAnnual?: number;
+};
+
+export interface IrsAnnualCoupleInput {
+  /** The holders' situation on 31 December (art. 13.º, n.º 8). */
+  readonly status: IrsAnnualHouseholdStatus;
+  /** The two holders, in the order the page shows them. One of them may have no income at all. */
+  readonly holders: readonly [IrsAnnualHolderInput, IrsAnnualHolderInput];
+  /** The household's dependants, shared by both returns: their ages at 31 December. */
+  readonly dependantAges: readonly number[];
+}
+
+/** The couple's returns in one regime, with the household's totals for the comparison. */
+export interface IrsAnnualTotals {
+  readonly grossCents: number;
+  readonly taxCents: number;
+  readonly withholdingCents: number;
+  /** Positive: the household still has to pay. Negative: it is refunded. */
+  readonly balanceCents: number;
+  readonly effectiveRateBp: number;
+}
+
+export interface IrsAnnualFiling extends IrsAnnualResult {
+  readonly mode: IrsFilingMode;
+  readonly holders: readonly IrsAnnualHolderShare[];
+  /** The income the art. 68.º brackets took: the coletável, or half of the couple's (art. 69.º). */
+  readonly bracketIncomeCents: number;
+}
+
+export interface IrsAnnualComparison {
+  /** Whether the year allows one joint return at all (art. 59.º, n.º 2, and its neighbours). */
+  readonly jointAvailable: boolean;
+  /** The two returns of the separate regime, one per holder, in the holders' order. */
+  readonly separate: readonly IrsAnnualFiling[];
+  /** The one return of the joint regime, or null when the year has no such option. */
+  readonly joint: IrsAnnualFiling | null;
+  readonly totals: {
+    readonly separate: IrsAnnualTotals;
+    readonly joint: IrsAnnualTotals | null;
+  };
+  /** Joint less separate, in cents: negative when filing together costs the household less. */
+  readonly differenceCents: number | null;
+  readonly cheapest: "joint" | "separate" | "tie" | null;
+}
+
+export interface IrsAnnualCoupleErrors {
+  readonly holders: ReadonlyArray<Partial<Record<IrsAnnualHolderField, FieldError>>>;
+  readonly dependants?: FieldError;
+}
+
+/**
+ * The couple's form: every amount may be left blank (it reads as zero, so a holder with no income
+ * needs nothing filled in) but none may be negative or past the ceiling, and the dependants follow
+ * the single-holder rules.
+ */
+function holderErrors(holder: IrsAnnualHolderInput): Partial<Record<IrsAnnualHolderField, FieldError>> {
+  const errors: Partial<Record<IrsAnnualHolderField, FieldError>> = {};
+  for (const field of IRS_ANNUAL_HOLDER_AMOUNTS) {
+    const error = checkAmount(holder[field]);
+    if (error) errors[field] = error;
+  }
+  return errors;
+}
+
+export function validateIrsAnnualCouple(input: IrsAnnualCoupleInput): IrsAnnualCoupleErrors {
+  const holders = [holderErrors(input.holders[0]), holderErrors(input.holders[1])] as const;
+  if (input.dependantAges.length > IRS_ANNUAL_LIMITS.dependants) return { holders, dependants: "tooLarge" };
+  const badAge = input.dependantAges.some(
+    (age) => Number.isFinite(age) && (!Number.isInteger(age) || age < 0 || age > 120),
+  );
+  return badAge ? { holders, dependants: "whole" } : { holders };
+}
+
+function filingTotals(filings: readonly IrsAnnualFiling[]): IrsAnnualTotals {
+  const grossCents = filings.reduce((total, filing) => total + filing.grossCents, 0);
+  const taxCents = filings.reduce((total, filing) => total + filing.taxCents, 0);
+  const withholdingCents = filings.reduce((total, filing) => total + filing.withholdingCents, 0);
+  return {
+    grossCents,
+    taxCents,
+    withholdingCents,
+    balanceCents: taxCents - withholdingCents,
+    effectiveRateBp: grossCents > 0 ? Math.round((taxCents * 10_000) / grossCents) : 0,
+  };
+}
+
+/**
+ * A two-holder household, settled both ways from the same inputs: two returns of their own, and the
+ * one return they may deliver together. Where the law gives them no option, the joint side is null
+ * rather than a figure the visitor could not file, and the page says which years those are.
+ *
+ * The expenses are taken as each holder's own, which is how the page asks for them: in a separate
+ * return art. 78.º, n.º 14, alínea b) applies the rates to each holder's own expenses plus 50 % of
+ * the dependants', so the page asks for the dependants' expenses split half to each. In a joint
+ * return the household's whole expense counts, n.º 14's split and halving do not apply, and the sum
+ * of the two holders' figures is exactly that.
+ */
+export function computeIrsAnnualCouple(
+  input: IrsAnnualCoupleInput,
+  tables: IrsAnnualTables = IRS_ANNUAL_TABLES_2026,
+) {
+  const errors = validateIrsAnnualCouple(input);
+  const failed =
+    Object.keys(errors.holders[0]).length > 0 || Object.keys(errors.holders[1]).length > 0 || errors.dependants;
+  if (failed) return { ok: false as const, errors };
+
+  const grossCents = input.holders.map((holder) => amountCents(holder.grossAnnual)) as [number, number];
+  // Art. 70.º, n.º 4, alínea a): the two incomes together are measured against 2,2 × 14 × IAS for each
+  // of the two taxpayers, and one cent past it takes the abatement from both of them.
+  const abatementAvailable =
+    grossCents[0] + grossCents[1] <= tables.minimumExistence.exclusionPerTaxpayerCents * input.holders.length;
+  const holders = input.holders.map((holder, index) =>
+    holderShare(
+      {
+        grossCents: grossCents[index],
+        socialSecurityCents: amountCents(holder.socialSecurity),
+        withholdingCents: amountCents(holder.withholding),
+        exemptCents: amountCents(holder.exemptAnnual ?? 0),
+        expenses: expensesOf(holder),
+      },
+      tables,
+      abatementAvailable,
+    ),
+  );
+
+  const dependantsCents = dependantDeductionCents(input.dependantAges, tables);
+  const dependants = input.dependantAges.length;
+  const jointAvailable = jointFilingAvailable(input.status);
+
+  const separate = holders.map(
+    (share) =>
+      settle({
+        mode: "separate",
+        holders: [share],
+        // Art. 78.º, n.º 9: the same dependant in both declarations is worth half to each of them.
+        dependantsCents: halved(dependantsCents),
+        generalBand: tables.generalExpenses,
+        dependants,
+        tables,
+      }) satisfies IrsAnnualFiling,
+  );
+  const joint = jointAvailable
+    ? settle({
+        mode: "joint",
+        holders,
+        dependantsCents,
+        generalBand: tables.generalExpenses,
+        dependants,
+        tables,
+      })
+    : null;
+
+  const separateTotals = filingTotals(separate);
+  const jointTotals = joint === null ? null : filingTotals([joint]);
+  const differenceCents = jointTotals === null ? null : jointTotals.taxCents - separateTotals.taxCents;
+
+  return {
+    ok: true as const,
+    comparison: {
+      jointAvailable,
+      separate,
+      joint,
+      totals: { separate: separateTotals, joint: jointTotals },
+      differenceCents,
+      cheapest:
+        differenceCents === null
+          ? null
+          : differenceCents < 0
+            ? ("joint" as const)
+            : differenceCents > 0
+              ? ("separate" as const)
+              : ("tie" as const),
+    } satisfies IrsAnnualComparison,
+  };
+}
+
+/** The couple the page starts from and the guide walks through: two adults, two children. */
+export const IRS_ANNUAL_COUPLE_EXAMPLE: IrsAnnualCoupleInput = {
+  status: "married",
+  holders: [
+    {
+      grossAnnual: 28_000,
+      socialSecurity: 3_080,
+      withholding: 3_900,
+      generalExpenses: 5_000,
+      health: 600,
+      education: 400,
+      rent: 9_600,
+      mortgageInterest: 0,
+      careHomes: 0,
+      alimony: 0,
+      invoiceIva: 0,
+    },
+    {
+      grossAnnual: 14_000,
+      socialSecurity: 1_540,
+      withholding: 400,
+      generalExpenses: 4_000,
+      health: 400,
+      education: 600,
+      rent: 0,
+      mortgageInterest: 0,
+      careHomes: 0,
+      alimony: 0,
+      invoiceIva: 0,
+    },
+  ],
+  dependantAges: [7, 4],
+};
