@@ -107,12 +107,21 @@ export function AppProviders<Session>({
       void i18nInstance.changeLanguage(locale)
       return () => { current = false }
     }
-    void initMobileI18n(locale).then((instance) => { if (current) setI18nInstance(instance) })
+    void initMobileI18n(locale)
+      .catch(() => (locale === 'en' ? Promise.reject(new Error('i18n-init-failed')) : initMobileI18n('en')))
+      .then((instance) => { if (current) setI18nInstance(instance) })
+      .catch(() => {
+        // Never leave the native splash frozen forever if i18n fails unexpectedly.
+        if (current && onReady && !readyNotified.current) {
+          readyNotified.current = true
+          onReady()
+        }
+      })
 
     return () => {
       current = false
     }
-  }, [i18nInstance, locale])
+  }, [i18nInstance, locale, onReady])
 
   useEffect(() => {
     if (i18nInstance && onReady && !readyNotified.current) {
