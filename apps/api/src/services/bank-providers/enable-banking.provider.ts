@@ -7,7 +7,7 @@ import { EnableBankingReturnTo } from '@app/types/enable-banking-return-to';
 import { AccountFinancialInstitutionProvider } from '@entity/AccountFinancialInstitution';
 import { Appuser } from '@entity/Appuser';
 import { BankConnection } from '@entity/BankConnection';
-import { EnableBankingConnection } from '@entity/EnableBankingConnection';
+import { EnableBankingConnection, EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
 import { Tenant } from '@entity/Tenant';
 import { enableBankingPlatform } from '@service/analytics/bank-connection-events';
 import { recordAccountCreated } from '@service/analytics/service-events.service';
@@ -18,7 +18,7 @@ import { createInitialEnableBankingAccounts } from '@service/enable-banking/enab
 import { createEnableBankingSyncAdapter } from '@service/enable-banking/enable-banking-sync-adapter';
 import { getRef } from '@utils/em-helpers';
 import { buildEnableBankingInstitutionRecordId, decodeEnableBankingInstitutionId, encodeEnableBankingInstitutionId } from '@utils/enable-banking-institution-id';
-import { BadRequestError, InternalServerError, NotFoundError } from '@utils/errors';
+import { BadRequestError, ConflictError, InternalServerError, NotFoundError } from '@utils/errors';
 
 import { BankProviderError, ConsentExpiredError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
 import type {
@@ -59,6 +59,21 @@ export class EnableBankingProvider implements BankProvider {
     const repository = DI.em.getRepository(EnableBankingConnection);
     const connection = await repository.findByState(input.state);
     if (!connection) throw new NotFoundError('Enable Banking connection not found');
+    // Reloading a completed callback URL re-sends the spent one-time `code`: never exchange it
+    // again or let a failed re-exchange overwrite a live LINKED connection with ERROR.
+    if (connection.status === EnableBankingConnectionStatus.LINKED) {
+      return {
+        accountsCreated: 0,
+        bankConnectionKey: bankConnectionKeyOf(connection),
+        returnTo: connection.returnTo ?? null,
+      };
+    }
+    if (
+      connection.status === EnableBankingConnectionStatus.ERROR
+      || connection.status === EnableBankingConnectionStatus.EXPIRED
+    ) {
+      throw new ConflictError('Enable Banking connection is no longer pending');
+    }
 
     let client;
     try {

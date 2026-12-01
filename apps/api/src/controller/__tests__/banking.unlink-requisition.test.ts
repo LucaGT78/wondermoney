@@ -43,12 +43,17 @@ describe('unlinkRequisition (Enable Banking connection)', () => {
 
     await unlinkRequisition(req as unknown as Parameters<typeof unlinkRequisition>[0], res, next);
 
-    expect(em.findOne).toHaveBeenNthCalledWith(1, expect.anything(), {
-      appuserKey: req.user,
-      deletedAt: undefined,
-      enableBankingConnectionKey: 'req-123',
-      tenantKey: req.tenant,
-    });
+    expect(em.findOne).toHaveBeenNthCalledWith(
+      1,
+      expect.anything(),
+      {
+        appuserKey: req.user,
+        deletedAt: undefined,
+        enableBankingConnectionKey: 'req-123',
+        tenantKey: req.tenant,
+      },
+      { populate: ['bankConnectionKey'] },
+    );
     expect(em.findOne).toHaveBeenNthCalledWith(2, expect.anything(), {
       appuserKey: req.user,
       enableBankingConnectionKey: 'req-123',
@@ -73,8 +78,9 @@ describe('unlinkRequisition (Enable Banking connection)', () => {
     expect(em.persist).not.toHaveBeenCalled();
   });
 
-  it('soft-deletes an existing local connection', async () => {
-    const connection = { deletedAt: undefined };
+  it('soft-deletes both the EnableBankingConnection and its paired BankConnection', async () => {
+    const bankConnection = { deletedAt: undefined as Date | undefined };
+    const connection = { bankConnectionKey: bankConnection, deletedAt: undefined as Date | undefined };
     em.findOne.mockResolvedValueOnce(connection);
     const req = createReq();
     const next = vi.fn();
@@ -83,13 +89,19 @@ describe('unlinkRequisition (Enable Banking connection)', () => {
 
     await unlinkRequisition(req as unknown as Parameters<typeof unlinkRequisition>[0], res, next);
 
-    expect(em.findOne).toHaveBeenCalledWith(expect.anything(), {
-      appuserKey: req.user,
-      deletedAt: undefined,
-      enableBankingConnectionKey: 'req-123',
-      tenantKey: req.tenant,
-    });
+    expect(em.findOne).toHaveBeenCalledWith(
+      expect.anything(),
+      {
+        appuserKey: req.user,
+        deletedAt: undefined,
+        enableBankingConnectionKey: 'req-123',
+        tenantKey: req.tenant,
+      },
+      { populate: ['bankConnectionKey'] },
+    );
     expect(connection.deletedAt).toBeInstanceOf(Date);
+    expect(bankConnection.deletedAt).toEqual(connection.deletedAt);
+    expect(em.persist).toHaveBeenCalledWith(bankConnection);
     expect(em.persist).toHaveBeenCalledWith(connection);
     expect(sendStatus).toHaveBeenCalledWith(200);
     expect(next).not.toHaveBeenCalled();
