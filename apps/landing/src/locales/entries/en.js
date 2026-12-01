@@ -2710,14 +2710,14 @@ self.__WM_TRANSLATIONS__.en = {
       "nextStepCta": "Start budgeting in WonderMoney"
     },
     "purchaseTaxes": {
-      "title": "Property purchase taxes calculator (IMT and stamp duty)",
-      "shortName": "Purchase taxes",
-      "subtitle": "Estimate the IMT and stamp duty (Imposto do Selo) due when you buy a property in Portugal, and see how much cash to add to your deposit.",
-      "description": "Estimate IMT and stamp duty on a Portuguese property purchase.",
-      "pageTitle": "IMT and stamp duty calculator for buying in Portugal",
-      "pageDescription": "Estimate the 2026 IMT and Imposto do Selo on a property purchase in Portugal: mainland or islands, home use, mortgage stamp duty and the young-buyer exemption.",
+      "title": "Cash needed to buy a home calculator (IMT and stamp duty)",
+      "shortName": "Cash to buy a home",
+      "subtitle": "Add up everything the deed day takes, not only IMT and stamp duty: the down payment, the property registration, the bank's appraisal and its commissions, each one editable.",
+      "description": "Add up the cash you need at closing: IMT, stamp duty, registration, the appraisal and bank charges.",
+      "pageTitle": "Cash needed to buy a home in Portugal (2026)",
+      "pageDescription": "The cash you need on the deed day in Portugal: 2026 IMT and stamp duty, registration, the appraisal and bank charges.",
       "propertyTitle": "Property",
-      "financingTitle": "Mortgage",
+      "financingTitle": "Down payment and appraisal",
       "chargesTitle": "Registration and bank charges",
       "chargesNote": "These are fees, not taxes: the property registry's emolument and the bank's own prices. The defaults come from the price lists cited under the calculator; edit them to your bank's.",
       "youngTitle": "Young-buyer exemption (IMT Jovem)",
@@ -2749,8 +2749,7 @@ self.__WM_TRANSLATIONS__.en = {
         "mortgageRegistration": "Another 250 € when the bank registers the mortgage at the same time: n.º 2.1 charges 500 € for both.",
         "dossier": "The bank's study commission: 290 € at CGD (price list in force since 2026-10-01). Check your bank's own price list.",
         "appraisalFee": "The appraisal the bank orders: 230 € at CGD and at Millennium bcp.",
-        "otherCharges": "Anything else the bank charges, such as the contract formalisation (195 € at CGD).",
-        "loan": "Enter zero for a cash purchase. Mortgage stamp duty is not covered by the young-buyer exemption here."
+        "otherCharges": "Anything else the bank charges, such as the contract formalisation (195 € at CGD)."
       },
       "regions": {
         "mainland": "Mainland Portugal",
@@ -2767,12 +2766,11 @@ self.__WM_TRANSLATIONS__.en = {
         "negative": "Enter zero or a positive value.",
         "tooLarge": "Enter a value up to {{max}}.",
         "downPayment": "The down payment cannot be more than the price.",
-        "summary": "Check the highlighted fields to see your estimate.",
-        "loan": "The mortgage cannot exceed the purchase price."
+        "summary": "Check the highlighted fields to see your estimate."
       },
       "result": {
         "financedTitle": "With a mortgage: cash on the deed day",
-        "total": "Total taxes to pay",
+        "total": "Total cash needed",
         "downPayment": "Down payment",
         "imt": "IMT",
         "reference": "Taxable value",
@@ -2799,18 +2797,18 @@ self.__WM_TRANSLATIONS__.en = {
         "exemptFull": "Young-buyer exemption applied: it removes IMT and purchase stamp duty, saving {{saving}}.",
         "exemptPartial": "Partial young-buyer exemption applied: IMT and purchase stamp duty are charged only on the part above the full-exemption limit. It saves {{saving}} in total.",
         "exemptNone": "At this value the exemption does not apply. It covers purchases up to {{partial}} (full up to {{full}}) and only for the conditions in the box on the left.",
-        "tableNote": "Table for {{year}}, reviewed on {{date}}. Educational estimate, not tax advice."
+        "tableNote": "Tax table for {{year}}, reviewed on {{date}}; registration and bank charges checked on {{chargesDate}}. Educational estimate, not tax advice."
       },
       "guide": {
         "exampleTitle": "Worked example",
-        "example": "Buying an own permanent home on the mainland for {{price}} with a {{loan}} mortgage costs {{imt}} of IMT, {{stampPurchase}} of stamp duty on the purchase and {{stampLoan}} of stamp duty on the mortgage. That is {{total}} in total, which you pay on top of the deposit and should add to your savings target.",
+        "example": "An own permanent home on the mainland for {{price}} with {{downPayment}} down leaves a {{loan}} mortgage. The taxes are {{imt}} of IMT, {{stampPurchase}} of stamp duty on the purchase and {{stampLoan}} on the mortgage: {{taxes}} in all. Add {{registration}} to register the purchase, {{mortgageRegistration}} to register the mortgage, and the bank's {{commissions}} of commissions with {{stampOnCommissions}} of stamp duty on them. Have {{totalFinanced}} ready on the deed day, {{beyondFinanced}} of it beyond the price. Paying in cash instead takes {{totalCash}}, {{beyondCash}} of it beyond the price.",
         "methodTitle": "How the estimate works",
         "methodBase": "The tax base is the higher of the purchase price and the patrimonial tax value (VPT).",
         "methodImt": "For homes, IMT is the base multiplied by the rate of its band minus a fixed deduction (parcela a abater) that makes the tax progressive. Above the last progressive band the rate applies to the whole value without deduction. Rustic land pays 5% and other urban property or land 6.5%.",
-        "methodStamp": "Stamp duty is 0.8% of the base on the purchase (verba 1.1) and, if you take a mortgage, 0.6% of the amount borrowed (verba 17.1.4, loans of five years or more).",
+        "methodStamp": "Stamp duty is 0.8% of the base on the purchase (verba 1.1) and, if you take a mortgage, 0.6% of the amount borrowed (verba 17.1.3, loans of five years or more).",
         "methodRegistration": "The registration of the purchase is a fixed emolument of 250 €, and registering the mortgage at the same time raises it to 500 €: 250 € for each (Regulamento Emolumentar dos Registos e Notariado, art. 21.º, n.os 2.12 and 2.1).",
         "methodCommissions": "The bank's commissions are its own prices, not taxes: the dossier (study) commission, the appraisal and anything else it charges, with Imposto do Selo at 4% on top (verba 17.3.4). A cash purchase has no bank, so it pays none of them and no appraisal.",
-        "methodRounding": "IMT and each stamp duty are rounded to the cent separately, as the tax authority assesses them. Stamp duty on interest and fees is not included.",
+        "methodRounding": "IMT and each stamp duty are rounded to the cent separately, as the tax authority assesses them. Stamp duty on interest is not included.",
         "methodTotal": "The deed-day total adds the down payment to every tax, registration and bank charge. The price itself goes to the seller: the bank pays the part it finances at the deed, so what leaves your account is the down payment plus the costs.",
         "tableTitle": "IMT table {{year}}: own permanent home, mainland",
         "tableAbove": "Higher values",
@@ -2821,16 +2819,16 @@ self.__WM_TRANSLATIONS__.en = {
         "sourcesTitle": "Sources:",
         "sourceImt": "CIMT, article 17 (Portal das Finanças)",
         "sourceCircular": "Ofício Circulado 40129/2026: IMT tables (Tax Authority)",
-        "sourceStamp": "Stamp duty code (Portal das Finanças)",
+        "sourceStamp": "Tabela Geral do Imposto do Selo (Portal das Finanças)",
         "sourceRegistration": "Registration fees (IRN)",
         "sourceCgd": "CGD price list: housing loans (2.1)",
         "sourceMillennium": "Millennium bcp price list: housing loans (2)",
         "sourceLtv": "Banco de Portugal, Recomendação Macroprudencial n.º 1/2026",
-        "review": "Rules and limits for {{year}}, last reviewed on {{date}}. Check them again before you sign.",
-        "assumptionsTitle": "Assumptions and supported situations",
-        "assumptionScope": "This calculator follows Portuguese tax law and only applies to property located in Portugal, whatever your country of residence. It is educational and not tax advice.",
-        "assumptionYoung": "The young-buyer exemption (35 or younger, first own permanent home, conditions met on the deed date, home kept as permanent residence) is a separate choice and not included unless you tick it. It is full up to {{youngFull}} and partial up to {{youngPartial}}. The purchase stamp duty exemption is a deduction capped at 0.8% of the full-exemption limit, so above it you pay 0.8% only on the excess. Mortgage stamp duty is still charged.",
-        "assumptionLoan": "Mortgage stamp duty assumes a loan of five years or more and is always charged. Mortgage fees, valuation and notary or registry costs are not included.",
+        "review": "Tax rules and limits for {{year}}, reviewed on {{date}}; registration and bank charges checked on {{chargesDate}}. Check them again before you sign.",
+        "assumptionsTitle": "What the figure covers, and what it leaves out",
+        "assumptionScope": "The estimate covers property in Portugal, whatever your country of residence: IMT, stamp duty on the purchase and on the mortgage, the registration of both, the appraisal and the bank's commissions with the stamp duty they carry. It is educational and not tax advice.",
+        "assumptionYoung": "The young-buyer exemption (35 or younger, first own permanent home, conditions met on the deed date, home kept as permanent residence) is a separate choice and not included unless you tick it. It is full up to {{youngFull}} and partial up to {{youngPartial}}. The purchase stamp duty exemption (Imposto do Selo Code, art. 7.º-A) is a deduction capped at 0.8% of the full-exemption limit, so above it you pay 0.8% only on the excess. Mortgage stamp duty is still charged.",
+        "assumptionLoan": "Mortgage stamp duty assumes a loan of five years or more and is always charged. The mortgage is the price minus the down payment.",
         "assumptionCharges": "The bank charges start from Caixa Geral de Depósitos' price list in force since {{cgdDate}}: study 290 €, appraisal 230 €, contract formalisation 195 €. Millennium bcp charges 230 € for a residential appraisal (price list in force since {{millenniumDate}}). Each bank publishes its own price list, so edit each field. Stamp duty on the commissions is 4% (verba 17.3.4).",
         "assumptionNotIncludedTerm": "Not included",
         "assumptionNotIncludedBody": "The deed itself (escritura or documento particular autenticado) and the notary's or solicitor's fee, moving and furnishing costs, the IMI you start paying in the following year, insurance, condominium charges, and stamp duty on interest or on other bank services.",
@@ -2862,9 +2860,9 @@ self.__WM_TRANSLATIONS__.en = {
         "assumptionUnsupportedTerm": "Not supported",
         "assumptionUnsupportedBody": "Non-residents, buyers resident in listed low-tax jurisdictions, companies, other IMT exemptions and reliefs, and own homes under article 9 of the CIMT."
       },
-      "nextStepHeadline": "Plan the cash you need to buy",
-      "nextStepDescription": "Add IMT and stamp duty to the savings you need before you buy, then follow your progress in WonderMoney.",
-      "nextStepCta": "Include taxes in your house-deposit target"
+      "nextStepHeadline": "Plan the whole deposit, not only the taxes",
+      "nextStepDescription": "Add the deed-day total to your savings goal and follow it in WonderMoney. Buying your first home at 35 or younger? The youth mortgage calculator adds the State guarantee.",
+      "nextStepCta": "Set a down-payment goal"
     },
     "youthMortgage": {
       "title": "Youth mortgage calculator (Portugal)",
