@@ -14,6 +14,7 @@ import { ogImageFor, toolOgCard } from "./og/ogImages"
 import { toOgLocale } from "./ogLocale"
 import { toLocalizedPath, toToolsHubPath, type RouteId, type ToolRouteId } from "./routes"
 import { APP_STORE_URL, PLAY_STORE_URL, WEB_APP_URL } from "./appLinks"
+import { GITHUB_URL } from "./openSource"
 import { getToolCatalogEntry } from "./toolsCatalog"
 import { getTranslations } from "./translations"
 import { DATASET_TOOL_ROUTE_IDS, loadToolDatasets, type DatasetToolRouteId } from "./toolDatasets"
@@ -24,6 +25,19 @@ export const WEBSITE_ID = `${SITE_URL}/#website`
 
 type JsonLd = Record<string, unknown>
 
+/**
+ * The official profiles that identify WonderMoney as one entity: the public repository
+ * (`openSource.ts`), the two store listings the site links (`appLinks.ts`) and the Discord
+ * community (`Footer.tsx`). Only profiles the site itself links: an account it does not control is
+ * not claimed as its own.
+ */
+export const ORGANIZATION_PROFILES = [
+	GITHUB_URL,
+	APP_STORE_URL,
+	PLAY_STORE_URL,
+	"https://discord.gg/9qKZ7gEaAP",
+] as const
+
 /** The organization behind the site, on every page. */
 export const ORGANIZATION_SCHEMA: JsonLd = {
 	"@context": "https://schema.org",
@@ -33,7 +47,7 @@ export const ORGANIZATION_SCHEMA: JsonLd = {
 	url: SITE_URL,
 	logo: `${SITE_URL}/logo.png`,
 	description: "The central financial hub for Europeans",
-	sameAs: ["https://discord.gg/9qKZ7gEaAP"],
+	sameAs: [...ORGANIZATION_PROFILES],
 }
 
 /** A reference to the organization, for `publisher` and `creator`. */
