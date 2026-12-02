@@ -56,6 +56,7 @@ it("changes the household total with the arrangement, and only offers part-time 
   const arrangement = screen.getByRole("combobox", { name: "Leave and sharing arrangement" });
   // The 150-day arrangement has days after day 120, so the part-time question is offered.
   expect(screen.getByRole("combobox", { name: "The 30 days after day 120" })).toBeTruthy();
+  expect(screen.getByRole("combobox", { name: "The days after day 120" })).toBeTruthy();
 
   fireEvent.change(arrangement, { target: { value: "days150" } });
   expect(headline()).toBe(euros(plain.result.householdBenefitCents));
@@ -64,6 +65,7 @@ it("changes the household total with the arrangement, and only offers part-time 
   expect(headline()).toBe(euros(unshared.result.householdBenefitCents));
   // The 120-day arrangement ends on day 120: nothing to take with part-time work.
   expect(screen.queryByRole("combobox", { name: "The 30 days after day 120" })).toBeNull();
+  expect(screen.queryByRole("combobox", { name: "The days after day 120" })).toBeNull();
 });
 
 it("takes the social subsidy at the index and hides the pay it does not use", () => {
@@ -97,4 +99,53 @@ it("flags a reference remuneration above the ceiling of the contribution base", 
 
   expect(father.getAttribute("aria-invalid")).toBeNull();
   expect(screen.getByText(/not registered for Social Security, so the reference remuneration is capped/)).toBeTruthy();
+it("names the rate of each kind of day, the multiple birth's 100% days included", () => {
+  const twins = computeParentalLeave({ ...PARENTAL_LEAVE_EXAMPLE, arrangement: "shared180", children: 2 });
+  if (!twins.ok) throw new Error("input must be valid");
+
+  render(<ParentalLeaveCalculatorComp locale="en" />);
+  fireEvent.change(screen.getByRole("combobox", { name: "Leave and sharing arrangement" }), {
+    target: { value: "shared180" },
+  });
+  fireEvent.change(screen.getByRole("spinbutton", { name: "Children born at the same time" }), {
+    target: { value: "2" },
+  });
+
+  const note = document.querySelector("#parentalLeave-benefit")?.textContent ?? "";
+  // Her day at 83% and her 100% day for the days the second child adds: both are named.
+  expect(twins.result.mother.arrangementDailyCents).not.toBe(twins.result.mother.fullDailyCents);
+  expect(note).toContain(euros(twins.result.mother.arrangementDailyCents));
+  expect(note).toContain(euros(twins.result.mother.fullDailyCents));
+  expect(note).toContain(euros(twins.result.father.fullDailyCents));
+});
+
+it("takes every day after day 120 into part-time, and says how long the leave runs", () => {
+  const partTime = computeParentalLeave({ ...PARENTAL_LEAVE_EXAMPLE, arrangement: "shared180", flexibility: "partTime" });
+  if (!partTime.ok) throw new Error("input must be valid");
+
+  render(<ParentalLeaveCalculatorComp locale="en" />);
+  const arrangement = screen.getByRole("combobox", { name: "Leave and sharing arrangement" });
+  fireEvent.change(arrangement, { target: { value: "shared180" } });
+  const flexibility = screen.getByRole("combobox", { name: "The days after day 120" });
+  fireEvent.change(flexibility, { target: { value: "partTime" } });
+
+  expect(headline()).toBe(euros(partTime.result.householdBenefitCents));
+  // 60 days of a 180-day arrangement fall after day 120: the leave runs to 240 days.
+  expect(partTime.result.totalDays).toBe(240);
+  expect(screen.getByText("240 days")).toBeTruthy();
+  const note = document.querySelector("#parentalLeave-partTime")?.textContent ?? "";
+  expect(note).toContain("60");
+  expect(note).toContain("120");
+});
+
+it("offers part-time when the days of a multiple birth run past day 120", () => {
+  render(<ParentalLeaveCalculatorComp locale="en" />);
+  // The 120-day leave ends on day 120 with one child.
+  const arrangement = screen.getByRole("combobox", { name: "Leave and sharing arrangement" });
+  fireEvent.change(arrangement, { target: { value: "days120" } });
+  expect(screen.queryByRole("combobox", { name: "The days after day 120" })).toBeNull();
+  const children = screen.getByRole("spinbutton", { name: "Children born at the same time" });
+  // A second child adds 30 days, so the leave runs to day 150 and part of it may be halved.
+  fireEvent.change(children, { target: { value: "2" } });
+  expect(screen.getByRole("combobox", { name: "The days after day 120" })).toBeTruthy();
 });

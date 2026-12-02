@@ -3,12 +3,15 @@ import { I18nextProvider } from 'react-i18next'
 import { StyleSheet } from 'react-native'
 
 import { initMobileI18n } from '@/lib/i18n'
+import { getRuntimeAppVersion } from '@/features/more/app-display-info'
 
 import { ProfileScreen } from './profile-screen'
 import { touchHeight } from '@/test/touch-target'
 
-async function renderScreen(state: React.ComponentProps<typeof ProfileScreen>['state']) {
-  const i18n = await initMobileI18n('en')
+jest.mock('@/features/more/app-display-info', () => ({ getRuntimeAppVersion: jest.fn() }))
+
+async function renderScreen(state: React.ComponentProps<typeof ProfileScreen>['state'], locale: Parameters<typeof initMobileI18n>[0] = 'en') {
+  const i18n = await initMobileI18n(locale)
   const back = jest.fn()
   const retry = jest.fn()
   const logout = jest.fn()
@@ -22,6 +25,31 @@ async function renderScreen(state: React.ComponentProps<typeof ProfileScreen>['s
 }
 
 describe('ProfileScreen', () => {
+  beforeEach(() => {
+    jest.mocked(getRuntimeAppVersion).mockReset().mockReturnValue(null)
+  })
+
+  it.each([
+    ['en', 'App version', 'Update ID'],
+    ['pt-PT', 'Versão da aplicação', 'ID da atualização'],
+    ['es', 'Versión de la aplicación', 'ID de la actualización'],
+    ['it', 'Versione dell’app', 'ID dell’aggiornamento'],
+  ] as const)('shows the native build and downloaded update ID in %s', async (locale, versionLabel, updateLabel) => {
+    jest.mocked(getRuntimeAppVersion).mockReturnValue({
+      version: '1.0.13', buildNumber: '37', updateId: '01234567-abcd-4567-89ab-cdef01234567',
+    })
+    const { view } = await renderScreen({ status: 'error' }, locale)
+    expect(view.getByLabelText(`${versionLabel}, 1.0.13 (37)`)).toBeOnTheScreen()
+    expect(view.getByLabelText(`${updateLabel}, 01234567`)).toBeOnTheScreen()
+  })
+
+  it('omits the update row when running the embedded bundle', async () => {
+    jest.mocked(getRuntimeAppVersion).mockReturnValue({ version: '1.0.13', buildNumber: '37', updateId: null })
+    const { view } = await renderScreen({ status: 'error' })
+    expect(view.getByLabelText('App version, 1.0.13 (37)')).toBeOnTheScreen()
+    expect(view.queryByText('Update ID')).toBeNull()
+  })
+
   it('shows only verified read-only profile fields with neutral missing names', async () => {
     const { view } = await renderScreen({
       status: 'loaded',

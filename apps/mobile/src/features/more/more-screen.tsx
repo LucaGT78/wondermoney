@@ -16,12 +16,13 @@ import { usePalette } from '@/theme/use-palette'
 import { FeedbackDialog } from './feedback-dialog'
 import { SettingsGroup, SettingsNavRow } from './settings-ui'
 import type { AppDisplayInfo, FeedbackCategory } from './link-policy'
-import { formatBuild, formatVersionInfo } from './version-info'
+import { formatAppVersion, formatBuild, formatVersionInfo, type AppVersion } from './version-info'
 
 type MoreAction = 'privacy' | 'terms' | 'support' | 'help' | 'whatsNew'
 
 export type MoreScreenProps = {
   appInfo: AppDisplayInfo | null
+  appVersion: AppVersion | null
   /** The connected server's build (`GET /v1/instance`); null while it loads or on an older server. */
   serverInfo?: { commit: string | null; version: string | null } | null
   email?: string | null
@@ -65,6 +66,7 @@ export type MoreScreenProps = {
  */
 export function MoreScreen({
   appInfo,
+  appVersion,
   serverInfo,
   email,
   onOpenHelp,
@@ -102,7 +104,7 @@ export function MoreScreen({
     try {
       await Clipboard.setStringAsync(
         formatVersionInfo({
-          app: appInfo ? { commit: null, version: appInfo.version } : null,
+          app: appVersion,
           server: serverBuild,
         }),
       )
@@ -217,12 +219,16 @@ export function MoreScreen({
             <Group>
               <MoreRow announcement={inside} icon="log-out" label={t('common.signOut')} onPress={() => void onLogout()} trailing={false} />
             </Group>
-            {appInfo ? (
+            {appVersion || appInfo ? (
               <View style={styles.info}>
-                <Text tone="muted" variant="meta">{t('more.version', { version: appInfo.version })}</Text>
-                <Text tone="muted" variant="meta">
-                  {t('more.environment', { environment: t(`more.environments.${appInfo.environment}`) })}
-                </Text>
+                {appVersion ? (
+                  <Text tone="muted" variant="meta">{t('more.version', { version: formatAppVersion(appVersion) })}</Text>
+                ) : null}
+                {appInfo ? (
+                  <Text tone="muted" variant="meta">
+                    {t('more.environment', { environment: t(`more.environments.${appInfo.environment}`) })}
+                  </Text>
+                ) : null}
               </View>
             ) : null}
             {serverBuild ? (

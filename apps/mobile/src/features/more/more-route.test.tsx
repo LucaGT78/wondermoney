@@ -18,6 +18,7 @@ jest.mock('expo-web-browser', () => ({ openBrowserAsync: (destination: string) =
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }))
 jest.mock('./app-display-info', () => ({
   getRuntimeAppDisplayInfo: () => ({ version: '1.0.0', environment: 'local' }),
+  getRuntimeAppVersion: () => ({ version: '1.0.0', buildNumber: null, updateId: null }),
 }))
 jest.mock('@/components/providers/product-runtime-provider', () => ({
   useProductRuntime: () => ({ signOut: mockSignOut }),

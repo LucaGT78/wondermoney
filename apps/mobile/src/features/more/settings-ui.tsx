@@ -24,6 +24,9 @@ import { themeTokens } from '@/theme/tokens'
 import { textStyles } from '@/theme/typography'
 import { usePalette } from '@/theme/use-palette'
 
+import { getRuntimeAppVersion } from './app-display-info'
+import { formatAppVersion } from './version-info'
+
 /**
  * Web's Settings page at phone width (`app/[locale]/(full-layout)/settings/page.tsx`):
  * a "Settings" title, one full-width select naming the current section, then that
@@ -109,7 +112,10 @@ export function SettingsPage({ section, children, backLabel, onBack, backDisable
               )}
             />
           </View>
-          <View style={styles.body}>{children}</View>
+          <View style={styles.body}>
+            {children}
+            {section === 'profile' ? <SettingsAppVersion /> : null}
+          </View>
         </View>
       </FormScrollView>
       <OptionSheet
@@ -126,6 +132,23 @@ export function SettingsPage({ section, children, backLabel, onBack, backDisable
     </SafeAreaView>
     {floatingAction}
     </View>
+  )
+}
+
+function SettingsAppVersion() {
+  const { t } = useTranslation()
+  const appVersion = getRuntimeAppVersion()
+  if (!appVersion) return null
+
+  return (
+    <SettingsSection title={t('settings.about.heading')}>
+      <SettingsGroup>
+        <SettingsValueRow label={t('settings.about.appVersion')} value={formatAppVersion(appVersion)} />
+        {appVersion.updateId ? (
+          <SettingsValueRow label={t('settings.about.updateId')} value={appVersion.updateId.slice(0, 8)} />
+        ) : null}
+      </SettingsGroup>
+    </SettingsSection>
   )
 }
 

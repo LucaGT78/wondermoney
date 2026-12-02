@@ -93,6 +93,7 @@ describe("localized parental leave tool page", () => {
     expect(guide.reviewed).toContain("{{reviewed}}");
     expect(guide.sourceGuide).toContain("3010");
     for (const key of ["sourceCitizen", "sourceLaw", "sourceAmendment", "sourceContribution"]) {
+    for (const key of ["sourceCitizen", "sourceLaw", "sourceAmendment", "sourceReplacement"]) {
       expect(guide[key], `${lang} guide.${key}`).toBeTruthy();
     }
     expect(PARENTAL_LEAVE_SOURCES.guide).toContain("seg-social.pt");
@@ -118,6 +119,24 @@ describe("localized parental leave tool page", () => {
       expect(copy.result.multiple, lang).toContain("{{days}}");
       expect(copy.regimeOptions.social, lang).toMatch(/\S/);
       expect(copy.result.partTime, lang).toMatch(/\S/);
+  it("names the rate of every kind of day, and says what its months are, in every locale", () => {
+    for (const lang of SUPPORTED_LANGS) {
+      const copy = localeCopy(lang, "src");
+      // The note beside the result: her arrangement day, her 100% day, his exclusive day.
+      expect(copy.result.benefitNote, lang).toContain("{{motherDaily}}");
+      expect(copy.result.benefitNote, lang).toContain("{{motherFullDaily}}");
+      expect(copy.result.benefitNote, lang).toContain("{{fatherDaily}}");
+      // No ceiling on the reference remuneration, so nothing to warn about.
+      expect(copy.result.capped, lang).toBeUndefined();
+      expect(copy.result.floor, lang).toContain("{{minimum}}");
+      expect(copy.result.social, lang).toContain("{{amount}}");
+      expect(copy.result.multiple, lang).toContain("{{days}}");
+      expect(copy.result.partTime, lang).toContain("{{days}}");
+      expect(copy.result.partTime, lang).toContain("{{halfDays}}");
+      expect(copy.result.daysOverlap, lang).toMatch(/\S/);
+      expect(copy.regimeOptions.social, lang).toMatch(/\S/);
+      // The table's months are the leave's own 30-day periods, and 2026 is the year priced.
+      expect(copy.result.tableNote, lang).toContain(String(PARENTAL_LEAVE_RULES_2026.year));
     }
   });
 });

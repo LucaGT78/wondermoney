@@ -24,6 +24,26 @@ describe("parental leave guide content", () => {
 		expect(Object.values(PARENTAL_LEAVE_GUIDE_IDS).every((id) => id.startsWith("parental-leave-note-"))).toBe(true);
 	});
 
+	it.each(SUPPORTED_LANGS)("states the household as the sum of the table's rows in %s", (lang) => {
+		const guide = buildParentalLeaveGuide(lang);
+		const household = guide.formulas.find((line) => line.result.href === `#${PARENTAL_LEAVE_GUIDE_IDS.household}`);
+		if (!household) throw new Error("the household formula must be there");
+		// One addend: the benefit of each month, summed from the first to the last of the table.
+		expect(household.expression).toHaveLength(1);
+		const [term] = household.expression;
+		if (term.kind !== "sum") throw new Error("the household must be a sum over the table's months");
+		expect(term.to).toEqual([{ kind: "number", value: guide.values.months }]);
+		// The note the formula links to says what a month adds up to.
+		expect(guide.notes.some((note) => note.id === PARENTAL_LEAVE_GUIDE_IDS.monthly)).toBe(true);
+	});
+
+	it.each(SUPPORTED_LANGS)("gives the household the total its month rows add up to in %s", (lang) => {
+		const outcome = computeParentalLeave(PARENTAL_LEAVE_EXAMPLE);
+		if (!outcome.ok) throw new Error("example must be valid");
+		const rows = outcome.result.months.reduce((total, row) => total + row.benefitCents, 0);
+		expect(buildParentalLeaveGuide(lang).values.household).toBe(euros(lang, rows));
+	});
+
 	it.each(SUPPORTED_LANGS)("takes the worked example from the calculator in %s", (lang) => {
 		const outcome = computeParentalLeave(PARENTAL_LEAVE_EXAMPLE);
 		if (!outcome.ok) throw new Error("example must be valid");
