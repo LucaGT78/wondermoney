@@ -2999,7 +2999,7 @@ self.__WM_TRANSLATIONS__.es = {
       "shortName": "Eléctrico o de combustible",
       "subtitle": "Compara dos coches con la misma distancia y duración, desde la energía hasta la reventa.",
       "description": "Compara recargas, combustible, gastos corrientes y coste total del coche.",
-      "pageTitle": "Comparador de costes: eléctrico o de combustible | WonderMoney",
+      "pageTitle": "Costes: eléctrico o de combustible | WonderMoney",
       "pageDescription": "Compara coches eléctricos y de combustible con la misma distancia y periodo. Incluye carga doméstica y pública, eficiencia, gastos corrientes y reventa.",
       "sharedTitle": "Mismo trayecto, mismo periodo",
       "electric": "Coche eléctrico",

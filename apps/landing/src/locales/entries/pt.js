@@ -2999,7 +2999,7 @@ self.__WM_TRANSLATIONS__.pt = {
       "shortName": "Elétrico ou a combustível",
       "subtitle": "Compara dois carros na mesma distância e duração, da energia ao valor de revenda.",
       "description": "Compara carregamentos, combustível, despesas correntes e custo total do carro.",
-      "pageTitle": "Comparador de custos: elétrico ou a combustível | WonderMoney",
+      "pageTitle": "Elétrico ou a combustível: custos | WonderMoney",
       "pageDescription": "Compara carros elétricos e a combustível na mesma distância e período. Inclui carregamento em casa e público, eficiência, despesas correntes e revenda.",
       "sharedTitle": "Mesmo percurso, mesmo período",
       "electric": "Carro elétrico",
