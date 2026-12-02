@@ -3,12 +3,20 @@
  * method's notes and the formula block, all from `computeIrsAnnual` on the example the calculator
  * starts from. The copy itself is under `tools.irsAnnual.guide` in every locale.
  */
-import { Building2, FileText, Landmark, Receipt, Wallet } from "lucide-react";
-import { IRS_ANNUAL_EXAMPLE, computeIrsAnnual } from "@/lib/calculators/irsAnnual";
+import { Building2, FileText, Landmark, Receipt, Scale, Users, Wallet } from "lucide-react";
+import {
+  IRS_ANNUAL_COUPLE_EXAMPLE,
+  IRS_ANNUAL_EXAMPLE,
+  computeIrsAnnual,
+  computeIrsAnnualCouple,
+} from "@/lib/calculators/irsAnnual";
 import { formatMoney } from "@/lib/numberFormat";
 import type { Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
 import {
+  call,
+  group,
+  number,
   operator,
   variable,
   type GuideFigure,
@@ -25,6 +33,9 @@ export const IRS_ANNUAL_GUIDE_IDS = {
   deductions: "irs-annual-note-deductions",
   cap: "irs-annual-note-cap",
   settlement: "irs-annual-note-settlement",
+  joint: "irs-annual-note-joint",
+  separate: "irs-annual-note-separate",
+  eligibility: "irs-annual-note-eligibility",
 } as const;
 
 export type IrsAnnualGuideContent = {
@@ -38,6 +49,13 @@ export type IrsAnnualGuideContent = {
   settlementOperators: GuideFlowOperator[];
   formulas: GuideFormulaLine[];
   notes: GuideTerm[];
+  /** The same household settled both ways: the paragraph's values, its figures and its notes. */
+  couple: {
+    values: Record<string, string>;
+    flow: GuideFigure[];
+    formulas: GuideFormulaLine[];
+    notes: GuideTerm[];
+  };
 };
 
 export function buildIrsAnnualGuide(locale: Lang): IrsAnnualGuideContent {
@@ -111,6 +129,60 @@ export function buildIrsAnnualGuide(locale: Lang): IrsAnnualGuideContent {
     },
   ];
 
+  // The two-holder household, settled both ways from the page's own example.
+  const compared = computeIrsAnnualCouple(IRS_ANNUAL_COUPLE_EXAMPLE);
+  if (!compared.ok) throw new Error("Invalid annual IRS worked example for a couple");
+  const { comparison } = compared;
+  const { joint, totals } = comparison;
+  const jointTotals = totals.joint;
+  if (joint === null || jointTotals === null) throw new Error("The couple's example must have a joint return");
+  const coupleValues = {
+    grossA: formatMoney(locale, IRS_ANNUAL_COUPLE_EXAMPLE.holders[0].grossAnnual, { decimals: 0 }),
+    grossB: formatMoney(locale, IRS_ANNUAL_COUPLE_EXAMPLE.holders[1].grossAnnual, { decimals: 0 }),
+    dependants: String(IRS_ANNUAL_COUPLE_EXAMPLE.dependantAges.length),
+    separateTax: money(totals.separate.taxCents),
+    jointTax: money(jointTotals.taxCents),
+    difference: money(comparison.differenceCents ?? 0),
+    separateBalance: money(totals.separate.balanceCents),
+    jointBalance: money(jointTotals.balanceCents),
+    taxable: money(joint.taxableIncomeCents),
+    half: money(joint.bracketIncomeCents),
+    separateDependants: money(comparison.separate[0].deductions.dependantsCents),
+  };
+
+  const coupleFlow: GuideFigure[] = [
+    { label: guide("coupleSeparateCard"), value: coupleValues.separateTax, icon: Users },
+    { label: guide("coupleJointCard"), value: coupleValues.jointTax, icon: Scale },
+    { label: guide("coupleDifferenceCard"), value: coupleValues.difference, icon: Receipt, tone: "positive" },
+  ];
+
+  const coupleFormulas: GuideFormulaLine[] = [
+    {
+      result: variable(tool("couple.jointTitle"), ids.joint),
+      expression: [
+        call(guide("methodBracketsTerm"), [
+          group([variable(tool("result.taxableIncome"), ids.joint), operator("÷"), number("2")]),
+        ]),
+        operator("×"),
+        number("2"),
+      ],
+    },
+    {
+      result: variable(guide("methodDifferenceTerm"), ids.joint),
+      expression: [
+        variable(tool("couple.jointTitle"), ids.joint),
+        operator("−"),
+        variable(tool("couple.separateTitle"), ids.separate),
+      ],
+    },
+  ];
+
+  const coupleNotes: GuideTerm[] = [
+    { term: guide("methodJointTerm"), body: guide("methodJoint"), id: ids.joint },
+    { term: guide("methodSeparateTerm"), body: guide("methodSeparate"), id: ids.separate },
+    { term: guide("methodEligibilityTerm"), body: guide("methodEligibility"), id: ids.eligibility },
+  ];
+
   const notes: GuideTerm[] = [
     { term: tool("result.taxableIncome"), body: guide("methodIncome"), id: ids.income },
     { term: guide("methodDependantsTerm"), body: guide("methodDependants"), id: ids.dependants },
@@ -128,5 +200,6 @@ export function buildIrsAnnualGuide(locale: Lang): IrsAnnualGuideContent {
     settlementOperators: ["−", "="],
     formulas,
     notes,
+    couple: { values: coupleValues, flow: coupleFlow, formulas: coupleFormulas, notes: coupleNotes },
   };
 }

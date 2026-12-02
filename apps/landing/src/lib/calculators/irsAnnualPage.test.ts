@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getToolStaticPaths } from "../pageStaticPaths";
 import { getRelatedContentTools } from "../relatedContentTools";
+import { IRS_ANNUAL_HOUSEHOLD_STATUSES } from "./irsAnnual";
 import { SUPPORTED_LANGS, resolveToolRouteIdFromLegacy, toLocalizedPath, type Lang } from "../routes";
 import { buildToolsHub, getToolCatalogEntry } from "../toolsCatalog";
 import { getTranslations } from "../translations";
@@ -59,9 +60,38 @@ describe("localized annual IRS tool page", () => {
       expect(copy.nextStepCta.length).toBeGreaterThan(0);
       // The page's own copy says which cases it covers and which it does not.
       expect(copy.guide.coverage.length).toBeGreaterThan(0);
-      expect(copy.guide.unsupportedJoint.length).toBeGreaterThan(0);
+      expect(copy.guide.unsupportedCustody.length).toBeGreaterThan(0);
       expect(copy.guide.unsupportedYouth.length).toBeGreaterThan(0);
     }
+  });
+
+  it.each(SUPPORTED_LANGS)("compares the joint and the separate return in %s", (lang) => {
+    const copy = localeCopy(lang, "src");
+    // Both outcomes, the verdict and the years without the option, all stated in the page's words.
+    expect(copy.household.single.length).toBeGreaterThan(0);
+    expect(copy.household.couple.length).toBeGreaterThan(0);
+    expect(copy.couple.cheaper.joint).toContain("{{difference}}");
+    expect(copy.couple.cheaper.separate).toContain("{{difference}}");
+    expect(copy.couple.tie.length).toBeGreaterThan(0);
+    expect(copy.couple.unavailable.length).toBeGreaterThan(0);
+    expect(copy.couple.unavailableHelp.length).toBeGreaterThan(0);
+    // Every situation the engine knows has a name here, so the select never shows a raw key.
+    for (const status of IRS_ANNUAL_HOUSEHOLD_STATUSES) {
+      expect(copy.couple.statuses[status].length).toBeGreaterThan(0);
+    }
+    // The worked example and the guide's method quote the same figures the engine produces.
+    for (const key of ["coupleTitle", "coupleExample", "coupleExampleCaption", "methodJoint", "methodSeparate", "methodEligibility"]) {
+      expect(copy.guide[key].length).toBeGreaterThan(0);
+    }
+    for (const placeholder of ["grossA", "grossB", "dependants", "separateTax", "jointTax", "difference", "taxable", "half"]) {
+      expect(copy.guide.coupleExample).toContain(`{{${placeholder}}}`);
+    }
+    // The page's own coverage no longer disowns the couple, and names the articles it follows.
+    expect(copy.guide.coverage).not.toMatch(/one taxpayer|un titular que declara solo|déclare seul|allein erklärende|dichiara da solo|um titular que entrega sozinho/);
+    expect(copy.guide.sourceArt13.length).toBeGreaterThan(0);
+    expect(copy.guide.sourceArt14.length).toBeGreaterThan(0);
+    expect(copy.guide.sourceArt59.length).toBeGreaterThan(0);
+    expect(copy.guide.sourceArt69.length).toBeGreaterThan(0);
   });
 
   it("has distinct titles and descriptions", () => {

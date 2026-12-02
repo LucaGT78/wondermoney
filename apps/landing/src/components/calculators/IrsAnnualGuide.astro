@@ -19,9 +19,13 @@ const t = getTranslations(locale);
 const k = (key: string) => `tools.irsAnnual.guide.${key}`;
 const guide = buildIrsAnnualGuide(locale);
 const sources = [
+  ["sourceArt13", IRS_ANNUAL_SOURCE_URLS.art13],
+  ["sourceArt14", IRS_ANNUAL_SOURCE_URLS.art14],
   ["sourceArt25", IRS_ANNUAL_SOURCE_URLS.art25],
   ["sourceArt68", IRS_ANNUAL_SOURCE_URLS.art68],
   ["sourceArt68a", IRS_ANNUAL_SOURCE_URLS.art68a],
+  ["sourceArt69", IRS_ANNUAL_SOURCE_URLS.art69],
+  ["sourceArt59", IRS_ANNUAL_SOURCE_URLS.art59],
   ["sourceArt70", IRS_ANNUAL_SOURCE_URLS.art70],
   ["sourceArt78", IRS_ANNUAL_SOURCE_URLS.art78],
   ["sourceArt78a", IRS_ANNUAL_SOURCE_URLS.art78a],
@@ -49,11 +53,18 @@ const sources = [
     <GuideTermList items={guide.notes} columns={1} />
   </section>
   <section>
+    <h2>{t(k("coupleTitle"))}</h2>
+    <p>{t(k("coupleExample"), guide.couple.values)}</p>
+    <GuideFigures items={guide.couple.flow} operators={["−", "="]} caption={t(k("coupleExampleCaption"))} />
+    <GuideFormula lines={guide.couple.formulas} label={t(k("methodFormulasLabel"))} />
+    <GuideTermList items={guide.couple.notes} columns={1} />
+  </section>
+  <section>
     <h2>{t(k("coverageTitle"))}</h2>
     <p>{t(k("coverage"))}</p>
     <h3 class="font-semibold text-foreground">{t(k("unsupportedTitle"))}</h3>
     <ul class="list-disc space-y-2 pl-6">
-      {["unsupportedJoint", "unsupportedYouth", "unsupportedOtherIncome", "unsupportedDependants", "unsupportedBenefits", "unsupportedAccounts"].map((key) => <li>{t(k(key))}</li>)}
+      {["unsupportedCustody", "unsupportedYouth", "unsupportedOtherIncome", "unsupportedDependants", "unsupportedBenefits", "unsupportedAccounts"].map((key) => <li>{t(k(key))}</li>)}
     </ul>
     <h3 class="font-semibold text-foreground">{t(k("sourcesTitle"))}</h3>
     <ul class="list-disc space-y-2 pl-6">
