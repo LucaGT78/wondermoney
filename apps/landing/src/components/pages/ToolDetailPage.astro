@@ -99,6 +99,8 @@ import ParentalLeaveCalculatorComp from "@/components/calculators/ParentalLeaveC
 import ParentalLeaveGuide from "@/components/calculators/ParentalLeaveGuide.astro";
 import Porta65CalculatorComp from "@/components/calculators/Porta65CalculatorComp";
 import Porta65Guide from "@/components/calculators/Porta65Guide.astro";
+import FamilyAllowanceCalculatorComp from "@/components/calculators/FamilyAllowanceCalculatorComp";
+import FamilyAllowanceGuide from "@/components/calculators/FamilyAllowanceGuide.astro";
 import InvestmentTaxCalculatorComp from "@/components/calculators/InvestmentTaxCalculatorComp";
 import InvestmentTaxGuide from "@/components/calculators/InvestmentTaxGuide.astro";
 import ArticleHero from "@/components/shared/ArticleHero.astro";
@@ -384,6 +386,10 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.porta65.nextStepHeadline"),
     description: t("tools.porta65.nextStepDescription"),
     ctaText: t("tools.porta65.nextStepCta"),
+  toolFamilyAllowance: {
+    headline: t("tools.familyAllowance.nextStepHeadline"),
+    description: t("tools.familyAllowance.nextStepDescription"),
+    ctaText: t("tools.familyAllowance.nextStepCta"),
     ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
   },
 };
@@ -529,6 +535,7 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolChildcare" && <ChildcareCalculatorComp locale={locale} client:load />}
         {routeId === "toolParentalLeave" && <ParentalLeaveCalculatorComp locale={locale} client:load />}
         {routeId === "toolPorta65" && <Porta65CalculatorComp locale={locale} client:load />}
+        {routeId === "toolFamilyAllowance" && <FamilyAllowanceCalculatorComp locale={locale} client:load />}
       </div>
 
       {hasGuide && (
@@ -582,6 +589,7 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolChildcare" && <ChildcareGuide locale={locale} />}
           {routeId === "toolParentalLeave" && <ParentalLeaveGuide locale={locale} />}
           {routeId === "toolPorta65" && <Porta65Guide locale={locale} />}
+          {routeId === "toolFamilyAllowance" && <FamilyAllowanceGuide locale={locale} />}
         </div>
       )}
 

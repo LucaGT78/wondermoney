@@ -163,6 +163,7 @@ const TOOL_FIGURES: Readonly<Record<string, FigureName>> = {
   toolBrokerFees: "etfbox",
   toolPprComparison: "jar",
   toolInvestmentTax: "etfbox",
+  toolFamilyAllowance: "envelopes",
   pageFireCalculator: "deckchair",
 };
 

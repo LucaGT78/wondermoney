@@ -261,6 +261,14 @@ export const TOOLS_CATALOG = [
 		related: ["toolUnemploymentBenefit", "toolEmergencyFund", "toolNetSalary"],
 	},
 	{
+		key: "familyAllowance",
+		routeId: "toolFamilyAllowance",
+		group: "budgetAndSave",
+		icon: Baby,
+		subgroup: "planAndSave",
+		related: ["toolNetSalary", "toolChristmasAllowance", "toolHouseholdBudget"],
+	},
+	{
 		key: "electricityIndex",
 		routeId: "toolElectricityIndex",
 		group: "budgetAndSave",

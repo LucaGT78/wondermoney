@@ -505,6 +505,134 @@
     "microcopy": "Gratuito e open source"
   },
   "tools": {
+    "familyAllowance":     {
+      "title": "Calcolatore dell'assegno familiare",
+      "shortName": "Assegno familiare",
+      "subtitle": "Calcola la fascia dell'assegno familiare portoghese dal reddito e dalla composizione del tuo nucleo e vedi quanto porta ogni figlio al mese e all'anno.",
+      "description": "Stima l'assegno familiare portoghese dal reddito del nucleo e dall'età dei figli: fascia, importo per figlio, maggiorazioni e totale mensile e annuale.",
+      "pageTitle": "Calcolatore assegno familiare 2026",
+      "pageDescription": "Stima l'abono de família 2026 dal reddito del nucleo e dall'età dei figli: fascia, importo per figlio e totale mensile e annuale.",
+      "fields": {
+        "income": "Reddito annuo del nucleo ({{year}})",
+        "singleParent": "Un solo adulto è responsabile dei figli"
+      },
+      "help": {
+        "income": "La somma dei redditi annui lordi di tutti i membri del nucleo, prima di imposte e contributi. La previdenza sociale guarda ai redditi dell'anno precedente alla domanda.",
+        "singleParent": "Spunta se i figli vivono solo con te o con un unico adulto responsabile. Ogni figlio vale allora il 50% in più."
+      },
+      "household": {
+        "title": "Composizione del nucleo"
+      },
+      "children": {
+        "title": "Figli e giovani con diritto all'assegno",
+        "label": "Figlio {{n}}",
+        "ageLabel": "Età: {{name}}",
+        "ageUnit": "mesi",
+        "add": "Aggiungi un figlio",
+        "remove": "Rimuovi {{name}}",
+        "removed": "{{name}} rimosso.",
+        "help": "L'età in mesi, che è come la legge separa gli importi: fino a 36 mesi, da 37 a 72 mesi e oltre 72 mesi.",
+        "max": "Il calcolatore accetta fino a {{max}} figli."
+      },
+      "groups": {
+        "upTo36": "fino a 36 mesi",
+        "from36To72": "da 37 a 72 mesi",
+        "over72": "oltre 72 mesi"
+      },
+      "bands": {
+        "value": "Fascia {{band}}",
+        "none": "Fascia 5, nessun assegno"
+      },
+      "errors": {
+        "required": "Inserisci un numero valido.",
+        "negative": "Inserisci un numero positivo.",
+        "tooLarge": "Inserisci un valore fino a {{max}}.",
+        "whole": "Indica i mesi con un numero intero.",
+        "tooMany": "Questo calcolatore accetta fino a otto figli.",
+        "summary": "Controlla i campi segnalati per vedere la stima."
+      },
+      "result": {
+        "monthlyTotal": "Assegno al mese",
+        "band": "Fascia di reddito",
+        "referenceIncome": "Reddito di riferimento",
+        "annualTotal": "Assegno all'anno",
+        "perChildTitle": "Per figlio",
+        "row": "{{name}}, {{age}} mesi ({{group}})",
+        "rowSecondChild": "Include {{amount}} di maggiorazione per il secondo figlio o i successivi.",
+        "rowSingleParent": "Include {{amount}} di maggiorazione per famiglia monoparentale.",
+        "aboveBands": "Oltre {{limit}} di reddito di riferimento il nucleo è nella fascia 5 e non riceve assegno.",
+        "bandLimits": "La fascia 1 arriva fino a {{first}} di reddito di riferimento all'anno e la fascia 4 fino a {{fourth}}.",
+        "tableNote": "Importi mensili del {{year}}, sui redditi del {{incomeYear}} e sull'IAS di quell'anno ({{ias}}). Verificato il {{date}}.",
+        "coverage": "Una stima per un nucleo con figli a carico in Portogallo. Non comprende la maggiorazione per disabilità, la garanzia per l'infanzia, l'assegno prenatale né gli arretrati, e non è una consulenza."
+      },
+      "guide": {
+        "exampleTitle": "Esempio pratico",
+        "example": "Un nucleo con {{income}} di reddito nel {{incomeYear}} e {{count}} figli divide questo importo per {{divisor}}: il reddito di riferimento è {{reference}}, che colloca il nucleo nella fascia {{band}}. I figli portano {{monthly}} al mese, cioè {{annual}} all'anno.",
+        "breakdownCaption": "Quanto porta ogni figlio al mese nell'esempio e quanto somma al mese e all'anno.",
+        "methodTitle": "Come si calcola",
+        "formulasLabel": "Formule",
+        "terms": {
+          "reference": "Reddito di riferimento",
+          "bands": "Fasce",
+          "amounts": "Importo per figlio",
+          "secondChild": "Secondo figlio e successivi",
+          "singleParent": "Famiglia monoparentale",
+          "annual": "Anno"
+        },
+        "method": {
+          "reference": "Si sommano i redditi annui di tutti i membri del nucleo e si divide per il numero di figli con diritto all'assegno più uno. È il passo che la previdenza sociale descrive nella sua guida pratica dell'assegno.",
+          "bands": "Il risultato si confronta con 0,5, 1, 1,7 e 2,5 volte l'IAS per 14. Con l'IAS del {{incomeYear}}, {{ias}}, la fascia 1 arriva a {{firstLimit}} e la fascia 4 a {{fourthLimit}}; oltre, la fascia 5 non dà nulla.",
+          "amounts": "Ogni figlio riceve l'importo della fascia per la sua età: fino a 36 mesi, da 37 a 72 mesi o oltre 72 mesi. Nella fascia 4 non c'è più nulla dai 72 mesi in su.",
+          "secondChild": "Il secondo figlio e i successivi, finché hanno 36 mesi o meno, aggiungono la maggiorazione della tabella più sotto. L'importo dipende dal fatto che il nucleo abbia due figli o più di due, e il figlio più grande è il primo titolare, quindi non conta per questa maggiorazione.",
+          "singleParent": "In una famiglia monoparentale ogni figlio vale il 50% in più: nella fascia 1, fino a 36 mesi, {{singleBase}} diventano {{singleTotal}}. La maggiorazione si applica anche a quella del secondo figlio.",
+          "annual": "L'assegno è pagato ogni mese, {{payments}} volte all'anno. A settembre i figli tra 6 e 16 anni della fascia 1 che studiano ricevono il doppio, cosa che questa stima non comprende."
+        },
+        "labels": {
+          "income": "Reddito del nucleo in un anno",
+          "divisor": "Figli con assegno più uno",
+          "reference": "Reddito di riferimento",
+          "child": "{{name}}, {{age}} mesi ({{group}})",
+          "limit": "Limite della fascia",
+          "ratio": "da 0,5 a 2,5",
+          "ias": "IAS del {{incomeYear}}",
+          "amounts": "Importi per età",
+          "increases": "Maggiorazioni"
+        },
+        "none": "nessun importo",
+        "tableTitle": "Importo mensile per figlio nel {{year}}",
+        "tableAge": "Età del figlio",
+        "tableFirst": "Fascia 1",
+        "tableSecond": "Fascia 2",
+        "tableThird": "Fascia 3",
+        "tableFourth": "Fascia 4",
+        "tableNote": "Portaria n.º 60/2026/1, articolo 2.º. Nella fascia 5 non c'è assegno a nessuna età, e nella fascia 4 finisce oltre i 72 mesi.",
+        "increaseTitle": "Maggiorazione del secondo figlio e dei successivi",
+        "increaseBody": "Solo per figli fino a 36 mesi, fino alla fascia 4, e secondo che il nucleo abbia due figli o più di due. Si somma all'importo della tabella precedente.",
+        "increaseBand": "Fascia",
+        "increaseTwo": "Con 2 figli",
+        "increaseMore": "Con più di 2 figli",
+        "scopeTitle": "Cosa copre la stima",
+        "scopeSupportedTerm": "Copre",
+        "scopeSupportedBody": "Un nucleo con figli a carico in Portogallo, con i redditi dell'anno precedente e l'IAS di quell'anno, gli importi del 2026 per fascia ed età, la maggiorazione del secondo figlio e dei successivi e quella per famiglia monoparentale.",
+        "scopeUnsupportedTerm": "Non copre",
+        "scopeUnsupportedBody": "La maggiorazione per disabilità, la garanzia per l'infanzia (con un valore di riferimento di {{guarantee}} all'anno), il doppio pagamento di settembre, gli arretrati e il rapporto con il reddito di inserimento sociale, che segue altre regole.",
+        "scopePrenatalTerm": "Assegno prenatale",
+        "scopePrenatalBody": "Esiste ancora nel 2026, con gli stessi importi della riga fino a 36 mesi e il 35% in più in una famiglia monoparentale, ma è pagato alla donna in gravidanza dalla 13ª settimana e non a un figlio, quindi non entra in questa stima.",
+        "scopeIncomeTerm": "Redditi che cambiano e patrimonio",
+        "scopeIncomeBody": "Se i redditi cambiano durante l'anno la fascia è rivalutata; un nucleo che riceve già l'assegno è valutato con i redditi di due anni prima e l'IAS di quell'anno, il che può dare un'altra fascia. Inoltre il nucleo non può avere più di {{patrimony}} in depositi, azioni e altri strumenti finanziari.",
+        "sourcesTitle": "Fonti",
+        "sourceAmounts": "Portaria n.º 60/2026/1, del 5 febbraio, che fissa gli importi del 2026 (Diário da República)",
+        "sourceGuide": "Guida pratica dell'assegno familiare per bambini e giovani, Instituto da Segurança Social",
+        "sourceIncreases": "Guida pratica delle maggiorazioni dell'assegno familiare, dell'assegno prenatale e della maggiorazione per disabilità",
+        "sourceBands": "Guida pratica dell'assegno prenatale: le cinque fasce del reddito di riferimento",
+        "sourceIas": "Portaria n.º 480-A/2025/1, del 30 dicembre, che aggiorna l'IAS per il 2026",
+        "sourceLaw": "Decreto-Lei n.º 176/2003, del 2 agosto, che istituisce l'assegno familiare (Diário da República)",
+        "reviewed": "Verificato il {{date}}."
+      },
+      "nextStepHeadline": "Porta l'assegno nel budget del nucleo",
+      "nextStepDescription": "WonderMoney aggiunge l'assegno allo stipendio e alle spese del mese, per vedere quanto resta alla fine.",
+      "nextStepCta": "Apri il budget familiare"
+    },
     "investmentTax": {
       "title": "Calcolatore dell'imposta sulle plusvalenze di azioni ed ETF",
       "shortName": "Imposta su azioni ed ETF",

@@ -505,6 +505,134 @@
     "microcopy": "Kostenlos und Open Source"
   },
   "tools": {
+    "familyAllowance":     {
+      "title": "Rechner für das portugiesische Kindergeld",
+      "shortName": "Kindergeld Portugal",
+      "subtitle": "Ermitteln Sie aus dem Einkommen und der Zusammensetzung Ihres Haushalts die Stufe des portugiesischen Kindergelds und sehen Sie, was jedes Kind im Monat und im Jahr bringt.",
+      "description": "Schätzen Sie das portugiesische Kindergeld aus dem Haushaltseinkommen und dem Alter der Kinder: Stufe, Betrag je Kind, Zuschläge sowie Monats- und Jahressumme.",
+      "pageTitle": "Portugiesisches Kindergeld berechnen 2026",
+      "pageDescription": "Schätzen Sie das Abono de Família 2026 aus dem Haushaltseinkommen und dem Alter der Kinder: Stufe, Betrag je Kind und Summe pro Monat und Jahr.",
+      "fields": {
+        "income": "Jahreseinkommen des Haushalts ({{year}})",
+        "singleParent": "Nur ein Erwachsener ist für die Kinder verantwortlich"
+      },
+      "help": {
+        "income": "Die Summe der Bruttojahreseinkommen aller Haushaltsmitglieder, vor Steuern und Beiträgen. Die Sozialversicherung betrachtet die Einkommen des Jahres vor dem Antrag.",
+        "singleParent": "Ankreuzen, wenn die Kinder nur bei Ihnen oder bei einem einzigen verantwortlichen Erwachsenen leben. Jedes Kind zählt dann 50 % mehr."
+      },
+      "household": {
+        "title": "Zusammensetzung des Haushalts"
+      },
+      "children": {
+        "title": "Kinder und Jugendliche mit Anspruch",
+        "label": "Kind {{n}}",
+        "ageLabel": "Alter: {{name}}",
+        "ageUnit": "Monate",
+        "add": "Kind hinzufügen",
+        "remove": "{{name}} entfernen",
+        "removed": "{{name}} entfernt.",
+        "help": "Das Alter in Monaten, denn so trennt das Gesetz die Beträge: bis 36 Monate, 37 bis 72 Monate und über 72 Monate.",
+        "max": "Der Rechner nimmt bis zu {{max}} Kinder."
+      },
+      "groups": {
+        "upTo36": "bis 36 Monate",
+        "from36To72": "37 bis 72 Monate",
+        "over72": "über 72 Monate"
+      },
+      "bands": {
+        "value": "Stufe {{band}}",
+        "none": "Stufe 5, kein Kindergeld"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "negative": "Geben Sie eine positive Zahl ein.",
+        "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
+        "whole": "Geben Sie die Monate als ganze Zahl ein.",
+        "tooMany": "Dieser Rechner nimmt bis zu acht Kinder.",
+        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen."
+      },
+      "result": {
+        "monthlyTotal": "Kindergeld pro Monat",
+        "band": "Einkommensstufe",
+        "referenceIncome": "Referenzeinkommen",
+        "annualTotal": "Kindergeld pro Jahr",
+        "perChildTitle": "Je Kind",
+        "row": "{{name}}, {{age}} Monate ({{group}})",
+        "rowSecondChild": "Enthält {{amount}} Zuschlag als zweites oder weiteres Kind.",
+        "rowSingleParent": "Enthält {{amount}} Zuschlag für Alleinerziehende.",
+        "aboveBands": "Über {{limit}} Referenzeinkommen liegt der Haushalt in Stufe 5 und erhält kein Kindergeld.",
+        "bandLimits": "Stufe 1 reicht bis {{first}} Referenzeinkommen im Jahr, Stufe 4 bis {{fourth}}.",
+        "tableNote": "Monatsbeträge für {{year}}, auf die Einkommen von {{incomeYear}} und den IAS jenes Jahres ({{ias}}). Geprüft am {{date}}.",
+        "coverage": "Eine Schätzung für einen Haushalt mit Kindern in Portugal. Sie lässt den Behindertenzuschlag, die Kinder garantie, das vorgeburtliche Kindergeld und Nachzahlungen aus, und sie ist keine Beratung."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Ein Haushalt mit {{income}} Einkommen im Jahr {{incomeYear}} und {{count}} Kindern teilt diesen Betrag durch {{divisor}}: das Referenzeinkommen ist {{reference}}, was Stufe {{band}} ergibt. Die Kinder bringen {{monthly}} im Monat, also {{annual}} im Jahr.",
+        "breakdownCaption": "Was jedes Kind im Beispiel im Monat bringt und was das im Monat und im Jahr summiert.",
+        "methodTitle": "So wird gerechnet",
+        "formulasLabel": "Formeln",
+        "terms": {
+          "reference": "Referenzeinkommen",
+          "bands": "Stufen",
+          "amounts": "Betrag je Kind",
+          "secondChild": "Zweites und weitere Kinder",
+          "singleParent": "Alleinerziehende",
+          "annual": "Jahr"
+        },
+        "method": {
+          "reference": "Die Jahreseinkommen aller Haushaltsmitglieder werden addiert und durch die Zahl der anspruchsberechtigten Kinder plus eins geteilt. Das ist der Schritt, den die Sozialversicherung in ihrem Praxisleitfaden beschreibt.",
+          "bands": "Das Ergebnis wird mit 0,5, 1, 1,7 und 2,5 mal dem IAS mal 14 verglichen. Mit dem IAS von {{incomeYear}}, {{ias}}, reicht Stufe 1 bis {{firstLimit}} und Stufe 4 bis {{fourthLimit}}; darüber gibt Stufe 5 nichts.",
+          "amounts": "Jedes Kind erhält den Betrag seiner Stufe nach Alter: bis 36 Monate, 37 bis 72 Monate oder über 72 Monate. In Stufe 4 gibt es ab 72 Monaten nichts mehr.",
+          "secondChild": "Das zweite und jedes weitere Kind fügt, solange es 36 Monate oder jünger ist, den Zuschlag aus der Tabelle weiter unten hinzu. Der Betrag hängt davon ab, ob der Haushalt zwei oder mehr als zwei Kinder hat; das älteste Kind ist der erste Anspruchsberechtigte und zählt dafür nicht.",
+          "singleParent": "Bei Alleinerziehenden zählt jedes Kind 50 % mehr: in Stufe 1 werden bis 36 Monate aus {{singleBase}} dann {{singleTotal}}. Der Zuschlag gilt auch für den Zuschlag des zweiten Kindes.",
+          "annual": "Das Kindergeld wird monatlich gezahlt, {{payments}} Mal im Jahr. Im September erhalten Kinder zwischen 6 und 16 Jahren der Stufe 1, die zur Schule gehen, den doppelten Betrag, was diese Schätzung nicht enthält."
+        },
+        "labels": {
+          "income": "Einkommen des Haushalts im Jahr",
+          "divisor": "Anspruchsberechtigte Kinder plus eins",
+          "reference": "Referenzeinkommen",
+          "child": "{{name}}, {{age}} Monate ({{group}})",
+          "limit": "Grenze der Stufe",
+          "ratio": "0,5 bis 2,5",
+          "ias": "IAS von {{incomeYear}}",
+          "amounts": "Beträge nach Alter",
+          "increases": "Zuschläge"
+        },
+        "none": "kein Betrag",
+        "tableTitle": "Monatsbetrag je Kind in {{year}}",
+        "tableAge": "Alter des Kindes",
+        "tableFirst": "Stufe 1",
+        "tableSecond": "Stufe 2",
+        "tableThird": "Stufe 3",
+        "tableFourth": "Stufe 4",
+        "tableNote": "Portaria n.º 60/2026/1, Artikel 2.º. In Stufe 5 gibt es in keinem Alter Kindergeld, und in Stufe 4 endet es über 72 Monaten.",
+        "increaseTitle": "Zuschlag für das zweite und weitere Kinder",
+        "increaseBody": "Nur für Kinder bis 36 Monate, bis Stufe 4, und je nachdem, ob der Haushalt zwei oder mehr als zwei Kinder hat. Er kommt zum Betrag der vorigen Tabelle hinzu.",
+        "increaseBand": "Stufe",
+        "increaseTwo": "Mit 2 Kindern",
+        "increaseMore": "Mit mehr als 2 Kindern",
+        "scopeTitle": "Was die Schätzung abdeckt",
+        "scopeSupportedTerm": "Sie deckt ab",
+        "scopeSupportedBody": "Einen Haushalt mit Kindern in Portugal, mit den Einkommen des Vorjahres und dem IAS jenes Jahres, die Beträge von 2026 nach Stufe und Alter, den Zuschlag für das zweite und weitere Kinder und den für Alleinerziehende.",
+        "scopeUnsupportedTerm": "Sie lässt aus",
+        "scopeUnsupportedBody": "Den Behindertenzuschlag, die Garantie für Kinder (mit einem Referenzwert von {{guarantee}} im Jahr), die doppelte Zahlung im September, Nachzahlungen und das Zusammenspiel mit dem Eingliederungseinkommen, das anderen Regeln folgt.",
+        "scopePrenatalTerm": "Vorgeburtliches Kindergeld",
+        "scopePrenatalBody": "Es gibt es 2026 weiterhin, mit denselben Beträgen wie die Zeile bis 36 Monate und 35 % mehr bei Alleinerziehenden, aber es wird ab der 13. Schwangerschaftswoche an die Schwangere gezahlt und nicht an ein Kind, deshalb ist es nicht Teil dieser Schätzung.",
+        "scopeIncomeTerm": "Ändernde Einkommen und Vermögen",
+        "scopeIncomeBody": "Ändern sich die Einkommen im Jahr, wird die Stufe neu bewertet; ein Haushalt, der das Kindergeld schon erhält, wird nach den Einkommen von vor zwei Jahren und dem IAS jenes Jahres bewertet, was eine andere Stufe ergeben kann. Außerdem darf der Haushalt nicht mehr als {{patrimony}} in Einlagen, Aktien und anderen Finanzanlagen halten.",
+        "sourcesTitle": "Quellen",
+        "sourceAmounts": "Portaria n.º 60/2026/1 vom 5. Februar, die die Beträge für 2026 festlegt (Diário da República)",
+        "sourceGuide": "Praxisleitfaden zum Kindergeld für Kinder und Jugendliche, Instituto da Segurança Social",
+        "sourceIncreases": "Praxisleitfaden zu den Zuschlägen des Kindergelds, des vorgeburtlichen Kindergelds und des Behindertenzuschlags",
+        "sourceBands": "Praxisleitfaden zum vorgeburtlichen Kindergeld: die fünf Stufen des Referenzeinkommens",
+        "sourceIas": "Portaria n.º 480-A/2025/1 vom 30. Dezember, die den IAS für 2026 aktualisiert",
+        "sourceLaw": "Decreto-Lei n.º 176/2003 vom 2. August, das das Kindergeld schafft (Diário da República)",
+        "reviewed": "Geprüft am {{date}}."
+      },
+      "nextStepHeadline": "Das Kindergeld ins Haushaltsbudget holen",
+      "nextStepDescription": "WonderMoney ergänzt das Kindergeld zum Gehalt und zu den Ausgaben des Monats, damit Sie sehen, was am Ende übrig bleibt.",
+      "nextStepCta": "Haushaltsbudget öffnen"
+    },
     "investmentTax": {
       "title": "Steuerrechner für Aktien und ETFs",
       "shortName": "Steuer auf Aktien und ETFs",

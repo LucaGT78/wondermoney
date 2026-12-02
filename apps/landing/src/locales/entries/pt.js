@@ -507,6 +507,134 @@ self.__WM_TRANSLATIONS__.pt = {
     "microcopy": "Gratuito e open source"
   },
   "tools": {
+    "familyAllowance":     {
+      "title": "Simulador do abono de família",
+      "shortName": "Abono de família",
+      "subtitle": "Calcula o escalão do abono de família a partir dos rendimentos e da composição do teu agregado e vê o que cada criança traz por mês e por ano.",
+      "description": "Estima o abono de família com o rendimento do agregado e a idade dos filhos: escalão, valor por criança, majorações e total mensal e anual.",
+      "pageTitle": "Simulador do abono de família 2026",
+      "pageDescription": "Estima o abono de família de 2026 com o rendimento do agregado e a idade dos filhos: escalão, valor por criança e total mensal e anual.",
+      "fields": {
+        "income": "Rendimentos anuais do agregado ({{year}})",
+        "singleParent": "Só um adulto é responsável pelas crianças"
+      },
+      "help": {
+        "income": "A soma dos rendimentos anuais ilíquidos de todos os elementos do agregado, antes de impostos e contribuições. A Segurança Social olha para os rendimentos do ano anterior ao pedido.",
+        "singleParent": "Marca se as crianças vivem só contigo ou com um único adulto responsável. Cada criança vale então 50% a mais."
+      },
+      "household": {
+        "title": "Composição do agregado"
+      },
+      "children": {
+        "title": "Crianças e jovens com direito ao abono",
+        "label": "Criança {{n}}",
+        "ageLabel": "Idade: {{name}}",
+        "ageUnit": "meses",
+        "add": "Adicionar criança",
+        "remove": "Remover {{name}}",
+        "removed": "{{name}} removida.",
+        "help": "A idade em meses, que é como a lei separa os valores: até 36 meses, de 37 a 72 meses e mais de 72 meses.",
+        "max": "O simulador vai até {{max}} crianças."
+      },
+      "groups": {
+        "upTo36": "até 36 meses",
+        "from36To72": "de 37 a 72 meses",
+        "over72": "mais de 72 meses"
+      },
+      "bands": {
+        "value": "{{band}}.º escalão",
+        "none": "5.º escalão, sem abono"
+      },
+      "errors": {
+        "required": "Introduz um número válido.",
+        "negative": "Introduz um número positivo.",
+        "tooLarge": "Introduz um valor até {{max}}.",
+        "whole": "Indica os meses num número inteiro.",
+        "tooMany": "Este simulador vai até oito crianças.",
+        "summary": "Verifica os campos assinalados para veres a estimativa."
+      },
+      "result": {
+        "monthlyTotal": "Abono por mês",
+        "band": "Escalão de rendimentos",
+        "referenceIncome": "Rendimento de referência",
+        "annualTotal": "Abono num ano",
+        "perChildTitle": "Por criança",
+        "row": "{{name}}, {{age}} meses ({{group}})",
+        "rowSecondChild": "Inclui {{amount}} da majoração por ser a segunda criança ou seguinte.",
+        "rowSingleParent": "Inclui {{amount}} da majoração de família monoparental.",
+        "aboveBands": "Com um rendimento de referência acima de {{limit}}, o agregado fica no 5.º escalão e não recebe abono.",
+        "bandLimits": "O 1.º escalão vai até {{first}} de rendimento de referência por ano e o 4.º até {{fourth}}.",
+        "tableNote": "Valores mensais de {{year}}, com os rendimentos de {{incomeYear}} e o IAS desse ano ({{ias}}). Revisto a {{date}}.",
+        "coverage": "Estimativa para um agregado com filhos a cargo em Portugal. Não inclui a bonificação por deficiência, a garantia para a infância, o abono pré-natal nem atrasados, e não é aconselhamento."
+      },
+      "guide": {
+        "exampleTitle": "Exemplo prático",
+        "example": "Um agregado com {{income}} de rendimentos em {{incomeYear}} e {{count}} crianças divide esse valor por {{divisor}}: o rendimento de referência é {{reference}}, que fica no {{band}}.º escalão. As crianças recebem {{monthly}} por mês, o que dá {{annual}} num ano.",
+        "breakdownCaption": "O que cada criança traz por mês no exemplo e o que isso soma ao mês e ao ano.",
+        "methodTitle": "Como se calcula",
+        "formulasLabel": "Fórmulas",
+        "terms": {
+          "reference": "Rendimento de referência",
+          "bands": "Escalões",
+          "amounts": "Valor por criança",
+          "secondChild": "Segunda criança e seguintes",
+          "singleParent": "Família monoparental",
+          "annual": "Ano"
+        },
+        "method": {
+          "reference": "Somam-se os rendimentos anuais de todos os elementos do agregado e divide-se pelo número de crianças com direito ao abono mais um. É o passo que a Segurança Social descreve no guia prático do abono.",
+          "bands": "O resultado compara-se com 0,5, 1, 1,7 e 2,5 vezes o IAS vezes 14. Com o IAS de {{incomeYear}}, de {{ias}}, o 1.º escalão vai até {{firstLimit}} e o 4.º até {{fourthLimit}}; acima disso, o 5.º escalão não dá abono.",
+          "amounts": "Cada criança recebe o valor do escalão para a idade que tem: até 36 meses, de 37 a 72 meses ou mais de 72 meses. No 4.º escalão, a partir dos 72 meses já não há abono.",
+          "secondChild": "A segunda criança e as seguintes, enquanto tiverem 36 meses ou menos, somam a majoração do quadro das majorações, mais abaixo. O valor depende de o agregado ter duas crianças ou mais de duas, e a criança mais velha é a primeira titular, por isso não conta para este aumento.",
+          "singleParent": "Numa família monoparental cada criança vale mais 50%: no 1.º escalão, até aos 36 meses, {{singleBase}} passam a {{singleTotal}}. O acréscimo aplica-se também à majoração da segunda criança.",
+          "annual": "O abono é pago todos os meses, {{payments}} vezes num ano. Em setembro, as crianças entre os 6 e os 16 anos do 1.º escalão que estejam a estudar recebem o abono a dobrar, o que não entra nesta conta."
+        },
+        "labels": {
+          "income": "Rendimentos do agregado num ano",
+          "divisor": "Crianças com abono mais uma",
+          "reference": "Rendimento de referência",
+          "child": "{{name}}, {{age}} meses ({{group}})",
+          "limit": "Limite do escalão",
+          "ratio": "0,5 a 2,5",
+          "ias": "IAS de {{incomeYear}}",
+          "amounts": "Valores por idade",
+          "increases": "Majorações"
+        },
+        "none": "sem abono",
+        "tableTitle": "Valor mensal por criança em {{year}}",
+        "tableAge": "Idade da criança",
+        "tableFirst": "1.º escalão",
+        "tableSecond": "2.º escalão",
+        "tableThird": "3.º escalão",
+        "tableFourth": "4.º escalão",
+        "tableNote": "Portaria n.º 60/2026/1, artigo 2.º. No 5.º escalão não há abono em nenhuma idade, e no 4.º deixa de haver acima dos 72 meses.",
+        "increaseTitle": "Majoração da segunda criança e seguintes",
+        "increaseBody": "Só para crianças até aos 36 meses, até ao 4.º escalão, e consoante o agregado tenha duas crianças ou mais de duas. Soma-se ao valor da tabela anterior.",
+        "increaseBand": "Escalão",
+        "increaseTwo": "Com 2 crianças",
+        "increaseMore": "Com mais de 2 crianças",
+        "scopeTitle": "O que a estimativa cobre",
+        "scopeSupportedTerm": "Cobre",
+        "scopeSupportedBody": "Um agregado com filhos a cargo em Portugal, com os rendimentos do ano anterior e o IAS desse ano, os valores de 2026 por escalão e idade, a majoração da segunda criança e seguintes e a de família monoparental.",
+        "scopeUnsupportedTerm": "Não cobre",
+        "scopeUnsupportedBody": "A bonificação por deficiência, a garantia para a infância (com um valor de referência de {{guarantee}} num ano), o abono a dobrar de setembro, os atrasados e a relação com o rendimento social de inserção, que segue outras regras.",
+        "scopePrenatalTerm": "Abono pré-natal",
+        "scopePrenatalBody": "Continua a existir em 2026, com os mesmos valores da linha até 36 meses e mais 35% numa família monoparental, mas é pago à grávida a partir da 13.ª semana de gravidez e não a uma criança, por isso não entra nesta conta.",
+        "scopeIncomeTerm": "Rendimentos que mudam e património",
+        "scopeIncomeBody": "Se os rendimentos mudarem durante o ano, o escalão é reavaliado; um agregado que já recebe abono é avaliado com os rendimentos de dois anos antes e o IAS desse ano, o que pode dar outro escalão. Além disso, o agregado não pode ter mais de {{patrimony}} em depósitos, ações e outros ativos financeiros.",
+        "sourcesTitle": "Fontes",
+        "sourceAmounts": "Portaria n.º 60/2026/1, de 5 de fevereiro, que fixa os valores de 2026 (Diário da República)",
+        "sourceGuide": "Guia prático do abono de família para crianças e jovens, do Instituto da Segurança Social",
+        "sourceIncreases": "Guia prático das majorações do abono de família, do abono pré-natal e da bonificação por deficiência",
+        "sourceBands": "Guia prático do abono de família pré-natal: os cinco escalões do rendimento de referência",
+        "sourceIas": "Portaria n.º 480-A/2025/1, de 30 de dezembro, que atualiza o IAS para 2026",
+        "sourceLaw": "Decreto-Lei n.º 176/2003, de 2 de agosto, que institui o abono de família (Diário da República)",
+        "reviewed": "Revisto a {{date}}."
+      },
+      "nextStepHeadline": "Leva o abono ao orçamento da família",
+      "nextStepDescription": "O WonderMoney junta o abono ao salário e às despesas do mês, para veres o que sobra no fim.",
+      "nextStepCta": "Abrir o orçamento familiar"
+    },
     "investmentTax": {
       "title": "Simulador de imposto sobre mais-valias de ações e ETFs",
       "shortName": "Imposto de ações e ETFs",
