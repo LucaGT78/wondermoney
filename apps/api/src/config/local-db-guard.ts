@@ -26,6 +26,8 @@ const LOCAL_HOSTS: ReadonlySet<string> = new Set([
   'postgres',
 ]);
 
+const LOCAL_HTTP_HOSTS: ReadonlySet<string> = new Set(['127.0.0.1', '::1', 'localhost']);
+
 /**
  * MikroORM reads these from the environment (`.env` included) and merges them into the options,
  * so they can move the connection away from the `DB_*` target this guard checks.
@@ -36,6 +38,8 @@ export interface LocalDbGuardInput {
   /** The script name, for the messages. */
   readonly command: string;
   readonly env: Readonly<Record<string, string | undefined>>;
+  /** A local-only fixture/test command: refuses any remote target, never overridable. */
+  readonly localOnly?: boolean;
   /** A writing (not dropping) command: a remote target is allowed with `ALLOW_REMOTE_DB=1`. */
   readonly optIn: boolean;
 }
@@ -47,13 +51,131 @@ export interface LocalDbGuardResult {
   readonly message: string;
 }
 
+export interface LocalHttpUrlGuardInput {
+  readonly command: string;
+  readonly url: string;
+}
+
+export interface LocalPsqlEnvGuardInput {
+  readonly command: string;
+  readonly env: Readonly<Record<string, string | undefined>>;
+}
+
 export function isLocalDbHost(host: string): boolean {
   const normalized = host.trim().toLowerCase().replace(/^\[(.*)\]$/u, '$1');
   return LOCAL_HOSTS.has(normalized);
 }
 
+export function isLocalHttpHost(host: string): boolean {
+  const normalized = host.trim().toLowerCase().replace(/^\[(.*)\]$/u, '$1');
+  return LOCAL_HTTP_HOSTS.has(normalized);
+}
+
+/** May `command` run against the HTTP API URL `url`? Only loopback hosts over http/https are allowed. */
+export function checkLocalHttpUrl({ command, url }: LocalHttpUrlGuardInput): LocalDbGuardResult {
+  const trimmed = url.trim();
+  if (trimmed === '') {
+    return {
+      allowed: false,
+      level: 'error',
+      message: `\n✖ Refusing to run ${command}: API_URL is empty, so the target API cannot be verified.\n`,
+    };
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return {
+      allowed: false,
+      level: 'error',
+      message: `\n✖ Refusing to run ${command}: API_URL is not a valid URL.\n`,
+    };
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return {
+      allowed: false,
+      level: 'error',
+      message: `\n✖ Refusing to run ${command}: API_URL must use http:// or https:// (got ${parsed.protocol}).\n`,
+    };
+  }
+
+  if (parsed.username !== '' || parsed.password !== '') {
+    return {
+      allowed: false,
+      level: 'error',
+      message: `\n✖ Refusing to run ${command}: API_URL must not embed credentials.\n`,
+    };
+  }
+
+  if (isLocalHttpHost(parsed.hostname)) {
+    return {
+      allowed: true,
+      level: 'ok',
+      message: `✔ ${command}: API target is local (${parsed.origin}).`,
+    };
+  }
+
+  return {
+    allowed: false,
+    level: 'error',
+    message:
+      `\n✖ Refusing to run ${command} against a non-local API target (${parsed.origin}).\n`
+      + `  This command is only ever allowed against a local loopback API (${[...LOCAL_HTTP_HOSTS].join(', ')}).\n`,
+  };
+}
+
+/** May `command` invoke `psql` under `env`? Refuses any libpq PG* override pointing off-host. */
+export function checkLocalPsqlEnv({ command, env }: LocalPsqlEnvGuardInput): LocalDbGuardResult {
+  for (const key of ['PGSERVICE', 'PGSERVICEFILE'] as const) {
+    if ((env[key]?.trim() ?? '') !== '') {
+      return {
+        allowed: false,
+        level: 'error',
+        message: `\n✖ Refusing to run ${command}: ${key} is set, which can redirect psql to a non-local database.\n`,
+      };
+    }
+  }
+
+  for (const key of ['PGHOST', 'PGHOSTADDR'] as const) {
+    const value = env[key]?.trim() ?? '';
+    if (value !== '' && !isLocalDbHost(value)) {
+      return {
+        allowed: false,
+        level: 'error',
+        message:
+          `\n✖ Refusing to run ${command}: ${key} (${value}) is not a local database host.\n`
+          + `  Allowed local hosts: ${[...LOCAL_HOSTS].join(', ')}.\n`,
+      };
+    }
+  }
+
+  const pgDatabase = env['PGDATABASE']?.trim() ?? '';
+  if (pgDatabase !== '') {
+    if (pgDatabase.includes('://')) {
+      const parsed = parseDatabaseUrl(pgDatabase);
+      if (parsed === null || !isLocalDbHost(parsed.host)) {
+        return {
+          allowed: false,
+          level: 'error',
+          message: `\n✖ Refusing to run ${command}: PGDATABASE is a connection URI whose target is not a verified local database.\n`,
+        };
+      }
+    } else if (pgDatabase.includes('=')) {
+      return {
+        allowed: false,
+        level: 'error',
+        message: `\n✖ Refusing to run ${command}: PGDATABASE must be a plain database name, not a libpq connection string.\n`,
+      };
+    }
+  }
+
+  return { allowed: true, level: 'ok', message: `✔ ${command}: psql environment target is local.` };
+}
+
 /** May `command` run against the target `env` resolves to, and what to print either way. */
-export function checkLocalDbTarget({ command, env, optIn }: LocalDbGuardInput): LocalDbGuardResult {
+export function checkLocalDbTarget({ command, env, localOnly = false, optIn }: LocalDbGuardInput): LocalDbGuardResult {
   const urlProblem = databaseUrlProblem(env);
   if (urlProblem) {
     return {
@@ -87,13 +209,26 @@ export function checkLocalDbTarget({ command, env, optIn }: LocalDbGuardInput): 
       level: 'error',
       message:
         `\n✖ Refusing to run ${command}: DB_HOST is not set, so the target database cannot be verified.\n`
-        + '  Set a local DB_HOST in .env (see .env.sample) before running a destructive command.\n',
+        + `  Set a local DB_HOST or DATABASE_URL in .env (see .env.sample) before running ${command}.\n`,
     };
   }
 
   if (isLocalDbHost(host)) {
     const named = source === 'DATABASE_URL' ? `DATABASE_URL host ${host}, database ${database}` : `DB_HOST=${host}, DB_DATABASE=${database || '(unset)'}`;
     return { allowed: true, level: 'ok', message: `✔ ${command}: target is local (${named}).` };
+  }
+
+  if (localOnly) {
+    return {
+      allowed: false,
+      level: 'error',
+      message:
+        `\n✖ Refusing to run ${command} against a non-local database.\n\n${target}\n`
+        + '  This command creates test fixtures and is only ever allowed against a\n'
+        + `  local/CI database (${[...LOCAL_HOSTS].join(', ')}).\n\n`
+        + '  If you meant to target a local database, fix the DB_* or DATABASE_URL setting in .env\n'
+        + '  — and make sure there is only ONE of them, because dotenv keeps the last assignment.\n',
+    };
   }
 
   if (optIn && env['ALLOW_REMOTE_DB'] === '1') {
