@@ -457,6 +457,9 @@ export const createPortfolioEndpoint = (id: number) => readEndpoint({
 export const createPortfolioSettingsEndpoint = (id: number) => writeEndpoint({
   method: 'PUT' as const, path: portfolioPath(id), schema: portfolioSettingsResponseSchema, successStatuses: [200],
 })
+export const createDeletePortfolioEndpoint = (id: number) => writeEndpoint({
+  method: 'DELETE' as const, path: portfolioPath(id), schema: z.undefined(), successStatuses: [204],
+})
 export const createPortfolioDashboardEndpoint = (id: number) => readEndpoint({
   method: 'GET' as const,
   path: `${portfolioPath(id, '/dashboard')}?period=YTD&${DASHBOARD_INCLUDE}`,

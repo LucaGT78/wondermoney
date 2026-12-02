@@ -3536,6 +3536,10 @@
     }
   },
   "portfolioSettings": {
+    "delete": "Eliminar cartera",
+    "deleteConfirm": "¿Eliminar {{name}}?",
+    "deleteDescription": "La cartera y sus transacciones desaparecen de las vistas del hogar, incluido el historial del patrimonio neto. La cuenta vinculada se conserva.",
+    "deleteFailed": "No se pudo eliminar la cartera. Inténtalo de nuevo.",
     "back": "Volver a la cartera",
     "title": "Ajustes de la cartera",
     "helper": "Cambia el nombre, la descripción, el índice de referencia, la asignación objetivo y la visibilidad en el panel de la cartera",

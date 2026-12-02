@@ -3536,6 +3536,10 @@
     }
   },
   "portfolioSettings": {
+    "delete": "Delete portfolio",
+    "deleteConfirm": "Delete {{name}}?",
+    "deleteDescription": "This removes the portfolio and its transactions from the household’s views, including past net worth. Any linked account is kept.",
+    "deleteFailed": "Could not delete the portfolio. Try again.",
     "back": "Back to portfolio",
     "title": "Portfolio settings",
     "helper": "Change the portfolio name, description, benchmark, target allocation, and dashboard visibility",

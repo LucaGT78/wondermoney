@@ -171,8 +171,8 @@ class PortfolioTransactionService {
     const txFilter: Record<string, unknown> = {
       deletedAt: undefined,
       financialTransactionTypeKey: { financialTransactionTypeKey: { $in: [FINANCIAL_TRANSACTION_TYPES.BUY, FINANCIAL_TRANSACTION_TYPES.SELL] } },
+      portfolioKey: { deletedAt: null, ...(portfolioId ? { portfolioKey: portfolioId } : {}) },
     };
-    if (portfolioId) txFilter['portfolioKey'] = { portfolioKey: portfolioId };
     if (ticker) txFilter['financialAssetKey'] = { symbol: ticker };
 
     const ownershipHistory = await DI.em.find(FinancialTransaction, txFilter, {
@@ -449,7 +449,7 @@ class PortfolioTransactionService {
       FinancialTransaction,
       {
         deletedAt: undefined,
-        portfolioKey: { portfolioKey: portfolioId },
+        portfolioKey: { deletedAt: null, portfolioKey: portfolioId },
         ...(fromDate && !toDate && { transactionDate: { $gte: fromDate } }),
         ...(toDate && !fromDate && { transactionDate: { $lte: toDate } }),
         ...(fromDate && toDate && { transactionDate: { $gte: fromDate, $lte: toDate } }),
@@ -482,6 +482,7 @@ class PortfolioTransactionService {
       FinancialTransaction,
       {
         deletedAt: undefined,
+        portfolioKey: { deletedAt: null },
         ...(ticker && { financialAssetKey: { symbol: ticker } }),
         ...(fromDate && !toDate && { transactionDate: { $gte: fromDate } }),
         ...(toDate && !fromDate && { transactionDate: { $lte: toDate } }),
