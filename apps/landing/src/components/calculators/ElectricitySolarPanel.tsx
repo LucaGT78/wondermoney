@@ -11,9 +11,11 @@
 // district capital in the browser and is never sent. In "coordinates" mode the coordinates are
 // rounded to 0.05° in the browser and sent to the route, and from there to PVGIS; the panel says
 // so next to the fields.
-import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
+import { CheckboxField } from "@/components/ui/checkbox";
+import { Disclosure } from "@/components/ui/disclosure";
+import { RadioGroup } from "@/components/ui/radioGroup";
 import { k } from "./ElectricityTariffResults";
 import type { HourlyCycle, LoadReading, PeriodKwh } from "@/lib/calculators/electricityPeriods";
 import type { ComparisonSort } from "@/lib/calculators/electricityTariffComparison";
@@ -240,7 +242,6 @@ const summaryClass =
 type Locating = "idle" | "locating" | "found" | "failed";
 
 const ORIENTATION_KEYS = [...(Object.keys(SOLAR_ORIENTATIONS) as SolarOrientation[]), "custom"] as const;
-const radioClass = "size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 /** Coordinates as a map app gives them, to about 10 m. */
 const coordinate = (value: number) => Math.round(value * 10_000) / 10_000;
 
@@ -313,48 +314,36 @@ export function ElectricitySolarPanel({
           : null;
 
   return (
-    <details className="group rounded-card border border-border bg-background" open={settings.on || undefined}>
-      <summary className={summaryClass}>
-        <span>{t(k("solar.title"))}</span>
-        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" />
-      </summary>
-      <div className="space-y-4 border-t border-border px-6 py-5">
+    <Disclosure
+      variant="card"
+      open={settings.on || undefined}
+      summary={t(k("solar.title"))}
+      summaryClassName={summaryClass}
+      contentClassName="space-y-4 border-t border-border px-6 py-5"
+    >
         <p className="text-sm text-ink-2">{t(k("solar.intro"))}</p>
-        <label htmlFor="tariff-solar" className="flex items-start gap-2 text-sm text-foreground">
-          <input
-            id="tariff-solar"
-            type="checkbox"
-            checked={settings.on}
-            onChange={(event) => set("on", event.currentTarget.checked)}
-            aria-describedby="tariff-solar-help"
-            className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          />
-          <span>{t(k("solar.toggle"))}</span>
-        </label>
-        <FieldMessage id="tariff-solar-help" className="pl-6">
-          {t(k("solar.alreadyHave"))}
-        </FieldMessage>
+        <CheckboxField
+          id="tariff-solar"
+          label={t(k("solar.toggle"))}
+          checked={settings.on}
+          onChange={(checked) => set("on", checked)}
+          help={t(k("solar.alreadyHave"))}
+          helpClassName="pl-6"
+        />
         {settings.on && (
           <fieldset className="space-y-4">
             <legend className="sr-only">{t(k("solar.legend"))}</legend>
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-medium text-foreground">{t(k("solar.location"))}</legend>
-              <div className="flex flex-wrap gap-x-5 gap-y-2">
-                {(["district", "coordinates"] as const).map((location) => (
-                  <label key={location} className="flex items-center gap-2 text-sm text-foreground">
-                    <input
-                      type="radio"
-                      name="tariff-solar-location"
-                      value={location}
-                      checked={settings.location === location}
-                      onChange={() => setLocation(location)}
-                      className={radioClass}
-                    />
-                    <span>{t(k(location === "district" ? "solar.locationDistrict" : "solar.locationCoordinates"))}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <RadioGroup
+              name="tariff-solar-location"
+              legend={t(k("solar.location"))}
+              value={settings.location}
+              variant="list"
+              onChange={setLocation}
+              options={(["district", "coordinates"] as const).map((location) => ({
+                value: location,
+                label: t(k(location === "district" ? "solar.locationDistrict" : "solar.locationCoordinates")),
+              }))}
+            />
             {!byCoordinates ? (
               <div className="space-y-1.5">
                 <label htmlFor="tariff-solar-district" className="block text-sm font-medium text-foreground">
@@ -569,8 +558,7 @@ export function ElectricitySolarPanel({
             )}
           </fieldset>
         )}
-      </div>
-    </details>
+    </Disclosure>
   );
 }
 

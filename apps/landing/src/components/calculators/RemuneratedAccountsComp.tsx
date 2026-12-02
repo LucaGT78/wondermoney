@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import CalculatorInput from "./CalculatorInput";
 import {
   BANK_INTEREST_EXAMPLE_AMOUNT,
@@ -149,12 +150,11 @@ function RemuneratedAccounts() {
             ))}
           </Select>
         </Field>
-        <label className="flex min-h-11 items-center gap-2 self-end text-sm font-medium text-foreground">
-          <input
-            type="checkbox"
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 self-end text-sm font-medium text-foreground">
+          <Checkbox
             checked={filters.twoHoldersOnly}
             onChange={(event) => setFilter("twoHoldersOnly", event.currentTarget.checked)}
-            className="h-5 w-5 rounded border-input accent-primary"
+            className="h-5 w-5"
           />
           {t(k("filters.twoHolders"))}
         </label>

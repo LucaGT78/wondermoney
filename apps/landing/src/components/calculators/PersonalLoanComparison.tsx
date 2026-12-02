@@ -3,6 +3,7 @@ import { Plus, X } from "lucide-react";
 import CalculatorInput from "./CalculatorInput";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FieldMessage } from "@/components/ui/fieldMessage";
 import {
   PERSONAL_LOAN_LIMITS,
@@ -210,12 +211,11 @@ export default function PersonalLoanComparison({ loan, onEdit }: Props) {
               />
 
               <div>
-                <label className="flex items-start gap-3 text-sm font-medium text-foreground">
-                  <input
-                    type="checkbox"
+                <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-foreground">
+                  <Checkbox
                     checked={input.ownFees}
                     onChange={(event) => update(id, { ownFees: event.currentTarget.checked })}
-                    className="mt-1 h-4 w-4"
+                    className="mt-1"
                   />
                   <span>{t(k("ownFees"))}</span>
                 </label>

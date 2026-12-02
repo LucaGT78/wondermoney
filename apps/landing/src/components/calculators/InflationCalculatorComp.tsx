@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
@@ -85,15 +86,13 @@ function InflationCalculator() {
           helpText={t(key("amountHelp"))}
           error={amountError(input.amount)}
         />
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
+        <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+          <Checkbox
             checked={includeBalance}
             onChange={(event) => {
               setEdited(true);
               setIncludeBalance(event.currentTarget.checked);
             }}
-            className="size-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           {t(key("includeBalance"))}
         </label>

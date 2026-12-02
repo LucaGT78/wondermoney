@@ -19,8 +19,7 @@ import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
-import { Select } from "@/components/ui/select";
-import { FieldMessage } from "@/components/ui/fieldMessage";
+import { SelectField } from "@/components/ui/selectField";
 
 const k = (key: string) => `tools.netSalary.${key}`;
 
@@ -29,32 +28,6 @@ export default function NetSalaryCalculatorComp({ locale }: { locale: Lang }) {
     <ReactTranslationsProvider locale={locale}>
       <NetSalaryCalculator />
     </ReactTranslationsProvider>
-  );
-}
-
-function SelectField<T extends string>({
-  id, label, value, options, onChange, help,
-}: {
-  id: string;
-  label: string;
-  value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
-  onChange: (value: T) => void;
-  help?: string;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</label>
-      <Select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value as T)}
-        aria-describedby={help ? `${id}-help` : undefined}
-      >
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </Select>
-      {help && <FieldMessage id={`${id}-help`}>{help}</FieldMessage>}
-    </div>
   );
 }
 

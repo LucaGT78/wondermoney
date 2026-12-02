@@ -15,6 +15,13 @@ import type {
 } from "@/lib/api/account/useAccountShares";
 
 import { Label } from "../ui/Label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/Select";
 import { Spinner } from "../ui/Spinner";
 import { Switch } from "../ui/switch";
 
@@ -142,28 +149,33 @@ export function AccountSharingField({
                     {t("accountSharing.owner")}
                   </span>
                 ) : editable ? (
-                  <select
-                    id={selectId}
-                    aria-label={t("accountSharing.access-label", { name })}
-                    className="border-input bg-background text-foreground hover:border-ring/40 focus-visible:ring-ring h-11 w-36 shrink-0 rounded-md border px-3 text-sm transition-[border-color] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden sm:h-10"
+                  <Select
                     value={state.choices[member.appuserKey] ?? "hidden"}
-                    onChange={(event) =>
+                    onValueChange={(value) =>
                       onChange({
                         ...state,
                         choices: {
                           ...state.choices,
-                          [member.appuserKey]: event.target
-                            .value as SharingChoice,
+                          [member.appuserKey]: value as SharingChoice,
                         },
                       })
                     }
                   >
-                    {choicesFor(member).map((choice) => (
-                      <option key={choice} value={choice}>
-                        {t(CHOICE_LABEL[choice])}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      id={selectId}
+                      aria-label={t("accountSharing.access-label", { name })}
+                      className="h-11 w-36 shrink-0 sm:h-10"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {choicesFor(member).map((choice) => (
+                        <SelectItem key={choice} value={choice}>
+                          {t(CHOICE_LABEL[choice])}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 ) : (
                   <span className="text-foreground shrink-0 text-sm">
                     {t(ACCESS_LABEL[member.access])}

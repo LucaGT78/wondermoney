@@ -10,10 +10,6 @@ import {
 import { useRateLimitToast } from "@/lib/api/useRateLimitToast";
 import { expenseGroupErrorKey } from "@/lib/expense-group/expense-group";
 
-/** A native select styled like the app's inputs (the template dialog uses the same). */
-export const selectClassName =
-  "border-input bg-background focus-visible:ring-ring h-10 w-full rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50";
-
 /** Enter in a field of an inline form must not submit the edit sheet's form around it. */
 export const keepEnterInside = (
   event: React.KeyboardEvent<HTMLElement>,

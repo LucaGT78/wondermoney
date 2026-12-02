@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { RadioInput } from "@/components/ui/radio";
 import type { GrantableHouseholdRole } from "@/lib/api/household/types";
 import { cn } from "@/lib/utils";
 
@@ -36,13 +37,12 @@ export function HouseholdRolePicker({
                   checked && "bg-primary/10",
                 )}
               >
-                <input
-                  type="radio"
+                <RadioInput
                   name={name}
                   value={role}
                   checked={checked}
                   onChange={() => onChange(role)}
-                  className="accent-primary mt-0.5 size-4 shrink-0"
+                  className="mt-0.5"
                 />
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-foreground text-sm font-medium">

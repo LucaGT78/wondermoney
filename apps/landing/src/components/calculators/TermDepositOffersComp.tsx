@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import CalculatorInput from "./CalculatorInput";
 import {
   DEFAULT_OFFER_FILTERS,
@@ -66,13 +67,12 @@ function TermDepositOffers() {
         : undefined;
 
   const checkbox = (id: string, field: "existingClients" | "noNewMoney" | "earlyWithdrawal", label: string) => (
-    <label htmlFor={id} className="flex items-start gap-2 text-sm text-foreground">
-      <input
+    <label htmlFor={id} className="flex cursor-pointer items-start gap-2 text-sm text-foreground">
+      <Checkbox
         id={id}
-        type="checkbox"
         checked={filters[field]}
         onChange={(event) => update(field, event.currentTarget.checked)}
-        className="mt-0.5 h-4 w-4 rounded border-input"
+        className="mt-0.5"
       />
       <span>{label}</span>
     </label>

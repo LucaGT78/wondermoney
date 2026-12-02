@@ -20,6 +20,7 @@ Animations/  # Legacy/shared motion seams
 
 - Keep primitives presentation-only. Feature data fetching, analytics, and domain policy belong outside `components/ui`.
 - Compose Radix behavior, CVA variants, and `cn()` class merging. Preserve controlled/uncontrolled and ref behavior at the primitive boundary.
+- Feature screens must use the base form primitives (`Select`, `Input`, `MoneyInput`, `Textarea`, `Checkbox`, `RadioInput` / `RadioCardGroup` / `SegmentedRadioGroup`, `DatePickerRange`, `MultiSelect`) rather than raw `<select>`, `<textarea>`, `<input>`, or competing filter pickers; `eslint.config.mjs` enforces the raw-control ban outside `components/ui/`.
 - Use tokens from `theme/globals.css`; support light and dark modes. Do not add raw color values or nonexistent Tailwind config dependencies.
 - Use Geist Mono for every financial value/ticker. Green/red communicate gain/loss only and always need a non-color cue.
 - Buttons/actions have visible text or an accessible label/tooltip; mobile touch targets are at least 44x44.

@@ -3,6 +3,7 @@ import { Plus, X } from "lucide-react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FieldMessage } from "@/components/ui/fieldMessage";
 import {
   FAMILY_ALLOWANCE_EXAMPLE,
@@ -183,13 +184,12 @@ function FamilyAllowanceCalculator() {
         <fieldset className="space-y-2 border-t border-border pt-5">
           <legend className="float-left w-full text-sm font-semibold text-foreground">{t(k("household.title"))}</legend>
           <div className="clear-left space-y-2 pt-3">
-            <label className="flex items-start gap-3 text-sm font-medium text-foreground">
-              <input
-                type="checkbox"
+            <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-foreground">
+              <Checkbox
                 id="familyAllowance-singleParent"
                 checked={singleParent}
                 onChange={(event) => setSingleParent(event.target.checked)}
-                className="mt-1 h-4 w-4"
+                className="mt-1"
               />
               <span>{t(k("fields.singleParent"))}</span>
             </label>

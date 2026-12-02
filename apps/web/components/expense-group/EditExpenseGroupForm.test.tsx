@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, beforeEach, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, test, vi } from "vitest";
 
 import type { ExpenseGroup } from "@/lib/api/expense-group/types";
 
@@ -74,10 +74,27 @@ function renderForm() {
   return { onDone, onCancel };
 }
 
+beforeAll(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.releasePointerCapture ??= () => {};
+  Element.prototype.scrollIntoView ??= () => {};
+});
+
 const nameField = () =>
   screen.getByRole("textbox", { name: "Name" }) as HTMLInputElement;
-const currencyField = () =>
-  screen.getByRole("combobox", { name: "Currency" }) as HTMLSelectElement;
+const currencyField = () => screen.getByRole("combobox", { name: "Currency" });
+const pickCurrency = async (
+  user: ReturnType<typeof userEvent.setup>,
+  code: string,
+) => {
+  await user.click(currencyField());
+  await user.click(await screen.findByRole("option", { name: code }));
+};
 const save = () => screen.getByRole("button", { name: "Save" });
 
 test("starts from the group's name and currency, and saves a new name and currency", async () => {
@@ -88,7 +105,7 @@ test("starts from the group's name and currency, and saves a new name and curren
   const { onDone } = renderForm();
 
   assert.equal(nameField().value, "Lisbon trip");
-  assert.equal(currencyField().value, "EUR");
+  assert.equal(currencyField().textContent, "EUR");
   // Changing it moves nothing already recorded.
   screen.getByText(
     "New settlements use it. Shared expenses and settlements already recorded keep their own currency, and balances stay per currency.",
@@ -96,8 +113,7 @@ test("starts from the group's name and currency, and saves a new name and curren
 
   await user.clear(nameField());
   await user.type(nameField(), "  Porto trip ");
-  await screen.findByRole("option", { name: "USD" });
-  await user.selectOptions(currencyField(), "USD");
+  await pickCurrency(user, "USD");
   await user.click(save());
 
   await waitFor(() => assert.equal(apiMock.patch.mock.calls.length, 1));
@@ -177,8 +193,7 @@ test("a refusal this client has no words for falls back to a plain one", async (
   });
   renderForm();
 
-  await screen.findByRole("option", { name: "USD" });
-  await user.selectOptions(currencyField(), "USD");
+  await pickCurrency(user, "USD");
   await user.click(save());
 
   const alert = await screen.findByRole("alert");

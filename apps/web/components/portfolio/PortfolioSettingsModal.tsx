@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { DrawerDialog } from "@/components/ui/dialog-responsive";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/Label";
+import { RadioCardGroup } from "@/components/ui/radio";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/Typography";
 import useAccounts from "@/lib/api/account/useAccounts";
@@ -194,33 +195,22 @@ const PortfolioSettingsModal: React.FC<PortfolioSettingsModalProps> = ({
           </div>
         </div>
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">
-            {t("cost-basis-method")}
-          </legend>
-          {methodOptions.map((option) => (
-            <label
-              key={option.method}
-              className="border-border has-[:checked]:border-foreground flex min-h-11 cursor-pointer items-start gap-3 rounded-md border p-3 text-sm"
-            >
-              <input
-                type="radio"
-                name="cost-basis-method"
-                value={option.method}
-                checked={costBasisMethod === option.method}
-                onChange={() => setCostBasisMethod(option.method)}
-                className="mt-0.5"
-              />
-              <span className="flex flex-col gap-0.5">
-                <span className="font-medium">{option.label}</span>
-                <span className="text-muted-foreground">{option.hint}</span>
-              </span>
-            </label>
-          ))}
-          <Text variant="smallText" className="text-muted-foreground">
-            {t("cost-basis-method-hint")}
-          </Text>
-        </fieldset>
+        <RadioCardGroup
+          name="cost-basis-method"
+          legend={t("cost-basis-method")}
+          value={costBasisMethod}
+          onChange={setCostBasisMethod}
+          options={methodOptions.map((option) => ({
+            value: option.method,
+            label: option.label,
+            description: option.hint,
+          }))}
+          footer={
+            <Text variant="smallText" className="text-muted-foreground">
+              {t("cost-basis-method-hint")}
+            </Text>
+          }
+        />
 
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="outline" onClick={closeModal}>

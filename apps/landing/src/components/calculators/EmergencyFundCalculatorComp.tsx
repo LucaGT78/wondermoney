@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { ToggleGroup } from "@/components/ui/toggleGroup";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorNextSteps from "./CalculatorNextSteps";
@@ -123,32 +124,15 @@ function EmergencyFundCalculatorContent() {
             suffix={t("tools.emergencyFund.monthsSuffix")}
             helpText={t("tools.emergencyFund.monthsOfCoverHelp")}
           />
-          <div
-            role="group"
-            aria-label={t("tools.emergencyFund.presetsLabel")}
-            className="flex flex-wrap gap-2"
-          >
-            {MONTHS_OF_COVER_PRESETS.map((preset) => {
-              const active = result.monthsOfCover === preset;
-              return (
-                <button
-                  key={preset}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => edit(setMonthsOfCover)(preset)}
-                  className={cn(
-                    "h-9 rounded-md border px-3 text-sm font-medium transition-colors",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                    active
-                      ? "border-primary/60 bg-primary/10 text-primary"
-                      : "border-input bg-background text-foreground hover:bg-accent",
-                  )}
-                >
-                  {monthsLabel(preset)}
-                </button>
-              );
-            })}
-          </div>
+          <ToggleGroup
+            ariaLabel={t("tools.emergencyFund.presetsLabel")}
+            value={result.monthsOfCover}
+            onChange={edit(setMonthsOfCover)}
+            options={MONTHS_OF_COVER_PRESETS.map((preset) => ({
+              value: preset,
+              label: monthsLabel(preset),
+            }))}
+          />
         </div>
         <CalculatorInput
           id="emergencyCurrentSavings"

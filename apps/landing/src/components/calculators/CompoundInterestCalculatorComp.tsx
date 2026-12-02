@@ -12,6 +12,7 @@ import {
 } from "@/components/shared/charts";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import { Disclosure } from "@/components/ui/disclosure";
 import {
   COMPARISON_FALLBACK,
   EXAMPLE_INPUTS,
@@ -354,12 +355,13 @@ function GrowthChart({
         </ResponsiveContainer>
       </div>
 
-      <details className="text-sm">
-        <summary className="cursor-pointer font-medium text-primary underline decoration-primary/40 underline-offset-4">
-          {t(k("tableToggle"))}
-        </summary>
-        <div className="mt-3 max-h-96 overflow-auto">
-          <table className="w-full text-sm">
+      <Disclosure
+        variant="plain"
+        summary={t(k("tableToggle"))}
+        summaryClassName="underline decoration-primary/40 underline-offset-4"
+        contentClassName="mt-3 max-h-96 overflow-auto"
+      >
+        <table className="w-full text-sm">
             <caption className="sr-only">{t(k("tableCaption"))}</caption>
             <thead className="sticky top-0 bg-background">
               <tr className="border-b border-border text-muted-foreground">
@@ -394,8 +396,7 @@ function GrowthChart({
               ))}
             </tbody>
           </table>
-        </div>
-      </details>
+      </Disclosure>
     </div>
   );
 }

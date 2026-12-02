@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
-import { FieldMessage } from "@/components/ui/fieldMessage";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { DateField } from "@/components/ui/dateField";
+import { SelectField } from "@/components/ui/selectField";
 import {
   CHILDCARE_2026,
   CHILDCARE_COVERAGES,
@@ -28,61 +27,6 @@ export default function ChildcareCalculatorComp({ locale }: { locale: Lang }) {
     <ReactTranslationsProvider locale={locale}>
       <ChildcareCalculator />
     </ReactTranslationsProvider>
-  );
-}
-
-function SelectField<T extends string>({
-  id, label, value, options, onChange, help,
-}: {
-  id: string;
-  label: string;
-  value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
-  onChange: (value: T) => void;
-  help?: string;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</label>
-      <Select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value as T)}
-        aria-describedby={help ? `${id}-help` : undefined}
-      >
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </Select>
-      {help && <FieldMessage id={`${id}-help`}>{help}</FieldMessage>}
-    </div>
-  );
-}
-
-function DateField({
-  id, label, value, onChange, help, error,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  help: string;
-  error?: string;
-}) {
-  const helpId = `${id}-help`;
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</label>
-      <Input
-        id={id}
-        type="date"
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={helpId}
-      />
-      <FieldMessage id={helpId} tone={error ? "error" : "help"}>
-        {error ?? help}
-      </FieldMessage>
-    </div>
   );
 }
 

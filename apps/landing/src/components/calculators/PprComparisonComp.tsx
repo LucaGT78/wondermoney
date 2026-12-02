@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import {
@@ -371,12 +372,11 @@ function Deduction({ onUse }: { onUse: () => void }) {
               : undefined
           }
         />
-        <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-foreground sm:col-span-2 lg:col-span-1">
-          <input
-            type="checkbox"
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-foreground sm:col-span-2 lg:col-span-1">
+          <Checkbox
             checked={input.retired}
             onChange={(event) => update("retired", event.currentTarget.checked)}
-            className="h-5 w-5 shrink-0 rounded border-input accent-primary"
+            className="h-5 w-5"
           />
           {t(k("deduction.retired"))}
         </label>

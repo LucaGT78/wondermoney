@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, beforeEach, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, test, vi } from "vitest";
 
 import type {
   ExpenseGroup,
@@ -124,8 +124,26 @@ function renderForm(prefill: SettlementPrefill | null = null) {
   return { onDone };
 }
 
-const select = (name: string) =>
-  screen.getByRole("combobox", { name }) as HTMLSelectElement;
+beforeAll(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.releasePointerCapture ??= () => {};
+  Element.prototype.scrollIntoView ??= () => {};
+});
+
+const select = (name: string) => screen.getByRole("combobox", { name });
+const pickOption = async (
+  user: ReturnType<typeof userEvent.setup>,
+  field: string,
+  optionLabel: string,
+) => {
+  await user.click(select(field));
+  await user.click(await screen.findByRole("option", { name: optionLabel }));
+};
 const amountField = () =>
   screen.getByRole("textbox", { name: "Amount" }) as HTMLInputElement;
 const submit = () => screen.getByRole("button", { name: "Record settlement" });
@@ -140,10 +158,10 @@ test("records a suggested payment, prefilled, linked to the money that came in",
     currencyCode: "EUR",
   });
 
-  assert.equal(select("From").value, "3");
-  assert.equal(select("To").value, "1");
+  assert.equal(select("From").textContent, "Sam");
+  assert.equal(select("To").textContent, "Ana");
   assert.equal(amountField().value, "25");
-  assert.equal(select("Currency").value, "EUR");
+  assert.equal(select("Currency").textContent, "EUR");
   assert.equal(
     (screen.getByLabelText("Date") as HTMLInputElement).value,
     formatDateInputValue(new Date()),
@@ -195,9 +213,9 @@ test("a blank form defaults to the group's currency, and links nothing between h
   apiMock.post.mockResolvedValue({ data: { settlement: {} } });
   renderForm();
 
-  assert.equal(select("From").value, "1");
-  assert.equal(select("To").value, "2");
-  assert.equal(select("Currency").value, "EUR");
+  assert.equal(select("From").textContent, "Ana");
+  assert.equal(select("To").textContent, "Rui");
+  assert.equal(select("Currency").textContent, "EUR");
   // Ana and Rui are both of the household: no money crossed its edge.
   assert.equal(
     screen.queryByText("Link a transaction (optional)") === null,
@@ -239,7 +257,7 @@ test("choosing another person drops the linked transaction", async () => {
     name: /Transfer from Sam/,
   });
   await user.click(candidate);
-  await user.selectOptions(select("To"), "2");
+  await pickOption(user, "To", "Rui");
   // Sam to Rui still crosses the edge; the list is asked again for them, nothing chosen.
   await waitFor(() =>
     assert.equal(
@@ -255,7 +273,7 @@ test("the same person on both sides, or no amount, is not sent", async () => {
   const user = userEvent.setup();
   renderForm();
 
-  await user.selectOptions(select("To"), "1");
+  await pickOption(user, "To", "Ana");
   await user.click(submit());
 
   assert.ok(screen.getByText("Choose two different people."));
