@@ -166,7 +166,12 @@ export function RootRuntime({
     // stored for it, so the new client is never handed the old server's token. Pairing on
     // the current server keeps the origin and writes a fresh cookie there.
     const originToClear = sessionOriginToClear(previous, nextOrigin)
-    if (originToClear !== null) await clearBetterAuthSession(originToClear)
+    if (originToClear !== null) {
+      // The per-origin namespace is the boundary that keeps the token from reaching the new
+      // origin; a keychain cleanup that fails must not leave the saved address and the running
+      // runtime disagreeing. The stale jar stays unreachable from the new namespace.
+      await clearBetterAuthSession(originToClear).catch(() => undefined)
+    }
     if (next.status !== 'available' || !next.dependencies.usesDefaultServer) {
       resetAnalytics()
       resetErrorReporting()
