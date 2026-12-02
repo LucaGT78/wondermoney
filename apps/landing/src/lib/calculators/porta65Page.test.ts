@@ -115,22 +115,42 @@ describe("localized Porta 65 Jovem tool page", () => {
     }
   });
 
-  it("states the reference rent's year and read date from the table itself", () => {
+  it("states the reference rent's act, year and read date from the table itself", () => {
     for (const lang of SUPPORTED_LANGS) {
       const copy = localeCopy(lang, "src");
       expect(copy.result.tableNote, lang).toContain("{{year}}");
       expect(copy.result.tableNote, lang).toContain("{{date}}");
       expect(copy.result.tableNote, lang).toContain("{{municipality}}");
+      expect(copy.result.tableNote, lang).toContain("{{act}}");
       expect(copy.help.municipality, lang).toContain("{{year}}");
+      expect(copy.help.municipality, lang).toContain("{{act}}");
+      expect(copy.result.coverage, lang).toContain("{{act}}");
     }
+  });
+
+  it("names the act the reference rent comes from and the table it replaced", () => {
+    const pt = localeCopy("pt", "src");
+
+    // The page cannot quote December figures in silence: it says which portaria fixes them and
+    // which earlier table they replaced.
+    expect(pt.result.coverage).toContain("{{act}}");
+    expect(PORTA65_REFERENCE_RENTS_SOURCE.act).toContain("Portaria n.º 454/2026/1");
+    expect(pt.result.coverage).toContain("Programa de Apoio ao Arrendamento");
+    expect(pt.result.coverage).toContain("setembro de 2026");
+    expect(pt.guide.method.income).toContain("alínea d)");
+    expect(pt.guide.method.scale).toContain("monoparentalidade");
   });
 });
 
 describe("the dated figures behind the page", () => {
   it("is the 2026 table, read on a date in the same month the page says it was reviewed", () => {
     expect(PORTA65_REFERENCE_RENTS_SOURCE.year).toBe(2026);
-    expect(PORTA65_REFERENCE_RENTS_SOURCE.url).toContain("portaldahabitacao.pt");
+    expect(PORTA65_REFERENCE_RENTS_SOURCE.url).toContain("diariodarepublica.pt");
+    expect(PORTA65_REFERENCE_RENTS_SOURCE.act).toContain("454/2026/1");
     expect(PORTA65_REFERENCE_RENTS_SOURCE.readOn).toBe(PORTA65_LIMITS_2026.reviewed);
+    // In force since 14 October 2026, its limits running from 1 September 2026.
+    expect(PORTA65_REFERENCE_RENTS_SOURCE.inForceOn).toBe("2026-10-14");
+    expect(PORTA65_REFERENCE_RENTS_SOURCE.effectsFrom).toBe("2026-09-01");
     expect(PORTA65_REFERENCE_RENTS).toHaveLength(308);
   });
 
@@ -142,10 +162,15 @@ describe("the dated figures behind the page", () => {
       PORTA65_LIMITS_2026.decreeUrl,
       PORTA65_LIMITS_2026.portariaUrl,
       PORTA65_LIMITS_2026.portariaPdfUrl,
+      PORTA65_LIMITS_2026.rsaaUrl,
       PORTA65_LIMITS_2026.referenceRentsUrl,
+      PORTA65_LIMITS_2026.referenceRentsPdfUrl,
+      PORTA65_LIMITS_2026.referenceRentsEarlierUrl,
     ];
     for (const url of urls) {
-      expect(url).toMatch(/^https:\/\/(www\.)?(portaldahabitacao|diariodarepublica)\.(pt|gov\.pt)\//);
+      expect(url).toMatch(
+        /^https:\/\/(files\.|www\.)?(portaldahabitacao|diariodarepublica)\.(pt|gov\.pt)\//,
+      );
     }
   });
 

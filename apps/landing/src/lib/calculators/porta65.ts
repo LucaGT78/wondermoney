@@ -13,39 +13,57 @@
  * whose Quadros I, III and V this module transcribes, and the programme's own page
  * (https://www.portaldahabitacao.pt/porta-65-jovem1) for how the conditions read in practice.
  *
+ * The reference rent the conditions and the grant use is the highest rent admitted for the
+ * dwelling's typology and municipality. Until 2026-09-01 that was the ceiling Decreto-Lei n.º
+ * 68/2019 art. 10.º n.º 1, alínea a), fixed, the table the Portal da Habitação still publishes for
+ * 2026 (351 to 1 900 euros). Decreto-Lei n.º 97/2026, de 20 de maio, revoked that decree (art. 17.º)
+ * with effects from 2026-09-01 (art. 18.º n.º 1, alínea a)) and reads every reference to those rent
+ * limits as the maxima of the Regime Simplificado de Arrendamento Acessível (art. 14.º, alínea b)),
+ * which Portaria n.º 454/2026/1, de 13 de outubro, fixes per municipality and typology, 224 to
+ * 2 066 euros, in force since 2026-10-14 with effects from 2026-09-01 (its art. 7.º, whose n.º 3
+ * keeps the earlier ceilings in force until then). `data/porta65ReferenceRents.ts` carries that
+ * table and where it was read; the page tells the visitor what changed, and the manual field takes
+ * the earlier figure when an application was decided on it.
+ *
  * Who may apply (art. 4.º): young people aged 18 to 35, living alone or in cohabitation, or a
  * couple of young people where one of them may be up to 37. The household is those young people
  * plus their dependents: children, adopted children and stepchildren who are not emancipated,
  * minors under guardianship and siblings who earn no income (art. 4.º n.º 2).
  *
  * What it must satisfy (art. 7.º n.º 1 and n.º 2): the monthly income (RM) not above four times
- * the reference rent of the dwelling's typology (alínea d)); the gross income compatible with a
- * maximum effort rate of 60%, the rent over that income (alínea e)); the RM corrected for the
- * number of people not above four times the minimum wage (alínea f)); and a typology no larger
- * than Quadro III allows for the household's size (n.º 2, alínea c)). Nobody in the household may
- * own or rent another home (alínea b)) nor be related to the landlord (alínea c)): this module
- * reports those two as conditions the visitor has to confirm, since no input settles them.
+ * the reference rent of the dwelling's typology (alínea d), read on the uncorrected income, the
+ * way the article writes it, while the programme's questions and answers apply the equivalence
+ * scale to both ceilings); the gross income compatible with a maximum effort rate of 60%, the rent
+ * over that income (alínea e)); the RM corrected for the number of people not above four times the
+ * minimum wage (alínea f)); and a typology no larger than Quadro III allows for the household's
+ * size (n.º 2, alínea c)). Nobody in the household may own or rent another home (alínea b)) nor be
+ * related to the landlord (alínea c)): this module reports those two as conditions the visitor has
+ * to confirm, since no input settles them.
  *
  * The income (art. 5.º) is the gross category A and B income of every member, per month. The
  * correction of n.º 3 weighs 1 for the first adult, 0,7 for each other adult and 0,25 for each
- * dependent, plus 0,25 for each person with a disability of 60% or more, and the corrected income
- * is the income divided by that scale.
+ * dependent, and the corrected income is the income divided by that scale. The 0,25 the same
+ * paragraph gives each person with a disability of 60% or more is not modelled: no input asks it,
+ * and the page says so.
  *
  * The grant (Portaria art. 2.º n.º 2, Quadro I): a percentage of the lower of the reference rent
  * and the rent paid, taken from the band the application's score falls in, and falling with each
  * 12 months of support. The score (Quadro V) adds four criteria, out of 240 points: the household's
  * size and make-up (A), the effort rate against its 60% ceiling (B), the monthly income against the
- * reference rent (C), and the rent against the reference rent (D). Portaria n.º 238/2024/1 revoked
- * the fifth criterion (the ascendants' means) and pointed D at the reference rent of Decreto-Lei
- * n.º 68/2019; this module keeps A to D and reads D's formula, which turns negative above a rent
- * equal to the reference, as stopping at zero.
+ * reference rent (C), and the rent against the reference rent (D). Criterion A is its own sum: 1
+ * for the young applicant, 0,7 for each other young applicant, 0,25 for each dependent and one more
+ * 0,25 for a single-parent household, each point worth 30, up to 90. That single-parent 0,25 is
+ * A's, not the equivalence scale's, which art. 5.º n.º 3 writes as 1 + 0,7 + 0,25 and nothing
+ * else. Portaria n.º 238/2024/1 revoked the fifth criterion (the ascendants' means) and pointed D
+ * at the reference rent; this module keeps A to D and reads D's formula, which turns negative
+ * above a rent equal to the reference, as stopping at zero.
  *
  * Not modelled, and said so on the page: the increases of art. 13.º (20% in historic or
  * rehabilitation areas, 10% in the interior, 15% with one dependent or a disability of 60% or more,
  * 20% with two or more, and 10% or 5% more for a single-parent household); the coarser NUTS III
  * limits of Quadro II, which the programme may use when they beat the municipal table but which the
- * portal publishes only for 2010; the reference rents above T5, since the table stops there; the
- * order the applications are approved in and the year's budget (art. 7.º-B); the priority the
+ * portal publishes only for 2010; the 0,25 per person with a disability in the equivalence scale;
+ * the order the applications are approved in and the year's budget (art. 7.º-B); the priority the
  * programme gives to lower incomes; the documents and the annual renewal. Not advice: the IHRU
  * decides.
  */
@@ -72,8 +90,10 @@ export const PORTA65_LIMITS_2026 = {
 	/** Decreto-Lei n.º 308/2007, art. 12.º n.º 1: 12 months at a time, up to 60. */
 	monthsPerApplication: 12,
 	maxMonths: 60,
-	/** Art. 5.º n.º 3: the equivalence scale, in hundredths. */
-	scaleHundredths: { firstAdult: 100, otherAdult: 70, dependent: 25, singleParentDependent: 25 },
+	/** Art. 5.º n.º 3: the equivalence scale, in hundredths, with no single-parent term. */
+	scaleHundredths: { firstAdult: 100, otherAdult: 70, dependent: 25 },
+	/** Quadro V, criterion A: the 0,25 a single-parent household adds to its own sum. */
+	singleParentCriterionHundredths: 25,
 	/** The acts, the tables and the pages the figures come from. */
 	rmmgSourceUrl: "https://www.portaldahabitacao.pt/retribuicao-minima-mensal-garantida-rmmg",
 	programmeUrl: "https://www.portaldahabitacao.pt/porta-65-jovem",
@@ -82,7 +102,12 @@ export const PORTA65_LIMITS_2026 = {
 	portariaUrl: "https://diariodarepublica.pt/dr/legislacao-consolidada/portaria/2010-114457615",
 	portariaPdfUrl:
 		"https://www.portaldahabitacao.pt/opencms/export/sites/porta65j2/pt/porta65j/docs_porta65/legislacao_porta65/Portaria_277A_2010.pdf",
+	/** Decreto-Lei n.º 97/2026, de 20 de maio: the RSAA and the redirection of the rent limits. */
+	rsaaUrl: "https://diariodarepublica.pt/dr/detalhe/decreto-lei/97-2026-1124493227",
+	/** The reference rents in force: Portaria n.º 454/2026/1, and the table it replaced. */
 	referenceRentsUrl: PORTA65_REFERENCE_RENTS_SOURCE.url,
+	referenceRentsPdfUrl: PORTA65_REFERENCE_RENTS_SOURCE.pdfUrl,
+	referenceRentsEarlierUrl: PORTA65_REFERENCE_RENTS_SOURCE.earlierTableUrl,
 	reviewed: "2026-12-01",
 } as const;
 
@@ -106,12 +131,16 @@ export type Porta65Band = (typeof PORTA65_SUPPORT_BANDS)[number]["band"];
 /** Quadro III of the same annex: the largest typology a household of this size may rent. */
 export function maxTypologyFor(members: number): number {
 	if (members <= 2) return 2;
-	if (members >= 6) return 5;
+	if (members >= 6) return 6;
 	return members;
 }
 
-/** The typologies the page offers, T0 to T5, the last the reference rent table prints. */
-export const PORTA65_TYPOLOGIES = [0, 1, 2, 3, 4, 5] as const;
+/**
+ * The typologies the page offers, T0 to T6. The table prints T0 to T5 as columns and, for each
+ * bedroom above five, its own increment, which gives T6: the typology Quadro III allows a household
+ * of six or more.
+ */
+export const PORTA65_TYPOLOGIES = [0, 1, 2, 3, 4, 5, 6] as const;
 
 export const PORTA65_INPUT_LIMITS = {
 	age: 120,
@@ -125,7 +154,10 @@ export function municipalReferenceRentCents(municipality: string, typology: numb
 	const row = PORTA65_REFERENCE_RENTS.find((entry) => entry.municipality === municipality);
 	if (!row) return null;
 	if (!Number.isInteger(typology) || typology < 0 || typology > PORTA65_TYPOLOGIES.length - 1) return null;
-	return row.rents[typology] * 100;
+	// Above T5 the portaria prints an increment per bedroom instead of a column.
+	const euros =
+		typology <= 5 ? row.rents[typology] : row.rents[5] + row.aboveFiveStepEuros * (typology - 5);
+	return euros * 100;
 }
 
 /** The municipalities the reference rent table covers, alphabetical. */
@@ -203,7 +235,14 @@ export type Porta65Field =
 	| "municipality"
 	| "rent";
 
-export type Porta65FieldError = "required" | "negative" | "tooSmall" | "tooLarge" | "unknown";
+export type Porta65FieldError =
+	| "required"
+	| "negative"
+	| "tooSmall"
+	| "tooLarge"
+	| "unknown"
+	/** A rent of nothing leaves nothing for the programme to support. */
+	| "rentRequired";
 
 export function validatePorta65(input: Porta65Input): Partial<Record<Porta65Field, Porta65FieldError>> {
 	const errors: Partial<Record<Porta65Field, Porta65FieldError>> = {};
@@ -233,9 +272,15 @@ export function validatePorta65(input: Porta65Input): Partial<Record<Porta65Fiel
 
 	if (Number.isNaN(input.rent)) errors.rent = "required";
 	else if (input.rent < 0) errors.rent = "negative";
+	// A rent that rounds to no cents has nothing for the programme to support.
+	else if (Math.round(input.rent * 100) <= 0) errors.rent = "rentRequired";
 	else if (input.rent > PORTA65_INPUT_LIMITS.rent) errors.rent = "tooLarge";
 
-	if (!Number.isInteger(input.typology) || input.typology < 0 || input.typology > 5) {
+	if (
+		!Number.isInteger(input.typology) ||
+		input.typology < 0 ||
+		input.typology > PORTA65_TYPOLOGIES.length - 1
+	) {
 		errors.typology = "unknown";
 	}
 
@@ -306,6 +351,8 @@ export interface Porta65Result {
 	/** The rent over the gross monthly income in basis points, unrounded, and the 60% ceiling. */
 	readonly effortRateBp: number | null
 	readonly effortRateLimitBp: number
+	/** The 60% ceiling in cents for this income: the rent it allows, to the cent. */
+	readonly effortLimitCents: number
 	readonly rentCents: number
 	/** The lower of the rent and the reference rent: what the percentage applies to. */
 	readonly subsidyBaseCents: number
@@ -328,15 +375,25 @@ export function computePorta65(
 	const errors = validatePorta65(input);
 	if (Object.keys(errors).length > 0) return { ok: false, errors };
 
-	const { rmmgCents, incomeRmmgMultiple, incomeReferenceMultiple, maxEffortRateBp, scaleHundredths } =
-		PORTA65_LIMITS_2026;
+	const {
+		rmmgCents,
+		incomeRmmgMultiple,
+		incomeReferenceMultiple,
+		maxEffortRateBp,
+		scaleHundredths,
+		singleParentCriterionHundredths,
+	} = PORTA65_LIMITS_2026;
 	const household = classifyHousehold(input.applicantAge, input.otherAges);
+	// Art. 5.º n.º 3: 1 for the first adult, 0,7 for each other and 0,25 for each dependent, and
+	// nothing else. Quadro V's criterion A adds its own single-parent 0,25 to this same sum.
 	const scale100 =
 		scaleHundredths.firstAdult +
 		scaleHundredths.otherAdult * (Math.max(household.youngCandidates, 1) - 1) +
-		scaleHundredths.dependent * household.dependents +
+		scaleHundredths.dependent * household.dependents;
+	const criterionA100 =
+		scale100 +
 		(household.youngCandidates === 1 && household.dependents > 0
-			? scaleHundredths.singleParentDependent * household.dependents
+			? singleParentCriterionHundredths
 			: 0);
 	const scale = scale100 / 100;
 
@@ -381,7 +438,7 @@ export function computePorta65(
 
 	// Quadro V, criterion by criterion, in tenths of a point.
 	const householdTenths =
-		scale100 >= 300 ? 900 : Math.round((household.youngCandidates > 0 ? scale100 : 100) * 3);
+		criterionA100 >= 300 ? 900 : Math.round((household.youngCandidates > 0 ? criterionA100 : 100) * 3);
 	const effortTenths =
 		effortRateBp === null ? 0 : Math.min(900, Math.round((effortRateBp * 900) / maxEffortRateBp));
 	const incomeRatioBp =
@@ -424,6 +481,7 @@ export function computePorta65(
 			correctedIncomeCents,
 			effortRateBp,
 			effortRateLimitBp: maxEffortRateBp,
+			effortLimitCents: Math.floor((monthlyIncomeCents * maxEffortRateBp) / 10_000),
 			rentCents,
 			subsidyBaseCents,
 			conditions,

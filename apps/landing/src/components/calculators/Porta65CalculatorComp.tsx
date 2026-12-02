@@ -134,6 +134,7 @@ function Porta65Calculator() {
 				scale: formatNumber(locale, result.scale, 2),
 				effortRate: result.effortRateBp === null ? "—" : percent(result.effortRateBp),
 				effortLimit: percent(result.effortRateLimitBp, 0),
+				effortLimitAmount: money(result.effortLimitCents),
 				incomeRmmgLimit: money(result.incomeLimitRmmgCents),
 				incomeReferenceLimit: money(result.incomeLimitReferenceCents),
 				rmmgMultiple: String(PORTA65_LIMITS_2026.incomeRmmgMultiple),
@@ -150,6 +151,7 @@ function Porta65Calculator() {
 				members: String(result.household.members),
 				year: String(PORTA65_REFERENCE_RENTS_SOURCE.year),
 				date: PORTA65_REFERENCE_RENTS_SOURCE.readOn,
+				act: PORTA65_REFERENCE_RENTS_SOURCE.act,
 			}
 		: {};
 
@@ -239,7 +241,10 @@ function Porta65Calculator() {
 							...PORTA65_MUNICIPALITIES.map((name) => ({ value: name, label: name })),
 						]}
 						onChange={(value) => update("municipality", value === MANUAL ? null : value)}
-						help={t(k("help.municipality"), { year: String(PORTA65_REFERENCE_RENTS_SOURCE.year) })}
+						help={t(k("help.municipality"), {
+						year: String(PORTA65_REFERENCE_RENTS_SOURCE.year),
+						act: PORTA65_REFERENCE_RENTS_SOURCE.act,
+					})}
 					/>
 					{input.municipality === null && (
 						<CalculatorInput
@@ -352,7 +357,7 @@ function Porta65Calculator() {
 									: t(k("result.manualNote"), values)}
 							</p>
 							<p className="text-xs text-muted-foreground">{t(k("result.periodNote"), values)}</p>
-							<p className="text-sm text-muted-foreground">{t(k("result.coverage"))}</p>
+							<p className="text-sm text-muted-foreground">{t(k("result.coverage"), values)}</p>
 						</div>
 					</>
 				) : (

@@ -90,6 +90,7 @@ export function buildPorta65Guide(locale: Lang) {
 		maxMonths: String(PORTA65_LIMITS_2026.maxMonths),
 		year: String(PORTA65_REFERENCE_RENTS_SOURCE.year),
 		date: PORTA65_REFERENCE_RENTS_SOURCE.readOn,
+		act: PORTA65_REFERENCE_RENTS_SOURCE.act,
 		reviewed: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(
 			new Date(PORTA65_LIMITS_2026.reviewed),
 		),
@@ -186,7 +187,9 @@ export function buildPorta65Guide(locale: Lang) {
 		{ label: guide("sourceDecree"), href: PORTA65_LIMITS_2026.decreeUrl },
 		{ label: guide("sourcePortaria"), href: PORTA65_LIMITS_2026.portariaUrl },
 		{ label: guide("sourcePortariaPdf"), href: PORTA65_LIMITS_2026.portariaPdfUrl },
+		{ label: guide("sourceRsaa"), href: PORTA65_LIMITS_2026.rsaaUrl },
 		{ label: guide("sourceReferenceRents"), href: PORTA65_LIMITS_2026.referenceRentsUrl },
+		{ label: guide("sourceReferenceRentsEarlier"), href: PORTA65_LIMITS_2026.referenceRentsEarlierUrl },
 		{ label: guide("sourceRmmg"), href: PORTA65_LIMITS_2026.rmmgSourceUrl },
 		{ label: guide("sourceProgramme"), href: PORTA65_LIMITS_2026.faqUrl },
 	];

@@ -6944,8 +6944,8 @@ self.__WM_TRANSLATIONS__.es = {
         "applicantAge": "La edad el primer día del mes en que te presentas (artículo 7.º, n.º 6, de la Portaria n.º 277-A/2010).",
         "household": "Solo cuentan los jóvenes solicitantes (de 18 a 35 años, y en una pareja uno hasta los 37) y sus dependientes: hijos, hijastros y hermanos sin ingresos. No incluyas a otras personas que vivan contigo.",
         "monthlyIncome": "La suma de los ingresos brutos de las categorías A y B de todos los miembros, al mes. En los recibos verdes de servicios cuenta el 70 % de ese valor.",
-        "municipality": "El municipio de la vivienda que quieres alquilar. La tabla oficial de la renta de referencia de {{year}} tiene los 308 municipios.",
-        "referenceRent": "La renta de referencia de tu tipología en tu municipio, tal como aparece en la tabla del Portal da Habitação.",
+        "municipality": "El municipio de la vivienda que quieres alquilar. La tabla oficial de {{year}} ({{act}}) cubre los 308 municipios, por tipología.",
+        "referenceRent": "La renta de referencia de tu tipología en tu municipio. Si la solicitud se resolvió con la tabla anterior a septiembre de 2026, introduce ese valor.",
         "typology": "La T de la vivienda. Un hogar de este tamaño admite hasta la {{maxTypology}}.",
         "rent": "El alquiler que piensas pagar, sin gastos ni comunidad."
       },
@@ -6969,7 +6969,8 @@ self.__WM_TRANSLATIONS__.es = {
         "t2": "T2",
         "t3": "T3",
         "t4": "T4",
-        "t5": "T5"
+        "t5": "T5",
+        "t6": "T6"
       },
       "bands": {
         "1": "1.er tramo",
@@ -6978,6 +6979,7 @@ self.__WM_TRANSLATIONS__.es = {
       },
       "errors": {
         "required": "Introduce un número válido.",
+        "rentRequired": "Introduce la renta que piensas pagar.",
         "negative": "Introduce un número positivo.",
         "tooSmall": "Introduce un valor válido para este campo.",
         "tooLarge": "Introduce un valor de hasta {{max}}.",
@@ -6999,8 +7001,8 @@ self.__WM_TRANSLATIONS__.es = {
         },
         "effortRate": {
           "label": "Alquiler de hasta el 60 % de los ingresos",
-          "met": "Cumple. Un alquiler de {{rent}} es el {{effortRate}} de los ingresos de {{income}}; el límite es el {{effortLimit}}.",
-          "unmet": "No cumple. Un alquiler de {{rent}} pesa el {{effortRate}} de los ingresos de {{income}}; el máximo es el {{effortLimit}} (artículo 7.º, n.º 1, letra e))."
+          "met": "Cumple. El alquiler de {{rent}} es el {{effortRate}} de los ingresos de {{income}}; el límite es el {{effortLimit}}, es decir {{effortLimitAmount}}.",
+          "unmet": "No cumple. Un alquiler de {{rent}} pesa el {{effortRate}} de los ingresos de {{income}}; el máximo es el {{effortLimit}}, es decir {{effortLimitAmount}} (artículo 7.º, n.º 1, letra e))."
         },
         "incomeRmmg": {
           "label": "Ingresos corregidos de hasta {{rmmgMultiple}} salarios mínimos",
@@ -7038,10 +7040,10 @@ self.__WM_TRANSLATIONS__.es = {
         "correctedIncome": "Ingresos mensuales corregidos",
         "score": "Puntuación estimada",
         "band": "Tramo y porcentaje",
-        "tableNote": "Renta de referencia de {{municipality}} ({{typology}}): {{referenceRent}}. Tabla oficial de {{year}}, leída el {{date}}.",
+        "tableNote": "Renta de referencia de {{municipality}} ({{typology}}): {{referenceRent}}. Es el límite máximo de la {{act}} para {{year}}, leído el {{date}}.",
         "manualNote": "Renta de referencia que has introducido: {{referenceRent}}. No viene de la tabla oficial, que cubre los 308 municipios por tipología.",
         "periodNote": "{{percentage}} es el porcentaje del {{band}} en los primeros {{monthsPerApplication}} meses de ayuda; el programa paga hasta {{maxMonths}} meses, con el porcentaje bajando cada 12.",
-        "coverage": "Estimación indicativa: el IHRU decide la solicitud, la puntuación y la concesión, por orden de ingresos y hogar y hasta el presupuesto del año. No cubre las listas de espera, las condiciones del arrendador, las majoraciones de áreas históricas o del interior, los dependientes con discapacidad ni la renovación anual. No es una garantía de ayuda."
+        "coverage": "Estimación indicativa. La renta de referencia es el límite máximo que la {{act}} fija para cada municipio y tipología en {{year}}; desde septiembre de 2026 sustituyó a la tabla anterior del Programa de Apoio ao Arrendamento, que el Portal da Habitação sigue publicando con valores más bajos y que puedes introducir a mano. El IHRU decide la solicitud, la puntuación y la concesión, por orden de ingresos y hogar y hasta el presupuesto del año. No cubre las listas de espera, las condiciones del arrendador, las majoraciones de áreas históricas, del interior o de familias monoparentales, el 0,25 por persona con discapacidad en la escala de equivalencia ni la renovación anual. No es una garantía de ayuda."
       },
       "guide": {
         "exampleTitle": "Ejemplo práctico",
@@ -7065,12 +7067,12 @@ self.__WM_TRANSLATIONS__.es = {
           "base": "El programa aplica el porcentaje a la menor de las dos rentas: la que vas a pagar y la renta máxima de referencia del municipio para la tipología. Si tu alquiler es más alto, la ayuda no crece con él.",
           "percentage": "El porcentaje viene del Quadro I de la Portaria n.º 277-A/2010: 50 %, 40 % o 30 % en los primeros 12 meses, según el tramo en que quede la puntuación de la solicitud.",
           "band": "La puntuación del Quadro V suma cuatro criterios, hasta 240 puntos: el hogar (hasta 90), la tasa de esfuerzo (hasta 90), los ingresos (hasta 30) y el alquiler (hasta 30). De 120 puntos en adelante es el 1.er tramo, de 90 a 120 el 2.º y por debajo de 90 el 3.º.",
-          "household": "El hogar da 1 en la escala al primer adulto, 0,7 a cada uno de los demás y 0,25 a cada dependiente, más 0,25 por cada dependiente en familia monoparental. Cada punto de escala vale 30 puntos, hasta un máximo de 90. En el ejemplo, {{members}} personas dan una escala de {{scale}} y {{householdPoints}} puntos.",
+          "household": "La suma del hogar es 1 por el primer joven solicitante, 0,7 por cada otro solicitante y 0,25 por cada dependiente, más 0,25 cuando es monoparental. Cada punto vale 30 puntos de puntuación, hasta 90. En el ejemplo, {{members}} personas dan {{householdPoints}} puntos.",
           "effortRate": "La tasa de esfuerzo es el alquiler sobre los ingresos brutos mensuales, sin corrección, y el límite es el 60 %: por encima, la solicitud no pasa. El criterio B vale la proporción entre tu tasa y ese límite, hasta 90 puntos; en el ejemplo, el {{effortRate}} da {{effortPoints}} puntos.",
-          "income": "Los ingresos mensuales corregidos no pueden superar cuatro veces el salario mínimo de {{rmmg}}, que son {{incomeRmmgLimit}}, ni cuatro veces la renta de referencia, {{incomeReferenceLimit}}. El criterio C da 30 puntos por debajo de 2,5 rentas de referencia, 20 entre 2,5 y 3,5 y 10 por encima.",
+          "income": "La renta mensual corregida no puede superar cuatro veces el salario mínimo de {{rmmg}}, {{incomeRmmgLimit}}, ni la renta sin corregir cuatro veces la renta de referencia, {{incomeReferenceLimit}}: así lo escribe el artículo 7.º, n.º 1, letra d), aunque las preguntas frecuentes del programa apliquen la corrección a los dos límites. En un hogar de más de una persona las dos lecturas dan resultados distintos. El criterio C da 30 puntos por debajo de 2,5 rentas de referencia, 20 entre 2,5 y 3,5 y 10 por encima.",
           "rent": "El criterio D compara el alquiler con la renta de referencia: hasta el 50 % vale 30 puntos; por encima, cada punto porcentual resta puntos, y a partir del 100 % no vale ninguno.",
-          "scale": "La escala de equivalencia pesa 1 para el primer adulto, 0,7 para cada otro adulto y 0,25 para cada dependiente (artículo 5.º, n.º 3, del Decreto-Lei n.º 308/2007). En el ejemplo, {{income}} dividido por {{scale}} da {{correctedIncome}}.",
-          "typology": "La tipología admitida depende del tamaño del hogar (Quadro III): hasta dos personas, T2; tres, T3; cuatro, T4; cinco, T5; seis o más, T5, la última que imprime la tabla de rentas. En el ejemplo, {{members}} personas admiten hasta la {{maxTypology}}."
+          "scale": "La escala de equivalencia pesa 1 para el primer adulto, 0,7 para cada otro adulto y 0,25 para cada dependiente (artículo 5.º, n.º 3, del Decreto-Lei n.º 308/2007). No incluye el 0,25 por persona con discapacidad, que este simulador no pregunta, ni el 0,25 de la monoparentalidad, que es de la puntuación. En el ejemplo, {{income}} dividido por {{scale}} da {{correctedIncome}}.",
+          "typology": "La tipología admitida depende del tamaño del hogar (Quadro III): hasta dos personas, T2; tres, T3; cuatro, T4; cinco, T5; seis o más, T6. La tabla imprime de T0 a T5 y, por cada dormitorio por encima de cinco, su propio incremento, que da el T6. En el ejemplo, {{members}} personas admiten hasta la {{maxTypology}}."
         },
         "bandsTitle": "Porcentajes de ayuda",
         "bandsNote": "Quadro I de la Portaria n.º 277-A/2010, con la última columna ampliada a los {{maxMonths}} meses que permite el Decreto-Lei n.º 308/2007. El porcentaje baja cada 12 meses de ayuda.",
@@ -7090,14 +7092,16 @@ self.__WM_TRANSLATIONS__.es = {
         },
         "scopeTitle": "Qué cubre la estimación",
         "scopeSupportedTerm": "Cubierto",
-        "scopeSupportedBody": "Las condiciones de acceso que dependen de los datos que introduces (edad, hogar, ingresos, municipio, tipología y alquiler), la puntuación de los cuatro criterios del Quadro V y el porcentaje del Quadro I para los primeros 12 meses.",
+        "scopeSupportedBody": "Las condiciones de acceso que dependen de los datos que introduces (edad, hogar, renta, municipio, tipología y alquiler), la puntuación de los cuatro criterios del Quadro V y el porcentaje del Quadro I para los primeros 12 meses, sobre la renta de referencia de la {{act}}.",
         "scopeUnsupportedTerm": "Fuera de la estimación",
         "scopeUnsupportedBody": "El orden en que se aprueban las solicitudes y la lista de espera, que dependen de los ingresos, del hogar y del presupuesto del año; las condiciones del arrendador y del contrato; las majoraciones del 20 % en áreas históricas o de rehabilitación urbana, del 10 % en el interior y del 15 % o 20 % por dependientes, con un 10 % o 5 % más en familias monoparentales; los límites más favorables del Quadro II por NUTS III; la renovación anual y las solicitudes siguientes. No es una garantía de ayuda ni asesoramiento jurídico.",
         "sourcesTitle": "Fuentes",
         "sourceDecree": "Decreto-Lei n.º 308/2007, en la redacción del Decreto-Lei n.º 42/2024: condiciones, ingresos y ayuda",
         "sourcePortaria": "Portaria n.º 277-A/2010, consolidada: Quadros I, III y V",
         "sourcePortariaPdf": "Portaria n.º 277-A/2010, en el Portal da Habitação: el mapa de puntuación",
-        "sourceReferenceRents": "Portal da Habitação: renta máxima admitida por municipio en {{year}}",
+        "sourceRsaa": "Decreto-Lei n.º 97/2026: el RSAA y el nuevo referente de los límites de renta (artículo 14.º)",
+        "sourceReferenceRents": "Portaria n.º 454/2026/1, de 13 de octubre: la renta máxima por municipio y tipología de {{year}}",
+        "sourceReferenceRentsEarlier": "Portal da Habitação: la tabla de {{year}} del régimen anterior, vigente hasta octubre de 2026",
         "sourceRmmg": "Portal da Habitação: salario mínimo de {{year}}",
         "sourceProgramme": "Portal da Habitação: preguntas frecuentes del Porta 65 Jovem",
         "reviewed": "Reglas, tabla y límites revisados el {{reviewed}}."
