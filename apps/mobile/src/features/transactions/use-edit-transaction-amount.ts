@@ -22,7 +22,8 @@ export function useEditTransactionAmount() {
         return await runtime.apiClient.write(createEditTransactionAmountEndpoint(frozen.transactionId), {
           body: frozen.payload,
           commit: () => {
-            void queryClient.invalidateQueries({ predicate: (query) => isManualTransactionAffectedQuery(query.queryKey, runtime.epochId) })
+            void queryClient.invalidateQueries({ predicate: ({ queryKey }) => isManualTransactionAffectedQuery(queryKey, runtime.epochId)
+              || (frozen.payload.transactionDate !== undefined && queryKey[0] === 'loans' && queryKey[2] === runtime.epochId) })
           },
         })
       } finally {

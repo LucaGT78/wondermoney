@@ -30,6 +30,7 @@ import { updateTransactionAttribution } from '@service/transaction/transaction-a
 import { MANUAL_CATEGORIZATION_SOURCE, TransactionAuditService } from '@service/transaction/transaction-audit.service';
 import { applyBulkTransactionChange, BULK_CHANGE_POPULATE } from '@service/transaction/transaction-bulk-update.service';
 import { transactionCreationService } from '@service/transaction/transaction-creation.service';
+import { canEditTransactionDate, editTransactionDate } from '@service/transaction/transaction-date-edit.service';
 import { findManualDuplicate } from '@service/transaction/transaction-dedup.service';
 import { deleteTransactions as deleteTransactionRows } from '@service/transaction/transaction-deletion.service';
 import { listTransactions } from '@service/transaction/transaction-list.service';
@@ -373,7 +374,7 @@ export async function getTransactionTypes(_req: Request, res: Response) {
 
 export async function updateTransaction(req: Request, res: Response, next: NextFunction) {
   const {
-    body: { attributedAppuserKey, categoryKey, notes, statementDateOverride, transactionType, transferDestination, updatedAmount },
+    body: { attributedAppuserKey, categoryKey, notes, statementDateOverride, transactionDate, transactionType, transferDestination, updatedAmount },
     params: { transactionId },
   } = await zParse(updateTransactionRequestSchema, req);
   // Authorize before any database access — a missing user or unresolved tenant must never
@@ -396,6 +397,9 @@ export async function updateTransaction(req: Request, res: Response, next: NextF
   if (!transaction) {
     next(new NotFoundError('Transaction not found'));
     return;
+  }
+  if (transactionDate !== undefined && !canEditTransactionDate(transaction)) {
+    throw new BadRequestError('Only manual transactions can change date');
   }
   // "Mark as transfer" first: it validates everything it was given before changing anything.
   if (transactionType !== undefined || transferDestination !== undefined) {
@@ -446,23 +450,36 @@ export async function updateTransaction(req: Request, res: Response, next: NextF
     await updateTransactionAttribution(DI.em, { appuser: user, tenant }, transaction, attributedAppuserKey);
   }
   // `!== undefined`, not truthiness: an edit to 0 is an edit.
-  if (updatedAmount !== undefined) {
-    // An edit may not exceed, in the same direction, the amount before any edit: what the bank
-    // charged, or what a manual row was entered with. Not the previous edit, or a user who edited
-    // -100 to -10 could never correct it to -90.
-    if (exceedsUneditedAmount(transaction, updatedAmount)) {
-      next(new BadRequestError('Amount cannot be greater than the original amount'));
-      return;
-    }
-    // Run the edit and its running-balance propagation atomically, under a pessimistic
-    // write lock on the edited transaction and its account, with every query scoped to this owner,
-    // tenant, and account. This prevents partial failures and guarantees balances on other accounts
-    // or tenants can never be selected or mutated.
+  // An edit may not exceed the amount before any edit, in the same direction.
+  if (updatedAmount !== undefined && exceedsUneditedAmount(transaction, updatedAmount)) {
+    next(new BadRequestError('Amount cannot be greater than the original amount'));
+    return;
+  }
+
+  if (updatedAmount !== undefined || transactionDate !== undefined) {
+    const accountKey = transaction.accountKey?.accountKey;
+    if (accountKey == null) throw new NotFoundError('Account not found');
     await DI.em.transactional(async (em) => {
+      // Lock the owning account, scoped to this owner and tenant, so the ending-balance write and
+      // any concurrent edit on the same account are serialized.
+      const account = await em.findOne(
+        Account,
+        {
+          accountKey,
+          deletedAt: undefined,
+          tenantKey: tenant,
+        },
+        { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+      );
+      if (!account) {
+        throw new NotFoundError('Account not found');
+      }
+
       const lockedTransaction = await em.findOne(
         Transaction,
         {
-              deletedAt: undefined,
+          accountKey: account,
+          deletedAt: undefined,
           tenantKey: tenant,
           transactionKey: transactionId,
         },
@@ -471,103 +488,106 @@ export async function updateTransaction(req: Request, res: Response, next: NextF
           filters: { [HIDDEN_FILTER]: false },
           lockMode: LockMode.PESSIMISTIC_WRITE,
           populate: ['accountKey', 'settlementCurrencyKey', 'appuserCurrencyKey'],
+          refresh: true,
         },
       );
       if (!lockedTransaction) {
         throw new NotFoundError('Transaction not found');
       }
-      // Lock the owning account, scoped to this owner and tenant, so the ending-balance write and
-      // any concurrent edit on the same account are serialized.
-      const account = await em.findOne(
-        Account,
-        {
-          accountKey: lockedTransaction.accountKey!.accountKey,
-          deletedAt: undefined,
-          tenantKey: tenant,
-        },
-        { lockMode: LockMode.PESSIMISTIC_WRITE },
-      );
-      if (!account) {
-        throw new NotFoundError('Account not found');
-      }
+      if (updatedAmount !== undefined) {
+        if (exceedsUneditedAmount(lockedTransaction, updatedAmount)) throw new BadRequestError('Amount cannot be greater than the original amount');
+        const auditBefore = {
+          appuserCurrencyBalance: lockedTransaction.appuserCurrencyBalance,
+          balance: lockedTransaction.balance,
+          editedSettlementAmount: lockedTransaction.editedSettlementAmount,
+        };
 
-      const auditBefore = {
-        appuserCurrencyBalance: lockedTransaction.appuserCurrencyBalance,
-        balance: lockedTransaction.balance,
-        editedSettlementAmount: lockedTransaction.editedSettlementAmount,
-      };
+        // Edit Amount. The chain helper accumulates using each row's stored `settlementAmount` /
+        // `appuserSettlementAmount`, so we update the anchor row in place before asking the helper to
+        // recompute the suffix — keeping the Big-decimal arithmetic in the one module that owns it.
+        // The pre-edit amounts: the chain needs them to open on an account's oldest row.
+        const previous = {
+          appuserSettlementAmount: lockedTransaction.appuserSettlementAmount,
+          settlementAmount: lockedTransaction.settlementAmount,
+        };
+        lockedTransaction.uneditedSettlementAmount ??= lockedTransaction.settlementAmount;
+        lockedTransaction.editedSettlementAmount = updatedAmount;
+        // Through the one rate resolver and `convertMoney`: with no rate, no converted amount is
+        // stored (`missing`), never the amount in the settlement currency.
+        const { appuserCurrencyKey, settlementCurrencyKey } = lockedTransaction;
+        if (!settlementCurrencyKey || !appuserCurrencyKey) throw new InternalServerError('Transaction currencies not set');
+        const converted = await convertWithStatus(em, updatedAmount, settlementCurrencyKey, appuserCurrencyKey, lockedTransaction.transactionDate ?? new Date(), rateScope(tenant));
+        lockedTransaction.appuserSettlementAmount = converted.amount;
+        lockedTransaction.appuserCurrencyExchangeRate = converted.rate ?? undefined;
+        lockedTransaction.fxStatus = converted.fxStatus;
+        // Mirror the edit onto the chain's stored `settlementAmount` so the helper accumulates from
+        // the new value (the chain is the source of truth for the running-balance recomputation;
+        // `editedSettlementAmount` is just a flag for callers that care to distinguish edited rows).
+        lockedTransaction.settlementAmount = updatedAmount;
 
-      // Edit Amount. The chain helper accumulates using each row's stored `settlementAmount` /
-      // `appuserSettlementAmount`, so we update the anchor row in place before asking the helper to
-      // recompute the suffix — keeping the Big-decimal arithmetic in the one module that owns it.
-      // The pre-edit amounts: the chain needs them to open on an account's oldest row.
-      const previous = {
-        appuserSettlementAmount: lockedTransaction.appuserSettlementAmount,
-        settlementAmount: lockedTransaction.settlementAmount,
-      };
-      lockedTransaction.uneditedSettlementAmount ??= lockedTransaction.settlementAmount;
-      lockedTransaction.editedSettlementAmount = updatedAmount;
-      // Through the one rate resolver and `convertMoney`: with no rate, no converted amount is
-      // stored (`missing`), never the amount in the settlement currency.
-      const converted = await convertWithStatus(em, updatedAmount, lockedTransaction.settlementCurrencyKey!, lockedTransaction.appuserCurrencyKey!, lockedTransaction.transactionDate ?? new Date(), rateScope(tenant));
-      lockedTransaction.appuserSettlementAmount = converted.amount;
-      lockedTransaction.appuserCurrencyExchangeRate = converted.rate ?? undefined;
-      lockedTransaction.fxStatus = converted.fxStatus;
-      // Mirror the edit onto the chain's stored `settlementAmount` so the helper accumulates from
-      // the new value (the chain is the source of truth for the running-balance recomputation;
-      // `editedSettlementAmount` is just a flag for callers that care to distinguish edited rows).
-      lockedTransaction.settlementAmount = updatedAmount;
+        // Same chain helper as bank sync, anchored on the edited row so rows before it are
+        // untouched. The helper returns the new tail so we can update account.balance.
+        const { tail } = await recalculateChainFromAccountBalance(
+          em,
+          account,
+          { previous, transactionKey: lockedTransaction.transactionKey },
+        );
+        // No tail: a bank account that has never had a balance, whose rows hold none either. There is
+        // nothing to write, and 0 would be a balance nobody reported.
+        if (tail) {
+          account.balance = tail.balance;
+          account.appuserCurrencyBalance = tail.appuserCurrencyBalance;
+          if (tail.appuserCurrencyBalance === null) account.fxStatus = FxStatus.MISSING;
+          em.persist(account);
+        }
 
-      // Same chain helper as bank sync, anchored on the edited row so rows before it are
-      // untouched. The helper returns the new tail so we can update account.balance.
-      const { tail } = await recalculateChainFromAccountBalance(
-        em,
-        account,
-        { previous, transactionKey: lockedTransaction.transactionKey },
-      );
-      // No tail: a bank account that has never had a balance, whose rows hold none either. There is
-      // nothing to write, and 0 would be a balance nobody reported.
-      if (tail) {
-        account.balance = tail.balance;
-        account.appuserCurrencyBalance = tail.appuserCurrencyBalance;
-        if (tail.appuserCurrencyBalance === null) account.fxStatus = FxStatus.MISSING;
-        em.persist(account);
-      }
+        // A split follows its transaction's amount: its lines are rescaled (and the row goes back to
+        // the review inbox), or the split is removed when it can no longer be kept.
+        await reconcileSplitsWithAmount(em, lockedTransaction, { actorAppuserKey: user.appuserKey, actorType: TransactionAuditActorType.USER, source: 'transaction-amount-edit' });
 
-      // A split follows its transaction's amount: its lines are rescaled (and the row goes back to
-      // the review inbox), or the split is removed when it can no longer be kept.
-      await reconcileSplitsWithAmount(em, lockedTransaction, { actorAppuserKey: user.appuserKey, actorType: TransactionAuditActorType.USER, source: 'transaction-amount-edit' });
-
-      // Record the money edit atomically with the balance changes (flush:false → commits with this tx).
-      await TransactionAuditService.log(
-        em,
-        {
-          accountKey: account.accountKey,
-          actorAppuserKey: user.appuserKey,
-          actorType: TransactionAuditActorType.USER,
-          appuserKey: user.appuserKey,
-          changes: {
-            appuserCurrencyBalance: { from: auditBefore.appuserCurrencyBalance, to: lockedTransaction.appuserCurrencyBalance },
-            balance: { from: auditBefore.balance, to: lockedTransaction.balance },
-            editedSettlementAmount: { from: auditBefore.editedSettlementAmount, to: lockedTransaction.editedSettlementAmount },
-            settlementAmount: { from: previous.settlementAmount ?? null, to: lockedTransaction.settlementAmount },
+        // Record the money edit atomically with the balance changes (flush:false → commits with this tx).
+        await TransactionAuditService.log(
+          em,
+          {
+            accountKey: account.accountKey,
+            actorAppuserKey: user.appuserKey,
+            actorType: TransactionAuditActorType.USER,
+            appuserKey: user.appuserKey,
+            changes: {
+              appuserCurrencyBalance: { from: auditBefore.appuserCurrencyBalance, to: lockedTransaction.appuserCurrencyBalance },
+              balance: { from: auditBefore.balance, to: lockedTransaction.balance },
+              editedSettlementAmount: { from: auditBefore.editedSettlementAmount, to: lockedTransaction.editedSettlementAmount },
+              settlementAmount: { from: previous.settlementAmount ?? null, to: lockedTransaction.settlementAmount },
+            },
+            eventType: TransactionAuditEventType.USER_EDIT,
+            source: 'transaction-amount-edit',
+            tenantKey: tenant.tenantKey,
+            transactionKey: lockedTransaction.transactionKey,
           },
-          eventType: TransactionAuditEventType.USER_EDIT,
-          source: 'transaction-amount-edit',
-          tenantKey: tenant.tenantKey,
-          transactionKey: lockedTransaction.transactionKey,
-        },
-        { flush: false },
-      );
+          { flush: false },
+        );
 
-      // Reflect the mutated values on the entity loaded by the outer request EM for the response.
-      transaction.editedSettlementAmount = lockedTransaction.editedSettlementAmount;
-      transaction.balance = lockedTransaction.balance;
-      transaction.appuserCurrencyBalance = lockedTransaction.appuserCurrencyBalance;
-      transaction.reviewed = lockedTransaction.reviewed;
+        // Reflect the mutated values on the entity loaded by the outer request EM for the response.
+        transaction.editedSettlementAmount = lockedTransaction.editedSettlementAmount;
+        transaction.balance = lockedTransaction.balance;
+        transaction.appuserCurrencyBalance = lockedTransaction.appuserCurrencyBalance;
+        transaction.reviewed = lockedTransaction.reviewed;
+      }
+      if (transactionDate !== undefined) {
+        await editTransactionDate(em, {
+          account,
+          actorKey: user.appuserKey,
+          date: transactionDate,
+          row: lockedTransaction,
+          tenantKey: tenant.tenantKey,
+        });
+        transaction.transactionDate = lockedTransaction.transactionDate;
+        transaction.balance = lockedTransaction.balance;
+        transaction.appuserCurrencyBalance = lockedTransaction.appuserCurrencyBalance;
+        transaction.appuserSettlementAmount = lockedTransaction.appuserSettlementAmount;
+      }
     });
   }
-
   // A statement override moves the row between credit-card statements without touching its date,
   // its amount or any balance. `null` clears it, so the transaction date decides again.
   if (statementDateOverride !== undefined) {

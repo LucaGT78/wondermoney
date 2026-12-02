@@ -8605,6 +8605,10 @@
                       }
                     ]
                   },
+                  "transactionDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
                   "updatedAmount": {
                     "anyOf": [
                       {

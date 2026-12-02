@@ -57,6 +57,7 @@ import {
   zLocaleNumber,
 } from "@/lib/utils/number";
 import { invalidateSpendingTotals } from "@/lib/utils/queryInvalidation";
+import { localCalendarDay } from "@/lib/utils/transaction-date";
 import { useMediaQuery } from "@/lib/utils/useMediaQuery";
 
 import { Button } from "../ui/button";
@@ -100,6 +101,7 @@ export type FundGoalTransactionRequest = {
 type FormSchema = {
   updatedAmount: number;
   description?: string;
+  transactionDate?: string;
 };
 
 export function AccountTransactionEditSheet({
@@ -120,11 +122,15 @@ export function AccountTransactionEditSheet({
   const notifyIfRateLimited = useRateLimitToast();
 
   const locale = useLocale();
+  const savedDate = transaction.dateEditable
+    ? localCalendarDay(transaction.transactionDate)
+    : undefined;
   const formSchema = z.object({
     updatedAmount: zLocaleNumber(locale, t("invalid-amount"), {
       expressions: true,
     }),
     description: z.string().optional(),
+    transactionDate: z.iso.date(t("invalid-date")).optional(),
   });
 
   const form = useForm({
@@ -132,6 +138,7 @@ export function AccountTransactionEditSheet({
     defaultValues: {
       updatedAmount: transaction.settlementAmount,
       description: transaction.description ?? "",
+      transactionDate: savedDate,
     },
   });
   const {
@@ -245,6 +252,8 @@ export function AccountTransactionEditSheet({
   const onSubmit: SubmitHandler<FormSchema> = async (data) => {
     // Only what changed is sent: an unchanged amount or tag list is no request.
     const amountChanged = data.updatedAmount !== transaction.settlementAmount;
+    const dateChanged =
+      savedDate !== undefined && data.transactionDate !== savedDate;
     try {
       if (amountChanged) {
         await editTransactionMutation.mutateAsync({
@@ -285,12 +294,28 @@ export function AccountTransactionEditSheet({
           tagKeys,
         });
       }
+      if (dateChanged) {
+        await editTransactionMutation.mutateAsync({
+          transactionKey: transaction.transactionKey,
+          transactionDate: data.transactionDate,
+        });
+      }
     } catch (error) {
       notifyError(error);
       return;
     }
-    if (amountChanged || transferChanged) {
+    if (amountChanged || transferChanged || dateChanged) {
       await invalidateSpendingTotals(queryClient);
+    }
+    if (dateChanged) {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["net-worth-history"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["transaction-history", transaction.transactionKey],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["loans"] }),
+        queryClient.invalidateQueries({ queryKey: ["loan"] }),
+      ]);
     }
     if (split.changed) {
       await invalidateTransactionSplits(
@@ -323,6 +348,25 @@ export function AccountTransactionEditSheet({
               onSubmit={handleSubmit(onSubmit)}
               id="edit-account-transaction-form"
             >
+              {savedDate !== undefined && (
+                <FormField
+                  control={form.control}
+                  name="transactionDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("date")}</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="date"
+                          value={field.value ?? ""}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
               <FormField
                 control={form.control}
                 name="updatedAmount"

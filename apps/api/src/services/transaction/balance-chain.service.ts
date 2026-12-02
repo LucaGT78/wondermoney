@@ -432,7 +432,7 @@ function openingFromFirstStoredBalance(rows: ChainRow[]): ChainBalance | null {
  * the chain end on `account.balance`; failing both, the first stored row balance. Null when none of
  * them is known: nothing is then written, rather than a chain that opens on 0.
  */
-function wholeChainOpening(account: Account, rows: ChainRow[]): ChainBalance | null {
+export function wholeChainOpening(account: Account, rows: ChainRow[]): ChainBalance | null {
   if (!isBankLinkedAccount(account) && account.openingBalance != null) {
     const fromTail = account.balance == null ? null : openingFromTail(rows, { appuserCurrencyBalance: accountAppuserTail(account), balance: account.balance });
     return {

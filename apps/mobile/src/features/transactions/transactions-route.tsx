@@ -221,9 +221,9 @@ export function TransactionsRoute({ perAccount = false }: { perAccount?: boolean
     }
   }
 
-  const runAmountEdit = async (transactionId: number, updatedAmount: string, description?: string): Promise<ReviewResult> => {
+  const runAmountEdit = async (transactionId: number, updatedAmount: string | undefined, description?: string, transactionDate?: string): Promise<ReviewResult> => {
     try {
-      await amountMutation.mutateAsync({ transactionId, updatedAmount, description })
+      await amountMutation.mutateAsync({ transactionId, updatedAmount, description, ...(transactionDate === undefined ? {} : { transactionDate }) })
       return 'success'
     } catch (error) {
       return classifyResult(error, blockAccess)
