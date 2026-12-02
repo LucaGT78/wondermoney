@@ -607,6 +607,18 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 		},
 	},
 
+	cryptoTax: {
+		shared: ["BTC", "Bitcoin", "FIFO", "IRS"],
+		byLocale: {
+			pt: ["mais-valias criptoativos", "365 dias", "comissões"],
+			en: ["365 days", "cash sale tax", "transaction fees"],
+			es: ["365 días", "venta por euros", "comisiones"],
+			fr: ["365 jours", "vente contre euros", "frais"],
+			de: ["365 Tage", "Verkauf gegen Euro", "Gebühren"],
+			it: ["365 giorni", "vendita in euro", "commissioni"],
+		},
+	},
+
 	// Track your wealth
 	netWorth: {
 		byLocale: {
