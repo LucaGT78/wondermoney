@@ -70,6 +70,126 @@ describe('loan validators', () => {
     ).toThrow();
   });
 
+  it('caps termMonths at 1200 on create and update', () => {
+    const valid = createLoanSchema.parse({
+      body: {
+        currencyKey: '1',
+        name: 'Century Loan',
+        openingBalanceDate: '2026-01-01',
+        openingPrincipalBalance: '100000',
+        termMonths: 1200,
+        type: 'MORTGAGE',
+      },
+    });
+    expect(valid.body.termMonths).toBe(1200);
+
+    for (const termMonths of [0, -1, 1201, 1_000_000, 1e9, Number.MAX_SAFE_INTEGER]) {
+      expect(() =>
+        createLoanSchema.parse({
+          body: {
+            currencyKey: '1',
+            name: 'Unbounded Loan',
+            openingBalanceDate: '2026-01-01',
+            openingPrincipalBalance: '100000',
+            termMonths,
+            type: 'MORTGAGE',
+          },
+        }),
+      ).toThrow();
+
+      expect(() =>
+        updateLoanSchema.parse({
+          body: { termMonths },
+          params: { loanId: '1' },
+        }),
+      ).toThrow();
+    }
+  });
+
+  it('rejects firstPaymentDate or schedule horizon outside sane year bounds', () => {
+    // Valid: 2100-02-01 + 1199 months = 2200-01-01
+    expect(
+      createLoanSchema.parse({
+        body: {
+          currencyKey: '1',
+          firstPaymentDate: '2100-02-01',
+          name: 'Long Future Loan',
+          openingBalanceDate: '2100-01-01',
+          openingPrincipalBalance: '100000',
+          termMonths: 1200,
+          type: 'MORTGAGE',
+        },
+      }).body.termMonths,
+    ).toBe(1200);
+
+    // Invalid: runs past 2200
+    expect(() =>
+      createLoanSchema.parse({
+        body: {
+          currencyKey: '1',
+          firstPaymentDate: '2150-01-01',
+          name: 'Past Horizon Loan',
+          openingBalanceDate: '2149-12-01',
+          openingPrincipalBalance: '100000',
+          termMonths: 1200,
+          type: 'MORTGAGE',
+        },
+      }),
+    ).toThrow();
+
+    // Invalid: derived firstPaymentDate from openingBalanceDate runs past 2200
+    expect(() =>
+      createLoanSchema.parse({
+        body: {
+          currencyKey: '1',
+          name: 'Derived Past Horizon Loan',
+          openingBalanceDate: '2150-01-01',
+          openingPrincipalBalance: '100000',
+          termMonths: 1200,
+          type: 'MORTGAGE',
+        },
+      }),
+    ).toThrow();
+
+    // Invalid: extreme year
+    expect(() =>
+      createLoanSchema.parse({
+        body: {
+          currencyKey: '1',
+          firstPaymentDate: '2201-01-01',
+          name: 'Far Future Loan',
+          openingBalanceDate: '2026-01-01',
+          openingPrincipalBalance: '100000',
+          type: 'MORTGAGE',
+        },
+      }),
+    ).toThrow();
+
+    expect(() =>
+      createLoanSchema.parse({
+        body: {
+          currencyKey: '1',
+          firstPaymentDate: '1899-12-31',
+          name: 'Pre-1900 Loan',
+          openingBalanceDate: '2026-01-01',
+          openingPrincipalBalance: '100000',
+          type: 'MORTGAGE',
+        },
+      }),
+    ).toThrow();
+  });
+
+  it('rejects merged partial updates whose schedule runs past the horizon', () => {
+    const loan = {
+      firstPaymentDate: new Date('2150-01-01T00:00:00.000Z'),
+      openingBalanceDate: new Date('2149-12-01T00:00:00.000Z'),
+      openingPrincipalBalance: 100_000,
+      originalPrincipal: 120_000,
+      termMonths: 12,
+    } as unknown as Loan;
+    expect(() => { validateMergedLoanUpdate(loan, { termMonths: 1200 }); }).toThrow();
+  });
+
   it('validates loan id params', () => {
     expect(() => updateLoanSchema.parse({ body: {}, params: { loanId: 'abc' } })).toThrow();
   });
