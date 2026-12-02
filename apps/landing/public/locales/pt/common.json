@@ -3364,10 +3364,10 @@
     "personalLoan": {
       "title": "Simulador de crédito pessoal",
       "shortName": "Crédito pessoal",
-      "description": "Calcula a prestação, o custo total e uma estimativa da TAEG de um crédito pessoal, com comissões, e vê o plano mês a mês.",
-      "pageTitle": "Simulador de crédito pessoal: prestação, custo total e TAEG",
-      "pageDescription": "Simulador de crédito pessoal. Indica o montante, o prazo, a taxa e as comissões e vê a prestação, o custo total, uma estimativa da TAEG e o plano mês a mês.",
-      "subtitle": "Dois créditos com a mesma taxa de juro podem custar valores muito diferentes quando se somam as comissões. Indica a proposta que tens, com as comissões, e vê quanto custa por mês e no total. Sem registo.",
+      "description": "Calcula a prestação, o custo total e uma estimativa da TAEG de um crédito pessoal, comissões incluídas, com o plano mês a mês e a comparação de propostas.",
+      "pageTitle": "Simulador de crédito pessoal: prestação, TAEG e propostas",
+      "pageDescription": "Simulador de crédito pessoal. Vê a prestação, o custo total e uma estimativa da TAEG de uma proposta e compara até quatro propostas com as mesmas comissões.",
+      "subtitle": "Dois créditos com a mesma taxa de juro podem custar valores muito diferentes quando se somam as comissões. Indica a proposta que tens, com as comissões, vê quanto custa por mês e no total, e compara até quatro propostas com as mesmas comissões. Sem registo.",
       "amount": "Montante do crédito",
       "amountHelp": "O valor que o banco te empresta, antes de descontar qualquer comissão.",
       "termMonths": "Prazo",
@@ -3477,7 +3477,49 @@
         "assumptionLimitsTerm": "Limites",
         "methodRoundingTerm": "Arredondamento",
         "methodPrivacyTerm": "Privacidade",
-        "methodFormulasLabel": "Fórmulas"
+        "methodFormulasLabel": "Fórmulas",
+        "compareTitle": "Comparar propostas sem comparar coisas diferentes",
+        "compareBody1": "Uma proposta só é mais barata do que outra se as duas forem calculadas da mesma forma: o mesmo montante e os mesmos custos contados. É por isso que a comparação acima parte do mesmo montante, das mesmas comissões iniciais e das mesmas comissões e seguros mensais, e só pergunta aquilo em que os bancos diferem: a taxa e o prazo.",
+        "compareBody2": "É o prazo que costuma separar as duas: um prazo mais longo baixa a prestação e sobe o total. Nas duas propostas acima, {{paymentName}} custa {{difference}} menos por mês e {{extra}} mais no total do que {{cheapestName}}.",
+        "compareBody3": "A TAEG desempata. Duas propostas para o mesmo montante, o mesmo prazo e as mesmas comissões comparam-se pela TAEG: a mais baixa custa menos. Com prazos ou comissões diferentes, lê a TAEG e o total em conjunto: o total é o que pagas.",
+        "compareLabels": {
+          "cheapest": "Total mais baixo",
+          "payment": "Prestação",
+          "apr": "TAEG"
+        }
+      },
+      "compare": {
+        "title": "Comparar propostas lado a lado",
+        "description": "Indica duas a quatro propostas para o mesmo montante. Todas são calculadas com as mesmas comissões e seguros, por isso o que fica entre elas é o que a taxa e o prazo custam.",
+        "sharedNote": "O montante, as comissões iniciais e as comissões e seguros mensais são os de cima, para todas as propostas. Uma proposta com comissões diferentes pode indicar as que cobra.",
+        "offer": "Proposta {{number}}",
+        "label": "Banco ou proposta",
+        "labelPlaceholder": "Dá-lhe um nome (opcional)",
+        "ownFees": "Esta proposta tem comissões diferentes",
+        "ownFeesHelp": "As comissões iniciais e mensais que cobra, em vez das de cima.",
+        "add": "Adicionar proposta",
+        "max": "Até {{max}} propostas.",
+        "remove": "Remover {{name}}",
+        "headerDetail": "{{rate}} · {{months}} meses",
+        "rows": {
+          "figure": "Indicador",
+          "monthlyPayment": "Prestação mensal",
+          "apr": "TAEG estimada",
+          "totalInterest": "Total de juros",
+          "totalFees": "Total de comissões",
+          "totalRepaid": "Total que pagas"
+        },
+        "badgeCheapest": "Mais barata no total",
+        "badgeLowestPayment": "Prestação mais baixa",
+        "summaryCheapest": "{{name}} é a que custa menos no total: {{total}}.",
+        "summaryPayment": "{{name}} tem a prestação mais baixa, {{payment}} por mês, e custa {{extra}} mais no total.",
+        "summaryBoth": "{{name}} tem a prestação mais baixa e o total mais baixo: {{payment}} por mês, {{total}} no total.",
+        "note": "Todas as propostas passam pelo mesmo cálculo do simulador acima, comissões incluídas, e a TAEG é uma estimativa. Propostas para outro montante ou com taxa variável não se comparam assim: lê a proposta escrita de cada banco antes de assinar.",
+        "rate": "Taxa da proposta",
+        "term": "Prazo da proposta",
+        "errors": {
+          "incomplete": "A comparação aparece quando o montante e todas as propostas tiverem um valor válido."
+        }
       }
     },
     "savingsCertificates": {

@@ -11,6 +11,10 @@ import {
   computePersonalLoan,
   type PersonalLoanInput,
 } from "@/lib/calculators/personalLoan";
+import {
+  PERSONAL_LOAN_COMPARISON_EXAMPLE,
+  computeLoanComparison,
+} from "@/lib/calculators/personalLoanComparison";
 import { formatMoney, formatNumber, formatPercent } from "@/lib/numberFormat";
 import type { Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
@@ -59,6 +63,25 @@ export function buildPersonalLoanGuide(locale: Lang) {
   const euros = (value: number) => formatMoney(locale, value, { decimals: 0 });
   const pct = (value: number, decimals = 2) => formatPercent(locale, value, { decimals });
 
+  // The two offers the comparison starts from, for the same amount and the same fees.
+  const compared = computeLoanComparison({
+    amount: PERSONAL_LOAN_EXAMPLE.amount,
+    upfrontFees: PERSONAL_LOAN_EXAMPLE.upfrontFees,
+    monthlyFees: PERSONAL_LOAN_EXAMPLE.monthlyFees,
+    offers: PERSONAL_LOAN_COMPARISON_EXAMPLE.offers,
+  });
+  if (!compared.ranking) throw new Error("The personal loan comparison example has invalid offers");
+  const { ranking } = compared;
+  const offerResult = (id: number) => {
+    const offer = compared.offers.find((candidate) => candidate.input.id === id);
+    if (!offer?.result) throw new Error("The personal loan comparison example has an invalid offer");
+    return offer.result;
+  };
+  const offerName = (id: number) =>
+    t("tools.personalLoan.compare.offer", { number: formatNumber(locale, id) });
+  const cheapest = offerResult(ranking.cheapestId);
+  const lowestPayment = offerResult(ranking.lowestPaymentId);
+
   const values = {
     amount: euros(PERSONAL_LOAN_EXAMPLE.amount),
     months: formatNumber(locale, PERSONAL_LOAN_EXAMPLE.termMonths),
@@ -80,6 +103,11 @@ export function buildPersonalLoanGuide(locale: Lang) {
     minMonths: formatNumber(locale, PERSONAL_LOAN_LIMITS.minTermMonths),
     maxMonths: formatNumber(locale, PERSONAL_LOAN_LIMITS.maxTermMonths),
     maxRate: pct(PERSONAL_LOAN_LIMITS.maxAnnualRate, 0),
+    cheapestName: offerName(ranking.cheapestId),
+    paymentName: offerName(ranking.lowestPaymentId),
+    cheapest: exact(cheapest.totalRepaid),
+    difference: exact(cheapest.monthlyPayment - lowestPayment.monthlyPayment),
+    extra: exact(ranking.extraOverCheapest[ranking.lowestPaymentId]),
   };
 
   // Without fees: what you borrow plus the interest is what you pay back.
@@ -101,6 +129,13 @@ export function buildPersonalLoanGuide(locale: Lang) {
     { label: tool("annualRate"), value: values.rate },
     { label: guide("labels.aprNoFees"), value: values.apr },
     { label: guide("labels.aprFees"), value: values.aprFees, tone: "negative" },
+  ];
+
+  // The cheapest of the two offers: what it costs each month, in all, and its APR.
+  const comparison: GuideFigure[] = [
+    { label: guide("compareLabels.cheapest"), value: values.cheapest, icon: Wallet },
+    { label: guide("compareLabels.payment"), value: exact(cheapest.monthlyPayment), icon: CalendarClock },
+    { label: guide("compareLabels.apr"), value: pct(cheapest.apr), icon: BadgePercent },
   ];
 
   const monthlyRate = () => variable(t("tools.mortgage.guide.labels.monthlyRate"), ids.fixedRate);
@@ -166,5 +201,5 @@ export function buildPersonalLoanGuide(locale: Lang) {
     assumption("Limits", ids.limits),
   ];
 
-  return { values, noFees, fees, rates, formulas, notes, assumptions };
+  return { values, noFees, fees, rates, comparison, formulas, notes, assumptions };
 }

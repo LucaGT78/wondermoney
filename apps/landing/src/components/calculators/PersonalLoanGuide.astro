@@ -64,6 +64,14 @@ const related = [
   </section>
 
   <section>
+    <h2>{t(k("compareTitle"))}</h2>
+    <p>{t(k("compareBody1"))}</p>
+    <p>{t(k("compareBody2"), values)}</p>
+    <GuideFigures variant="grid" items={guide.comparison} />
+    <p>{t(k("compareBody3"))}</p>
+  </section>
+
+  <section>
     <h2>{t(k("methodTitle"))}</h2>
     <p>{t(k("methodIntro"))}</p>
     <GuideFormula lines={guide.formulas} label={t(k("methodFormulasLabel"))} />

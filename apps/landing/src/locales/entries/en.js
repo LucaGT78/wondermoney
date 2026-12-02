@@ -3366,10 +3366,10 @@ self.__WM_TRANSLATIONS__.en = {
     "personalLoan": {
       "title": "Personal Loan Calculator",
       "shortName": "Personal loan",
-      "description": "Work out the monthly payment, the total cost and an estimated APR of a personal loan, fees included, with the full monthly schedule.",
-      "pageTitle": "Personal loan calculator: monthly payment, cost and APR",
-      "pageDescription": "Personal loan calculator. Enter the amount, term, rate and fees to see the monthly payment, the total cost of credit, an estimated APR and the schedule.",
-      "subtitle": "Two loans at the same interest rate can cost very different amounts once the fees are added. Enter the offer you have, fees included, and see what it costs each month and in total. Nothing to sign up for.",
+      "description": "Work out the monthly payment, the total cost and an estimated APR of a personal loan, fees included, with the monthly schedule, and compare offers side by side.",
+      "pageTitle": "Personal loan calculator: payment, APR and offers compared",
+      "pageDescription": "Personal loan calculator. See the payment, the cost and an estimated APR, and compare up to four offers under the same fees.",
+      "subtitle": "Two loans at the same interest rate can cost very different amounts once the fees are added. Enter the offer you have, fees included, see what it costs each month and in total, and put up to four offers side by side under the same fees. Nothing to sign up for.",
       "amount": "Amount borrowed",
       "amountHelp": "What the lender lends you, before any fees are taken off.",
       "termMonths": "Term",
@@ -3479,7 +3479,49 @@ self.__WM_TRANSLATIONS__.en = {
         "assumptionLimitsTerm": "Limits",
         "methodRoundingTerm": "Rounding",
         "methodPrivacyTerm": "Privacy",
-        "methodFormulasLabel": "Formulas"
+        "methodFormulasLabel": "Formulas",
+        "compareTitle": "Comparing offers without comparing different things",
+        "compareBody1": "An offer is only cheaper than another if both are worked out the same way: the same amount borrowed, and the same costs counted. That is why the comparison above shares the amount, the upfront fees and the monthly fees and insurance, and asks only for what really differs between lenders: the rate and the term.",
+        "compareBody2": "The term is what usually splits them: a longer term lowers the payment and raises the total. In the two offers above, {{paymentName}} is {{difference}} cheaper each month and {{extra}} dearer in all than {{cheapestName}}.",
+        "compareBody3": "The APR settles it. Two offers for the same amount, the same term and the same fees can be ranked by APR alone: the lower one costs less. With different terms or fees, read the APR and the total together, and the total is what you pay.",
+        "compareLabels": {
+          "cheapest": "Lowest total",
+          "payment": "Payment",
+          "apr": "APR"
+        }
+      },
+      "compare": {
+        "title": "Compare offers side by side",
+        "description": "Enter two to four offers for the same amount. Each one is worked out with the same fees and insurance, so what is left between them is what the rate and the term cost.",
+        "sharedNote": "The amount, the upfront fees and the monthly fees and insurance are the ones above, assumed for every offer. An offer that charges different fees can bring its own.",
+        "offer": "Offer {{number}}",
+        "label": "Lender or offer",
+        "labelPlaceholder": "Name it (optional)",
+        "ownFees": "This offer charges different fees",
+        "ownFeesHelp": "Its own upfront and monthly fees, instead of the ones above.",
+        "add": "Add offer",
+        "max": "Up to {{max}} offers.",
+        "remove": "Remove {{name}}",
+        "headerDetail": "{{rate}} · {{months}} months",
+        "rows": {
+          "figure": "Figure",
+          "monthlyPayment": "Monthly payment",
+          "apr": "Estimated APR",
+          "totalInterest": "Total interest",
+          "totalFees": "Total fees",
+          "totalRepaid": "Total paid"
+        },
+        "badgeCheapest": "Cheapest in all",
+        "badgeLowestPayment": "Lowest payment",
+        "summaryCheapest": "{{name}} costs the least in all: {{total}}.",
+        "summaryPayment": "{{name}} has the lowest payment, {{payment}} a month, and costs {{extra}} more in all.",
+        "summaryBoth": "{{name}} has the lowest payment and the lowest total: {{payment}} a month, {{total}} in all.",
+        "note": "Every offer goes through the same calculation as the calculator above, fees included, and the APR is an estimate. Offers for another amount or with a variable rate don't compare this way: read each lender's written offer before you sign.",
+        "rate": "Offer rate",
+        "term": "Offer term",
+        "errors": {
+          "incomplete": "The comparison appears once the amount and every offer have a valid value."
+        }
       }
     },
     "savingsCertificates": {

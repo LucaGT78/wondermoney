@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { PERSONAL_LOAN_EXAMPLE, computePersonalLoan } from "@/lib/calculators/personalLoan"
+import {
+	PERSONAL_LOAN_COMPARISON_EXAMPLE,
+	computeLoanComparison,
+} from "@/lib/calculators/personalLoanComparison"
 import { formatMoney } from "@/lib/numberFormat"
 import { SUPPORTED_LANGS } from "@/lib/routes"
 import { formulaHrefs } from "./guideBlocks"
@@ -18,7 +22,7 @@ describe("personal loan guide content", () => {
 	it.each(SUPPORTED_LANGS)("builds every term, figure and formula in %s", (lang) => {
 		const guide = buildPersonalLoanGuide(lang)
 		expectTerms([...guide.notes, ...guide.assumptions])
-		expectFigures([...guide.noFees, ...guide.fees, ...guide.rates])
+		expectFigures([...guide.noFees, ...guide.fees, ...guide.rates, ...guide.comparison])
 		expectFormulaLinks(guide.formulas, [...guide.notes, ...guide.assumptions])
 		expect(guide.formulas).toHaveLength(4)
 		expect(formulaHrefs(guide.formulas).length).toBeGreaterThanOrEqual(15)
@@ -45,6 +49,31 @@ describe("personal loan guide content", () => {
 		expect(guide.fees.map((figure) => figure.value)).toEqual(
 			[withFees.amountReceived, withFees.monthlyPayment, withFees.totalCostOfCredit].map(money),
 		)
+	})
+
+	it.each(SUPPORTED_LANGS)("takes the comparison's figures from the same offers in %s", (lang) => {
+		const guide = buildPersonalLoanGuide(lang)
+		const money = (value: number) => formatMoney(lang, value, { decimals: 2 })
+		const compared = computeLoanComparison({
+			amount: PERSONAL_LOAN_EXAMPLE.amount,
+			upfrontFees: PERSONAL_LOAN_EXAMPLE.upfrontFees,
+			monthlyFees: PERSONAL_LOAN_EXAMPLE.monthlyFees,
+			offers: PERSONAL_LOAN_COMPARISON_EXAMPLE.offers,
+		})
+		const ranking = compared.ranking!
+		const cheapest = compared.offers.find((offer) => offer.input.id === ranking.cheapestId)!.result!
+		const lowestPayment = compared.offers.find((offer) => offer.input.id === ranking.lowestPaymentId)!.result!
+
+		expect(guide.comparison.slice(0, 2).map((figure) => figure.value)).toEqual([
+			money(cheapest.totalRepaid),
+			money(cheapest.monthlyPayment),
+		])
+		expect(guide.comparison[2].value).toMatch(/%$/)
+		// The offer with the lowest payment is the dearer one, and the guide says by how much.
+		expect(ranking.cheapestId).not.toBe(ranking.lowestPaymentId)
+		expect(guide.values.difference).toBe(money(cheapest.monthlyPayment - lowestPayment.monthlyPayment))
+		expect(guide.values.extra).toBe(money(ranking.extraOverCheapest[ranking.lowestPaymentId]))
+		expect(guide.values.cheapestName).not.toBe(guide.values.paymentName)
 	})
 
 	it("adds up the way the figures say", () => {

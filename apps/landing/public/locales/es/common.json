@@ -3364,10 +3364,10 @@
     "personalLoan": {
       "title": "Simulador de préstamo personal",
       "shortName": "Préstamo personal",
-      "description": "Calcula la cuota, el coste total y una estimación de la TAE de un préstamo personal, con comisiones, y consulta el cuadro mes a mes.",
-      "pageTitle": "Simulador de préstamo personal: cuota, coste total y TAE",
-      "pageDescription": "Simulador de préstamo personal. Introduce el importe, el plazo, el tipo y las comisiones y ve la cuota, el coste total, la TAE estimada y el cuadro mensual.",
-      "subtitle": "Dos préstamos con el mismo tipo de interés pueden costar cantidades muy distintas cuando se suman las comisiones. Introduce la oferta que tienes, con sus comisiones, y mira cuánto cuesta al mes y en total. Sin registro.",
+      "description": "Calcula la cuota, el coste total y una TAE estimada de un préstamo personal, comisiones incluidas, con el cuadro mensual y la comparación de ofertas.",
+      "pageTitle": "Simulador de préstamo personal: cuota, TAE y ofertas",
+      "pageDescription": "Simulador de préstamo personal. Mira la cuota, el coste total y una TAE estimada de una oferta y compara hasta cuatro ofertas con las mismas comisiones.",
+      "subtitle": "Dos préstamos con el mismo tipo de interés pueden costar cantidades muy distintas cuando se suman las comisiones. Introduce la oferta que tienes, con sus comisiones, mira cuánto cuesta al mes y en total, y compara hasta cuatro ofertas con las mismas comisiones. Sin registro.",
       "amount": "Importe del préstamo",
       "amountHelp": "Lo que te presta la entidad, antes de descontar ninguna comisión.",
       "termMonths": "Plazo",
@@ -3477,7 +3477,49 @@
         "assumptionLimitsTerm": "Límites",
         "methodRoundingTerm": "Redondeo",
         "methodPrivacyTerm": "Privacidad",
-        "methodFormulasLabel": "Fórmulas"
+        "methodFormulasLabel": "Fórmulas",
+        "compareTitle": "Comparar ofertas sin comparar cosas distintas",
+        "compareBody1": "Una oferta solo es más barata que otra si las dos se calculan igual: el mismo importe y los mismos costes contados. Por eso la comparación de arriba parte del mismo importe, de las mismas comisiones iniciales y de las mismas comisiones y seguros mensuales, y solo pregunta aquello en lo que las entidades difieren: el tipo y el plazo.",
+        "compareBody2": "El plazo es lo que suele separarlas: un plazo más largo baja la cuota y sube el total. En las dos ofertas de arriba, {{paymentName}} cuesta {{difference}} menos al mes y {{extra}} más en total que {{cheapestName}}.",
+        "compareBody3": "La TAE desempata. Dos ofertas para el mismo importe, el mismo plazo y las mismas comisiones se comparan por la TAE: la más baja cuesta menos. Con plazos o comisiones distintas, lea la TAE y el total juntos: el total es lo que paga.",
+        "compareLabels": {
+          "cheapest": "Total más bajo",
+          "payment": "Cuota",
+          "apr": "TAE"
+        }
+      },
+      "compare": {
+        "title": "Comparar ofertas lado a lado",
+        "description": "Introduzca de dos a cuatro ofertas para el mismo importe. Todas se calculan con las mismas comisiones y seguros, así que lo que queda entre ellas es lo que cuestan el tipo y el plazo.",
+        "sharedNote": "El importe, las comisiones iniciales y las comisiones y seguros mensuales son los de arriba, para todas las ofertas. Una oferta con comisiones distintas puede indicar las que cobra.",
+        "offer": "Oferta {{number}}",
+        "label": "Entidad u oferta",
+        "labelPlaceholder": "Póngale un nombre (opcional)",
+        "ownFees": "Esta oferta tiene comisiones distintas",
+        "ownFeesHelp": "Las comisiones iniciales y mensuales que cobra, en lugar de las de arriba.",
+        "add": "Añadir oferta",
+        "max": "Hasta {{max}} ofertas.",
+        "remove": "Quitar {{name}}",
+        "headerDetail": "{{rate}} · {{months}} meses",
+        "rows": {
+          "figure": "Indicador",
+          "monthlyPayment": "Cuota mensual",
+          "apr": "TAE estimada",
+          "totalInterest": "Total de intereses",
+          "totalFees": "Total de comisiones",
+          "totalRepaid": "Total que paga"
+        },
+        "badgeCheapest": "Más barata en total",
+        "badgeLowestPayment": "Cuota más baja",
+        "summaryCheapest": "{{name}} es la que menos cuesta en total: {{total}}.",
+        "summaryPayment": "{{name}} tiene la cuota más baja, {{payment}} al mes, y cuesta {{extra}} más en total.",
+        "summaryBoth": "{{name}} tiene la cuota más baja y el total más bajo: {{payment}} al mes, {{total}} en total.",
+        "note": "Todas las ofertas pasan por el mismo cálculo que el simulador de arriba, comisiones incluidas, y la TAE es una estimación. Las ofertas para otro importe o con tipo variable no se comparan así: lea la oferta por escrito de cada entidad antes de firmar.",
+        "rate": "Tipo de la oferta",
+        "term": "Plazo de la oferta",
+        "errors": {
+          "incomplete": "La comparación aparece cuando el importe y todas las ofertas tienen un valor válido."
+        }
       }
     },
     "savingsCertificates": {

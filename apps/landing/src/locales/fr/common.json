@@ -3364,10 +3364,10 @@
     "personalLoan": {
       "title": "Simulateur de prêt personnel",
       "shortName": "Prêt personnel",
-      "description": "Calculez la mensualité, le coût total et une estimation du TAEG d'un prêt personnel, frais compris, avec le tableau mois par mois.",
-      "pageTitle": "Simulateur de prêt personnel : mensualité, coût et TAEG",
-      "pageDescription": "Simulateur de prêt personnel. Saisissez le montant, la durée, le taux et les frais pour voir la mensualité, le coût total, le TAEG estimé et le tableau mensuel.",
-      "subtitle": "Deux prêts au même taux d'intérêt peuvent coûter des sommes très différentes une fois les frais ajoutés. Saisissez l'offre que vous avez, frais compris, et voyez ce qu'elle coûte chaque mois et au total. Sans inscription.",
+      "description": "Calculez la mensualité, le coût total et un TAEG estimé d'un prêt personnel, frais compris, avec le tableau mensuel et la comparaison des offres.",
+      "pageTitle": "Simulateur de prêt personnel : mensualité, TAEG et offres",
+      "pageDescription": "Simulateur de prêt personnel. Voyez la mensualité, le coût total et un TAEG estimé d'une offre, et comparez jusqu'à quatre offres aux mêmes frais.",
+      "subtitle": "Deux prêts au même taux d'intérêt peuvent coûter des sommes très différentes une fois les frais ajoutés. Saisissez l'offre que vous avez, frais compris, voyez ce qu'elle coûte chaque mois et au total, et comparez jusqu'à quatre offres aux mêmes frais. Sans inscription.",
       "amount": "Montant emprunté",
       "amountHelp": "Ce que le prêteur vous prête, avant déduction des frais.",
       "termMonths": "Durée",
@@ -3477,7 +3477,49 @@
         "assumptionLimitsTerm": "Limites",
         "methodRoundingTerm": "Arrondis",
         "methodPrivacyTerm": "Confidentialité",
-        "methodFormulasLabel": "Formules"
+        "methodFormulasLabel": "Formules",
+        "compareTitle": "Comparer des offres sans comparer autre chose",
+        "compareBody1": "Une offre n'est moins chère qu'une autre que si les deux sont calculées de la même façon : le même montant emprunté et les mêmes coûts comptés. C'est pourquoi la comparaison ci-dessus part du même montant, des mêmes frais initiaux et des mêmes frais et de la même assurance mensuels, et ne demande que ce qui diffère vraiment d'un prêteur à l'autre : le taux et la durée.",
+        "compareBody2": "C'est la durée qui les sépare le plus souvent : une durée plus longue baisse la mensualité et monte le total. Sur les deux offres ci-dessus, {{paymentName}} coûte {{difference}} de moins par mois et {{extra}} de plus au total que {{cheapestName}}.",
+        "compareBody3": "Le TAEG tranche. Deux offres de même montant, de même durée et aux mêmes frais se comparent par le TAEG : la plus basse coûte moins. Avec des durées ou des frais différents, lisez le TAEG et le total ensemble : le total, c'est ce que vous payez.",
+        "compareLabels": {
+          "cheapest": "Total le plus bas",
+          "payment": "Mensualité",
+          "apr": "TAEG"
+        }
+      },
+      "compare": {
+        "title": "Comparez les offres côte à côte",
+        "description": "Saisissez deux à quatre offres pour le même montant. Toutes sont calculées avec les mêmes frais et la même assurance : ce qui reste entre elles, c'est ce que coûtent le taux et la durée.",
+        "sharedNote": "Le montant, les frais initiaux et les frais et l'assurance mensuels sont ceux d'en haut, pour toutes les offres. Une offre aux frais différents peut indiquer les siens.",
+        "offer": "Offre {{number}}",
+        "label": "Prêteur ou offre",
+        "labelPlaceholder": "Donnez-lui un nom (facultatif)",
+        "ownFees": "Cette offre a des frais différents",
+        "ownFeesHelp": "Ses frais initiaux et mensuels, au lieu de ceux d'en haut.",
+        "add": "Ajouter une offre",
+        "max": "Jusqu'à {{max}} offres.",
+        "remove": "Retirer {{name}}",
+        "headerDetail": "{{rate}} · {{months}} mois",
+        "rows": {
+          "figure": "Indicateur",
+          "monthlyPayment": "Mensualité",
+          "apr": "TAEG estimé",
+          "totalInterest": "Total des intérêts",
+          "totalFees": "Total des frais",
+          "totalRepaid": "Total payé"
+        },
+        "badgeCheapest": "La moins chère au total",
+        "badgeLowestPayment": "Mensualité la plus basse",
+        "summaryCheapest": "{{name}} coûte le moins au total : {{total}}.",
+        "summaryPayment": "{{name}} a la mensualité la plus basse, {{payment}} par mois, et coûte {{extra}} de plus au total.",
+        "summaryBoth": "{{name}} a la mensualité la plus basse et le total le plus bas : {{payment}} par mois, {{total}} au total.",
+        "note": "Chaque offre passe par le même calcul que le simulateur ci-dessus, frais compris, et le TAEG est une estimation. Une offre d'un autre montant ou à taux variable ne se compare pas ainsi : lisez l'offre écrite de chaque prêteur avant de signer.",
+        "rate": "Taux de l'offre",
+        "term": "Durée de l'offre",
+        "errors": {
+          "incomplete": "La comparaison s'affiche dès que le montant et chaque offre ont une valeur valide."
+        }
       }
     },
     "savingsCertificates": {
