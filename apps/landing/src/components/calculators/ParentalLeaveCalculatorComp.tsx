@@ -12,6 +12,7 @@ import {
   PARENTAL_LEAVE_REGIMES,
   computeParentalLeave,
   findParentalLeaveArrangement,
+  partTimeAvailableFor,
   type ParentalLeaveArrangementId,
   type ParentalLeaveFlexibility,
   type ParentalLeaveInput,
@@ -66,7 +67,9 @@ function ParentalLeaveCalculator() {
   const valid = calculation.ok;
   const errors = calculation.ok ? {} : calculation.errors;
   const result = calculation.ok ? calculation.result : null;
-  const partTimeAvailable = findParentalLeaveArrangement(input.arrangement).days > 120;
+  // Every arrangement that runs past day 120 — the days a multiple birth adds included — may be
+  // taken with part-time work, so the option has to follow the children too.
+  const partTimeAvailable = partTimeAvailableFor(findParentalLeaveArrangement(input.arrangement), input.children);
 
   useEffect(() => {
     if (input === PARENTAL_LEAVE_EXAMPLE || !valid || used.current) return;
@@ -260,23 +263,30 @@ function ParentalLeaveCalculator() {
               <p className="text-xs text-muted-foreground">{t(k("result.tableNote"))}</p>
             </div>
             <div className="space-y-2 rounded-md bg-muted p-3 text-sm text-muted-foreground">
-              <p>
+              <p id="parentalLeave-benefit">
                 {t(k("result.benefitNote"), {
-                  motherDaily: money(result.mother.dailyCents),
-                  fatherDaily: money(result.father.dailyCents),
+                  motherDaily: money(result.mother.arrangementDailyCents),
+                  motherFullDaily: money(result.mother.fullDailyCents),
+                  fatherDaily: money(result.father.fullDailyCents),
                 })}
               </p>
-              {(result.mother.capped || result.father.capped) && (
-                <p id="parentalLeave-ceiling">{t(k("result.capped"), { ceiling: money(result.mother.ceilingCents) })}</p>
-              )}
-              {(result.mother.dailyCents === result.minimumDailyCents ||
-                result.father.dailyCents === result.minimumDailyCents) && (
+              {(result.mother.arrangementDailyCents === result.minimumDailyCents ||
+                result.father.fullDailyCents === result.minimumDailyCents) && (
                 <p id="parentalLeave-floor">{t(k("result.floor"), { minimum: money(result.minimumDailyCents) })}</p>
               )}
               {(result.mother.regime === "social" || result.father.regime === "social") && (
                 <p id="parentalLeave-social">{t(k("result.social"), { amount: money(result.socialDailyCents) })}</p>
               )}
-              {result.partTime && <p id="parentalLeave-partTime">{t(k("result.partTime"))}</p>}
+              {result.partTime && (
+                <p id="parentalLeave-partTime">
+                  {t(k("result.partTime"), {
+                    days: String(result.partTimeWindowDays),
+                    halfDays: String(result.partTimeWindowDays * 2),
+                  })}
+                </p>
+              )}
+              {result.mother.leaveDays + result.father.leaveDays + result.mother.partTimeDays / 2 + result.father.partTimeDays / 2 >
+                result.totalDays && <p id="parentalLeave-days-overlap">{t(k("result.daysOverlap"))}</p>}
               {result.children > 1 && (
                 <p id="parentalLeave-multiple">
                   {t(k("result.multiple"), { days: String(result.multipleDays) })}

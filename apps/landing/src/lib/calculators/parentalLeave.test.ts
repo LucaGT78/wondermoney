@@ -5,6 +5,8 @@ import {
 	PARENTAL_LEAVE_INPUT_LIMITS,
 	PARENTAL_LEAVE_RULES_2026,
 	computeParentalLeave,
+	findParentalLeaveArrangement,
+	partTimeAvailableFor,
 	validateParentalLeave,
 	type ParentalLeaveInput,
 } from "./parentalLeave";
@@ -20,7 +22,7 @@ const mother = (result: ReturnType<typeof run>) => result.mother.benefitCents;
 const father = (result: ReturnType<typeof run>) => result.father.benefitCents;
 
 describe("parental leave rules of 2026", () => {
-	it("keeps the IAS, the floor, the ceiling and the compulsory days the law sets", () => {
+	it("keeps the IAS, the floor and the compulsory days the law sets", () => {
 		expect(PARENTAL_LEAVE_RULES_2026.year).toBe(2026);
 		expect(PARENTAL_LEAVE_RULES_2026.iasCents).toBe(53_713);
 		expect(PARENTAL_LEAVE_RULES_2026.motherCompulsoryDays).toBe(42);
@@ -28,8 +30,6 @@ describe("parental leave rules of 2026", () => {
 		expect(PARENTAL_LEAVE_RULES_2026.fatherOptionalDays).toBe(7);
 		// 80% of a 30th of the IAS is 14,32 euros: the daily minimum of art. 38.
 		expect(run({ motherReference: 300 }).minimumDailyCents).toBe(1_432);
-		// 12 times the IAS a month is 6 445,56 euros: the ceiling of the contribution base.
-		expect(run().mother.ceilingCents).toBe(644_556);
 	});
 
 	it("names one arrangement per rate of art. 30 and no other", () => {
@@ -65,16 +65,36 @@ describe("the length of the leave", () => {
 		expect(run({ arrangement: "days120", children: 4 }).multipleDays).toBe(90);
 	});
 
-	it("grows by 30 days when the 30 days after day 120 are taken with part-time work", () => {
+	it("grows by one day for each of the leave's days after day 120 taken with part-time work", () => {
 		const fullTime = run({ arrangement: "shared180" });
 		const partTime = run({ arrangement: "shared180", flexibility: "partTime" });
 		expect(fullTime.partTimeAvailable).toBe(true);
 		expect(partTime.partTime).toBe(true);
-		expect(days(partTime)).toBe(days(fullTime) + 30);
-		// The mother holds the days after day 120 in the 150 + 30 arrangement, so the window is hers.
-		// 30 days of leave become 60 half-days.
+		// Art. 30 n.º 2 lets the parents halve "os restantes dias da licença" after day 120 — the
+		// 60 of a 180-day arrangement, not 30 — so the leave runs to 240 days.
+		expect(days(partTime)).toBe(240);
+		expect(days(partTime)).toBe(days(fullTime) + 60);
+		// Days 121 to 150 are the mother's and 151 to 180 the father's: 60 half-days each.
 		expect(partTime.mother.partTimeDays).toBe(60);
-		expect(partTime.father.partTimeDays).toBe(0);
+		expect(partTime.father.partTimeDays).toBe(60);
+	});
+
+	it("takes the days a multiple birth adds into the part-time window", () => {
+		// 120 days and twins: her 120 days plus the 30 the second child adds run to day 150, so all
+		// 30 of them may be halved and the leave lasts 180 days.
+		const twins = run({ arrangement: "days120", children: 2, flexibility: "partTime" });
+		expect(twins.partTimeAvailable).toBe(true);
+		expect(days(twins)).toBe(180);
+		expect(twins.mother.partTimeDays).toBe(60);
+		// 180 days and twins: 210 days of leave, 90 of them in the window, so 300 days in all.
+		expect(days(run({ arrangement: "shared180", children: 2, flexibility: "partTime" }))).toBe(300);
+	});
+
+	it("knows before computing whether the window exists at all", () => {
+		expect(partTimeAvailableFor(findParentalLeaveArrangement("days120"), 1)).toBe(false);
+		expect(partTimeAvailableFor(findParentalLeaveArrangement("days120"), 2)).toBe(true);
+		expect(partTimeAvailableFor(findParentalLeaveArrangement("days150"), 1)).toBe(true);
+		expect(partTimeAvailableFor(findParentalLeaveArrangement("shared180Long"), 1)).toBe(true);
 	});
 
 	it("has no days after day 120 to take part-time in the 120-day arrangement", () => {
@@ -98,7 +118,7 @@ describe("the rate of each arrangement", () => {
 	it("pays the father's exclusive 35 days in full whatever the arrangement", () => {
 		for (const arrangement of ["days120", "days150", "shared150", "shared180"] as const) {
 			const result = run({ arrangement });
-			expect(result.father.dailyCents, arrangement).toBe(5_000);
+			expect(result.father.fullDailyCents, arrangement).toBe(5_000);
 		}
 		expect(run({ arrangement: "days120" }).father.benefitCents).toBe(35 * 5_000);
 		expect(run({ arrangement: "days150" }).father.benefitCents).toBe(35 * 5_000);
@@ -108,21 +128,21 @@ describe("the rate of each arrangement", () => {
 		expect(father(run({ arrangement: "shared180Long" }))).toBe(35 * 5_000 + 60 * 4_500);
 	});
 
-	it("caps the reference remuneration at 12 times the IAS", () => {
-		const capped = run({ motherReference: 9_000 });
-		expect(capped.mother.capped).toBe(true);
-		expect(capped.mother.referenceCents).toBe(644_556);
-		// 21 485 cents a day, and no more, whatever she earns above the ceiling.
-		expect(capped.mother.dailyCents).toBe(21_485);
-		expect(run({ motherReference: 20_000 }).mother.dailyCents).toBe(21_485);
-		expect(run({ motherReference: 6_445.56 }).mother.capped).toBe(false);
+	it("puts no ceiling on the reference remuneration", () => {
+		// DL 91/2009 art. 28 defines the RR as the 6/180 average of the pay and sets no maximum;
+		// art. 38 sets a minimum only. 9 000 euros a month is 300 a day, times the 120 days.
+		const high = run({ arrangement: "days120", motherReference: 9_000 });
+		expect(high.mother.referenceCents).toBe(900_000);
+		expect(high.mother.arrangementDailyCents).toBe(30_000);
+		expect(high.mother.benefitCents).toBe(3_600_000);
+		expect(run({ arrangement: "days120", motherReference: 20_000 }).mother.arrangementDailyCents).toBe(66_667);
 	});
 
 	it("never pays less than 14,32 euros a day in the general regime", () => {
-		expect(run({ motherReference: 300 }).mother.dailyCents).toBe(1_432);
-		expect(run({ motherReference: 300, arrangement: "days150" }).mother.dailyCents).toBe(1_432);
+		expect(run({ motherReference: 300 }).mother.arrangementDailyCents).toBe(1_432);
+		expect(run({ motherReference: 300, arrangement: "days150" }).mother.arrangementDailyCents).toBe(1_432);
 		// Above the floor, the day is the rate applied to the reference pay.
-		expect(run({ motherReference: 2_000, arrangement: "days150" }).mother.dailyCents).toBe(5_333);
+		expect(run({ motherReference: 2_000, arrangement: "days150" }).mother.arrangementDailyCents).toBe(5_333);
 	});
 
 	it("halves the day of a part-time day against the same day full time", () => {
@@ -141,13 +161,13 @@ describe("the social protection tiers", () => {
 		const social = (patch: Partial<ParentalLeaveInput> = {}) =>
 			run({ motherRegime: "social", fatherRegime: "social", motherReference: 0, fatherReference: 0, ...patch });
 		// art. 57: 80% for the 120 days, 64% for the 150, 80% for the 150 shared, 66% for the 180.
-		expect(social({ arrangement: "days120" }).mother.dailyCents).toBe(1_432);
-		expect(social({ arrangement: "days150" }).mother.dailyCents).toBe(1_146);
-		expect(social({ arrangement: "shared150" }).mother.dailyCents).toBe(1_432);
-		expect(social({ arrangement: "shared180" }).mother.dailyCents).toBe(1_182);
-		expect(social({ arrangement: "shared180Long" }).mother.dailyCents).toBe(1_182);
+		expect(social({ arrangement: "days120" }).mother.arrangementDailyCents).toBe(1_432);
+		expect(social({ arrangement: "days150" }).mother.arrangementDailyCents).toBe(1_146);
+		expect(social({ arrangement: "shared150" }).mother.arrangementDailyCents).toBe(1_432);
+		expect(social({ arrangement: "shared180" }).mother.arrangementDailyCents).toBe(1_182);
+		expect(social({ arrangement: "shared180Long" }).mother.arrangementDailyCents).toBe(1_182);
 		// art. 58: the father's exclusive period is 80% of a 30th of the IAS.
-		expect(social({ arrangement: "days150" }).father.dailyCents).toBe(1_432);
+		expect(social({ arrangement: "days150" }).father.fullDailyCents).toBe(1_432);
 	});
 
 	it("gives the same amount whatever a social-tier parent earns", () => {
@@ -170,6 +190,28 @@ describe("the household, month by month", () => {
 		expect(result.months[4]).toMatchObject({ fromDay: 121, toDay: 150 });
 		expect(result.months.reduce((sum, row) => sum + row.benefitCents, 0)).toBe(result.householdBenefitCents);
 		expect(result.householdBenefitCents).toBe(mother(result) + father(result));
+	});
+
+	it("adds the household total as the sum of its month rows, in every case", () => {
+		// The guide states the household as the sum of the table's rows: the two must agree even
+		// when the days pay different rates, as a multiple birth and a part-time window make them.
+		const patches: Array<Partial<ParentalLeaveInput>> = [
+			{},
+			{ children: 2 },
+			{ arrangement: "shared180", children: 2 },
+			{ arrangement: "shared180Long", children: 2 },
+			{ arrangement: "shared180Long", flexibility: "partTime" },
+			{ arrangement: "shared180", children: 3, flexibility: "partTime" },
+			{ motherRegime: "social", fatherRegime: "social", motherReference: 0, fatherReference: 0 },
+		];
+		for (const patch of patches) {
+			const result = run(patch);
+			const rows = result.months.reduce((total, row) => total + row.benefitCents, 0);
+			expect(rows, JSON.stringify(patch)).toBe(result.householdBenefitCents);
+			expect(result.householdBenefitCents, JSON.stringify(patch)).toBe(
+				result.mother.benefitCents + result.father.benefitCents,
+			);
+		}
 	});
 
 	it("pays both parents in the first month and only one while the other is back at work", () => {
