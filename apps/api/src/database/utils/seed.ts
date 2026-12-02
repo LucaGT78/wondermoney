@@ -2,6 +2,9 @@ import { createHash } from 'node:crypto';
 
 import { startOfDay } from 'date-fns';
 
+import { parseDatabaseUrl } from '@config/database-target';
+import { isLocalDbHost } from '@config/local-db-guard';
+
 const DEFAULT_SEED_RANDOM_SEED = 'wondermoney-seed';
 
 function parseSeedReferenceDate(): Date {
@@ -67,12 +70,41 @@ export function requireSeedDependency<T>(value: null | T | undefined, label: str
 }
 
 const DEFAULT_SEED_PASSWORD = 'Seed-User-Password-1!';
+const LOCAL_DEV_ENVIRONMENTS = new Set(['development', 'test']);
+const SEED_ENV_KEYS = ['NODE_ENV', 'APP_ENV', 'DEPLOY_ENV'] as const;
+const SEED_DB_HOST_KEYS = ['DB_HOST', 'MIKRO_ORM_HOST'] as const;
+const SEED_DB_URL_KEYS = ['DATABASE_URL', 'MIKRO_ORM_CLIENT_URL'] as const;
 
-/** Dev password for the better-auth credential user created for a seeded Appuser, so the
- *  seeded account can actually sign in via better-auth email/password. Override per-name via
- *  `SEED_ADMIN_PASSWORD` / `SEED_DEMO_PASSWORD` / `SEED_EMPTY_PASSWORD` / `SEED_SCREENSHOTS_PASSWORD` if needed. */
-export function seedPassword(name: 'ADMIN' | 'DEMO' | 'EMPTY' | 'SCREENSHOTS'): string {
-  return seedEnv(`SEED_${name}_PASSWORD`) ?? DEFAULT_SEED_PASSWORD;
+/** Password for the better-auth credential user created for a seeded Appuser, so the seeded
+ *  account can sign in via better-auth email/password. Override per-name via
+ *  `SEED_ADMIN_PASSWORD` / `SEED_DEMO_PASSWORD` / `SEED_EMPTY_PASSWORD` / `SEED_SCREENSHOTS_PASSWORD`.
+ *  Falls back to the repository's development default only in a local development or test
+ *  environment; outside that (production, staging, unset environment, or a non-local database),
+ *  missing or default passwords throw instead of creating an account with a published password. */
+export function seedPassword(
+  name: 'ADMIN' | 'DEMO' | 'EMPTY' | 'SCREENSHOTS',
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): string {
+  const envVar = `SEED_${name}_PASSWORD`;
+  const explicit = seedEnv(envVar, env);
+  const allowDefault = isLocalDevSeedEnvironment(env);
+
+  if (explicit !== undefined) {
+    if (explicit === DEFAULT_SEED_PASSWORD && !allowDefault) {
+      throw new Error(
+        `Refusing to use the published default seed password for ${name} outside a local development/test environment. Set ${envVar} to a unique password.`,
+      );
+    }
+    return explicit;
+  }
+
+  if (!allowDefault) {
+    throw new Error(
+      `Missing ${envVar}: refusing to fall back to the published default seed password outside a local development/test environment. Set ${envVar} explicitly.`,
+    );
+  }
+
+  return DEFAULT_SEED_PASSWORD;
 }
 
 export function seedUuid(scope: string, key: string): string {
@@ -99,8 +131,32 @@ function hashSeed(seed: string): number {
   return hash >>> 0;
 }
 
-function seedEnv(name: string): string | undefined {
-  const value = process.env[name]?.trim();
+function isLocalDevSeedEnvironment(env: Readonly<Record<string, string | undefined>>): boolean {
+  const configuredEnvs = SEED_ENV_KEYS
+    .map((key) => seedEnv(key, env)?.toLowerCase())
+    .filter((value): value is string => value !== undefined);
+
+  if (configuredEnvs.length === 0 || configuredEnvs.some((value) => !LOCAL_DEV_ENVIRONMENTS.has(value))) {
+    return false;
+  }
+
+  for (const key of SEED_DB_HOST_KEYS) {
+    const host = seedEnv(key, env);
+    if (host !== undefined && !isLocalDbHost(host)) return false;
+  }
+
+  for (const key of SEED_DB_URL_KEYS) {
+    const url = seedEnv(key, env);
+    if (url === undefined) continue;
+    const parsed = parseDatabaseUrl(url);
+    if (parsed === null || !isLocalDbHost(parsed.host)) return false;
+  }
+
+  return true;
+}
+
+function seedEnv(name: string, env: Readonly<Record<string, string | undefined>> = process.env): string | undefined {
+  const value = env[name]?.trim();
 
   return value ? value : undefined;
 }
