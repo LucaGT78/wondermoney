@@ -4437,6 +4437,15 @@ self.__WM_TRANSLATIONS__.de = {
         "ruleAmount": "Das Weihnachtsgeld entspricht einem Monatsgehalt und ist bis zum 15. Dezember fällig (Código do Trabalho, Art. 263, Abs. 1).",
         "ruleHiringYear": "Im Jahr der Einstellung wird das Weihnachtsgeld anteilig nach der im Kalenderjahr geleisteten Arbeitszeit gezahlt (Art. 263, Abs. 2). Der Rechner zählt die Kalendertage vom Eintrittsdatum bis zum 31. Dezember; manche Arbeitgeber zählen Monate, was einige Euro Unterschied ergeben kann.",
         "methodPlan": "Das Netto ist zusätzliches Geld, das einmal im Jahr kommt. Am meisten bringt es mit einem Plan: zuerst die Ziele, dann die Ausgaben, die es decken soll."
+      },
+      "annual": {
+        "title": "Beide Sonderzahlungen im Jahr",
+        "intro": "Urlaubsgeld und Weihnachtsgeld kommen aus demselben Gehalt und demselben Eintrittsdatum, deshalb stehen sie hier zusammen: jede für sich und dann die Summe, die auf Ihrem Konto ankommt.",
+        "combined": "Netto beider Sonderzahlungen zusammen",
+        "monthlyLumpSum": "Derselbe Betrag für jeden Monat",
+        "monthlyHelp": "In Zwölfteln ist das der Betrag, den beide Sonderzahlungen zu jedem Monatsgehalt addieren. Als Einmalzahlung ist es dasselbe Jahresnetto, auf die zwölf Monate des Jahres verteilt.",
+        "reconcileNote": "Die Summe ist genau die Addition der beiden Beträge, auf den Cent: jede Sonderzahlung wird für sich einbehalten, mit denselben Tabellen 2026 und denselben 11 % Sozialversicherung.",
+        "worked": "Bei einem Gehalt von {{salary}} im Monat und einem vollen Arbeitsjahr ergibt das Urlaubsgeld {{holiday}} netto und das Weihnachtsgeld {{christmas}} netto. Zusammen sind das {{combined}}, also {{monthly}} für jeden der zwölf Monate."
       }
     },
     "holidayAllowance": {
@@ -4454,6 +4463,15 @@ self.__WM_TRANSLATIONS__.de = {
         "ruleAmount": "Das Urlaubsgeld deckt die Mindestdauer des Urlaubs ab, zusätzlich zur Vergütung für die Urlaubszeit (Código do Trabalho, Art. 264, Abs. 2), und wird vor Urlaubsbeginn gezahlt, sofern nicht schriftlich anders vereinbart (Abs. 3). In einem vollen Jahr entspricht es einem Monatsgehalt.",
         "ruleHiringYear": "Im Eintrittsjahr stehen Ihnen 2 Arbeitstage Urlaub pro vollem Vertragsmonat zu, höchstens 20 Tage (Art. 239, Abs. 1). Der Rechner gewichtet das Urlaubsgeld mit diesen Tagen im Verhältnis zu den 22 Arbeitstagen eines vollen Jahres: 18 Tage ergeben 18/22 eines Monatsgehalts.",
         "methodPlan": "Das Netto ist Geld für die Auszeit. Es hilft, es für die Reise zurückzulegen, mit Ziel und Datum, bevor es ausgegeben ist."
+      },
+      "annual": {
+        "title": "Beide Sonderzahlungen im Jahr",
+        "intro": "Urlaubsgeld und Weihnachtsgeld kommen aus demselben Gehalt und demselben Eintrittsdatum, deshalb stehen sie hier zusammen: jede für sich und dann die Summe, die auf Ihrem Konto ankommt.",
+        "combined": "Netto beider Sonderzahlungen zusammen",
+        "monthlyLumpSum": "Derselbe Betrag für jeden Monat",
+        "monthlyHelp": "In Zwölfteln ist das der Betrag, den beide Sonderzahlungen zu jedem Monatsgehalt addieren. Als Einmalzahlung ist es dasselbe Jahresnetto, auf die zwölf Monate des Jahres verteilt.",
+        "reconcileNote": "Die Summe ist genau die Addition der beiden Beträge, auf den Cent: jede Sonderzahlung wird für sich einbehalten, mit denselben Tabellen 2026 und denselben 11 % Sozialversicherung.",
+        "worked": "Bei einem Gehalt von {{salary}} im Monat und einem vollen Arbeitsjahr ergibt das Urlaubsgeld {{holiday}} netto und das Weihnachtsgeld {{christmas}} netto. Zusammen sind das {{combined}}, also {{monthly}} für jeden der zwölf Monate."
       }
     },
     "allowance": {

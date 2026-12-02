@@ -12,6 +12,11 @@
  *   233-A/2026, n.º 10). Paid in twelfths, each twelfth is withheld autonomously at the effective
  *   rate of the whole allowance (usual practice, Lei n.º 11/2013, art. 3).
  * - Employee Social Security 11%.
+ *
+ * `computeAllowancePair` is the annual view of the two allowances together: it runs
+ * `computeAllowance` once per kind on the same inputs and adds the two results up, so the pair
+ * can never disagree with the two single-allowance figures. It adds no rule of its own and no
+ * figure that is not a sum of the two.
  */
 import {
   EMPLOYEE_SOCIAL_SECURITY_BP,
@@ -76,6 +81,23 @@ export interface AllowanceResult {
   twelfth: (AllowancePayment & { payments: number }) | null;
 }
 
+/** The inputs both allowances share; the page's own kind is not one of them. */
+export type AllowancePairInput = Omit<AllowanceInput, "kind">;
+
+export interface AllowancePairResult {
+  christmas: AllowanceResult;
+  holiday: AllowanceResult;
+  /** The two allowances together: every figure is exactly the sum of the two. */
+  combined: AllowancePayment;
+  /**
+   * The regular monthly equivalent in net cents: paid in twelfths, what the two allowances add to
+   * each monthly salary; paid as a lump sum, the annual total over the 12 months of the year.
+   */
+  monthlyCents: number;
+  /** The monthly figure is the sum of the two twelfths, not the annual total over twelve. */
+  monthlyFromTwelfths: boolean;
+}
+
 const toCents = (euros: number) => Math.round(euros * 100);
 const DAY_MS = 86_400_000;
 
@@ -88,7 +110,7 @@ function parseIsoDate(value: string): Date | null {
   return same && year >= 1900 ? date : null;
 }
 
-export function validateAllowance(input: AllowanceInput): Partial<Record<AllowanceField, AllowanceFieldError>> {
+export function validateAllowance(input: AllowancePairInput): Partial<Record<AllowanceField, AllowanceFieldError>> {
   const errors: Partial<Record<AllowanceField, AllowanceFieldError>> = {};
   const { grossMonthly, dependants } = input;
   if (Number.isNaN(grossMonthly)) errors.grossMonthly = "required";
@@ -180,5 +202,46 @@ export function computeAllowance(input: AllowanceInput) {
       total: { grossCents, withholdingCents, socialSecurityCents, netCents: grossCents - withholdingCents - socialSecurityCents },
       twelfth: { ...each, payments },
     } satisfies AllowanceResult,
+  };
+}
+
+/**
+ * The annual view: both allowances for the same salary, household, schedule and start date, each
+ * from `computeAllowance`, then the total and its regular monthly equivalent. This is the whole of
+ * the difference between the pair and the single allowances, so the two pages of the pair always
+ * print the same figures to the cent.
+ */
+export function computeAllowancePair(input: AllowancePairInput) {
+  const errors = validateAllowance(input);
+  if (Object.keys(errors).length > 0) return { ok: false as const, errors };
+
+  const christmas = computeAllowance({ ...input, kind: "christmas" });
+  const holiday = computeAllowance({ ...input, kind: "holiday" });
+  if (!christmas.ok || !holiday.ok) return { ok: false as const, errors: christmas.ok ? holiday.errors : christmas.errors };
+
+  const both = [christmas.result, holiday.result] as const;
+  const combined: AllowancePayment = {
+    grossCents: both[0].total.grossCents + both[1].total.grossCents,
+    withholdingCents: both[0].total.withholdingCents + both[1].total.withholdingCents,
+    socialSecurityCents: both[0].total.socialSecurityCents + both[1].total.socialSecurityCents,
+    netCents: both[0].total.netCents + both[1].total.netCents,
+  };
+  // In twelfths, each twelfth is withheld and paid on its own, so the monthly figure is the sum of
+  // the two twelfths the person actually receives. As a lump sum there is no twelfth: the same
+  // annual net, set aside evenly, is the total over the twelve months of the year.
+  const monthlyFromTwelfths = input.mode === "twelfths";
+  const monthlyCents = monthlyFromTwelfths
+    ? (christmas.result.twelfth?.netCents ?? 0) + (holiday.result.twelfth?.netCents ?? 0)
+    : Math.round(combined.netCents / 12);
+
+  return {
+    ok: true as const,
+    result: {
+      christmas: christmas.result,
+      holiday: holiday.result,
+      combined,
+      monthlyCents,
+      monthlyFromTwelfths,
+    } satisfies AllowancePairResult,
   };
 }

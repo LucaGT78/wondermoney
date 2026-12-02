@@ -36,6 +36,11 @@ const sources = [
     <GuideFigures items={guide.flow} operators={guide.flowOperators} />
   </section>
   <section>
+    <h2>{t(page("annual.title"))}</h2>
+    <p>{t(page("annual.worked"), guide.values)}</p>
+    <GuideFigures items={guide.annualFlow} operators={guide.annualFlowOperators} />
+  </section>
+  <section>
     <h2>{t(net("methodTitle"))}</h2>
     <GuideTermList items={guide.notes} />
     <h3 class="font-semibold text-foreground">{t(net("finalTitle"))}</h3>

@@ -4435,6 +4435,15 @@
         "ruleAmount": "La paga de Navidad equivale a un mes de salario y se debe pagar antes del 15 de diciembre (Código do Trabalho, art. 263, n.º 1).",
         "ruleHiringYear": "En el año de incorporación, la paga es proporcional al tiempo trabajado en el año natural (art. 263, n.º 2). La calculadora cuenta los días naturales desde la fecha de inicio hasta el 31 de diciembre; algunas empresas cuentan meses, lo que puede variar unos pocos euros.",
         "methodPlan": "El neto es dinero extra que llega una vez al año, así que rinde más con un plan: primero las metas y después los gastos que debe cubrir."
+      },
+      "annual": {
+        "title": "Las dos pagas extras en un año",
+        "intro": "La paga de vacaciones y la de Navidad salen del mismo salario y de la misma fecha de inicio, así que aquí están juntas: cada una por su lado y después el total que llega a tu cuenta.",
+        "combined": "Neto de las dos pagas juntas",
+        "monthlyLumpSum": "El mismo total en cada mes",
+        "monthlyHelp": "En doceavas, esto es lo que las dos pagas suman a cada salario mensual. En un solo pago es el mismo neto anual repartido entre los doce meses del año.",
+        "reconcileNote": "El total es exactamente la suma de los dos importes, al céntimo: cada paga se retiene por separado, con las mismas tablas de 2026 y el mismo 11% de Seguridad Social.",
+        "worked": "Con un salario de {{salary}} al mes y el año completo trabajado, la paga de vacaciones son {{holiday}} netos y la de Navidad {{christmas}} netos. Juntas ponen {{combined}} en tu cuenta, {{monthly}} por cada uno de los doce meses."
       }
     },
     "holidayAllowance": {
@@ -4452,6 +4461,15 @@
         "ruleAmount": "El subsídio de férias cubre la duración mínima de las vacaciones, además de la retribución del periodo de vacaciones (Código do Trabalho, art. 264, n.º 2), y se paga antes de que empiecen, salvo pacto escrito en contrario (n.º 3). En un año completo equivale a un mes de salario.",
         "ruleHiringYear": "En el año de incorporación tienes 2 días hábiles de vacaciones por cada mes completo de contrato, hasta 20 días (art. 239, n.º 1). La calculadora pondera la paga por esos días sobre los 22 días hábiles de un año completo, así que 18 días dan 18/22 de un mes de salario.",
         "methodPlan": "El neto es dinero pensado para descansar, así que conviene reservarlo para el viaje, con un objetivo y una fecha, antes de gastarlo."
+      },
+      "annual": {
+        "title": "Las dos pagas extras en un año",
+        "intro": "La paga de vacaciones y la de Navidad salen del mismo salario y de la misma fecha de inicio, así que aquí están juntas: cada una por su lado y después el total que llega a tu cuenta.",
+        "combined": "Neto de las dos pagas juntas",
+        "monthlyLumpSum": "El mismo total en cada mes",
+        "monthlyHelp": "En doceavas, esto es lo que las dos pagas suman a cada salario mensual. En un solo pago es el mismo neto anual repartido entre los doce meses del año.",
+        "reconcileNote": "El total es exactamente la suma de los dos importes, al céntimo: cada paga se retiene por separado, con las mismas tablas de 2026 y el mismo 11% de Seguridad Social.",
+        "worked": "Con un salario de {{salary}} al mes y el año completo trabajado, la paga de vacaciones son {{holiday}} netos y la de Navidad {{christmas}} netos. Juntas ponen {{combined}} en tu cuenta, {{monthly}} por cada uno de los doce meses."
       }
     },
     "allowance": {

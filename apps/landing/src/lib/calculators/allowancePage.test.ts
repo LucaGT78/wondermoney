@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { buildAllowanceGuide } from "@/components/calculators/salaryGuides";
 import { getToolStaticPaths } from "../pageStaticPaths";
 import { getRelatedContentTools } from "../relatedContentTools";
 import { SUPPORTED_LANGS, resolveToolRouteIdFromLegacy, toLocalizedPath, type Lang } from "../routes";
@@ -83,6 +84,50 @@ describe.each(routeIds)("localized allowance tool page %s", (routeId) => {
       routeId === "toolChristmasAllowance"
         ? "Split the allowance between goals and expenses"
         : "Create a holiday fund from the amount received",
+    );
+  });
+});
+
+// The annual view of the pair lives inside both pages' islands: it adds no route and no tool key,
+// only copy in each page's own namespace, filled from the guide's own figures.
+const annualNamespaces = [
+  ["christmasAllowance", "christmas"],
+  ["holidayAllowance", "holiday"],
+] as const;
+
+describe("the annual view of both allowances", () => {
+  it.each(SUPPORTED_LANGS)("keeps its copy in both page namespaces in %s", (lang) => {
+    for (const [namespace] of annualNamespaces) {
+      const annual = localeCopy(lang, "src", namespace).annual as Record<string, string>;
+      expect(Object.keys(annual).sort()).toEqual([
+        "combined", "intro", "monthlyHelp", "monthlyLumpSum", "reconcileNote", "title", "worked",
+      ]);
+      // Nothing is left to interpolate when the copy reaches the page.
+      for (const text of Object.values(annual)) {
+        if (text === annual.worked) continue;
+        expect(text).not.toMatch(/\{\{/);
+      }
+    }
+  });
+
+  it.each(SUPPORTED_LANGS)("fills the worked example from the guide's figures in %s", (lang) => {
+    for (const [namespace, kind] of annualNamespaces) {
+      const guide = buildAllowanceGuide(lang, kind);
+      const { worked } = localeCopy(lang, "src", namespace).annual as Record<string, string>;
+      const placeholders = worked.match(/\{\{\w+\}\}/g) ?? [];
+      expect(placeholders.length).toBeGreaterThan(0);
+      for (const placeholder of placeholders) {
+        expect(guide.values, `${namespace}: ${placeholder}`).toHaveProperty(placeholder.slice(2, -2));
+        expect(guide.values[placeholder.slice(2, -2)]).not.toBe("");
+      }
+    }
+  });
+
+  it.each(SUPPORTED_LANGS)("works through the same pair on both pages in %s", (lang) => {
+    const christmas = buildAllowanceGuide(lang, "christmas").annualFlow;
+    const holiday = buildAllowanceGuide(lang, "holiday").annualFlow;
+    expect(holiday.map((figure) => [figure.label, figure.value])).toEqual(
+      christmas.map((figure) => [figure.label, figure.value]),
     );
   });
 });
