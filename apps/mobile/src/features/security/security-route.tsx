@@ -1,11 +1,13 @@
 import * as Linking from 'expo-linking'
 import { type Href, usePreventRemove, useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAppLock } from '@/components/providers/app-lock-provider'
 import { useProductRuntime } from '@/components/providers/product-runtime-provider'
+import { useServerSwitch } from '@/components/providers/server-switch-provider'
 import { useProfile } from '@/features/self/use-self-resource'
+import { requestReturnAfterSignIn } from '@/lib/auth/return-after-sign-in'
 import { useConfirmedFeature, usePasskeyAvailable } from '@/lib/server/use-instance'
 
 import type { AppLockFailure } from './app-lock-section'
@@ -16,7 +18,12 @@ import type { PasswordChangeFailure } from './password-change-section'
 import { SecurityScreen } from './security-screen'
 import { useChangePassword } from './use-change-password'
 import { classifyDataExportFailure, isDataExportPreparing, useLatestDataExport, useStartDataExport } from './use-data-export'
-import { classifyDeleteAccountFailure, useDeleteAccount, type DeleteAccountFailure } from './use-delete-account'
+import {
+  classifyDeleteAccountFailure,
+  sessionTooOldForAccountDeletion,
+  useDeleteAccount,
+  type DeleteAccountFailure,
+} from './use-delete-account'
 import { useMfaEnrollment } from './use-mfa-enrollment'
 import { useMfaFactorStatus } from './use-mfa-factor-status'
 import { useMfaUnenroll } from './use-mfa-unenroll'
@@ -24,10 +31,24 @@ import { useAddPasskey, useDeletePasskey, usePasskeys } from './use-passkeys'
 
 export function SecurityRoute() {
   const mutation = useDeleteAccount()
-  const { signOut } = useProductRuntime()
+  const { runtime, signOut, sessionStartedAt } = useProductRuntime()
+  const server = useServerSwitch()?.apiBaseUrl ?? null
   const router = useRouter()
   const { t, i18n } = useTranslation()
   const [outcome, setOutcome] = useState<DeleteAccountFailure | null>(null)
+  const [sessionStale, setSessionStale] = useState(false)
+  const [askForDeleteTotp, setAskForDeleteTotp] = useState(false)
+
+  useEffect(() => {
+    if (!sessionStartedAt) return
+    let active = true
+    void sessionStartedAt()
+      .then((startedAt) => {
+        if (active) setSessionStale(sessionTooOldForAccountDeletion(startedAt))
+      })
+      .catch(() => undefined)
+    return () => { active = false }
+  }, [runtime?.epochId, sessionStartedAt])
 
   const factorStatus = useMfaFactorStatus()
   const enrollment = useMfaEnrollment()
@@ -81,11 +102,19 @@ export function SecurityRoute() {
     <SecurityScreen
       pending={mutation.isPending}
       outcome={outcome}
+      deleteNeedsSignIn={sessionStale || outcome === 'session-not-fresh'}
+      deleteAskForCode={mfaStatus === 'on' || askForDeleteTotp}
       onBack={goBack}
-      onDelete={async () => {
+      onDeleteSignInAgain={() => {
+        if (runtime && server) {
+          requestReturnAfterSignIn({ href: '/settings/security', principalId: runtime.principalId, server })
+        }
+        void signOut()
+      }}
+      onDelete={async (totpCode) => {
         setOutcome(null)
         try {
-          await mutation.mutateAsync()
+          await mutation.mutateAsync(totpCode ? { totpCode } : undefined)
           // Success is 204. Only now do we retire the local session: this advances the
           // session generation, deactivates the authenticated UI, cancels in-flight
           // requests, and clears queries and sensitive local state before signing out.
@@ -93,7 +122,9 @@ export function SecurityRoute() {
         } catch (error) {
           // The account remains intact; surface a specific, honest failure and keep the
           // user signed in. No partial local purge is performed.
-          setOutcome(classifyDeleteAccountFailure(error))
+          const failure = classifyDeleteAccountFailure(error)
+          if (failure === 'totp-required' || failure === 'invalid-totp') setAskForDeleteTotp(true)
+          setOutcome(failure)
         }
       }}
       passkeys={serverPasskeys ? {

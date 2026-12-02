@@ -4050,12 +4050,20 @@
     "acknowledge": "I understand this permanently deletes my account and cannot be undone",
     "deleteAction": "Delete account permanently",
     "deleting": "Deleting account…",
+    "deleteTotpLabel": "Authenticator code",
+    "deleteTotpHint": "From your authenticator app, because two-factor authentication is on.",
+    "deleteStaleSessionTitle": "Sign in again first",
+    "signInAgain": "Sign in again",
     "errors": {
       "unknown": "We could not confirm your account was deleted. Your account is unchanged. Check your connection and try again.",
       "demo": "Account deletion is unavailable in demo mode.",
       "access": "Your session could not authorize this action. Your account is unchanged.",
       "mfa": "Multi-factor authentication is required before deleting your account.",
-      "cancelled": "Account deletion was cancelled. Your account is unchanged."
+      "cancelled": "Account deletion was cancelled. Your account is unchanged.",
+      "session-not-fresh": "For your security, deleting your account needs a recent sign-in. Sign in again now, and WonderMoney brings you back here.",
+      "totp-required": "Enter your authenticator code to continue.",
+      "invalid-totp": "That authenticator code isn't valid. Enter the current one.",
+      "rate-limited": "Too many attempts. Wait a few minutes and try again."
     },
     "passkeys": {
       "heading": "Passkeys",

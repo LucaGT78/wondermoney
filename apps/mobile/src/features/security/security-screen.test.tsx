@@ -228,6 +228,9 @@ describe('SecurityScreen', () => {
     ['access', /could not authorize this action/i],
     ['mfa', /multi-factor authentication is required/i],
     ['cancelled', /deletion was cancelled/i],
+    ['totp-required', /enter your authenticator code/i],
+    ['invalid-totp', /authenticator code isn't valid/i],
+    ['rate-limited', /too many attempts/i],
   ] as const)('surfaces a specific, non-success alert for the %s outcome', async (outcome, pattern) => {
     const { view } = await renderScreen({ outcome })
     const alert = view.getByRole('alert')
@@ -235,6 +238,29 @@ describe('SecurityScreen', () => {
     expect(view.getByText(pattern)).toBeOnTheScreen()
     // No failure may imply the account was deleted.
     expect(view.queryByText(/account (was |has been )?deleted successfully/i)).not.toBeOnTheScreen()
+  })
+
+  it('asks for an authenticator code when required, sends it normalized, and clears it after submit', async () => {
+    const onDelete = jest.fn()
+    const { view } = await renderScreen({ deleteAskForCode: true, onDelete })
+
+    await fireEvent.press(view.getByRole('checkbox'))
+    const input = view.getByLabelText('Authenticator code')
+    await fireEvent.changeText(input, '123 456')
+    await fireEvent.press(view.getByRole('button', { name: 'Delete account permanently' }))
+
+    expect(onDelete).toHaveBeenCalledWith('123456')
+    expect(view.getByLabelText('Authenticator code').props.value).toBe('')
+  })
+
+  it('replaces the delete action with a sign-in-again prompt when the session is stale', async () => {
+    const onDeleteSignInAgain = jest.fn()
+    const { view } = await renderScreen({ deleteNeedsSignIn: true, onDeleteSignInAgain })
+
+    expect(view.queryByRole('button', { name: 'Delete account permanently' })).not.toBeOnTheScreen()
+    expect(view.getByText('Sign in again first')).toBeOnTheScreen()
+    await fireEvent.press(view.getByRole('button', { name: 'Sign in again' }))
+    expect(onDeleteSignInAgain).toHaveBeenCalledTimes(1)
   })
 
   it('renders the two-factor authentication section and forwards its actions', async () => {
