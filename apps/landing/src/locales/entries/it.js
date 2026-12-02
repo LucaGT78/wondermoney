@@ -7304,7 +7304,7 @@ self.__WM_TRANSLATIONS__.it = {
         "toPay": "Ancora da pagare",
         "toReceive": "Da rimborsare",
         "expenseNote": "Le spese di ciascun titolare contano nella sua dichiarazione, più il 50% di quelle delle persone a carico (articolo 78, n.º 14, lettera b)). Insieme contano tutte una volta, con i limiti del nucleo, e ogni limite è la metà in ciascuna dichiarazione separata.",
-        "note": "La congiunta divide il reddito imponibile della coppia per due, applica gli scaglioni a quella metà e moltiplica l'imposta per due (articolo 69). Conviene solo quando i redditi sono diversi: con redditi uguali dà lo stesso. L'aliquota addizionale di solidarietà segue la stessa metà (articolo 68-A, n.º 3)."
+        "note": "La dichiarazione congiunta divide per due i redditi della coppia usati per determinare l’aliquota e raddoppia l’imposta ottenuta (articolo 69). Con IRS Jovem, i redditi esenti contano per l’aliquota, ma si tassa solo la parte imponibile. Confronta i risultati con le esenzioni e deduzioni di ciascun titolare: stipendi lordi uguali non garantiscono lo stesso risultato. L’aliquota addizionale di solidarietà si applica alla metà del reddito imponibile (articolo 68-A, n.º 3)."
       },
       "guide": {
         "exampleTitle": "Esempio pratico",
@@ -7329,7 +7329,7 @@ self.__WM_TRANSLATIONS__.it = {
         "coupleJointCard": "IRS in una dichiarazione congiunta",
         "coupleDifferenceCard": "Differenza",
         "methodJointTerm": "Il quoziente (articolo 69)",
-        "methodJoint": "L'articolo 69 divide per due il reddito imponibile della coppia, applica gli scaglioni dell'articolo 68 a quella metà e moltiplica per due l'imposta; l'aliquota addizionale di solidarietà segue la stessa metà (articolo 68-A, n.º 3). Con redditi uguali dà esattamente lo stesso di due dichiarazioni separate.",
+        "methodJoint": "L’articolo 69 divide per due i redditi della coppia usati per determinare l’aliquota e raddoppia l’imposta ottenuta. Con IRS Jovem, i redditi esenti determinano l’aliquota applicata solo alla parte imponibile. L’aliquota addizionale di solidarietà si applica alla metà del reddito imponibile (articolo 68-A, n.º 3). Confronta la dichiarazione congiunta e quelle separate con i dati reali di entrambi: le scelte IRS Jovem e le deduzioni possono differire anche con stipendi lordi uguali.",
         "methodSeparateTerm": "Dichiarazioni separate (articoli 59 e 78, n.º 14)",
         "methodSeparate": "Nel regime separato ciascuno presenta una dichiarazione con i propri redditi e il 50% dei redditi delle persone a carico (articolo 59, n.º 1); ogni limite che la legge riferisce al nucleo è ridotto a metà (articolo 78, n.º 14, lettera a)) e le percentuali si applicano alle proprie spese più il 50% di quelle delle persone a carico (lettera b)). Anche la detrazione per persona a carico è la metà (n.º 9): 300 € ciascuna.",
         "methodEligibilityTerm": "Chi può sceglierla",

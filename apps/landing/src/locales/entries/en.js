@@ -7304,7 +7304,7 @@ self.__WM_TRANSLATIONS__.en = {
         "toPay": "Still to pay",
         "toReceive": "To be refunded",
         "expenseNote": "Each holder's expenses count in that holder's return, plus 50% of the dependants' (art. 78(14)(b)). Together they all count once, at the household's limits, and each limit is half in each separate return.",
-        "note": "Filing together divides the couple's taxable income by two, applies the brackets to that half and doubles the tax (art. 69). It only pays when the two incomes differ: with equal incomes it comes to the same. The solidarity surcharge follows the same half (art. 68-A(3))."
+        "note": "Joint filing divides the couple’s income used to determine the rate by two and doubles the resulting tax (art. 69). With IRS Jovem, exempt income counts towards the rate, but only taxable income is taxed. Compare the results using each holder’s exemptions and deductions: equal gross pay does not guarantee the same outcome. The solidarity surcharge applies to half the taxable income (art. 68-A(3))."
       },
       "guide": {
         "exampleTitle": "A worked example",
@@ -7329,7 +7329,7 @@ self.__WM_TRANSLATIONS__.en = {
         "coupleJointCard": "IRS in one joint return",
         "coupleDifferenceCard": "Difference",
         "methodJointTerm": "The quotient (art. 69)",
-        "methodJoint": "Art. 69 divides the couple's taxable income by two, applies the art. 68 brackets to that half and doubles the tax; the solidarity surcharge follows the same half (art. 68-A(3)). With equal incomes it gives exactly what two separate returns give.",
+        "methodJoint": "Art. 69 divides the couple’s income used to determine the rate by two and doubles the resulting tax. With IRS Jovem, exempt income determines the rate applied only to taxable income. The solidarity surcharge applies to half the taxable income (art. 68-A(3)). Compare joint and separate filing using both holders’ actual inputs: IRS Jovem elections and deductions can differ even with equal gross pay.",
         "methodSeparateTerm": "Separate returns (arts. 59 and 78(14))",
         "methodSeparate": "In the separate regime each of them files a return with their own income and 50% of the dependants' income (art. 59(1)); each limit the Code ties to the household is halved (art. 78(14)(a)) and the percentages apply to their own expenses plus 50% of the dependants' (art. 78(14)(b)). The dependants' allowance is halved too (art. 78(9)): 300 EUR each.",
         "methodEligibilityTerm": "Who may choose it",

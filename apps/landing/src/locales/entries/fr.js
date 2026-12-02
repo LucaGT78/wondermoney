@@ -7304,7 +7304,7 @@ self.__WM_TRANSLATIONS__.fr = {
         "toPay": "Encore à payer",
         "toReceive": "À rembourser",
         "expenseNote": "Les dépenses de chaque titulaire comptent dans sa déclaration, plus 50 % de celles des personnes à charge (article 78, n.º 14, alinéa b)). Ensemble, elles comptent toutes une fois, avec les plafonds du foyer, et chaque plafond est réduit de moitié dans chaque déclaration séparée.",
-        "note": "La déclaration commune divise le revenu imposable du couple par deux, applique les tranches à cette moitié et multiplie l'impôt par deux (article 69). Elle ne vaut la peine que si les revenus diffèrent : à revenus égaux, le résultat est le même. Le taux additionnel de solidarité suit la même moitié (article 68-A, n.º 3)."
+        "note": "La déclaration commune divise par deux les revenus du couple servant à déterminer le taux et double l’impôt obtenu (article 69). Avec IRS Jovem, les revenus exonérés comptent pour le taux, mais seuls les revenus imposables sont taxés. Comparez les résultats avec les exonérations et déductions de chaque titulaire : des salaires bruts égaux ne garantissent pas le même résultat. Le taux additionnel de solidarité s’applique à la moitié du revenu imposable (article 68-A, n.º 3)."
       },
       "guide": {
         "exampleTitle": "Exemple chiffré",
@@ -7329,7 +7329,7 @@ self.__WM_TRANSLATIONS__.fr = {
         "coupleJointCard": "IRS en une déclaration commune",
         "coupleDifferenceCard": "Différence",
         "methodJointTerm": "Le quotient (article 69)",
-        "methodJoint": "L'article 69 divise le revenu imposable du couple par deux, applique les tranches de l'article 68 à cette moitié et multiplie l'impôt par deux ; le taux additionnel de solidarité suit la même moitié (article 68-A, n.º 3). À revenus égaux, il donne exactement le même résultat que deux déclarations séparées.",
+        "methodJoint": "L’article 69 divise par deux les revenus du couple servant à déterminer le taux et double l’impôt obtenu. Avec IRS Jovem, les revenus exonérés déterminent le taux appliqué uniquement aux revenus imposables. Le taux additionnel de solidarité s’applique à la moitié du revenu imposable (article 68-A, n.º 3). Comparez les déclarations commune et séparées avec les données réelles des deux titulaires : les choix IRS Jovem et les déductions peuvent différer même à salaires bruts égaux.",
         "methodSeparateTerm": "Déclarations séparées (articles 59 et 78, n.º 14)",
         "methodSeparate": "Dans le régime séparé, chacun dépose une déclaration avec ses revenus et 50 % de ceux des personnes à charge (article 59, n.º 1) ; chaque plafond que la loi rattache au foyer est réduit de moitié (article 78, n.º 14, alinéa a)) et les pourcentages s'appliquent à ses dépenses plus 50 % de celles des personnes à charge (alinéa b)). La déduction par personne à charge est aussi réduite de moitié (n.º 9) : 300 € chacune.",
         "methodEligibilityTerm": "Qui peut opter",

@@ -7304,7 +7304,7 @@ self.__WM_TRANSLATIONS__.de = {
         "toPay": "Noch zu zahlen",
         "toReceive": "Zu erstatten",
         "expenseNote": "Die Ausgaben jeder Person zählen in ihrer Erklärung, dazu 50 % der Ausgaben der Unterhaltsberechtigten (Artikel 78 Nr. 14 Buchstabe b). Gemeinsam zählen alle einmal, mit den Obergrenzen des Haushalts, und jede Obergrenze ist in jeder getrennten Erklärung halbiert.",
-        "note": "Die gemeinsame Erklärung teilt das zu versteuernde Einkommen des Paares durch zwei, wendet die Stufen auf diese Hälfte an und verdoppelt die Steuer (Artikel 69). Sie lohnt sich nur bei unterschiedlichen Einkommen: bei gleichen Einkommen kommt dasselbe heraus. Der Solidaritätszuschlag folgt derselben Hälfte (Artikel 68-A Nr. 3)."
+        "note": "Bei gemeinsamer Veranlagung wird das für den Steuersatz maßgebliche Einkommen des Paares durch zwei geteilt und die ermittelte Steuer verdoppelt (Artikel 69). Bei IRS Jovem zählt steuerfreies Einkommen für den Steuersatz mit, besteuert wird jedoch nur das steuerpflichtige Einkommen. Vergleichen Sie die Ergebnisse mit den Befreiungen und Abzügen beider Personen: Gleiche Bruttogehälter garantieren nicht dasselbe Ergebnis. Der Solidaritätszuschlag gilt für die Hälfte des steuerpflichtigen Einkommens (Artikel 68-A Nr. 3)."
       },
       "guide": {
         "exampleTitle": "Rechenbeispiel",
@@ -7329,7 +7329,7 @@ self.__WM_TRANSLATIONS__.de = {
         "coupleJointCard": "IRS in einer gemeinsamen Erklärung",
         "coupleDifferenceCard": "Unterschied",
         "methodJointTerm": "Der Teiler (Artikel 69)",
-        "methodJoint": "Artikel 69 teilt das zu versteuernde Einkommen des Paares durch zwei, wendet darauf die Stufen des Artikels 68 an und verdoppelt die Steuer; der Solidaritätszuschlag folgt derselben Hälfte (Artikel 68-A Nr. 3). Bei gleichen Einkommen ergibt das genau dasselbe wie zwei getrennte Erklärungen.",
+        "methodJoint": "Artikel 69 teilt das für den Steuersatz maßgebliche Einkommen des Paares durch zwei und verdoppelt die ermittelte Steuer. Bei IRS Jovem bestimmt steuerfreies Einkommen den Satz mit, der nur auf steuerpflichtiges Einkommen angewandt wird. Der Solidaritätszuschlag gilt für die Hälfte des steuerpflichtigen Einkommens (Artikel 68-A Nr. 3). Vergleichen Sie gemeinsame und getrennte Veranlagung mit den tatsächlichen Angaben beider Personen: IRS-Jovem-Wahl und Abzüge können auch bei gleichen Bruttogehältern unterschiedlich sein.",
         "methodSeparateTerm": "Getrennte Erklärungen (Artikel 59 und 78 Nr. 14)",
         "methodSeparate": "Im getrennten Verfahren gibt jede Person eine Erklärung mit ihren Einkünften und 50 % der Einkünfte der Unterhaltsberechtigten ab (Artikel 59 Nr. 1); jede Obergrenze, die das Gesetz auf den Haushalt bezieht, wird halbiert (Artikel 78 Nr. 14 Buchstabe a)) und die Prozentsätze gelten für die eigenen Ausgaben plus 50 % der Ausgaben der Unterhaltsberechtigten (Buchstabe b)). Auch der Abzug je Unterhaltsberechtigtem wird halbiert (Nr. 9): 300 € je Person.",
         "methodEligibilityTerm": "Wer wählen darf",

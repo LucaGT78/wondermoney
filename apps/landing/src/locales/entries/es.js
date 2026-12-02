@@ -7304,7 +7304,7 @@ self.__WM_TRANSLATIONS__.es = {
         "toPay": "Aún por pagar",
         "toReceive": "A devolver",
         "expenseNote": "Los gastos de cada titular cuentan en su declaración, más el 50% de los gastos de los dependientes (artículo 78, n.º 14, letra b)). En la conjunta cuentan todos, una vez, con los límites del hogar, y cada límite es la mitad en cada declaración separada.",
-        "note": "La conjunta divide el rendimiento liquidable del matrimonio por dos, aplica los tramos a esa mitad y multiplica el impuesto por dos (artículo 69). Solo compensa cuando los ingresos son distintos: con ingresos iguales da lo mismo. El tipo adicional de solidaridad sigue la misma mitad (artículo 68-A, n.º 3)."
+        "note": "La tributación conjunta divide por dos los ingresos de la pareja utilizados para determinar el tipo y duplica el impuesto obtenido (artículo 69). Con IRS Jovem, los ingresos exentos cuentan para el tipo, pero solo se grava la parte imponible. Compara los resultados con las exenciones y deducciones de cada titular: salarios brutos iguales no garantizan el mismo resultado. El tipo adicional de solidaridad se aplica a la mitad de la renta imponible (artículo 68-A, n.º 3)."
       },
       "guide": {
         "exampleTitle": "Ejemplo práctico",
@@ -7329,7 +7329,7 @@ self.__WM_TRANSLATIONS__.es = {
         "coupleJointCard": "IRS en una declaración conjunta",
         "coupleDifferenceCard": "Diferencia",
         "methodJointTerm": "El cociente (artículo 69)",
-        "methodJoint": "El artículo 69 divide por dos el rendimiento liquidable del matrimonio, aplica los tramos del artículo 68 a esa mitad y multiplica por dos el impuesto; el tipo adicional de solidaridad sigue la misma mitad (artículo 68-A, n.º 3). Con ingresos iguales da exactamente lo mismo que dos declaraciones separadas.",
+        "methodJoint": "El artículo 69 divide por dos los ingresos de la pareja utilizados para determinar el tipo y duplica el impuesto obtenido. Con IRS Jovem, los ingresos exentos determinan el tipo aplicado solo a la parte imponible. El tipo adicional de solidaridad se aplica a la mitad de la renta imponible (artículo 68-A, n.º 3). Compara la tributación conjunta y separada con los datos reales de ambos: las opciones por IRS Jovem y las deducciones pueden diferir incluso con salarios brutos iguales.",
         "methodSeparateTerm": "Declaraciones separadas (artículos 59 y 78, n.º 14)",
         "methodSeparate": "En el régimen separado cada uno presenta una declaración con sus rendimientos y el 50% de los rendimientos de los dependientes (artículo 59, n.º 1); cada límite que la ley refiere al hogar se reduce a la mitad (artículo 78, n.º 14, letra a)) y los porcentajes se aplican a sus gastos más el 50% de los de los dependientes (letra b)). La deducción por dependientes también es la mitad (n.º 9): 300 € cada uno.",
         "methodEligibilityTerm": "Quién puede optar",

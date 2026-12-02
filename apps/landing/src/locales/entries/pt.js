@@ -7304,7 +7304,7 @@ self.__WM_TRANSLATIONS__.pt = {
         "toPay": "Ainda a pagar",
         "toReceive": "A receber",
         "expenseNote": "As despesas de cada titular contam na declaração dele, mais 50% das despesas dos dependentes (artigo 78.º, n.º 14, alínea b)). Na conjunta contam todas, uma vez, com os limites do agregado. Cada limite é metade em cada declaração separada.",
-        "note": "A conjunta divide o rendimento coletável do casal por dois, aplica os escalões a essa metade e multiplica o imposto por dois (artigo 69.º). Só compensa quando os rendimentos são diferentes: com rendimentos iguais dá o mesmo. A taxa adicional de solidariedade segue a mesma metade (artigo 68.º-A, n.º 3)."
+        "note": "A tributação conjunta aplica o divisor dois ao rendimento do casal usado para determinar a taxa e duplica o imposto obtido (artigo 69.º). No IRS Jovem, a parte isenta conta para a taxa, mas só a parte coletável é tributada. Compara os resultados com as isenções e deduções de cada titular: salários brutos iguais não garantem o mesmo resultado. A taxa adicional de solidariedade aplica-se à metade do rendimento coletável (artigo 68.º-A, n.º 3)."
       },
       "guide": {
         "exampleTitle": "Exemplo prático",
@@ -7329,7 +7329,7 @@ self.__WM_TRANSLATIONS__.pt = {
         "coupleJointCard": "IRS numa declaração conjunta",
         "coupleDifferenceCard": "Diferença",
         "methodJointTerm": "O quociente (artigo 69.º)",
-        "methodJoint": "O artigo 69.º manda dividir o rendimento coletável do casal por dois, aplicar-lhe os escalões do artigo 68.º e multiplicar por dois o imposto obtido; a taxa adicional de solidariedade segue a mesma metade (artigo 68.º-A, n.º 3). Com rendimentos iguais dá exatamente o mesmo que as duas declarações separadas.",
+        "methodJoint": "O artigo 69.º aplica o divisor dois ao rendimento do casal usado para determinar a taxa e duplica o imposto obtido. No IRS Jovem, inclui-se o rendimento isento para determinar a taxa, aplicada apenas à parte coletável. A taxa adicional de solidariedade incide sobre metade do rendimento coletável (artigo 68.º-A, n.º 3). Compara a tributação conjunta e a separada com os dados de ambos: as opções pelo IRS Jovem e as deduções podem diferir mesmo com salários brutos iguais.",
         "methodSeparateTerm": "Declarações separadas (artigos 59.º e 78.º, n.º 14)",
         "methodSeparate": "Na tributação separada cada um entrega uma declaração com os seus rendimentos e 50% dos rendimentos dos dependentes (artigo 59.º, n.º 1); cada limite que a lei refere ao agregado fica reduzido a metade (artigo 78.º, n.º 14, alínea a)) e as percentagens aplicam-se às suas despesas mais 50% das despesas dos dependentes (alínea b)). A dedução por dependentes também é metade (n.º 9): 300 € por cada um.",
         "methodEligibilityTerm": "Quem pode optar",
