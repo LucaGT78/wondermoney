@@ -64,6 +64,19 @@ describe('mikro-orm.config default export', () => {
     expect(config.get('dbName')).toBe('wm_staging');
     expect(config.get('user')).toBe('wm');
     expect(config.get('migrations').path).toBe('./dist/database/migrations');
+    expect(config.get('seeder').defaultSeeder).toBe('ReferenceDataSeeder');
+  });
+
+  it('uses ReferenceDataSeeder as defaultSeeder in staging and DatabaseSeeder in development', async () => {
+    vi.stubEnv('APP_ENV', 'staging');
+    const { default: stagingOptions } = await import('../mikro-orm.config');
+    expect(new Configuration(stagingOptions, false).get('seeder').defaultSeeder).toBe('ReferenceDataSeeder');
+
+    vi.resetModules();
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('APP_ENV', 'development');
+    const { default: devOptions } = await import('../mikro-orm.config');
+    expect(new Configuration(devOptions, false).get('seeder').defaultSeeder).toBe('DatabaseSeeder');
   });
 
   describe('with the database settings only in .env', () => {

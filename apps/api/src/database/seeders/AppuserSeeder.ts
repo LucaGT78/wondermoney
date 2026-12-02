@@ -18,11 +18,17 @@ export class AppuserSeeder extends Seeder {
       'EUR currency',
     );
 
+    // Resolve every password before touching better-auth so a missing SEED_*_PASSWORD outside
+    // local dev/test fails loudly without leaving half-seeded accounts behind.
+    const adminPassword = seedPassword('ADMIN');
+    const demoPassword = seedPassword('DEMO');
+    const emptyPassword = seedPassword('EMPTY');
+
     // Each seeded Appuser needs a real better-auth credential user (not just a placeholder
     // externalUserId) so it can actually sign in via better-auth email/password.
-    const adminAuthUser = await createUser({ email: 'admin@wonder.money', name: 'Admin', password: seedPassword('ADMIN') });
-    const demoAuthUser = await createUser({ email: demoPersona.email, name: `${demoPersona.firstName} ${demoPersona.lastName}`, password: seedPassword('DEMO') });
-    const emptyAuthUser = await createUser({ email: 'empty@wonder.money', name: 'Empty', password: seedPassword('EMPTY') });
+    const adminAuthUser = await createUser({ email: 'admin@wonder.money', name: 'Admin', password: adminPassword });
+    const demoAuthUser = await createUser({ email: demoPersona.email, name: `${demoPersona.firstName} ${demoPersona.lastName}`, password: demoPassword });
+    const emptyAuthUser = await createUser({ email: 'empty@wonder.money', name: 'Empty', password: emptyPassword });
 
     ctx._ADMIN_appuser = em.create(Appuser, {
       currencyKey: eurCurrency,

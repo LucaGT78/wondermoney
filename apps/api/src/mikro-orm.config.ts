@@ -68,7 +68,9 @@ export function createMikroOrmOptions(
         snapshotName: MIGRATION_SNAPSHOT_NAME,
       },
       seeder: {
-        defaultSeeder: 'DatabaseSeeder',
+        // Production and staging only ever seed lookup data (currencies, categories, asset
+        // catalog), never the local development accounts in DatabaseSeeder.
+        defaultSeeder: 'ReferenceDataSeeder',
         path: './dist/database/seeders',
         pathTs: './src/database/seeders',
       },
