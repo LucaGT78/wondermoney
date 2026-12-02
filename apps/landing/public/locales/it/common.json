@@ -4685,7 +4685,7 @@
       "subtitle": "Stima la tua pensione di vecchiaia mensile in Portogallo, il tasso di sostituzione e il divario rispetto al tuo stipendio netto attuale, e confronta due date di pensionamento affiancate.",
       "description": "Stima la tua pensione di vecchiaia in Portogallo: importo mensile, tasso di sostituzione e divario rispetto allo stipendio.",
       "pageTitle": "Pensione di vecchiaia in Portogallo 2026: calcolatore",
-      "pageDescription": "Stima approssimativa della pensione di vecchiaia portoghese per carriere dal 2002, con due date di pensionamento affiancate: formula 2026, età pensionabile, penalizzazione anticipata, pensioni minime ed età di pareggio.",
+      "pageDescription": "Stima approssimativa della pensione di vecchiaia dal 2002, con due date di pensionamento affiancate e l'età di pareggio.",
       "ageValue": "{{years}} anni e {{months}} mesi",
       "fields": {
         "grossMonthly": "Stipendio lordo mensile medio (euro di oggi)",

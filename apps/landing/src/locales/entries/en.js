@@ -4687,7 +4687,7 @@ self.__WM_TRANSLATIONS__.en = {
       "subtitle": "Estimate your monthly Portuguese old-age pension, the replacement rate and the gap against your net pay today, and compare two retirement dates side by side.",
       "description": "Estimate your state pension in Portugal: monthly amount, replacement rate and gap.",
       "pageTitle": "State pension calculator Portugal 2026: old-age pension",
-      "pageDescription": "Rough estimate of the Portuguese old-age pension for careers from 2002 on, with two retirement dates side by side: the 2026 formula, retirement age, early-retirement penalty, minimum pensions and the break-even age.",
+      "pageDescription": "Rough estimate of the Portuguese old-age pension for careers from 2002, with two retirement dates side by side and their break-even age.",
       "ageValue": "{{years}} years and {{months}} months",
       "fields": {
         "grossMonthly": "Average gross monthly salary (today's euros)",

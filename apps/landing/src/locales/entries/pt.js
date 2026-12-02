@@ -4687,7 +4687,7 @@ self.__WM_TRANSLATIONS__.pt = {
       "subtitle": "Estima a tua pensão de velhice mensal, a taxa de substituição e a diferença face ao salário líquido de hoje, e compara duas datas de reforma lado a lado.",
       "description": "Estima a pensão de reforma em Portugal: valor mensal, taxa de substituição e diferença face ao salário.",
       "pageTitle": "Simulador de pensão de reforma 2026: pensão de velhice",
-      "pageDescription": "Estimativa aproximada da pensão de velhice para carreiras iniciadas desde 2002, com duas datas de reforma lado a lado: fórmula de 2026, idade da reforma, corte por antecipação, pensões mínimas e idade de equilíbrio.",
+      "pageDescription": "Estimativa aproximada da pensão de velhice para carreiras desde 2002, com duas datas de reforma lado a lado e a idade de equilíbrio.",
       "ageValue": "{{years}} anos e {{months}} meses",
       "fields": {
         "grossMonthly": "Salário bruto mensal médio (euros de hoje)",

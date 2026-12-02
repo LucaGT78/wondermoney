@@ -4687,7 +4687,7 @@ self.__WM_TRANSLATIONS__.de = {
       "subtitle": "Schätzen Sie Ihre monatliche portugiesische Altersrente, die Ersatzquote und die Lücke zu Ihrem heutigen Nettogehalt – und vergleichen Sie zwei Rentenbeginne.",
       "description": "Schätzen Sie Ihre Altersrente in Portugal: Monatsbetrag, Ersatzquote und Lücke zum Gehalt.",
       "pageTitle": "Rentenrechner Portugal 2026: Schätzung der Altersrente",
-      "pageDescription": "Grobe Schätzung der portugiesischen Altersrente für Laufbahnen ab 2002, mit zwei Rentenbeginnen im Vergleich: Formel 2026, Rentenalter, Abschlag bei früherem Rentenbeginn, Mindestrenten und Gewinnschwelle.",
+      "pageDescription": "Grobe Schätzung der Altersrente ab 2002, mit zwei Rentenbeginnen im Vergleich und der Gewinnschwelle.",
       "ageValue": "{{years}} Jahre und {{months}} Monate",
       "fields": {
         "grossMonthly": "Durchschnittliches Bruttomonatsgehalt (Euro von heute)",

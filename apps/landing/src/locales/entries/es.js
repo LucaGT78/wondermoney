@@ -4687,7 +4687,7 @@ self.__WM_TRANSLATIONS__.es = {
       "subtitle": "Estima tu pensión de jubilación mensual en Portugal, la tasa de sustitución y la diferencia con tu sueldo neto actual, y compara dos fechas de jubilación lado a lado.",
       "description": "Estima tu pensión de jubilación en Portugal: importe mensual, tasa de sustitución y diferencia con tu sueldo.",
       "pageTitle": "Pensión de jubilación en Portugal 2026: calculadora",
-      "pageDescription": "Estimación aproximada de la pensión de jubilación portuguesa para carreras desde 2002, con dos fechas de jubilación lado a lado: fórmula de 2026, edad de jubilación, penalización por anticipo, pensiones mínimas y edad de equilibrio.",
+      "pageDescription": "Estimación aproximada de la pensión de jubilación desde 2002, con dos fechas de jubilación lado a lado y su edad de equilibrio.",
       "ageValue": "{{years}} años y {{months}} meses",
       "fields": {
         "grossMonthly": "Sueldo bruto mensual medio (euros de hoy)",

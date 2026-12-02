@@ -4687,7 +4687,7 @@ self.__WM_TRANSLATIONS__.fr = {
       "subtitle": "Estimez votre pension de vieillesse mensuelle au Portugal, le taux de remplacement et l'écart avec votre salaire net actuel, et comparez deux dates de départ côte à côte.",
       "description": "Estimez votre pension de retraite au Portugal : montant mensuel, taux de remplacement et écart avec votre salaire.",
       "pageTitle": "Pension de retraite au Portugal 2026 : simulateur",
-      "pageDescription": "Estimation approximative de la pension de vieillesse portugaise pour les carrières depuis 2002, avec deux dates de départ côte à côte : formule 2026, âge de départ, décote, pensions minimales et âge d'équilibre.",
+      "pageDescription": "Estimation approximative de la pension de vieillesse depuis 2002, avec deux dates de départ côte à côte et leur âge d'équilibre.",
       "ageValue": "{{years}} ans et {{months}} mois",
       "fields": {
         "grossMonthly": "Salaire brut mensuel moyen (euros d'aujourd'hui)",
