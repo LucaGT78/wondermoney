@@ -5441,7 +5441,8 @@
           "surplusPrice": "Saisissez un prix entre 0 et 1 euro par kWh.",
           "coordinates": "Saisissez un point au Portugal continental, à Madère ou aux Açores.",
           "tilt": "Saisissez une inclinaison de 0 à 90°.",
-          "azimuth": "Saisissez un azimut de -180 à 180°."
+          "azimuth": "Saisissez un azimut de -180 à 180°.",
+          "installationCost": "Saisissez un coût entre 0 et 250 000 euros."
         },
         "summary": {
           "title": "Avec vos panneaux solaires",
@@ -5498,6 +5499,23 @@
           "SW": "sud-ouest",
           "E": "est",
           "W": "ouest"
+        },
+        "installationCost": "Coût d'installation (facultatif)",
+        "installationCostHelp": "Coût total des panneaux, de l'onduleur et de la pose (TVA comprise), aides déduites. Laissez vide pour ne pas calculer le temps de retour.",
+        "payback": {
+          "title": "Temps de retour estimé",
+          "withoutExport": "Économies sur la facture seules",
+          "withExport": "Avec vente du surplus",
+          "noCost": "Sans coût net d'installation, il n'y a rien à amortir : chaque euro économisé sur la facture est un gain dès le premier jour.",
+          "notRecoverable": "Non amorti",
+          "noAnnualSaving": "Aucune économie annuelle sur la facture avec ces données.",
+          "annualBillOnly": "{{amount}} par an d'économies sur la facture",
+          "annualWithExport": "{{total}} par an ({{saving}} économisés + {{export}} surplus)",
+          "exportExcluded": "Les revenus de vente du surplus ne sont pas inclus. Saisissez un prix de vente du surplus ci-dessus pour comparer avec ces revenus.",
+          "noSurplus": "Toute la production solaire est consommée sur place avec ces données, il n'y a donc aucun surplus à vendre.",
+          "zeroExportPrice": "À 0 €/kWh, la vente du surplus n'ajoute aucun revenu.",
+          "assumptionsFirstYear": "Temps de retour simple sur {{cost}}, en supposant que l'économie de la première année sur l'offre la moins chère, votre consommation et un éventuel prix de vente du surplus restent constants chaque année. Hors dégradation des panneaux, entretien ou remplacement de l'onduleur, inflation, coûts de financement et impôts sur la vente du surplus.",
+          "assumptionsLaterYears": "Temps de retour simple sur {{cost}}, en supposant que l'économie annuelle à partir de la deuxième année sur l'offre la moins chère, votre consommation et un éventuel prix de vente du surplus restent constants chaque année. Hors dégradation des panneaux, entretien ou remplacement de l'onduleur, inflation, coûts de financement et impôts sur la vente du surplus."
         }
       },
       "diagram": {
@@ -5642,7 +5660,7 @@
           "full": "Le mode complet utilise les kWh de chaque période indiqués sur votre facture, ou un total sur un nombre de jours quelconque, réparti entre les périodes selon le profil type E-REDES correspondant à votre puissance et à votre consommation.",
           "diagram": "Vous pouvez aussi lui fournir votre fichier de consommation E-REDES, téléchargé depuis le Balcão Digital. Ses relevés au quart d'heure donnent vos kWh réels dans chaque période et chaque cycle. Le fichier est lu dans votre navigateur et n'est jamais envoyé nulle part.",
           "mine": "Dans « Comparer avec mon tarif », vous saisissez les prix de votre facture. Votre tarif passe alors par le même calcul que chaque offre, de sorte que l'économie affichée pour chacune compare ce qui est comparable.",
-          "solar": "Sous « Panneaux solaires », vous ajoutez une installation par chef-lieu de district ou par coordonnées, avec son inclinaison, son orientation, sa puissance crête et ses pertes. Sa production est déduite de votre consommation heure par heure, et les offres sont classées sur ce que vous achetez encore au réseau. Le résumé montre la part consommée sur place, le surplus et ce que les panneaux vous font économiser sur l'offre la moins chère. Un prix de vente du surplus, si vous en saisissez un, est affiché à part du classement.",
+          "solar": "Sous « Panneaux solaires », vous ajoutez une installation par chef-lieu de district ou par coordonnées, avec son inclinaison, son orientation, sa puissance crête et ses pertes. Sa production est déduite de votre consommation heure par heure, et les offres sont classées sur ce que vous achetez encore au réseau. Le résumé montre la part consommée sur place, le surplus et ce que les panneaux vous font économiser sur l'offre la moins chère. Un prix de vente du surplus, si vous en saisissez un, est affiché à part du classement. Si vous saisissez également le coût d'installation, le résumé estime le temps de retour simple, à partir des seules économies sur la facture et avec les éventuels revenus de vente du surplus.",
           "options": "En haut des résultats, les offres simple, bi-horaire et tri-horaire les moins chères sur la même consommation montrent si une autre option serait plus avantageuse. La liste montre la meilleure offre de chaque fournisseur, ou toutes si vous changez « Afficher », avec le coût par mois, l'écart avec le tarif réglementé et les prix de la puissance et de l'énergie hors TVA. Les filtres au-dessus de la liste l'affinent, « Comparer » met jusqu'à trois offres côte à côte, « Partager » copie un lien avec les valeurs que vous avez choisies (jamais les fichiers), et le bouton CSV télécharge la liste."
         },
         "example": {

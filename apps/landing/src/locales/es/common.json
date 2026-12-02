@@ -5441,7 +5441,8 @@
           "surplusPrice": "Introduce un precio entre 0 y 1 euro por kWh.",
           "coordinates": "Introduce un punto en Portugal continental, Madeira o Azores.",
           "tilt": "Introduce una inclinación de 0 a 90°.",
-          "azimuth": "Introduce un acimut de -180 a 180°."
+          "azimuth": "Introduce un acimut de -180 a 180°.",
+          "installationCost": "Introduce un coste entre 0 y 250 000 euros."
         },
         "summary": {
           "title": "Con tus paneles solares",
@@ -5498,6 +5499,23 @@
           "SW": "suroeste",
           "E": "este",
           "W": "oeste"
+        },
+        "installationCost": "Coste de instalación (opcional)",
+        "installationCostHelp": "Coste total de paneles, inversor e instalación (IVA incluido), descontadas las ayudas. Déjalo vacío para no calcular la amortización.",
+        "payback": {
+          "title": "Amortización estimada",
+          "withoutExport": "Solo con el ahorro en factura",
+          "withExport": "Con venta del excedente",
+          "noCost": "Sin coste neto de instalación no hay nada que recuperar: cada euro ahorrado en la factura es ganancia desde el primer día.",
+          "notRecoverable": "Sin amortización",
+          "noAnnualSaving": "Sin ahorro anual en la factura con estos datos.",
+          "annualBillOnly": "{{amount}} al año de ahorro en factura",
+          "annualWithExport": "{{total}} al año ({{saving}} ahorrados + {{export}} excedente)",
+          "exportExcluded": "Los ingresos por venta del excedente no están incluidos. Introduce arriba un precio de venta del excedente para comparar con esos ingresos.",
+          "noSurplus": "Toda la producción solar se consume en casa con estos datos, por lo que no hay excedente que vender.",
+          "zeroExportPrice": "A 0 €/kWh, vender el excedente no añade ingresos.",
+          "assumptionsFirstYear": "Amortización simple sobre {{cost}}, asumiendo que el ahorro del primer año en la oferta más barata, tu consumo y un eventual precio de venta del excedente se mantienen constantes cada año. No incluye degradación de los paneles, mantenimiento o sustitución del inversor, inflación, costes de financiación ni impuestos sobre la venta del excedente.",
+          "assumptionsLaterYears": "Amortización simple sobre {{cost}}, asumiendo que el ahorro anual a partir del segundo año en la oferta más barata, tu consumo y un eventual precio de venta del excedente se mantienen constantes cada año. No incluye degradación de los paneles, mantenimiento o sustitución del inversor, inflación, costes de financiación ni impuestos sobre la venta del excedente."
         }
       },
       "diagram": {
@@ -5642,7 +5660,7 @@
           "full": "El modo completo usa los kWh de cada periodo de tu factura, o un total para cualquier número de días repartido entre los periodos con el perfil estándar de E-REDES para tu potencia y tu consumo.",
           "diagram": "También puedes darle tu archivo de consumos de E-REDES, descargado del Balcão Digital. Sus lecturas de cada cuarto de hora dan tus kWh reales en cada periodo y ciclo. El archivo se lee en tu navegador y nunca se envía a ningún sitio.",
           "mine": "En \"Comparar con mi tarifa\" introduces los precios de tu factura. Tu tarifa pasa entonces por el mismo cálculo que cada oferta, así que el ahorro que muestra cada una compara lo mismo con lo mismo.",
-          "solar": "En \"Paneles solares\" añades un sistema por capital de distrito o por coordenadas, con su inclinación, orientación, potencia pico y pérdidas. Su producción se resta de tu consumo hora a hora, y las ofertas se ordenan por lo que aún compras a la red. El resumen muestra la parte consumida en casa, el excedente y lo que los paneles te ahorran en la oferta más barata. Un precio de venta del excedente, si lo introduces, aparece aparte de la clasificación.",
+          "solar": "En \"Paneles solares\" añades un sistema por capital de distrito o por coordenadas, con su inclinación, orientación, potencia pico y pérdidas. Su producción se resta de tu consumo hora a hora, y las ofertas se ordenan por lo que aún compras a la red. El resumen muestra la parte consumida en casa, el excedente y lo que los paneles te ahorran en la oferta más barata. Un precio de venta del excedente, si lo introduces, aparece aparte de la clasificación. Si también introduces el coste de instalación, el resumen estima la amortización simple, tanto solo con el ahorro en factura como con los posibles ingresos por venta del excedente.",
           "options": "Al principio de los resultados, las ofertas simple, bihoraria y trihoraria más baratas con el mismo consumo muestran si te compensaría otra opción. La lista muestra la mejor oferta de cada comercializadora, o todas si cambias \"Mostrar\", con el coste al mes, la diferencia con la tarifa regulada y los precios de la potencia y la energía sin IVA. Los filtros sobre la lista la acotan, \"Comparar\" pone hasta tres ofertas lado a lado, \"Compartir\" copia un enlace con los valores que elegiste (nunca los archivos) y el botón CSV descarga la lista."
         },
         "example": {

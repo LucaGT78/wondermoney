@@ -5441,7 +5441,8 @@
           "surplusPrice": "Geben Sie einen Preis zwischen 0 und 1 Euro pro kWh ein.",
           "coordinates": "Geben Sie einen Punkt in Festland-Portugal, auf Madeira oder auf den Azoren ein.",
           "tilt": "Geben Sie eine Neigung von 0 bis 90° ein.",
-          "azimuth": "Geben Sie einen Azimut von -180 bis 180° ein."
+          "azimuth": "Geben Sie einen Azimut von -180 bis 180° ein.",
+          "installationCost": "Geben Sie Kosten zwischen 0 und 250.000 Euro ein."
         },
         "summary": {
           "title": "Mit Ihrer Solaranlage",
@@ -5498,6 +5499,23 @@
           "SW": "Südwesten",
           "E": "Osten",
           "W": "Westen"
+        },
+        "installationCost": "Installationskosten (optional)",
+        "installationCostHelp": "Gesamtkosten für Module, Wechselrichter und Montage (inkl. MwSt.), abzüglich eventueller Förderungen. Leer lassen, um die Amortisationszeit auszublenden.",
+        "payback": {
+          "title": "Geschätzte Amortisationszeit",
+          "withoutExport": "Nur durch Stromkostenersparnis",
+          "withExport": "Mit Überschussverkauf",
+          "noCost": "Ohne Netto-Installationskosten gibt es nichts zu amortisieren: Jeder auf der Rechnung gesparte Euro ist ab dem ersten Tag ein Gewinn.",
+          "notRecoverable": "Keine Amortisation",
+          "noAnnualSaving": "Keine jährliche Stromkostenersparnis bei diesen Angaben.",
+          "annualBillOnly": "{{amount}} pro Jahr an Stromkostenersparnis",
+          "annualWithExport": "{{total}} pro Jahr ({{saving}} Ersparnis + {{export}} Überschuss)",
+          "exportExcluded": "Einnahmen aus dem Überschussverkauf sind nicht enthalten. Geben Sie oben einen Verkaufspreis für den Überschuss ein, um diesen Wert zu vergleichen.",
+          "noSurplus": "Die gesamte Solarerzeugung wird bei diesen Angaben selbst verbraucht, sodass kein Überschuss zum Verkauf bleibt.",
+          "zeroExportPrice": "Bei 0 €/kWh bringt der Verkauf des Überschusses keine zusätzlichen Einnahmen.",
+          "assumptionsFirstYear": "Einfache Amortisation auf {{cost}} unter der Annahme, dass die Ersparnis des ersten Jahres beim günstigsten Angebot, Ihr Verbrauch und ein eventueller Überschusspreis jedes Jahr gleich bleiben. Moduldegradation, Wartung oder Wechselrichtertausch, Inflation, Finanzierungskosten und Steuern auf Einspeiseerlöse sind nicht berücksichtigt.",
+          "assumptionsLaterYears": "Einfache Amortisation auf {{cost}} unter der Annahme, dass die jährliche Ersparnis ab dem zweiten Jahr beim günstigsten Angebot, Ihr Verbrauch und ein eventueller Überschusspreis jedes Jahr gleich bleiben. Moduldegradation, Wartung oder Wechselrichtertausch, Inflation, Finanzierungskosten und Steuern auf Einspeiseerlöse sind nicht berücksichtigt."
         }
       },
       "diagram": {
@@ -5642,7 +5660,7 @@
           "full": "Der vollständige Modus nimmt die kWh jedes Zeitraums von Ihrer Rechnung oder eine Summe für beliebig viele Tage, die nach dem E-REDES-Standardprofil für Ihre Leistung und Ihren Verbrauch auf die Zeiträume verteilt wird.",
           "diagram": "Sie können auch Ihre E-REDES-Verbrauchsdatei verwenden, heruntergeladen aus dem Balcão Digital. Die 15-Minuten-Werte darin ergeben Ihre tatsächlichen kWh in jedem Zeitraum und Zyklus. Die Datei wird in Ihrem Browser gelesen und nirgendwohin gesendet.",
           "mine": "Unter „Mit meinem Tarif vergleichen“ geben Sie die Preise von Ihrer Rechnung ein. Ihr Tarif durchläuft dann dieselbe Berechnung wie jedes Angebot, sodass die bei jedem Angebot gezeigte Ersparnis direkt vergleichbar ist.",
-          "solar": "Unter „Solaranlage“ fügen Sie eine Anlage nach Distrikthauptstadt oder nach Koordinaten hinzu, mit Neigung, Ausrichtung, Spitzenleistung und Verlusten. Die Erzeugung der Anlage wird Stunde für Stunde von Ihrem Verbrauch abgezogen, und die Angebote werden nach dem gereiht, was Sie noch aus dem Netz beziehen. Die Übersicht zeigt den selbst verbrauchten Anteil, den Überschuss und was die Anlage beim günstigsten Angebot spart. Ein Verkaufspreis für den Überschuss, wenn Sie einen eingeben, wird getrennt von der Rangfolge gezeigt.",
+          "solar": "Unter „Solaranlage“ fügen Sie eine Anlage nach Distrikthauptstadt oder nach Koordinaten hinzu, mit Neigung, Ausrichtung, Spitzenleistung und Verlusten. Die Erzeugung der Anlage wird Stunde für Stunde von Ihrem Verbrauch abgezogen, und die Angebote werden nach dem gereiht, was Sie noch aus dem Netz beziehen. Die Übersicht zeigt den selbst verbrauchten Anteil, den Überschuss und was die Anlage beim günstigsten Angebot spart. Ein Verkaufspreis für den Überschuss, wenn Sie einen eingeben, wird getrennt von der Rangfolge gezeigt. Wenn Sie zusätzlich die Installationskosten eingeben, schätzt die Übersicht die einfache Amortisationszeit, sowohl nur über die Stromkostenersparnis als auch einschließlich eventueller Einnahmen aus dem Überschussverkauf.",
           "options": "Oben in den Ergebnissen zeigen die günstigsten Angebote für Eintarif, Zweitarif und Dreitarif bei gleichem Verbrauch, ob sich eine andere Option lohnen würde. Die Liste zeigt das beste Angebot jedes Anbieters, oder alle, wenn Sie \"Anzeigen\" ändern, mit den Kosten im Monat, dem Unterschied zum regulierten Tarif und den Leistungs- und Energiepreisen ohne MwSt. Die Filter über der Liste grenzen sie ein, \"Vergleichen\" stellt bis zu drei Angebote nebeneinander, \"Teilen\" kopiert einen Link mit den gewählten Werten (nie die Dateien), und der CSV-Button lädt die Liste herunter."
         },
         "example": {
