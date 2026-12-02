@@ -1,9 +1,16 @@
-// For some reason I started doing the Regex so that the result would always be in the 2nd goup
+/**
+ * Maximum description length inspected by bank regexes. Longer inputs bypass
+ * extraction and fall back unchanged so oversized CSV/spreadsheet cells never
+ * cause unbounded work (even though every pattern below is linear-time).
+ */
+export const MAX_TRANSACTION_DESCRIPTION_LENGTH = 1_000;
+
+// For some reason I started doing the Regex so that the result would always be in the 2nd group
 // (index 1), so lets try to keep it that way for now
 const transactionDescriptionRegex = {
   activobank: {
     card_payment: [
-      /COMPRA (?:\d+) PAYPAL ([\w\s]+) (?:\d+) (?:\w+)/,
+      /COMPRA (?:\d+) PAYPAL +(\w+(?:\s+\w+)*) +(?:\d+) (?:\w+)/,
       /COMPRA (?:\d+) (.*)/,
     ],
     payment: [/PAG(?:.)? (.*)/, /PAG SERV (?:\d+\/\d+) (.*)/],
@@ -18,12 +25,15 @@ const transactionDescriptionRegex = {
       /TRF\. P[/ ]O {1,2}([\w\s]+)/,
       /TRANSFERENCIA - (.*)/,
     ],
-    payment_auto: [/DD (?:\w+) (.*) (?:\d+)/, /DD(?:\w+) (.*)/],
+    payment_auto: [
+      /^(?:(?!DD \w+ )[^\r\n])*DD \w+ (.*) \d+/m,
+      /\bDD(?:\w+) (.*)/,
+    ],
     fees: [/IMPOSTO(?: DO)? SELO/],
     deposit: [/DEPOSITO NUMERARIO {3}(.*)/],
   },
   bankinter: {
-    card_payment: [/COMPRA (?:\d+.\d+) (.*)/],
+    card_payment: [/COMPRA (?:\d+[^\d\r\n]\d+|\d{3,}) (.*)/],
     transfer_out: [/TRF. ATM (?:\d+) (.*)/, /TRF A CREDITO SEPA\+ - (.*)/], // Need to use the amount sign to differentiate
     transfer_in: [/TRF. ATM (?:\d+) (.*)/], // Need to use the amount sign to differentiate
     payment_auto: [/Cobranca (?:DD-\d+) (.*)/, /PAGAMENTO DE (.*)/],
@@ -36,11 +46,11 @@ const transactionDescriptionRegex = {
       /Ordem Pagamento s\/Estrangeiro {3}([\w\s.]+)/,
     ],
     transfer_in: [
-      /TRF (?:[\w\s]+) DE ([\w\s]+)/,
+      /(?:^|[^\w\s])(?:(?!TRF )[\w\s])*TRF [\w\s]+ DE ([\w\s]+)/,
       /TRANSF (.*)/,
       /TRANSFERENCIA - (.*)/,
     ],
-    payment_auto: [/DD(?:\s?\w+) (.*)/],
+    payment_auto: [/\bDD(?:\s?\w+) (.*)/],
     fees: [
       /COM\.MAN\.CONTA (.*)/,
       /(COMISSAO TRF MBWAY) (?:.*)/,
@@ -51,17 +61,17 @@ const transactionDescriptionRegex = {
     withdrawal: [/LEV ATM (?:\d+) (?:\w+)(?:\s+)(.*)/],
   },
   bpi: {
-    card_payment: [/(?:.*\/.*) COMPRA ELEC (?:\d+\/\d+) (.*)/],
+    card_payment: [/^[^\r\n/]*\/[^\r\n]* COMPRA ELEC (?:\d+\/\d+) (.*)/m],
     transfer_in: [
-      /TRF CR (?:\w|.+) (?:\d+) DE (.*)/,
+      /^(?:(?!TRF CR )[^\r\n])*TRF CR .+ (?:\d+) DE (.*)/m,
       /(MOBILIZACAO DEPOSITO A PRAZO) (?:.*)/,
     ],
     transfer_out: [
-      /TRF CR (?:\w|.+) (?:\d+) P\/ (.*)/,
-      /(?:.*\/.*) TRF CRED SEPA\+ ELEC (?:\d+\/\d+) (.*)/,
+      /^(?:(?!TRF CR )[^\r\n])*TRF CR .+ (?:\d+) P\/ (.*)/m,
+      /^[^\r\n/]*\/[^\r\n]* TRF CRED SEPA\+ ELEC (?:\d+\/\d+) (.*)/m,
     ],
-    payment_auto: [/COBR SEPA (?:\w+|\d+) (.*)/],
-    payment: [/(?:.*\/.*) (PAG. SERV. ATM (?:.*))/],
+    payment_auto: [/COBR SEPA (?:\w+) (.*)/],
+    payment: [/^[^\r\n/]*\/[^\r\n]* (PAG. SERV. ATM (?:.*))/m],
     fees: [/(IMPOSTO DE SELO) (?:.*)/, /COMISSAO (MANUTENCAO .*)/],
   },
   montepio: {
@@ -100,7 +110,11 @@ export const extractDataFromTransactionDescription = (
     transactionDescriptionRegex[
       bank as keyof typeof transactionDescriptionRegex
     ];
-  if (!bankRegex)
+  if (
+    !bankRegex ||
+    typeof transactionDescription !== 'string' ||
+    transactionDescription.length > MAX_TRANSACTION_DESCRIPTION_LENGTH
+  )
     return {
       description: transactionDescription,
       merchant: transactionDescription,
