@@ -156,7 +156,7 @@ const EXISTING_BUDGET: BudgetFull = {
   incomes: [],
   month: 5,
   name: "Household budget",
-  period: { end: "2026-05-31", start: "2026-05-01" },
+  period: { firstDay: "2026-05-01", lastDay: "2026-05-31" },
   periodStartDay: 1,
   rolloverCarriesOverspend: false,
   rolloverComplete: true,

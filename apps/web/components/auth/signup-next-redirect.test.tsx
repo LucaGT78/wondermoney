@@ -14,7 +14,9 @@ import enMessages from "../../messages/en/common.json";
 import SignupForm from "./SignupForm";
 
 const mocks = vi.hoisted(() => ({
-  completeAuthAndRedirect: vi.fn(async () => ({ ok: true as const })),
+  completeAuthAndRedirect: vi.fn(
+    async (..._args: unknown[]) => ({ ok: true as const }),
+  ),
   searchParams: new URLSearchParams("next=%2Fpt%2Fbudgets%2Ffrom-calculator"),
   signUpEmail: vi.fn(async () => ({
     data: { user: { id: "user-1" } },

@@ -10,7 +10,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { Label } from "@/components/ui/Label";
 import { MoneyInput } from "@/components/ui/MoneyInput";
 import {
   Select,
@@ -165,11 +165,15 @@ export function CalculatorBudgetHandoffReview({
         };
       }
       const parsed = parseLocaleNumber(row.amountText, locale);
-      const amountValid =
-        Number.isFinite(parsed) && parsed > 0 && parsed <= MAX_BUDGET_AMOUNT;
-      const amountError = amountValid
-        ? null
-        : t("calculatorHandoff.amountInvalid");
+      const validAmount =
+        parsed !== null &&
+        Number.isFinite(parsed) &&
+        parsed > 0 &&
+        parsed <= MAX_BUDGET_AMOUNT
+          ? Math.round(parsed * 100) / 100
+          : null;
+      const amountError =
+        validAmount !== null ? null : t("calculatorHandoff.amountInvalid");
 
       let categoryError: string | null = null;
       if (!row.categoryKey) {
@@ -179,7 +183,7 @@ export function CalculatorBudgetHandoffReview({
       }
 
       return {
-        amount: amountValid ? Math.round(parsed * 100) / 100 : null,
+        amount: validAmount,
         amountError,
         categoryError,
       };
