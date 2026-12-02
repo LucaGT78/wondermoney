@@ -11,7 +11,8 @@ import SignInRoute from './sign-in'
 const mockSignInWithPassword = jest.fn()
 const mockClearActivationError = jest.fn()
 const mockParams: { notice?: string; pairCode?: string; pairServer?: string } = {}
-const mockPair = jest.fn()
+const mockPairRequest = jest.fn()
+const mockPairConfirm = jest.fn()
 const mockSignInWithSso = jest.fn()
 const mockBlockAccess = jest.fn()
 const mockServer: { demo: boolean; oidc: { name: string } | null; passkey: boolean; passwordSignIn: boolean } = { demo: false, oidc: null, passkey: false, passwordSignIn: true }
@@ -34,9 +35,31 @@ jest.mock('@/components/providers/server-switch-provider', () => ({
 const mockRememberSignedIn = jest.fn()
 jest.mock('@/lib/auth/first-run-intro', () => ({ rememberSignedIn: () => mockRememberSignedIn() }))
 
-jest.mock('@/features/auth/use-pairing', () => ({
-  usePairing: () => ({ minAppVersion: null, pair: mockPair, reset: jest.fn(), status: 'idle' }),
-}))
+// The hook as the screen sees it: a code waits for confirmation, and Confirm adopts it.
+jest.mock('@/features/auth/use-pairing', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const React = require('react')
+  return {
+    usePairing: () => {
+      const [pending, setPending] = React.useState(null)
+      return {
+        cancel: () => setPending(null),
+        confirm: () => {
+          mockPairConfirm()
+          setPending(null)
+        },
+        minAppVersion: null,
+        pending,
+        request: (payload: unknown) => {
+          mockPairRequest(payload)
+          setPending(payload)
+        },
+        reset: jest.fn(),
+        status: 'idle',
+      }
+    },
+  }
+})
 
 jest.mock('@/components/providers/product-runtime-provider', () => ({
   useProductRuntime: () => ({
@@ -82,7 +105,8 @@ describe('SignInRoute', () => {
   beforeEach(() => {
     captured.mockClear()
     mockSignInWithPassword.mockReset()
-    mockPair.mockReset()
+    mockPairConfirm.mockReset()
+    mockPairRequest.mockReset()
     delete mockParams.notice
     delete mockParams.pairCode
     delete mockParams.pairServer
@@ -198,15 +222,31 @@ describe('SignInRoute', () => {
     expect(mockReplace).not.toHaveBeenCalled()
   })
 
-  it('exchanges a pairing code that arrived as a deep link, once', async () => {
+  it('holds a pairing code that arrived as a deep link for confirmation, once', async () => {
     mockParams.pairServer = 'https://api.example.test'
     mockParams.pairCode = 'abcdefghijklmnop'
-    mockPair.mockResolvedValue('paired')
 
     await renderRoute()
 
-    await waitFor(() => expect(mockPair).toHaveBeenCalledTimes(1))
-    expect(mockPair).toHaveBeenCalledWith({ code: 'abcdefghijklmnop', server: 'https://api.example.test' })
+    await waitFor(() => expect(mockPairRequest).toHaveBeenCalledTimes(1))
+    expect(mockPairRequest).toHaveBeenCalledWith({ code: 'abcdefghijklmnop', server: 'https://api.example.test' })
+  })
+
+  it('shows the server a deep-linked code names, and signs in only on Confirm', async () => {
+    mockParams.pairServer = 'https://pair.example.test'
+    mockParams.pairCode = 'abcdefghijklmnop'
+
+    const view = await renderRoute()
+
+    // The address the code names, in full, and nothing signed in until it is confirmed.
+    expect(view.getByRole('header', { name: 'Confirm this server' })).toBeOnTheScreen()
+    expect(view.getByText('https://pair.example.test')).toBeOnTheScreen()
+    expect(mockPairConfirm).not.toHaveBeenCalled()
+
+    await fireEvent.press(view.getByRole('button', { name: 'Confirm' }))
+
+    expect(mockPairConfirm).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(view.queryByText('https://pair.example.test')).toBeNull())
   })
 
   describe('single sign-on', () => {

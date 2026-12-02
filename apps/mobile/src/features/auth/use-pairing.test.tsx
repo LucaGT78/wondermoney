@@ -43,13 +43,33 @@ function fetchFor(pairStatus: number, pairBody: unknown) {
   }) as unknown as typeof fetch
 }
 
+const storageSpy = () => ({ setItem: jest.fn(() => Promise.resolve()) })
+
 describe('usePairing', () => {
   beforeEach(() => {
     mockServerSwitch.switchServer.mockReset()
     mockServerSwitch.switchServer.mockResolvedValue(undefined)
   })
 
-  it('stores the session cookie before switching servers, so the new client finds it', async () => {
+  it('holds a code for confirmation without fetching, storing or switching', async () => {
+    const storage = storageSpy()
+    const fetchImpl = fetchFor(201, {
+      session: { cookieName: 'better-auth.session_token', cookieValue: 'token.signature', expiresAt: '2026-01-08T00:00:00.000Z' },
+    })
+    const { result } = await renderHook(() => usePairing({ appVersion: '1.0.2', fetchImpl, storage }))
+
+    await act(async () => {
+      result.current.request(payload)
+    })
+
+    expect(result.current.pending).toEqual(payload)
+    expect(result.current.status).toBe('idle')
+    expect(fetchImpl).not.toHaveBeenCalled()
+    expect(storage.setItem).not.toHaveBeenCalled()
+    expect(mockServerSwitch.switchServer).not.toHaveBeenCalled()
+  })
+
+  it('stores the session cookie before switching servers, once the code is confirmed', async () => {
     const calls: string[] = []
     const storage = {
       setItem: jest.fn(() => {
@@ -66,9 +86,12 @@ describe('usePairing', () => {
     })
     const { result } = await renderHook(() => usePairing({ appVersion: '1.0.2', fetchImpl, storage }))
 
+    await act(async () => {
+      result.current.request(payload)
+    })
     let outcome: string | undefined
     await act(async () => {
-      outcome = await result.current.pair(payload)
+      outcome = await result.current.confirm()
     })
 
     expect(outcome).toBe('paired')
@@ -78,15 +101,41 @@ describe('usePairing', () => {
       expect.stringContaining('token.signature'),
     )
     expect(mockServerSwitch.switchServer).toHaveBeenCalledWith('https://api.example.test')
+    expect(result.current.pending).toBeNull()
+    expect(result.current.status).toBe('paired')
+  })
+
+  it('drops a code on cancel, fetching, storing and switching nothing', async () => {
+    const storage = storageSpy()
+    const fetchImpl = fetchFor(201, {
+      session: { cookieName: 'better-auth.session_token', cookieValue: 'token.signature', expiresAt: '2026-01-08T00:00:00.000Z' },
+    })
+    const { result } = await renderHook(() => usePairing({ appVersion: '1.0.2', fetchImpl, storage }))
+
+    await act(async () => {
+      result.current.request(payload)
+    })
+    await act(async () => {
+      result.current.cancel()
+    })
+
+    expect(result.current.pending).toBeNull()
+    expect(result.current.status).toBe('idle')
+    expect(fetchImpl).not.toHaveBeenCalled()
+    expect(storage.setItem).not.toHaveBeenCalled()
+    expect(mockServerSwitch.switchServer).not.toHaveBeenCalled()
   })
 
   it('does not switch servers when the code is refused', async () => {
-    const storage = { setItem: jest.fn(() => Promise.resolve()) }
+    const storage = storageSpy()
     const fetchImpl = fetchFor(404, { code: 'pairing_code_invalid' })
     const { result } = await renderHook(() => usePairing({ appVersion: '1.0.2', fetchImpl, storage }))
 
     await act(async () => {
-      expect(await result.current.pair(payload)).toBe('invalid-code')
+      result.current.request(payload)
+    })
+    await act(async () => {
+      expect(await result.current.confirm()).toBe('invalid-code')
     })
 
     expect(storage.setItem).not.toHaveBeenCalled()
@@ -95,12 +144,15 @@ describe('usePairing', () => {
   })
 
   it('reports an unreachable server without storing anything', async () => {
-    const storage = { setItem: jest.fn(() => Promise.resolve()) }
+    const storage = storageSpy()
     const fetchImpl = jest.fn(() => Promise.reject(new Error('offline'))) as unknown as typeof fetch
     const { result } = await renderHook(() => usePairing({ appVersion: '1.0.2', fetchImpl, storage }))
 
     await act(async () => {
-      expect(await result.current.pair(payload)).toBe('unreachable')
+      result.current.request(payload)
+    })
+    await act(async () => {
+      expect(await result.current.confirm()).toBe('unreachable')
     })
 
     expect(storage.setItem).not.toHaveBeenCalled()

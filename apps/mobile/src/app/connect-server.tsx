@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Text } from '@/components/ui/text'
 import { AuthLayout, AuthNotice } from '@/features/auth/auth-form-styles'
+import { PairingConfirm } from '@/features/auth/pairing-confirm'
 import { describePairing } from '@/features/auth/pairing-notice'
 import { ScanPairingQr } from '@/features/auth/scan-pairing-qr'
 import { ServerSwitcher } from '@/features/auth/server-switcher'
@@ -54,10 +55,11 @@ export default function ConnectServerRoute() {
         onClose={() => setScanning(false)}
         onScanned={(payload) => {
           setScanning(false)
-          void pairing.pair(payload)
+          pairing.request(payload)
         }}
         visible={scanning}
       />
+      <PairingConfirm pairing={pairing} />
     </>
   )
 }

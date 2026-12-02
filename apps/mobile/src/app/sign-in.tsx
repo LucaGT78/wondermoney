@@ -5,6 +5,7 @@ import { useProductRuntime } from '@/components/providers/product-runtime-provid
 import { useServerSwitch } from '@/components/providers/server-switch-provider'
 import { AuthLink, AuthLead } from '@/features/auth/auth-form-styles'
 import { DemoSignIn } from '@/features/auth/demo-sign-in'
+import { PairingConfirm } from '@/features/auth/pairing-confirm'
 import { PasskeySignIn } from '@/features/auth/passkey-sign-in'
 import { ServerSetup } from '@/features/auth/server-setup'
 import { SignInScreen } from '@/features/auth/sign-in-screen'
@@ -49,7 +50,7 @@ export default function SignInRoute() {
     const link = `${params.pairServer}|${params.pairCode}`
     if (handledLink.current === link) return
     handledLink.current = link
-    void pairing.pair({ code: params.pairCode, server: params.pairServer })
+    pairing.request({ code: params.pairCode, server: params.pairServer })
   }, [params.pairCode, params.pairServer, pairing])
 
   const pairingNotice = describePairing(pairing, t)
@@ -66,47 +67,50 @@ export default function SignInRoute() {
   if (serverSetup) return <ServerSetup server={serverSetup} />
 
   return (
-    <SignInScreen
-      notice={notice?.message}
-      noticeTone={notice?.tone ?? 'default'}
-      title={t('auth.welcomeBack')}
-      lead={(
-        <AuthLead
-          link={<Link asChild href="/sign-up"><AuthLink label={t('auth.createAccountLink')} strong /></Link>}
-          text={t('auth.notMember')}
-        />
-      )}
-      forgotPasswordLink={<Link asChild href="/forgot-password"><AuthLink label={t('auth.forgotPasswordLink')} /></Link>}
-      passwordSignIn={passwordSignIn}
-      onSubmit={async (email, password) => {
-        clearActivationError()
-        const outcome = await signInWithPassword(email, password)
-        if (outcome.status === 'mfa-pending') {
-          // Password accepted, second factor outstanding. better-auth issues no
-          // session yet, so there is nothing to activate; surface the existing
-          // mfa-required access screen, whose challenge form verifies the code
-          // and only then resumes activation.
-          // The signed-in shell, which remembers a sign-in, doesn't mount until the second
-          // factor is in; remember it now so cancelling lands on sign-in, not the intro.
-          rememberSignedIn()
-          blockAccess('mfa-required')
-          return 'mfa-pending'
-        }
-        return outcome.status
-      }}
-      onBack={router.canGoBack?.() ? () => router.back() : undefined}
-      footer={(
-        <>
-          <PasskeySignIn />
-          <SsoSignIn primary={!passwordSignIn} />
-          <SocialSignIn />
-          {ownServer ? <DemoSignIn /> : null}
+    <>
+      <SignInScreen
+        notice={notice?.message}
+        noticeTone={notice?.tone ?? 'default'}
+        title={t('auth.welcomeBack')}
+        lead={(
           <AuthLead
-            link={<Link asChild href={'/connect-server' as Href}><AuthLink label={t('auth.connectServer.link')} strong /></Link>}
-            text={t('auth.connectServer.lead')}
+            link={<Link asChild href="/sign-up"><AuthLink label={t('auth.createAccountLink')} strong /></Link>}
+            text={t('auth.notMember')}
           />
-        </>
-      )}
-    />
+        )}
+        forgotPasswordLink={<Link asChild href="/forgot-password"><AuthLink label={t('auth.forgotPasswordLink')} /></Link>}
+        passwordSignIn={passwordSignIn}
+        onSubmit={async (email, password) => {
+          clearActivationError()
+          const outcome = await signInWithPassword(email, password)
+          if (outcome.status === 'mfa-pending') {
+            // Password accepted, second factor outstanding. better-auth issues no
+            // session yet, so there is nothing to activate; surface the existing
+            // mfa-required access screen, whose challenge form verifies the code
+            // and only then resumes activation.
+            // The signed-in shell, which remembers a sign-in, doesn't mount until the second
+            // factor is in; remember it now so cancelling lands on sign-in, not the intro.
+            rememberSignedIn()
+            blockAccess('mfa-required')
+            return 'mfa-pending'
+          }
+          return outcome.status
+        }}
+        onBack={router.canGoBack?.() ? () => router.back() : undefined}
+        footer={(
+          <>
+            <PasskeySignIn />
+            <SsoSignIn primary={!passwordSignIn} />
+            <SocialSignIn />
+            {ownServer ? <DemoSignIn /> : null}
+            <AuthLead
+              link={<Link asChild href={'/connect-server' as Href}><AuthLink label={t('auth.connectServer.link')} strong /></Link>}
+              text={t('auth.connectServer.lead')}
+            />
+          </>
+        )}
+      />
+      <PairingConfirm pairing={pairing} />
+    </>
   )
 }
