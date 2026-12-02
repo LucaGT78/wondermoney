@@ -34,7 +34,7 @@ export function PairingConfirm({ pairing }: Props) {
         <View style={[styles.origin, { borderColor: palette.border }]}>
           <Text selectable variant="amount">{pending.server}</Text>
         </View>
-        <Text tone="muted" variant="meta">{t('auth.pairing.confirmBody', { server: pending.server })}</Text>
+        <Text tone="muted" variant="meta">{t('auth.pairing.confirmBody')}</Text>
         <View style={styles.spacer} />
         <View style={styles.actions}>
           <Button block label={t('auth.pairing.confirm')} onPress={() => { void pairing.confirm() }} />

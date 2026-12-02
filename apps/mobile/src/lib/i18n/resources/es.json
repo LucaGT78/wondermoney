@@ -199,7 +199,7 @@
       "connecting": "Conectando con el servidor…",
       "invalidCode": "Ese no es un código de emparejamiento de WonderMoney.",
       "confirmTitle": "Confirma el servidor",
-      "confirmBody": "Al confirmar, este teléfono inicia sesión en {{server}}. Confirma solo si tú mostraste ese código en ese servidor.",
+      "confirmBody": "Al confirmar, este teléfono inicia sesión en el servidor de arriba. Confirma solo si tú mostraste ese código ahí.",
       "errors": {
         "invalidCode": "Ese código ha caducado o ya se ha usado. Muestra uno nuevo en la web.",
         "unavailable": "No se pudo conectar con ese servidor. Inténtalo de nuevo."

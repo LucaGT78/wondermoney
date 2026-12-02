@@ -24,12 +24,13 @@ async function renderSheet(pairing: ReturnType<typeof pairingFor>) {
 }
 
 describe('PairingConfirm', () => {
-  it('names the whole origin confirming would sign this phone in to', async () => {
+  it('names the whole origin confirming would sign this phone in to, and it alone', async () => {
     const { view } = await renderSheet(pairingFor({ ...payload, server: 'http://192.168.1.10:3001' }))
 
     expect(view.getByRole('header', { name: 'Confirm this server' })).toBeOnTheScreen()
+    expect(view.getAllByText(/192\.168\.1\.10/)).toHaveLength(1)
     expect(view.getByText('http://192.168.1.10:3001')).toBeOnTheScreen()
-    expect(view.getByText(/^Confirming signs this phone in to http:\/\/192\.168\.1\.10:3001\./)).toBeOnTheScreen()
+    expect(view.getByText('Confirming signs this phone in to the server above. Only confirm if you showed that pairing code there yourself.')).toBeOnTheScreen()
   })
 
   it('pairs only when Confirm is pressed', async () => {

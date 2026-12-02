@@ -199,7 +199,7 @@
       "connecting": "Connecting to the server…",
       "invalidCode": "That isn't a WonderMoney pairing code.",
       "confirmTitle": "Confirm this server",
-      "confirmBody": "Confirming signs this phone in to {{server}}. Only confirm if you showed that pairing code on that server yourself.",
+      "confirmBody": "Confirming signs this phone in to the server above. Only confirm if you showed that pairing code there yourself.",
       "errors": {
         "invalidCode": "That code has expired or was already used. Show a new one on the web.",
         "unavailable": "Couldn't connect to that server. Try again."
