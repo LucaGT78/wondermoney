@@ -4020,7 +4020,8 @@
         "tooSmall": "Inserisci un numero positivo.",
         "tooLarge": "Inserisci un valore fino a {{max}}.",
         "whole": "Inserisci un numero intero.",
-        "summary": "Controlla i campi evidenziati per vedere la stima."
+        "summary": "Controlla i campi evidenziati per vedere la stima.",
+        "ineligible": "Conferma le condizioni e indica un’età fino a 35 anni e un anno di redditi da 1 a 10."
       },
       "result": {
         "netMonthly": "Netto stimato in un mese normale",
@@ -7240,7 +7241,8 @@
         "negative": "Inserisci un valore uguale o maggiore di zero.",
         "tooLarge": "Inserisci un valore fino a {{max}}.",
         "whole": "Inserisci un numero intero.",
-        "summary": "Controlla i campi segnalati per vedere la stima."
+        "summary": "Controlla i campi segnalati per vedere la stima.",
+        "ineligible": "Conferma le condizioni e indica un’età fino a 35 anni e un anno di redditi da 1 a 10."
       },
       "result": {
         "specificDeduction": "Deduzione specifica (8,54 × IAS)",
@@ -7336,7 +7338,6 @@
         "coverage": "Copre uno o due titolari residenti nel Portogallo continentale con redditi da lavoro dipendente (categoria A) del 2026, dichiarati nel 2027, da soli o insieme, con le detrazioni che inserisci e il limite di legge di ciascuna. Regole e valori sono stati verificati il 1º dicembre 2026.",
         "unsupportedCustody": "Le persone a carico in affidamento condiviso, dichiarate in due nuclei, con la divisione delle spese degli articoli 13, n.º 9, e 78, n.º 10 a 12.",
         "unsupportedTitle": "Che cosa resta fuori",
-        "unsupportedYouth": "L'IRS Jovem e le esenzioni per i giovani.",
         "unsupportedOtherIncome": "I redditi delle categorie B, E, F, G e H (autonomi, affitti incassati, pensioni, plusvalenze), quelli delle regioni autonome e dei non residenti.",
         "unsupportedDependants": "La detrazione per gli ascendenti che vivono con te e i 300 € per una persona a carico in affido condiviso.",
         "unsupportedBenefits": "I benefici fiscali, come il PPR, la disabilità, la doppia imposizione internazionale e il lavoro domestico.",
@@ -7859,6 +7860,36 @@
         "electricityToIndex": "Confronta con l’andamento dei prezzi dell’elettricità in Portogallo",
         "electricityToEmergencyFund": "Verifica come bollette più basse riducono il fondo di emergenza"
       }
+    },
+    "irsJovem": {
+      "enabled": "Confrontare IRS Jovem",
+      "age": "Età al 31 dicembre",
+      "ageHelp": "Età alla fine del 2026, anno dei redditi.",
+      "year": "Anno di percezione dei redditi",
+      "yearOption": "Anno {{year}} · {{rate}}% esente",
+      "yearHelp": "Conta gli anni con redditi A o B, anche prima del 2025. Escludi gli anni come persona a carico, senza redditi A/B o con esonero dalla dichiarazione. Una pausa non azzera il conteggio.",
+      "conditions": "Soddisfo le altre condizioni di accesso",
+      "conditionsHelp": "Non sono a carico, la mia situazione tributaria è regolare, non ho mai beneficiato di RNH o IFICI e non ho scelto il regime degli ex residenti (art. 12.º-A).",
+      "error": "Conferma le condizioni e indica un’età fino a 35 anni e un anno di redditi da 1 a 10.",
+      "without": "Senza IRS Jovem",
+      "with": "Con IRS Jovem",
+      "difference": "Differenza (con − senza)",
+      "exempt": "Reddito esente con IRS Jovem",
+      "progression": "Reddito per determinare l’aliquota",
+      "annualTitle": "Confronto IRS annuale",
+      "annualJointTitle": "IRS annuale · dichiarazione congiunta",
+      "annualSeparateTitle": "IRS annuale · dichiarazioni separate",
+      "payrollTitle": "Confronto della ritenuta mensile",
+      "annualNote": "La ritenuta effettiva resta uguale nei due scenari. Una differenza negativa riduce l’imposta annua; il rimborso dipende anche dalle ritenute. Scegli IRS Jovem nella dichiarazione annuale.",
+      "payrollNote": "Una differenza negativa significa meno ritenute e più netto, con gli stessi contributi sociali. Chiedi al datore di applicare IRS Jovem indicando l’anno dei redditi. È un acconto, non il risparmio fiscale annuo.",
+      "guideTitle": "IRS Jovem nel 2026",
+      "eligibility": "Fino a 35 anni al 31 dicembre e nei primi dieci anni di reddito conteggiati: esenzione del 100% nell’anno 1, 75% negli anni 2–4, 50% negli anni 5–7 e 25% negli anni 8–10. L’esenzione stessa è limitata a {{cap}} per persona nel 2026 (55 × IAS). La prima scelta non azzera il conteggio.",
+      "annualMethod": "Liquidazione annuale: il reddito esente determina comunque l’aliquota media (artt. 12.º-B e 22.º). Sottrai la deduzione specifica di categoria A dalla quota non esente, fino al suo importo. Applica l’aliquota del reddito imponibile più esente solo all’imponibile, poi le detrazioni d’imposta. Nella dichiarazione congiunta includi entrambi prima del divisore due. Ambito: residenti nel Portogallo continentale con sola categoria A, redditi 2026 dichiarati nel 2027.",
+      "payrollMethod": "Busta paga: determina l’aliquota effettiva sulla retribuzione totale, arrotondata a due decimali percentuali, poi applicala alla quota non esente. L’esenzione per retribuzione intera è limitata a {{monthlyCap}} (55 × IAS ÷ 14); la ritenuta finale si arrotonda all’euro inferiore. Le indennità di ferie e Natale sono tassate separatamente, anche proporzionalmente in dodicesimi. Ambito: stipendio regolare di categoria A da un datore nel 2026, con le tabelle della regione scelta; esclusi pagamenti irregolari, più datori e l’adeguamento eccezionale di novembre.",
+      "annualExample": "Esempio: 25 anni, anno 5 di redditi, {{gross}} lordi e {{ss}} di contributi sociali, senza persone a carico né detrazioni d’imposta. Esente: {{exempt}}; deduzione specifica: {{specific}}; imponibile: {{taxable}}. L’aliquota si determina su {{progression}}. IRS annuo: {{young}}, contro {{standard}} senza IRS Jovem.",
+      "payrollExample": "Esempio: 25 anni, anno 2 di redditi, single senza persone a carico, Portogallo continentale, {{gross}} lordi × 14 e nessun buono pasto. Ritenuta mensile normale: {{standard}}. L’aliquota effettiva del {{rate}} si applica a {{taxable}} dopo l’esenzione del 75%: ritenuta IRS Jovem di {{young}} dopo arrotondamento per difetto; netto {{net}}. Contributi invariati: {{ss}}.",
+      "reviewed": "Regole verificate il {{date}}. Fonti: CIRS, istruzioni sulle ritenute e opuscolo IRS Jovem dell’AT, e decreto IAS 2026.",
+      "appLink": "Pianificare la differenza in WonderMoney"
     }
   },
   "resources": {

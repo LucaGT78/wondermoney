@@ -24,6 +24,9 @@ import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney, formatPercent } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
+import IrsJovemFields from "./IrsJovemFields";
+import IrsJovemComparison from "./IrsJovemComparison";
+import type { IrsJovemInput } from "@/lib/calculators/irsJovem";
 
 const k = (key: string) => `tools.irsAnnual.${key}`;
 
@@ -75,6 +78,11 @@ function IrsAnnualCalculator() {
   const comparison = asCouple && coupleCalculation.ok ? coupleCalculation.comparison : null;
   const errors = !asCouple && !calculation.ok ? calculation.errors : {};
   const coupleErrors = asCouple && !coupleCalculation.ok ? coupleCalculation.errors : null;
+  const standard = computeIrsAnnual({ ...input, irsJovem: undefined });
+  const standardCouple = computeIrsAnnualCouple({ ...couple, holders: [
+    { ...couple.holders[0], irsJovem: undefined }, { ...couple.holders[1], irsJovem: undefined },
+  ] });
+  const anyYoung = couple.holders.some(holder => holder.irsJovem);
 
   useEffect(() => {
     const touched = asCouple
@@ -96,6 +104,11 @@ function IrsAnnualCalculator() {
       holders[index] = { ...holders[index], [field]: value };
       return { ...current, holders };
     });
+  const updateJovem = (index: 0 | 1, irsJovem: IrsJovemInput | undefined) => setCouple(current => ({
+    ...current, holders: index === 0
+      ? [{ ...current.holders[0], irsJovem }, current.holders[1]]
+      : [current.holders[0], { ...current.holders[1], irsJovem }],
+  }));
   const err = (field: keyof typeof errors, params?: Record<string, string>) =>
     errors[field] ? t(k(`errors.${errors[field]}`), params) : undefined;
   const maxError = { max: formatMoney(locale, IRS_ANNUAL_LIMITS.amount, { decimals: 0 }) };
@@ -190,6 +203,8 @@ function IrsAnnualCalculator() {
    */
   const regimeItems = (
     totals: {
+      exemptCents: number;
+      progressionIncomeCents: number;
       taxableIncomeCents: number;
       coletaCents: number;
       deductedCents: number;
@@ -202,6 +217,10 @@ function IrsAnnualCalculator() {
     prelude: { label: string; value: string; id?: string }[] = [],
   ) => [
     ...prelude,
+    ...(totals.exemptCents > 0 ? [
+      { label: t("tools.irsJovem.exempt"), value: money(totals.exemptCents), id: `${prefix}-exempt` },
+      { label: t("tools.irsJovem.progression"), value: money(totals.progressionIncomeCents), id: `${prefix}-progression` },
+    ] : []),
     { label: t(k("result.taxableIncome")), value: money(totals.taxableIncomeCents), id: `${prefix}-taxable` },
     { label: t(k("result.coleta")), value: money(totals.coletaCents), id: `${prefix}-coleta` },
     { label: t(k("result.deductionsFromTax")), value: `−${money(totals.deductedCents)}`, id: `${prefix}-deductions` },
@@ -223,6 +242,8 @@ function IrsAnnualCalculator() {
     const sum = (pick: (filing: IrsAnnualComparison["separate"][number]) => number) =>
       filings.reduce((total, filing) => total + pick(filing), 0);
     return {
+      exemptCents: sum(filing => filing.exemptCents),
+      progressionIncomeCents: sum(filing => filing.progressionIncomeCents),
       taxableIncomeCents: sum((filing) => filing.taxableIncomeCents),
       coletaCents: sum((filing) => filing.coletaCents),
       deductedCents: sum((filing) => filing.deductions.appliedCents),
@@ -296,6 +317,7 @@ function IrsAnnualCalculator() {
               {AMOUNTS.filter((entry) => entry.group === "income").map((entry) => (
                 <div key={entry.field}>{amountField(entry.field)}</div>
               ))}
+              <IrsJovemFields id="irsAnnual-young" value={input.irsJovem} onChange={value => update("irsJovem", value)} />
               {dependantCount(
                 input.dependantAges,
                 "single",
@@ -356,13 +378,17 @@ function IrsAnnualCalculator() {
 
             <fieldset className="space-y-5 rounded-md bg-muted p-4">
               <legend className="float-left w-full text-sm font-semibold text-foreground">{t(k("couple.holderA"))}</legend>
-              <div className="clear-left space-y-5 pt-3">{holderFields(0, "a")}</div>
+              <div className="clear-left space-y-5 pt-3">
+                <IrsJovemFields id="irsAnnual-young-a" value={couple.holders[0].irsJovem} onChange={value => updateJovem(0, value)} />
+                {holderFields(0, "a")}
+              </div>
             </fieldset>
 
             <fieldset className="space-y-5 rounded-md bg-muted p-4">
               <legend className="float-left w-full text-sm font-semibold text-foreground">{t(k("couple.holderB"))}</legend>
               <div className="clear-left space-y-5 pt-3">
                 <p className="text-sm text-muted-foreground">{t(k("couple.holderBHelp"))}</p>
+                <IrsJovemFields id="irsAnnual-young-b" value={couple.holders[1].irsJovem} onChange={value => updateJovem(1, value)} />
                 {holderFields(1, "b")}
               </div>
             </fieldset>
@@ -428,6 +454,8 @@ function IrsAnnualCalculator() {
                       <CalculatorResult
                         items={regimeItems(
                           {
+                            exemptCents: comparison.joint.exemptCents,
+                            progressionIncomeCents: comparison.joint.progressionIncomeCents,
                             taxableIncomeCents: comparison.joint.taxableIncomeCents,
                             coletaCents: comparison.joint.coletaCents,
                             deductedCents: comparison.joint.deductions.appliedCents,
@@ -449,6 +477,10 @@ function IrsAnnualCalculator() {
           ) : result ? (
             <CalculatorResult
               items={[
+                ...(result.exemptCents > 0 ? [
+                  { label: t("tools.irsJovem.exempt"), value: `−${money(result.exemptCents)}`, id: "irsAnnual-exempt" },
+                  { label: t("tools.irsJovem.progression"), value: money(result.progressionIncomeCents), id: "irsAnnual-progression" },
+                ] : []),
                 { label: t(k("result.specificDeduction")), value: `−${money(result.specificDeductionCents)}`, id: "irsAnnual-specific" },
                 ...(result.minimumExistenceAbatementCents > 0
                   ? [{ label: t(k("result.minimumExistence")), value: `−${money(result.minimumExistenceAbatementCents)}`, id: "irsAnnual-minimum" }]
@@ -513,6 +545,8 @@ function IrsAnnualCalculator() {
         )}
         {result && (
           <>
+            {input.irsJovem && standard.ok && <IrsJovemComparison id="irsAnnual-young-single" kind="annual"
+              standardCents={standard.result.taxCents} jovemCents={result.taxCents} />}
             {deductionsCut && (
               <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("result.cappedNote"))}</p>
             )}
@@ -522,6 +556,12 @@ function IrsAnnualCalculator() {
         )}
         {comparison && (
           <>
+            {anyYoung && standardCouple.ok && <>
+              <IrsJovemComparison id="irsAnnual-young-separate" kind="annual" filing="Separate"
+                standardCents={standardCouple.comparison.totals.separate.taxCents} jovemCents={comparison.totals.separate.taxCents} />
+              {comparison.joint && standardCouple.comparison.joint && <IrsJovemComparison id="irsAnnual-young-joint" kind="annual" filing="Joint"
+                standardCents={standardCouple.comparison.joint.taxCents} jovemCents={comparison.joint.taxCents} />}
+            </>}
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("couple.expenseNote"))}</p>
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("couple.note"))}</p>
             <CalculatorNextSteps routeId="toolIrsAnnual" />

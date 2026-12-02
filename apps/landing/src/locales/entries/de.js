@@ -4022,7 +4022,8 @@ self.__WM_TRANSLATIONS__.de = {
         "tooSmall": "Geben Sie eine positive Zahl ein.",
         "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
         "whole": "Geben Sie eine ganze Zahl ein.",
-        "summary": "Prüfen Sie die markierten Felder, um Ihre Schätzung zu sehen."
+        "summary": "Prüfen Sie die markierten Felder, um Ihre Schätzung zu sehen.",
+        "ineligible": "Bestätigen Sie die Voraussetzungen und geben Sie ein Alter bis 35 und ein Einkommensjahr von 1 bis 10 an."
       },
       "result": {
         "netMonthly": "Geschätztes Netto in einem normalen Monat",
@@ -7242,7 +7243,8 @@ self.__WM_TRANSLATIONS__.de = {
         "negative": "Geben Sie einen Wert von null oder mehr ein.",
         "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
         "whole": "Geben Sie eine ganze Zahl ein.",
-        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen."
+        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen.",
+        "ineligible": "Bestätigen Sie die Voraussetzungen und geben Sie ein Alter bis 35 und ein Einkommensjahr von 1 bis 10 an."
       },
       "result": {
         "specificDeduction": "Spezifischer Abzug (8,54 × IAS)",
@@ -7338,7 +7340,6 @@ self.__WM_TRANSLATIONS__.de = {
         "coverage": "Sie deckt eine oder zwei in Festlandportugal ansässige Personen mit Einkünften aus unselbstständiger Arbeit (Kategorie A) aus 2026 ab, erklärt in der Erklärung von 2027, allein oder gemeinsam, mit den von Ihnen eingegebenen Abzügen und deren gesetzlichen Obergrenzen. Regeln und Werte wurden am 1. Dezember 2026 geprüft.",
         "unsupportedCustody": "Unterhaltsberechtigte in gemeinsamer Obhut, in zwei Haushalten erklärt, mit der Aufteilung der Ausgaben nach Artikel 13 Nr. 9 und 78 Nr. 10 bis 12.",
         "unsupportedTitle": "Was fehlt",
-        "unsupportedYouth": "IRS Jovem und die Freibeträge für junge Steuerpflichtige.",
         "unsupportedOtherIncome": "Einkünfte der Kategorien B, E, F, G und H (Selbstständige, erhaltene Mieten, Renten, Kapitalgewinne), der Autonomen Regionen und von Nichtansässigen.",
         "unsupportedDependants": "Der Abzug für bei Ihnen lebende Ascendenten und die 300 € für ein Kind in geteilter Obhut.",
         "unsupportedBenefits": "Steuervergünstigungen wie PPR, Behinderung, internationale Doppelbesteuerung und Haushaltsarbeit.",
@@ -7861,6 +7862,36 @@ self.__WM_TRANSLATIONS__.de = {
         "electricityToIndex": "Mit den aktuellen Strompreisen in Portugal vergleichen",
         "electricityToEmergencyFund": "Prüfen Sie, wie niedrigere Nebenkosten Ihr Notgroschen-Ziel verändern"
       }
+    },
+    "irsJovem": {
+      "enabled": "IRS Jovem vergleichen",
+      "age": "Alter am 31. Dezember",
+      "ageHelp": "Alter Ende 2026, dem Einkommensjahr.",
+      "year": "Einkommensjahr",
+      "yearOption": "Jahr {{year}} · {{rate}}% steuerfrei",
+      "yearHelp": "Zählen Sie Jahre mit Einkünften A oder B, auch vor 2025. Jahre als unterhaltsberechtigte Person, ohne A/B-Einkommen oder mit Befreiung von der Erklärungspflicht zählen nicht. Eine Pause setzt die Zählung nicht zurück.",
+      "conditions": "Ich erfülle die übrigen Voraussetzungen",
+      "conditionsHelp": "Ich gelte nicht als unterhaltsberechtigt, meine Steuerangelegenheiten sind geregelt, ich habe nie RNH oder IFICI genutzt und nicht das Rückkehrerregime gewählt (Art. 12.º-A).",
+      "error": "Bestätigen Sie die Voraussetzungen und geben Sie ein Alter bis 35 und ein Einkommensjahr von 1 bis 10 an.",
+      "without": "Ohne IRS Jovem",
+      "with": "Mit IRS Jovem",
+      "difference": "Differenz (mit − ohne)",
+      "exempt": "Durch IRS Jovem steuerfreies Einkommen",
+      "progression": "Einkommen zur Satzbestimmung",
+      "annualTitle": "Vergleich der jährlichen IRS",
+      "annualJointTitle": "Jährliche IRS · Zusammenveranlagung",
+      "annualSeparateTitle": "Jährliche IRS · getrennte Veranlagung",
+      "payrollTitle": "Vergleich des monatlichen Steuerabzugs",
+      "annualNote": "Der tatsächliche Steuerabzug bleibt in beiden Szenarien gleich. Eine negative Differenz senkt die Jahressteuer; die Erstattung hängt auch vom Abzug ab. Wählen Sie IRS Jovem in der Jahreserklärung.",
+      "payrollNote": "Eine negative Differenz bedeutet weniger Steuerabzug und mehr Nettogehalt bei gleichen Sozialbeiträgen. Beantragen Sie IRS Jovem beim Arbeitgeber und nennen Sie das Einkommensjahr. Das ist eine Vorauszahlung, keine jährliche Steuerersparnis.",
+      "guideTitle": "IRS Jovem 2026",
+      "eligibility": "Bis 35 Jahre am 31. Dezember und in den ersten zehn gezählten Einkommensjahren: 100% steuerfrei in Jahr 1, 75% in Jahren 2–4, 50% in Jahren 5–7 und 25% in Jahren 8–10. Der Freibetrag selbst ist 2026 auf {{cap}} je Person begrenzt (55 × IAS). Die erstmalige Wahl setzt die Zählung nicht zurück.",
+      "annualMethod": "Jahressteuer: Steuerfreies Einkommen bestimmt weiterhin den Durchschnittssatz (Art. 12.º-B und 22.º). Ziehen Sie den spezifischen Abzug der Kategorie A vom steuerpflichtigen Anteil bis zu dessen Höhe ab. Wenden Sie den Satz auf steuerpflichtiges plus steuerfreies Einkommen nur auf das steuerpflichtige Einkommen an, danach die Steuerabzüge. Bei Zusammenveranlagung werden beide Personen vor der Teilung durch zwei einbezogen. Umfang: Ansässige auf dem Festland, nur Kategorie A, Einkommen 2026 mit Erklärung 2027.",
+      "payrollMethod": "Lohnabrechnung: Ermitteln Sie den effektiven Satz auf die gesamte Vergütung, auf zwei Prozent-Nachkommastellen gerundet, und wenden Sie ihn auf den nicht befreiten Anteil an. Der Freibetrag je voller Zahlung ist auf {{monthlyCap}} begrenzt (55 × IAS ÷ 14); der endgültige Abzug wird auf volle Euro abgerundet. Urlaubs- und Weihnachtsgeld werden getrennt besteuert, auch anteilig bei Zwölftelzahlungen. Umfang: regelmäßiger Lohn der Kategorie A von einem Arbeitgeber 2026 nach den Tabellen der gewählten Region; unregelmäßige Zahlungen, mehrere Arbeitgeber und die Sonderanpassung im November sind ausgeschlossen.",
+      "annualExample": "Beispiel: 25 Jahre, Einkommensjahr 5, {{gross}} brutto und {{ss}} Sozialbeiträge, ohne Unterhaltsberechtigte oder Steuerabzüge. Steuerfrei: {{exempt}}; spezifischer Abzug: {{specific}}; steuerpflichtig: {{taxable}}. Der Satz wird auf {{progression}} ermittelt. Jährliche IRS: {{young}}, gegenüber {{standard}} ohne IRS Jovem.",
+      "payrollExample": "Beispiel: 25 Jahre, Einkommensjahr 2, ledig ohne Unterhaltsberechtigte, Festland, {{gross}} brutto × 14 ohne Essenszuschuss. Normaler monatlicher Abzug: {{standard}}. Der effektive Satz von {{rate}} gilt nach 75% Befreiung für {{taxable}}: IRS-Jovem-Abzug nach Abrundung {{young}}; netto {{net}}. Sozialbeiträge bleiben {{ss}}.",
+      "reviewed": "Regeln am {{date}} geprüft. Quellen: CIRS, AT-Anweisungen zum Steuerabzug und IRS-Jovem-Broschüre sowie IAS-Verordnung 2026.",
+      "appLink": "Die Differenz in WonderMoney planen"
     }
   },
   "resources": {

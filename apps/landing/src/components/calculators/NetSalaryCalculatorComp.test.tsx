@@ -15,6 +15,20 @@ afterEach(() => {
   pushGtmEvent.mockClear();
 });
 
+it("compares IRS Jovem withholding and requires the eligibility confirmation", () => {
+  render(<NetSalaryCalculatorComp locale="en" />);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Compare IRS Jovem" }));
+  expect(screen.getByText("Confirm eligibility and enter an age up to 35 and an income year from 1 to 10.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("checkbox", { name: /I meet the remaining eligibility conditions/ }));
+  expect(screen.getByText("Without IRS Jovem")).toBeTruthy();
+  expect(screen.getByText("€0.00", { selector: "#netSalary-young-with" })).toBeTruthy();
+  fireEvent.change(screen.getByRole("combobox", { name: "Income year" }), { target: { value: "2" } });
+  expect(screen.getByText("€42.00", { selector: "#netSalary-young-with" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("checkbox", { name: "Compare IRS Jovem" }));
+  expect(screen.queryByText("Without IRS Jovem")).toBeNull();
+  expect(screen.getByText("€1,302.13")).toBeTruthy();
+});
+
 it("shows the example, validates, and tracks one edit with metadata only", () => {
   render(<NetSalaryCalculatorComp locale="en" />);
   expect(screen.getByText("€1,302.13")).toBeTruthy();
@@ -28,7 +42,7 @@ it("shows the example, validates, and tracks one edit with metadata only", () =>
 
   fireEvent.change(gross, { target: { value: "1500" } });
   fireEvent.change(screen.getByLabelText("Allowances"), { target: { value: "twelfths" } });
-  expect(screen.getByText("€1,464.38")).toBeTruthy();
+  expect(screen.getByText("€1,496.60")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Region"), { target: { value: "madeira" } });
   expect(pushGtmEvent).toHaveBeenCalledExactlyOnceWith({
     event: "tool_used", tool: "net_salary", page_type: "tools/portugal-net-salary-calculator",

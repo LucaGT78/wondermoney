@@ -4022,7 +4022,8 @@ self.__WM_TRANSLATIONS__.fr = {
         "tooSmall": "Saisissez un nombre positif.",
         "tooLarge": "Saisissez une valeur jusqu'à {{max}}.",
         "whole": "Saisissez un nombre entier.",
-        "summary": "Vérifiez les champs signalés pour voir votre estimation."
+        "summary": "Vérifiez les champs signalés pour voir votre estimation.",
+        "ineligible": "Confirmez les conditions et indiquez un âge maximal de 35 ans et une année de revenus de 1 à 10."
       },
       "result": {
         "netMonthly": "Net estimé pour un mois ordinaire",
@@ -7242,7 +7243,8 @@ self.__WM_TRANSLATIONS__.fr = {
         "negative": "Saisissez une valeur égale ou supérieure à zéro.",
         "tooLarge": "Saisissez une valeur jusqu'à {{max}}.",
         "whole": "Saisissez un nombre entier.",
-        "summary": "Vérifiez les champs signalés pour voir l'estimation."
+        "summary": "Vérifiez les champs signalés pour voir l'estimation.",
+        "ineligible": "Confirmez les conditions et indiquez un âge maximal de 35 ans et une année de revenus de 1 à 10."
       },
       "result": {
         "specificDeduction": "Déduction spécifique (8,54 × IAS)",
@@ -7338,7 +7340,6 @@ self.__WM_TRANSLATIONS__.fr = {
         "coverage": "Elle couvre un ou deux titulaires résidents au Portugal continental avec des revenus d'activité salariée (catégorie A) de 2026, déclarés en 2027, seuls ou ensemble, avec les déductions sur la cotisation que vous saisissez et le plafond légal de chacune. Les règles et les montants ont été vérifiés le 1er décembre 2026.",
         "unsupportedCustody": "Les personnes à charge en garde partagée, déclarées dans deux foyers, avec le partage des dépenses des articles 13, n.º 9, et 78, n.º 10 à 12.",
         "unsupportedTitle": "Ce qui reste exclu",
-        "unsupportedYouth": "L'IRS Jovem et les exonérations pour les jeunes.",
         "unsupportedOtherIncome": "Les revenus des catégories B, E, F, G et H (indépendants, loyers perçus, pensions, plus-values), ceux des régions autonomes et des non-résidents.",
         "unsupportedDependants": "La déduction pour ascendants vivant avec vous et les 300 € pour une personne à charge en garde alternée.",
         "unsupportedBenefits": "Les avantages fiscaux, comme le PPR, le handicap, la double imposition internationale et le travail domestique.",
@@ -7861,6 +7862,36 @@ self.__WM_TRANSLATIONS__.fr = {
         "electricityToIndex": "Comparez avec l’évolution des prix de l’électricité au Portugal",
         "electricityToEmergencyFund": "Vérifiez comment des factures plus basses réduisent votre fonds d’urgence"
       }
+    },
+    "irsJovem": {
+      "enabled": "Comparer IRS Jovem",
+      "age": "Âge au 31 décembre",
+      "ageHelp": "Âge à la fin de 2026, année des revenus.",
+      "year": "Année de perception des revenus",
+      "yearOption": "Année {{year}} · {{rate}}% exonérés",
+      "yearHelp": "Comptez les années de revenus A ou B, y compris avant 2025. Excluez les années comme personne à charge, sans revenus A/B ou dispensées de déclaration. Une interruption ne remet pas le compteur à zéro.",
+      "conditions": "Je remplis les autres conditions d’accès",
+      "conditionsHelp": "Je ne suis pas à charge, ma situation fiscale est régularisée, je n’ai jamais bénéficié du RNH ou de l’IFICI et je n’ai pas choisi le régime des anciens résidents (art. 12.º-A).",
+      "error": "Confirmez les conditions et indiquez un âge maximal de 35 ans et une année de revenus de 1 à 10.",
+      "without": "Sans IRS Jovem",
+      "with": "Avec IRS Jovem",
+      "difference": "Différence (avec − sans)",
+      "exempt": "Revenus exonérés par IRS Jovem",
+      "progression": "Revenus déterminant le taux",
+      "annualTitle": "Comparaison de l’IRS annuel",
+      "annualJointTitle": "IRS annuel · déclaration commune",
+      "annualSeparateTitle": "IRS annuel · déclarations séparées",
+      "payrollTitle": "Comparaison de la retenue mensuelle",
+      "annualNote": "La retenue réelle reste identique dans les deux scénarios. Une différence négative réduit l’impôt annuel ; le remboursement dépend aussi des retenues. Choisissez IRS Jovem dans la déclaration annuelle.",
+      "payrollNote": "Une différence négative signifie moins de retenue et plus de salaire net, avec les mêmes cotisations sociales. Demandez IRS Jovem à votre employeur en précisant l’année de revenus. Il s’agit d’un acompte, pas de l’économie d’impôt annuelle.",
+      "guideTitle": "IRS Jovem en 2026",
+      "eligibility": "Jusqu’à 35 ans au 31 décembre, pendant les dix premières années de revenus comptabilisées : exonération de 100% en année 1, 75% en années 2–4, 50% en années 5–7 et 25% en années 8–10. L’exonération est plafonnée à {{cap}} par personne en 2026 (55 × IAS). Un premier choix ne remet pas le compteur à zéro.",
+      "annualMethod": "Liquidation annuelle : les revenus exonérés déterminent toujours le taux moyen (arts. 12.º-B et 22.º). Déduisez la déduction spécifique de catégorie A de la part non exonérée, dans sa limite. Appliquez le taux des revenus imposables plus exonérés aux seuls revenus imposables, puis les déductions d’impôt. En déclaration commune, incluez les deux titulaires avant le diviseur deux. Périmètre : résidents du Portugal continental, catégorie A uniquement, revenus 2026 déclarés en 2027.",
+      "payrollMethod": "Paie : calculez le taux effectif sur la rémunération totale, arrondi à deux décimales en pourcentage, puis appliquez-le à la part non exonérée. L’exonération par rémunération complète est plafonnée à {{monthlyCap}} (55 × IAS ÷ 14) ; la retenue finale est arrondie à l’euro inférieur. Les primes de vacances et de Noël sont imposées séparément, également au prorata en douzièmes. Périmètre : salaire régulier de catégorie A d’un employeur en 2026, selon les barèmes de la région choisie ; paiements irréguliers, employeurs multiples et ajustement exceptionnel de novembre exclus.",
+      "annualExample": "Exemple : 25 ans, année 5 de revenus, {{gross}} bruts et {{ss}} de cotisations sociales, sans personne à charge ni déduction d’impôt. Exonération : {{exempt}} ; déduction spécifique : {{specific}} ; imposable : {{taxable}}. Le taux est déterminé sur {{progression}}. IRS annuel : {{young}}, contre {{standard}} sans IRS Jovem.",
+      "payrollExample": "Exemple : 25 ans, année 2 de revenus, célibataire sans personne à charge, Portugal continental, {{gross}} bruts × 14, sans indemnité repas. Retenue normale : {{standard}}. Le taux effectif de {{rate}} s’applique à {{taxable}} après l’exonération de 75% : retenue IRS Jovem de {{young}} après arrondi inférieur ; net : {{net}}. Cotisations sociales inchangées : {{ss}}.",
+      "reviewed": "Règles vérifiées le {{date}}. Sources : CIRS, instructions de retenue et brochure IRS Jovem de l’AT, arrêté IAS 2026.",
+      "appLink": "Planifier la différence dans WonderMoney"
     }
   },
   "resources": {

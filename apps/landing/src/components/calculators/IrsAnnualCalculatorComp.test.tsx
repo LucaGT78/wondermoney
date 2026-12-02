@@ -145,3 +145,17 @@ it("keeps the single-holder form as the default", () => {
   expect(screen.queryByText("One joint return")).toBeNull();
   expect(example.ok && screen.getByText(money(example.result.balanceCents), { selector: "#irsAnnual-balance" })).toBeTruthy();
 });
+
+it("compares annual IRS Jovem with actual withholding unchanged, independently for each holder", () => {
+  render(<IrsAnnualCalculatorComp locale="en" />);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Compare IRS Jovem" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /I meet the remaining eligibility conditions/ }));
+  expect(screen.getByText("€0.00", { selector: "#irsAnnual-young-single-with" })).toBeTruthy();
+  expect(screen.getByText(money(235438), { selector: "#irsAnnual-balance" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("radio", { name: /Two people/ }));
+  fireEvent.click(screen.getAllByRole("checkbox", { name: "Compare IRS Jovem" })[0]);
+  fireEvent.click(screen.getByRole("checkbox", { name: /I meet the remaining eligibility conditions/ }));
+  expect(screen.getAllByText("Without IRS Jovem")).toHaveLength(2);
+  expect(screen.getByText("Annual IRS · joint return")).toBeTruthy();
+  expect(screen.getAllByRole("checkbox", { name: "Compare IRS Jovem" })).toHaveLength(2);
+});

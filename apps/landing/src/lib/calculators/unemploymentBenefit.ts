@@ -4,9 +4,10 @@ import {
   type AllowanceSchedule,
   type HolderStatus,
 } from "./payroll";
+import { IAS_2026_CENTS } from "./data/ias";
+export { IAS_2026_CENTS } from "./data/ias";
 
 /** 2026 reference values, in cents. */
-export const IAS_2026_CENTS = 53_713; // Portaria n.º 480-A/2025/1
 export const RMMG_2026_CENTS = 92_000; // Decreto-Lei n.º 139/2025
 export const REFERENCE_DATE = "2026-11-19";
 

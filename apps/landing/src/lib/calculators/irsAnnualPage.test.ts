@@ -61,7 +61,7 @@ describe("localized annual IRS tool page", () => {
       // The page's own copy says which cases it covers and which it does not.
       expect(copy.guide.coverage.length).toBeGreaterThan(0);
       expect(copy.guide.unsupportedCustody.length).toBeGreaterThan(0);
-      expect(copy.guide.unsupportedYouth.length).toBeGreaterThan(0);
+      expect(copy.guide.unsupportedOtherIncome.length).toBeGreaterThan(0);
     }
   });
 

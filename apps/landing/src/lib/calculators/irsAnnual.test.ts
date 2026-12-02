@@ -674,14 +674,15 @@ describe("the couple's two regimes (arts. 13.º, 59.º, 69.º and 78.º)", () =>
     expect(rejected.ok).toBe(false);
   });
 
-  it("keeps a seam for a per-holder exemption without a new formula", () => {
+  it("applies IRS Jovem to only the selected holder", () => {
     // IRS Jovem (#887) exempts a part of one holder's income: it comes off the income, not off the
     // specific deduction, and the gross income still counts for art. 70.º, n.º 4.
-    const exempt = couple({ holders: [holder(30_000, { exemptAnnual: 5_000 }), holder(10_000)] });
+    const exempt = couple({ holders: [holder(30_000, { irsJovem: { age: 35, year: 10, conditionsMet: true } }), holder(10_000)] });
     const plain = couple({ holders: [holder(30_000), holder(10_000)] });
-    expect(exempt.separate[0].taxableIncomeCents).toBe(plain.separate[0].taxableIncomeCents - 500_000);
+    expect(exempt.separate[0].taxableIncomeCents).toBe(plain.separate[0].taxableIncomeCents - 750_000);
     expect(exempt.separate[0].specificDeductionCents).toBe(plain.separate[0].specificDeductionCents);
     expect(exempt.separate[0].taxCents).toBeLessThan(plain.separate[0].taxCents);
+    expect(exempt.separate[1]).toEqual(plain.separate[1]);
   });
 
   it("settles both ways from the page's own example", () => {
