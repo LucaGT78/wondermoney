@@ -10,10 +10,26 @@ Allow: /
 # - training and grounding: GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, Meta-ExternalAgent,
 #   Amazonbot, Bytespider, Google-CloudVertexBot (Vertex AI agents). Allowed on purpose: blocking
 #   them doesn't remove a site from answer engines, and this site wants to be known.
-# No `User-agent: __usage_ai-training` group (IETF aipref): Anthropic honours it, but the
-# explicit ClaudeBot rule above takes priority; Google plans it for early 2027. Re-check in Q1 2027.
-# Agentic browsers (Claude-Agent, ChatGPT's cloud browser with Web Bot Auth) are not robots:
-# they follow the CDN/firewall rules, not this file.
+# Policy decisions reviewed 2026-12-02 (#951):
+# Keep Meta-ExternalFetcher explicitly allowed for user-requested links; Meta says it may bypass robots.txt.
+# Do not send the `__usage_ai-training` signal: keep the named training allows without adding
+# a cross-vendor training preference. The wildcard group does not express an aipref preference.
+# Anthropic honours the signal, but its explicit ClaudeBot rule below takes priority.
+# The signal is an individual IETF draft, not a standard. Google plans support for early 2027;
+# OpenAI has announced future support. Re-check adoption and this decision in Q1 2027.
+# Allow verified user-directed agentic browsers through bot protection so users can complete tasks:
+# verify Claude-Agent against Anthropic's published IP list and ChatGPT's cloud browser via Web Bot Auth.
+# Keep normal access and security controls. These browsers are separate from crawlers, so no extra
+# robots groups are needed. This is the intended CDN/firewall policy; live enforcement is unverified
+# and must be checked at the hosting layer. This file does not configure the firewall.
+# Primary sources checked for these decisions:
+# https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers
+# https://www.ietf.org/archive/id/draft-kelley-aipref-training-preference-signal-01.html
+# https://support.claude.com/en/articles/8896518
+# https://developers.google.com/search/docs/fundamentals/gen-ai-controls
+# https://openai.com/index/helping-websites-express-ai-training-preferences/
+# https://support.claude.com/en/articles/18234133 (IP list: https://claude.com/.well-known/sail)
+# https://developers.openai.com/commerce/agent-access
 # What WonderMoney is, and the pages worth citing: https://wonder.money/llms.txt
 User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
