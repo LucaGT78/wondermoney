@@ -8247,6 +8247,80 @@ self.__WM_TRANSLATIONS__.es = {
         "tax": "El 28% predeterminado supone una persona física residente en Portugal sin agregación ni exenciones, sobre cada cupón bruto completo. No se aplica crédito por interés corrido comprado. La reserva fiscal de reembolso la introduces tú y se descuenta al vencimiento aunque el impuesto se pague después. No se calculan plusvalías, reducciones por plazo, pérdidas, agregación, tipos regionales ni cambios fiscales futuros. Confirma la reserva y el tratamiento del cupón con tu intermediario; cero no demuestra exención.",
         "risk": "Mantener hasta vencimiento supone que el emisor paga íntegramente. El precio puede bajar antes; persisten riesgos de liquidez, soberano e inflación. Sin precios en directo ni recomendación de compra."
       }
+    },
+    "recibosVerdes": {
+      "title": "Calculadora de cotizaciones de recibos verdes",
+      "shortName": "Recibos verdes",
+      "subtitle": "Estima las cotizaciones a la Seguridad Social portuguesa con tus cobros trimestrales y planifica una reserva mensual.",
+      "scopeShort": "Portugal · meses de cotización de 2026 · régimen trimestral. Introduce los totales de los tres meses, antes de retenciones de IRS y sin IVA.",
+      "fields": {
+        "period": "Mes de declaración trimestral",
+        "services": "Servicios cobrados en el trimestre (70%)",
+        "goods": "Bienes y hostelería cobrados en el trimestre (20%)",
+        "category": "Categoría de cotización",
+        "situation": "Situación durante los tres meses de cotización",
+        "adjustment": "Ajuste opcional de ingresos"
+      },
+      "help": {
+        "services": "Servicios ordinarios cobrados en el trimestre anterior. Introduce 0 si no hay.",
+        "goods": "Producción y venta de bienes, hotelería, restauración y bebidas declaradas como tales en el IRS. Introduce 0 si no hay; combina ambos campos para ingresos mixtos.",
+        "adjustment": "Elige de −25% a +25% en pasos del 5%. Cotizar menos también reduce los ingresos registrados para futuras prestaciones."
+      },
+      "categories": {
+        "independent": "Trabajador independiente · 21,4%",
+        "soleTrader": "Empresario individual / EIRL · 25,2%"
+      },
+      "situations": {
+        "ordinary": "Cotización ordinaria",
+        "employment": "Empleo por cuenta ajena que cumple los requisitos",
+        "initial": "Primera inscripción aún sin efectos",
+        "pension": "Exención por pensión ya vigente",
+        "lowIncome": "Exención por bajos ingresos ya reconocida"
+      },
+      "conditions": {
+        "ordinary": "Incluye el mínimo mensual de 20 €. Los ingresos bajos no implican exención automática.",
+        "employment": "Solo si cumples los requisitos los tres meses: empleadores distintos fuera del mismo grupo, protección social completa y salario medio mínimo de 537,13 €. Cotiza el ingreso relevante mensual superior a 2.148,52 €; se omiten cuotas inferiores a 5 €. Sin ajuste opcional.",
+        "initial": "Solo antes de los efectos de la primera inscripción, normalmente el primer día del duodécimo mes tras el inicio. Sin anticipación ni reinicio. Confirma la fecha con la Seguridad Social; los tres meses deben ser anteriores.",
+        "pension": "Solo con pensión de vejez o invalidez legalmente compatible, o por riesgo profesional con incapacidad mínima del 70%. Se presupone exención vigente los tres meses.",
+        "lowIncome": "Solo si la Seguridad Social reconoció la exención tras un año anterior de cotizaciones mínimas por ingresos nulos o bajos. No basta con no tener cobros este trimestre."
+      },
+      "incomePeriod": "Ingresos cobrados: {{period}}.",
+      "error": "Introduce un importe válido entre 0 € y 1.000.000 € en cada campo de cobros.",
+      "result": {
+        "reserve": "Reserva mensual sugerida",
+        "monthly": "Cotización mensual estimada",
+        "total": "Total de los tres pagos mensuales",
+        "relevant": "Ingreso relevante trimestral",
+        "ordinary": "Cotización ordinaria para comparar"
+      },
+      "reserveNote": "Reserva una cuota estimada al mes: tres reservas iguales cubren estos tres pagos. Excluye IRS, IVA, atrasos y cambios futuros de ingresos. Una estimación cero no cubre cuotas tras finalizar la exención.",
+      "scheduleTitle": "Ingresos, declaración y pagos",
+      "declarationNote": "Declara {{period}} hasta el último día de {{declaration}}. Determina la cuota de ese mes y de los dos siguientes.",
+      "contributionMonth": "Mes de cotización",
+      "paymentWindow": "Pago en el mes siguiente",
+      "window": "10–20 de {{month}}",
+      "scheduleNote": "Plazo normal: días 10–20 del mes siguiente. Confirma la fecha y las posibles prórrogas en la Seguridad Social. Una exención puede eliminar la obligación de declarar; la tabla es el calendario ordinario, no una liquidación.",
+      "nextStepHeadline": "Incluye la reserva en tu presupuesto",
+      "nextStepDescription": "Crea un gasto mensual de Seguridad Social en WonderMoney y revísalo tras cada declaración trimestral.",
+      "nextStepCta": "Planificar la reserva en WonderMoney",
+      "guide": {
+        "exampleTitle": "Ejemplo: servicios trimestrales de 6.000 €",
+        "example": "Cobras {{receipts}} entre enero y marzo de 2026 y declaras en abril. Al 70%, el ingreso relevante es {{relevant}}; entre tres, la base mensual es {{base}}. Al 21,4%, sin ajuste ni exención, cotizas {{monthly}} por abril, mayo y junio. Pagas en mayo, junio y julio: {{total}} en total. Reserva {{monthly}} al mes.",
+        "methodTitle": "Cómo se calcula",
+        "method": "Ingreso relevante = 70% de servicios ordinarios + 20% de bienes y hostelería elegible. Divide entre tres, aplica el ajuste permitido, limita la base mensual a 12 IAS (6.445,56 €) y multiplica por el tipo de la categoría. Redondea el ingreso relevante, la base mensual y cada pago a céntimos.",
+        "limits": "La cuota ordinaria mínima es de 20 € mensuales. En empleo simultáneo elegible, resta 4 IAS (2.148,52 €) del ingreso relevante mensual, aplica el tope y el tipo y omite cuotas inferiores a 5 €. El mínimo de 20 € y el ajuste opcional no se aplican al exceso.",
+        "scopeTitle": "Supuestos incluidos y límites",
+        "scope": "Incluye declaración trimestral, servicios, producción/venta de bienes y hotelería, restauración y bebidas elegibles, con ingresos mixtos, al 21,4% o 25,2%. Las exenciones presuponen condiciones válidas los tres meses; no reconocen derechos.",
+        "excluded": "Excluye contabilidad organizada por beneficio anual, cónyuges con base derivada, CPAS, reglas transfronterizas, regularizaciones y regímenes especiales. No introduzcas alquileres, alojamiento local en casas/apartamentos, electricidad renovable, plusvalías, subvenciones de inversión ni propiedad intelectual/industrial; no se modela su inclusión opcional.",
+        "transitions": "Los inicios, reinicios, ceses y cambios de exención a mitad de trimestre requieren evaluación de la Seguridad Social. Los cobros del cuarto trimestre de 2026 se declaran en enero de 2027, fuera de estas reglas. Las cuotas de diciembre de 2026 pagadas en enero de 2027 conservan la base de 2026. Enero de 2026 declara el cuarto trimestre de 2025.",
+        "sourcesTitle": "Fuentes oficiales y vigencia",
+        "sourceGuide": "Guía práctica ISS 1009 v1.09 · 12 de enero de 2026 · páginas 8–10 y 14–19",
+        "sourcePortal": "Seguridad Social · trabajadores independientes",
+        "reviewed": "Reglas para meses de cotización del 1 de enero al 31 de diciembre de 2026; IAS de 537,13 € según Portaria 480-A/2025/1. Fuentes verificadas el 2 de diciembre de 2026. Revisar cada enero y tras cambios legales."
+      },
+      "description": "Estima las cotizaciones a la Seguridad Social portuguesa con tus cobros trimestrales y planifica una reserva mensual.",
+      "pageTitle": "Calculadora de cotizaciones de recibos verdes 2026",
+      "pageDescription": "Estima las cotizaciones a la Seguridad Social portuguesa con tus cobros trimestrales y planifica una reserva mensual."
     }
   },
   "resources": {

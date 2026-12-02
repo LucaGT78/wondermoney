@@ -930,6 +930,14 @@ const ROUTE_SLUGS = {
 		de: "porta-65-jovem-rechner-portugal",
 		it: "calcolatore-porta-65-jovem-portogallo",
 	},
+	toolRecibosVerdes: {
+		pt: "simulador-seguranca-social-recibos-verdes",
+		en: "portugal-recibos-verdes-calculator",
+		es: "calculadora-recibos-verdes-portugal",
+		fr: "calculateur-recibos-verdes-portugal",
+		de: "recibos-verdes-rechner-portugal",
+		it: "calcolatore-recibos-verdes-portogallo",
+	},
 	toolFamilyAllowance: {
 	
 		pt: "simulador-abono-de-familia",
@@ -1069,6 +1077,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolParentalLeave",
 	"toolPorta65",
 	"toolFamilyAllowance",
+	"toolRecibosVerdes",
 ] as const satisfies ReadonlyArray<RouteId>
 
 export type ToolRouteId = (typeof TOOL_ROUTE_IDS)[number]
@@ -1509,6 +1518,9 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	"simulador-porta-65": "toolPorta65",
 	"renda-jovem": "toolPorta65",
 	"toolfamilyallowance": "toolFamilyAllowance",
+	"toolrecibosverdes": "toolRecibosVerdes",
+	"recibos-verdes": "toolRecibosVerdes",
+	"portugal-recibos-verdes-calculator": "toolRecibosVerdes",
 	"family-allowance-calculator": "toolFamilyAllowance",
 	"abono-de-familia": "toolFamilyAllowance",
 	"abono-familia": "toolFamilyAllowance",

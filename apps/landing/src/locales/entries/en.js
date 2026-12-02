@@ -8247,6 +8247,80 @@ self.__WM_TRANSLATIONS__.en = {
         "tax": "The default 28% withholding assumes a Portuguese-resident individual without aggregation or exemptions, applied to each full gross coupon. No credit for purchased accrued interest is assumed. The separate redemption-tax reserve is your input and is provisioned at maturity even if tax is paid later. Capital-gains rules, holding-period relief, losses, aggregation, regional rates and future tax changes are not calculated. Confirm the reserve and coupon treatment with your intermediary; zero does not establish an exemption.",
         "risk": "Holding to maturity assumes the issuer pays in full. Market prices can fall before maturity; liquidity, sovereign risk and inflation remain. There is no live price feed and no recommendation to buy."
       }
+    },
+    "recibosVerdes": {
+      "title": "Recibos Verdes contributions calculator",
+      "shortName": "Recibos Verdes",
+      "subtitle": "Estimate Portuguese Social Security contributions from quarterly receipts and plan a monthly reserve.",
+      "scopeShort": "Portugal · 2026 contribution months · quarterly regime. Enter totals for all three income months, before IRS withholding and without VAT.",
+      "fields": {
+        "period": "Quarterly declaration month",
+        "services": "Quarterly services received (70%)",
+        "goods": "Quarterly goods and hospitality received (20%)",
+        "category": "Contribution category",
+        "situation": "Situation for all three contribution months",
+        "adjustment": "Optional income adjustment"
+      },
+      "help": {
+        "services": "Ordinary services received in the preceding quarter. Enter 0 if none.",
+        "goods": "Production and sales of goods, plus hotel, restaurant and beverage services declared as such for IRS. Enter 0 if none; combine both fields for mixed income.",
+        "adjustment": "Choose −25% to +25% in 5% steps. A lower contribution also lowers the earnings registered for future benefits."
+      },
+      "categories": {
+        "independent": "Independent worker · 21.4%",
+        "soleTrader": "Sole trader / EIRL · 25.2%"
+      },
+      "situations": {
+        "ordinary": "Ordinary contributions",
+        "employment": "Qualifying concurrent employment",
+        "initial": "First registration: coverage not yet effective",
+        "pension": "Pension exemption already effective",
+        "lowIncome": "Low-income exemption already recognised"
+      },
+      "conditions": {
+        "ordinary": "Includes the €20 monthly minimum. An exemption is never inferred from low receipts alone.",
+        "employment": "Use only if all three months qualify: a different employer outside the same group, full social protection and an average employment salary of at least €537.13. Only relevant monthly income above €2,148.52 contributes; amounts below €5 are disregarded. No optional adjustment.",
+        "initial": "Only before the first registration takes effect, normally the first day of the 12th month after starting. No early coverage request or restart. Confirm your effective date with Social Security; the whole three-month period must precede it.",
+        "pension": "Only with a legally compatible old-age or invalidity pension, or an occupational-risk pension with incapacity of at least 70%. Assume the exemption is already effective for all three months.",
+        "lowIncome": "Only if Social Security has recognised the exemption after a preceding year of minimum contributions due to no or low income. Zero receipts this quarter alone do not qualify."
+      },
+      "incomePeriod": "Income received: {{period}}.",
+      "error": "Enter a valid amount between €0 and €1,000,000 in each receipts field.",
+      "result": {
+        "reserve": "Suggested monthly reserve",
+        "monthly": "Estimated monthly contribution",
+        "total": "Three monthly payments in total",
+        "relevant": "Quarterly relevant income",
+        "ordinary": "Ordinary contribution for comparison"
+      },
+      "reserveNote": "Set aside one estimated payment per month: three equal reserves cover these three payments. This excludes IRS, VAT, arrears and future income changes. A zero estimate does not fund contributions after an exemption ends.",
+      "scheduleTitle": "Income, declaration and payment timing",
+      "declarationNote": "Report {{period}} by the last day of {{declaration}}. This sets the contribution for that month and the next two months.",
+      "contributionMonth": "Contribution month",
+      "paymentWindow": "Payment in the following month",
+      "window": "10–20 {{month}}",
+      "scheduleNote": "Normal payment window: days 10–20 of the following month. Confirm the actual deadline and any calendar extensions in Social Security. An exemption may remove the declaration duty; this table shows the ordinary calendar, not a payment notice.",
+      "nextStepHeadline": "Give the reserve a place in your budget",
+      "nextStepDescription": "Create a monthly Social Security expense in WonderMoney and review it after each quarterly declaration.",
+      "nextStepCta": "Plan the reserve in WonderMoney",
+      "guide": {
+        "exampleTitle": "Worked example: quarterly services of €6,000",
+        "example": "Receive {{receipts}} in January–March 2026 and declare it in April. At 70%, relevant income is {{relevant}}; divided by three, the monthly base is {{base}}. At 21.4% with no adjustment or exemption, contribute {{monthly}} for April, May and June. Pay in May, June and July: {{total}} in total. Reserve {{monthly}} each month.",
+        "methodTitle": "How the estimate works",
+        "method": "Relevant income = 70% of ordinary services + 20% of goods and eligible hospitality. Divide by three, apply any permitted adjustment, cap the monthly base at 12 IAS (€6,445.56) and multiply by the category rate. Round the relevant income, monthly base and each payment to cents.",
+        "limits": "Ordinary contributions have a €20 monthly minimum. For qualifying concurrent employment, subtract 4 IAS (€2,148.52) from monthly relevant income, apply the cap and rate, and disregard contributions below €5. The €20 floor and optional adjustment do not apply to this excess.",
+        "scopeTitle": "Covered scenarios and limits",
+        "scope": "Supports quarterly reporting, services, production/sales of goods and eligible hotel, restaurant and beverage services, including mixed receipts, at 21.4% or 25.2%. Exempt scenarios assume conditions hold throughout all three contribution months; they do not establish entitlement.",
+        "excluded": "Excludes organised accounts using annual taxable profit, spouses/partners with a derived contribution base, CPAS, cross-border rules, annual corrections and special regimes. Do not enter rental income, local accommodation in a house/apartment, renewable electricity income, capital gains, investment grants or intellectual/industrial property income; optional inclusion of otherwise excluded income is not modelled.",
+        "transitions": "Partial-quarter starts, restarts, cessations and changes of exemption need a Social Security assessment. Q4 2026 receipts are declared in January 2027, outside these 2026 rules. December 2026 contributions paid in January 2027 still use the 2026 base. January 2026 reporting covers Q4 2025 receipts.",
+        "sourcesTitle": "Official sources and effective dates",
+        "sourceGuide": "ISS practical guide 1009 v1.09 · 12 January 2026 · pages 8–10 and 14–19",
+        "sourcePortal": "Social Security · independent workers",
+        "reviewed": "Rules effective for contribution months from 1 January to 31 December 2026; IAS €537.13 under Portaria 480-A/2025/1. Official sources checked on 2 December 2026. Recheck each January and after legal changes."
+      },
+      "description": "Estimate Portuguese Social Security contributions from quarterly receipts and plan a monthly reserve.",
+      "pageTitle": "Recibos Verdes contributions calculator 2026",
+      "pageDescription": "Estimate Portuguese Social Security contributions from quarterly receipts and plan a monthly reserve."
     }
   },
   "resources": {
