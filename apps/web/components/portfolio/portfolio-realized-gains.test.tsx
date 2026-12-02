@@ -9,6 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { parsePortfolioTaxReview } from "@wondermoney/shared/portfolio-tax-review";
 import { NextIntlClientProvider } from "next-intl";
 import Papa from "papaparse";
 import { afterEach, beforeAll, test, vi } from "vitest";
@@ -236,6 +237,50 @@ test("the year filter shows only that year's sales", async () => {
   const rows = bodyRows(screen.getByRole("table"));
   assert.equal(rows.length, 1);
   assert.equal(rows[0]!.getAttribute("data-transaction-key"), "11");
+});
+
+test("the tax-review download uses only the selected 2026 sales and preserves review flags", async () => {
+  mockReport();
+  const user = userEvent.setup();
+  renderWith(<PortfolioRealizedGains portfolioId={7} />);
+  const button = screen.getByRole("button", {
+    name: "Download sales for tax review",
+  });
+  assert.ok(button.hasAttribute("disabled"));
+  await user.click(screen.getByRole("button", { name: "2026" }));
+  assert.ok(!button.hasAttribute("disabled"));
+  const createObjectURL = URL.createObjectURL;
+  const revokeObjectURL = URL.revokeObjectURL;
+  const blobs: Blob[] = [];
+  URL.createObjectURL = vi.fn((blob: Blob) => {
+    blobs.push(blob);
+    return "blob:tax-review";
+  });
+  URL.revokeObjectURL = vi.fn();
+  const click = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(() => {});
+  try {
+    await user.click(button);
+    const file = parsePortfolioTaxReview(await readBlob(blobs[0]!));
+    assert.deepEqual(
+      file.sales.map((sale) => sale.transactionKey),
+      sales2026.map((sale) => sale.transactionKey),
+    );
+    assert.deepEqual(
+      file.sales.map((sale) => sale.proceeds),
+      sales2026.map((sale) => sale.proceeds),
+    );
+    assert.ok(
+      file.sales.every((sale) => sale.feeConversionIncomplete === false),
+    );
+    await user.click(screen.getByRole("button", { name: "2025" }));
+    assert.ok(button.hasAttribute("disabled"));
+  } finally {
+    click.mockRestore();
+    URL.createObjectURL = createObjectURL;
+    URL.revokeObjectURL = revokeObjectURL;
+  }
 });
 
 test("the CSV holds exactly the sales on screen, in the same order", async () => {
