@@ -61,6 +61,16 @@ export const MINIMUM_PENSIONS_2026 = [
 
 export const STATE_PENSION_LIMITS = { grossMonthly: 100_000, yearsMax: 50 } as const;
 
+/**
+ * Age the two dates are compared up to, in months: the cumulative pension adds the payments
+ * from each retirement date to this age, and the break-even is the age at which the later
+ * date's total reaches the earlier one's. 85 is a round planning age, a little above life
+ * expectancy at 65 in Portugal.
+ */
+export const PENSION_HORIZON_AGE_MONTHS = 85 * 12;
+/** Old-age pensions are paid 14 times a year: 12 months plus the holiday and Christmas allowances. */
+export const PENSION_PAYMENTS_PER_YEAR = 14;
+
 export type StatePensionField = "grossMonthly" | "years" | "ageYears" | "ageMonths";
 type FieldError = "required" | "tooSmall" | "tooLarge" | "whole" | "belowMinimum" | "tooLongForAge";
 
@@ -217,5 +227,154 @@ export function computeStatePension(input: StatePensionInput) {
       netPensionCents,
       gapCents: Math.max(0, netPayCents - netPensionCents),
     } satisfies StatePensionResult,
+  };
+}
+
+/** The date the calculator sets against the one in the form: another retirement age. */
+export interface StatePensionComparisonDate {
+  ageYears: number;
+  ageMonths: number;
+}
+
+/** The second date's own fields, so its messages never land on the form's age fields. */
+export type StatePensionComparisonField = "compareAgeYears" | "compareAgeMonths";
+export type StatePensionComparisonErrors = Partial<Record<StatePensionComparisonField, FieldError>>;
+
+/** The normal age in 2026, as the comparison date the page starts from. */
+export const STATE_PENSION_COMPARISON_EXAMPLE: StatePensionComparisonDate = {
+  ageYears: Math.floor(NORMAL_AGE_2026_MONTHS / 12),
+  ageMonths: NORMAL_AGE_2026_MONTHS % 12,
+};
+
+export type ComparisonSide = "entered" | "alternative";
+
+export interface StatePensionScenario {
+  ageYears: number;
+  ageMonths: number;
+  /** The same age in months, which the break-even and the horizon work in. */
+  ageInMonths: number;
+  result: StatePensionResult;
+  /** Months of pension received from this date to the horizon. */
+  receivingMonths: number;
+  /** Gross pension received from this date to the horizon, in cents of today's euros. */
+  cumulativeCents: number;
+}
+
+export interface StatePensionComparison {
+  /** The date in the form. */
+  entered: StatePensionScenario;
+  /** The date compared against it. */
+  alternative: StatePensionScenario;
+  /** The date that starts first; null when both dates are the same. */
+  earlier: ComparisonSide | null;
+  /**
+   * Age, in months, at which the later date's cumulative pension reaches the earlier one's, so
+   * that from then on it has paid out more in total; null when the two dates are the same or
+   * that never happens before the horizon.
+   */
+  breakEvenAgeMonths: number | null;
+  /** The date that has paid out more gross pension by the horizon. */
+  ahead: ComparisonSide | "tie";
+}
+
+/**
+ * Validates the comparison date on its own (the form's age has its own fields): 60 to 70, whole
+ * months, and never more years of contributions than the age allows — the same career, claimed
+ * at a different date, has to be reachable.
+ */
+export function validateComparisonDate(
+  alternative: StatePensionComparisonDate,
+  input: StatePensionInput,
+): StatePensionComparisonErrors {
+  const errors: StatePensionComparisonErrors = {};
+  if (Number.isNaN(alternative.ageYears)) errors.compareAgeYears = "required";
+  else if (alternative.ageYears < EARLIEST_AGE_MONTHS / 12) errors.compareAgeYears = "tooSmall";
+  else if (alternative.ageYears > LATEST_AGE_MONTHS / 12) errors.compareAgeYears = "tooLarge";
+  else if (!Number.isInteger(alternative.ageYears)) errors.compareAgeYears = "whole";
+  else if (!Number.isNaN(input.years) && input.years > alternative.ageYears - 16) {
+    errors.compareAgeYears = "tooLongForAge";
+  }
+  if (Number.isNaN(alternative.ageMonths)) errors.compareAgeMonths = "required";
+  else if (alternative.ageMonths < 0) errors.compareAgeMonths = "tooSmall";
+  else if (alternative.ageMonths > 11) errors.compareAgeMonths = "tooLarge";
+  else if (!Number.isInteger(alternative.ageMonths)) errors.compareAgeMonths = "whole";
+  else if (
+    !errors.compareAgeYears &&
+    alternative.ageYears * 12 + alternative.ageMonths > LATEST_AGE_MONTHS
+  ) {
+    errors.compareAgeMonths = "tooLarge";
+  }
+  return errors;
+}
+
+function scenario(result: StatePensionResult, date: StatePensionComparisonDate): StatePensionScenario {
+  const ageInMonths = date.ageYears * 12 + date.ageMonths;
+  const receivingMonths = Math.max(0, PENSION_HORIZON_AGE_MONTHS - ageInMonths);
+  return {
+    ageYears: date.ageYears,
+    ageMonths: date.ageMonths,
+    ageInMonths,
+    result,
+    receivingMonths,
+    cumulativeCents: Math.round((result.monthlyCents * PENSION_PAYMENTS_PER_YEAR * receivingMonths) / 12),
+  };
+}
+
+/**
+ * Compares the form's retirement date with another one on the same salary and the same years of
+ * contributions, so the two dates differ only in when the pension starts. Assumes the form's own
+ * input is valid (computeStatePension reported no errors): an impossible comparison date is
+ * returned under its own fields.
+ */
+export function compareStatePension(
+  input: StatePensionInput,
+  alternative: StatePensionComparisonDate,
+): { ok: true; result: StatePensionComparison } | { ok: false; errors: StatePensionComparisonErrors } {
+  const enteredOutcome = computeStatePension(input);
+  if (!enteredOutcome.ok) return { ok: false as const, errors: {} };
+  const errors = validateComparisonDate(alternative, input);
+  if (Object.keys(errors).length > 0) return { ok: false as const, errors };
+  const alternativeOutcome = computeStatePension({ ...input, ...alternative });
+  if (!alternativeOutcome.ok) return { ok: false as const, errors };
+
+  const entered = scenario(enteredOutcome.result, input);
+  const other = scenario(alternativeOutcome.result, alternative);
+  if (entered.ageInMonths === other.ageInMonths) {
+    return {
+      ok: true as const,
+      result: { entered, alternative: other, earlier: null, breakEvenAgeMonths: null, ahead: "tie" },
+    };
+  }
+
+  const [earlier, later] =
+    entered.ageInMonths < other.ageInMonths ? [entered, other] : [other, entered];
+  // Payments per month cancel out of the comparison, so the totals are compared in 14ths of a
+  // pension month: exact integers, no rounding along the way.
+  const receivedBy = (side: StatePensionScenario, ageMonths: number) =>
+    side.result.monthlyCents * Math.max(0, ageMonths - side.ageInMonths);
+
+  let breakEvenAgeMonths: number | null = null;
+  for (let age = later.ageInMonths + 1; age <= PENSION_HORIZON_AGE_MONTHS; age++) {
+    if (receivedBy(later, age) >= receivedBy(earlier, age)) {
+      breakEvenAgeMonths = age;
+      break;
+    }
+  }
+
+  const atHorizon = receivedBy(later, PENSION_HORIZON_AGE_MONTHS) - receivedBy(earlier, PENSION_HORIZON_AGE_MONTHS);
+  const ahead: ComparisonSide | "tie" =
+    atHorizon > 0 ? (later === entered ? "entered" : "alternative")
+      : atHorizon < 0 ? (earlier === entered ? "entered" : "alternative")
+        : "tie";
+
+  return {
+    ok: true as const,
+    result: {
+      entered,
+      alternative: other,
+      earlier: entered === earlier ? "entered" : "alternative",
+      breakEvenAgeMonths,
+      ahead,
+    },
   };
 }
