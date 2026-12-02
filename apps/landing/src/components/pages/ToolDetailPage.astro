@@ -21,6 +21,8 @@ import HouseholdBudgetCalculatorComp from "@/components/calculators/HouseholdBud
 import HouseholdBudgetGuide from "@/components/calculators/HouseholdBudgetGuide.astro";
 import SavingsGoalCalculatorComp from "@/components/calculators/SavingsGoalCalculatorComp";
 import SavingsGoalGuide from "@/components/calculators/SavingsGoalGuide.astro";
+import DividendIncomeCalculatorComp from "@/components/calculators/DividendIncomeCalculatorComp";
+import DividendIncomeGuide from "@/components/calculators/DividendIncomeGuide.astro";
 import TermDepositCalculatorComp from "@/components/calculators/TermDepositCalculatorComp";
 import TermDepositGuide from "@/components/calculators/TermDepositGuide.astro";
 import EarlyRepaymentCalculatorComp from "@/components/calculators/EarlyRepaymentCalculatorComp";
@@ -157,6 +159,12 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.savingsGoal.nextStepHeadline"),
     description: t("tools.savingsGoal.nextStepDescription"),
     ctaText: t("tools.savingsGoal.nextStepCta"),
+  },
+  toolDividendIncome: {
+    headline: t("tools.dividendIncome.nextStepHeadline"),
+    description: t("tools.dividendIncome.nextStepDescription"),
+    ctaText: t("tools.dividendIncome.nextStepCta"),
+    ctaHref: toLocalizedPath("featurePortfolio", locale),
   },
   toolTermDeposit: {
     headline: t("tools.termDeposit.ctaHeadline"),
@@ -494,6 +502,7 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolMortgage" && <MortgageCalculatorComp locale={locale} client:load />}
         {routeId === "toolHouseholdBudget" && <HouseholdBudgetCalculatorComp locale={locale} client:load />}
         {routeId === "toolSavingsGoal" && <SavingsGoalCalculatorComp locale={locale} client:load />}
+        {routeId === "toolDividendIncome" && <DividendIncomeCalculatorComp locale={locale} client:load />}
         {routeId === "toolTermDeposit" && <TermDepositCalculatorComp locale={locale} client:load />}
         {routeId === "toolEarlyRepayment" && <EarlyRepaymentCalculatorComp locale={locale} client:load />}
         {routeId === "toolMortgageTransfer" && (
@@ -554,6 +563,7 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolMortgage" && <MortgageCalculatorGuide locale={locale} />}
           {routeId === "toolHouseholdBudget" && <HouseholdBudgetGuide locale={locale} />}
           {routeId === "toolSavingsGoal" && <SavingsGoalGuide locale={locale} />}
+          {routeId === "toolDividendIncome" && <DividendIncomeGuide locale={locale} />}
           {routeId === "toolTermDeposit" && <TermDepositGuide locale={locale} />}
           {routeId === "toolEarlyRepayment" && <EarlyRepaymentGuide locale={locale} />}
           {routeId === "toolMortgageTransfer" && <MortgageTransferGuide locale={locale} />}

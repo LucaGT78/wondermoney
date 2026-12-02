@@ -466,6 +466,14 @@ const ROUTE_SLUGS = {
 		de: "sparziel-rechner",
 		it: "simulatore-risparmio",
 	},
+	toolDividendIncome: {
+		pt: "rendimento-dividendos",
+		en: "dividend-income-calculator",
+		es: "calculadora-ingresos-dividendos",
+		fr: "calculateur-revenus-dividendes",
+		de: "dividendeneinkommen-rechner",
+		it: "calcolatore-reddito-dividendi",
+	},
 	toolTermDeposit: {
 	
 		pt: "calculadora-depositos-a-prazo",
@@ -991,6 +999,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolMortgage",
 	"toolHouseholdBudget",
 	"toolSavingsGoal",
+	"toolDividendIncome",
 	"toolTermDeposit",
 	"toolEarlyRepayment",
 	"toolBuyVsRent",
