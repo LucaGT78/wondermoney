@@ -3,7 +3,7 @@
  * values and figures, the method's formulas and the notes they link to. Every figure comes
  * from `computeCarLoan` on the example the calculator starts from.
  */
-import { Banknote, CalendarClock, Car, Fuel, Landmark, Wallet } from "lucide-react";
+import { Banknote, CalendarClock, Car, Fuel, Landmark, TrendingDown, Wallet } from "lucide-react";
 import { CAR_LOAN_EXAMPLE, computeCarLoan } from "@/lib/calculators/carLoan";
 import { formatMoney, formatNumber, formatPercent } from "@/lib/numberFormat";
 import type { Lang } from "@/lib/routes";
@@ -24,16 +24,23 @@ export const CAR_LOAN_GUIDE_IDS = {
   loan: "car-loan-note-loan",
   budget: "car-loan-note-budget",
   apr: "car-loan-note-apr",
+  ownership: "car-loan-note-ownership",
   assumptionLoan: "car-loan-note-fixed-rate",
   assumptionFees: "car-loan-note-fees",
   assumptionRunning: "car-loan-note-running",
+  assumptionHorizon: "car-loan-note-resale",
 } as const;
 
 export function buildCarLoanGuide(locale: Lang) {
   const t = getTranslations(locale);
+  const { ownershipYears } = CAR_LOAN_EXAMPLE;
+  const horizon = `${formatNumber(locale, ownershipYears)} ${t(
+    `tools.carLoan.units.${ownershipYears === 1 ? "year" : "years"}`,
+  )}`;
   const field = (key: string) => t(`tools.carLoan.fields.${key}`);
-  const result = (key: string) => t(`tools.carLoan.result.${key}`);
-  const guide = (key: string) => t(`tools.carLoan.guide.${key}`);
+  // The horizon in the labels and notes, so no figure is left quoting an empty period.
+  const result = (key: string) => t(`tools.carLoan.result.${key}`, { horizon });
+  const guide = (key: string) => t(`tools.carLoan.guide.${key}`, { horizon });
   const ids = CAR_LOAN_GUIDE_IDS;
 
   const example = computeCarLoan(CAR_LOAN_EXAMPLE);
@@ -47,11 +54,24 @@ export function buildCarLoanGuide(locale: Lang) {
     upfrontFees,
     monthlyFees,
     monthlyFuel,
+    monthlyParking,
+    monthlyTolls,
     annualInsurance,
     annualTax,
     annualMaintenance,
+    resaleValue,
   } = CAR_LOAN_EXAMPLE;
-  const { financedAmount, monthlyPayment, monthlyRunning, monthlyBudget } = example.result;
+  const {
+    financedAmount,
+    monthlyPayment,
+    monthlyRunning,
+    monthlyBudget,
+    financingCostToSale,
+    depreciation,
+    runningOverHorizon,
+    totalOwnershipCost,
+    monthlyOwnershipCost,
+  } = example.result;
   const money = (value: number, decimals = 0) => formatMoney(locale, value, { decimals });
   const values = {
     price: money(price),
@@ -62,12 +82,21 @@ export function buildCarLoanGuide(locale: Lang) {
     upfrontFees: money(upfrontFees),
     monthlyFees: money(monthlyFees),
     monthlyFuel: money(monthlyFuel),
+    monthlyParking: money(monthlyParking),
+    monthlyTolls: money(monthlyTolls),
     annualInsurance: money(annualInsurance),
     annualTax: money(annualTax),
     annualMaintenance: money(annualMaintenance),
     payment: money(monthlyPayment, 2),
     running: money(monthlyRunning, 2),
     budget: money(monthlyBudget, 2),
+    horizon,
+    resale: money(resaleValue, 2),
+    depreciation: money(depreciation, 2),
+    financingCost: money(financingCostToSale, 2),
+    runningTotal: money(runningOverHorizon, 2),
+    total: money(totalOwnershipCost, 2),
+    monthlyOwnership: money(monthlyOwnershipCost, 2),
   };
 
   // The price less the deposit is what you finance.
@@ -82,6 +111,14 @@ export function buildCarLoanGuide(locale: Lang) {
     { label: result("monthlyPayment"), value: values.payment, icon: CalendarClock },
     { label: result("monthlyRunning"), value: values.running, icon: Fuel },
     { label: result("monthlyBudget"), value: values.budget, icon: Wallet },
+  ];
+
+  // What the car loses, what the loan costs and what it costs to run, against the total.
+  const ownership: GuideFigure[] = [
+    { label: result("depreciation"), value: values.depreciation, icon: TrendingDown },
+    { label: result("financingCostToSale"), value: values.financingCost, icon: Landmark },
+    { label: result("runningOverHorizon"), value: values.runningTotal, icon: Fuel },
+    { label: result("totalOwnershipCost"), value: values.total, icon: Wallet },
   ];
 
   const monthlyRate = () => variable(t("tools.mortgage.guide.labels.monthlyRate"), ids.loan);
@@ -116,6 +153,10 @@ export function buildCarLoanGuide(locale: Lang) {
       expression: [
         variable(field("monthlyFuel"), ids.assumptionRunning),
         operator("+"),
+        variable(field("monthlyParking"), ids.assumptionRunning),
+        operator("+"),
+        variable(field("monthlyTolls"), ids.assumptionRunning),
+        operator("+"),
         fraction(
           [
             variable(field("annualInsurance"), ids.budget),
@@ -136,6 +177,26 @@ export function buildCarLoanGuide(locale: Lang) {
         variable(result("monthlyRunning"), ids.budget),
       ],
     },
+    {
+      result: variable(result("depreciation"), ids.assumptionHorizon),
+      expression: [
+        variable(field("price"), ids.assumptionLoan),
+        operator("−"),
+        variable(field("resaleValue"), ids.assumptionHorizon),
+      ],
+    },
+    {
+      result: variable(result("totalOwnershipCost"), ids.ownership),
+      expression: [
+        variable(result("depreciation"), ids.assumptionHorizon),
+        operator("+"),
+        variable(result("financingCostToSale"), ids.ownership),
+        operator("+"),
+        variable(result("monthlyRunning"), ids.budget),
+        operator("×"),
+        group([variable(field("ownershipYears"), ids.assumptionHorizon), operator("×"), twelve()]),
+      ],
+    },
   ];
 
   const note = (key: keyof typeof ids, textKey: string): GuideTerm => ({
@@ -147,12 +208,14 @@ export function buildCarLoanGuide(locale: Lang) {
     note("loan", "methodLoan"),
     note("budget", "methodBudget"),
     note("apr", "methodApr"),
+    note("ownership", "methodOwnership"),
   ];
   const assumptions: GuideTerm[] = [
     note("assumptionLoan", "assumptionLoan"),
     note("assumptionFees", "assumptionFees"),
     note("assumptionRunning", "assumptionRunning"),
+    note("assumptionHorizon", "assumptionHorizon"),
   ];
 
-  return { values, financing, budget, formulas, notes, assumptions };
+  return { values, financing, budget, ownership, formulas, notes, assumptions };
 }
