@@ -3006,14 +3006,14 @@ self.__WM_TRANSLATIONS__.de = {
       "fuel": "Verbrenner",
       "otherCosts": "Versicherung, Steuer und weitere Kosten",
       "resultTitle": "Kostenvergleich",
-      "scope": "{{distance}} km über {{months}} Monate für jedes Auto.",
+      "scope": "{{distance}} km über {{years}} Jahre für jedes Auto.",
       "saving": "{{vehicle}} kostet in diesem Zeitraum {{saving}} weniger.",
       "tie": "Beide Autos haben dieselben Gesamtkosten.",
       "unavailable": "—",
       "cashNote": "Barkauf. Die Gesamtkosten enthalten Wertverlust und laufende Kosten. Preise und Wiederverkaufswerte sind Ihre Schätzungen.",
       "fields": {
         "annualDistance": "Jährliche Fahrleistung",
-        "ownershipMonths": "Haltedauer (Monate)",
+        "ownershipYears": "Haltedauer (Jahre)",
         "price": "Kaufpreis",
         "resaleValue": "Wiederverkaufswert am Ende",
         "electricConsumption": "Stromverbrauch (Batterie)",
@@ -3043,24 +3043,26 @@ self.__WM_TRANSLATIONS__.de = {
         "required": "Geben Sie einen Wert ein.",
         "negative": "Verwenden Sie null oder einen positiven Wert.",
         "tooLarge": "Verwenden Sie einen Wert bis {{max}}.",
-        "term": "Verwenden Sie eine ganze Monatszahl von 1 bis 360.",
+        "term": "Verwenden Sie eine ganze Jahreszahl von 1 bis 30.",
         "efficiency": "Verwenden Sie einen Wirkungsgrad von 1 % bis 100 %.",
         "energyLimit": "Diese Kombination überschreitet die monatliche Energiegrenze von 10.000 €. Reduzieren Sie Strecke, Verbrauch oder Einheitspreise.",
-        "summary": "Prüfen Sie die markierten Felder, um beide Autos zu vergleichen."
+        "summary": "Prüfen Sie die markierten Felder, um beide Autos zu vergleichen.",
+        "resale": "Der Wiederverkaufswert darf den Kaufpreis nicht überschreiten."
       },
       "guide": {
         "exampleTitle": "Ein Rechenbeispiel",
-        "exampleBody": "Das Beispiel umfasst {{distance}} km in {{months}} Monaten. Der Stromverbrauch wird an der Batterie gemessen; Ladeverluste kommen vor der Anwendung privater und öffentlicher Tarife hinzu. Die Angaben sind Beispiele, keine aktuellen Marktpreise.",
+        "exampleBody": "Das Beispiel umfasst {{distance}} km in {{years}} Jahren. Der Stromverbrauch wird an der Batterie gemessen; Ladeverluste kommen vor der Anwendung privater und öffentlicher Tarife hinzu. Die Angaben sind Beispiele, keine aktuellen Marktpreise.",
         "methodTitle": "So funktioniert der Vergleich",
         "energyTerm": "Energie und Ladeverluste",
         "energyBody": "Stromenergie je 100 km = Batterieverbrauch ÷ (Ladewirkungsgrad ÷ 100). Multiplizieren Sie mit dem nach Heimladeanteil gewichteten Tarif. Kraftstoffkosten je 100 km = Liter je 100 km × Preis je Liter. Enthält Ihr Verbrauch bereits Ladeverluste, setzen Sie den Wirkungsgrad auf 100 %.",
         "runningTerm": "Laufende Kosten",
-        "runningBody": "Energie, Versicherung, Kfz-Steuer, Wartung, Parken und Maut gelten für dieselben Monate. Jährliche Kosten werden anteilig berechnet. Monatliche Energiekosten werden vor der Berechnung des Gesamtzeitraums auf Cent gerundet.",
+        "runningBody": "Energie, Versicherung, Kfz-Steuer, Wartung, Parken und Maut gelten für denselben Zeitraum. Die gemeinsame Autokostenberechnung teilt jährliche Rechnungen durch 12, rundet jede monatliche Schätzung auf Cent und multipliziert die monatlichen Kosten mit der Zahl der Haltemonate.",
         "ownershipTerm": "Gesamtkosten",
         "ownershipBody": "Kaufpreis − geschätzter Wiederverkaufswert + laufende Kosten. Teilen Sie durch die Monate für den Monatswert oder durch die Gesamtstrecke für Kosten je km. Ohne Fahrleistung ist der Kilometerwert nicht verfügbar; Fixkosten und Wertverlust fallen weiterhin an.",
         "assumptionsTitle": "Legen Sie Ihre Annahmen fest",
         "assumptionsBody": "Der Vergleich setzt Barkäufe, konstante Preise und konstanten Verbrauch voraus. Finanzierung, Inflation, Anlageerträge und Ladegerätinstallation sind ausgeschlossen. Rechnen Sie Steuern sowie Betreiber-, Sitzungs- und Zeitgebühren in den effektiven öffentlichen kWh-Tarif ein. Der Heimladeanteil bezieht sich auf Energie, nicht Ladevorgänge. Der Wiederverkauf ist unsicher; vergleichen Sie mehrere Schätzungen."
-      }
+      },
+      "scopeOne": "{{distance}} km über {{years}} Jahr für jedes Auto."
     },
     "carLoan": {
       "title": "Autokredit-Rechner",

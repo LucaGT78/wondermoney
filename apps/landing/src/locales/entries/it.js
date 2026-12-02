@@ -3006,14 +3006,14 @@ self.__WM_TRANSLATIONS__.it = {
       "fuel": "Auto a carburante",
       "otherCosts": "Assicurazione, bollo e altre spese",
       "resultTitle": "Confronto dei costi",
-      "scope": "{{distance}} km in {{months}} mesi per ogni auto.",
+      "scope": "{{distance}} km in {{years}} anni per ogni auto.",
       "saving": "{{vehicle}} costa {{saving}} in meno nel periodo.",
       "tie": "Le due auto hanno lo stesso costo totale.",
       "unavailable": "—",
       "cashNote": "Acquisto in contanti. Il costo totale include svalutazione e spese correnti. Prezzi e valori di rivendita sono tue stime.",
       "fields": {
         "annualDistance": "Distanza annua",
-        "ownershipMonths": "Periodo di possesso (mesi)",
+        "ownershipYears": "Periodo di possesso (anni)",
         "price": "Prezzo d’acquisto",
         "resaleValue": "Valore di rivendita finale",
         "electricConsumption": "Consumo elettrico (batteria)",
@@ -3043,24 +3043,26 @@ self.__WM_TRANSLATIONS__.it = {
         "required": "Inserisci un valore.",
         "negative": "Usa zero o un valore positivo.",
         "tooLarge": "Usa un valore fino a {{max}}.",
-        "term": "Usa un numero intero di mesi da 1 a 360.",
+        "term": "Usa un numero intero di anni da 1 a 30.",
         "efficiency": "Usa un’efficienza dall’1% al 100%.",
         "energyLimit": "Questa combinazione supera il limite mensile di energia di 10.000 €. Riduci distanza, consumo o prezzi unitari.",
-        "summary": "Controlla i campi evidenziati per confrontare le due auto."
+        "summary": "Controlla i campi evidenziati per confrontare le due auto.",
+        "resale": "Il valore di rivendita non può superare il prezzo d’acquisto."
       },
       "guide": {
         "exampleTitle": "Un esempio calcolato",
-        "exampleBody": "L’esempio copre {{distance}} km in {{months}} mesi. Il consumo elettrico è misurato alla batteria; le perdite di ricarica vengono aggiunte prima di applicare le tariffe domestiche e pubbliche. I valori sono illustrativi, non prezzi attuali di mercato.",
+        "exampleBody": "L’esempio copre {{distance}} km in {{years}} anni. Il consumo elettrico è misurato alla batteria; le perdite di ricarica vengono aggiunte prima di applicare le tariffe domestiche e pubbliche. I valori sono illustrativi, non prezzi attuali di mercato.",
         "methodTitle": "Come funziona il confronto",
         "energyTerm": "Energia e perdite di ricarica",
         "energyBody": "Energia elettrica per 100 km = consumo alla batteria ÷ (efficienza di ricarica ÷ 100). Moltiplica per la tariffa ponderata in base alla quota domestica. Costo carburante per 100 km = litri per 100 km × prezzo al litro. Se il consumo include già le perdite, imposta l’efficienza al 100%.",
         "runningTerm": "Spese correnti",
-        "runningBody": "Energia, assicurazione, bollo, manutenzione, parcheggio e pedaggi coprono gli stessi mesi. Le spese annue sono proporzionate al periodo. Il costo mensile dell’energia viene arrotondato ai centesimi prima di calcolare il totale del periodo.",
+        "runningBody": "Energia, assicurazione, bollo, manutenzione, parcheggio e pedaggi coprono lo stesso periodo. Il calcolo condiviso del costo dell’auto divide le spese annue per 12, arrotonda ogni stima mensile ai centesimi e moltiplica le spese mensili per i mesi di possesso.",
         "ownershipTerm": "Costo di possesso",
         "ownershipBody": "Prezzo d’acquisto − valore stimato di rivendita + spese correnti. Dividi per i mesi per l’equivalente mensile o per la distanza totale per il costo al km. Senza percorrenza, il costo al km non è disponibile; restano spese fisse e svalutazione.",
         "assumptionsTitle": "Definisci le tue ipotesi",
         "assumptionsBody": "Il confronto presume acquisti in contanti, prezzi e consumo costanti. Esclude finanziamento, inflazione, rendimenti degli investimenti e installazione del caricatore. Includi imposte e costi di operatore, sessione o tempo nella tariffa pubblica effettiva per kWh. La quota domestica riguarda l’energia, non le sessioni. La rivendita è incerta; confronta più stime."
-      }
+      },
+      "scopeOne": "{{distance}} km in {{years}} anno per ogni auto."
     },
     "carLoan": {
       "title": "Simulatore di prestito auto",

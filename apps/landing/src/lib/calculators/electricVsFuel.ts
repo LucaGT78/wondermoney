@@ -1,40 +1,40 @@
-import { computeCarOwnershipCost } from "./carOwnership";
+import { CAR_LOAN_LIMITS, computeCarLoan, type CarLoanInput } from "./carLoan";
 
 export const COMPARISON_LIMITS = {
   annualDistance: 1_000_000,
-  ownershipMonths: 360,
+  ownershipYears: CAR_LOAN_LIMITS.ownershipYears,
   consumption: 200,
   chargingEfficiency: 100,
   homeShare: 100,
   homeRate: 10,
   publicRate: 10,
   fuelRate: 10,
-  price: 1_000_000,
-  resaleValue: 1_000_000,
-  annualInsurance: 100_000,
-  annualTax: 100_000,
-  annualMaintenance: 100_000,
-  monthlyParking: 10_000,
-  monthlyTolls: 10_000,
+  price: CAR_LOAN_LIMITS.price,
+  resaleValue: CAR_LOAN_LIMITS.resaleValue,
+  annualInsurance: CAR_LOAN_LIMITS.annualInsurance,
+  annualTax: CAR_LOAN_LIMITS.annualTax,
+  annualMaintenance: CAR_LOAN_LIMITS.annualMaintenance,
+  monthlyParking: CAR_LOAN_LIMITS.monthlyParking,
+  monthlyTolls: CAR_LOAN_LIMITS.monthlyTolls,
 } as const;
 
-type VehicleCosts = Record<
+type VehicleCosts = Pick<CarLoanInput,
   "price" | "resaleValue" | "annualInsurance" | "annualTax" | "annualMaintenance"
-  | "monthlyParking" | "monthlyTolls" | "consumption", number
->;
+  | "monthlyParking" | "monthlyTolls"
+> & { consumption: number };
 export type ElectricVsFuelInput = {
   annualDistance: number;
-  ownershipMonths: number;
+  ownershipYears: number;
   electric: VehicleCosts & Record<"chargingEfficiency" | "homeShare" | "homeRate" | "publicRate", number>;
   fuel: VehicleCosts & { fuelRate: number };
 };
 export type ComparisonField = keyof typeof COMPARISON_LIMITS;
-export type ComparisonError = "required" | "negative" | "tooLarge" | "term" | "efficiency" | "energyLimit";
+export type ComparisonError = "required" | "negative" | "tooLarge" | "term" | "efficiency" | "resale" | "energyLimit";
 export type ComparisonErrors = Record<string, ComparisonError>;
 
 export const ELECTRIC_VS_FUEL_EXAMPLE: ElectricVsFuelInput = {
   annualDistance: 15_000,
-  ownershipMonths: 60,
+  ownershipYears: 5,
   electric: {
     price: 32_000, resaleValue: 16_000, annualInsurance: 600, annualTax: 0,
     annualMaintenance: 300, monthlyParking: 0, monthlyTolls: 0,
@@ -53,14 +53,18 @@ export function computeElectricVsFuel(input: ElectricVsFuelInput) {
     if (Number.isNaN(value)) errors[path] = "required";
     else if (value < 0) errors[path] = "negative";
     else if (!Number.isFinite(value) || value > COMPARISON_LIMITS[field]) errors[path] = "tooLarge";
-    else if (field === "ownershipMonths" && (value < 1 || !Number.isInteger(value))) errors[path] = "term";
+    else if (field === "ownershipYears" && (value < 1 || !Number.isInteger(value))) errors[path] = "term";
     else if (field === "chargingEfficiency" && value < 1) errors[path] = "efficiency";
   };
   check("annualDistance", input.annualDistance);
-  check("ownershipMonths", input.ownershipMonths);
+  check("ownershipYears", input.ownershipYears);
   for (const vehicle of ["electric", "fuel"] as const) {
     for (const [field, value] of Object.entries(input[vehicle])) {
       check(field as ComparisonField, value, `${vehicle}.${field}`);
+    }
+    if (!errors[`${vehicle}.price`] && !errors[`${vehicle}.resaleValue`]
+      && Math.round(input[vehicle].resaleValue * 100) > Math.round(input[vehicle].price * 100)) {
+      errors[`${vehicle}.resaleValue`] = "resale";
     }
   }
   if (Object.keys(errors).length > 0) return { ok: false as const, errors };
@@ -70,19 +74,25 @@ export function computeElectricVsFuel(input: ElectricVsFuelInput) {
   const purchasedKwhPer100 = input.electric.consumption / (input.electric.chargingEfficiency / 100);
   const electricPer100 = purchasedKwhPer100 * weightedRate;
   const fuelPer100 = input.fuel.consumption * input.fuel.fuelRate;
-  const totalDistance = input.annualDistance * input.ownershipMonths / 12;
+  const totalDistance = input.annualDistance * input.ownershipYears;
   const ownership = (vehicle: VehicleCosts, per100: number) => {
-    const calculation = computeCarOwnershipCost({
-      ...vehicle, ownershipMonths: input.ownershipMonths,
+    // Both tools use the same car cost calculation, cent rounding and resale validation.
+    const calculation = computeCarLoan({
+      ...vehicle, ownershipYears: input.ownershipYears,
       deposit: vehicle.price, termMonths: 1, annualRate: 0, upfrontFees: 0, monthlyFees: 0,
       monthlyFuel: input.annualDistance / 12 / 100 * per100,
     });
     // The comparison's limits ensure the shared helper's preconditions, including energy bills.
     if (!calculation.ok) return calculation;
     return { ok: true as const, result: {
-      ...calculation.result,
+      totalEnergy: Math.round(calculation.result.monthlyFuel * 100) * calculation.result.horizonMonths / 100,
+      totalRunning: calculation.result.runningOverHorizon,
+      monthlyRunning: calculation.result.monthlyRunning,
+      depreciation: calculation.result.depreciation,
+      totalOwnership: calculation.result.totalOwnershipCost,
+      monthlyOwnership: calculation.result.monthlyOwnershipCost,
       energyPer100: per100,
-      costPerKm: totalDistance > 0 ? calculation.result.totalOwnership / totalDistance : null,
+      costPerKm: totalDistance > 0 ? calculation.result.totalOwnershipCost / totalDistance : null,
     } };
   };
   const electric = ownership(input.electric, electricPer100);

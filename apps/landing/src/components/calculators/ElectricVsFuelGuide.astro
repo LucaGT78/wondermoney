@@ -30,7 +30,7 @@ const notes = (["energy", "running", "ownership"] as const).map((key) => ({
     <h2>{t(k("guide.exampleTitle"))}</h2>
     <p>{t(k("guide.exampleBody"), {
       distance: formatNumber(locale, example.totalDistance),
-      months: formatNumber(locale, ELECTRIC_VS_FUEL_EXAMPLE.ownershipMonths),
+      years: formatNumber(locale, ELECTRIC_VS_FUEL_EXAMPLE.ownershipYears),
     })}</p>
     <GuideFigures items={figures} />
   </section>

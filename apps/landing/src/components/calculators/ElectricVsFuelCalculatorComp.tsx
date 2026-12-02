@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import { Disclosure } from "@/components/ui/Disclosure";
 import {
   COMPARISON_LIMITS, ELECTRIC_VS_FUEL_EXAMPLE, computeElectricVsFuel,
   type ComparisonField,
@@ -58,7 +59,7 @@ function ElectricVsFuelCalculator() {
         onChange={(next) => setInput((current) => vehicle
           ? { ...current, [vehicle]: { ...current[vehicle], [id]: next } }
           : { ...current, [id]: next })}
-        min={id === "ownershipMonths" || id === "chargingEfficiency" ? 1 : 0}
+        min={id === "ownershipYears" || id === "chargingEfficiency" ? 1 : 0}
         max={COMPARISON_LIMITS[id]}
         step={unitPrice ? 0.001 : id === "consumption" ? 0.1 : 1}
         prefix={moneyFields.has(id) && !unitPrice ? "€" : undefined}
@@ -88,7 +89,7 @@ function ElectricVsFuelCalculator() {
         <fieldset className="space-y-4">
           <legend className="mb-3 text-lg font-semibold">{t(k("sharedTitle"))}</legend>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {field("annualDistance")}{field("ownershipMonths")}
+            {field("annualDistance")}{field("ownershipYears")}
           </div>
         </fieldset>
         {(["electric", "fuel"] as const).map((vehicle) => (
@@ -98,12 +99,12 @@ function ElectricVsFuelCalculator() {
               {field("price", vehicle)}{field("resaleValue", vehicle)}
               {(vehicle === "electric" ? electricFields : fuelFields).map((id) => field(id, vehicle))}
             </div>
-            <details className="border-t border-border pt-4">
-              <summary className="cursor-pointer text-sm font-medium">{t(k("otherCosts"))}</summary>
+            <Disclosure variant="plain" summary={t(k("otherCosts"))}
+              className="border-t border-border pt-4" summaryClassName="text-foreground hover:no-underline">
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 {costs.map((id) => field(id, vehicle))}
               </div>
-            </details>
+            </Disclosure>
           </fieldset>
         ))}
       </div>
@@ -111,8 +112,8 @@ function ElectricVsFuelCalculator() {
         <h2 className="text-lg font-semibold">{t(k("resultTitle"))}</h2>
         {!result && <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>}
         {result && <>
-          <p className="text-sm text-muted-foreground">{t(k("scope"), {
-            distance: formatNumber(locale, result.totalDistance), months: formatNumber(locale, input.ownershipMonths),
+          <p className="text-sm text-muted-foreground">{t(k(input.ownershipYears === 1 ? "scopeOne" : "scope"), {
+            distance: formatNumber(locale, result.totalDistance), years: formatNumber(locale, input.ownershipYears),
           })}</p>
           <table className="w-full text-sm">
             <caption className="sr-only">{t(k("resultTitle"))}</caption>

@@ -3006,14 +3006,14 @@ self.__WM_TRANSLATIONS__.fr = {
       "fuel": "Voiture thermique",
       "otherCosts": "Assurance, taxe et autres frais",
       "resultTitle": "Comparaison des coûts",
-      "scope": "{{distance}} km sur {{months}} mois pour chaque voiture.",
+      "scope": "{{distance}} km sur {{years}} ans pour chaque voiture.",
       "saving": "{{vehicle}} coûte {{saving}} de moins sur cette période.",
       "tie": "Les deux voitures ont le même coût total.",
       "unavailable": "—",
       "cashNote": "Achat comptant. Le coût total comprend la décote et les frais courants. Les prix et valeurs de revente sont vos estimations.",
       "fields": {
         "annualDistance": "Distance annuelle",
-        "ownershipMonths": "Durée de détention (mois)",
+        "ownershipYears": "Durée de détention (années)",
         "price": "Prix d’achat",
         "resaleValue": "Valeur de revente finale",
         "electricConsumption": "Consommation électrique (batterie)",
@@ -3043,24 +3043,26 @@ self.__WM_TRANSLATIONS__.fr = {
         "required": "Saisissez une valeur.",
         "negative": "Utilisez zéro ou une valeur positive.",
         "tooLarge": "Utilisez une valeur jusqu’à {{max}}.",
-        "term": "Utilisez un nombre entier de mois entre 1 et 360.",
+        "term": "Utilisez un nombre entier d’années entre 1 et 30.",
         "efficiency": "Utilisez un rendement entre 1 % et 100 %.",
         "energyLimit": "Cette combinaison dépasse la limite mensuelle d’énergie de 10 000 €. Réduisez la distance, la consommation ou les prix unitaires.",
-        "summary": "Vérifiez les champs signalés pour comparer les deux voitures."
+        "summary": "Vérifiez les champs signalés pour comparer les deux voitures.",
+        "resale": "La valeur de revente ne peut pas dépasser le prix d’achat."
       },
       "guide": {
         "exampleTitle": "Un exemple chiffré",
-        "exampleBody": "L’exemple couvre {{distance}} km en {{months}} mois. La consommation électrique est mesurée à la batterie ; les pertes de recharge sont ajoutées avant d’appliquer les tarifs à domicile et publics. Ces valeurs sont illustratives, pas des prix actuels du marché.",
+        "exampleBody": "L’exemple couvre {{distance}} km en {{years}} ans. La consommation électrique est mesurée à la batterie ; les pertes de recharge sont ajoutées avant d’appliquer les tarifs à domicile et publics. Ces valeurs sont illustratives, pas des prix actuels du marché.",
         "methodTitle": "Comment fonctionne la comparaison",
         "energyTerm": "Énergie et pertes de recharge",
         "energyBody": "Énergie électrique par 100 km = consommation à la batterie ÷ (rendement de recharge ÷ 100). Multipliez par le tarif pondéré selon votre part de recharge à domicile. Coût du carburant par 100 km = litres par 100 km × prix par litre. Si votre consommation inclut déjà les pertes, réglez le rendement sur 100 %.",
         "runningTerm": "Frais courants",
-        "runningBody": "Énergie, assurance, taxe du véhicule, entretien, stationnement et péages couvrent les mêmes mois. Les frais annuels sont proratisés. Le coût mensuel d’énergie est arrondi au centime avant le calcul du total de la période.",
+        "runningBody": "Énergie, assurance, taxe du véhicule, entretien, stationnement et péages couvrent la même période. Le calcul partagé du coût automobile divise les factures annuelles par 12, arrondit chaque estimation mensuelle au centime et multiplie les frais mensuels par les mois de détention.",
         "ownershipTerm": "Coût de détention",
         "ownershipBody": "Prix d’achat − valeur de revente estimée + frais courants. Divisez par les mois pour l’équivalent mensuel, ou par la distance totale pour le coût au km. Sans trajet, le coût au km est indisponible ; les frais fixes et la décote restent comptabilisés.",
         "assumptionsTitle": "Définissez vos hypothèses",
         "assumptionsBody": "Cette comparaison suppose des achats comptants, des prix et une consommation constants. Financement, inflation, rendement des placements et installation du chargeur sont exclus. Incluez taxes et frais d’opérateur, de session ou de durée dans le tarif public effectif par kWh. La part à domicile porte sur l’énergie, pas sur les sessions. La revente est incertaine ; comparez plusieurs estimations."
-      }
+      },
+      "scopeOne": "{{distance}} km sur {{years}} an pour chaque voiture."
     },
     "carLoan": {
       "title": "Simulateur de crédit auto",

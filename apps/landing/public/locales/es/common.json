@@ -3004,14 +3004,14 @@
       "fuel": "Coche de combustible",
       "otherCosts": "Seguro, impuesto y otros gastos",
       "resultTitle": "Comparación de costes",
-      "scope": "{{distance}} km en {{months}} meses para cada coche.",
+      "scope": "{{distance}} km en {{years}} años para cada coche.",
       "saving": "{{vehicle}} cuesta {{saving}} menos en este periodo.",
       "tie": "Ambos coches tienen el mismo coste total.",
       "unavailable": "—",
       "cashNote": "Compra al contado. El coste total incluye depreciación y gastos corrientes. Los precios y valores de reventa son tus estimaciones.",
       "fields": {
         "annualDistance": "Distancia anual",
-        "ownershipMonths": "Periodo de uso (meses)",
+        "ownershipYears": "Periodo de uso (años)",
         "price": "Precio de compra",
         "resaleValue": "Valor de reventa al final",
         "electricConsumption": "Consumo eléctrico (batería)",
@@ -3041,24 +3041,26 @@
         "required": "Introduce un valor.",
         "negative": "Usa cero o un valor positivo.",
         "tooLarge": "Usa un valor hasta {{max}}.",
-        "term": "Usa un número entero de meses entre 1 y 360.",
+        "term": "Usa un número entero de años entre 1 y 30.",
         "efficiency": "Usa una eficiencia del 1% al 100%.",
         "energyLimit": "Esta combinación supera el límite mensual de energía de 10.000 €. Reduce la distancia, el consumo o los precios unitarios.",
-        "summary": "Revisa los campos marcados para comparar ambos coches."
+        "summary": "Revisa los campos marcados para comparar ambos coches.",
+        "resale": "El valor de reventa no puede superar el precio de compra."
       },
       "guide": {
         "exampleTitle": "Un ejemplo calculado",
-        "exampleBody": "El ejemplo cubre {{distance}} km en {{months}} meses. El consumo eléctrico se mide en la batería; se añaden las pérdidas de carga antes de aplicar los precios doméstico y público. Son valores ilustrativos, no precios actuales de mercado.",
+        "exampleBody": "El ejemplo cubre {{distance}} km en {{years}} años. El consumo eléctrico se mide en la batería; se añaden las pérdidas de carga antes de aplicar los precios doméstico y público. Son valores ilustrativos, no precios actuales de mercado.",
         "methodTitle": "Cómo funciona la comparación",
         "energyTerm": "Energía y pérdidas de carga",
         "energyBody": "Energía eléctrica por 100 km = consumo en batería ÷ (eficiencia de carga ÷ 100). Multiplica por el precio ponderado según tu porcentaje de carga en casa. Coste del combustible por 100 km = litros por 100 km × precio por litro. Si tu consumo ya incluye pérdidas de carga, fija la eficiencia en el 100%.",
         "runningTerm": "Gastos corrientes",
-        "runningBody": "Energía, seguro, impuesto del vehículo, mantenimiento, aparcamiento y peajes se calculan para los mismos meses. Los gastos anuales se prorratean. El coste mensual de energía se redondea a céntimos antes de calcular el total del periodo.",
+        "runningBody": "Energía, seguro, impuesto del vehículo, mantenimiento, aparcamiento y peajes cubren el mismo periodo. El cálculo compartido del coste del coche divide las facturas anuales entre 12, redondea cada estimación mensual a céntimos y multiplica los gastos mensuales por los meses de uso.",
         "ownershipTerm": "Coste de propiedad",
         "ownershipBody": "Precio de compra − valor estimado de reventa + gastos corrientes. Divide entre los meses para obtener el equivalente mensual, o entre la distancia total para el coste por km. Sin conducción, el coste por km no está disponible; los gastos fijos y la depreciación siguen contando.",
         "assumptionsTitle": "Define tus supuestos",
         "assumptionsBody": "La comparación supone compras al contado, con precios y consumo constantes. Excluye financiación, inflación, rentabilidad de inversiones e instalación del cargador. Incluye impuestos y cargos de operador, por sesión o por tiempo en el precio público efectivo por kWh. El porcentaje doméstico se refiere a energía, no a sesiones. La reventa es incierta; compara varias estimaciones."
-      }
+      },
+      "scopeOne": "{{distance}} km en {{years}} año para cada coche."
     },
     "carLoan": {
       "title": "Simulador de préstamo para coche",

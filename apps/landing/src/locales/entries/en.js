@@ -3006,14 +3006,14 @@ self.__WM_TRANSLATIONS__.en = {
       "fuel": "Fuel car",
       "otherCosts": "Insurance, tax and other running costs",
       "resultTitle": "Cost comparison",
-      "scope": "{{distance}} km over {{months}} months for each car.",
+      "scope": "{{distance}} km over {{years}} years for each car.",
       "saving": "{{vehicle}} costs {{saving}} less over this period.",
       "tie": "Both cars have the same total ownership cost.",
       "unavailable": "—",
       "cashNote": "Cash purchases. Total ownership includes depreciation and running costs. Prices and resale values are your estimates.",
       "fields": {
         "annualDistance": "Annual distance",
-        "ownershipMonths": "Ownership period (months)",
+        "ownershipYears": "Ownership period (years)",
         "price": "Purchase price",
         "resaleValue": "Resale value at the end",
         "electricConsumption": "Electricity consumption (battery)",
@@ -3043,24 +3043,26 @@ self.__WM_TRANSLATIONS__.en = {
         "required": "Enter a value.",
         "negative": "Use zero or a positive value.",
         "tooLarge": "Use a value up to {{max}}.",
-        "term": "Use a whole number of months from 1 to 360.",
+        "term": "Use a whole number of years from 1 to 30.",
         "efficiency": "Use an efficiency from 1% to 100%.",
         "energyLimit": "This combination exceeds the monthly energy budget limit of €10,000. Reduce distance, consumption or unit prices.",
-        "summary": "Check the highlighted fields to compare both cars."
+        "summary": "Check the highlighted fields to compare both cars.",
+        "resale": "Resale value cannot exceed the purchase price."
       },
       "guide": {
         "exampleTitle": "A worked example",
-        "exampleBody": "The example covers {{distance}} km in {{months}} months. Electric consumption is measured at the battery; charging losses are added before applying the home and public rates. These are illustrative inputs, not current market prices.",
+        "exampleBody": "The example covers {{distance}} km in {{years}} years. Electric consumption is measured at the battery; charging losses are added before applying the home and public rates. These are illustrative inputs, not current market prices.",
         "methodTitle": "How the comparison works",
         "energyTerm": "Energy and charging losses",
         "energyBody": "Electric energy per 100 km = battery consumption ÷ (charging efficiency ÷ 100). Multiply by the rate weighted by your home charging share. Fuel cost per 100 km = litres per 100 km × price per litre. If your consumption already includes charging losses, set efficiency to 100%.",
         "runningTerm": "Running costs",
-        "runningBody": "Energy, insurance, vehicle tax, maintenance, parking and tolls accrue over the same months. Annual bills are prorated. Monthly energy costs are rounded to cents before calculating the period total.",
+        "runningBody": "Energy, insurance, vehicle tax, maintenance, parking and tolls accrue over the same period. The shared car cost calculation divides annual bills by 12, rounds each monthly estimate to cents, and multiplies the monthly running cost by the months owned.",
         "ownershipTerm": "Ownership cost",
         "ownershipBody": "Purchase price − estimated resale value + running costs. Divide by the months for the monthly equivalent, or by the total distance for cost per km. With no driving, cost per km is unavailable; fixed costs and depreciation still apply.",
         "assumptionsTitle": "Set your own assumptions",
         "assumptionsBody": "This comparison assumes cash purchases and constant prices and consumption. Financing, inflation, investment returns and one-off charger installation costs are excluded. Include taxes and any operator, session or time fees in your effective public rate per kWh. Home charging share is a share of energy, not charging sessions. Resale values are uncertain; compare several estimates."
-      }
+      },
+      "scopeOne": "{{distance}} km over {{years}} year for each car."
     },
     "carLoan": {
       "title": "Car loan calculator",

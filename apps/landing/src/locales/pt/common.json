@@ -3004,14 +3004,14 @@
       "fuel": "Carro a combustível",
       "otherCosts": "Seguro, imposto e outras despesas",
       "resultTitle": "Comparação de custos",
-      "scope": "{{distance}} km em {{months}} meses para cada carro.",
+      "scope": "{{distance}} km em {{years}} anos para cada carro.",
       "saving": "{{vehicle}} custa menos {{saving}} neste período.",
       "tie": "Os dois carros têm o mesmo custo total de utilização.",
       "unavailable": "—",
       "cashNote": "Compra a pronto. O custo total inclui a desvalorização e as despesas correntes. Os preços e os valores de revenda são estimativas tuas.",
       "fields": {
         "annualDistance": "Distância anual",
-        "ownershipMonths": "Período de utilização (meses)",
+        "ownershipYears": "Período de utilização (anos)",
         "price": "Preço de compra",
         "resaleValue": "Valor de revenda no final",
         "electricConsumption": "Consumo elétrico (bateria)",
@@ -3041,24 +3041,26 @@
         "required": "Introduz um valor.",
         "negative": "Usa zero ou um valor positivo.",
         "tooLarge": "Usa um valor até {{max}}.",
-        "term": "Usa um número inteiro de meses entre 1 e 360.",
+        "term": "Usa um número inteiro de anos entre 1 e 30.",
         "efficiency": "Usa uma eficiência entre 1% e 100%.",
         "energyLimit": "Esta combinação ultrapassa o limite mensal de energia de 10 000 €. Reduz a distância, o consumo ou os preços unitários.",
-        "summary": "Verifica os campos assinalados para comparar os dois carros."
+        "summary": "Verifica os campos assinalados para comparar os dois carros.",
+        "resale": "O valor de revenda não pode ultrapassar o preço de compra."
       },
       "guide": {
         "exampleTitle": "Um exemplo calculado",
-        "exampleBody": "O exemplo abrange {{distance}} km em {{months}} meses. O consumo elétrico é medido na bateria; as perdas de carregamento são adicionadas antes de aplicar os preços em casa e na rede pública. Os valores são ilustrativos, não são preços atuais de mercado.",
+        "exampleBody": "O exemplo abrange {{distance}} km em {{years}} anos. O consumo elétrico é medido na bateria; as perdas de carregamento são adicionadas antes de aplicar os preços em casa e na rede pública. Os valores são ilustrativos, não são preços atuais de mercado.",
         "methodTitle": "Como funciona a comparação",
         "energyTerm": "Energia e perdas de carregamento",
         "energyBody": "Energia elétrica por 100 km = consumo na bateria ÷ (eficiência do carregamento ÷ 100). Multiplica pelo preço ponderado pela percentagem de carregamento em casa. Custo do combustível por 100 km = litros por 100 km × preço por litro. Se o teu consumo já inclui perdas de carregamento, define a eficiência como 100%.",
         "runningTerm": "Despesas correntes",
-        "runningBody": "Energia, seguro, IUC, manutenção, estacionamento e portagens são calculados para os mesmos meses. As despesas anuais são proporcionais ao período. O custo mensal de energia é arredondado aos cêntimos antes de calcular o total do período.",
+        "runningBody": "Energia, seguro, IUC, manutenção, estacionamento e portagens são calculados para o mesmo período. O cálculo partilhado do custo do carro divide as despesas anuais por 12, arredonda cada estimativa mensal aos cêntimos e multiplica as despesas mensais pelos meses de utilização.",
         "ownershipTerm": "Custo total de utilização",
         "ownershipBody": "Preço de compra − valor estimado de revenda + despesas correntes. Divide pelos meses para obter o equivalente mensal, ou pela distância total para obter o custo por km. Sem condução, o custo por km não está disponível; as despesas fixas e a desvalorização mantêm-se.",
         "assumptionsTitle": "Define os teus pressupostos",
         "assumptionsBody": "A comparação pressupõe compras a pronto, com preços e consumos constantes. Exclui financiamento, inflação, rendimento de investimentos e instalação do carregador. Inclui impostos e eventuais tarifas do operador, por sessão ou por tempo no preço efetivo por kWh público. A percentagem em casa refere-se à energia, não ao número de sessões. A revenda é incerta; compara várias estimativas."
-      }
+      },
+      "scopeOne": "{{distance}} km em {{years}} ano para cada carro."
     },
     "carLoan": {
       "title": "Simulador de crédito automóvel",
