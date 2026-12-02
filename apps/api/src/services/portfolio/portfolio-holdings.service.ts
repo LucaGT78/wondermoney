@@ -542,6 +542,7 @@ class PortfolioHoldingsService {
    * applies a household's overrides without changing the trade scope (the snapshot worker).
    */
   async getPortfolioHoldings(appuser: Appuser, portfolioId: number, tenantKey?: number, priceTenantKey = tenantKey): Promise<PortfolioHolding[]> {
+    if (!appuser.currencyKey.code) await DI.em.populate(appuser, ['currencyKey']);
     const { splitRows, transactionRows } = await this.getPortfolioTransactionRows(appuser.appuserKey, portfolioId, tenantKey);
     const currency = appuser.currencyKey.code || 'EUR';
     const costBasisMethod = this.costBasisMethodFromRows(transactionRows);
@@ -566,6 +567,7 @@ class PortfolioHoldingsService {
    * replay, not filtering its result, matters because an asset held in several merges into one.
    */
   async getPortfoliosHoldings(appuser: Appuser, tenantKey?: number, portfolios?: readonly number[]): Promise<PortfolioHolding[]> {
+    if (!appuser.currencyKey.code) await DI.em.populate(appuser, ['currencyKey']);
     const { splitRows, transactionRows } = await this.getPortfolioTransactionRows(appuser.appuserKey, portfolios, tenantKey);
     const currency = appuser.currencyKey.code || 'EUR';
     const costBasisMethod = this.costBasisMethodFromRows(transactionRows);

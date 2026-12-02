@@ -326,6 +326,7 @@ export async function getPortfolioHoldings(req: Request, res: Response) {
 
 export async function getPortfolios(req: Request, res: Response) {
   const { tenant, user } = authedContext(req);
+  if (!user.currencyKey.code) await DI.em.populate(user, ['currencyKey']);
   const portfolios = await DI.em.find(
     Portfolio,
     { deletedAt: undefined },
@@ -442,11 +443,15 @@ export async function updatePortfolio(req: Request, res: Response) {
   } = await zParse(updatePortfolioRequestSchema, req);
 
   // Any household member may change any of the household's portfolios.
-  const portfolio = await DI.em.findOne(Portfolio, {
-    deletedAt: undefined,
-    portfolioKey: portfolioId,
-    tenantKey: { tenantKey },
-  });
+  const portfolio = await DI.em.findOne(
+    Portfolio,
+    {
+      deletedAt: undefined,
+      portfolioKey: portfolioId,
+      tenantKey: { tenantKey },
+    },
+    { populate: ['currencyKey'] },
+  );
   if (!portfolio) {
     throw new NotFoundError('Portfolio not found');
   }
@@ -496,7 +501,13 @@ export async function updatePortfolio(req: Request, res: Response) {
     }
   }
 
-  return res.json({ portfolio: pick(portfolio, ['portfolioKey', 'name', 'description', 'currencyKey.code', 'excluded', 'benchmarkSymbol', 'targetAllocation', 'costBasisMethod']) });
+  const links = await loadVisiblePortfolioAccountLinks(DI.em, tenantKey, [portfolio]);
+  return res.json({
+    portfolio: {
+      ...pick(portfolio, ['portfolioKey', 'name', 'description', 'currencyKey.code', 'excluded', 'benchmarkSymbol', 'targetAllocation', 'costBasisMethod']),
+      accountLink: links.get(portfolio.portfolioKey) ?? null,
+    },
+  });
 }
 
 export async function updatePortfolioTransaction(req: Request, res: Response) {

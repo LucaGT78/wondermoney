@@ -41,6 +41,49 @@ describe('routeTemplate', () => {
       expect(describeContractDrift(endpoint).route).toBe(expected)
     }
   })
+
+  it('maps every sign-in, home-screen, and import-session route without degrading to (unknown route)', () => {
+    const routes: readonly [string, string, string][] = [
+      ['POST', '/v1/auth/callback', 'POST /v1/auth/callback'],
+      ['GET', '/v1/user/me/service-analytics', 'GET /v1/user/me/service-analytics'],
+      ['GET', '/v1/user/me/profile', 'GET /v1/user/me/profile'],
+      ['GET', '/v1/user/me/preferences', 'GET /v1/user/me/preferences'],
+      ['GET', '/v1/user/me/onboarding', 'GET /v1/user/me/onboarding'],
+      ['GET', '/v1/user/me/push-preferences', 'GET /v1/user/me/push-preferences'],
+      ['GET', '/v1/banking/alerts', 'GET /v1/banking/alerts'],
+      ['GET', '/v1/household', 'GET /v1/household'],
+      ['GET', '/v1/account', 'GET /v1/account'],
+      ['GET', '/v1/account/transaction', 'GET /v1/account/transaction'],
+      ['GET', '/v1/account/transaction/review-summary', 'GET /v1/account/transaction/review-summary'],
+      ['GET', '/v1/account/cashflow?fromDate=1780272000000&toDate=1795219199999&timezone=Europe%2FLisbon', 'GET /v1/account/cashflow'],
+      ['GET', '/v1/account/transaction/category-spending?fromDate=1793491200000&toDate=1795183200000&timezone=Europe%2FLisbon&limit=1', 'GET /v1/account/transaction/category-spending'],
+      ['GET', '/v1/insights', 'GET /v1/insights'],
+      ['GET', '/v1/portfolio', 'GET /v1/portfolio'],
+      ['GET', '/v1/net-worth', 'GET /v1/net-worth'],
+      ['GET', '/v1/net-worth/history?granularity=monthly&months=12', 'GET /v1/net-worth/history'],
+      ['GET', '/v1/budget/full', 'GET /v1/budget/full'],
+      ['GET', '/v1/budget/2/2026/11', 'GET /v1/budget/:param/:param/:param'],
+      ['GET', '/v1/loan', 'GET /v1/loan'],
+      ['GET', '/v1/instance', 'GET /v1/instance'],
+      ['GET', '/v1/financial-markets/screener?limit=25', 'GET /v1/financial-markets/screener'],
+      ['GET', '/v1/portfolio-import-sessions/42?limit=25', 'GET /v1/portfolio-import-sessions/:param'],
+      ['POST', '/v1/portfolio-import-sessions/42/parse', 'POST /v1/portfolio-import-sessions/:param/parse'],
+      ['POST', '/v1/portfolio-import-sessions/42/column-mapping/suggest', 'POST /v1/portfolio-import-sessions/:param/column-mapping/suggest'],
+      ['PATCH', '/v1/portfolio-import-sessions/42/column-mapping', 'PATCH /v1/portfolio-import-sessions/:param/column-mapping'],
+      ['PATCH', '/v1/portfolio-import-sessions/42/asset-mappings', 'PATCH /v1/portfolio-import-sessions/:param/asset-mappings'],
+      ['POST', '/v1/portfolio-import-sessions/42/confirm', 'POST /v1/portfolio-import-sessions/:param/confirm'],
+      ['POST', '/v1/transaction-import-sessions', 'POST /v1/transaction-import-sessions'],
+      ['GET', '/v1/transaction-import-sessions/550e8400-e29b-41d4-a716-446655440000?page=1&pageSize=25', 'GET /v1/transaction-import-sessions/:param'],
+      ['PATCH', '/v1/transaction-import-sessions/550e8400-e29b-41d4-a716-446655440000/rows', 'PATCH /v1/transaction-import-sessions/:param/rows'],
+      ['PATCH', '/v1/transaction-import-sessions/550e8400-e29b-41d4-a716-446655440000/account-mapping', 'PATCH /v1/transaction-import-sessions/:param/account-mapping'],
+      ['POST', '/v1/transaction-import-sessions/550e8400-e29b-41d4-a716-446655440000/parse', 'POST /v1/transaction-import-sessions/:param/parse'],
+      ['POST', '/v1/transaction-import-sessions/550e8400-e29b-41d4-a716-446655440000/commit', 'POST /v1/transaction-import-sessions/:param/commit'],
+      ['POST', '/v1/transaction-import-sessions/550e8400-e29b-41d4-a716-446655440000/cancel', 'POST /v1/transaction-import-sessions/:param/cancel'],
+    ]
+    for (const [method, path, expected] of routes) {
+      expect(routeTemplate(method, path)).toBe(expected)
+    }
+  })
 })
 
 describe('describeContractDrift', () => {

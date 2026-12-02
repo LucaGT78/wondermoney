@@ -320,6 +320,7 @@ export class PortfolioDashboardService {
    * dashboard counts in none of them; it is listed last in the breakdown, marked, with no weight.
    */
   async getAggregateDashboard(appuser: Appuser, period: Period = 'YTD', tenantKey?: number, options: DashboardOptions = {}, members?: MemberFilter): Promise<AggregateDashboardResponse> {
+    if (!appuser.currencyKey.code) await DI.em.populate(appuser, ['currencyKey']);
     const { excluded, included: selected } = await aggregatePortfolioScope(DI.em, tenantKey, members);
     const portfolios = await DI.em.find(
       Portfolio,
@@ -416,6 +417,7 @@ export class PortfolioDashboardService {
     tenantKey?: number,
     options: DashboardOptions = {},
   ): Promise<IndividualDashboardResponse> {
+    if (!appuser.currencyKey.code) await DI.em.populate(appuser, ['currencyKey']);
     // Get portfolio
     const portfolio = await DI.em.findOne(
       Portfolio,
