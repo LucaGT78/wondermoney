@@ -93,25 +93,24 @@ import PprComparisonComp from "@/components/calculators/PprComparisonComp";
 import PprComparisonGuide from "@/components/calculators/PprComparisonGuide.astro";
 import RentUpdateCalculatorComp from "@/components/calculators/RentUpdateCalculatorComp";
 import RentUpdateGuide from "@/components/calculators/RentUpdateGuide.astro";
+import InvestmentTaxCalculatorComp from "@/components/calculators/InvestmentTaxCalculatorComp";
+import InvestmentTaxGuide from "@/components/calculators/InvestmentTaxGuide.astro";
 import ChildcareCalculatorComp from "@/components/calculators/ChildcareCalculatorComp";
 import ChildcareGuide from "@/components/calculators/ChildcareGuide.astro";
+import FamilyAllowanceCalculatorComp from "@/components/calculators/FamilyAllowanceCalculatorComp";
+import FamilyAllowanceGuide from "@/components/calculators/FamilyAllowanceGuide.astro";
 import ParentalLeaveCalculatorComp from "@/components/calculators/ParentalLeaveCalculatorComp";
 import ParentalLeaveGuide from "@/components/calculators/ParentalLeaveGuide.astro";
 import Porta65CalculatorComp from "@/components/calculators/Porta65CalculatorComp";
 import Porta65Guide from "@/components/calculators/Porta65Guide.astro";
-import FamilyAllowanceCalculatorComp from "@/components/calculators/FamilyAllowanceCalculatorComp";
-import FamilyAllowanceGuide from "@/components/calculators/FamilyAllowanceGuide.astro";
-import InvestmentTaxCalculatorComp from "@/components/calculators/InvestmentTaxCalculatorComp";
-import InvestmentTaxGuide from "@/components/calculators/InvestmentTaxGuide.astro";
 import ArticleHero from "@/components/shared/ArticleHero.astro";
 import CTABanner from "@/components/shared/CTABanner";
 import FigureCards from "@/components/shared/FigureCards.astro";
 import FinancialDisclaimer from "@/components/shared/FinancialDisclaimer";
 import type { OutlineEntry } from "@/lib/articleOutline";
 import type { FigureCard } from "@/lib/figureCards";
-import { figureForGuide, figureForTool, PAGE_FIGURES } from "@/lib/hairline/articleFigures";
+import { figureForTool, PAGE_FIGURES } from "@/lib/hairline/articleFigures";
 import { buildAlternateLinks, toLocalizedPath, type Lang } from "@/lib/routes";
-import { getRelatedLearnGuides } from "@/lib/relatedContentTools";
 import { getToolCatalogEntry } from "@/lib/toolsCatalog";
 import { ogImageFor, toolOgCard } from "@/lib/og/ogImages";
 import { buildToolStructuredData } from "@/lib/structuredData";
@@ -376,22 +375,28 @@ const nextStepCtaByRouteId: Partial<
     description: t("tools.childcare.nextStepDescription"),
     ctaText: t("tools.childcare.nextStepCta"),
     ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+
   },
   toolParentalLeave: {
     headline: t("tools.parentalLeave.nextStepHeadline"),
     description: t("tools.parentalLeave.nextStepDescription"),
     ctaText: t("tools.parentalLeave.nextStepCta"),
     ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+
   },
   toolPorta65: {
     headline: t("tools.porta65.nextStepHeadline"),
     description: t("tools.porta65.nextStepDescription"),
     ctaText: t("tools.porta65.nextStepCta"),
+    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+
+  },
   toolFamilyAllowance: {
     headline: t("tools.familyAllowance.nextStepHeadline"),
     description: t("tools.familyAllowance.nextStepDescription"),
     ctaText: t("tools.familyAllowance.nextStepCta"),
     ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+
   },
 };
 
@@ -416,17 +421,6 @@ if ((SAVINGS_GUIDE_RELATED_ROUTE_IDS as readonly string[]).includes(routeId)) {
     description: t("savingsGuide.hubDescription"),
     href: toLocalizedPath("pageSavingsGuide", locale),
     figure: PAGE_FIGURES.pageSavingsGuide,
-    kind: guideLabel,
-  });
-}
-
-// The learn guide that puts this tool's result in context, where one exists for the locale.
-for (const learnGuide of getRelatedLearnGuides(routeId, locale)) {
-  relatedCards.push({
-    title: t(`learnGuideCards.${learnGuide.copyKey}.title`),
-    description: t(`learnGuideCards.${learnGuide.copyKey}.description`),
-    href: learnGuide.href,
-    figure: figureForGuide(learnGuide.slug) ?? PAGE_FIGURES.learnHub,
     kind: guideLabel,
   });
 }

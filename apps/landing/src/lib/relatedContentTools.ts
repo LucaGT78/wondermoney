@@ -162,8 +162,12 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
   {
     sources: ["toolHouseholdBudget", "toolNetSalary", "toolSavingsGoal"],
     destination: "toolChildcare",
+  },
+  {
     sources: ["toolNetSalary", "toolHouseholdBudget", "toolChristmasAllowance", "toolHolidayAllowance"],
     destination: "toolFamilyAllowance",
+  },
+  {
     sources: ["toolPurchaseTaxes", "toolYouthMortgage"],
     destination: "toolSavingsGoal",
   },
