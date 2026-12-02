@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import { buildPropertyTaxHandoffs } from "@/lib/calculatorHandoff";
 import {
   computePropertyTax,
   PROPERTY_TAX_EXAMPLE,
@@ -158,6 +160,12 @@ function PropertyTaxCalculator() {
                 </ul>
               )}
             </div>
+            <CalculatorHandoffCard
+              {...buildPropertyTaxHandoffs(locale, {
+                annualTax: result.annualTax,
+                monthlyProvision: result.monthlyProvision,
+              })}
+            />
           </>
         )}
         <p className="sr-only" aria-live="polite" aria-atomic="true">

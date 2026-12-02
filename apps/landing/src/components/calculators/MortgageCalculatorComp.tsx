@@ -12,9 +12,11 @@ import {
   ResponsiveContainer,
 } from "@/components/shared/charts";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
+import { buildMortgageBudgetHandoff } from "@/lib/calculatorHandoff";
 import {
   MORTGAGE_EXAMPLE,
   MORTGAGE_LIMITS,
@@ -192,6 +194,13 @@ function MortgageCalculatorContent() {
                   payments: formatNumber(locale, result.numberOfPayments),
                 })}
               </p>
+
+              <CalculatorHandoffCard
+                budget={buildMortgageBudgetHandoff(locale, {
+                  monthlyPayment: result.monthlyPayment,
+                  monthlyTotal: result.monthlyTotal,
+                })}
+              />
 
               <div
                 className="h-72 w-full min-w-0"

@@ -1,0 +1,299 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+
+import { GOAL_PRIORITY_TILE_CLASS } from "@/components/goals/goal-option-tiles";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { PageShell } from "@/components/layout/PageShell";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import DatePicker from "@/components/ui/DatePicker";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { MoneyInput } from "@/components/ui/MoneyInput";
+import { Textarea } from "@/components/ui/textarea";
+import { useRouter } from "@/i18n/navigation";
+import useAccounts from "@/lib/api/account/useAccounts";
+import { isDemoReadOnlyError } from "@/lib/api/errors";
+import useCreateGoal from "@/lib/api/goals/useCreateGoal";
+import { clearCalculatorHandoffCookie } from "@/lib/calculator-handoff/client";
+import type { CalculatorGoalHandoffPayload } from "@/lib/calculator-handoff/schema";
+import {
+  formatGoalDateInput,
+  GOAL_PRIORITY_OPTIONS,
+  type GoalPriority,
+  parseGoalDateInput,
+  parseGoalMoney,
+} from "@/lib/goals/form";
+import { formatLocaleNumberInput } from "@/lib/utils/number";
+
+interface CalculatorGoalHandoffReviewProps {
+  readonly handoff: CalculatorGoalHandoffPayload;
+}
+
+export function CalculatorGoalHandoffReview({
+  handoff,
+}: CalculatorGoalHandoffReviewProps) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const router = useRouter();
+  const createGoal = useCreateGoal();
+  const { data: accountsData } = useAccounts();
+
+  const currencyCode =
+    accountsData?.accounts[0]?.accountOwnerAppuserKey.currencyKey.code ??
+    handoff.currency;
+
+  const tomorrowIso = useMemo(() => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+  }, []);
+
+  const [name, setName] = useState(() =>
+    t(`calculatorHandoff.goalPresets.${handoff.goal.presetKey}`),
+  );
+  const [targetAmountText, setTargetAmountText] = useState(() =>
+    formatLocaleNumberInput(handoff.goal.targetAmount, locale),
+  );
+  const [monthlyContributionText, setMonthlyContributionText] = useState(() =>
+    handoff.goal.monthlyContributionTarget
+      ? formatLocaleNumberInput(handoff.goal.monthlyContributionTarget, locale)
+      : "",
+  );
+  const [targetDate, setTargetDate] = useState("");
+  const [priority, setPriority] = useState<GoalPriority>(0);
+  const [description, setDescription] = useState("");
+  const [showValidation, setShowValidation] = useState(false);
+  const [isDiscarding, setIsDiscarding] = useState(false);
+
+  const parsedTargetAmount = parseGoalMoney(targetAmountText, locale);
+  const parsedMonthlyContribution = monthlyContributionText.trim()
+    ? parseGoalMoney(monthlyContributionText, locale)
+    : null;
+
+  const nameError = name.trim().length > 0 ? null : t("goals.name-required");
+  const targetAmountError =
+    Number.isFinite(parsedTargetAmount) && parsedTargetAmount > 0
+      ? null
+      : t("goals.amount-must-be-positive");
+  const monthlyError =
+    parsedMonthlyContribution === null ||
+    (Number.isFinite(parsedMonthlyContribution) &&
+      parsedMonthlyContribution > 0)
+      ? null
+      : t("goals.amount-must-be-positive");
+  const targetDateError =
+    !targetDate || targetDate >= tomorrowIso ? null : t("invalid-date");
+
+  const hasErrors = Boolean(
+    nameError || targetAmountError || monthlyError || targetDateError,
+  );
+
+  const handleDiscard = async () => {
+    setIsDiscarding(true);
+    await clearCalculatorHandoffCookie();
+    router.replace("/goals");
+  };
+
+  const handleSave = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setShowValidation(true);
+    if (hasErrors || createGoal.isPending) return;
+
+    try {
+      const response = await createGoal.mutateAsync({
+        description: description.trim() || undefined,
+        monthlyContributionTarget:
+          parsedMonthlyContribution !== null
+            ? Math.round(parsedMonthlyContribution * 100) / 100
+            : undefined,
+        name: name.trim(),
+        priority,
+        targetAmount: Math.round(parsedTargetAmount * 100) / 100,
+        targetDate: targetDate || undefined,
+        type: "save_up",
+      });
+      const goalKey = response.data?.goal?.goalKey;
+      await clearCalculatorHandoffCookie();
+      toast.success(t("goals.create-success"));
+      router.replace(goalKey ? `/goals/${goalKey}` : "/goals");
+    } catch (error) {
+      if (isDemoReadOnlyError(error)) {
+        toast.error(t("demo-read-only-title"), {
+          description: t("demo-read-only-description"),
+          duration: 9000,
+        });
+        return;
+      }
+      toast.error(t("server-error"));
+    }
+  };
+
+  const sourceLabel = t(`calculatorHandoff.sources.${handoff.source}`);
+
+  return (
+    <PageShell>
+      <PageHeader
+        title={t("calculatorHandoff.goalTitle")}
+        description={t("calculatorHandoff.goalDescription", {
+          source: sourceLabel,
+        })}
+      />
+
+      <form
+        noValidate
+        onSubmit={handleSave}
+        className="max-w-2xl space-y-6"
+      >
+        <Card>
+          <CardContent className="space-y-6 p-6">
+            <p className="text-muted-foreground text-xs">
+              {t("calculatorHandoff.reviewNote")}
+            </p>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="handoff-goal-name">{t("goals.name")}</Label>
+              <Input
+                id="handoff-goal-name"
+                value={name}
+                required
+                aria-invalid={
+                  showValidation && Boolean(nameError) ? true : undefined
+                }
+                onChange={(event) => setName(event.target.value)}
+                placeholder={t("goals.name-placeholder")}
+              />
+              {showValidation && nameError ? (
+                <p role="alert" className="text-destructive-text text-xs">
+                  {nameError}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="handoff-goal-target">
+                  {t("goals.target-amount")}
+                </Label>
+                <MoneyInput
+                  id="handoff-goal-target"
+                  currency={currencyCode}
+                  required
+                  value={targetAmountText}
+                  aria-invalid={
+                    showValidation && Boolean(targetAmountError)
+                      ? true
+                      : undefined
+                  }
+                  onChange={(event) => setTargetAmountText(event.target.value)}
+                />
+                {showValidation && targetAmountError ? (
+                  <p role="alert" className="text-destructive-text text-xs">
+                    {targetAmountError}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="handoff-goal-monthly">
+                  {t("goals.monthly-contribution")}
+                </Label>
+                <MoneyInput
+                  id="handoff-goal-monthly"
+                  currency={currencyCode}
+                  value={monthlyContributionText}
+                  aria-invalid={
+                    showValidation && Boolean(monthlyError) ? true : undefined
+                  }
+                  onChange={(event) =>
+                    setMonthlyContributionText(event.target.value)
+                  }
+                />
+                {showValidation && monthlyError ? (
+                  <p role="alert" className="text-destructive-text text-xs">
+                    {monthlyError}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("goals.target-date")}</Label>
+              <DatePicker
+                value={parseGoalDateInput(targetDate)}
+                onSelect={(date) => setTargetDate(formatGoalDateInput(date))}
+                disabled={{ before: parseGoalDateInput(tomorrowIso) as Date }}
+                placeholder={t("goals.target-date-placeholder")}
+              />
+              {showValidation && targetDateError ? (
+                <p role="alert" className="text-destructive-text text-xs">
+                  {targetDateError}
+                </p>
+              ) : null}
+            </div>
+
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">
+                {t("goals.priority-label")}
+              </legend>
+              <div
+                className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+                role="radiogroup"
+                aria-label={t("goals.priority-label")}
+              >
+                {GOAL_PRIORITY_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={priority === option.value}
+                    onClick={() => setPriority(option.value)}
+                    className={GOAL_PRIORITY_TILE_CLASS}
+                  >
+                    {t(option.labelKey)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="handoff-goal-description">
+                {t("goals.description")}
+              </Label>
+              <Textarea
+                id="handoff-goal-description"
+                value={description}
+                maxLength={500}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder={t("goals.description-placeholder")}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleDiscard}
+            disabled={createGoal.isPending || isDiscarding}
+            loading={isDiscarding}
+          >
+            {t("calculatorHandoff.discard")}
+          </Button>
+          <Button
+            type="submit"
+            variant="default"
+            disabled={createGoal.isPending || isDiscarding}
+            loading={createGoal.isPending}
+          >
+            {t("calculatorHandoff.saveGoal")}
+          </Button>
+        </div>
+      </form>
+    </PageShell>
+  );
+}

@@ -512,6 +512,13 @@ self.__WM_TRANSLATIONS__.de = {
     "microcopy": "Kostenlos und Open Source"
   },
   "tools": {
+    "handoff": {
+      "title": "In WonderMoney übernehmen",
+      "description": "Prüfen Sie die vorgeschlagenen Beträge und Kategorien in WonderMoney und entscheiden Sie selbst, was Sie speichern möchten. Nichts wird automatisch gespeichert.",
+      "carryToBudget": "Ins Budget übernehmen",
+      "carryToGoal": "Als Ziel übernehmen",
+      "privacyNote": "Ihre Zahlen werden beim Fortfahren privat übermittelt und erscheinen niemals in URLs oder in der Analytik."
+    },
     "familyAllowance": {
       "title": "Rechner für das portugiesische Kindergeld",
       "shortName": "Kindergeld Portugal",

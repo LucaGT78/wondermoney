@@ -512,6 +512,13 @@ self.__WM_TRANSLATIONS__.en = {
     "microcopy": "Free and open source"
   },
   "tools": {
+    "handoff": {
+      "title": "Carry into WonderMoney",
+      "description": "Review the proposed amounts and categories in WonderMoney and choose what to save. Nothing is saved automatically.",
+      "carryToBudget": "Carry into budget",
+      "carryToGoal": "Carry into goal",
+      "privacyNote": "Your figures are sent privately when you continue and never appear in URLs or analytics."
+    },
     "familyAllowance": {
       "title": "Family allowance calculator",
       "shortName": "Family allowance",

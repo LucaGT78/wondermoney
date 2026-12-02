@@ -512,6 +512,13 @@ self.__WM_TRANSLATIONS__.it = {
     "microcopy": "Gratuito e open source"
   },
   "tools": {
+    "handoff": {
+      "title": "Porta in WonderMoney",
+      "description": "Rivedi gli importi e le categorie proposti in WonderMoney e decidi cosa salvare. Nulla viene salvato automaticamente.",
+      "carryToBudget": "Porta nel budget",
+      "carryToGoal": "Porta in un obiettivo",
+      "privacyNote": "Le tue cifre vengono inviate in modo privato quando continui e non compaiono mai negli URL né nelle analisi."
+    },
     "familyAllowance": {
       "title": "Calcolatore dell'assegno familiare",
       "shortName": "Assegno familiare",

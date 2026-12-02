@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
+import { buildIrsAnnualHandoffs } from "@/lib/calculatorHandoff";
 import {
   IRS_ANNUAL_COUPLE_EXAMPLE,
   IRS_ANNUAL_EXAMPLE,
@@ -236,6 +238,35 @@ function IrsAnnualCalculator() {
         ? t(k("couple.tie"))
         : t(k(`couple.cheaper.${comparison.cheapest}`), { difference: money(Math.abs(comparison.differenceCents ?? 0)) })
     : "";
+
+  const irsHandoffs = (() => {
+    if (!asCouple && result) {
+      return buildIrsAnnualHandoffs(locale, {
+        balanceCents: result.balanceCents,
+        monthlyBalanceCents: result.monthlyBalanceCents,
+        annualRent: input.rent,
+        annualHealth: input.health,
+        annualEducation: input.education,
+      });
+    }
+    if (asCouple && comparison) {
+      const useJoint = comparison.cheapest === "joint" && comparison.joint !== null;
+      const balanceCents = useJoint
+        ? comparison.joint!.balanceCents
+        : separateTotals(comparison.separate).balanceCents;
+      const monthlyBalanceCents = useJoint
+        ? comparison.joint!.monthlyBalanceCents
+        : Math.round(balanceCents / 12);
+      return buildIrsAnnualHandoffs(locale, {
+        balanceCents,
+        monthlyBalanceCents,
+        annualRent: (couple.holders[0].rent || 0) + (couple.holders[1].rent || 0),
+        annualHealth: (couple.holders[0].health || 0) + (couple.holders[1].health || 0),
+        annualEducation: (couple.holders[0].education || 0) + (couple.holders[1].education || 0),
+      });
+    }
+    return { budget: null, goal: null };
+  })();
 
   return (
     <CalculatorLayout>
@@ -508,6 +539,7 @@ function IrsAnnualCalculator() {
             <CalculatorNextSteps routeId="toolIrsAnnual" />
           </>
         )}
+        <CalculatorHandoffCard {...irsHandoffs} />
       </div>
     </CalculatorLayout>
   );

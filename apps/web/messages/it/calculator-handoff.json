@@ -1,0 +1,57 @@
+{
+  "calculatorHandoff": {
+    "budgetTitle": "Rivedi gli importi per il tuo budget",
+    "budgetDescription": "Dal {source}. Rivedi gli importi, le categorie e le frequenze proposti qui sotto e decidi cosa salvare.",
+    "goalTitle": "Rivedi l'obiettivo dal calcolatore",
+    "goalDescription": "Dal {source}. Modifica il nome, l'importo target o il contributo mensile prima di salvare.",
+    "reviewNote": "Nulla viene salvato finché non confermi. Le cifre del calcolatore sono state trasferite in modo privato e non compaiono mai negli URL né nelle analisi.",
+    "targetBudgetLabel": "Budget da aggiornare",
+    "createNewBudgetOption": "Crea un nuovo budget",
+    "noExistingBudgetHint": "Non hai ancora un budget. Salvando verrà creato un nuovo budget familiare con le categorie selezionate.",
+    "categoryLabel": "Categoria",
+    "categoryPlaceholder": "Scegli una categoria",
+    "amountLabel": "Importo",
+    "frequencyLabel": "Frequenza",
+    "monthlyEquivalent": "{amount} / mese",
+    "updatesExisting": "Aggiorna questa categoria nel budget selezionato",
+    "updatesExistingWithAmount": "Sostituisce l'importo attuale di {amount} nel budget selezionato",
+    "addsCategory": "Aggiunge questa categoria al budget selezionato",
+    "selectedSummary": "{count, plural, =0 {Nessuna voce selezionata} one {1 voce selezionata} other {# voci selezionate}}",
+    "monthlyTotal": "Impatto mensile: {amount}",
+    "selectAtLeastOne": "Seleziona almeno una voce da salvare oppure scarta questa proposta.",
+    "amountInvalid": "Inserisci un importo positivo.",
+    "categoryRequired": "Scegli una categoria per questa voce.",
+    "duplicateCategory": "Ogni voce selezionata deve usare una categoria diversa.",
+    "saveBudgetItems": "Salva voci selezionate",
+    "saveGoal": "Salva obiettivo",
+    "discard": "Scarta",
+    "budgetSaved": "Budget aggiornato con le voci selezionate dal calcolatore.",
+    "emptyTitle": "Nessun risultato in attesa",
+    "emptyDescription": "Questo trasferimento è già stato salvato, scartato o è scaduto. Apri un calcolatore su wonder.money e invia un nuovo risultato quando vuoi.",
+    "goToBudgets": "Vai ai budget",
+    "goToGoals": "Vai agli obiettivi",
+    "sources": {
+      "toolMortgage": "calcolatore del mutuo",
+      "toolPurchaseTaxes": "calcolatore dei costi di acquisto casa",
+      "toolRentUpdate": "calcolatore di aggiornamento affitto",
+      "toolPropertyTax": "calcolatore IMI",
+      "toolIrsAnnual": "calcolatore IRS annuale"
+    },
+    "items": {
+      "mortgage_payment": "Rata mensile del mutuo",
+      "mortgage_fees": "Assicurazioni e commissioni mensili del mutuo",
+      "monthly_rent": "Affitto mensile aggiornato",
+      "property_tax": "Imposta immobiliare annuale (IMI)",
+      "irs_payable": "IRS annuale da pagare",
+      "irs_rent": "Affitto mensile (dall'IRS)",
+      "irs_health": "Spese sanitarie mensili (dall'IRS)",
+      "irs_education": "Spese di istruzione mensili (dall'IRS)"
+    },
+    "goalPresets": {
+      "home_purchase_cash": "Liquidità per acquisto casa",
+      "property_tax": "Imposta immobiliare annuale (IMI)",
+      "irs_payable": "Saldo annuale IRS",
+      "irs_refund": "Risparmio dal rimborso IRS"
+    }
+  }
+}

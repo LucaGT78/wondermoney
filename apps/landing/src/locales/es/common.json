@@ -510,6 +510,13 @@
     "microcopy": "Gratis y de código abierto"
   },
   "tools": {
+    "handoff": {
+      "title": "Llevar a WonderMoney",
+      "description": "Revisa los importes y categorías propuestos en WonderMoney y decide qué quieres guardar. Nada se guarda automáticamente.",
+      "carryToBudget": "Llevar al presupuesto",
+      "carryToGoal": "Llevar a un objetivo",
+      "privacyNote": "Tus cifras se envían de forma privada al continuar y nunca aparecen en URLs ni en analítica."
+    },
     "familyAllowance": {
       "title": "Calculadora del abono de familia",
       "shortName": "Abono de familia",

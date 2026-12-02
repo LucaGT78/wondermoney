@@ -512,6 +512,13 @@ self.__WM_TRANSLATIONS__.fr = {
     "microcopy": "Gratuit et open source"
   },
   "tools": {
+    "handoff": {
+      "title": "Transférer vers WonderMoney",
+      "description": "Vérifiez les montants et catégories proposés dans WonderMoney et choisissez ce que vous souhaitez enregistrer. Rien n’est enregistré automatiquement.",
+      "carryToBudget": "Transférer vers le budget",
+      "carryToGoal": "Transférer vers un objectif",
+      "privacyNote": "Vos chiffres sont transmis de manière privée lorsque vous continuez et n’apparaissent jamais dans les URL ni dans les statistiques."
+    },
     "familyAllowance": {
       "title": "Calculateur d'allocations familiales",
       "shortName": "Allocations familiales",

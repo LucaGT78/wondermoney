@@ -1,0 +1,57 @@
+{
+  "calculatorHandoff": {
+    "budgetTitle": "Revisar importes para tu presupuesto",
+    "budgetDescription": "Desde la {source}. Revisa los importes, categorías y frecuencias propuestas abajo y decide qué quieres guardar.",
+    "goalTitle": "Revisar objetivo de la calculadora",
+    "goalDescription": "Desde la {source}. Ajusta el nombre del objetivo, el importe meta o el ritmo mensual antes de guardar.",
+    "reviewNote": "Nada se guarda hasta que lo confirmes. Las cifras de la calculadora se transfirieron de forma privada y nunca aparecen en URLs ni en analítica.",
+    "targetBudgetLabel": "Presupuesto a actualizar",
+    "createNewBudgetOption": "Crear un presupuesto nuevo",
+    "noExistingBudgetHint": "Todavía no tienes ningún presupuesto. Al guardar se creará un presupuesto familiar nuevo con las categorías seleccionadas.",
+    "categoryLabel": "Categoría",
+    "categoryPlaceholder": "Elegir una categoría",
+    "amountLabel": "Importe",
+    "frequencyLabel": "Frecuencia",
+    "monthlyEquivalent": "{amount} / mes",
+    "updatesExisting": "Actualiza esta categoría en el presupuesto seleccionado",
+    "updatesExistingWithAmount": "Reemplaza los {amount} actuales en el presupuesto seleccionado",
+    "addsCategory": "Añade esta categoría al presupuesto seleccionado",
+    "selectedSummary": "{count, plural, =0 {Ningún elemento seleccionado} one {1 elemento seleccionado} other {# elementos seleccionados}}",
+    "monthlyTotal": "Impacto mensual: {amount}",
+    "selectAtLeastOne": "Selecciona al menos un elemento para guardar o descarta esta propuesta.",
+    "amountInvalid": "Introduce un importe positivo.",
+    "categoryRequired": "Elige una categoría para este elemento.",
+    "duplicateCategory": "Cada elemento seleccionado debe usar una categoría distinta.",
+    "saveBudgetItems": "Guardar elementos seleccionados",
+    "saveGoal": "Guardar objetivo",
+    "discard": "Descartar",
+    "budgetSaved": "Presupuesto actualizado con los elementos seleccionados de la calculadora.",
+    "emptyTitle": "No hay ningún resultado pendiente",
+    "emptyDescription": "Esta transferencia ya se ha guardado, se ha descartado o ha caducado. Abre una calculadora en wonder.money y envía un nuevo resultado cuando quieras.",
+    "goToBudgets": "Ir a presupuestos",
+    "goToGoals": "Ir a objetivos",
+    "sources": {
+      "toolMortgage": "calculadora de hipoteca",
+      "toolPurchaseTaxes": "calculadora de costes de compra de vivienda",
+      "toolRentUpdate": "calculadora de actualización de alquiler",
+      "toolPropertyTax": "calculadora de impuesto inmobiliario (IMI)",
+      "toolIrsAnnual": "calculadora anual de IRS"
+    },
+    "items": {
+      "mortgage_payment": "Cuota mensual de la hipoteca",
+      "mortgage_fees": "Seguros y comisiones mensuales de la hipoteca",
+      "monthly_rent": "Alquiler mensual actualizado",
+      "property_tax": "Impuesto inmobiliario anual (IMI)",
+      "irs_payable": "IRS anual a pagar",
+      "irs_rent": "Alquiler mensual de vivienda (del IRS)",
+      "irs_health": "Gastos mensuales de salud (del IRS)",
+      "irs_education": "Gastos mensuales de educación (del IRS)"
+    },
+    "goalPresets": {
+      "home_purchase_cash": "Ahorro para compra de vivienda",
+      "property_tax": "Impuesto inmobiliario anual (IMI)",
+      "irs_payable": "Liquidación anual de IRS",
+      "irs_refund": "Ahorro del reembolso de IRS"
+    }
+  }
+}

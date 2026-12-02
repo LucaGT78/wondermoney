@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
+import { buildPurchaseTaxesGoalHandoff } from "@/lib/calculatorHandoff";
 import {
   HOME_PURCHASE_COSTS,
   HOME_PURCHASE_EXAMPLE,
@@ -234,6 +236,13 @@ function PurchaseTaxesCalculator() {
             {input.young && own && result.exemption === "none" && (
               <p className="text-sm text-muted-foreground">{t(k("result.exemptNone"), youngValues)}</p>
             )}
+            <CalculatorHandoffCard
+              goal={buildPurchaseTaxesGoalHandoff(locale, {
+                cashPurchase,
+                totalFinanced: result.totalFinanced,
+                totalCash: result.totalCash,
+              })}
+            />
             <CalculatorNextSteps routeId="toolPurchaseTaxes" />
             <p className="text-xs text-muted-foreground">
               {t(k("result.tableNote"), {
