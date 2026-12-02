@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   INVESTMENT_TAX_EXAMPLE,
@@ -115,4 +115,28 @@ it("refuses a negative amount and an empty year", () => {
     if (sale) fireEvent.click(within(sale).getByRole("button", { name: "Remove" }));
   }
   expect(screen.getByText("Add at least one sale to see the estimate.")).toBeTruthy();
+});
+
+it("replaces example sales with reviewed portfolio lots and recalculates the estimate", async () => {
+  render(<InvestmentTaxCalculatorComp locale="en" />);
+  const file = new File([], "sales.json", { type: "application/json" });
+  Object.assign(file, { text: async () => JSON.stringify({
+    format: "wondermoney-portfolio-tax-review", version: 1, year: 2026, reportCurrency: "EUR",
+    sales: [{ transactionKey: 10, portfolioKey: 2, symbol: "EXAMPLE", portfolioName: "Investments",
+      date: "2026-03-10", holdingPeriodStart: "2025-01-01", quantity: 2,
+      costBasis: 400, proceeds: 595, currencyCode: "EUR", feeConversionIncomplete: false }],
+  }) });
+  await act(async () => fireEvent.change(screen.getByLabelText("Choose the portfolio tax-review file"), { target: { files: [file] } }));
+  expect(screen.getByText(money(example.setAside), { selector: "#investmentTax-setAside" })).toBeTruthy();
+  const review = screen.getByRole("group", { name: "Review row 1 · EXAMPLE" });
+  fireEvent.change(within(review).getByRole("combobox", { name: "Asset" }), { target: { value: "etf" } });
+  fireEvent.change(within(review).getByLabelText("Acquisition date of this lot"), { target: { value: "2025-01-01" } });
+  fireEvent.click(within(review).getByRole("checkbox", { name: /I verified/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Use reviewed rows in the estimate" }));
+  const expected = calculation({ operations: [{ asset: "etf", acquiredOn: "2025-01-01", soldOn: "2026-03-10",
+    days: 433, acquisition: 400, realisation: 595, expenses: 0 }] });
+  expect(screen.getByText(money(expected.setAside), { selector: "#investmentTax-setAside" })).toBeTruthy();
+  expect(screen.queryByRole("group", { name: "Sale 2" })).toBeNull();
+  expect(screen.getByText("2025-01-01 → 2026-03-10 · 433 days")).toBeTruthy();
+  expect(pushGtmEvent).toHaveBeenCalledExactlyOnceWith({ event: "tool_used", tool: "investment_tax", page_type: "tools/portugal-shares-etf-capital-gains-calculator" });
 });

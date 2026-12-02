@@ -31,6 +31,11 @@ export function appSignupUrl(locale: Lang): string {
   return appUrl(locale, SIGNUP_PATH);
 }
 
+/** Existing portfolio sales, where the local tax-review file is downloaded. */
+export function appPortfolioUrl(locale: Lang): string {
+  return appUrl(locale, "/portfolio");
+}
+
 /**
  * POST target on the hosted web app for carrying calculator results into a budget or goal review.
  * Receives a form POST body so personal tax and housing amounts never appear in URLs or analytics.

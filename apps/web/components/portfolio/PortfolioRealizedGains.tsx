@@ -21,6 +21,7 @@ import {
   FeeConversionMarker,
   FeeConversionNotice,
 } from "./FeeConversionNotice";
+import PortfolioTaxExport from "./PortfolioTaxExport";
 
 const dateFormatOptions = {
   day: "numeric",
@@ -305,6 +306,7 @@ export default function PortfolioRealizedGains({
           )}
           {hasFeeWarning ? <FeeConversionNotice scope="gains" /> : null}
           <UnconvertedAmountsNotice completeness={data.completeness} />
+          <PortfolioTaxExport report={data} />
         </div>
       )}
     </section>

@@ -4,6 +4,7 @@ import { RadioGroup } from "@/components/ui/radioGroup";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import PortfolioSalesReview from "./PortfolioSalesReview";
 import {
   ASSET_KINDS,
   BROKER_LOCATIONS,
@@ -111,6 +112,10 @@ function InvestmentTaxCalculator() {
   return (
     <CalculatorLayout>
       <div className="space-y-6 rounded-card border border-border bg-background p-6">
+        <PortfolioSalesReview onApply={(operations, replace) => setInput((current) => ({
+          ...current,
+          operations: replace ? operations : [...current.operations, ...operations],
+        }))} />
         <fieldset className="space-y-4">
           <legend className="mb-3 text-lg font-semibold">{t(k("sections.sales"))}</legend>
           <FieldMessage>{t(k("help.operations"), values)}</FieldMessage>
@@ -134,7 +139,9 @@ function InvestmentTaxCalculator() {
                 </Select>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                {saleField(index, "days")}
+                {operation.acquiredOn && operation.soldOn ? (
+                  <p className="font-mono text-sm tabular-nums">{operation.acquiredOn} → {operation.soldOn} · {operation.days} {t(k("fields.daysUnit"))}</p>
+                ) : saleField(index, "days")}
                 {saleField(index, "expenses")}
                 {saleField(index, "acquisition")}
                 {saleField(index, "realisation")}
