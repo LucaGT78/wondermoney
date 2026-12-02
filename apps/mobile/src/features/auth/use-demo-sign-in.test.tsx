@@ -1,5 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native'
 
+import { pairingCookieStorageKey } from '@/lib/auth/pairing'
+
 import { useDemoSignIn } from './use-demo-sign-in'
 
 const mockServerSwitch = {
@@ -51,7 +53,10 @@ describe('useDemoSignIn', () => {
     expect(outcome).toBe('signed-in')
     expect(fetchImpl).toHaveBeenCalledWith('https://money.example.test/v1/auth/demo', expect.objectContaining({ method: 'POST' }))
     expect(calls).toEqual(['store', 'switch'])
-    expect(storage.setItem).toHaveBeenCalledWith('better-auth_cookie', expect.stringContaining('token.signature'))
+    expect(storage.setItem).toHaveBeenCalledWith(
+      pairingCookieStorageKey('https://money.example.test'),
+      expect.stringContaining('token.signature'),
+    )
     // On the build's default server the choice stays unsaved.
     expect(mockServerSwitch.switchServer).toHaveBeenCalledWith(null)
   })

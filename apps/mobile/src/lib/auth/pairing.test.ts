@@ -152,14 +152,19 @@ describe('storing the paired session', () => {
 
     await storePairedSession('https://api.example.test', session, { setItem })
 
-    expect(setItem).toHaveBeenCalledWith('better-auth_cookie', pairedCookieJar(session))
+    expect(setItem).toHaveBeenCalledWith(
+      pairingCookieStorageKey('https://api.example.test'),
+      pairedCookieJar(session),
+    )
     expect(JSON.parse(pairedCookieJar(session))).toEqual({
       'better-auth.session_token': { expires: '2026-01-08T00:00:00.000Z', value: 'token.signature' },
     })
   })
 
-  it('keeps production sessions in their own namespace', () => {
-    expect(pairingCookieStorageKey('https://api.wonder.money')).toBe('prod.better-auth_cookie')
-    expect(pairingCookieStorageKey('https://api.example.test')).toBe('better-auth_cookie')
+  it('keeps each server in its own namespace, production included', () => {
+    expect(pairingCookieStorageKey('https://api.example.test')).toBe('srv.f1728960.better-auth_cookie')
+    expect(pairingCookieStorageKey('https://api.wonder.money')).toBe('srv.a0636321.better-auth_cookie')
+    expect(pairingCookieStorageKey('https://api.example.test'))
+      .not.toBe(pairingCookieStorageKey('https://money.example.test'))
   })
 })

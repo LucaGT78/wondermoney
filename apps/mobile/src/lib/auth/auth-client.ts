@@ -3,8 +3,18 @@ import { createAuthClient } from 'better-auth/client'
 import { twoFactorClient } from 'better-auth/client/plugins'
 import * as SecureStore from 'expo-secure-store'
 
-import { getBetterAuthCookiePrefix } from './cookie-prefix'
-import { createBetterAuthExpoStorage, type BetterAuthExpoStorage } from './secure-session-storage'
+import {
+  getApiOrigin,
+  getBetterAuthCookiePrefix,
+  getBetterAuthStoragePrefix,
+  LEGACY_PRODUCTION_STORAGE_PREFIX,
+  PRODUCTION_API_ORIGIN,
+} from './cookie-prefix'
+import {
+  createBetterAuthExpoStorage,
+  type BetterAuthExpoStorage,
+  withLegacySessionAlias,
+} from './secure-session-storage'
 
 export type ApiAuthClientConfig = Readonly<{
   /**
@@ -31,15 +41,28 @@ export type ApiAuthClientConfig = Readonly<{
  * the platform keychain through the hardened secure-session-storage adapter;
  * `twoFactorClient` adds the `twoFactor.enable/disable/verifyTotp/verifyBackupCode`
  * surface.
+ *
+ * Two prefixes, and they are not the same value: `cookiePrefix` has to match the
+ * cookie names the server issues, so it is the server's decision; `storagePrefix`
+ * is this device's namespace for one origin (see `getBetterAuthStoragePrefix`).
  */
 export function createExpoAuthPlugin({ baseUrl, scheme, storage }: ApiAuthClientConfig) {
-  const prefix = getBetterAuthCookiePrefix(baseUrl)
+  const storagePrefix = getBetterAuthStoragePrefix(baseUrl)
+  const base = storage ?? createBetterAuthExpoStorage(SecureStore)
 
   return expoClient({
     scheme,
-    cookiePrefix: prefix,
-    storagePrefix: prefix,
-    storage: storage ?? createBetterAuthExpoStorage(SecureStore),
+    cookiePrefix: getBetterAuthCookiePrefix(baseUrl),
+    storagePrefix,
+    // Production is the one origin whose namespace is new to installed apps, so it is
+    // the one that has to read the jar `prod.better-auth` left behind. A self-hosted
+    // install has no such bridge on purpose: `better-auth_cookie` was shared by every
+    // self-hosted server, so the entry cannot be attributed to the origin reading it,
+    // and adopting it would carry the very token this namespace exists to contain.
+    // Those installs sign in once more (see `switchServer` in `app/_layout.tsx`).
+    storage: getApiOrigin(baseUrl) === PRODUCTION_API_ORIGIN
+      ? withLegacySessionAlias(base, storagePrefix, LEGACY_PRODUCTION_STORAGE_PREFIX)
+      : base,
   })
 }
 
