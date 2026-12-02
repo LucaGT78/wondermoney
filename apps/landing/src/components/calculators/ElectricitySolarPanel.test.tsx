@@ -4,7 +4,8 @@ import * as XLSX from "xlsx";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FIXTURE_OFFERS } from "@/lib/calculators/electricityTariffComparison.fixtures";
 import { DEFAULT_OFFER_FILTERS, MONTH_DAYS, runComparator, splitTotal, type ComparatorRequest } from "@/lib/calculators/electricityTariffComparator";
-import { loadSolarDistrict, SolarProductionError, solarBillSaving, solarConsumption, yearlyBalance } from "@/lib/calculators/electricitySolar";
+import { loadSolarDistrict, SolarProductionError, solarBillSaving, solarConsumption, solarPayback, yearlyBalance } from "@/lib/calculators/electricitySolar";
+import { formatFireDuration } from "@/lib/calculators/fireFormat";
 import type { SolarProductionQuery, SolarProductionResponse } from "@/lib/calculators/solarProductionQuery";
 import { encodeTypicalYear } from "@/lib/calculators/solarPvgis";
 import type { OffersLoader } from "./ElectricityTariffComparisonComp";
@@ -275,5 +276,95 @@ describe("solar panels at any tilt, orientation and location", () => {
     route.mockImplementation(routeAnswering());
     fireEvent.change(screen.getByLabelText("Tilt"), { target: { value: "30" } });
     expect(await screen.findByText("2.0 kWp at 41.20° N, 8.70° W, tilted 30° and facing south. Figures for a year.", {}, LIVE)).toBeTruthy();
+  });
+});
+
+describe("solar installation payback", () => {
+  it("shows payback from bill savings alone, then separates with and without export revenue and updates with sort period", async () => {
+    await renderPage(loadSolarDistrict);
+    fireEvent.click(screen.getByLabelText("Add solar panels"));
+    await screen.findByRole("heading", { name: "With your solar panels" });
+
+    // No installation cost entered: payback is hidden.
+    expect(within(summary()).queryByRole("heading", { name: "Estimated payback" })).toBeNull();
+
+    const { year, saving } = await expected("lisboa", 2);
+    const billOnlyPayback = solarPayback({
+      installationCost: 3000,
+      annualBillSaving: saving.saving,
+      yearlySurplusKwh: year.surplus,
+      surplusPrice: null,
+    })!;
+    if (billOnlyPayback.withoutExport.kind !== "years") throw new Error("expected positive payback");
+
+    fireEvent.change(screen.getByLabelText("Installation cost (optional)"), { target: { value: "3000" } });
+    const box = summary();
+    expect(within(box).getByRole("heading", { name: "Estimated payback" })).toBeTruthy();
+    expect(within(box).getByText("Bill savings only")).toBeTruthy();
+    expect(within(box).getByText(formatFireDuration("en", billOnlyPayback.withoutExport.months))).toBeTruthy();
+    expect(within(box).getByText(`${eur(billOnlyPayback.annualBillSaving)} a year in bill savings`)).toBeTruthy();
+    expect(within(box).getByText(/Surplus export revenue is not included/)).toBeTruthy();
+    expect(within(box).getByText(new RegExp(`Simple payback on ${eur(3000).replace(".", "\\.")}, assuming the cheapest offer's first-year saving`))).toBeTruthy();
+    expect(within(box).queryByText("With surplus sale")).toBeNull();
+
+    // Adding a surplus sale price shows both scenarios side by side.
+    fireEvent.change(screen.getByLabelText("Surplus sale price (optional)"), { target: { value: "0.05" } });
+    const withExportPayback = solarPayback({
+      installationCost: 3000,
+      annualBillSaving: saving.saving,
+      yearlySurplusKwh: year.surplus,
+      surplusPrice: 0.05,
+    })!;
+    if (withExportPayback.withExport?.kind !== "years") throw new Error("expected export payback");
+
+    expect(within(summary()).getByText("Bill savings only")).toBeTruthy();
+    expect(within(summary()).getByText("With surplus sale")).toBeTruthy();
+    expect(within(summary()).getByText(formatFireDuration("en", withExportPayback.withExport.months))).toBeTruthy();
+    expect(
+      within(summary()).getByText(
+        `${eur(withExportPayback.withExport.annualBenefit)} a year (${eur(withExportPayback.annualBillSaving)} saved + ${eur(withExportPayback.annualExportRevenue)} surplus)`,
+      ),
+    ).toBeTruthy();
+    expect(within(summary()).queryByText(/Surplus export revenue is not included/)).toBeNull();
+
+    // Switching sort period to later years updates the payback assumptions wording.
+    fireEvent.change(screen.getByLabelText("Rank by"), { target: { value: "laterYears" } });
+    expect(within(summary()).getByText(/assuming the cheapest offer's annual saving from the second year/)).toBeTruthy();
+  });
+
+  it("handles zero installation cost, zero export price, non-positive bill savings and invalid costs cleanly", async () => {
+    await renderPage(loadSolarDistrict);
+    fireEvent.click(screen.getByLabelText("Add solar panels"));
+    await screen.findByRole("heading", { name: "With your solar panels" });
+
+    // Zero installation cost: immediate payback message.
+    fireEvent.change(screen.getByLabelText("Installation cost (optional)"), { target: { value: "0" } });
+    expect(within(summary()).getByText(/With no net installation cost there is nothing to earn back/)).toBeTruthy();
+
+    // Positive cost with 0 €/kWh export price explains that export adds no revenue.
+    fireEvent.change(screen.getByLabelText("Installation cost (optional)"), { target: { value: "3000" } });
+    fireEvent.change(screen.getByLabelText("Surplus sale price (optional)"), { target: { value: "0" } });
+    expect(within(summary()).getByText("At 0 €/kWh, selling the surplus adds no revenue.")).toBeTruthy();
+    expect(within(summary()).queryByText("With surplus sale")).toBeNull();
+
+    // Out-of-range cost shows validation error; clearing hides payback and keeps the summary.
+    fireEvent.change(screen.getByLabelText("Installation cost (optional)"), { target: { value: "300000" } });
+    expect(screen.getByText("Enter a cost from 0 to 250,000 euro.")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "With your solar panels" })).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Installation cost (optional)"), { target: { value: "" } });
+    await screen.findByRole("heading", { name: "With your solar panels" });
+    expect(within(summary()).queryByRole("heading", { name: "Estimated payback" })).toBeNull();
+
+    // Zero consumption -> no bill saving ("Does not pay back"), but adding surplus sale gives finite payback.
+    fireEvent.change(screen.getByLabelText("Monthly consumption"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Installation cost (optional)"), { target: { value: "3000" } });
+    fireEvent.change(screen.getByLabelText("Surplus sale price (optional)"), { target: { value: "" } });
+    expect(within(summary()).getByText("Does not pay back")).toBeTruthy();
+    expect(within(summary()).getByText("No annual bill saving under these inputs.")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Surplus sale price (optional)"), { target: { value: "0.05" } });
+    expect(within(summary()).getByText("With surplus sale")).toBeTruthy();
+    expect(within(summary()).getAllByText("Does not pay back")).toHaveLength(1);
   });
 });

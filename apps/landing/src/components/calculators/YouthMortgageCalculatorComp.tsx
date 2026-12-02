@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   YOUTH_GUARANTEE,
@@ -166,6 +167,7 @@ function YouthMortgageCalculator() {
               {result.loan === 0 && <p className="text-sm text-muted-foreground">{t(k("result.noLoan"))}</p>}
               <p className="text-xs text-muted-foreground">{t(k("result.exemptionNote"), values)}</p>
               <p className="text-xs text-muted-foreground">{t(k("result.bankNote"))}</p>
+              <CalculatorNextSteps routeId="toolYouthMortgage" />
             </>
           )}
           <p className="sr-only" aria-live="polite" aria-atomic="true">

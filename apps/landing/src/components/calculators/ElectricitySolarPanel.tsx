@@ -29,6 +29,7 @@ import {
   SolarProductionError,
   solarConsumption,
   solarErrors,
+  solarPayback,
   solarShares,
   solarSite,
   solarSiteErrors,
@@ -39,6 +40,7 @@ import {
   type SolarOrientation,
   type SolarSiteInput,
 } from "@/lib/calculators/electricitySolar";
+import { formatFireDuration as formatDuration } from "@/lib/calculators/fireFormat";
 import { SOLAR_QUERY_LIMITS, type SolarProductionQuery, type SolarProductionResponse } from "@/lib/calculators/solarProductionQuery";
 import { formatIsoDate } from "@/lib/calculators/electricityTariffComparator";
 import { supplierName } from "@/lib/calculators/electricitySuppliers";
@@ -63,6 +65,8 @@ export interface SolarSettings {
   lossPercent: number;
   /** Euro per kWh; NaN when not entered. */
   surplusPrice: number;
+  /** Total installation cost in euros; NaN when not entered. */
+  installationCost: number;
 }
 
 export const INITIAL_SOLAR: SolarSettings = {
@@ -77,6 +81,7 @@ export const INITIAL_SOLAR: SolarSettings = {
   kwp: SOLAR_DEFAULTS.kwp,
   lossPercent: SOLAR_DEFAULTS.lossPercent,
   surplusPrice: Number.NaN,
+  installationCost: Number.NaN,
 };
 
 /** Loads a district's typical year. A prop so tests can pass a fixture; the page loads the JSON chunk. */
@@ -107,6 +112,7 @@ type Production =
 export const SOLAR_ROUTE_DELAY_MS = 700;
 
 const surplusPriceOf = (settings: SolarSettings) => (Number.isFinite(settings.surplusPrice) ? settings.surplusPrice : null);
+const installationCostOf = (settings: SolarSettings) => (Number.isFinite(settings.installationCost) ? settings.installationCost : null);
 
 export function solarSiteInput(settings: SolarSettings): SolarSiteInput {
   return {
@@ -121,7 +127,12 @@ export function solarSiteInput(settings: SolarSettings): SolarSiteInput {
 
 export function solarInputErrors(settings: SolarSettings) {
   return {
-    ...solarErrors({ kwp: settings.kwp, lossPercent: settings.lossPercent, surplusPrice: surplusPriceOf(settings) }),
+    ...solarErrors({
+      kwp: settings.kwp,
+      lossPercent: settings.lossPercent,
+      surplusPrice: surplusPriceOf(settings),
+      installationCost: installationCostOf(settings),
+    }),
     ...solarSiteErrors(solarSiteInput(settings)),
   };
 }
@@ -252,7 +263,7 @@ export function ElectricitySolarPanel({
 
   const set = <K extends keyof SolarSettings>(field: K, value: SolarSettings[K]) => onChange({ ...settings, [field]: value });
   const errors = solarInputErrors(settings);
-  const message = (field: "kwp" | "lossPercent" | "surplusPrice") =>
+  const message = (field: "kwp" | "lossPercent" | "surplusPrice" | "installationCost") =>
     errors[field] === "required" ? t(k("errors.required")) : errors[field] === "outOfRange" ? t(k(`solar.errors.${field}`)) : undefined;
   const coordinatesError = (field: "lat" | "lon") =>
     errors[field] === "required" ? t(k("errors.required")) : errors[field] === "outsideCoverage" ? t(k("solar.errors.coordinates")) : undefined;
@@ -519,6 +530,18 @@ export function ElectricitySolarPanel({
               helpText={t(k("solar.surplusPriceHelp"))}
               error={message("surplusPrice")}
             />
+            <CalculatorInput
+              id="tariff-solar-cost"
+              label={t(k("solar.installationCost"))}
+              value={settings.installationCost}
+              onChange={(value) => set("installationCost", value)}
+              min={0}
+              max={SOLAR_LIMITS.maxInstallationCost}
+              step={100}
+              prefix="€"
+              helpText={t(k("solar.installationCostHelp"))}
+              error={message("installationCost")}
+            />
             {production.state === "loading" && (
               <p role="status" className="text-sm text-foreground">
                 {t(k(production.live ? "solar.loadingLive" : "solar.loading"))}
@@ -573,6 +596,16 @@ export function ElectricitySolarSummary({
   const euro = (value: number) => formatMoney(locale, value, { decimals: 2 });
   const percent = (value: number) => formatPercent(locale, value * 100, { decimals: 0 });
   const price = surplusPriceOf(settings);
+  const cost = installationCostOf(settings);
+  const payback =
+    saving && cost !== null
+      ? solarPayback({
+          installationCost: cost,
+          annualBillSaving: saving.saving,
+          yearlySurplusKwh: year.surplus,
+          surplusPrice: price,
+        })
+      : null;
   const offerName = saving ? (saving.best.offer.regulated ? t(k("regulatedSupplier")) : supplierName(saving.best.offer.supplier)) : "";
 
   /** The system the production is for: the table's district, or what the route was asked. */
@@ -630,6 +663,63 @@ export function ElectricitySolarSummary({
         <p className="text-sm text-foreground">
           {t(k("solar.summary.surplusIncome"), { amount: euro(year.surplus * price), price: formatNumber(locale, price, 3) })}
         </p>
+      )}
+      {payback && (
+        <div className="space-y-3 rounded-lg bg-paper-2 p-4">
+          <h3 className="text-sm font-semibold text-foreground">{t(k("solar.payback.title"))}</h3>
+          {payback.withoutExport.kind === "noCost" ? (
+            <p className="text-sm text-foreground">{t(k("solar.payback.noCost"))}</p>
+          ) : (
+            <>
+              <dl className={payback.withExport ? "grid gap-4 sm:grid-cols-2" : "space-y-1"}>
+                <div>
+                  <dt className="text-xs text-muted-foreground">{t(k("solar.payback.withoutExport"))}</dt>
+                  <dd className="text-lg font-semibold text-foreground">
+                    {payback.withoutExport.kind === "years"
+                      ? formatDuration(locale, payback.withoutExport.months)
+                      : t(k("solar.payback.notRecoverable"))}
+                  </dd>
+                  <dd className="text-xs text-muted-foreground">
+                    {payback.withoutExport.kind === "years"
+                      ? t(k("solar.payback.annualBillOnly"), { amount: euro(payback.withoutExport.annualBenefit) })
+                      : t(k("solar.payback.noAnnualSaving"))}
+                  </dd>
+                </div>
+                {payback.withExport && (
+                  <div>
+                    <dt className="text-xs text-muted-foreground">{t(k("solar.payback.withExport"))}</dt>
+                    <dd className="text-lg font-semibold text-foreground">
+                      {payback.withExport.kind === "years"
+                        ? formatDuration(locale, payback.withExport.months)
+                        : t(k("solar.payback.notRecoverable"))}
+                    </dd>
+                    <dd className="text-xs text-muted-foreground">
+                      {t(k("solar.payback.annualWithExport"), {
+                        total: euro(payback.withExport.annualBenefit),
+                        saving: euro(payback.annualBillSaving),
+                        export: euro(payback.annualExportRevenue),
+                      })}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              {!payback.withExport && (
+                <p className="text-xs text-muted-foreground">
+                  {price === null
+                    ? t(k("solar.payback.exportExcluded"))
+                    : year.surplus <= 0
+                      ? t(k("solar.payback.noSurplus"))
+                      : t(k("solar.payback.zeroExportPrice"))}
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                {t(k(sortBy === "firstYear" ? "solar.payback.assumptionsFirstYear" : "solar.payback.assumptionsLaterYears"), {
+                  cost: euro(payback.installationCost),
+                })}
+              </p>
+            </>
+          )}
+        </div>
       )}
       <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
         <li>{t(k(result.fromDiagram ? "solar.summary.fromDiagram" : "solar.summary.fromProfile"))}</li>

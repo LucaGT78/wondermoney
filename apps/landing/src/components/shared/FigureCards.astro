@@ -11,6 +11,7 @@
  * list.
  */
 import HairlineFigure from "./HairlineFigure.astro";
+import { toCanonicalUrl } from "@/lib/decisionPaths";
 import { figureIndexLayout, type FigureCard } from "@/lib/figureCards";
 import type { Lang } from "@/lib/i18nLocale";
 
@@ -57,6 +58,9 @@ const leadSpan = index && layout.lead ? `--lead-span-2: ${layout.spanTwo}; --lea
               {card.title}
             </Heading>
             {card.description && <p class="mt-0.5 line-clamp-2 text-sm leading-6 text-muted-foreground">{card.description}</p>}
+            <span aria-hidden="true" class="next-step-print-url mt-1 hidden break-all text-xs text-muted-foreground print:block">
+              {toCanonicalUrl(card.href)}
+            </span>
           </div>
           <svg
             aria-hidden="true"
@@ -93,6 +97,9 @@ const leadSpan = index && layout.lead ? `--lead-span-2: ${layout.spanTwo}; --lea
             {card.description && (
               <p class="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground sm:mt-2 sm:line-clamp-none">{card.description}</p>
             )}
+            <span aria-hidden="true" class="next-step-print-url mt-1.5 hidden break-all text-xs text-muted-foreground print:block">
+              {toCanonicalUrl(card.href)}
+            </span>
           </div>
         </a>
       </li>

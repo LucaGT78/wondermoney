@@ -1,0 +1,245 @@
+// @vitest-environment jsdom
+import assert from "node:assert/strict";
+
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, beforeAll, test, vi } from "vitest";
+
+import type { BudgetFull } from "@/lib/api/budget/useBudgetsFull";
+import type { Category } from "@/lib/api/category/useCategories";
+import type { CalculatorBudgetHandoffPayload } from "@/lib/calculator-handoff/schema";
+
+import budgetMessages from "../../messages/en/budget.json";
+import calculatorHandoffMessages from "../../messages/en/calculator-handoff.json";
+import categoriesMessages from "../../messages/en/categories.json";
+import commonMessages from "../../messages/en/common.json";
+import { CalculatorBudgetHandoffReview } from "./CalculatorBudgetHandoffReview";
+
+const mocks = vi.hoisted(() => ({
+  addCategory: vi.fn(async (_variables: unknown) => ({})),
+  clearCookie: vi.fn(async () => undefined),
+  createBudget: vi.fn(async (_variables: unknown) => ({
+    data: { budgetKey: 99 },
+  })),
+  editCategory: vi.fn(async (_variables: unknown) => ({})),
+  getTemplate: vi.fn(async () => ({
+    budget: { categories: [{ category_key: 11 }] },
+  })),
+  replace: vi.fn(),
+  toastError: vi.fn(),
+  toastSuccess: vi.fn(),
+}));
+
+const CATEGORIES: Category[] = [
+  {
+    bgColor: "#eee",
+    categoryKey: 1,
+    childCategory: [
+      {
+        bgColor: "#eee",
+        categoryKey: 11,
+        isSystemCategory: true,
+        name: "MORTGAGE",
+        textColor: "#111",
+      },
+      {
+        bgColor: "#eee",
+        categoryKey: 12,
+        isSystemCategory: true,
+        name: "INSURANCE",
+        textColor: "#111",
+      },
+    ],
+    isSystemCategory: true,
+    name: "HOUSING",
+    textColor: "#111",
+  },
+];
+
+vi.mock("@/lib/api/category/useCategories", () => ({
+  default: () => ({ data: { categories: CATEGORIES }, isLoading: false }),
+}));
+vi.mock("@/lib/api/budget/useCreateBudget", () => ({
+  default: () => ({ mutateAsync: mocks.createBudget }),
+}));
+vi.mock("@/lib/api/budget/useAddBudgetCategory", () => ({
+  default: () => ({ mutateAsync: mocks.addCategory }),
+}));
+vi.mock("@/lib/api/budget/useEditBudgetCategory", () => ({
+  default: () => ({ mutateAsync: mocks.editCategory }),
+}));
+vi.mock("@/lib/api/budget/useBudgetTemplateByYearAndMonth", () => ({
+  getBudgetTemplateByYearAndMonth: mocks.getTemplate,
+}));
+vi.mock("@/lib/calculator-handoff/client", () => ({
+  clearCalculatorHandoffCookie: mocks.clearCookie,
+}));
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({ replace: mocks.replace }),
+}));
+vi.mock("sonner", () => ({
+  toast: { error: mocks.toastError, success: mocks.toastSuccess },
+}));
+
+beforeAll(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+});
+
+afterEach(() => {
+  cleanup();
+  mocks.addCategory.mockClear();
+  mocks.clearCookie.mockClear();
+  mocks.createBudget.mockClear();
+  mocks.editCategory.mockClear();
+  mocks.getTemplate.mockClear();
+  mocks.replace.mockClear();
+  mocks.toastError.mockClear();
+  mocks.toastSuccess.mockClear();
+});
+
+const MESSAGES = {
+  ...commonMessages,
+  ...budgetMessages,
+  ...categoriesMessages,
+  ...calculatorHandoffMessages,
+};
+
+const HANDOFF: CalculatorBudgetHandoffPayload = {
+  currency: "EUR",
+  items: [
+    {
+      amount: 850,
+      id: "mortgage_payment",
+      recurrency: "MONTHLY",
+      suggestedCategory: "MORTGAGE",
+    },
+    {
+      amount: 45,
+      id: "mortgage_fees",
+      recurrency: "MONTHLY",
+      suggestedCategory: "INSURANCE",
+    },
+  ],
+  locale: "en",
+  source: "toolMortgage",
+  target: "budget",
+  version: 1,
+};
+
+const EXISTING_BUDGET: BudgetFull = {
+  accounts: [],
+  budgetKey: 7,
+  categories: [
+    {
+      category_amount: 0,
+      category_bg_color: "#eee",
+      category_budgeted_amount: 700,
+      category_icon: "home",
+      category_is_system_category: true,
+      category_key: 11,
+      category_recurrency: "MONTHLY",
+      category_text_color: "#111",
+      child_category_bg_color: "#eee",
+      child_category_icon: "home",
+      child_category_name: "MORTGAGE",
+      child_category_text_color: "#111",
+      parent_category_name: "HOUSING",
+    },
+  ],
+  currencyCode: "EUR",
+  incomes: [],
+  month: 5,
+  name: "Household budget",
+  period: { firstDay: "2026-05-01", lastDay: "2026-05-31" },
+  periodStartDay: 1,
+  rolloverCarriesOverspend: false,
+  rolloverComplete: true,
+  year: 2026,
+};
+
+function renderReview(budgets: BudgetFull[] = [EXISTING_BUDGET]) {
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider locale="en" messages={MESSAGES}>
+        <CalculatorBudgetHandoffReview handoff={HANDOFF} budgets={budgets} />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
+  );
+}
+
+test("edits proposed amount, unchecks an item, and saves only the checked item without auto-saving", async () => {
+  const user = userEvent.setup();
+  renderReview();
+
+  // Never auto-saves on mount.
+  assert.equal(mocks.editCategory.mock.calls.length, 0);
+  assert.equal(mocks.addCategory.mock.calls.length, 0);
+
+  // Uncheck the fees item so only the mortgage payment is saved.
+  await user.click(
+    screen.getByRole("checkbox", {
+      name: "Monthly mortgage insurance & fees",
+    }),
+  );
+
+  // Adjust the mortgage payment amount before saving.
+  const amountInput = document.getElementById(
+    "handoff-amount-mortgage_payment",
+  ) as HTMLInputElement;
+  await user.clear(amountInput);
+  await user.type(amountInput, "910.50");
+
+  await user.click(screen.getByRole("button", { name: "Save selected items" }));
+
+  assert.equal(mocks.editCategory.mock.calls.length, 1);
+  assert.deepEqual(mocks.editCategory.mock.calls[0]?.[0], {
+    amount: 910.5,
+    applyToFollowingMonths: true,
+    budgetKey: 7,
+    categoryKey: 11,
+    month: 5,
+    recurrency: "MONTHLY",
+    year: 2026,
+  });
+  assert.equal(mocks.addCategory.mock.calls.length, 0);
+  assert.equal(mocks.clearCookie.mock.calls.length, 1);
+  assert.deepEqual(mocks.replace.mock.calls[0], ["/budgets/7/2026/5"]);
+});
+
+test("adds categories not yet on the budget and creates a new budget when none exist", async () => {
+  const user = userEvent.setup();
+  renderReview([]);
+
+  await user.click(screen.getByRole("button", { name: "Save selected items" }));
+
+  assert.equal(mocks.createBudget.mock.calls.length, 1);
+  // Category 11 already exists on the newly created template -> PATCH; category 12 does not -> POST.
+  assert.equal(mocks.editCategory.mock.calls.length, 1);
+  assert.equal(mocks.addCategory.mock.calls.length, 1);
+  assert.deepEqual(mocks.addCategory.mock.calls[0]?.[0], {
+    amountBudgeted: 45,
+    budgetKey: 99,
+    categoryKey: 12,
+    recurrency: "MONTHLY",
+  });
+  assert.equal(mocks.clearCookie.mock.calls.length, 1);
+});
+
+test("discarding clears the handoff cookie without saving anything", async () => {
+  const user = userEvent.setup();
+  renderReview();
+
+  await user.click(screen.getByRole("button", { name: "Discard" }));
+
+  assert.equal(mocks.editCategory.mock.calls.length, 0);
+  assert.equal(mocks.addCategory.mock.calls.length, 0);
+  assert.equal(mocks.createBudget.mock.calls.length, 0);
+  assert.equal(mocks.clearCookie.mock.calls.length, 1);
+  assert.deepEqual(mocks.replace.mock.calls[0], ["/budgets"]);
+});

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   BORROWING_CAPACITY_EXAMPLE,
@@ -15,7 +16,6 @@ import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney, formatNumber, formatPercent } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
-import { toLocalizedPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 export default function BorrowingCapacityCalculatorComp({ locale }: { locale: Lang }) {
@@ -320,14 +320,7 @@ function ResultPanel({
           })}
         </p>
       )}
-      {mortgage && (
-        <a
-          href={toLocalizedPath("toolMortgage", locale)}
-          className="inline-block text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:opacity-80"
-        >
-          {t(k("result.scheduleLink"))}
-        </a>
-      )}
+      <CalculatorNextSteps routeId="toolBorrowingCapacity" />
     </div>
   );
 }

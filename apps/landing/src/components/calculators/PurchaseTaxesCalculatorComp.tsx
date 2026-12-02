@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
+import { buildPurchaseTaxesGoalHandoff } from "@/lib/calculatorHandoff";
 import {
   HOME_PURCHASE_COSTS,
   HOME_PURCHASE_EXAMPLE,
@@ -18,7 +21,6 @@ import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney, formatPercent } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
-import { toLocalizedPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 const k = (key: string) => `tools.purchaseTaxes.${key}`;
@@ -234,25 +236,14 @@ function PurchaseTaxesCalculator() {
             {input.young && own && result.exemption === "none" && (
               <p className="text-sm text-muted-foreground">{t(k("result.exemptNone"), youngValues)}</p>
             )}
-            <div className="border-t border-border pt-4">
-              <h2 className="text-sm font-semibold text-foreground">{t(k("result.nextStepsTitle"))}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                <a
-                  href={toLocalizedPath("toolYouthMortgage", locale)}
-                  className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
-                >
-                  {t(k("result.nextStepYouth"))}
-                </a>
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                <a
-                  href={toLocalizedPath("toolSavingsGoal", locale)}
-                  className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
-                >
-                  {t(k("result.nextStepSavingsGoal"))}
-                </a>
-              </p>
-            </div>
+            <CalculatorHandoffCard
+              goal={buildPurchaseTaxesGoalHandoff(locale, {
+                cashPurchase,
+                totalFinanced: result.totalFinanced,
+                totalCash: result.totalCash,
+              })}
+            />
+            <CalculatorNextSteps routeId="toolPurchaseTaxes" />
             <p className="text-xs text-muted-foreground">
               {t(k("result.tableNote"), {
                 year: String(PURCHASE_TAXES_TABLE.year),

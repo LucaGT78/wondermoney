@@ -1,0 +1,623 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+
+import { PageHeader } from "@/components/layout/PageHeader";
+import { PageShell } from "@/components/layout/PageShell";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/Label";
+import { MoneyInput } from "@/components/ui/MoneyInput";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/Select";
+import { useRouter } from "@/i18n/navigation";
+import useAddBudgetCategory from "@/lib/api/budget/useAddBudgetCategory";
+import type { BudgetFull } from "@/lib/api/budget/useBudgetsFull";
+import { getBudgetTemplateByYearAndMonth } from "@/lib/api/budget/useBudgetTemplateByYearAndMonth";
+import useCreateBudget from "@/lib/api/budget/useCreateBudget";
+import useEditBudgetCategory from "@/lib/api/budget/useEditBudgetCategory";
+import useCategories from "@/lib/api/category/useCategories";
+import { isDemoReadOnlyError } from "@/lib/api/errors";
+import { clearCalculatorHandoffCookie } from "@/lib/calculator-handoff/client";
+import {
+  CALCULATOR_HANDOFF_RECURRENCIES,
+  type CalculatorBudgetHandoffPayload,
+  type CalculatorHandoffCategoryKey,
+  type CalculatorHandoffItemKey,
+  calculatorHandoffMonthlyEquivalent,
+  type CalculatorHandoffRecurrency,
+  resolveSuggestedCategoryKey,
+} from "@/lib/calculator-handoff/schema";
+import {
+  getCategoryDisplayName,
+  getSelectableCategories,
+} from "@/lib/utils/categories";
+import {
+  formatLocaleNumberInput,
+  parseLocaleNumber,
+} from "@/lib/utils/number";
+import { useFormatCurrency } from "@/lib/utils/useFormatCurrency";
+
+const NEW_BUDGET_VALUE = "__new__";
+const MAX_BUDGET_AMOUNT = 999_999_999;
+
+interface EditableBudgetHandoffRow {
+  readonly id: CalculatorHandoffItemKey;
+  readonly suggestedCategory: CalculatorHandoffCategoryKey;
+  selected: boolean;
+  amountText: string;
+  recurrency: CalculatorHandoffRecurrency;
+  categoryKey: string;
+  categoryTouched: boolean;
+}
+
+interface CalculatorBudgetHandoffReviewProps {
+  readonly handoff: CalculatorBudgetHandoffPayload;
+  readonly budgets: BudgetFull[];
+}
+
+export function CalculatorBudgetHandoffReview({
+  handoff,
+  budgets,
+}: CalculatorBudgetHandoffReviewProps) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const formatCurrency = useFormatCurrency();
+
+  const { data: categoriesData, isLoading: isLoadingCategories } =
+    useCategories();
+  const createBudget = useCreateBudget();
+  const addBudgetCategory = useAddBudgetCategory();
+  const editBudgetCategory = useEditBudgetCategory();
+
+  const categories = useMemo(
+    () => categoriesData?.categories ?? [],
+    [categoriesData],
+  );
+  const selectableCategories = useMemo(
+    () => getSelectableCategories(categories),
+    [categories],
+  );
+
+  const [targetBudgetValue, setTargetBudgetValue] = useState<string>(() =>
+    budgets[0] ? String(budgets[0].budgetKey) : NEW_BUDGET_VALUE,
+  );
+  const [rows, setRows] = useState<EditableBudgetHandoffRow[]>(() =>
+    handoff.items.map((item) => ({
+      amountText: formatLocaleNumberInput(item.amount, locale),
+      categoryKey: "",
+      categoryTouched: false,
+      id: item.id,
+      recurrency: item.recurrency,
+      selected: true,
+      suggestedCategory: item.suggestedCategory,
+    })),
+  );
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDiscarding, setIsDiscarding] = useState(false);
+  const [showValidation, setShowValidation] = useState(false);
+
+  const selectedBudget = useMemo(
+    () =>
+      targetBudgetValue === NEW_BUDGET_VALUE
+        ? null
+        : (budgets.find(
+            (budget) => String(budget.budgetKey) === targetBudgetValue,
+          ) ?? null),
+    [budgets, targetBudgetValue],
+  );
+
+  const currencyCode = selectedBudget?.currencyCode ?? handoff.currency;
+
+  const resolvedRows = useMemo(
+    () =>
+      rows.map((row) => {
+        if (row.categoryTouched || row.categoryKey || categories.length === 0) {
+          return row;
+        }
+        const matchedKey = resolveSuggestedCategoryKey(
+          row.suggestedCategory,
+          categories,
+        );
+        return matchedKey !== null
+          ? { ...row, categoryKey: String(matchedKey) }
+          : row;
+      }),
+    [categories, rows],
+  );
+
+  const existingCategoryByKey = useMemo(() => {
+    const map = new Map<number, number>();
+    if (!selectedBudget) return map;
+    for (const category of selectedBudget.categories) {
+      map.set(category.category_key, category.category_budgeted_amount);
+    }
+    return map;
+  }, [selectedBudget]);
+
+  const rowValidations = useMemo(() => {
+    const selectedCategoryCounts = new Map<string, number>();
+    for (const row of resolvedRows) {
+      if (!row.selected || !row.categoryKey) continue;
+      selectedCategoryCounts.set(
+        row.categoryKey,
+        (selectedCategoryCounts.get(row.categoryKey) ?? 0) + 1,
+      );
+    }
+
+    return resolvedRows.map((row) => {
+      if (!row.selected) {
+        return {
+          amount: null as number | null,
+          amountError: null as string | null,
+          categoryError: null as string | null,
+        };
+      }
+      const parsed = parseLocaleNumber(row.amountText, locale);
+      const validAmount =
+        parsed !== null &&
+        Number.isFinite(parsed) &&
+        parsed > 0 &&
+        parsed <= MAX_BUDGET_AMOUNT
+          ? Math.round(parsed * 100) / 100
+          : null;
+      const amountError =
+        validAmount !== null ? null : t("calculatorHandoff.amountInvalid");
+
+      let categoryError: string | null = null;
+      if (!row.categoryKey) {
+        categoryError = t("calculatorHandoff.categoryRequired");
+      } else if ((selectedCategoryCounts.get(row.categoryKey) ?? 0) > 1) {
+        categoryError = t("calculatorHandoff.duplicateCategory");
+      }
+
+      return {
+        amount: validAmount,
+        amountError,
+        categoryError,
+      };
+    });
+  }, [locale, resolvedRows, t]);
+
+  const selectedCount = resolvedRows.filter((row) => row.selected).length;
+  const hasErrors = rowValidations.some(
+    (entry) => entry.amountError !== null || entry.categoryError !== null,
+  );
+
+  const totalMonthlyImpact = useMemo(
+    () =>
+      resolvedRows.reduce((sum, row, index) => {
+        if (!row.selected) return sum;
+        const amount = rowValidations[index]?.amount;
+        if (amount === null || amount === undefined) return sum;
+        return (
+          sum + calculatorHandoffMonthlyEquivalent(amount, row.recurrency)
+        );
+      }, 0),
+    [resolvedRows, rowValidations],
+  );
+
+  const updateRow = (
+    id: CalculatorHandoffItemKey,
+    patch: Partial<EditableBudgetHandoffRow>,
+  ) => {
+    setRows((current) =>
+      current.map((row) => (row.id === id ? { ...row, ...patch } : row)),
+    );
+  };
+
+  const handleDiscard = async () => {
+    setIsDiscarding(true);
+    await clearCalculatorHandoffCookie();
+    router.replace("/budgets");
+  };
+
+  const handleSave = async () => {
+    setShowValidation(true);
+    if (selectedCount === 0 || hasErrors || isSaving) return;
+
+    setIsSaving(true);
+    const now = new Date();
+    const year = selectedBudget?.year ?? now.getFullYear();
+    const month = selectedBudget?.month ?? now.getMonth() + 1;
+
+    try {
+      let targetBudgetKey: number;
+      let existingKeys: Set<number>;
+
+      if (selectedBudget) {
+        targetBudgetKey = selectedBudget.budgetKey;
+        existingKeys = new Set(
+          selectedBudget.categories.map((category) => category.category_key),
+        );
+      } else {
+        const created = await createBudget.mutateAsync({
+          dependentsNum: 0,
+          houseHoldSize: 1,
+          incomes: [],
+          visibility: "household",
+        });
+        targetBudgetKey = created.data.budgetKey;
+        try {
+          const template = await getBudgetTemplateByYearAndMonth({
+            budgetKey: targetBudgetKey,
+            month,
+            year,
+          });
+          existingKeys = new Set(
+            template.budget.categories.map((category) => category.category_key),
+          );
+        } catch {
+          // no-excuse-ok: catch -- fall back to empty set so missing categories are added
+          existingKeys = new Set();
+        }
+      }
+
+      const itemsToSave = resolvedRows
+        .map((row, index) => ({
+          amount: rowValidations[index]?.amount,
+          categoryKey: Number(row.categoryKey),
+          recurrency: row.recurrency,
+          selected: row.selected,
+        }))
+        .filter(
+          (
+            item,
+          ): item is {
+            amount: number;
+            categoryKey: number;
+            recurrency: CalculatorHandoffRecurrency;
+            selected: true;
+          } =>
+            item.selected &&
+            typeof item.amount === "number" &&
+            Number.isFinite(item.categoryKey) &&
+            item.categoryKey > 0,
+        );
+
+      for (const item of itemsToSave) {
+        if (existingKeys.has(item.categoryKey)) {
+          await editBudgetCategory.mutateAsync({
+            amount: item.amount,
+            applyToFollowingMonths: true,
+            budgetKey: targetBudgetKey,
+            categoryKey: item.categoryKey,
+            month,
+            recurrency: item.recurrency,
+            year,
+          });
+        } else {
+          await addBudgetCategory.mutateAsync({
+            amountBudgeted: item.amount,
+            budgetKey: targetBudgetKey,
+            categoryKey: item.categoryKey,
+            recurrency: item.recurrency,
+          });
+          existingKeys.add(item.categoryKey);
+        }
+      }
+
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["budgets-full"] }),
+        queryClient.invalidateQueries({ queryKey: ["budget", targetBudgetKey] }),
+        queryClient.invalidateQueries({
+          queryKey: [
+            "budget-template-year-month",
+            targetBudgetKey,
+            month,
+            year,
+          ],
+        }),
+      ]).catch(() => undefined);
+
+      await clearCalculatorHandoffCookie();
+      toast.success(t("calculatorHandoff.budgetSaved"));
+      router.replace(`/budgets/${targetBudgetKey}/${year}/${month}`);
+    } catch (error) {
+      if (isDemoReadOnlyError(error)) {
+        toast.error(t("demo-read-only-title"), {
+          description: t("demo-read-only-description"),
+          duration: 9000,
+        });
+        return;
+      }
+      toast.error(t("server-error"));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const sourceLabel = t(`calculatorHandoff.sources.${handoff.source}`);
+
+  return (
+    <PageShell>
+      <PageHeader
+        title={t("calculatorHandoff.budgetTitle")}
+        description={t("calculatorHandoff.budgetDescription", {
+          source: sourceLabel,
+        })}
+      />
+
+      <div className="max-w-3xl space-y-6">
+        <Card>
+          <CardContent className="divide-border divide-y p-0">
+            <div className="space-y-3 p-6">
+              {budgets.length > 0 ? (
+                <div className="space-y-2">
+                  <Label htmlFor="calculator-handoff-budget-target">
+                    {t("calculatorHandoff.targetBudgetLabel")}
+                  </Label>
+                  <Select
+                    value={targetBudgetValue}
+                    onValueChange={setTargetBudgetValue}
+                  >
+                    <SelectTrigger
+                      id="calculator-handoff-budget-target"
+                      className="max-w-sm"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {budgets.map((budget) => (
+                        <SelectItem
+                          key={budget.budgetKey}
+                          value={String(budget.budgetKey)}
+                        >
+                          {budget.name}
+                        </SelectItem>
+                      ))}
+                      <SelectItem value={NEW_BUDGET_VALUE}>
+                        {t("calculatorHandoff.createNewBudgetOption")}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  {t("calculatorHandoff.noExistingBudgetHint")}
+                </p>
+              )}
+              <p className="text-muted-foreground text-xs">
+                {t("calculatorHandoff.reviewNote")}
+              </p>
+            </div>
+
+            {resolvedRows.map((row, index) => {
+              const validation = rowValidations[index];
+              const numericCategoryKey = Number(row.categoryKey);
+              const existingAmount =
+                selectedBudget && Number.isFinite(numericCategoryKey)
+                  ? existingCategoryByKey.get(numericCategoryKey)
+                  : undefined;
+              const monthlyEquivalent =
+                validation?.amount !== null && validation?.amount !== undefined
+                  ? calculatorHandoffMonthlyEquivalent(
+                      validation.amount,
+                      row.recurrency,
+                    )
+                  : null;
+
+              return (
+                <div key={row.id} className="space-y-4 p-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                      <Checkbox
+                        checked={row.selected}
+                        onCheckedChange={(checked) =>
+                          updateRow(row.id, { selected: checked === true })
+                        }
+                        aria-label={t(`calculatorHandoff.items.${row.id}`)}
+                      />
+                      <span className="text-foreground text-sm font-medium">
+                        {t(`calculatorHandoff.items.${row.id}`)}
+                      </span>
+                    </label>
+                    {row.selected &&
+                    row.recurrency === "ANNUALLY" &&
+                    monthlyEquivalent !== null ? (
+                      <span className="text-muted-foreground font-mono text-xs tabular-nums">
+                        {t("calculatorHandoff.monthlyEquivalent", {
+                          amount: formatCurrency(
+                            monthlyEquivalent,
+                            currencyCode,
+                          ),
+                        })}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor={`handoff-category-${row.id}`}>
+                        {t("calculatorHandoff.categoryLabel")}
+                      </Label>
+                      <Select
+                        disabled={!row.selected || isLoadingCategories}
+                        value={row.categoryKey || undefined}
+                        onValueChange={(value) =>
+                          updateRow(row.id, {
+                            categoryKey: value,
+                            categoryTouched: true,
+                          })
+                        }
+                      >
+                        <SelectTrigger
+                          id={`handoff-category-${row.id}`}
+                          aria-invalid={
+                            showValidation && Boolean(validation?.categoryError)
+                              ? true
+                              : undefined
+                          }
+                        >
+                          <SelectValue
+                            placeholder={t(
+                              "calculatorHandoff.categoryPlaceholder",
+                            )}
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {selectableCategories.map((category) => (
+                            <SelectItem
+                              key={category.categoryKey}
+                              value={String(category.categoryKey)}
+                            >
+                              {category.isSystemCategory
+                                ? getCategoryDisplayName(t, category.name)
+                                : category.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {showValidation && validation?.categoryError ? (
+                        <p
+                          role="alert"
+                          className="text-destructive-text text-xs"
+                        >
+                          {validation.categoryError}
+                        </p>
+                      ) : row.selected &&
+                        selectedBudget &&
+                        row.categoryKey &&
+                        existingAmount !== undefined ? (
+                        <p className="text-muted-foreground text-xs">
+                          {existingAmount > 0
+                            ? t("calculatorHandoff.updatesExistingWithAmount", {
+                                amount: formatCurrency(
+                                  existingAmount,
+                                  currencyCode,
+                                ),
+                              })
+                            : t("calculatorHandoff.updatesExisting")}
+                        </p>
+                      ) : row.selected && selectedBudget && row.categoryKey ? (
+                        <p className="text-muted-foreground text-xs">
+                          {t("calculatorHandoff.addsCategory")}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor={`handoff-amount-${row.id}`}>
+                        {t("calculatorHandoff.amountLabel")}
+                      </Label>
+                      <MoneyInput
+                        id={`handoff-amount-${row.id}`}
+                        currency={currencyCode}
+                        disabled={!row.selected}
+                        value={row.amountText}
+                        aria-invalid={
+                          showValidation && Boolean(validation?.amountError)
+                            ? true
+                            : undefined
+                        }
+                        onChange={(event) =>
+                          updateRow(row.id, {
+                            amountText: event.target.value,
+                          })
+                        }
+                      />
+                      {showValidation && validation?.amountError ? (
+                        <p
+                          role="alert"
+                          className="text-destructive-text text-xs"
+                        >
+                          {validation.amountError}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor={`handoff-recurrency-${row.id}`}>
+                        {t("calculatorHandoff.frequencyLabel")}
+                      </Label>
+                      <Select
+                        disabled={!row.selected}
+                        value={row.recurrency}
+                        onValueChange={(value) =>
+                          updateRow(row.id, {
+                            recurrency: value as CalculatorHandoffRecurrency,
+                          })
+                        }
+                      >
+                        <SelectTrigger id={`handoff-recurrency-${row.id}`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {CALCULATOR_HANDOFF_RECURRENCIES.map((frequency) => (
+                            <SelectItem key={frequency} value={frequency}>
+                              {t(
+                                frequency === "MONTHLY"
+                                  ? "recurrency_monthly"
+                                  : "recurrency_annually",
+                              )}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            <div className="bg-muted flex flex-col gap-2 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-muted-foreground text-sm">
+                {t("calculatorHandoff.selectedSummary", {
+                  count: selectedCount,
+                })}
+              </span>
+              <span className="text-foreground font-mono text-sm font-medium tabular-nums">
+                {t("calculatorHandoff.monthlyTotal", {
+                  amount: formatCurrency(totalMonthlyImpact, currencyCode),
+                })}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {showValidation && selectedCount === 0 ? (
+          <p role="alert" className="text-destructive-text text-sm">
+            {t("calculatorHandoff.selectAtLeastOne")}
+          </p>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleDiscard}
+            disabled={isSaving || isDiscarding}
+            loading={isDiscarding}
+          >
+            {t("calculatorHandoff.discard")}
+          </Button>
+          <Button
+            type="button"
+            variant="default"
+            onClick={handleSave}
+            disabled={
+              isSaving ||
+              isDiscarding ||
+              selectedCount === 0 ||
+              isLoadingCategories
+            }
+            loading={isSaving}
+          >
+            {t("calculatorHandoff.saveBudgetItems")}
+          </Button>
+        </div>
+      </div>
+    </PageShell>
+  );
+}

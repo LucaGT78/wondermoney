@@ -24,10 +24,19 @@ export function appLang(locale: Lang): AppLang {
 const appUrl = (locale: Lang, path: string): string => `${WEB_APP_URL}/${appLang(locale)}${path}`;
 
 const SIGNUP_PATH = "/auth/signup";
+const CALCULATOR_HANDOFF_PATH = "/api/calculator-handoff";
 
 /** Sign-up on the hosted instance: every primary CTA on the site. */
 export function appSignupUrl(locale: Lang): string {
   return appUrl(locale, SIGNUP_PATH);
+}
+
+/**
+ * POST target on the hosted web app for carrying calculator results into a budget or goal review.
+ * Receives a form POST body so personal tax and housing amounts never appear in URLs or analytics.
+ */
+export function appCalculatorHandoffUrl(): string {
+  return `${WEB_APP_URL}${CALCULATOR_HANDOFF_PATH}`;
 }
 
 /**

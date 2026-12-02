@@ -32,6 +32,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     ...(await import(`../messages/${locale}/connect-ai-client.json`)).default,
     ...(await import(`../messages/${locale}/admin.json`)).default,
     ...(await import(`../messages/${locale}/unsubscribe.json`)).default,
+    ...(await import(`../messages/${locale}/calculator-handoff.json`)).default,
   };
 
   return { locale, messages };

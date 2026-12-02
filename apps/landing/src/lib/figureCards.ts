@@ -1,5 +1,7 @@
+import { SAVINGS_GUIDE_RELATED_ROUTE_IDS } from "@/content/savingsGuide";
+import { SAVINGS_GUIDE_EXTRA_TOOL_IDS } from "./decisionPaths";
 import { figureForGuide, figureForTool, PAGE_FIGURES, type FigureName } from "./hairline/articleFigures";
-import { getRelatedContentTools } from "./relatedContentTools";
+import { getRelatedContentTools, getRelatedLearnGuides } from "./relatedContentTools";
 import {
   resolveCalculatorRouteIdFromLegacy,
   toLocalizedPath,
@@ -66,8 +68,8 @@ function relatedToolCards(locale: Lang, t: Translate, relatedCalculators: readon
 
 /**
  * "Keep reading" under a learn guide: its calculators first (at most two, by
- * their catalog names), then other guides in the same locale, the same
- * category first, to three cards.
+ * their catalog names), then other guides in the same locale, prioritizing any
+ * decision-order next guides, then the same category, then newest, to three cards.
  */
 export function guideKeepReading(input: {
   locale: Lang;
@@ -75,14 +77,20 @@ export function guideKeepReading(input: {
   relatedCalculators?: readonly string[];
   category?: string;
   siblings?: readonly SiblingGuide[];
+  nextGuideSlugs?: readonly string[];
 }): FigureCard[] {
-  const { locale, t, relatedCalculators = [], category, siblings = [] } = input;
+  const { locale, t, relatedCalculators = [], category, siblings = [], nextGuideSlugs = [] } = input;
   const { direct, paired } = relatedToolCards(locale, t, relatedCalculators);
   const tools = [...direct, ...paired];
 
   const guide = t("global.relatedContent.guide");
+  const nextRank = (slug: string) => {
+    const position = nextGuideSlugs.indexOf(slug);
+    return position === -1 ? Number.MAX_SAFE_INTEGER : position;
+  };
   const ranked = [...siblings].sort(
     (a, b) =>
+      nextRank(a.slug) - nextRank(b.slug) ||
       Number(b.category === category) - Number(a.category === category) ||
       (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""),
   );
@@ -95,6 +103,54 @@ export function guideKeepReading(input: {
 
   const picked = tools.slice(0, guides.length > 0 ? MAX_TOOLS : KEEP_READING);
   return [...picked, ...guides].slice(0, KEEP_READING);
+}
+
+/**
+ * Related content cards at the foot of a tool page, in decision order:
+ * 1. The tool's catalog `related` tools
+ * 2. Matching learn guides in locales where they exist (`en`, `pt`)
+ * 3. The Portugal savings guide for savings-related tools (all 6 locales)
+ */
+export function toolRelatedCards(routeId: ToolRouteId, locale: Lang, t: Translate): FigureCard[] {
+  const { related } = getToolCatalogEntry(routeId);
+  const calculatorLabel = t("global.relatedContent.calculator");
+  const guideLabel = t("global.relatedContent.guide");
+
+  const cards: FigureCard[] = related.map((relatedRouteId) => {
+    const relatedKey = getToolCatalogEntry(relatedRouteId).key;
+    return {
+      title: t(`tools.${relatedKey}.title`),
+      description: t(`tools.${relatedKey}.description`),
+      href: toLocalizedPath(relatedRouteId, locale),
+      figure: figureForTool(relatedRouteId),
+      kind: calculatorLabel,
+    };
+  });
+
+  for (const learnGuide of getRelatedLearnGuides(routeId, locale)) {
+    cards.push({
+      title: t(`learnGuideCards.${learnGuide.copyKey}.title`),
+      description: t(`learnGuideCards.${learnGuide.copyKey}.description`),
+      href: learnGuide.href,
+      figure: figureForGuide(learnGuide.slug) ?? PAGE_FIGURES.learnHub,
+      kind: guideLabel,
+    });
+  }
+
+  const showSavingsGuide =
+    (SAVINGS_GUIDE_RELATED_ROUTE_IDS as readonly string[]).includes(routeId) ||
+    SAVINGS_GUIDE_EXTRA_TOOL_IDS.includes(routeId);
+  if (showSavingsGuide) {
+    cards.push({
+      title: t("savingsGuide.title"),
+      description: t("savingsGuide.hubDescription"),
+      href: toLocalizedPath("pageSavingsGuide", locale),
+      figure: PAGE_FIGURES.pageSavingsGuide,
+      kind: guideLabel,
+    });
+  }
+
+  return cards;
 }
 
 /**

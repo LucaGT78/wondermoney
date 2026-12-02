@@ -1,0 +1,57 @@
+{
+  "calculatorHandoff": {
+    "budgetTitle": "Rever valores para o teu orçamento",
+    "budgetDescription": "Da {source}. Revê os valores, categorias e frequências abaixo e decide o que queres guardar.",
+    "goalTitle": "Rever objetivo da calculadora",
+    "goalDescription": "Da {source}. Ajusta o nome, o montante alvo ou o ritmo mensal antes de guardar.",
+    "reviewNote": "Nada é guardado até confirmares. Os valores da calculadora foram transferidos de forma privada e nunca aparecem em URLs nem em analítica.",
+    "targetBudgetLabel": "Orçamento a atualizar",
+    "createNewBudgetOption": "Criar um novo orçamento",
+    "noExistingBudgetHint": "Ainda não tens nenhum orçamento. Ao guardar, será criado um novo orçamento familiar com as categorias selecionadas.",
+    "categoryLabel": "Categoria",
+    "categoryPlaceholder": "Escolher uma categoria",
+    "amountLabel": "Montante",
+    "frequencyLabel": "Frequência",
+    "monthlyEquivalent": "{amount} / mês",
+    "updatesExisting": "Atualiza esta categoria no orçamento selecionado",
+    "updatesExistingWithAmount": "Substitui os {amount} atuais no orçamento selecionado",
+    "addsCategory": "Adiciona esta categoria ao orçamento selecionado",
+    "selectedSummary": "{count, plural, =0 {Nenhum item selecionado} one {1 item selecionado} other {# itens selecionados}}",
+    "monthlyTotal": "Impacto mensal: {amount}",
+    "selectAtLeastOne": "Seleciona pelo menos um item para guardar ou descarta esta proposta.",
+    "amountInvalid": "Introduz um montante positivo.",
+    "categoryRequired": "Escolhe uma categoria para este item.",
+    "duplicateCategory": "Cada item selecionado deve usar uma categoria diferente.",
+    "saveBudgetItems": "Guardar itens selecionados",
+    "saveGoal": "Guardar objetivo",
+    "discard": "Descartar",
+    "budgetSaved": "Orçamento atualizado com os itens selecionados da calculadora.",
+    "emptyTitle": "Sem resultado de calculadora pendente",
+    "emptyDescription": "Esta transferência já foi guardada, descartada ou expirou. Abre uma calculadora em wonder.money e envia um novo resultado quando quiseres.",
+    "goToBudgets": "Ir para orçamentos",
+    "goToGoals": "Ir para objetivos",
+    "sources": {
+      "toolMortgage": "calculadora de crédito habitação",
+      "toolPurchaseTaxes": "calculadora de custos de compra de casa",
+      "toolRentUpdate": "calculadora de atualização de renda",
+      "toolPropertyTax": "calculadora de IMI",
+      "toolIrsAnnual": "calculadora de IRS anual"
+    },
+    "items": {
+      "mortgage_payment": "Prestação mensal do crédito habitação",
+      "mortgage_fees": "Seguros e comissões mensais do crédito",
+      "monthly_rent": "Renda mensal atualizada",
+      "property_tax": "IMI anual",
+      "irs_payable": "IRS anual a pagar",
+      "irs_rent": "Renda mensal de habitação (do IRS)",
+      "irs_health": "Despesas mensais de saúde (do IRS)",
+      "irs_education": "Despesas mensais de educação (do IRS)"
+    },
+    "goalPresets": {
+      "home_purchase_cash": "Capital para compra de casa",
+      "property_tax": "IMI anual",
+      "irs_payable": "Liquidação anual de IRS",
+      "irs_refund": "Poupança do reembolso de IRS"
+    }
+  }
+}

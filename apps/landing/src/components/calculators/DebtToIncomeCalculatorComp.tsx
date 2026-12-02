@@ -3,6 +3,7 @@ import { Plus, X } from "lucide-react";
 import { useTranslations } from "@/lib/reactTranslations";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import NumericInput from "./NumericInput";
 import CalculatorResult from "./CalculatorResult";
 import {
@@ -450,6 +451,7 @@ function DebtToIncomeCalculatorContent() {
         <p className="border-t border-border pt-4 text-xs text-muted-foreground">
           {t(k("limitsNote"))}
         </p>
+        <CalculatorNextSteps routeId="toolDebtToIncome" />
       </div>
     </CalculatorLayout>
   );

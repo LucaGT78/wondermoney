@@ -86,7 +86,12 @@
     "search": {
       "placeholder": "Search...",
       "label": "Search",
-      "noResults": "No results found. Try a different search term."
+      "noResults": "No results found. Try a different search term.",
+      "clear": "Clear",
+      "clearLabel": "Clear search",
+      "resultsLabel": "Search results",
+      "resultsCountOne": "1 result found",
+      "resultsCount": "{{count}} results found"
     },
     "relatedContent": {
       "title": "Related content",
@@ -505,6 +510,13 @@
     "microcopy": "Free and open source"
   },
   "tools": {
+    "handoff": {
+      "title": "Carry into WonderMoney",
+      "description": "Review the proposed amounts and categories in WonderMoney and choose what to save. Nothing is saved automatically.",
+      "carryToBudget": "Carry into budget",
+      "carryToGoal": "Carry into goal",
+      "privacyNote": "Your figures are sent privately when you continue and never appear in URLs or analytics."
+    },
     "familyAllowance": {
       "title": "Family allowance calculator",
       "shortName": "Family allowance",
@@ -960,7 +972,9 @@
           "title": "Track your wealth",
           "intro": "Add up what you own and what you owe to see where you stand today."
         }
-      }
+      },
+      "searchLabel": "Search calculators and comparators",
+      "searchPlaceholder": "Search by name or topic (e.g. IRS Jovem, TAEG, mortgage, Euribor…)"
     },
     "fire": {
       "title": "FIRE Calculator",
@@ -5441,7 +5455,8 @@
           "surplusPrice": "Enter a price from 0 to 1 euro per kWh.",
           "coordinates": "Enter a point in mainland Portugal, Madeira or the Azores.",
           "tilt": "Enter a tilt from 0 to 90°.",
-          "azimuth": "Enter an azimuth from -180 to 180°."
+          "azimuth": "Enter an azimuth from -180 to 180°.",
+          "installationCost": "Enter a cost from 0 to 250,000 euro."
         },
         "summary": {
           "title": "With your solar panels",
@@ -5498,6 +5513,23 @@
           "SW": "south-west",
           "E": "east",
           "W": "west"
+        },
+        "installationCost": "Installation cost (optional)",
+        "installationCostHelp": "Total cost of panels, inverter and installation (VAT included), net of any grant. Leave empty to skip payback.",
+        "payback": {
+          "title": "Estimated payback",
+          "withoutExport": "Bill savings only",
+          "withExport": "With surplus sale",
+          "noCost": "With no net installation cost there is nothing to earn back: every euro saved on the bill is a gain from day one.",
+          "notRecoverable": "Does not pay back",
+          "noAnnualSaving": "No annual bill saving under these inputs.",
+          "annualBillOnly": "{{amount}} a year in bill savings",
+          "annualWithExport": "{{total}} a year ({{saving}} saved + {{export}} surplus)",
+          "exportExcluded": "Surplus export revenue is not included. Enter a surplus sale price above to compare with export revenue.",
+          "noSurplus": "All solar production is used at home under these inputs, so there is no surplus to export.",
+          "zeroExportPrice": "At 0 €/kWh, selling the surplus adds no revenue.",
+          "assumptionsFirstYear": "Simple payback on {{cost}}, assuming the cheapest offer's first-year saving, your consumption and any surplus sale price stay constant each year. Leaves out panel degradation, maintenance or inverter replacement, inflation, financing costs and taxes on export revenue.",
+          "assumptionsLaterYears": "Simple payback on {{cost}}, assuming the cheapest offer's annual saving from the second year, your consumption and any surplus sale price stay constant each year. Leaves out panel degradation, maintenance or inverter replacement, inflation, financing costs and taxes on export revenue."
         }
       },
       "diagram": {
@@ -5642,7 +5674,7 @@
           "full": "Full mode takes the kWh of each period from your invoice, or a total for any number of days split across the periods with the E-REDES standard profile for your power and consumption.",
           "diagram": "You can also give it your E-REDES consumption file, downloaded from Balcão Digital. Its 15-minute readings give your real kWh in each period and cycle. The file is read in your browser and never sent anywhere.",
           "mine": "Under \"Compare with my tariff\" you enter the prices on your invoice. Your tariff then goes through the same calculation as every offer, so the saving shown on each one is like for like.",
-          "solar": "Under \"Solar panels\" you add a system by district capital or by coordinates, with its tilt, orientation, peak power and losses. Its production is subtracted from your consumption hour by hour, and the offers are ranked on what you still buy from the grid. The summary shows the share used at home, the surplus and what the panels save on the cheapest offer. A surplus sale price, if you enter one, is shown apart from the ranking.",
+          "solar": "Under \"Solar panels\" you add a system by district capital or by coordinates, with its tilt, orientation, peak power and losses. Its production is subtracted from your consumption hour by hour, and the offers are ranked on what you still buy from the grid. The summary shows the share used at home, the surplus and what the panels save on the cheapest offer. A surplus sale price, if you enter one, is shown apart from the ranking. If you also enter the installation cost, the summary estimates the simple payback period, both from bill savings alone and with any surplus sale revenue.",
           "options": "At the top of the results, the cheapest simple, bi-hourly and tri-hourly offers on the same consumption show whether another option would pay off. The list shows each supplier's best offer, or every offer if you change \"Show\", with the cost a month, the difference from the regulated tariff and the power and energy prices before VAT. The filters above the list narrow it, \"Compare\" puts up to three offers side by side, \"Share\" copies a link with the values you chose (never the files), and the CSV button downloads the list."
         },
         "example": {
@@ -7610,6 +7642,64 @@
       "nextStepHeadline": "From the grant to the month's budget",
       "nextStepDescription": "Take the rent you are left paying into WonderMoney's household budget and see what is left after everything else.",
       "nextStepCta": "Open the household budget"
+    },
+    "nextSteps": {
+      "title": "Next steps",
+      "copy": "Copy next steps",
+      "copied": "Copied",
+      "copyFailed": "Could not copy",
+      "print": "Print",
+      "items": {
+        "netSalaryToIrs": "Check how this withholding settles in the annual IRS calculator",
+        "netSalaryToBudget": "Take your monthly take-home pay into the household budget",
+        "payslipToIrsGuide": "Read the guide: from payslip to annual IRS return",
+        "withholdingToNetSalary": "Calculate your full monthly net salary with Social Security and meal allowance",
+        "withholdingToIrs": "Estimate your annual IRS refund or tax still to pay",
+        "irsToBudget": "Fit the IRS refund or tax bill into your household budget",
+        "irsToSavingsGoal": "Turn the refund or tax reserve into a savings goal",
+        "allowanceToNetSalary": "Compare with your regular monthly net salary",
+        "allowanceToIrs": "Check how the allowances affect your annual IRS settlement",
+        "allowanceToBudget": "Plan how to use the allowance inside your household budget",
+        "budgetToEmergencyFund": "Size your emergency fund from these monthly expenses",
+        "budgetToSavingsGoal": "Turn your monthly surplus into a savings goal",
+        "monthlyBudgetGuide": "Read the guide: how to build a monthly budget that works",
+        "rentUpdateToBudget": "See how the updated rent fits inside your household budget",
+        "rentUpdateToPorta65": "Check if Porta 65 Jovem helps cover part of the rent",
+        "rentUpdateToBuyVsRent": "Compare keeping this rent against buying a home",
+        "porta65ToBudget": "Take your out-of-pocket rent into the household budget",
+        "porta65ToRentUpdate": "Check how the next annual rent update changes the rent",
+        "porta65ToSavingsGoal": "Put the monthly subsidy difference toward a savings goal",
+        "buyVsRentToBudget": "Test the monthly housing cost in your household budget",
+        "buyVsRentToPurchaseTaxes": "Calculate IMT, stamp duty and total cash needed on deed day",
+        "buyVsRentToMortgage": "See the full mortgage payment and year-by-year schedule",
+        "purchaseTaxesToMortgage": "Simulate the monthly mortgage payment and amortization schedule",
+        "cashToBuyGuide": "Read the deed-day cash guide line by line",
+        "borrowingToPurchaseTaxes": "Calculate exact IMT, stamp duty and deed-day closing costs",
+        "borrowingToSavingsGoal": "Plan how long it takes to save the down payment and closing costs",
+        "mortgageToPurchaseTaxes": "Add IMT, stamp duty and deed-day closing costs to your deposit",
+        "mortgageToSavingsGoal": "Set a savings goal for the deposit and purchase costs",
+        "mortgageToBudget": "Check how this monthly payment fits in your household budget",
+        "youthToPurchaseTaxes": "Check full deed-day costs with the young-buyer IMT exemption",
+        "youthToMortgage": "Open the mortgage calculator for the full year-by-year schedule",
+        "youthToSavingsGoal": "Set a savings goal for remaining closing and moving costs",
+        "euriborToRateRevision": "Stress-test your next mortgage rate revision",
+        "euriborToBudget": "See how the revised payment fits in your household budget",
+        "euriborToMortgage": "Review the full mortgage payment and amortization schedule",
+        "rateRevisionToBudget": "Adjust your household budget for the revised payment",
+        "rateRevisionToDti": "Check your updated debt-to-income ratio",
+        "rateRevisionToTransfer": "Check whether transferring your mortgage lowers the payment",
+        "savingsGoalToBudget": "Make room for the monthly contribution in your household budget",
+        "toSavingsGuide": "Compare where to keep your savings in Portugal",
+        "savingsGoalToCertificates": "Simulate what Savings Certificates could earn over this horizon",
+        "emergencyFundToBudget": "Review your essential monthly expenses in the household budget",
+        "emergencyFundGuide": "Read the emergency fund guide: how much to hold and where",
+        "dtiToBorrowingCapacity": "See how much you could borrow within your debt-to-income limit",
+        "dtiToBudget": "Fit your monthly loan payments inside your household budget",
+        "debtPayoffGuide": "Read the guide: a simple system to pay off debt",
+        "electricityToBudget": "Bring your updated electricity bill into the household budget",
+        "electricityToIndex": "Compare with recent Portuguese household electricity prices",
+        "electricityToEmergencyFund": "Check how lower monthly bills affect your emergency fund target"
+      }
     }
   },
   "resources": {
@@ -9657,6 +9747,49 @@
     "payslipToIrs": {
       "title": "From Payslip to IRS Return",
       "description": "Read the payslip line by line, take the three right numbers to the annual IRS calculator, and decide what to do with the refund or the tax still to pay."
+    },
+    "monthlyBudget": {
+      "title": "How to Build a Monthly Budget That Actually Works",
+      "description": "A practical monthly budgeting method with clear categories, limits and a weekly review routine."
+    },
+    "cashToBuyHome": {
+      "title": "How Much Cash You Need to Buy a Home: the Bill on the Deed Day",
+      "description": "A €250,000 home with a €50,000 down payment still takes €61,485.64 on the deed day. Follow the bill line by line, with the 2026 figures."
+    },
+    "emergencyFund": {
+      "title": "Emergency Fund Guide: How Much You Need and Where to Keep It",
+      "description": "Learn how to size your emergency fund and store it safely while keeping access fast."
+    },
+    "debtPayoff": {
+      "title": "Debt Payoff Plan: A Simple System to Regain Control",
+      "description": "Create a focused debt strategy using minimum payments plus a targeted extra-payment method."
+    }
+  },
+  "learnGuideNextSteps": {
+    "payslipToIrs": {
+      "headline": "Put your own numbers into the annual IRS calculator",
+      "description": "Take the three totals from your payslip or Modelo 10, estimate your refund or balance due, and plan the result in your household budget.",
+      "ctaText": "Open the annual IRS calculator"
+    },
+    "cashToBuyHome": {
+      "headline": "Calculate your own deed-day cash bill",
+      "description": "Enter your target price, down payment and region to estimate IMT, stamp duty and closing costs, then move straight to the mortgage and savings goal.",
+      "ctaText": "Open the purchase costs calculator"
+    },
+    "monthlyBudget": {
+      "headline": "Map your monthly income and expenses",
+      "description": "Put this method into practice with your real numbers, see what is left at the end of the month, and size your emergency fund next.",
+      "ctaText": "Open the household budget calculator"
+    },
+    "emergencyFund": {
+      "headline": "Calculate your emergency fund target",
+      "description": "Enter your essential monthly expenses and savings to see your target balance and how long it takes to reach it.",
+      "ctaText": "Open the emergency fund calculator"
+    },
+    "debtPayoff": {
+      "headline": "Check your current debt-to-income ratio",
+      "description": "Add up your monthly repayments against take-home pay to see where you stand before deciding which loan to tackle first.",
+      "ctaText": "Open the debt-to-income calculator"
     }
   }
 }

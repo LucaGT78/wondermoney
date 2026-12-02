@@ -86,7 +86,12 @@
     "search": {
       "placeholder": "Suchen...",
       "label": "Suchen",
-      "noResults": "Keine Ergebnisse gefunden. Versuchen Sie einen anderen Suchbegriff."
+      "noResults": "Keine Ergebnisse gefunden. Versuchen Sie einen anderen Suchbegriff.",
+      "clear": "Löschen",
+      "clearLabel": "Suche löschen",
+      "resultsLabel": "Suchergebnisse",
+      "resultsCountOne": "1 Ergebnis gefunden",
+      "resultsCount": "{{count}} Ergebnisse gefunden"
     },
     "relatedContent": {
       "title": "Verwandte Inhalte",
@@ -505,6 +510,13 @@
     "microcopy": "Kostenlos und Open Source"
   },
   "tools": {
+    "handoff": {
+      "title": "In WonderMoney übernehmen",
+      "description": "Prüfen Sie die vorgeschlagenen Beträge und Kategorien in WonderMoney und entscheiden Sie selbst, was Sie speichern möchten. Nichts wird automatisch gespeichert.",
+      "carryToBudget": "Ins Budget übernehmen",
+      "carryToGoal": "Als Ziel übernehmen",
+      "privacyNote": "Ihre Zahlen werden beim Fortfahren privat übermittelt und erscheinen niemals in URLs oder in der Analytik."
+    },
     "familyAllowance": {
       "title": "Rechner für das portugiesische Kindergeld",
       "shortName": "Kindergeld Portugal",
@@ -960,7 +972,9 @@
           "title": "Vermögen im Blick",
           "intro": "Rechnen Sie zusammen, was Sie besitzen und was Sie schulden, um zu sehen, wo Sie heute stehen."
         }
-      }
+      },
+      "searchLabel": "Rechner und Vergleichsrechner durchsuchen",
+      "searchPlaceholder": "Nach Namen oder Thema suchen (z. B. IRS Jovem, TAEG, Hypothek, Euribor…)"
     },
     "fire": {
       "title": "FIRE-Rechner",
@@ -5441,7 +5455,8 @@
           "surplusPrice": "Geben Sie einen Preis zwischen 0 und 1 Euro pro kWh ein.",
           "coordinates": "Geben Sie einen Punkt in Festland-Portugal, auf Madeira oder auf den Azoren ein.",
           "tilt": "Geben Sie eine Neigung von 0 bis 90° ein.",
-          "azimuth": "Geben Sie einen Azimut von -180 bis 180° ein."
+          "azimuth": "Geben Sie einen Azimut von -180 bis 180° ein.",
+          "installationCost": "Geben Sie Kosten zwischen 0 und 250.000 Euro ein."
         },
         "summary": {
           "title": "Mit Ihrer Solaranlage",
@@ -5498,6 +5513,23 @@
           "SW": "Südwesten",
           "E": "Osten",
           "W": "Westen"
+        },
+        "installationCost": "Installationskosten (optional)",
+        "installationCostHelp": "Gesamtkosten für Module, Wechselrichter und Montage (inkl. MwSt.), abzüglich eventueller Förderungen. Leer lassen, um die Amortisationszeit auszublenden.",
+        "payback": {
+          "title": "Geschätzte Amortisationszeit",
+          "withoutExport": "Nur durch Stromkostenersparnis",
+          "withExport": "Mit Überschussverkauf",
+          "noCost": "Ohne Netto-Installationskosten gibt es nichts zu amortisieren: Jeder auf der Rechnung gesparte Euro ist ab dem ersten Tag ein Gewinn.",
+          "notRecoverable": "Keine Amortisation",
+          "noAnnualSaving": "Keine jährliche Stromkostenersparnis bei diesen Angaben.",
+          "annualBillOnly": "{{amount}} pro Jahr an Stromkostenersparnis",
+          "annualWithExport": "{{total}} pro Jahr ({{saving}} Ersparnis + {{export}} Überschuss)",
+          "exportExcluded": "Einnahmen aus dem Überschussverkauf sind nicht enthalten. Geben Sie oben einen Verkaufspreis für den Überschuss ein, um diesen Wert zu vergleichen.",
+          "noSurplus": "Die gesamte Solarerzeugung wird bei diesen Angaben selbst verbraucht, sodass kein Überschuss zum Verkauf bleibt.",
+          "zeroExportPrice": "Bei 0 €/kWh bringt der Verkauf des Überschusses keine zusätzlichen Einnahmen.",
+          "assumptionsFirstYear": "Einfache Amortisation auf {{cost}} unter der Annahme, dass die Ersparnis des ersten Jahres beim günstigsten Angebot, Ihr Verbrauch und ein eventueller Überschusspreis jedes Jahr gleich bleiben. Moduldegradation, Wartung oder Wechselrichtertausch, Inflation, Finanzierungskosten und Steuern auf Einspeiseerlöse sind nicht berücksichtigt.",
+          "assumptionsLaterYears": "Einfache Amortisation auf {{cost}} unter der Annahme, dass die jährliche Ersparnis ab dem zweiten Jahr beim günstigsten Angebot, Ihr Verbrauch und ein eventueller Überschusspreis jedes Jahr gleich bleiben. Moduldegradation, Wartung oder Wechselrichtertausch, Inflation, Finanzierungskosten und Steuern auf Einspeiseerlöse sind nicht berücksichtigt."
         }
       },
       "diagram": {
@@ -5642,7 +5674,7 @@
           "full": "Der vollständige Modus nimmt die kWh jedes Zeitraums von Ihrer Rechnung oder eine Summe für beliebig viele Tage, die nach dem E-REDES-Standardprofil für Ihre Leistung und Ihren Verbrauch auf die Zeiträume verteilt wird.",
           "diagram": "Sie können auch Ihre E-REDES-Verbrauchsdatei verwenden, heruntergeladen aus dem Balcão Digital. Die 15-Minuten-Werte darin ergeben Ihre tatsächlichen kWh in jedem Zeitraum und Zyklus. Die Datei wird in Ihrem Browser gelesen und nirgendwohin gesendet.",
           "mine": "Unter „Mit meinem Tarif vergleichen“ geben Sie die Preise von Ihrer Rechnung ein. Ihr Tarif durchläuft dann dieselbe Berechnung wie jedes Angebot, sodass die bei jedem Angebot gezeigte Ersparnis direkt vergleichbar ist.",
-          "solar": "Unter „Solaranlage“ fügen Sie eine Anlage nach Distrikthauptstadt oder nach Koordinaten hinzu, mit Neigung, Ausrichtung, Spitzenleistung und Verlusten. Die Erzeugung der Anlage wird Stunde für Stunde von Ihrem Verbrauch abgezogen, und die Angebote werden nach dem gereiht, was Sie noch aus dem Netz beziehen. Die Übersicht zeigt den selbst verbrauchten Anteil, den Überschuss und was die Anlage beim günstigsten Angebot spart. Ein Verkaufspreis für den Überschuss, wenn Sie einen eingeben, wird getrennt von der Rangfolge gezeigt.",
+          "solar": "Unter „Solaranlage“ fügen Sie eine Anlage nach Distrikthauptstadt oder nach Koordinaten hinzu, mit Neigung, Ausrichtung, Spitzenleistung und Verlusten. Die Erzeugung der Anlage wird Stunde für Stunde von Ihrem Verbrauch abgezogen, und die Angebote werden nach dem gereiht, was Sie noch aus dem Netz beziehen. Die Übersicht zeigt den selbst verbrauchten Anteil, den Überschuss und was die Anlage beim günstigsten Angebot spart. Ein Verkaufspreis für den Überschuss, wenn Sie einen eingeben, wird getrennt von der Rangfolge gezeigt. Wenn Sie zusätzlich die Installationskosten eingeben, schätzt die Übersicht die einfache Amortisationszeit, sowohl nur über die Stromkostenersparnis als auch einschließlich eventueller Einnahmen aus dem Überschussverkauf.",
           "options": "Oben in den Ergebnissen zeigen die günstigsten Angebote für Eintarif, Zweitarif und Dreitarif bei gleichem Verbrauch, ob sich eine andere Option lohnen würde. Die Liste zeigt das beste Angebot jedes Anbieters, oder alle, wenn Sie \"Anzeigen\" ändern, mit den Kosten im Monat, dem Unterschied zum regulierten Tarif und den Leistungs- und Energiepreisen ohne MwSt. Die Filter über der Liste grenzen sie ein, \"Vergleichen\" stellt bis zu drei Angebote nebeneinander, \"Teilen\" kopiert einen Link mit den gewählten Werten (nie die Dateien), und der CSV-Button lädt die Liste herunter."
         },
         "example": {
@@ -7610,6 +7642,64 @@
       "nextStepHeadline": "Von der Unterstützung zum Monatsbudget",
       "nextStepDescription": "Übertragen Sie die Miete, die für Sie bleibt, in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allem anderen übrig bleibt.",
       "nextStepCta": "Haushaltsbudget öffnen"
+    },
+    "nextSteps": {
+      "title": "Nächste Schritte",
+      "copy": "Schritte kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "print": "Drucken",
+      "items": {
+        "netSalaryToIrs": "Prüfen Sie die Abrechnung dieser Quellensteuer im IRS-Jahresrechner",
+        "netSalaryToBudget": "Übertragen Sie Ihr monatliches Nettogehalt in das Haushaltsbudget",
+        "payslipToIrsGuide": "Leitfaden lesen: Von der Gehaltsabrechnung zur IRS-Steuererklärung",
+        "withholdingToNetSalary": "Vollständiges Nettogehalt mit Sozialversicherung und Essenszuschuss berechnen",
+        "withholdingToIrs": "Jährliche IRS-Erstattung oder Nachzahlung schätzen",
+        "irsToBudget": "IRS-Erstattung oder Nachzahlung im Haushaltsbudget einplanen",
+        "irsToSavingsGoal": "Erstattung oder Steuerrücklage als Sparziel anlegen",
+        "allowanceToNetSalary": "Mit Ihrem regulären monatlichen Nettogehalt vergleichen",
+        "allowanceToIrs": "Auswirkung der Sonderzahlungen auf die IRS-Jahresabrechnung prüfen",
+        "allowanceToBudget": "Sonderzahlung gezielt im Haushaltsbudget verplanen",
+        "budgetToEmergencyFund": "Notgroschen auf Basis dieser monatlichen Ausgaben berechnen",
+        "budgetToSavingsGoal": "Monatlichen Überschuss in ein Sparziel umwandeln",
+        "monthlyBudgetGuide": "Leitfaden lesen: Ein monatliches Budget erstellen, das funktioniert",
+        "rentUpdateToBudget": "Prüfen Sie, wie die angepasste Miete in Ihr Haushaltsbudget passt",
+        "rentUpdateToPorta65": "Prüfen Sie, ob Porta 65 Jovem einen Teil der Miete übernimmt",
+        "rentUpdateToBuyVsRent": "Diese Miete mit dem Kauf einer Immobilie vergleichen",
+        "porta65ToBudget": "Ihren Eigenanteil an der Miete in das Haushaltsbudget übernehmen",
+        "porta65ToRentUpdate": "Nächste jährliche Mietanpassung simulieren",
+        "porta65ToSavingsGoal": "Monatliche Ersparnis durch den Zuschuss für ein Sparziel nutzen",
+        "buyVsRentToBudget": "Monatliche Wohnkosten im Haushaltsbudget gegenprüfen",
+        "buyVsRentToPurchaseTaxes": "IMT, Stempelsteuer und gesamten Eigenkapitalbedarf am Notartermin berechnen",
+        "buyVsRentToMortgage": "Monatliche Hypothekenrate und Tilgungsplan ansehen",
+        "purchaseTaxesToMortgage": "Monatliche Hypothekenrate und Tilgungsplan simulieren",
+        "cashToBuyGuide": "Leitfaden lesen: Wie viel Eigenkapital am Notartermin nötig ist",
+        "borrowingToPurchaseTaxes": "Genaue IMT, Stempelsteuer und Kaufnebenkosten berechnen",
+        "borrowingToSavingsGoal": "Zeitraum für das Ansparen von Eigenkapital und Nebenkosten planen",
+        "mortgageToPurchaseTaxes": "IMT, Stempelsteuer und Notarkosten zum Eigenkapital hinzurechnen",
+        "mortgageToSavingsGoal": "Sparziel für Eigenkapital und Kaufnebenkosten festlegen",
+        "mortgageToBudget": "Prüfen Sie, wie die Monatsrate in Ihr Haushaltsbudget passt",
+        "youthToPurchaseTaxes": "Gesamte Kaufnebenkosten mit Jugend-IMT-Befreiung berechnen",
+        "youthToMortgage": "Hypothekenrechner für den vollständigen Jahres-Tilgungsplan öffnen",
+        "youthToSavingsGoal": "Sparziel für verbleibende Kauf- und Umzugskosten festlegen",
+        "euriborToRateRevision": "Auswirkungen der nächsten Zinsanpassung durchrechnen",
+        "euriborToBudget": "Prüfen Sie, wie die angepasste Rate in Ihr Haushaltsbudget passt",
+        "euriborToMortgage": "Vollständigen Tilgungsplan der Hypothek prüfen",
+        "rateRevisionToBudget": "Haushaltsbudget an die neue Monatsrate anpassen",
+        "rateRevisionToDti": "Aktualisierte Schuldenquote prüfen",
+        "rateRevisionToTransfer": "Prüfen Sie, ob ein Kreditwechsel die Monatsrate senkt",
+        "savingsGoalToBudget": "Platz für die monatliche Sparrate im Haushaltsbudget schaffen",
+        "toSavingsGuide": "Vergleichen Sie Sparformen in Portugal im Überblick",
+        "savingsGoalToCertificates": "Ertrag von Sparzertifikaten für diesen Zeitraum simulieren",
+        "emergencyFundToBudget": "Monatliche Fixkosten im Haushaltsbudget überprüfen",
+        "emergencyFundGuide": "Leitfaden zum Notgroschen lesen: Höhe und sichere Anlage",
+        "dtiToBorrowingCapacity": "Maximale Kreditsumme innerhalb Ihrer Belastungsgrenze berechnen",
+        "dtiToBudget": "Monatliche Kreditraten im Haushaltsbudget einordnen",
+        "debtPayoffGuide": "Leitfaden lesen: Ein strukturierter Plan zum Schuldenabbau",
+        "electricityToBudget": "Aktualisierte Stromkosten in das Haushaltsbudget übernehmen",
+        "electricityToIndex": "Mit den aktuellen Strompreisen in Portugal vergleichen",
+        "electricityToEmergencyFund": "Prüfen Sie, wie niedrigere Nebenkosten Ihr Notgroschen-Ziel verändern"
+      }
     }
   },
   "resources": {
@@ -9657,6 +9747,49 @@
     "payslipToIrs": {
       "title": "Vom Gehaltszettel zur IRS-Erklärung",
       "description": "Lesen Sie den Gehaltszettel Zeile für Zeile, nehmen Sie die drei richtigen Zahlen in den IRS-Jahresrechner mit und entscheiden Sie, was mit der Rückerstattung oder der Steuernachzahlung geschieht."
+    },
+    "monthlyBudget": {
+      "title": "Ein monatliches Budget erstellen, das wirklich funktioniert",
+      "description": "Eine praxisnahe Methode mit klaren Kategorien, Limits und wöchentlichem Überblick."
+    },
+    "cashToBuyHome": {
+      "title": "Wie viel Eigenkapital der Hauskauf am Notartermin erfordert",
+      "description": "Anzahlung, IMT, Stempelsteuer und Nebenkosten Zeile für Zeile mit den Werten für 2026."
+    },
+    "emergencyFund": {
+      "title": "Leitfaden zum Notgroschen: Höhe und geeignete Anlage",
+      "description": "Erfahren Sie, wie Sie Ihren Notgroschen bemessen und sicher sowie liquide verwahren."
+    },
+    "debtPayoff": {
+      "title": "Plan zum Schuldenabbau: Schrittweise wieder die Kontrolle gewinnen",
+      "description": "Erstellen Sie eine klare Strategie aus Mindestraten und gezielten Sondertilgungen."
+    }
+  },
+  "learnGuideNextSteps": {
+    "payslipToIrs": {
+      "headline": "Berechnen Sie Ihren eigenen IRS-Jahresausgleich",
+      "description": "Übertragen Sie die drei Summen Ihrer Gehaltsabrechnung, schätzen Sie Erstattung oder Nachzahlung und planen Sie das Ergebnis im Haushaltsbudget.",
+      "ctaText": "IRS-Jahresrechner öffnen"
+    },
+    "cashToBuyHome": {
+      "headline": "Berechnen Sie Ihre eigenen Kaufnebenkosten am Notartermin",
+      "description": "Geben Sie Kaufpreis, Anzahlung und Region ein, um IMT und Gebühren zu schätzen, und gehen Sie weiter zu Hypothek und Sparziel.",
+      "ctaText": "Kaufnebenkosten-Rechner öffnen"
+    },
+    "monthlyBudget": {
+      "headline": "Erfassen Sie Ihre monatlichen Einnahmen und Ausgaben",
+      "description": "Setzen Sie die Methode mit Ihren realen Zahlen um, prüfen Sie Ihren Überschuss und bemessen Sie anschließend Ihren Notgroschen.",
+      "ctaText": "Haushaltsbudget öffnen"
+    },
+    "emergencyFund": {
+      "headline": "Berechnen Sie die Höhe Ihres Notgroschens",
+      "description": "Geben Sie Ihre wesentlichen Monatsausgaben und Rücklagen ein, um Ihr Ziel und die voraussichtliche Dauer zu sehen.",
+      "ctaText": "Notgroschen-Rechner öffnen"
+    },
+    "debtPayoff": {
+      "headline": "Prüfen Sie Ihre aktuelle Schuldenquote",
+      "description": "Stellen Sie alle monatlichen Kreditraten Ihrem Nettoeinkommen gegenüber, bevor Sie die Tilgungsreihenfolge festlegen.",
+      "ctaText": "Schuldenquoten-Rechner öffnen"
     }
   }
 }

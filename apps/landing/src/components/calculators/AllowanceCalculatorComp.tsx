@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   ALLOWANCE_EXAMPLE,
@@ -234,6 +235,9 @@ function AllowanceCalculator({ kind }: { kind: AllowanceKind }) {
             <p className="mt-2 text-sm text-muted-foreground">{t(allowance(kind, "annual.monthlyHelp"))}</p>
             <p className="mt-2 rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(allowance(kind, "annual.reconcileNote"))}</p>
           </div>
+        )}
+        {result && (
+          <CalculatorNextSteps routeId={kind === "christmas" ? "toolChristmasAllowance" : "toolHolidayAllowance"} />
         )}
       </div>
     </CalculatorLayout>

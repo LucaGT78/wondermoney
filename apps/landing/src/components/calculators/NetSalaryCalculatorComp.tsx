@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   HOLDER_STATUSES,
@@ -183,6 +184,7 @@ function NetSalaryCalculator() {
         {result && (
           <>
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("result.notFinalTax"))}</p>
+            <CalculatorNextSteps routeId="toolNetSalary" />
           </>
         )}
       </div>

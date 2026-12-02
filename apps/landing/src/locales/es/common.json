@@ -86,7 +86,12 @@
     "search": {
       "placeholder": "Buscar...",
       "label": "Buscar",
-      "noResults": "No se encontraron resultados. Prueba con otro término."
+      "noResults": "No se encontraron resultados. Prueba con otro término.",
+      "clear": "Borrar",
+      "clearLabel": "Borrar búsqueda",
+      "resultsLabel": "Resultados de búsqueda",
+      "resultsCountOne": "1 resultado encontrado",
+      "resultsCount": "{{count}} resultados encontrados"
     },
     "relatedContent": {
       "title": "Contenido relacionado",
@@ -505,6 +510,13 @@
     "microcopy": "Gratis y de código abierto"
   },
   "tools": {
+    "handoff": {
+      "title": "Llevar a WonderMoney",
+      "description": "Revisa los importes y categorías propuestos en WonderMoney y decide qué quieres guardar. Nada se guarda automáticamente.",
+      "carryToBudget": "Llevar al presupuesto",
+      "carryToGoal": "Llevar a un objetivo",
+      "privacyNote": "Tus cifras se envían de forma privada al continuar y nunca aparecen en URLs ni en analítica."
+    },
     "familyAllowance": {
       "title": "Calculadora del abono de familia",
       "shortName": "Abono de familia",
@@ -960,7 +972,9 @@
           "title": "Controla tu patrimonio",
           "intro": "Suma lo que tienes y lo que debes para saber dónde estás hoy."
         }
-      }
+      },
+      "searchLabel": "Buscar calculadoras y comparadores",
+      "searchPlaceholder": "Buscar por nombre o tema (p. ej., IRS Jovem, TAEG, hipoteca, Euribor…)"
     },
     "fire": {
       "title": "Calculadora FIRE",
@@ -5441,7 +5455,8 @@
           "surplusPrice": "Introduce un precio entre 0 y 1 euro por kWh.",
           "coordinates": "Introduce un punto en Portugal continental, Madeira o Azores.",
           "tilt": "Introduce una inclinación de 0 a 90°.",
-          "azimuth": "Introduce un acimut de -180 a 180°."
+          "azimuth": "Introduce un acimut de -180 a 180°.",
+          "installationCost": "Introduce un coste entre 0 y 250 000 euros."
         },
         "summary": {
           "title": "Con tus paneles solares",
@@ -5498,6 +5513,23 @@
           "SW": "suroeste",
           "E": "este",
           "W": "oeste"
+        },
+        "installationCost": "Coste de instalación (opcional)",
+        "installationCostHelp": "Coste total de paneles, inversor e instalación (IVA incluido), descontadas las ayudas. Déjalo vacío para no calcular la amortización.",
+        "payback": {
+          "title": "Amortización estimada",
+          "withoutExport": "Solo con el ahorro en factura",
+          "withExport": "Con venta del excedente",
+          "noCost": "Sin coste neto de instalación no hay nada que recuperar: cada euro ahorrado en la factura es ganancia desde el primer día.",
+          "notRecoverable": "Sin amortización",
+          "noAnnualSaving": "Sin ahorro anual en la factura con estos datos.",
+          "annualBillOnly": "{{amount}} al año de ahorro en factura",
+          "annualWithExport": "{{total}} al año ({{saving}} ahorrados + {{export}} excedente)",
+          "exportExcluded": "Los ingresos por venta del excedente no están incluidos. Introduce arriba un precio de venta del excedente para comparar con esos ingresos.",
+          "noSurplus": "Toda la producción solar se consume en casa con estos datos, por lo que no hay excedente que vender.",
+          "zeroExportPrice": "A 0 €/kWh, vender el excedente no añade ingresos.",
+          "assumptionsFirstYear": "Amortización simple sobre {{cost}}, asumiendo que el ahorro del primer año en la oferta más barata, tu consumo y un eventual precio de venta del excedente se mantienen constantes cada año. No incluye degradación de los paneles, mantenimiento o sustitución del inversor, inflación, costes de financiación ni impuestos sobre la venta del excedente.",
+          "assumptionsLaterYears": "Amortización simple sobre {{cost}}, asumiendo que el ahorro anual a partir del segundo año en la oferta más barata, tu consumo y un eventual precio de venta del excedente se mantienen constantes cada año. No incluye degradación de los paneles, mantenimiento o sustitución del inversor, inflación, costes de financiación ni impuestos sobre la venta del excedente."
         }
       },
       "diagram": {
@@ -5642,7 +5674,7 @@
           "full": "El modo completo usa los kWh de cada periodo de tu factura, o un total para cualquier número de días repartido entre los periodos con el perfil estándar de E-REDES para tu potencia y tu consumo.",
           "diagram": "También puedes darle tu archivo de consumos de E-REDES, descargado del Balcão Digital. Sus lecturas de cada cuarto de hora dan tus kWh reales en cada periodo y ciclo. El archivo se lee en tu navegador y nunca se envía a ningún sitio.",
           "mine": "En \"Comparar con mi tarifa\" introduces los precios de tu factura. Tu tarifa pasa entonces por el mismo cálculo que cada oferta, así que el ahorro que muestra cada una compara lo mismo con lo mismo.",
-          "solar": "En \"Paneles solares\" añades un sistema por capital de distrito o por coordenadas, con su inclinación, orientación, potencia pico y pérdidas. Su producción se resta de tu consumo hora a hora, y las ofertas se ordenan por lo que aún compras a la red. El resumen muestra la parte consumida en casa, el excedente y lo que los paneles te ahorran en la oferta más barata. Un precio de venta del excedente, si lo introduces, aparece aparte de la clasificación.",
+          "solar": "En \"Paneles solares\" añades un sistema por capital de distrito o por coordenadas, con su inclinación, orientación, potencia pico y pérdidas. Su producción se resta de tu consumo hora a hora, y las ofertas se ordenan por lo que aún compras a la red. El resumen muestra la parte consumida en casa, el excedente y lo que los paneles te ahorran en la oferta más barata. Un precio de venta del excedente, si lo introduces, aparece aparte de la clasificación. Si también introduces el coste de instalación, el resumen estima la amortización simple, tanto solo con el ahorro en factura como con los posibles ingresos por venta del excedente.",
           "options": "Al principio de los resultados, las ofertas simple, bihoraria y trihoraria más baratas con el mismo consumo muestran si te compensaría otra opción. La lista muestra la mejor oferta de cada comercializadora, o todas si cambias \"Mostrar\", con el coste al mes, la diferencia con la tarifa regulada y los precios de la potencia y la energía sin IVA. Los filtros sobre la lista la acotan, \"Comparar\" pone hasta tres ofertas lado a lado, \"Compartir\" copia un enlace con los valores que elegiste (nunca los archivos) y el botón CSV descarga la lista."
         },
         "example": {
@@ -7610,6 +7642,64 @@
       "nextStepHeadline": "De la ayuda al presupuesto del mes",
       "nextStepDescription": "Lleva el alquiler que te queda al presupuesto familiar de WonderMoney y mira lo que sobra después de todo.",
       "nextStepCta": "Abrir el presupuesto familiar"
+    },
+    "nextSteps": {
+      "title": "Siguientes pasos",
+      "copy": "Copiar siguientes pasos",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar",
+      "print": "Imprimir",
+      "items": {
+        "netSalaryToIrs": "Comprueba cómo se regulariza esta retención en la calculadora de IRS anual",
+        "netSalaryToBudget": "Lleva tu salario neto mensual al presupuesto familiar",
+        "payslipToIrsGuide": "Lee la guía paso a paso de la nómina a la declaración anual de IRS",
+        "withholdingToNetSalary": "Calcula tu salario neto mensual completo con Seguridad Social y subsidio de comida",
+        "withholdingToIrs": "Estima tu devolución o impuesto pendiente en el IRS anual",
+        "irsToBudget": "Integra la devolución o el importe a pagar en tu presupuesto familiar",
+        "irsToSavingsGoal": "Convierte la devolución o la reserva fiscal en un objetivo de ahorro",
+        "allowanceToNetSalary": "Compara con tu salario neto mensual habitual",
+        "allowanceToIrs": "Comprueba cómo afectan las pagas extra a tu IRS anual",
+        "allowanceToBudget": "Planifica el uso de la paga extra en tu presupuesto familiar",
+        "budgetToEmergencyFund": "Calcula tu fondo de emergencia a partir de estos gastos mensuales",
+        "budgetToSavingsGoal": "Convierte tu excedente mensual en un objetivo de ahorro",
+        "monthlyBudgetGuide": "Lee la guía para crear un presupuesto mensual que funcione",
+        "rentUpdateToBudget": "Comprueba cómo encaja el nuevo alquiler en tu presupuesto familiar",
+        "rentUpdateToPorta65": "Comprueba si Porta 65 Jovem ayuda a cubrir parte del alquiler",
+        "rentUpdateToBuyVsRent": "Compara mantener este alquiler con comprar vivienda",
+        "porta65ToBudget": "Lleva el alquiler a tu cargo al presupuesto familiar",
+        "porta65ToRentUpdate": "Simula el efecto de la próxima actualización anual del alquiler",
+        "porta65ToSavingsGoal": "Destina el ahorro mensual de la ayuda a un objetivo de ahorro",
+        "buyVsRentToBudget": "Prueba el coste mensual de vivienda en tu presupuesto familiar",
+        "buyVsRentToPurchaseTaxes": "Calcula el IMT, el impuesto de actos jurídicos y el efectivo en la escritura",
+        "buyVsRentToMortgage": "Consulta la cuota mensual y el cuadro completo de amortización",
+        "purchaseTaxesToMortgage": "Simula la cuota mensual y el cuadro de amortización de la hipoteca",
+        "cashToBuyGuide": "Lee la guía detallada del efectivo necesario para comprar vivienda",
+        "borrowingToPurchaseTaxes": "Calcula el IMT, los impuestos y los gastos exactos de escritura",
+        "borrowingToSavingsGoal": "Planifica cuánto tardarás en ahorrar la entrada y los gastos",
+        "mortgageToPurchaseTaxes": "Suma el IMT, los impuestos y los gastos de escritura a la entrada",
+        "mortgageToSavingsGoal": "Fija un objetivo de ahorro para la entrada y los gastos de compra",
+        "mortgageToBudget": "Comprueba cómo encaja esta cuota mensual en tu presupuesto familiar",
+        "youthToPurchaseTaxes": "Consulta todos los gastos de escritura con la exención joven de IMT",
+        "youthToMortgage": "Abre la calculadora de hipoteca para ver el cuadro año a año",
+        "youthToSavingsGoal": "Crea un objetivo de ahorro para los gastos restantes de compra",
+        "euriborToRateRevision": "Comprueba el impacto de la próxima revisión de tipo en tu cuota",
+        "euriborToBudget": "Comprueba cómo encaja la cuota revisada en tu presupuesto familiar",
+        "euriborToMortgage": "Revisa la cuota y el cuadro completo de amortización",
+        "rateRevisionToBudget": "Ajusta tu presupuesto familiar a la cuota revisada",
+        "rateRevisionToDti": "Comprueba tu nueva tasa de esfuerzo financiero",
+        "rateRevisionToTransfer": "Simula si cambiar la hipoteca de banco reduce la cuota",
+        "savingsGoalToBudget": "Haz hueco en tu presupuesto familiar para la aportación mensual",
+        "toSavingsGuide": "Compara dónde guardar tus ahorros en Portugal",
+        "savingsGoalToCertificates": "Simula el rendimiento de los Certificados de Aforro en este plazo",
+        "emergencyFundToBudget": "Revisa tus gastos mensuales esenciales en el presupuesto familiar",
+        "emergencyFundGuide": "Lee la guía del fondo de emergencia: cuánto ahorrar y dónde guardarlo",
+        "dtiToBorrowingCapacity": "Comprueba cuánto podrías financiar dentro de tu límite de esfuerzo",
+        "dtiToBudget": "Encaja las cuotas mensuales de préstamos en tu presupuesto familiar",
+        "debtPayoffGuide": "Lee la guía para diseñar un plan de amortización de deudas",
+        "electricityToBudget": "Lleva tu factura de electricidad actualizada al presupuesto familiar",
+        "electricityToIndex": "Compara con la evolución de los precios de la electricidad en Portugal",
+        "electricityToEmergencyFund": "Comprueba cómo una factura menor reduce tu fondo de emergencia"
+      }
     }
   },
   "resources": {
@@ -9657,6 +9747,49 @@
     "payslipToIrs": {
       "title": "Del Recibo de Nómina al IRS",
       "description": "Lee el recibo línea a línea, lleva las tres cifras correctas al simulador anual del IRS y decide qué hacer con la devolución o con el impuesto a pagar."
+    },
+    "monthlyBudget": {
+      "title": "Cómo crear un presupuesto mensual que funciona",
+      "description": "Un método práctico de presupuesto mensual con categorías claras, límites y revisión semanal."
+    },
+    "cashToBuyHome": {
+      "title": "Cuánto efectivo necesitas para comprar casa en Portugal",
+      "description": "Un desglose paso a paso de entrada, IMT, impuesto de timbre y gastos de escritura con cifras de 2026."
+    },
+    "emergencyFund": {
+      "title": "Guía del fondo de emergencia: cuánto ahorrar y dónde guardarlo",
+      "description": "Aprende a dimensionar tu fondo de emergencia y mantenerlo seguro y accesible."
+    },
+    "debtPayoff": {
+      "title": "Plan para pagar deudas y recuperar el control",
+      "description": "Crea una estrategia clara para reducir tus deudas con pagos mínimos y aportaciones extra."
+    }
+  },
+  "learnGuideNextSteps": {
+    "payslipToIrs": {
+      "headline": "Simula tus propios datos en la calculadora de IRS anual",
+      "description": "Introduce los totales de tu nómina, estima la devolución o el importe a pagar y traslada el resultado a tu presupuesto familiar.",
+      "ctaText": "Abrir la calculadora de IRS anual"
+    },
+    "cashToBuyHome": {
+      "headline": "Calcula el efectivo exacto para tu escritura",
+      "description": "Introduce el precio, la entrada y la región para estimar IMT, impuestos y gastos, y sigue hacia la hipoteca y tu objetivo de ahorro.",
+      "ctaText": "Abrir la calculadora de gastos de compra"
+    },
+    "monthlyBudget": {
+      "headline": "Organiza tus ingresos y gastos mensuales",
+      "description": "Lleva este método a tus cifras reales, comprueba qué margen queda cada mes y calcula después tu fondo de emergencia.",
+      "ctaText": "Abrir el presupuesto familiar"
+    },
+    "emergencyFund": {
+      "headline": "Calcula el importe de tu fondo de emergencia",
+      "description": "Introduce tus gastos mensuales esenciales y ahorros actuales para ver tu objetivo y el plazo estimado.",
+      "ctaText": "Abrir la calculadora de fondo de emergencia"
+    },
+    "debtPayoff": {
+      "headline": "Comprueba tu tasa de esfuerzo actual",
+      "description": "Suma tus cuotas mensuales frente a tus ingresos netos antes de decidir qué deuda amortizar primero.",
+      "ctaText": "Abrir la calculadora de tasa de esfuerzo"
     }
   }
 }

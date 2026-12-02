@@ -8,6 +8,7 @@ import Logo from "@/components/layout/Logo";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/components/ui/Link";
 import { Text } from "@/components/ui/Typography";
+import { getSafeNextPath, withNextParam } from "@/lib/auth/safe-next-path";
 import { instanceConfig } from "@/lib/instance";
 import { getInstanceName } from "@/lib/instance-name.server";
 import { getInstanceSetup } from "@/lib/instance-setup.server";
@@ -29,12 +30,20 @@ export async function generateMetadata({
 
 export default async function SignupPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams?: Promise<{ next?: string | string[] }>;
 }) {
   const { locale } = await params;
   // The first account on a new server is made on the setup page, which says it will be the admin.
   if ((await getInstanceSetup()).setupRequired) redirect(`/${locale}/setup`);
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
+  const rawNext = Array.isArray(resolvedSearchParams?.next)
+    ? resolvedSearchParams.next[0]
+    : resolvedSearchParams?.next;
+  const safeNext = getSafeNextPath(rawNext, "http://placeholder.invalid");
+  const loginHref = withNextParam("/auth/login", safeNext);
   const { privacyUrl, termsUrl } = instanceConfig;
   const t = await getTranslations();
   const instanceName = await getInstanceName();
@@ -53,7 +62,7 @@ export default async function SignupPage({
               {t.rich("already-a-member-login", {
                 loginLink: (chunks) => (
                   <Link
-                    href="/auth/login"
+                    href={loginHref}
                     className="text-primary ml-1 font-semibold underline underline-offset-2 hover:decoration-2"
                   >
                     {chunks}

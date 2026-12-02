@@ -88,7 +88,12 @@ self.__WM_TRANSLATIONS__.fr = {
     "search": {
       "placeholder": "Rechercher...",
       "label": "Rechercher",
-      "noResults": "Aucun résultat trouvé. Essayez un autre terme."
+      "noResults": "Aucun résultat trouvé. Essayez un autre terme.",
+      "clear": "Effacer",
+      "clearLabel": "Effacer la recherche",
+      "resultsLabel": "Résultats de recherche",
+      "resultsCountOne": "1 résultat trouvé",
+      "resultsCount": "{{count}} résultats trouvés"
     },
     "relatedContent": {
       "title": "Contenu associé",
@@ -507,6 +512,13 @@ self.__WM_TRANSLATIONS__.fr = {
     "microcopy": "Gratuit et open source"
   },
   "tools": {
+    "handoff": {
+      "title": "Transférer vers WonderMoney",
+      "description": "Vérifiez les montants et catégories proposés dans WonderMoney et choisissez ce que vous souhaitez enregistrer. Rien n’est enregistré automatiquement.",
+      "carryToBudget": "Transférer vers le budget",
+      "carryToGoal": "Transférer vers un objectif",
+      "privacyNote": "Vos chiffres sont transmis de manière privée lorsque vous continuez et n’apparaissent jamais dans les URL ni dans les statistiques."
+    },
     "familyAllowance": {
       "title": "Calculateur d'allocations familiales",
       "shortName": "Allocations familiales",
@@ -962,7 +974,9 @@ self.__WM_TRANSLATIONS__.fr = {
           "title": "Suivre votre patrimoine",
           "intro": "Additionnez ce que vous possédez et ce que vous devez pour savoir où vous en êtes aujourd'hui."
         }
-      }
+      },
+      "searchLabel": "Rechercher des calculateurs et comparateurs",
+      "searchPlaceholder": "Rechercher par nom ou thème (ex. : IRS Jovem, TAEG, crédit, Euribor…)"
     },
     "fire": {
       "title": "Calculateur FIRE",
@@ -5443,7 +5457,8 @@ self.__WM_TRANSLATIONS__.fr = {
           "surplusPrice": "Saisissez un prix entre 0 et 1 euro par kWh.",
           "coordinates": "Saisissez un point au Portugal continental, à Madère ou aux Açores.",
           "tilt": "Saisissez une inclinaison de 0 à 90°.",
-          "azimuth": "Saisissez un azimut de -180 à 180°."
+          "azimuth": "Saisissez un azimut de -180 à 180°.",
+          "installationCost": "Saisissez un coût entre 0 et 250 000 euros."
         },
         "summary": {
           "title": "Avec vos panneaux solaires",
@@ -5500,6 +5515,23 @@ self.__WM_TRANSLATIONS__.fr = {
           "SW": "sud-ouest",
           "E": "est",
           "W": "ouest"
+        },
+        "installationCost": "Coût d'installation (facultatif)",
+        "installationCostHelp": "Coût total des panneaux, de l'onduleur et de la pose (TVA comprise), aides déduites. Laissez vide pour ne pas calculer le temps de retour.",
+        "payback": {
+          "title": "Temps de retour estimé",
+          "withoutExport": "Économies sur la facture seules",
+          "withExport": "Avec vente du surplus",
+          "noCost": "Sans coût net d'installation, il n'y a rien à amortir : chaque euro économisé sur la facture est un gain dès le premier jour.",
+          "notRecoverable": "Non amorti",
+          "noAnnualSaving": "Aucune économie annuelle sur la facture avec ces données.",
+          "annualBillOnly": "{{amount}} par an d'économies sur la facture",
+          "annualWithExport": "{{total}} par an ({{saving}} économisés + {{export}} surplus)",
+          "exportExcluded": "Les revenus de vente du surplus ne sont pas inclus. Saisissez un prix de vente du surplus ci-dessus pour comparer avec ces revenus.",
+          "noSurplus": "Toute la production solaire est consommée sur place avec ces données, il n'y a donc aucun surplus à vendre.",
+          "zeroExportPrice": "À 0 €/kWh, la vente du surplus n'ajoute aucun revenu.",
+          "assumptionsFirstYear": "Temps de retour simple sur {{cost}}, en supposant que l'économie de la première année sur l'offre la moins chère, votre consommation et un éventuel prix de vente du surplus restent constants chaque année. Hors dégradation des panneaux, entretien ou remplacement de l'onduleur, inflation, coûts de financement et impôts sur la vente du surplus.",
+          "assumptionsLaterYears": "Temps de retour simple sur {{cost}}, en supposant que l'économie annuelle à partir de la deuxième année sur l'offre la moins chère, votre consommation et un éventuel prix de vente du surplus restent constants chaque année. Hors dégradation des panneaux, entretien ou remplacement de l'onduleur, inflation, coûts de financement et impôts sur la vente du surplus."
         }
       },
       "diagram": {
@@ -5644,7 +5676,7 @@ self.__WM_TRANSLATIONS__.fr = {
           "full": "Le mode complet utilise les kWh de chaque période indiqués sur votre facture, ou un total sur un nombre de jours quelconque, réparti entre les périodes selon le profil type E-REDES correspondant à votre puissance et à votre consommation.",
           "diagram": "Vous pouvez aussi lui fournir votre fichier de consommation E-REDES, téléchargé depuis le Balcão Digital. Ses relevés au quart d'heure donnent vos kWh réels dans chaque période et chaque cycle. Le fichier est lu dans votre navigateur et n'est jamais envoyé nulle part.",
           "mine": "Dans « Comparer avec mon tarif », vous saisissez les prix de votre facture. Votre tarif passe alors par le même calcul que chaque offre, de sorte que l'économie affichée pour chacune compare ce qui est comparable.",
-          "solar": "Sous « Panneaux solaires », vous ajoutez une installation par chef-lieu de district ou par coordonnées, avec son inclinaison, son orientation, sa puissance crête et ses pertes. Sa production est déduite de votre consommation heure par heure, et les offres sont classées sur ce que vous achetez encore au réseau. Le résumé montre la part consommée sur place, le surplus et ce que les panneaux vous font économiser sur l'offre la moins chère. Un prix de vente du surplus, si vous en saisissez un, est affiché à part du classement.",
+          "solar": "Sous « Panneaux solaires », vous ajoutez une installation par chef-lieu de district ou par coordonnées, avec son inclinaison, son orientation, sa puissance crête et ses pertes. Sa production est déduite de votre consommation heure par heure, et les offres sont classées sur ce que vous achetez encore au réseau. Le résumé montre la part consommée sur place, le surplus et ce que les panneaux vous font économiser sur l'offre la moins chère. Un prix de vente du surplus, si vous en saisissez un, est affiché à part du classement. Si vous saisissez également le coût d'installation, le résumé estime le temps de retour simple, à partir des seules économies sur la facture et avec les éventuels revenus de vente du surplus.",
           "options": "En haut des résultats, les offres simple, bi-horaire et tri-horaire les moins chères sur la même consommation montrent si une autre option serait plus avantageuse. La liste montre la meilleure offre de chaque fournisseur, ou toutes si vous changez « Afficher », avec le coût par mois, l'écart avec le tarif réglementé et les prix de la puissance et de l'énergie hors TVA. Les filtres au-dessus de la liste l'affinent, « Comparer » met jusqu'à trois offres côte à côte, « Partager » copie un lien avec les valeurs que vous avez choisies (jamais les fichiers), et le bouton CSV télécharge la liste."
         },
         "example": {
@@ -7612,6 +7644,64 @@ self.__WM_TRANSLATIONS__.fr = {
       "nextStepHeadline": "De l’aide au budget du mois",
       "nextStepDescription": "Portez le loyer qui vous reste au budget familial de WonderMoney et voyez ce qu’il reste après tout le reste.",
       "nextStepCta": "Ouvrir le budget familial"
+    },
+    "nextSteps": {
+      "title": "Prochaines étapes",
+      "copy": "Copier les étapes",
+      "copied": "Copié",
+      "copyFailed": "Copie impossible",
+      "print": "Imprimer",
+      "items": {
+        "netSalaryToIrs": "Vérifiez comment cette retenue se régularise dans le simulateur d’IRS annuel",
+        "netSalaryToBudget": "Intégrez votre salaire net mensuel dans le budget familial",
+        "payslipToIrsGuide": "Lisez le guide : du bulletin de paie à la déclaration d’IRS",
+        "withholdingToNetSalary": "Calculez votre salaire net complet avec Sécurité sociale et panier-repas",
+        "withholdingToIrs": "Estimez votre remboursement ou solde d’IRS annuel à payer",
+        "irsToBudget": "Intégrez le remboursement ou le solde d’IRS dans votre budget familial",
+        "irsToSavingsGoal": "Transformez le remboursement ou la provision fiscale en objectif d’épargne",
+        "allowanceToNetSalary": "Comparez avec votre salaire net mensuel habituel",
+        "allowanceToIrs": "Vérifiez l’effet des primes sur votre régularisation d’IRS annuel",
+        "allowanceToBudget": "Planifiez l’utilisation de cette prime dans votre budget familial",
+        "budgetToEmergencyFund": "Calculez votre fonds d’urgence à partir de ces dépenses mensuelles",
+        "budgetToSavingsGoal": "Transformez votre excédent mensuel en objectif d’épargne",
+        "monthlyBudgetGuide": "Lisez le guide : construire un budget mensuel durable",
+        "rentUpdateToBudget": "Vérifiez comment le nouveau loyer s’intègre dans votre budget familial",
+        "rentUpdateToPorta65": "Vérifiez si Porta 65 Jovem peut couvrir une partie du loyer",
+        "rentUpdateToBuyVsRent": "Comparez ce loyer avec l’achat d’un logement",
+        "porta65ToBudget": "Intégrez le loyer restant à charge dans votre budget familial",
+        "porta65ToRentUpdate": "Simulez la prochaine revalorisation annuelle du loyer",
+        "porta65ToSavingsGoal": "Placez l’économie mensuelle de l’aide vers un objectif d’épargne",
+        "buyVsRentToBudget": "Testez la charge mensuelle de logement dans votre budget familial",
+        "buyVsRentToPurchaseTaxes": "Calculez l’IMT, le droit de timbre et l’apport total le jour de l’acte",
+        "buyVsRentToMortgage": "Consultez la mensualité et le tableau d’amortissement complet",
+        "purchaseTaxesToMortgage": "Simulez la mensualité de prêt immobilier et son tableau d’amortissement",
+        "cashToBuyGuide": "Lisez le guide détaillé des liquidités nécessaires le jour de l’acte",
+        "borrowingToPurchaseTaxes": "Calculez l’IMT, les taxes et les frais exacts le jour de l’acte",
+        "borrowingToSavingsGoal": "Planifiez le temps nécessaire pour épargner l’apport et les frais",
+        "mortgageToPurchaseTaxes": "Ajoutez l’IMT, le droit de timbre et les frais d’acte à votre apport",
+        "mortgageToSavingsGoal": "Fixez un objectif d’épargne pour l’apport et les frais d’achat",
+        "mortgageToBudget": "Vérifiez comment cette mensualité s’intègre dans votre budget familial",
+        "youthToPurchaseTaxes": "Vérifiez les frais complets d’acte avec l’exonération jeune acheteur",
+        "youthToMortgage": "Ouvrez le simulateur de prêt immobilier pour le tableau année par année",
+        "youthToSavingsGoal": "Fixez un objectif d’épargne pour les frais annexes restants",
+        "euriborToRateRevision": "Testez l’impact de la prochaine révision de taux sur votre mensualité",
+        "euriborToBudget": "Vérifiez comment la mensualité révisée s’intègre dans votre budget familial",
+        "euriborToMortgage": "Consultez la mensualité et le tableau d’amortissement complet",
+        "rateRevisionToBudget": "Ajustez votre budget familial à la mensualité révisée",
+        "rateRevisionToDti": "Vérifiez votre taux d’endettement mis à jour",
+        "rateRevisionToTransfer": "Comparez si transférer votre prêt réduit la mensualité",
+        "savingsGoalToBudget": "Dégagez la place pour ce versement mensuel dans votre budget familial",
+        "toSavingsGuide": "Comparez où placer votre épargne au Portugal",
+        "savingsGoalToCertificates": "Simulez le rendement des Certificats d’Épargne sur cet horizon",
+        "emergencyFundToBudget": "Passez en revue vos dépenses mensuelles essentielles dans le budget familial",
+        "emergencyFundGuide": "Lisez le guide du fonds d’urgence : quel montant et quel support",
+        "dtiToBorrowingCapacity": "Estimez combien vous pouvez emprunter dans votre limite d’endettement",
+        "dtiToBudget": "Intégrez vos mensualités de crédit dans votre budget familial",
+        "debtPayoffGuide": "Lisez le guide : un plan simple pour rembourser vos dettes",
+        "electricityToBudget": "Intégrez votre nouvelle facture d’électricité dans le budget familial",
+        "electricityToIndex": "Comparez avec l’évolution des prix de l’électricité au Portugal",
+        "electricityToEmergencyFund": "Vérifiez comment des factures plus basses réduisent votre fonds d’urgence"
+      }
     }
   },
   "resources": {
@@ -9659,6 +9749,49 @@ self.__WM_TRANSLATIONS__.fr = {
     "payslipToIrs": {
       "title": "De la Fiche de Paie à l'IRS",
       "description": "Lire la fiche de paie ligne par ligne, reporter les trois bons chiffres dans le simulateur annuel de l'IRS et décider quoi faire du remboursement ou de l'impôt à payer."
+    },
+    "monthlyBudget": {
+      "title": "Construire un budget mensuel qui fonctionne",
+      "description": "Une méthode pratique avec des catégories claires, des limites et un point hebdomadaire."
+    },
+    "cashToBuyHome": {
+      "title": "Combien de liquidités faut-il pour acheter un logement ?",
+      "description": "Apport, IMT, droit de timbre et frais d’acte détaillés ligne par ligne avec les barèmes 2026."
+    },
+    "emergencyFund": {
+      "title": "Guide du fonds d’urgence : montant et placement",
+      "description": "Apprenez à dimensionner votre épargne de précaution et à la garder sûre et disponible."
+    },
+    "debtPayoff": {
+      "title": "Plan de remboursement des dettes",
+      "description": "Mettez en place une méthode simple pour réduire vos dettes avec discipline."
+    }
+  },
+  "learnGuideNextSteps": {
+    "payslipToIrs": {
+      "headline": "Simulez votre propre déclaration d’IRS annuel",
+      "description": "Reportez les trois totaux de votre bulletin de paie, estimez le remboursement ou le solde à payer, puis ajustez votre budget familial.",
+      "ctaText": "Ouvrir le simulateur d’IRS annuel"
+    },
+    "cashToBuyHome": {
+      "headline": "Calculez vos propres frais le jour de l’acte",
+      "description": "Saisissez le prix, l’apport et la région pour estimer l’IMT et les frais d’achat, puis passez au prêt immobilier et à votre objectif d’épargne.",
+      "ctaText": "Ouvrir le simulateur de frais d’achat"
+    },
+    "monthlyBudget": {
+      "headline": "Cartographiez vos revenus et dépenses du mois",
+      "description": "Appliquez cette méthode à vos chiffres réels, voyez votre reste à vivre et dimensionnez ensuite votre fonds d’urgence.",
+      "ctaText": "Ouvrir le budget familial"
+    },
+    "emergencyFund": {
+      "headline": "Calculez le montant de votre fonds d’urgence",
+      "description": "Indiquez vos dépenses mensuelles essentielles et votre épargne actuelle pour connaître votre cible et votre délai.",
+      "ctaText": "Ouvrir le calculateur de fonds d’urgence"
+    },
+    "debtPayoff": {
+      "headline": "Vérifiez votre taux d’endettement actuel",
+      "description": "Additionnez vos mensualités face à votre revenu net avant de choisir quelle dette solder en priorité.",
+      "ctaText": "Ouvrir le calculateur de taux d’endettement"
     }
   }
 };

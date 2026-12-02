@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   ANNUAL_IRS_BRACKETS_2026,
@@ -148,6 +149,7 @@ function WithholdingTables() {
             {t(k("formula"), { dependant: money(table.dependantParcelaCents) })}
           </p>
           <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("notFinalTax"))}</p>
+          <CalculatorNextSteps routeId="toolWithholdingTables" />
         </div>
       </CalculatorLayout>
 

@@ -43,7 +43,7 @@ function PivotAnnouncementBannerContent({ locale }: { locale: Lang }) {
   return (
     <div
       className={cn(
-        "relative w-full border-b border-border bg-primary px-4 py-2.5 text-primary-foreground",
+        "relative w-full border-b border-border bg-primary px-4 py-2.5 text-primary-foreground print:hidden",
         LAYER.banner,
       )}
     >
