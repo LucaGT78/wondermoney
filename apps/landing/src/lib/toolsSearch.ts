@@ -486,6 +486,17 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			it: ["regola del 4%", "indipendenza finanziaria", "pensione anticipata"],
 		},
 	},
+	dividendIncome: {
+		shared: ["ETF"],
+		byLocale: {
+			pt: ["dividendos", "rendimento passivo", "taxa de dividendos", "viver de dividendos", "retenção 28%"],
+			en: ["dividend yield", "passive income", "dividend portfolio", "live off dividends"],
+			es: ["dividendos", "ingresos pasivos", "rentabilidad por dividendo", "vivir de dividendos"],
+			fr: ["dividendes", "revenus passifs", "rendement des dividendes", "vivre des dividendes"],
+			de: ["Dividenden", "passives Einkommen", "Dividendenrendite", "von Dividenden leben"],
+			it: ["dividendi", "reddito passivo", "rendimento da dividendi", "vivere di dividendi"],
+		},
+	},
 	statePension: {
 		shared: ["Segurança Social"],
 		byLocale: {
