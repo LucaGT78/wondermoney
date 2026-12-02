@@ -1,7 +1,7 @@
 "use client";
 
+import { serializeCsvRows } from "@wondermoney/shared/csv-escape";
 import { useTranslations } from "next-intl";
-import Papa from "papaparse";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -33,7 +33,8 @@ export interface UseReportExportResult {
  * Supports two modes:
  *
  * 1. `format: "rows"` (default) — fetches raw rows, converts them to RFC 4180 CSV
- *    with a UTF-8 BOM for Excel compatibility, then triggers a download.
+ *    with formula-injection neutralization and a UTF-8 BOM for Excel compatibility,
+ *    then triggers a download.
  * 2. `format: "blob"` — fetches a ready-made `Blob` from the API `.csv` endpoint
  *    and saves it directly, avoiding any client-side re-serialization.
  *
@@ -60,10 +61,7 @@ export function useReportExport<T extends Record<string, unknown>>({
           ? await (requestFn as () => Promise<Blob>)()
           : await (async () => {
               const rows = await (requestFn as () => Promise<T[]>)();
-              const csv = Papa.unparse(rows, {
-                columns,
-                newline: "\n",
-              });
+              const csv = serializeCsvRows(rows, columns);
               // UTF-8 BOM so Excel opens the file with the correct encoding.
               return new Blob(["\uFEFF", csv], {
                 type: "text/csv;charset=utf-8",

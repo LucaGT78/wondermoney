@@ -11,7 +11,7 @@ it exports.
   changing anything under `lib/` or `index.ts`, run `pnpm build:lib` (here or at the repository
   root) before running or testing the API.
 - **Web and mobile import source**, and only through the subpath entries in `package.json`
-  `exports` (`/decimal`, `/amount-expression`, `/bank-sync`, `/crypto-wallet`,
+  `exports` (`/decimal`, `/amount-expression`, `/bank-sync`, `/crypto-wallet`, `/csv-escape`,
   `/dashboard-layout`, `/name-match`, `/analytics`). Those entries run in a browser and in React Native, so
   they must stay dependency-free: no Node built-ins, no `big.js`, `csv-parse`, `xlsx` or
   `eodhd`, and no import from the rest of `lib/`. A new client entry needs its own line in
