@@ -510,6 +510,14 @@ const ROUTE_SLUGS = {
 		de: "zinsanpassung-rechner",
 		it: "simulatore-rata-mutuo-variabile",
 	},
+	toolElectricVsFuel: {
+		pt: "carro-eletrico-ou-combustivel",
+		en: "electric-vs-fuel-car-costs",
+		es: "coche-electrico-o-combustible",
+		fr: "voiture-electrique-ou-thermique",
+		de: "elektroauto-oder-verbrenner-kosten",
+		it: "auto-elettrica-o-carburante",
+	},
 	toolCarLoan: {
 	
 		pt: "simulador-credito-automovel",
@@ -1007,6 +1015,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolMortgageTransfer",
 	"toolRateRevision",
 	"toolCarLoan",
+	"toolElectricVsFuel",
 	"toolPersonalLoan",
 	"toolInflation",
 	"toolSavingsCertificates",

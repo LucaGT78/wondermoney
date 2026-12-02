@@ -378,6 +378,14 @@ export const TOOLS_CATALOG = [
 		footer: true,
 	},
 	{
+		key: "electricVsFuel",
+		routeId: "toolElectricVsFuel",
+		group: "borrowAndBuyHome",
+		icon: PlugZap,
+		subgroup: "carAndPersonalLoans",
+		related: ["toolCarLoan", "toolFuelPrices", "toolVehicleTax"],
+	},
+	{
 		key: "carLoan",
 		routeId: "toolCarLoan",
 		group: "borrowAndBuyHome",
