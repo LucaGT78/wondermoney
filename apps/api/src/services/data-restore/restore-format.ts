@@ -131,8 +131,10 @@ const creditCard = z.object({
   statementCloseDay: dayOfMonth,
 });
 
+const hexColor = z.string().regex(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/iu, 'a #rgb or #rrggbb hex colour');
+
 const category = z.object({
-  bgColor: text(32),
+  bgColor: hexColor.nullable(),
   countsAsSpending: z.boolean(),
   icon: text(255),
   id,
@@ -141,7 +143,7 @@ const category = z.object({
   parentId: ref,
   recurrency: z.enum(RECURRENCY).nullable(),
   system: z.boolean(),
-  textColor: text(32),
+  textColor: hexColor.nullable(),
 });
 
 const categorySetting = z.object({ categoryId: id, countsAsSpending: z.boolean() });

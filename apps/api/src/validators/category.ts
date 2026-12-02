@@ -2,9 +2,14 @@ import { z } from 'zod';
 
 import { positiveIntId } from '@validators/shared';
 
+/** `#rrggbb` hex colour, matching what web/mobile send and `pickTextColorBasedOnBgColorAdvanced` expects. */
+export const categoryColor = z
+  .string()
+  .regex(/^#[0-9a-f]{6}$/i, 'Color must be a #rrggbb hex value');
+
 export const createCategoryRequestSchema = z.object({
   body: z.object({
-    color: z.string().optional(),
+    color: categoryColor.optional(),
     /** Omitted: the parent's flag for a child category, else on. */
     countsAsSpending: z.boolean().optional(),
     icon: z.string().optional(),
@@ -18,7 +23,7 @@ export const createCategoryRequestSchema = z.object({
 
 export const updateCategoryRequestSchema = z.object({
   body: z.object({
-    color: z.string().optional(),
+    color: categoryColor.optional(),
     countsAsSpending: z.boolean().optional(),
     icon: z.string().optional(),
     name: z.string().optional(),
