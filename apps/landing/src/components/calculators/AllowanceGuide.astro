@@ -18,6 +18,8 @@ interface Props {
 const { locale, kind } = Astro.props;
 const t = getTranslations(locale);
 const page = (key: string) => `tools.${kind}Allowance.guide.${key}`;
+// The annual block's copy sits at the page namespace's top level, beside `guide`, not inside it.
+const annual = (key: string) => `tools.${kind}Allowance.${key}`;
 const shared = (key: string) => `tools.allowance.guide.${key}`;
 const net = (key: string) => `tools.netSalary.guide.${key}`;
 const guide = buildAllowanceGuide(locale, kind);
@@ -36,8 +38,8 @@ const sources = [
     <GuideFigures items={guide.flow} operators={guide.flowOperators} />
   </section>
   <section>
-    <h2>{t(page("annual.title"))}</h2>
-    <p>{t(page("annual.worked"), guide.values)}</p>
+    <h2>{t(annual("annual.title"))}</h2>
+    <p>{t(annual("annual.worked"), guide.values)}</p>
     <GuideFigures items={guide.annualFlow} operators={guide.annualFlowOperators} />
   </section>
   <section>
