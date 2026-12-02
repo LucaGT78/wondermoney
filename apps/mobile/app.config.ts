@@ -114,6 +114,14 @@ const config: ExpoConfig = {
   name: 'WonderMoney',
   slug: 'wondermoney',
   version: '1.0.12',
+  ...(EAS_PROJECT_ID ? {
+    runtimeVersion: { policy: 'fingerprint' },
+    updates: {
+      url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
+      checkAutomatically: 'ON_LOAD',
+      fallbackToCacheTimeout: 0,
+    },
+  } : { updates: { enabled: false } }),
   orientation: 'default',
   icon: './assets/images/icon.png',
   scheme: 'wondermoney',

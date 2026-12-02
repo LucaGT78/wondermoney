@@ -12,6 +12,7 @@ import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { allRowCounts, emptyHousehold, exportBytes, householdRowCounts, richHousehold, type Scope, scopeOf } from '@app/__tests__/__helpers__/restore-fixtures';
 import { DI } from '@app/database/di';
 import backgroundOperationRecoveryService from '@service/operations/background-operation-recovery.service';
+import backgroundOperationService from '@service/operations/background-operation.service';
 import type { Enqueue } from '@service/queue/enqueue';
 import type { RecoveryTransport } from '@service/queue/recovery-transport';
 import logger from '@utils/logger';
@@ -365,6 +366,40 @@ describe('data restore service', () => {
 
       await expect(ctx.service().get(target.appuser.appuserKey, restore.id)).resolves.toMatchObject({ status: 'expired' });
       await expect(ctx.service().commit(scopeOf(target), restore.id)).rejects.toMatchObject({ status: 409 });
+    });
+
+    it('keeps a committed household restore marked restored when post-commit progress heartbeat throws', async () => {
+      const bytes = await source();
+      const target = await emptyHousehold(db.em());
+      const ctx = setup();
+      const restore = await started(ctx, scopeOf(target), bytes);
+      await ctx.service().validate(scopeOf(target), restore.id, {});
+      await ctx.runJob(restore.id);
+      await ctx.service().commit(scopeOf(target), restore.id);
+
+      const spy = vi.spyOn(backgroundOperationService, 'heartbeatJob').mockRejectedValueOnce(new Error('transient heartbeat error'));
+      try {
+        await expect(ctx.runJob(restore.id)).resolves.toBe(true);
+      } finally {
+        spy.mockRestore();
+      }
+
+      await expect(ctx.service().get(target.appuser.appuserKey, restore.id)).resolves.toMatchObject({ status: 'restored' });
+      expect((await householdRowCounts(db.em(), target.tenant.tenantKey))['transaction']).toBe(6);
+    });
+
+    it('preserves a stored password when re-validating without passing a new password', async () => {
+      const bytes = await source(PASSWORD);
+      const target = await emptyHousehold(db.em());
+      const ctx = setup();
+      const restore = await started(ctx, scopeOf(target), bytes);
+
+      await ctx.service().validate(scopeOf(target), restore.id, { password: PASSWORD });
+      await expect(ctx.runJob(restore.id)).resolves.toBe(true);
+
+      await ctx.service().validate(scopeOf(target), restore.id, {});
+      await expect(ctx.runJob(restore.id)).resolves.toBe(true);
+      await expect(ctx.service().get(target.appuser.appuserKey, restore.id)).resolves.toMatchObject({ encrypted: true, status: 'ready' });
     });
   });
 });

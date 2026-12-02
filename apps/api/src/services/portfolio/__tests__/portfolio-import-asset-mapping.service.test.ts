@@ -130,6 +130,12 @@ describe('portfolio import asset mapping service', () => {
     await expect(service.confirmAssetMappings({ appuser, decisions: [], importSessionId: 10, tenant })).rejects.toBeInstanceOf(ConflictError);
   });
 
+  it('rejects finalized partial sessions with terminalKind metadata', async () => {
+    const { state } = setup({ sessionStatus: PortfolioImportSessionStatus.PARTIAL });
+    state.session.summaryJson = { ...state.session.summaryJson, terminalKind: 'partial_success' };
+    await expect(service.confirmAssetMappings({ appuser, decisions: [{ action: 'skip_group', groupId: 101 }], importSessionId: 10, tenant })).rejects.toBeInstanceOf(ConflictError);
+  });
+
   it('rejects duplicate decisions and unknown groups', async () => {
     setup();
     await expect(service.confirmAssetMappings({ appuser, decisions: [{ action: 'skip_group', groupId: 101 }, { action: 'skip_group', groupId: 101 }], importSessionId: 10, tenant })).rejects.toThrow('Duplicate asset group decision');

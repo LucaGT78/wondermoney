@@ -20,9 +20,14 @@ export function AppLockGate({ children }: { children: ReactNode }) {
   const attemptUnlock = useCallback(async () => {
     setPending(true)
     setFailed(false)
-    const success = await unlock(t('appLock.promptMessage'))
-    setPending(false)
-    if (!success) setFailed(true)
+    try {
+      const success = await unlock(t('appLock.promptMessage'))
+      if (!success) setFailed(true)
+    } catch {
+      setFailed(true)
+    } finally {
+      setPending(false)
+    }
   }, [t, unlock])
 
   if (!isLoaded) return null

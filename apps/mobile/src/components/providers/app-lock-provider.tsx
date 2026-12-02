@@ -45,12 +45,17 @@ export function AppLockProvider({ children, appState }: { children: ReactNode; a
 
   useEffect(() => {
     let cancelled = false
-    void getAppLockPreference().then((value) => {
-      if (cancelled) return
-      setEnabledState(value)
-      setLocked(value)
-      setIsLoaded(true)
-    })
+    void getAppLockPreference()
+      .then((value) => {
+        if (cancelled) return
+        setEnabledState(value)
+        setLocked(value)
+        setIsLoaded(true)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setIsLoaded(true)
+      })
     return () => { cancelled = true }
   }, [])
 

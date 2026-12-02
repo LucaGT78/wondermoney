@@ -8,14 +8,14 @@ describe('More version information', () => {
 
   it('puts the app and the connected server on one bug-report line', () => {
     expect(formatVersionInfo({
-      app: { version: '1.0.0', commit: null },
+      app: { version: '1.0.0', buildNumber: '37', updateId: null },
       server: { version: '1.2.0', commit: 'def5678' },
-    })).toBe('WonderMoney app 1.0.0, server 1.2.0 (def5678)')
+    })).toBe('WonderMoney app 1.0.0 (37), server 1.2.0 (def5678)')
   })
 
   it('says when the server version is unknown', () => {
     expect(formatVersionInfo({
-      app: { version: '1.0.0', commit: null },
+      app: { version: '1.0.0', buildNumber: null, updateId: null },
       server: null,
     })).toBe('WonderMoney app 1.0.0, server unknown')
   })

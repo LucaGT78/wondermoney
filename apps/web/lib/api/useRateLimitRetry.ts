@@ -64,26 +64,52 @@ export function useRateLimitRetry(
     }
 
     const registration = rateLimitCoordinator.register(info);
-    setResumeAt(registration.resumeAt);
-    setSecondsRemaining(getSecondsRemaining(registration.resumeAt));
+    let currentResumeAt = registration.resumeAt;
+    const staggerMs = Math.max(0, registration.retryAt - registration.resumeAt);
+    let hasResumed = false;
+
+    setResumeAt(currentResumeAt);
+    setSecondsRemaining(getSecondsRemaining(currentResumeAt));
     setIsResuming(false);
 
     const tick = window.setInterval(() => {
-      setSecondsRemaining(getSecondsRemaining(registration.resumeAt));
+      setSecondsRemaining(getSecondsRemaining(currentResumeAt));
     }, 1000);
 
     let retryTimer: number | undefined;
-    if (autoRetry) {
+    const scheduleRetry = (targetResumeAt: number) => {
+      if (!autoRetry || hasResumed) return;
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
       retryTimer = window.setTimeout(
         () => {
+          hasResumed = true;
           setIsResuming(true);
           onRetryRef.current?.();
         },
-        Math.max(0, registration.retryAt - Date.now()),
+        Math.max(0, targetResumeAt + staggerMs - Date.now()),
       );
-    }
+    };
+    scheduleRetry(currentResumeAt);
+
+    // Stay in sync when another widget extends the shared tab-wide rate-limit window, so
+    // every widget displays the same countdown and none retries early into an active cooldown.
+    const unsubscribe = rateLimitCoordinator.subscribe(() => {
+      if (hasResumed) return;
+      const snapshot = rateLimitCoordinator.getSnapshot();
+      if (
+        snapshot.active &&
+        snapshot.resumeAt !== null &&
+        snapshot.resumeAt > currentResumeAt
+      ) {
+        currentResumeAt = snapshot.resumeAt;
+        setResumeAt(currentResumeAt);
+        setSecondsRemaining(getSecondsRemaining(currentResumeAt));
+        scheduleRetry(currentResumeAt);
+      }
+    });
 
     return () => {
+      unsubscribe();
       window.clearInterval(tick);
       if (retryTimer !== undefined) window.clearTimeout(retryTimer);
     };

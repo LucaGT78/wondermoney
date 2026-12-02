@@ -634,3 +634,51 @@ describe('app auth adapter — passkeys', () => {
     await expect(createAppAuthAdapter(port).deletePasskey('pk-1')).resolves.toEqual({ status: 'unavailable' })
   })
 })
+
+describe('app auth adapter — $sessionSignal ordering and unsubscribe', () => {
+  it('ignores out-of-order sessionSignal resolutions and stops delivering after unsubscribe', async () => {
+    let signalListener: (() => void) | undefined
+    const deferred = () => {
+      let resolve!: (value: unknown) => void
+      const promise = new Promise((r) => { resolve = r })
+      return { promise, resolve }
+    }
+    const firstLookup = deferred()
+    const secondLookup = deferred()
+    const getSession = jest.fn()
+      .mockReturnValueOnce(firstLookup.promise)
+      .mockReturnValueOnce(secondLookup.promise)
+      .mockResolvedValue({ data: sessionData('u-after-unsub'), error: null })
+    const port = createPort({ getSession })
+    port.$store = {
+      listen: jest.fn((_key: string, fn: () => void) => {
+        signalListener = fn
+        fn()
+      }),
+      notify: jest.fn(),
+    }
+
+    const adapter = createAppAuthAdapter(port)
+    const callback = jest.fn()
+    const { data: { subscription } } = adapter.onAuthStateChange(callback)
+
+    // Emit two rapid signals: the second (sign-in) resolves before the first (stale sign-out).
+    signalListener?.()
+    signalListener?.()
+
+    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
+    secondLookup.resolve({ data: sessionData('u-fresh'), error: null })
+    await flush()
+    firstLookup.resolve({ data: null, error: null })
+    await flush()
+
+    expect(callback).toHaveBeenCalledTimes(1)
+    expect(callback).toHaveBeenCalledWith('SESSION_CHANGED', expect.objectContaining({ user: expect.objectContaining({ id: 'u-fresh' }) }))
+
+    // Unsubscribing suppresses any further signal callbacks.
+    subscription.unsubscribe()
+    signalListener?.()
+    await flush()
+    expect(callback).toHaveBeenCalledTimes(1)
+  })
+})

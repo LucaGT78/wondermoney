@@ -119,4 +119,38 @@ describe('createInitialEnableBankingAccounts', () => {
     const institutionCreateCalls = (em.create as unknown as { mock: { calls: [unknown, unknown][] } }).mock.calls.filter(([entity]) => (entity as { name?: string }).name === 'AccountFinancialInstitution');
     expect(institutionCreateCalls).toHaveLength(0);
   });
+
+  it('soft-deletes both the retired EnableBankingConnection and its paired BankConnection on reconnect', async () => {
+    const previousBankConnection = { deletedAt: undefined as Date | undefined };
+    const previousEnableBankingConnection = {
+      bankConnectionKey: previousBankConnection,
+      deletedAt: undefined as Date | undefined,
+      enableBankingConnectionKey: 4,
+    };
+    const existingAccount = {
+      accountId: 'acc-1',
+      accountKey: 99,
+      enableBankingConnectionKey: { enableBankingConnectionKey: 4 },
+    };
+    const em = createEm({ institution: { accountFinancialInstitutionKey: 1 } });
+    em.count.mockResolvedValue(0);
+    em.find.mockResolvedValue([existingAccount]);
+    em.findOne.mockImplementation((entity: unknown) => {
+      const name = (entity as { name?: string }).name;
+      if (name === 'AccountFinancialInstitution') return Promise.resolve({ accountFinancialInstitutionKey: 1 });
+      if (name === 'Currency') return Promise.resolve({ code: 'EUR' });
+      if (name === 'EnableBankingConnection') return Promise.resolve(previousEnableBankingConnection);
+      return Promise.resolve(null);
+    });
+
+    const result = await createInitialEnableBankingAccounts(
+      em as unknown as EntityManager,
+      connection(),
+      [{ account_id: { iban: 'PT50000201231234567890154' }, currency: 'EUR', uid: 'acc-new' }],
+    );
+
+    expect(result.connectionsRetired).toBe(1);
+    expect(previousEnableBankingConnection.deletedAt).toBeInstanceOf(Date);
+    expect(previousBankConnection.deletedAt).toEqual(previousEnableBankingConnection.deletedAt);
+  });
 });

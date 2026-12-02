@@ -1,17 +1,19 @@
 /**
- * The IMT and stamp duty guide's content for one locale (PurchaseTaxesGuide.astro): the worked
- * example's values and figures, the method's formulas with the notes they link to, the IMT
- * table and the assumptions. Every figure comes from `computePurchaseTaxes` on the example the
- * calculator starts from, and the table and rates from the same module.
+ * The IMT, stamp duty and cash-at-closing guide's content for one locale
+ * (PurchaseTaxesGuide.astro): the worked example's values and figures, the method's formulas with
+ * the notes they link to, the IMT table and the assumptions. Every figure comes from
+ * `computeHomePurchaseCash` on the example the calculator starts from, and the table, the rates
+ * and the closing costs from the same module.
  */
-import { Landmark, Receipt, Stamp } from "lucide-react";
+import { Banknote, Building2, FileCheck2, Landmark, Receipt, Stamp } from "lucide-react";
 import {
-  PURCHASE_TAXES_EXAMPLE,
+  HOME_PURCHASE_COSTS,
+  HOME_PURCHASE_EXAMPLE,
   PURCHASE_TAXES_TABLE,
   STAMP_LOAN_BP,
   STAMP_PURCHASE_BP,
   YOUNG_LIMITS,
-  computePurchaseTaxes,
+  computeHomePurchaseCash,
   imtBands,
   ownPermanentExemptionLimit,
 } from "@/lib/calculators/purchaseTaxes";
@@ -26,9 +28,13 @@ export const PURCHASE_TAXES_GUIDE_IDS = {
   imt: "purchase-taxes-note-imt",
   stamp: "purchase-taxes-note-stamp",
   rounding: "purchase-taxes-note-rounding",
+  commissions: "purchase-taxes-note-commissions",
+  registration: "purchase-taxes-note-registration",
+  total: "purchase-taxes-note-total",
   scope: "purchase-taxes-note-scope",
   young: "purchase-taxes-note-young",
   loan: "purchase-taxes-note-loan",
+  charges: "purchase-taxes-note-charges",
   unsupported: "purchase-taxes-note-unsupported",
   islands: "purchase-taxes-note-islands",
   table: "purchase-taxes-table",
@@ -40,24 +46,52 @@ export function buildPurchaseTaxesGuide(locale: Lang) {
   const guide = (key: string, values?: Record<string, string>) => t(`tools.purchaseTaxes.guide.${key}`, values);
   const ids = PURCHASE_TAXES_GUIDE_IDS;
 
-  const example = computePurchaseTaxes(PURCHASE_TAXES_EXAMPLE);
+  const example = computeHomePurchaseCash(HOME_PURCHASE_EXAMPLE);
   if (!example.ok) throw new Error("Invalid purchase taxes worked example");
-  const { price, loan } = PURCHASE_TAXES_EXAMPLE;
-  const { imt, stampPurchase, stampLoan, total } = example.result;
+  const result = example.result;
+  const { price, downPayment } = HOME_PURCHASE_EXAMPLE;
+  const {
+    imt, stampPurchase, stampLoan, registration, mortgageRegistration, dossier, appraisalFee,
+    otherCharges, stampOnCommissions, totalFinanced, beyondFinanced, totalCash, beyondCash,
+  } = result;
   const money = (value: number, decimals = 0) => formatMoney(locale, value, { decimals });
   const young = YOUNG_LIMITS("mainland");
+  const commissions = dossier + appraisalFee + otherCharges;
+  const taxes = imt + stampPurchase + stampLoan;
   const values = {
     price: money(price),
-    loan: money(loan),
+    downPayment: money(downPayment),
+    loan: money(result.loan),
     imt: money(imt, 2),
     stampPurchase: money(stampPurchase, 2),
     stampLoan: money(stampLoan, 2),
-    total: money(total, 2),
+    taxes: money(taxes, 2),
+    registration: money(registration, 2),
+    mortgageRegistration: money(mortgageRegistration, 2),
+    commissions: money(commissions, 2),
+    stampOnCommissions: money(stampOnCommissions, 2),
+    totalFinanced: money(totalFinanced, 2),
+    beyondFinanced: money(beyondFinanced, 2),
+    totalCash: money(totalCash, 2),
+    beyondCash: money(beyondCash, 2),
     year: String(PURCHASE_TAXES_TABLE.year),
     date: PURCHASE_TAXES_TABLE.reviewedOn,
+    chargesDate: HOME_PURCHASE_COSTS.reviewedOn,
+    cgdDate: HOME_PURCHASE_COSTS.inForce.cgd,
+    millenniumDate: HOME_PURCHASE_COSTS.inForce.millenniumBcp,
     exempt: money(ownPermanentExemptionLimit("mainland")),
     youngFull: money(young.full),
     youngPartial: money(young.partial),
+    // The published emoluments and charge defaults, as the prose quotes them.
+    registrationDefault: money(HOME_PURCHASE_COSTS.registration.purchase),
+    mortgageRegistrationDefault: money(HOME_PURCHASE_COSTS.registration.mortgage),
+    registrationBothDefault: money(
+      HOME_PURCHASE_COSTS.registration.purchase + HOME_PURCHASE_COSTS.registration.mortgage,
+    ),
+    dossierDefault: money(HOME_PURCHASE_COSTS.bankCharges.dossier),
+    appraisalDefault: money(HOME_PURCHASE_COSTS.bankCharges.appraisal),
+    otherChargesDefault: money(HOME_PURCHASE_COSTS.bankCharges.other),
+    millenniumAppraisalDefault: money(HOME_PURCHASE_COSTS.millenniumAppraisal),
   };
 
   const rate = (bp: number) => formatPercent(locale, bp / 100, { decimals: bp % 100 ? 1 : 0 });
@@ -67,14 +101,19 @@ export function buildPurchaseTaxesGuide(locale: Lang) {
     deduct: band.deductCents ? money(band.deductCents / 100, 2) : "-",
   }));
 
-  // Each tax, its share of the bill, and the bill.
-  const share = (value: number) => Math.round((value / total) * 1000) / 10;
-  const taxes: GuideFigure[] = [
+  // Each part of the deed-day bill, its share of the bill, and the bill.
+  const share = (value: number) => Math.round((value / totalFinanced) * 1000) / 10;
+  const expenses: GuideFigure[] = [
+    { label: tool("result.downPayment"), value: money(downPayment, 2), amount: downPayment, icon: Banknote },
     { label: tool("result.imt"), value: values.imt, amount: imt, icon: Landmark },
     { label: tool("result.stampPurchase"), value: values.stampPurchase, amount: stampPurchase, icon: Stamp },
     { label: tool("result.stampLoan"), value: values.stampLoan, amount: stampLoan, icon: Stamp },
+    { label: tool("result.registration"), value: values.registration, amount: registration, icon: FileCheck2 },
+    { label: tool("result.mortgageRegistration"), value: values.mortgageRegistration, amount: mortgageRegistration, icon: FileCheck2 },
+    { label: guide("labels.bankCharges"), value: values.commissions, amount: commissions, icon: Building2 },
+    { label: tool("result.stampOnCommissions"), value: values.stampOnCommissions, amount: stampOnCommissions, icon: Stamp },
   ].map(({ amount, ...figure }) => ({ ...figure, share: share(amount), shareLabel: formatPercent(locale, share(amount)) }));
-  taxes.push({ label: tool("result.total"), value: values.total, icon: Receipt });
+  expenses.push({ label: tool("result.total"), value: values.totalFinanced, icon: Receipt });
 
   const base = () => variable(tool("result.reference"), ids.base);
   const formulas: GuideFormulaLine[] = [
@@ -101,13 +140,43 @@ export function buildPurchaseTaxesGuide(locale: Lang) {
       expression: [variable(tool("fields.loan"), ids.loan), operator("×"), number(rate(STAMP_LOAN_BP))],
     },
     {
-      result: variable(tool("result.total"), ids.rounding),
+      result: variable(guide("labels.registrationTotal"), ids.registration),
       expression: [
+        variable(tool("result.registration"), ids.registration),
+        operator("+"),
+        variable(tool("result.mortgageRegistration"), ids.registration),
+      ],
+    },
+    {
+      result: variable(guide("labels.commissions"), ids.commissions),
+      expression: [
+        variable(tool("result.dossier"), ids.commissions),
+        operator("+"),
+        variable(tool("result.appraisalFee"), ids.commissions),
+        operator("+"),
+        variable(tool("result.otherCharges"), ids.commissions),
+      ],
+    },
+    {
+      result: variable(guide("labels.stampOnCommissions"), ids.stamp),
+      expression: [variable(guide("labels.commissions"), ids.commissions), operator("×"), number(rate(HOME_PURCHASE_COSTS.stampOnCommissionsBp))],
+    },
+    {
+      result: variable(tool("result.total"), ids.total),
+      expression: [
+        variable(tool("result.downPayment"), ids.total),
+        operator("+"),
         variable(tool("result.imt"), ids.imt),
         operator("+"),
         variable(guide("labels.stampPurchase"), ids.stamp),
         operator("+"),
         variable(guide("labels.stampLoan"), ids.loan),
+        operator("+"),
+        variable(guide("labels.registrationTotal"), ids.registration),
+        operator("+"),
+        variable(guide("labels.commissions"), ids.commissions),
+        operator("+"),
+        variable(guide("labels.stampOnCommissions"), ids.stamp),
       ],
     },
   ];
@@ -121,15 +190,20 @@ export function buildPurchaseTaxesGuide(locale: Lang) {
     note("base", "methodBase"),
     note("imt", "methodImt"),
     note("stamp", "methodStamp"),
+    note("registration", "methodRegistration"),
+    note("commissions", "methodCommissions"),
     note("rounding", "methodRounding"),
+    note("total", "methodTotal"),
   ];
   const assumptions: GuideTerm[] = [
     note("scope", "assumptionScope"),
     note("young", "assumptionYoung"),
     note("loan", "assumptionLoan"),
-    { term: guide("assumptionUnsupportedTerm"), body: guide("assumptionUnsupportedBody"), id: ids.unsupported },
+    note("charges", "assumptionCharges"),
+    { term: guide("assumptionNotIncludedTerm"), body: guide("assumptionNotIncludedBody"), id: ids.charges + "-not-included" },
     note("islands", "assumptionIslands"),
+    { term: guide("assumptionUnsupportedTerm"), body: guide("assumptionUnsupportedBody"), id: ids.unsupported },
   ];
 
-  return { values, rows, taxes, formulas, notes, assumptions };
+  return { values, rows, expenses, formulas, notes, assumptions };
 }

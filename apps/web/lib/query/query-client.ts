@@ -24,7 +24,23 @@ const CONSECUTIVE_401_THRESHOLD = 2;
 
 const AUTH_PAGE = /^\/[^/]+\/auth(?:\/|$)/u;
 
-function handleForcedLogout(error: AxiosError, queryClient: QueryClient) {
+const FORCED_LOGOUT_SIGNOUT_TIMEOUT_MS = 1500;
+
+async function signOutWithTimeout(): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      authClient.signOut(),
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, FORCED_LOGOUT_SIGNOUT_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+async function handleForcedLogout(error: AxiosError, queryClient: QueryClient) {
   if (forcedLogoutInProgress) return;
   forcedLogoutInProgress = true;
 
@@ -32,6 +48,7 @@ function handleForcedLogout(error: AxiosError, queryClient: QueryClient) {
   // 401. The cache is cleared and the page leaves as for a lost session, but that is the
   // sign-out working, so it is not reported.
   const signedOutOnPurpose = hasSignedOut();
+  const reported401Count = consecutive401Count;
 
   if (SENTRY_CLIENT_ENABLED && !signedOutOnPurpose) {
     void import("@/lib/utils/sentry-client")
@@ -39,7 +56,7 @@ function handleForcedLogout(error: AxiosError, queryClient: QueryClient) {
         captureClientException(error, {
           tags: { type: "forced_logout", reason: "consecutive_401_errors" },
           extra: {
-            consecutive401Count,
+            consecutive401Count: reported401Count,
             requestUrl: error.config?.url,
             requestMethod: error.config?.method,
           },
@@ -49,9 +66,14 @@ function handleForcedLogout(error: AxiosError, queryClient: QueryClient) {
   }
 
   consecutive401Count = 0;
-  const loginPath = buildLocalizedLoginPath(
+  const baseLoginPath = buildLocalizedLoginPath(
     deriveAuthLocaleFromPathname(window.location.pathname),
   );
+  // Marking an unexpected session loss with `reason=session-expired` tells edge middleware to
+  // clear any surviving httpOnly better-auth cookies instead of bouncing `/auth/login` back to `/`.
+  const loginPath = signedOutOnPurpose
+    ? baseLoginPath
+    : `${baseLoginPath}?reason=session-expired`;
 
   try {
     clearBetterAuthCookies();
@@ -64,7 +86,7 @@ function handleForcedLogout(error: AxiosError, queryClient: QueryClient) {
     });
     queryClient.clear();
 
-    void authClient.signOut().catch((signOutError) => {
+    await signOutWithTimeout().catch((signOutError) => {
       console.error("Error signing out during forced logout", signOutError);
     });
 

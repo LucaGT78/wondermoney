@@ -228,7 +228,15 @@ const MADEIRA_ROWS: RowsByTable = {
 	],
 }
 
-const PORTAL_TABLES_URL = "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/tabela_ret_doclib/Pages/default.aspx";
+/** The Portal das Finanças page that lists the withholding tables in force. */
+export const WITHHOLDING_TABLES_URL = "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/tabela_ret_doclib/Pages/default.aspx";
+
+/**
+ * The day the tables and the annual brackets were checked against the published annexes. The
+ * guide prints this date in every locale ("Tabelas revistas a {date}"), and the tool page's
+ * Dataset carries it as `dateModified` (`toolDatasets.ts`).
+ */
+export const WITHHOLDING_TABLES_REVIEWED = "2026-11-19";
 
 export const WITHHOLDING_TABLE_SETS: Readonly<Record<PayrollRegion, WithholdingTableSet>> = {
   mainland: buildSet(
@@ -237,7 +245,7 @@ export const WITHHOLDING_TABLE_SETS: Readonly<Record<PayrollRegion, WithholdingT
     "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/Despachos_SEAF/Documents/Despacho-SEAF-2026-01-05-XXV.pdf",
     MAINLAND_ROWS,
   ),
-  azores: buildSet("azores", "Despacho n.º 1179/2026, de 27 de janeiro", PORTAL_TABLES_URL, AZORES_ROWS),
+  azores: buildSet("azores", "Despacho n.º 1179/2026, de 27 de janeiro", WITHHOLDING_TABLES_URL, AZORES_ROWS),
   madeira: buildSet(
     "madeira",
     "Despacho n.º 19/2026, de 20 de janeiro (retificado pela Declaração de Retificação n.º 10/2026)",
@@ -310,6 +318,20 @@ export function annualBracketTaxCents(taxableIncomeCents: number): number {
     lower = upper;
   }
   return Math.round(tax);
+}
+
+/**
+ * Dedução específica da categoria A (CIRS art. 25.º, n.º 1, alínea a)): 8,54 vezes o valor do IAS,
+ * em centésimos do IAS. O n.º 2 do mesmo artigo manda usar o total das contribuições obrigatórias
+ * para a Segurança Social quando estas forem maiores. Partilhada com o apuramento anual do IRS
+ * (irsAnnual.ts), que a usa antes dos escalões.
+ */
+export const SPECIFIC_DEDUCTION_IAS_HUNDREDTHS = 854;
+
+/** A dedução específica da categoria A, em cêntimos, com o IAS do ano e as contribuições pagas. */
+export function specificDeductionCents(iasCents: number, socialSecurityCents: number): number {
+  const statutory = Math.round((iasCents * SPECIFIC_DEDUCTION_IAS_HUNDREDTHS) / 100);
+  return Math.max(0, statutory, socialSecurityCents);
 }
 
 export interface WithholdingContext {

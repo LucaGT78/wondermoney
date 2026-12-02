@@ -5,6 +5,16 @@ export type BuildIdentity = Readonly<{
   commit: string | null
 }>
 
+export type AppVersion = Readonly<{
+  version: string
+  buildNumber: string | null
+  updateId: string | null
+}>
+
+export function formatAppVersion({ version, buildNumber }: AppVersion): string {
+  return buildNumber ? `${version} (${buildNumber})` : version
+}
+
 /** `1.2.0 (abc1234)`, or just the version when the commit is unknown. */
 export function formatBuild({ version, commit }: BuildIdentity): string {
   return commit ? `${version} (${commit})` : version
@@ -19,8 +29,10 @@ export function formatVersionInfo({
   app,
   server,
 }: {
-  app: BuildIdentity | null
+  app: AppVersion | null
   server: BuildIdentity | null
 }): string {
-  return `WonderMoney app ${app ? formatBuild(app) : 'unknown'}, server ${server ? formatBuild(server) : 'unknown'}`
+  const version = app ? formatAppVersion(app) : 'unknown'
+  const update = app?.updateId ? `, update ${app.updateId}` : ''
+  return `WonderMoney app ${version}${update}, server ${server ? formatBuild(server) : 'unknown'}`
 }

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { requireServerAuth } from "@/lib/auth/server-auth";
 import { PrivacyModeBoundary } from "@/lib/privacy/PrivacyModeBoundary";
 import { createMetadata } from "@/lib/utils/metadata";
 
@@ -15,6 +16,15 @@ export const generateMetadata = async ({
   return createMetadata({ title: t("budgets"), description: t("budgets") });
 };
 
-export default function PageLayout({ children }: { children: ReactNode }) {
+export default async function PageLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  await requireServerAuth(locale);
+
   return <PrivacyModeBoundary>{children}</PrivacyModeBoundary>;
 }

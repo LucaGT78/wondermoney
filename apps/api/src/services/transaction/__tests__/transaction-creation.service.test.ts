@@ -570,6 +570,98 @@ describe('transaction creation service security checks', () => {
       mocks.persist.mock.invocationCallOrder[0]!,
     );
   });
+
+  it('rejects creating a transaction on a closed account without persisting', async () => {
+    const currency = { code: 'EUR', currencyKey: 1 };
+    const appuser = { appuserKey: 7, currencyKey: currency };
+    const closedAccount = {
+      accountKey: 10,
+      accountOwnerAppuserKey: appuser,
+      balance: 100,
+      closed: true,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      currencyKey: currency,
+      tenantKey: { tenantKey: 1 },
+    };
+
+    mocks.getRepository.mockReturnValue({
+      getAppuserTenantByAppuser: vi.fn().mockResolvedValue({ appuserKey: appuser, tenantKey: { tenantKey: 1 } }),
+    });
+    mocks.findOne
+      .mockResolvedValueOnce(appuser)
+      .mockResolvedValueOnce({ name: 'credit', transactionTypeKey: 1 })
+      .mockResolvedValueOnce(closedAccount);
+
+    await expect(
+      transactionCreationService.createTransaction({
+        accountId: 10,
+        appuserKey: 7,
+        settlementAmount: 50,
+        settlementCurrencyId: 1,
+        transactionDate: new Date('2026-01-10T00:00:00.000Z'),
+        transactionMerchantName: 'Store',
+        transactionTypeId: 1,
+      }),
+    ).rejects.toThrow('This account is closed');
+
+    expect(mocks.persist).not.toHaveBeenCalled();
+    expect(mocks.flush).not.toHaveBeenCalled();
+  });
+
+  it('flushes future balance updates atomically with the created transaction and preserves bank-linked account balance', async () => {
+    const currency = { code: 'EUR', currencyKey: 1 };
+    const appuser = { appuserKey: 7, currencyKey: currency };
+    const linkedAccount = {
+      accountKey: 10,
+      accountOwnerAppuserKey: appuser,
+      appuserCurrencyBalance: 500,
+      balance: 500,
+      bankConnectionKey: { bankConnectionKey: 99 },
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      currencyKey: currency,
+      tenantKey: { tenantKey: 1 },
+    };
+    const futureTransaction = {
+      appuserCurrencyBalance: 450,
+      appuserSettlementAmount: -50,
+      balance: 450,
+      settlementAmount: -50,
+      transactionDate: new Date('2026-01-12T00:00:00.000Z'),
+      transactionKey: 2,
+    };
+
+    mocks.getRepository.mockReturnValue({
+      getAppuserTenantByAppuser: vi.fn().mockResolvedValue({ appuserKey: appuser, tenantKey: { tenantKey: 1 } }),
+    });
+    mocks.findOne
+      .mockResolvedValueOnce(appuser)
+      .mockResolvedValueOnce({ name: 'credit', transactionTypeKey: 1 })
+      .mockResolvedValueOnce(linkedAccount)
+      .mockResolvedValueOnce(currency)
+      .mockResolvedValueOnce({ name: 'BOOKED', transactionStatusKey: 1 })
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(futureTransaction);
+    mocks.find.mockResolvedValueOnce([futureTransaction]);
+    mocks.resolveMerchant.mockResolvedValueOnce({ name: 'Store', transactionMerchantKey: 5 });
+
+    await transactionCreationService.createTransaction({
+      accountId: 10,
+      appuserKey: 7,
+      settlementAmount: 25,
+      settlementCurrencyId: 1,
+      transactionDate: new Date('2026-01-10T00:00:00.000Z'),
+      transactionMerchantName: 'Store',
+      transactionTypeId: 1,
+    });
+
+    // Single flush with persist — never a premature flush inside recalculateFutureBalances.
+    expect(mocks.flush).toHaveBeenCalledTimes(1);
+    expect(mocks.persist).toHaveBeenCalledTimes(1);
+    expect(mocks.flush.mock.invocationCallOrder[0] ?? 0).toBeGreaterThan(mocks.persist.mock.invocationCallOrder[0] ?? 0);
+    // Provider owns the bank-linked account balance.
+    expect(linkedAccount.balance).toBe(500);
+    expect(linkedAccount.appuserCurrencyBalance).toBe(500);
+  });
 });
 
 /**

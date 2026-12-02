@@ -1,14 +1,12 @@
 import type { NextFunction, Request, Response } from 'express';
 
 import { defaultBrowserOrigins, resolveAppUrl } from '@config/instance-urls';
+import { resolveAuthCookiePrefix } from '@service/auth/cookie-prefix';
 import { UnauthorizedError } from '@utils/errors';
 
 const MUTATING_METHODS = new Set(['DELETE', 'PATCH', 'POST', 'PUT']);
 const EXEMPT_PATH_PREFIXES = ['/v1/admin', '/v1/internal'];
-// better-auth's session cookie is `better-auth.session_token`, optionally carrying a
-// `__Secure-`/`__Host-` prefix (https) and `.0`/`.1` chunk suffixes when the value is
-// large — so match on the stable core name to cover every variant.
-const BETTER_AUTH_SESSION_COOKIE = 'better-auth.session_token';
+const DEFAULT_AUTH_COOKIE_PREFIX = 'better-auth';
 // Any local port, not just the fixed list above — see isCsrfOriginAllowed().
 const LOCALHOST_ORIGIN_PATTERN = /^http:\/\/localhost:\d+$/;
 
@@ -55,19 +53,37 @@ export function isCsrfOriginAllowed(origin: string, env: NodeJS.ProcessEnv = pro
   return appEnv === 'development' && LOCALHOST_ORIGIN_PATTERN.test(origin);
 }
 
+/**
+ * Resolves the core better-auth session cookie name for this instance (e.g.
+ * `better-auth.session_token`, `prod.better-auth.session_token`, or `<AUTH_COOKIE_PREFIX>.session_token`).
+ */
+export function getSessionCookieName(env: NodeJS.ProcessEnv = process.env): string {
+  const appEnv = normalizeAppEnv(env['APP_ENV'] || env['NODE_ENV']);
+  const apiUrl = env['API_URL']?.trim() || env['BETTER_AUTH_URL']?.trim() || '';
+  const prefix = resolveAuthCookiePrefix(env, { apiUrl, isProduction: appEnv === 'production' });
+  return `${prefix ?? DEFAULT_AUTH_COOKIE_PREFIX}.session_token`;
+}
+
 function getRequestOrigin(req: Request) {
   return req.get('Origin') || req.get('Referer') || '';
 }
 
-function hasCookieAuth(req: Request) {
+function hasCookieAuth(req: Request, env: NodeJS.ProcessEnv = process.env) {
   const cookies = req.cookies as unknown;
   if (!cookies || typeof cookies !== 'object') return false;
 
-  return Object.keys(cookies).some((cookieName) => cookieName.includes(BETTER_AUTH_SESSION_COOKIE));
+  const sessionCookie = getSessionCookieName(env);
+  return Object.keys(cookies).some((cookieName) => isSessionCookieName(cookieName, sessionCookie));
 }
 
 function isExemptPath(path: string) {
   return EXEMPT_PATH_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
+function isSessionCookieName(cookieName: string, sessionCookie: string) {
+  const stripped = cookieName.replace(/^__(?:Secure|Host)-/, '');
+  if (stripped === sessionCookie) return true;
+  return stripped.startsWith(sessionCookie) && /^\.\d+$/.test(stripped.slice(sessionCookie.length));
 }
 
 function normalizeAppEnv(value: string | undefined) {

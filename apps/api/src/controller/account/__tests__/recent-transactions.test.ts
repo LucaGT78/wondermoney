@@ -197,6 +197,19 @@ describe('getRecentTransactions', () => {
     expect(jsonOf(res).transactions).toEqual([]);
   });
 
+  it.each([
+    ['Enable Banking', { enableBankingConnectionKey: { enableBankingConnectionKey: 12 } as unknown as Account['enableBankingConnectionKey'] }],
+    ['SimpleFIN', { bankConnectionKey: { bankConnectionKey: 34 } as unknown as Account['bankConnectionKey'] }],
+  ])('returns an empty list for a %s bank-linked account even when accountId is absent', async (_provider, link) => {
+    mocks.findOne.mockResolvedValue(account({ accountId: undefined, balance: 150, ...link }));
+    mocks.find.mockResolvedValue([]);
+    const res = makeResponse();
+
+    await getRecentTransactions(request(), res);
+
+    expect(jsonOf(res).transactions).toEqual([]);
+  });
+
   it('never returns a synthetic row when a manual account has transactions', async () => {
     mocks.findOne.mockResolvedValue(account({ balance: 5 }));
     mocks.find.mockResolvedValue([txn()]);

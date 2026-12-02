@@ -211,7 +211,7 @@ class BackgroundOperationService {
 
   async markAdminRetryNeedsAction(correlationId: string) {
     return this.executeUpdate(
-      `UPDATE background_operation SET status = 'needs_action', stage = 'manual-retry:send-null', last_heartbeat_at = NOW(), updated_at = NOW() WHERE correlation_id = ? AND deleted_at IS NULL AND status = 'queued' AND stage = 'manual-retry:queueing' RETURNING background_operation_key`,
+      `UPDATE background_operation SET status = 'needs_action', stage = 'manual-retry:send-null', finished_at = NOW(), last_heartbeat_at = NOW(), updated_at = NOW() WHERE correlation_id = ? AND deleted_at IS NULL AND status = 'queued' AND stage = 'manual-retry:queueing' RETURNING background_operation_key`,
       [correlationId],
     );
   }
@@ -225,7 +225,7 @@ class BackgroundOperationService {
 
   async markClaimedRecoveryNeedsAction(correlationId: string, recoveryToken: string, errorCode: string, stage?: string) {
     return this.executeUpdate(
-      `UPDATE background_operation SET status = 'needs_action', error_code = ?, stage = COALESCE(?, stage), last_heartbeat_at = NOW(), updated_at = NOW() WHERE correlation_id = ? AND stage = ? AND deleted_at IS NULL AND status NOT IN ('succeeded', 'partial', 'needs_action', 'failed', 'stale') RETURNING background_operation_key`,
+      `UPDATE background_operation SET status = 'needs_action', error_code = ?, stage = COALESCE(?, stage), finished_at = NOW(), last_heartbeat_at = NOW(), updated_at = NOW() WHERE correlation_id = ? AND stage = ? AND deleted_at IS NULL AND status NOT IN ('succeeded', 'partial', 'needs_action', 'failed', 'stale') RETURNING background_operation_key`,
       [errorCode, stage ?? null, correlationId, recoveryToken],
     );
   }
@@ -239,7 +239,7 @@ class BackgroundOperationService {
 
   async markNeedsAction(correlationId: string, errorCode: string, stage?: string) {
     return this.executeUpdate(
-      `UPDATE background_operation SET status = 'needs_action', error_code = ?, stage = COALESCE(?, stage), last_heartbeat_at = NOW(), updated_at = NOW() WHERE correlation_id = ? AND deleted_at IS NULL AND status NOT IN ('succeeded', 'partial', 'needs_action', 'failed', 'stale') RETURNING background_operation_key`,
+      `UPDATE background_operation SET status = 'needs_action', error_code = ?, stage = COALESCE(?, stage), finished_at = NOW(), last_heartbeat_at = NOW(), updated_at = NOW() WHERE correlation_id = ? AND deleted_at IS NULL AND status NOT IN ('succeeded', 'partial', 'needs_action', 'failed', 'stale') RETURNING background_operation_key`,
       [errorCode, stage ?? null, correlationId],
     );
   }
@@ -253,7 +253,7 @@ class BackgroundOperationService {
       ? [errorCode, stage ?? null, input.correlationId, input.expectedQueueJobId, BACKGROUND_OPERATION_QUEUE_PROVIDER, input.expectedStatus, input.staleBefore, input.staleBefore]
       : [errorCode, stage ?? null, input.correlationId, input.expectedQueueJobId, BACKGROUND_OPERATION_QUEUE_PROVIDER, input.expectedStatus, input.staleBefore, input.staleBefore];
     return this.executeUpdate(
-      `UPDATE background_operation SET status = 'needs_action', error_code = ?, stage = COALESCE(?, stage), last_heartbeat_at = NOW(), updated_at = NOW() WHERE correlation_id = ? AND queue_job_id IS NOT DISTINCT FROM ? AND queue_provider = ? AND deleted_at IS NULL AND status = ? AND ${stalePredicate} RETURNING background_operation_key`,
+      `UPDATE background_operation SET status = 'needs_action', error_code = ?, stage = COALESCE(?, stage), finished_at = NOW(), last_heartbeat_at = NOW(), updated_at = NOW() WHERE correlation_id = ? AND queue_job_id IS NOT DISTINCT FROM ? AND queue_provider = ? AND deleted_at IS NULL AND status = ? AND ${stalePredicate} RETURNING background_operation_key`,
       params,
     );
   }
@@ -310,6 +310,17 @@ class BackgroundOperationService {
 
         const attached = await this.attachAdminRetryQueueJob(correlationId, jobId);
         if (!attached) {
+          // A fast worker can claim the freshly-enqueued job via `claimJobStart` (where
+          // `queue_job_id IS NULL`) before `attachAdminRetryQueueJob` runs. Treat that as
+          // accepted instead of surfacing a false 409 while the retry is actively running.
+          const current = await DI.em.findOne(BackgroundOperation, { correlationId, deletedAt: undefined }, { refresh: true });
+          if (
+            current?.queueJobId === jobId
+            && [BackgroundOperationStatus.PARTIAL, BackgroundOperationStatus.RUNNING, BackgroundOperationStatus.SUCCEEDED].includes(current.status)
+          ) {
+            logger.info({ correlationId, operationType: operation.operationType, queueJobId: jobId, reason: reason ?? null }, 'Admin retried background operation (worker claimed before attach)');
+            return { jobId, operation: current };
+          }
           await this.markAdminRetryNeedsAction(correlationId);
           throw new ConflictError('Operation cannot be retried');
         }

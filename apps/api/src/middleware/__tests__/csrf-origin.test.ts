@@ -104,10 +104,45 @@ describe('csrfOriginProtection', () => {
 
   it.each([
     ['__Secure- prefixed https cookie', '__Secure-better-auth.session_token'],
+    ['__Host- prefixed https cookie', '__Host-better-auth.session_token'],
     ['chunked session cookie', 'better-auth.session_token.0'],
   ])('checks origin for %s', (_label, cookieName) => {
     const req = createReq({
       cookies: { [cookieName]: 'present' },
+      get: createHeaderGetter((header: string) => (header === 'Origin' ? 'https://evil.example' : undefined)),
+    });
+    const next = createNext();
+
+    runCsrfOriginProtection(req, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(next.mock.calls[0]?.[0]).toMatchObject({ message: 'Invalid request origin' });
+  });
+
+  it.each([
+    ['bare custom-prefix cookie', 'casa.session_token'],
+    ['__Secure- custom-prefix cookie', '__Secure-casa.session_token'],
+    ['chunked custom-prefix cookie', '__Secure-casa.session_token.0'],
+  ])('enforces CSRF origin checks for %s when AUTH_COOKIE_PREFIX is configured', (_label, cookieName) => {
+    vi.stubEnv('AUTH_COOKIE_PREFIX', 'casa');
+    const req = createReq({
+      cookies: { [cookieName]: 'present' },
+      get: createHeaderGetter((header: string) => (header === 'Origin' ? 'https://evil.example' : undefined)),
+    });
+    const next = createNext();
+
+    runCsrfOriginProtection(req, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(next.mock.calls[0]?.[0]).toMatchObject({ message: 'Invalid request origin' });
+  });
+
+  it('enforces CSRF origin checks for hosted production prefixed session cookies', () => {
+    vi.stubEnv('APP_ENV', 'production');
+    vi.stubEnv('API_URL', 'https://api.wonder.money');
+    vi.stubEnv('APP_URL', 'https://app.wonder.money');
+    const req = createReq({
+      cookies: { '__Secure-prod.better-auth.session_token': 'present' },
       get: createHeaderGetter((header: string) => (header === 'Origin' ? 'https://evil.example' : undefined)),
     });
     const next = createNext();

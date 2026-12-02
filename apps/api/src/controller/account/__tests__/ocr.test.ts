@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   getFilesBucketName: vi.fn().mockReturnValue('example-files-bucket'),
   isStorageEnabled: vi.fn(),
   linkReceiptAttachment: vi.fn(),
+  nativeUpdate: vi.fn(),
   persist: vi.fn(),
   uploadFile: vi.fn(),
 }));
@@ -30,6 +31,7 @@ vi.mock('../../../app.js', () => ({
     em: {
       findOne: mocks.findOne,
       getRepository: vi.fn(() => ({ getAppuserTenantByAppuser: mocks.getAppuserTenantByAppuser })),
+      nativeUpdate: mocks.nativeUpdate,
       persist: mocks.persist,
     },
   },
@@ -66,7 +68,7 @@ vi.mock('@service/transaction/transaction-attachment.service', () => ({
 
 import { TransactionOCRImportStatus } from '@entity/TransactionOCRImport';
 
-import { confirmTransactionOCRImportAndCreateTransaction, createTransactionOCRImport } from '../ocr';
+import { confirmTransactionOCRImportAndCreateTransaction, createTransactionOCRImport, rejectTransactionOCRImport } from '../ocr';
 
 const makeResponse = () => ({ json: vi.fn(), sendStatus: vi.fn() }) as unknown as Response;
 
@@ -198,6 +200,20 @@ describe('createTransactionOCRImport', () => {
     expect(persisted).toMatchObject({ status: TransactionOCRImportStatus.FAILED, tenantKey: 42 });
     expect(persisted?.fileKey).toMatch(/^wmocr\/transaction_ocr_ext-user-1\.\d+\.pdf$/);
   });
+
+  it('preserves recorded tokensSpent when the model output fails schema validation', async () => {
+    mocks.completeJson.mockResolvedValueOnce({
+      object: { settlementAmount: 'not-a-number', settlementCurrency: 'EUR', transactionDate: 'bad', transactionMerchantName: 'Shop' },
+      tokens: { completionTokens: 12, promptTokens: 30, totalTokens: 42 },
+    });
+    const next = vi.fn() as NextFunction;
+
+    await createTransactionOCRImport(receiptRequest(), makeResponse(), next);
+
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ status: 400 }));
+    const persisted = mocks.persist.mock.calls.at(-1)?.[0] as undefined | { status?: string; tokensSpent?: number };
+    expect(persisted).toMatchObject({ status: TransactionOCRImportStatus.FAILED, tokensSpent: 42 });
+  });
 });
 
 describe('confirmTransactionOCRImportAndCreateTransaction', () => {
@@ -205,6 +221,7 @@ describe('confirmTransactionOCRImportAndCreateTransaction', () => {
     vi.clearAllMocks();
     mocks.persist.mockReturnValue({ flush: mocks.flush });
     mocks.flush.mockResolvedValue(undefined);
+    mocks.nativeUpdate.mockResolvedValue(1);
     mocks.createTransaction.mockResolvedValue({ transactionKey: 99 });
   });
 
@@ -219,7 +236,7 @@ describe('confirmTransactionOCRImportAndCreateTransaction', () => {
   // The validated `categoryIds` field must reach createTransaction, or OCR imports are always uncategorized.
   it('passes the chosen category (categoryIds[0]) through to createTransaction', async () => {
     mocks.findOne
-      .mockResolvedValueOnce({ transactionOCRImportKey: 5 }) // TransactionOCRImport lookup
+      .mockResolvedValueOnce({ status: TransactionOCRImportStatus.STARTED, transactionOCRImportKey: 5 }) // TransactionOCRImport lookup
       .mockResolvedValueOnce({ accountKey: 3 }); // Account lookup
 
     const req = {
@@ -242,7 +259,7 @@ describe('confirmTransactionOCRImportAndCreateTransaction', () => {
 
   it('passes categoryId undefined when no category is chosen', async () => {
     mocks.findOne
-      .mockResolvedValueOnce({ transactionOCRImportKey: 5 })
+      .mockResolvedValueOnce({ status: TransactionOCRImportStatus.STARTED, transactionOCRImportKey: 5 })
       .mockResolvedValueOnce({ accountKey: 3 });
 
     const req = {
@@ -262,7 +279,7 @@ describe('confirmTransactionOCRImportAndCreateTransaction', () => {
 
   it('links the stored receipt to the created transaction as its first attachment', async () => {
     mocks.findOne
-      .mockResolvedValueOnce({ fileKey: 'wmocr/transaction_ocr_ext-user-1.123.png', transactionOCRImportKey: 5 })
+      .mockResolvedValueOnce({ fileKey: 'wmocr/transaction_ocr_ext-user-1.123.png', status: TransactionOCRImportStatus.STARTED, transactionOCRImportKey: 5 })
       .mockResolvedValueOnce({ accountKey: 3 });
 
     const req = {
@@ -284,7 +301,7 @@ describe('confirmTransactionOCRImportAndCreateTransaction', () => {
 
   it('does not try to link a receipt when no copy was kept', async () => {
     mocks.findOne
-      .mockResolvedValueOnce({ transactionOCRImportKey: 5 })
+      .mockResolvedValueOnce({ status: TransactionOCRImportStatus.STARTED, transactionOCRImportKey: 5 })
       .mockResolvedValueOnce({ accountKey: 3 });
 
     const req = {
@@ -297,5 +314,115 @@ describe('confirmTransactionOCRImportAndCreateTransaction', () => {
     await confirmTransactionOCRImportAndCreateTransaction(req, makeResponse(), vi.fn() as NextFunction);
 
     expect(mocks.linkReceiptAttachment).not.toHaveBeenCalled();
+  });
+
+  it.each([TransactionOCRImportStatus.SUCCESS, TransactionOCRImportStatus.FAILED])(
+    'refuses with 409 Conflict without creating a transaction when the import is already %s',
+    async (status) => {
+      mocks.findOne.mockResolvedValueOnce({ status, transactionOCRImportKey: 5 });
+      const req = {
+        body: { ...baseBody },
+        params: { transactionOCRImportId: 5 },
+        tenant: { tenantKey: 42 },
+        user: { appuserKey: 1 },
+      } as unknown as Request;
+      const next = vi.fn() as NextFunction;
+
+      await confirmTransactionOCRImportAndCreateTransaction(req, makeResponse(), next);
+
+      expect(next).toHaveBeenCalledWith(expect.objectContaining({ status: 409 }));
+      expect(mocks.createTransaction).not.toHaveBeenCalled();
+      expect(mocks.nativeUpdate).not.toHaveBeenCalled();
+    },
+  );
+
+  it('refuses a racing duplicate confirm when the atomic claim updates 0 rows', async () => {
+    mocks.findOne
+      .mockResolvedValueOnce({ status: TransactionOCRImportStatus.STARTED, transactionOCRImportKey: 5 })
+      .mockResolvedValueOnce({ accountKey: 3 });
+    mocks.nativeUpdate.mockResolvedValueOnce(0);
+    const req = {
+      body: { ...baseBody },
+      params: { transactionOCRImportId: 5 },
+      tenant: { tenantKey: 42 },
+      user: { appuserKey: 1 },
+    } as unknown as Request;
+    const next = vi.fn() as NextFunction;
+
+    await confirmTransactionOCRImportAndCreateTransaction(req, makeResponse(), next);
+
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ status: 409 }));
+    expect(mocks.createTransaction).not.toHaveBeenCalled();
+  });
+
+  it('releases the claim back to STARTED if transaction creation fails so the user can retry', async () => {
+    mocks.findOne
+      .mockResolvedValueOnce({ status: TransactionOCRImportStatus.STARTED, transactionOCRImportKey: 5 })
+      .mockResolvedValueOnce({ accountKey: 3 });
+    mocks.createTransaction.mockRejectedValueOnce(new Error('invalid category'));
+    const req = {
+      body: { ...baseBody },
+      params: { transactionOCRImportId: 5 },
+      tenant: { tenantKey: 42 },
+      user: { appuserKey: 1 },
+    } as unknown as Request;
+    const next = vi.fn() as NextFunction;
+
+    await confirmTransactionOCRImportAndCreateTransaction(req, makeResponse(), next);
+
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'invalid category' }));
+    expect(mocks.nativeUpdate).toHaveBeenNthCalledWith(
+      2,
+      expect.anything(),
+      expect.objectContaining({ status: TransactionOCRImportStatus.SUCCESS, transactionKey: null, transactionOCRImportKey: 5 }),
+      { accountKey: null, status: TransactionOCRImportStatus.STARTED },
+    );
+  });
+});
+
+describe('rejectTransactionOCRImport', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.nativeUpdate.mockResolvedValue(1);
+  });
+
+  const makeReq = () => ({
+    params: { transactionOCRImportId: 5 },
+    user: { appuserKey: 1 },
+  }) as unknown as Request;
+
+  it('refuses with 409 Conflict instead of overwriting an already-confirmed import to FAILED', async () => {
+    mocks.findOne.mockResolvedValueOnce({ status: TransactionOCRImportStatus.SUCCESS, transactionOCRImportKey: 5 });
+    const next = vi.fn() as NextFunction;
+
+    await rejectTransactionOCRImport(makeReq(), makeResponse(), next);
+
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ status: 409 }));
+    expect(mocks.nativeUpdate).not.toHaveBeenCalled();
+  });
+
+  it('returns 200 idempotently when the import is already FAILED', async () => {
+    mocks.findOne.mockResolvedValueOnce({ status: TransactionOCRImportStatus.FAILED, transactionOCRImportKey: 5 });
+    const sendStatus = vi.fn();
+    const res = { json: vi.fn(), sendStatus } as unknown as Response;
+    const next = vi.fn() as NextFunction;
+
+    await rejectTransactionOCRImport(makeReq(), res, next);
+
+    expect(next).not.toHaveBeenCalled();
+    expect(sendStatus).toHaveBeenCalledWith(200);
+    expect(mocks.nativeUpdate).not.toHaveBeenCalled();
+  });
+
+  it('transitions a STARTED import to FAILED atomically and returns 409 if a concurrent confirm won first', async () => {
+    mocks.findOne
+      .mockResolvedValueOnce({ status: TransactionOCRImportStatus.STARTED, transactionOCRImportKey: 5 })
+      .mockResolvedValueOnce({ status: TransactionOCRImportStatus.SUCCESS, transactionOCRImportKey: 5 });
+    mocks.nativeUpdate.mockResolvedValueOnce(0);
+    const next = vi.fn() as NextFunction;
+
+    await rejectTransactionOCRImport(makeReq(), makeResponse(), next);
+
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ status: 409 }));
   });
 });

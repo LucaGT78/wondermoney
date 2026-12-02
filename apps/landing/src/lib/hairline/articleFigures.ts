@@ -130,6 +130,7 @@ const TOOL_FIGURES: Readonly<Record<string, FigureName>> = {
   toolBorrowingCapacity: "house",
   toolBuyVsRent: "house",
   toolRateRevision: "house",
+  toolRentUpdate: "house",
   toolPurchaseTaxes: "deed",
   toolPropertyTax: "deed",
   toolPropertyCapitalGains: "deed",
@@ -159,6 +160,7 @@ const TOOL_FIGURES: Readonly<Record<string, FigureName>> = {
   toolSavingsCertificates: "safe",
   toolBrokerFees: "etfbox",
   toolPprComparison: "jar",
+  toolInvestmentTax: "etfbox",
   pageFireCalculator: "deckchair",
 };
 

@@ -1,0 +1,68 @@
+---
+// Prerendered worked example, method and coverage of the annual IRS settlement, on the guide
+// building blocks. The figures come from the calculator's own function (irsAnnualGuide.ts).
+import ToolGuide from "./ToolGuide.astro";
+import GuideFigures from "./GuideFigures.astro";
+import GuideFormula from "./GuideFormula.astro";
+import GuideTermList from "./GuideTermList.astro";
+import { buildIrsAnnualGuide } from "./irsAnnualGuide";
+import { IRS_ANNUAL_SOURCE_URLS } from "@/lib/calculators/irsAnnual";
+import type { Lang } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
+
+interface Props {
+  locale: Lang;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const k = (key: string) => `tools.irsAnnual.guide.${key}`;
+const guide = buildIrsAnnualGuide(locale);
+const sources = [
+  ["sourceArt25", IRS_ANNUAL_SOURCE_URLS.art25],
+  ["sourceArt68", IRS_ANNUAL_SOURCE_URLS.art68],
+  ["sourceArt68a", IRS_ANNUAL_SOURCE_URLS.art68a],
+  ["sourceArt70", IRS_ANNUAL_SOURCE_URLS.art70],
+  ["sourceArt78", IRS_ANNUAL_SOURCE_URLS.art78],
+  ["sourceArt78a", IRS_ANNUAL_SOURCE_URLS.art78a],
+  ["sourceArt78b", IRS_ANNUAL_SOURCE_URLS.art78b],
+  ["sourceArt78c", IRS_ANNUAL_SOURCE_URLS.art78c],
+  ["sourceArt78d", IRS_ANNUAL_SOURCE_URLS.art78d],
+  ["sourceArt78e", IRS_ANNUAL_SOURCE_URLS.art78e],
+  ["sourceArt78f", IRS_ANNUAL_SOURCE_URLS.art78f],
+  ["sourceArt83a", IRS_ANNUAL_SOURCE_URLS.art83a],
+  ["sourceArt84", IRS_ANNUAL_SOURCE_URLS.art84],
+  ["sourceIas", IRS_ANNUAL_SOURCE_URLS.ias],
+] as const;
+---
+
+<ToolGuide>
+  <section>
+    <h2>{t(k("exampleTitle"))}</h2>
+    <p>{t(k("example"), guide.values)}</p>
+    <GuideFigures items={guide.incomeFlow} operators={guide.incomeOperators} caption={t(k("exampleIncomeCaption"))} />
+    <GuideFigures items={guide.settlementFlow} operators={guide.settlementOperators} caption={t(k("exampleSettlementCaption"))} />
+  </section>
+  <section>
+    <h2>{t(k("methodTitle"))}</h2>
+    <GuideFormula lines={guide.formulas} label={t(k("methodFormulasLabel"))} />
+    <GuideTermList items={guide.notes} columns={1} />
+  </section>
+  <section>
+    <h2>{t(k("coverageTitle"))}</h2>
+    <p>{t(k("coverage"))}</p>
+    <h3 class="font-semibold text-foreground">{t(k("unsupportedTitle"))}</h3>
+    <ul class="list-disc space-y-2 pl-6">
+      {["unsupportedJoint", "unsupportedYouth", "unsupportedOtherIncome", "unsupportedDependants", "unsupportedBenefits", "unsupportedAccounts"].map((key) => <li>{t(k(key))}</li>)}
+    </ul>
+    <h3 class="font-semibold text-foreground">{t(k("sourcesTitle"))}</h3>
+    <ul class="list-disc space-y-2 pl-6">
+      {sources.map(([key, href]) => (
+        <li>
+          <a href={href} rel="noopener">{t(k(key))}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="text-sm">{t(k("reviewed"))}</p>
+  </section>
+</ToolGuide>

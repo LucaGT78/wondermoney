@@ -8,7 +8,7 @@ import { useProfile } from '@/features/self/use-self-resource'
 import { useServerBuildInfo } from '@/lib/server/use-instance'
 import { captureAnalyticsEvent } from '@/lib/telemetry/analytics'
 
-import { getRuntimeAppDisplayInfo } from './app-display-info'
+import { getRuntimeAppDisplayInfo, getRuntimeAppVersion } from './app-display-info'
 import {
   buildFeedbackMailDestination,
   buildSupportMailDestination,
@@ -19,7 +19,8 @@ import { MoreScreen } from './more-screen'
 import { openApprovedExternal } from './open-external'
 
 export function MoreRoute() {
-  const appInfo = getRuntimeAppDisplayInfo()
+  const appVersion = getRuntimeAppVersion()
+  const appInfo = getRuntimeAppDisplayInfo(appVersion)
   const router = useRouter()
   const { signOut } = useProductRuntime()
   const profile = useProfile()
@@ -31,6 +32,7 @@ export function MoreRoute() {
   return (
     <MoreScreen
       appInfo={appInfo}
+      appVersion={appVersion}
       serverInfo={serverInfo}
       email={profile.data?.profile.emailAddress}
       onLogout={signOut}

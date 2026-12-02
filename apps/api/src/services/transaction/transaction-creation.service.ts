@@ -22,7 +22,7 @@ import { TransactionAuditService } from '@service/transaction/transaction-audit.
 import { signTransactionAmount } from '@service/transaction/transaction-direction';
 import { transactionMerchantService } from '@service/transaction/transaction-merchant.service';
 import { applyUserCategorization } from '@service/transaction/user-categorization.service';
-import { InternalServerError, NotFoundError } from '@utils/errors';
+import { ConflictError, InternalServerError, NotFoundError } from '@utils/errors';
 import logger from '@utils/logger';
 import { addMoney } from '@utils/money';
 
@@ -192,6 +192,9 @@ class TransactionCreationService {
     );
     if (!account) {
       throw new InternalServerError(`Account not found: ${data.accountId}`);
+    }
+    if (account.closed) {
+      throw new ConflictError('This account is closed');
     }
 
     const transaction = new Transaction();
@@ -441,10 +444,12 @@ class TransactionCreationService {
 
     // A manual account's balance is the chain tail — it is derived, not provider-supplied. (A
     // bank-synced account is the other way round: see `recalculateChainFromAccountBalance`.)
-    account.balance = tail.balance;
-    account.appuserCurrencyBalance = tail.appuserCurrencyBalance;
-
-    await DI.em.flush();
+    // Flushed atomically with the newly created transaction in Phase 8 so a persist failure
+    // never leaves shifted future balances committed without the new row.
+    if (!isBankLinkedAccount(account)) {
+      account.balance = tail.balance;
+      account.appuserCurrencyBalance = tail.appuserCurrencyBalance;
+    }
   }
 }
 

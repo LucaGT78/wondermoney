@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Loan } from '@entity/Loan';
+import { LoanAdjustment } from '@entity/LoanAdjustment';
+import { LoanRatePeriod } from '@entity/LoanRatePeriod';
 import { LoanRepaymentLink } from '@entity/LoanRepaymentLink';
 import { Transaction } from '@entity/Transaction';
+import { LoanStatus } from '@service/loan/loan-types';
 
 const mocked = vi.hoisted(() => ({
   assign: vi.fn((target: Record<string, unknown>, patch: Record<string, unknown>) => Object.assign(target, patch)),
@@ -37,7 +40,7 @@ vi.mock('@validators/parser', () => ({
 }));
 
 import { mockReq, mockRes } from '../../__tests__/__helpers__/mock-request';
-import { linkLoanRepayment, updateLoanRepayment } from '../loan';
+import { deleteLoan, linkLoanRepayment, updateLoanRepayment } from '../loan';
 
 const APPUSER = { appuserKey: 1 };
 const TENANT = { tenantKey: 7 };
@@ -246,5 +249,62 @@ describe('loan repayment mutation scoping and allocation validation', () => {
       status: 400,
     });
     expect(mocked.persist).not.toHaveBeenCalled();
+  });
+
+  it.each([LoanStatus.CLOSED, LoanStatus.PAID_OFF])('rejects linking or updating a repayment on a %s loan', async (status) => {
+    mocked.findOne.mockResolvedValueOnce(makeLoan({ status }));
+    await expect(linkLoanRepayment(makeRequest(), mockRes())).rejects.toMatchObject({
+      message: 'Cannot modify a closed or paid-off loan',
+      status: 409,
+    });
+
+    mocked.findOne.mockResolvedValueOnce(makeLoan({ status }));
+    await expect(updateLoanRepayment(makeRequest({ body: {} }), mockRes())).rejects.toMatchObject({
+      message: 'Cannot modify a closed or paid-off loan',
+      status: 409,
+    });
+    expect(mocked.persist).not.toHaveBeenCalled();
+  });
+
+  it('rejects linking a transaction that is already linked to another loan in the tenant', async () => {
+    const otherLoanLink = makeRepayment({ loanKey: makeLoan({ loanKey: 99 }) });
+    setupLinkPath({ duplicate: otherLoanLink });
+
+    await expect(linkLoanRepayment(makeRequest(), mockRes())).rejects.toMatchObject({
+      message: 'Repayment already linked',
+      status: 409,
+    });
+    expect(mocked.findOne).toHaveBeenNthCalledWith(3, LoanRepaymentLink, {
+      deletedAt: undefined,
+      tenantKey: TENANT.tenantKey,
+      transactionKey: expect.objectContaining({ transactionKey: 22 }),
+    });
+    expect(mocked.persist).not.toHaveBeenCalled();
+  });
+
+  it('soft-deletes repayment links, adjustments, and rate periods when deleting a loan', async () => {
+    const loan = { ...makeLoan(), deletedAt: undefined as Date | undefined };
+    const repayment = { deletedAt: undefined as Date | undefined, loanRepaymentLinkKey: 1 };
+    const adjustment = { deletedAt: undefined as Date | undefined, loanAdjustmentKey: 2 };
+    const ratePeriod = { deletedAt: undefined as Date | undefined, loanRatePeriodKey: 3 };
+    mocked.findOne.mockResolvedValueOnce(loan);
+    mocked.find.mockReset();
+    mocked.find.mockImplementation((entity: unknown) => {
+      if (entity === LoanRepaymentLink) return Promise.resolve([repayment]);
+      if (entity === LoanAdjustment) return Promise.resolve([adjustment]);
+      if (entity === LoanRatePeriod) return Promise.resolve([ratePeriod]);
+      return Promise.resolve([]);
+    });
+
+    const sendStatus = vi.fn();
+    await deleteLoan(makeRequest(), mockRes({ sendStatus }));
+
+    expect(sendStatus).toHaveBeenCalledWith(204);
+    expect(loan.deletedAt).toBeInstanceOf(Date);
+    expect(repayment.deletedAt).toBe(loan.deletedAt);
+    expect(adjustment.deletedAt).toBe(loan.deletedAt);
+    expect(ratePeriod.deletedAt).toBe(loan.deletedAt);
+    expect(mocked.persist).toHaveBeenCalledWith([loan, repayment, adjustment, ratePeriod]);
+    expect(mocked.flush).toHaveBeenCalledTimes(1);
   });
 });

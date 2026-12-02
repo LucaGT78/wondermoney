@@ -112,12 +112,16 @@ export async function unlinkRequisition(req: Request, res: Response, next: NextF
   // Owner + tenant + active predicate. A connection created in a
   // different tenant context (legacy or cross-tenant account) is not visible
   // here even if the appuserKey matches.
-  const connection = await DI.em.findOne(EnableBankingConnection, {
-    appuserKey: user,
-    deletedAt: undefined,
-    enableBankingConnectionKey: requisitionId,
-    tenantKey: req.tenant,
-  });
+  const connection = await DI.em.findOne(
+    EnableBankingConnection,
+    {
+      appuserKey: user,
+      deletedAt: undefined,
+      enableBankingConnectionKey: requisitionId,
+      tenantKey: req.tenant,
+    },
+    { populate: ['bankConnectionKey'] },
+  );
   if (!connection) {
     // Idempotent delete: a duplicate/retried unlink request (double-click, client
     // retry, or a connection already revoked at the bank) can race the first
@@ -137,7 +141,14 @@ export async function unlinkRequisition(req: Request, res: Response, next: NextF
     next(new NotFoundError(`Connection ${requisitionId} not found`));
     return;
   }
-  connection.deletedAt = new Date();
+  const now = new Date();
+  connection.deletedAt = now;
+  // Soft-delete the paired provider-agnostic BankConnection too so the auto-sync scheduler
+  // and admin health stop syncing/counting the unlinked connection (matching disconnectSimplefin).
+  if (connection.bankConnectionKey && !connection.bankConnectionKey.deletedAt) {
+    connection.bankConnectionKey.deletedAt = now;
+    DI.em.persist(connection.bankConnectionKey);
+  }
   await DI.em.persist(connection).flush();
 
   return res.sendStatus(200);

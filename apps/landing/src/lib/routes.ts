@@ -554,6 +554,14 @@ const ROUTE_SLUGS = {
 		de: "irs-quellensteuer-tabellen-portugal",
 		it: "tabelle-ritenuta-irs-portogallo",
 	},
+	toolIrsAnnual: {
+		pt: "simulador-irs-anual",
+		en: "portugal-annual-irs-calculator",
+		es: "simulador-irs-anual-portugal",
+		fr: "simulateur-irs-annuel-portugal",
+		de: "irs-jahresausgleich-portugal",
+		it: "simulatore-irs-annuale-portogallo",
+	},
 	toolUnemploymentBenefit: {
 		pt: "simulador-subsidio-desemprego",
 		en: "portugal-unemployment-benefit-calculator",
@@ -674,6 +682,14 @@ const ROUTE_SLUGS = {
 		de: "ppr-vergleich-portugal",
 		it: "confronto-ppr-portogallo",
 	},
+	toolRentUpdate: {
+		pt: "simulador-atualizacao-rendas",
+		en: "portugal-rent-update-calculator",
+		es: "calculadora-actualizacion-rentas-portugal",
+		fr: "calculateur-revalorisation-loyer-portugal",
+		de: "mietanpassung-rechner-portugal",
+		it: "calcolatore-aggiornamento-affitto-portogallo",
+	},
 	toolStatePension: {
 		pt: "simulador-pensao-reforma",
 		en: "portugal-state-pension-calculator",
@@ -681,6 +697,14 @@ const ROUTE_SLUGS = {
 		fr: "calculateur-pension-retraite-portugal",
 		de: "rentenrechner-portugal",
 		it: "calcolatore-pensione-vecchiaia-portogallo",
+	},
+	toolInvestmentTax: {
+		pt: "simulador-imposto-mais-valias-acoes-etfs",
+		en: "portugal-shares-etf-capital-gains-calculator",
+		es: "calculadora-plusvalias-acciones-etf-portugal",
+		fr: "calculateur-plus-values-actions-etf-portugal",
+		de: "aktien-etf-veraeusserungsgewinn-rechner-portugal",
+		it: "calcolatore-plusvalenze-azioni-etf-portogallo",
 	},
 	pagePersonalFinanceApp: {
 		pt: "app-de-financas-pessoais",
@@ -857,6 +881,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolChristmasAllowance",
 	"toolHolidayAllowance",
 	"toolWithholdingTables",
+	"toolIrsAnnual",
 	"toolUnemploymentBenefit",
 	"toolSickPay",
 	"toolDismissalCompensation",
@@ -875,6 +900,8 @@ export const TOOL_ROUTE_IDS = [
 	"toolRemuneratedAccounts",
 	"toolBrokerFees",
 	"toolPprComparison",
+	"toolRentUpdate",
+	"toolInvestmentTax",
 ] as const satisfies ReadonlyArray<RouteId>
 
 export type ToolRouteId = (typeof TOOL_ROUTE_IDS)[number]
@@ -1222,6 +1249,11 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	"irs-withholding-tables": "toolWithholdingTables",
 	"tabelas-de-irs": "toolWithholdingTables",
 	"tabelas-irs": "toolWithholdingTables",
+	toolirsannual: "toolIrsAnnual",
+	"irs-annual-calculator": "toolIrsAnnual",
+	"irs-refund-calculator": "toolIrsAnnual",
+	"irs-anual": "toolIrsAnnual",
+	"reembolso-de-irs": "toolIrsAnnual",
 	toolunemploymentbenefit: "toolUnemploymentBenefit",
 	"unemployment-benefit-calculator": "toolUnemploymentBenefit",
 	"unemployment-benefit": "toolUnemploymentBenefit",
@@ -1281,6 +1313,16 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	toolgoldprice: "toolGoldPrice",
 	"gold-price": "toolGoldPrice",
 	"preco-do-ouro": "toolGoldPrice",
+	toolrentupdate: "toolRentUpdate",
+	"rent-update-calculator": "toolRentUpdate",
+	"rent-increase-calculator": "toolRentUpdate",
+	"atualizacao-de-rendas": "toolRentUpdate",
+	"aumento-da-renda": "toolRentUpdate",
+	toolinvestmenttax: "toolInvestmentTax",
+	"shares-etf-tax": "toolInvestmentTax",
+	"investment-tax": "toolInvestmentTax",
+	"imposto-acoes-etfs": "toolInvestmentTax",
+	"mais-valias-acoes-etfs": "toolInvestmentTax",
 }
 
 function normalizeRouteLookupKey(value: string): string {

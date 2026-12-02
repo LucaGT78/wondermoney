@@ -82,13 +82,15 @@ describe('queue depth monitor', () => {
     expect(summary.stalled).toEqual([]);
   });
 
-  it('counts retry jobs as a backlog but not active ones (the query excludes them)', async () => {
+  it('counts due retry jobs as a backlog while excluding active and not-yet-due deferred jobs', async () => {
     const execute = vi.fn().mockResolvedValue([]);
     await handleQueueDepthMonitorJob({ execute, logger: silentLogger, now: () => NOW, schema: 'pgboss' });
     const sql = execute.mock.calls[0]?.[0] as string;
     expect(sql).toContain(`'created'`);
     expect(sql).toContain(`'retry'`);
     expect(sql).not.toContain(`'active'`);
+    expect(sql).toContain(`"start_after" <= now()`);
+    expect(sql).toContain(`min("start_after")`);
   });
 
   it('rejects a schema name that is not a bare identifier', () => {

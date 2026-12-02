@@ -349,6 +349,32 @@ describe('positions import', () => {
     await expect(lotsOf(picked)).resolves.toMatchObject({ openCostBasis: 100, openQuantity: 4 });
   });
 
+  it('refuses row inclusion edits after a partial positions session has been finalized', async () => {
+    const traded = await addAsset('TRD2', 'US0000000015');
+    const fresh = await addAsset('NEW2', 'US0000000016');
+    await buy(traded, '2023-06-01', 1, 10);
+    const csv = csvOf(['Symbol', 'ISIN', 'Quantity', 'Average cost', 'Currency', 'Acquired'], [
+      ['TRD2', traded.isin ?? '', 5, 20, 'USD', '2024-01-02'],
+      ['NEW2', fresh.isin ?? '', 3, 50, 'USD', '2024-01-02'],
+    ]);
+    const importSessionId = await startSession(csv);
+    await mapColumns(importSessionId, csv);
+    const finalized = await finalize(importSessionId);
+    expect(finalized.status).toBe(PortfolioImportSessionStatus.PARTIAL);
+
+    const rows = await rowsOf(importSessionId);
+    const skippedRow = rows.find((row) => row.status === PortfolioImportRowStatus.SKIPPED);
+    expect(skippedRow).toBeDefined();
+    if (!skippedRow) throw new Error('Expected skipped row');
+
+    await expect(updatePositionRowInclusion({
+      appuser: setup.appuser,
+      importSessionId,
+      rows: [{ include: true, rowId: skippedRow.portfolioImportRowKey }],
+      tenant: tenant(),
+    })).rejects.toThrow(/cannot be changed/i);
+  });
+
   describe('tenancy', () => {
     it("does not let another household open, review or include rows of the session", async () => {
       await addAsset('OWN', 'US0000000007');

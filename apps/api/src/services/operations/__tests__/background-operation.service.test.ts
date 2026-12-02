@@ -368,8 +368,40 @@ describe('background operation service', () => {
 
     await service.markRecoveryNeedsAction({ correlationId: 'cid', expectedQueueJobId: null, expectedStatus: BackgroundOperationStatus.QUEUED, staleBefore: new Date('2026-01-01T00:00:00Z') }, 'recovery:completed', 'recovery:completed');
     expect(execute).toHaveBeenCalledWith(expect.stringContaining("queue_provider = ?"), expect.any(Array));
+    expect(execute).toHaveBeenCalledWith(expect.stringContaining('finished_at = NOW()'), expect.any(Array));
     expect(execute).toHaveBeenCalledWith(expect.not.stringContaining("stage = ?"), expect.any(Array));
     expect(execute).toHaveBeenCalledWith(expect.not.stringContaining('retryable = TRUE'), expect.any(Array));
+  });
+
+  it('sets finished_at on every terminal needs_action helper', async () => {
+    const execute = vi.fn().mockResolvedValue([{ background_operation_key: 1 }]);
+    em.getConnection.mockReturnValue({ execute });
+
+    await service.markAdminRetryNeedsAction('cid');
+    await service.markClaimedRecoveryNeedsAction('cid', 'tok', 'err');
+    await service.markNeedsAction('cid', 'err');
+
+    for (const [sql] of execute.mock.calls as [string][]) {
+      expect(sql).toContain('finished_at = NOW()');
+    }
+  });
+
+  it('accepts an admin retry when a fast worker already claimed the new job before attach', async () => {
+    const execute = vi.fn()
+      .mockResolvedValueOnce([{ background_operation_key: 1 }]) // claimAdminRetry
+      .mockResolvedValueOnce([]); // attachAdminRetryQueueJob sees row already running
+    em.getConnection.mockReturnValue({ execute });
+    em.findOne
+      .mockResolvedValueOnce({ correlationId: 'cid', operationType: 'foundation.health-check', retryable: true, status: BackgroundOperationStatus.FAILED })
+      .mockResolvedValueOnce({ correlationId: 'cid', operationType: 'foundation.health-check', queueJobId: 'job-fast-worker', retryable: true, status: BackgroundOperationStatus.RUNNING });
+    boss.findJobs.mockResolvedValueOnce([]);
+    boss.send.mockResolvedValueOnce('job-fast-worker');
+
+    await expect(service.retryAdminOperation('cid')).resolves.toMatchObject({
+      jobId: 'job-fast-worker',
+      operation: expect.objectContaining({ queueJobId: 'job-fast-worker', status: BackgroundOperationStatus.RUNNING }),
+    });
+    expect(execute).not.toHaveBeenCalledWith(expect.stringContaining("status = 'needs_action'"), expect.any(Array));
   });
 
   it('releases only the matching queued no-job recovery claim for retry', async () => {

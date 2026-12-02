@@ -116,9 +116,11 @@ function isInUserCurrency(row: ChainRow): boolean {
   return row.settlementCurrencyKey != null && row.settlementCurrencyKey.currencyKey === row.appuserCurrencyKey?.currencyKey;
 }
 
-/** Not linked to a bank: its balance is the chain tail, not a provider figure. */
-export function isManualAccount(account: Pick<Account, 'enableBankingConnectionKey' | 'nordigenRequisitionKey'>): boolean {
-  return account.enableBankingConnectionKey == null && account.nordigenRequisitionKey == null;
+/** Not linked to any bank provider: its balance is the chain tail, not a provider figure. */
+export function isManualAccount(
+  account: Partial<Pick<Account, 'bankConnectionKey'>> & Pick<Account, 'enableBankingConnectionKey' | 'nordigenRequisitionKey'>,
+): boolean {
+  return account.bankConnectionKey == null && account.enableBankingConnectionKey == null && account.nordigenRequisitionKey == null;
 }
 
 /**
@@ -126,11 +128,10 @@ export function isManualAccount(account: Pick<Account, 'enableBankingConnectionK
  * provider-agnostic `bankConnectionKey` (the only one a SimpleFIN account has). Its balance is the
  * bank's, so its chain is rebuilt backwards from `account.balance`, and while it has none nothing
  * stands in for it. A manual or imported account is the opposite: its chain runs forwards from
- * `openingBalance`. The chain code decides with this, not `isManualAccount`, which predates
- * `bankConnectionKey` and reads a SimpleFIN account as manual.
+ * `openingBalance`.
  */
 export function isBankLinkedAccount(account: Pick<Account, 'bankConnectionKey' | 'enableBankingConnectionKey' | 'nordigenRequisitionKey'>): boolean {
-  return !isManualAccount(account) || account.bankConnectionKey != null;
+  return !isManualAccount(account);
 }
 
 /** True when a row's settlement has actually happened, so it belongs in the chain. */

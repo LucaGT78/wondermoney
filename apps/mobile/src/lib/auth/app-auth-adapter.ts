@@ -267,10 +267,14 @@ export function createAppAuthAdapter(
       // here raced the bootstrap and, because any auth event supersedes the
       // bootstrap result, decided the cold-start state from this path instead.
       let subscribed = false
+      let active = true
+      let signalSeq = 0
       const listener = () => {
-        if (!subscribed) return
+        if (!subscribed || !active) return
+        const seq = ++signalSeq
         void sessionResult()
           .then(({ data, error }) => {
+            if (!active || seq !== signalSeq) return
             // A failed lookup (offline, server down, keychain read failure) says
             // nothing about the session. Reporting it as `null` signed the user
             // out on any transient error; keep the current state instead and let
@@ -286,10 +290,10 @@ export function createAppAuthAdapter(
         data: {
           subscription: {
             unsubscribe: () => {
-              // better-auth's store has no per-listener removal; the lifecycle
-              // only ever holds one subscription for its lifetime, and a stale
-              // callback after dispose is harmless (the lifecycle guards on
-              // `disposed` before setting state).
+              // better-auth's store has no per-listener removal; suppress any
+              // subsequent signals and in-flight resolutions from this subscription.
+              active = false
+              signalSeq += 1
             },
           },
         },

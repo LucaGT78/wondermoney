@@ -1,7 +1,8 @@
 import { BankConnection, BankConnectionStatus } from '@entity/BankConnection';
+import { EnableBankingConnection, EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
 import { DEFAULT_ACCOUNT_SYNC_INTERVAL_HOURS } from '@service/account/account-sync-interval';
 
-import { bankConnectionRef, getBankProvider } from './registry';
+import { bankConnectionRef, ENABLE_BANKING_PROVIDER_ID, getBankProvider } from './registry';
 import type { BankProvider } from './types';
 
 /**
@@ -47,10 +48,17 @@ export class BankConnectionSyncState {
     const status = await provider.getSessionStatus(bankConnectionRef(connection));
     if (status === 'active') return 'active';
     if (status === 'ended') {
+      let dirty = false;
       if (connection.status === BankConnectionStatus.LINKED) {
         connection.status = BankConnectionStatus.EXPIRED;
-        await em.flush();
+        dirty = true;
       }
+      const mirror = await this.enableBankingMirror(em, connection);
+      if (mirror?.status === EnableBankingConnectionStatus.LINKED) {
+        mirror.status = EnableBankingConnectionStatus.EXPIRED;
+        dirty = true;
+      }
+      if (dirty) await em.flush();
       return 'ended';
     }
     return 'unknown';
@@ -63,7 +71,10 @@ export class BankConnectionSyncState {
     if (!connection) return undefined;
     const seconds = Math.min(retryAfterSeconds ?? DEFAULT_ACCOUNT_SYNC_INTERVAL_HOURS * 60 * 60, MAX_DEFER_SECONDS);
     const now = (this.deps.now ?? (() => new Date()))();
-    connection.nextEligibleSyncAt = new Date(now.getTime() + seconds * 1000);
+    const nextEligibleSyncAt = new Date(now.getTime() + seconds * 1000);
+    connection.nextEligibleSyncAt = nextEligibleSyncAt;
+    const mirror = await this.enableBankingMirror(em, connection);
+    if (mirror) mirror.nextEligibleSyncAt = nextEligibleSyncAt;
     await em.flush();
     return connection.nextEligibleSyncAt;
   }
@@ -77,7 +88,10 @@ export class BankConnectionSyncState {
     const em = await this.em();
     const connection = await em.findOne(BankConnection, { bankConnectionKey, deletedAt: undefined });
     if (!connection) return undefined;
-    connection.lastSyncAttemptAt = (this.deps.now ?? (() => new Date()))();
+    const attemptedAt = (this.deps.now ?? (() => new Date()))();
+    connection.lastSyncAttemptAt = attemptedAt;
+    const mirror = await this.enableBankingMirror(em, connection);
+    if (mirror) mirror.lastSyncAttemptAt = attemptedAt;
     await em.flush();
     return connection.lastSyncAttemptAt;
   }
@@ -86,6 +100,15 @@ export class BankConnectionSyncState {
     if (this.deps.em) return this.deps.em();
     const { DI } = await import('@app/database/di');
     return DI.em.fork();
+  }
+
+  /**
+   * Keeps the paired `EnableBankingConnection` row in step while UI, sync history, and alert
+   * queries still read its `status`, `nextEligibleSyncAt`, and `lastSyncAttemptAt`.
+   */
+  private async enableBankingMirror(em: SyncStateEm, connection: BankConnection): Promise<EnableBankingConnection | null> {
+    if (connection.provider !== ENABLE_BANKING_PROVIDER_ID) return null;
+    return em.findOne(EnableBankingConnection, { bankConnectionKey: connection.bankConnectionKey, deletedAt: undefined });
   }
 }
 

@@ -3,19 +3,22 @@ import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
 import {
-  PURCHASE_TAXES_EXAMPLE,
-  PURCHASE_TAXES_LIMITS,
+  HOME_PURCHASE_COSTS,
+  HOME_PURCHASE_EXAMPLE,
+  HOME_PURCHASE_LIMITS,
   PURCHASE_TAXES_TABLE,
   REGIONS,
   USES,
   YOUNG_LIMITS,
-  computePurchaseTaxes,
-  type PurchaseTaxesNumberField,
+  computeHomePurchaseCash,
+  type HomePurchaseInput,
+  type HomePurchaseNumberField,
 } from "@/lib/calculators/purchaseTaxes";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney, formatPercent } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
+import { toLocalizedPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 const k = (key: string) => `tools.purchaseTaxes.${key}`;
@@ -30,34 +33,49 @@ export default function PurchaseTaxesCalculatorComp({ locale }: { locale: Lang }
 
 function PurchaseTaxesCalculator() {
   const { t, locale } = useTranslations();
-  const [input, setInput] = useState(PURCHASE_TAXES_EXAMPLE);
+  const [input, setInput] = useState<HomePurchaseInput>(HOME_PURCHASE_EXAMPLE);
+  /** A full cash purchase: the down payment is the price and there is no bank and no mortgage. */
+  const [cashPurchase, setCashPurchase] = useState(false);
   const used = useRef(false);
-  const calculation = computePurchaseTaxes(input);
+  const effective = cashPurchase ? { ...input, downPayment: input.price } : input;
+  const calculation = computeHomePurchaseCash(effective);
   const valid = calculation.ok;
   const money = (value: number) => formatMoney(locale, value, { decimals: 2 });
+  const euros = (value: number) => formatMoney(locale, value, { decimals: 0 });
+  // The published emoluments and charge defaults, so the help texts cannot drift from the data.
+  const costValues = {
+    registration: euros(HOME_PURCHASE_COSTS.registration.purchase),
+    mortgageRegistration: euros(HOME_PURCHASE_COSTS.registration.mortgage),
+    registrationBoth: euros(
+      HOME_PURCHASE_COSTS.registration.purchase + HOME_PURCHASE_COSTS.registration.mortgage,
+    ),
+    dossier: euros(HOME_PURCHASE_COSTS.bankCharges.dossier),
+    appraisalFee: euros(HOME_PURCHASE_COSTS.bankCharges.appraisal),
+    otherCharges: euros(HOME_PURCHASE_COSTS.bankCharges.other),
+  };
 
   useEffect(() => {
-    if (input === PURCHASE_TAXES_EXAMPLE || !valid || used.current) return;
+    if (effective === HOME_PURCHASE_EXAMPLE || !valid || used.current) return;
     used.current = true;
     pushGtmEvent({ event: "tool_used", tool: "purchase_taxes", page_type: getPageType() });
-  }, [input, valid]);
+  }, [effective, valid]);
 
-  const field = (id: PurchaseTaxesNumberField) => {
+  const field = (id: HomePurchaseNumberField) => {
     const error = calculation.ok ? undefined : calculation.errors[id];
     return (
       <CalculatorInput
         key={id}
         id={`purchaseTaxes-${id}`}
         label={t(k(`fields.${id}`))}
-        helpText={t(k(`help.${id}`))}
+        helpText={t(k(`help.${id}`), costValues)}
         value={input[id]}
         onChange={(value) => setInput((current) => ({ ...current, [id]: value }))}
         min={0}
-        max={PURCHASE_TAXES_LIMITS[id]}
+        max={HOME_PURCHASE_LIMITS[id]}
         step={1}
         prefix="€"
         error={error
-          ? t(k(`errors.${error}`), { max: formatMoney(locale, PURCHASE_TAXES_LIMITS[id], { decimals: 0 }) })
+          ? t(k(`errors.${error}`), { max: formatMoney(locale, HOME_PURCHASE_LIMITS[id], { decimals: 0 }) })
           : undefined}
       />
     );
@@ -96,7 +114,30 @@ function PurchaseTaxesCalculator() {
         <div className="border-t border-border pt-5">
           <fieldset className="space-y-4">
             <legend className="mb-3 text-lg font-semibold">{t(k("financingTitle"))}</legend>
-            {field("loan")}
+            <label className="flex items-start gap-3 text-sm font-medium text-foreground">
+              <input
+                type="checkbox"
+                id="purchaseTaxes-cashPurchase"
+                checked={cashPurchase}
+                onChange={(event) => setCashPurchase(event.target.checked)}
+                className="mt-1 h-4 w-4"
+              />
+              <span>{t(k("fields.cashPurchase"))}</span>
+            </label>
+            <p className="text-xs text-muted-foreground">{t(k("help.cashPurchase"))}</p>
+            {!cashPurchase && field("downPayment")}
+            {field("valuation")}
+          </fieldset>
+        </div>
+        <div className="border-t border-border pt-5">
+          <fieldset className="space-y-4">
+            <legend className="mb-3 text-lg font-semibold">{t(k("chargesTitle"))}</legend>
+            <p className="text-xs text-muted-foreground">{t(k("chargesNote"))}</p>
+            {field("registration")}
+            {!cashPurchase && field("mortgageRegistration")}
+            {!cashPurchase && field("dossier")}
+            {!cashPurchase && field("appraisalFee")}
+            {!cashPurchase && field("otherCharges")}
           </fieldset>
         </div>
         <div className="border-t border-border pt-5">
@@ -126,20 +167,61 @@ function PurchaseTaxesCalculator() {
         {!result && <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>}
         {result && (
           <>
+            {!cashPurchase && (
             <div>
+              <h2 className="mb-3 text-lg font-semibold">{t(k("result.financedTitle"))}</h2>
               <CalculatorResult
                 items={[
-                  { label: t(k("result.total")), value: money(result.total), highlight: true, id: "purchaseTaxes-total" },
+                  { label: t(k("result.total")), value: money(result.totalFinanced), highlight: true, id: "purchaseTaxes-total" },
+                  { label: t(k("result.downPayment")), value: money(result.downPayment) },
                   { label: t(k("result.reference")), value: money(result.reference) },
                   { label: t(k("result.imt")), value: money(result.imt) },
                   { label: t(k("result.stampPurchase")), value: money(result.stampPurchase) },
-                  ...(input.loan > 0
-                    ? [{ label: t(k("result.stampLoan")), value: money(result.stampLoan) }]
+                  ...(result.loan > 0 ? [{ label: t(k("result.stampLoan")), value: money(result.stampLoan) }] : []),
+                  { label: t(k("result.taxesTotal")), value: money(result.taxesTotal) },
+                  { label: t(k("result.registration")), value: money(result.registration) },
+                  ...(result.mortgageRegistration > 0
+                    ? [{ label: t(k("result.mortgageRegistration")), value: money(result.mortgageRegistration) }]
+                    : []),
+                  ...(result.loan > 0
+                    ? [
+                        { label: t(k("result.dossier")), value: money(result.dossier) },
+                        { label: t(k("result.appraisalFee")), value: money(result.appraisalFee) },
+                        { label: t(k("result.otherCharges")), value: money(result.otherCharges) },
+                        { label: t(k("result.stampOnCommissions")), value: money(result.stampOnCommissions) },
+                      ]
                     : []),
                 ]}
               />
               <p className="mt-2 text-sm text-muted-foreground">
-                {t(k("result.effectiveRate"), { rate: formatPercent(locale, result.effectiveRate, { decimals: 2 }) })}
+                {t(k("result.beyondFinanced"), { amount: money(result.beyondFinanced) })}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t(k("result.effectiveRate"), { rate: formatPercent(locale, result.taxRate, { decimals: 2 }) })}
+              </p>
+              {result.loan > 0 && (
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {t(k("result.ltv"), { rate: formatPercent(locale, result.ltv, { decimals: 1 }) })}
+                </p>
+              )}
+              {result.appraisalBelowPrice && (
+                <p className="mt-1 text-sm text-muted-foreground">{t(k("result.appraisalBelow"))}</p>
+              )}
+            </div>
+            )}
+            <div className={cashPurchase ? "" : "border-t border-border pt-5"}>
+              <h2 className="mb-3 text-lg font-semibold">{t(k("result.cashTitle"))}</h2>
+              <CalculatorResult
+                items={[
+                  { label: t(k("result.cashTotal")), value: money(result.totalCash), highlight: true, id: "purchaseTaxes-cash-total" },
+                  { label: t(k("result.price")), value: money(input.price) },
+                  { label: t(k("result.imt")), value: money(result.imtCash) },
+                  { label: t(k("result.stampPurchase")), value: money(result.stampPurchaseCash) },
+                  { label: t(k("result.registration")), value: money(result.registration) },
+                ]}
+              />
+              <p className="mt-2 text-sm text-muted-foreground">
+                {t(k("result.beyondCash"), { amount: money(result.beyondCash) })}
               </p>
             </div>
             {result.exemption !== "none" && (
@@ -152,16 +234,36 @@ function PurchaseTaxesCalculator() {
             {input.young && own && result.exemption === "none" && (
               <p className="text-sm text-muted-foreground">{t(k("result.exemptNone"), youngValues)}</p>
             )}
+            <div className="border-t border-border pt-4">
+              <h2 className="text-sm font-semibold text-foreground">{t(k("result.nextStepsTitle"))}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                <a
+                  href={toLocalizedPath("toolYouthMortgage", locale)}
+                  className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+                >
+                  {t(k("result.nextStepYouth"))}
+                </a>
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                <a
+                  href={toLocalizedPath("toolSavingsGoal", locale)}
+                  className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+                >
+                  {t(k("result.nextStepSavingsGoal"))}
+                </a>
+              </p>
+            </div>
             <p className="text-xs text-muted-foreground">
               {t(k("result.tableNote"), {
                 year: String(PURCHASE_TAXES_TABLE.year),
                 date: PURCHASE_TAXES_TABLE.reviewedOn,
+                chargesDate: HOME_PURCHASE_COSTS.reviewedOn,
               })}
             </p>
           </>
         )}
         <p className="sr-only" aria-live="polite" aria-atomic="true">
-          {result ? `${t(k("result.total"))}: ${money(result.total)}` : ""}
+          {result ? `${t(k("result.total"))}: ${money(result.totalFinanced)}` : ""}
         </p>
       </div>
     </CalculatorLayout>

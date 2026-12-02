@@ -216,14 +216,22 @@ async function retireEmptiedConnections(em: EntityManagerLike, connection: Enabl
   for (const enableBankingConnectionKey of connectionKeys) {
     const remaining = await em.count(Account, { deletedAt: undefined, enableBankingConnectionKey });
     if (remaining > 0) continue;
-    const previous = await em.findOne(EnableBankingConnection, {
-      appuserKey: connection.appuserKey,
-      deletedAt: undefined,
-      enableBankingConnectionKey,
-      tenantKey: connection.tenantKey,
-    });
+    const previous = await em.findOne(
+      EnableBankingConnection,
+      {
+        appuserKey: connection.appuserKey,
+        deletedAt: undefined,
+        enableBankingConnectionKey,
+        tenantKey: connection.tenantKey,
+      },
+      { populate: ['bankConnectionKey'] },
+    );
     if (!previous) continue;
-    previous.deletedAt = new Date();
+    const now = new Date();
+    previous.deletedAt = now;
+    if (previous.bankConnectionKey && !previous.bankConnectionKey.deletedAt) {
+      previous.bankConnectionKey.deletedAt = now;
+    }
     retired += 1;
   }
   if (retired > 0) {

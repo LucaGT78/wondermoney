@@ -1,6 +1,7 @@
 import * as SecureStore from 'expo-secure-store'
 import { z } from 'zod'
 
+import { isValidApiBaseUrl } from '@/lib/api/fetch-transport'
 import { knownValues, tolerantEnum } from '@/lib/api/runtime-schema'
 
 /**
@@ -31,9 +32,9 @@ export function normalizeServerUrl(input: string): string | null {
   const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
   try {
     const url = new URL(withScheme)
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+    if (!isValidApiBaseUrl(withScheme)) return null
     if (!url.hostname.includes('.') && url.hostname !== 'localhost' && !/^\d+\.\d+\.\d+\.\d+$/.test(url.hostname)) return null
-    return `${url.origin}${url.pathname}`.replace(/\/+$/, '')
+    return url.origin
   } catch {
     return null
   }

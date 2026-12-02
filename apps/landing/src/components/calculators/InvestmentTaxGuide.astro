@@ -1,0 +1,68 @@
+---
+// Prerendered worked example and method for the shares and ETF tax calculator, on the guide
+// building blocks. The figures come from the same function the calculator runs
+// (investmentTaxGuide.ts).
+import ToolGuide from "./ToolGuide.astro";
+import GuideFigures from "./GuideFigures.astro";
+import GuideFormula from "./GuideFormula.astro";
+import GuideTermList from "./GuideTermList.astro";
+import { buildInvestmentTaxGuide } from "./investmentTaxGuide";
+import { INVESTMENT_TAX } from "@/lib/calculators/investmentTax";
+import type { Lang } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
+
+interface Props {
+  locale: Lang;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const k = (key: string) => `tools.investmentTax.guide.${key}`;
+const guide = buildInvestmentTaxGuide(locale);
+const { values } = guide;
+const sources = [
+  ["sourceGains", INVESTMENT_TAX.sources.gains],
+  ["sourceRealisation", INVESTMENT_TAX.sources.realisation],
+  ["sourceAcquisition", INVESTMENT_TAX.sources.acquisition],
+  ["sourceBalance", INVESTMENT_TAX.sources.balance],
+  ["sourceExpenses", INVESTMENT_TAX.sources.expenses],
+  ["sourceLosses", INVESTMENT_TAX.sources.losses],
+  ["sourceRates", INVESTMENT_TAX.sources.rates],
+  ["sourceBrackets", INVESTMENT_TAX.sources.brackets],
+  ["sourceSurcharge", INVESTMENT_TAX.sources.surcharge],
+  ["sourcePayment", INVESTMENT_TAX.sources.payment],
+  ["sourceAnexoG", INVESTMENT_TAX.sources.anexoG],
+  ["sourceOficio", INVESTMENT_TAX.sources.oficio],
+  ["sourceGuide", INVESTMENT_TAX.sources.guide],
+] as const;
+---
+
+<ToolGuide>
+  <section>
+    <h2>{t(k("exampleTitle"))}</h2>
+    <p>{t(k("example"), values)}</p>
+    <GuideFigures items={guide.balance} operators={["−", "="]} />
+    <GuideFigures items={guide.build} operators={["−", "−", "="]} />
+    <GuideFigures variant="grid" items={guide.compare} />
+    <p class="text-sm">{t(k("exampleNote"), values)}</p>
+  </section>
+
+  <section>
+    <h2>{t(k("methodTitle"))}</h2>
+    <GuideFormula lines={guide.formulas} label={t(k("formulasLabel"))} />
+    <GuideTermList items={guide.notes} />
+    <h3 class="font-semibold text-foreground">{t(k("scopeTitle"))}</h3>
+    <GuideTermList items={guide.scope} />
+    <h3 class="font-semibold text-foreground">{t(k("assumptionsTitle"))}</h3>
+    <GuideTermList items={guide.assumptions} />
+    <h3 class="font-semibold text-foreground">{t(k("sourcesTitle"))}</h3>
+    <ul class="list-disc space-y-2 pl-6">
+      {sources.map(([key, href]) => (
+        <li>
+          <a href={href} rel="noopener">{t(k(key), values)}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="text-sm">{t(k("reviewed"), values)}</p>
+  </section>
+</ToolGuide>

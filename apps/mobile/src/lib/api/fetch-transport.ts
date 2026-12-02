@@ -25,6 +25,16 @@ const parseBaseUrl = (value: string): URL => {
   }
 }
 
+/** True when `value` is accepted by `createFetchTransport` (http/https origin, no path/credentials/query/hash). */
+export const isValidApiBaseUrl = (value: string): boolean => {
+  try {
+    parseBaseUrl(value)
+    return true
+  } catch {
+    return false
+  }
+}
+
 const endpointUrl = (baseUrl: URL, path: unknown): URL => {
   if (typeof path !== 'string' || !path.startsWith('/v1/') || path.includes('#') || path.includes('\\')) {
     throw invalidEndpointPath()

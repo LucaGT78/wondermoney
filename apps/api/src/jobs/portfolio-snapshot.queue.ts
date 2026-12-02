@@ -8,10 +8,11 @@ export interface PortfolioSnapshotManualJobPayload {
   startDate?: string;
 }
 
-/** Continuation payload for the paged nightly sweep. `cursor` is the last `portfolioKey` snapshotted. */
+/** Continuation payload for the paged nightly sweep. `cursor` is the last `portfolioKey` snapshotted; `runId` scopes the sweep to one night's root job. */
 export interface PortfolioSnapshotAutoJobPayload {
   correlationId?: string;
   cursor?: number;
+  runId?: string;
 }
 
 /**
@@ -29,13 +30,14 @@ QUEUE_REGISTRY.set(PORTFOLIO_SNAPSHOT_AUTO_QUEUE, { ensure: ensurePortfolioSnaps
 QUEUE_REGISTRY.set(PORTFOLIO_SNAPSHOT_MANUAL_QUEUE, { ensure: ensurePortfolioSnapshotManualQueue, name: PORTFOLIO_SNAPSHOT_MANUAL_QUEUE });
 
 /**
- * Enqueues the next page of the nightly sweep. The singleton key carries the cursor so
- * a page cannot be enqueued twice, while distinct pages stay distinct jobs.
+ * Enqueues the next page of the nightly sweep. The singleton key carries both the root
+ * `runId` and the `cursor` so a page cannot be enqueued twice within one night's sweep,
+ * while subsequent nights get distinct keys and never collide with completed operations.
  */
 export const enqueuePortfolioSnapshotAutoContinuation = (
   deps: { enqueue: Enqueue },
   payload: Required<PortfolioSnapshotAutoJobPayload>,
-) => deps.enqueue.send(PORTFOLIO_SNAPSHOT_AUTO_QUEUE, { ...payload }, { singletonKey: `${PORTFOLIO_SNAPSHOT_AUTO_QUEUE}:cursor:${payload.cursor}` });
+) => deps.enqueue.send(PORTFOLIO_SNAPSHOT_AUTO_QUEUE, { ...payload }, { singletonKey: `${PORTFOLIO_SNAPSHOT_AUTO_QUEUE}:${payload.runId}:cursor:${payload.cursor}` });
 
 export const schedulePortfolioSnapshotAutoJob = (boss: { schedule: (name: string, cron: string, data?: null | Record<string, unknown>, options?: Record<string, unknown>) => Promise<unknown> }) =>
   boss.schedule(PORTFOLIO_SNAPSHOT_AUTO_QUEUE, PORTFOLIO_SNAPSHOT_AUTO_CRON, {}, { key: PORTFOLIO_SNAPSHOT_AUTO_QUEUE, singletonKey: PORTFOLIO_SNAPSHOT_AUTO_QUEUE, tz: 'UTC' });

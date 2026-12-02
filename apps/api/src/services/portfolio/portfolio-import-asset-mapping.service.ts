@@ -36,7 +36,10 @@ class PortfolioImportAssetMappingService {
   async confirmAssetMappings(input: ConfirmPortfolioImportAssetMappingsInput): Promise<ConfirmPortfolioImportAssetMappingsResult> {
     return DI.em.transactional(async (em) => {
       const session = await portfolioImportSessionService.getOwnedSession({ appuser: input.appuser, importSessionId: input.importSessionId, tenant: input.tenant }, { em });
-      if (![PortfolioImportSessionStatus.NEEDS_ASSET_REVIEW, PortfolioImportSessionStatus.PARTIAL, PortfolioImportSessionStatus.READY_TO_IMPORT].includes(session.status)) {
+      if (
+        ![PortfolioImportSessionStatus.NEEDS_ASSET_REVIEW, PortfolioImportSessionStatus.PARTIAL, PortfolioImportSessionStatus.READY_TO_IMPORT].includes(session.status)
+        || (session.status === PortfolioImportSessionStatus.PARTIAL && session.summaryJson?.['terminalKind'] !== undefined)
+      ) {
         throw new ConflictError('Import session asset mappings cannot be changed');
       }
 

@@ -12,12 +12,26 @@ const ACCOUNT_ID = "d429ca40-d20c-4c37-bfbd-f1dbaeced27a";
 const mocked = vi.hoisted(() => ({
   identified: [] as string[],
   outcome: "signup" as "login" | "signup",
+  postError: null as unknown,
+  signOutError: null as unknown,
 }));
 
 vi.mock("@/lib/api/api", () => ({
-  default: { post: async () => ({ data: { method: "email", outcome: mocked.outcome } }) },
+  default: {
+    post: async () => {
+      if (mocked.postError) throw mocked.postError;
+      return { data: { method: "email", outcome: mocked.outcome } };
+    },
+  },
 }));
-vi.mock("@/lib/auth/client", () => ({ authClient: { signOut: async () => undefined } }));
+vi.mock("@/lib/auth/client", () => ({
+  authClient: {
+    signOut: async () => {
+      if (mocked.signOutError) throw mocked.signOutError;
+      return undefined;
+    },
+  },
+}));
 vi.mock("posthog-js", () => ({
   default: {
     __loaded: true,
@@ -32,6 +46,9 @@ const assign = vi.fn();
 
 beforeEach(() => {
   mocked.identified.length = 0;
+  mocked.outcome = "signup";
+  mocked.postError = null;
+  mocked.signOutError = null;
   vi.stubGlobal("location", { ...window.location, assign, origin: "https://app.example.com" });
 });
 
@@ -58,4 +75,14 @@ test("nobody is identified with analytics turned off, or when the API signed in 
   await completeAuthAndRedirect("en", { locale: "en" }, "signup_form", null, { accountId: ACCOUNT_ID });
 
   assert.deepEqual(mocked.identified, []);
+});
+
+test("preserves the original provisioning error when best-effort sign-out rollback also throws", async () => {
+  const provisioningError = new Error("callback failed");
+  mocked.postError = provisioningError;
+  mocked.signOutError = new Error("network down");
+
+  const result = await completeAuthAndRedirect("en", { locale: "en" }, "login_form");
+
+  assert.deepEqual(result, { error: provisioningError, ok: false });
 });

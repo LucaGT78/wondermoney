@@ -261,13 +261,15 @@ For more information about Resend, please visit their Privacy Policy: [https://r
 
 ### Expo
 
-Expo, a service of 650 Industries, Inc. in the United States, delivers the push notifications of the WonderMoney mobile app through Apple Push Notification service (APNs) on iPhone and Firebase Cloud Messaging (FCM) on Android. It is used only for people who turn a push notification on in the app (**More → Settings → Notifications**): budget alerts, card payment reminders and bank connection alerts, and the test notification you can send yourself.
+Expo, a service of 650 Industries, Inc. in the United States, delivers the push notifications of the WonderMoney mobile app through Apple Push Notification service (APNs) on iPhone and Firebase Cloud Messaging (FCM) on Android. Push delivery applies only when you turn a push notification on in the app (**More → Settings → Notifications**): budget alerts, card payment reminders and bank connection alerts, and the test notification you can send yourself.
 
 When you turn one on, and each time the app opens signed in while one is on and the phone allows notifications, the app asks Expo for the phone's push token. With that request, Expo receives the device token Apple or Google assigned to the phone, an identifier for this installation of the app, the app's identifier (money.wonder.app), the identifier of our Expo project, whether the app is a development build, and the phone's network address. From then on, each time the app opens or Apple or Google gives the phone a new device token, the phone checks it and, if it has changed, sends Expo the new device token with the same identifiers.
 
 For each notification, our servers send Expo the phone's push token, the notification's title and text, such as "Your budget Groceries is over plan." or "A card payment is due in 3 days.", and the screen of the app it opens. Notifications never contain amounts, balances or merchants; a budget alert names the budget's category. Expo passes them to Apple or Google, which deliver them to your phone.
 
-Turning every push notification off, or signing out on the phone, stops the notifications and stops the phone sending Expo its device token. Expo processes this data in the United States, under the safeguards described in section 7.
+Turning every push notification off, or signing out on the phone, stops the notifications and stops the phone sending Expo its device token.
+
+When the mobile app starts, it also checks Expo for compatible app updates, whether or not you are signed in or have enabled push notifications. Expo receives the phone’s IP address, platform, update channel, the app’s runtime version (which identifies its native configuration), an Expo client identifier and the current and embedded update IDs when available. The HTTP client may include app version information. If the app is recovering from an update error, the request can also include a short technical error message. Expo processes this data in the United States, under the safeguards described in section 7.
 
 For more information about Expo, please visit their Privacy Policy: [https://expo.dev/privacy](https://expo.dev/privacy)
 
