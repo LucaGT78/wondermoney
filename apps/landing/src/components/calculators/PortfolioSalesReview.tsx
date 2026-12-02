@@ -8,7 +8,7 @@ import { Select } from '@/components/ui/select';
 import { appPortfolioUrl } from '@/lib/appLinks';
 import { ASSET_KINDS, INVESTMENT_TAX, type InvestmentOperation } from '@/lib/calculators/investmentTax';
 import { draftPortfolioSale, needsMonetaryCorrection, reviewedPortfolioOperations, type PortfolioSaleDraft } from '@/lib/calculators/portfolioTaxReview';
-import { formatMoney } from '@/lib/numberFormat';
+import { formatMoney, toIntlLocale } from '@/lib/numberFormat';
 import { useTranslations } from '@/lib/reactTranslations';
 
 const k = (key: string) => `tools.investmentTax.portfolio.${key}`;
@@ -31,7 +31,7 @@ export default function PortfolioSalesReview({ onApply }: {
     setDrafts((rows) => rows.map((row) => row.id === id ? { ...row, confirmed: false, ...patch } : row));
   };
   const money = (value: number, currency: string | null) => currency
-    ? new Intl.NumberFormat(locale, { style: 'currency', currency }).format(value)
+    ? new Intl.NumberFormat(toIntlLocale(locale), { style: 'currency', currency }).format(value)
     : `${value} —`;
 
   const readFile = async (file: File | undefined) => {
@@ -89,7 +89,7 @@ export default function PortfolioSalesReview({ onApply }: {
           return <fieldset key={row.id} className="space-y-3 rounded-md border border-border p-4">
             <legend className="px-1 text-sm font-medium">{t(k('row'), { number: String(index + 1) })} · {row.source.symbol}</legend>
             <p className="text-sm font-medium">{valid ? t(k('ready')) : t(k('needsReview'))}</p>
-            <p className="text-sm text-muted-foreground">{row.source.portfolioName} · <span className="font-mono">{row.source.date.slice(0, 10)} · {row.source.quantity}</span></p>
+            <p className="text-sm text-muted-foreground">{row.source.portfolioName} · <span className="font-mono">{row.source.date.slice(0, 10)} · {new Intl.NumberFormat(toIntlLocale(locale), { maximumFractionDigits: 8 }).format(row.source.quantity)}</span></p>
             <p className="font-mono text-sm text-muted-foreground tabular-nums">{t(k('accounting'), {
               cost: money(row.source.costBasis, row.source.currencyCode),
               proceeds: money(row.source.proceeds, row.source.currencyCode),

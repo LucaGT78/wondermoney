@@ -824,7 +824,7 @@
         "lots": "Lots and dates: Portuguese FIFO applies per custodian, which may differ from the portfolio method. The oldest consumed lot is not every lot. Enter the actual acquisition date; split sales across acquisition lots and reconcile transfers and corporate actions with broker records.",
         "fees": "Fees: the draft basis includes purchase fees and proceeds are already net of sale fees. Leave additional costs at zero unless absent from those amounts, or enter gross proceeds and the sale fee separately. Never deduct a fee twice.",
         "fx": "Currency: even an EUR report may convert the purchase basis at the sale date. Check acquisition, sale and fee amounts separately against the official exchange rates and dates applicable under article 23. No tax FX is calculated here.",
-        "scope": "Scope: listed shares and eligible open-ended ETFs, mainland Portuguese residents, 2026 only. Use one taxpayer’s sales. Exclude crypto, derivatives, unlisted shares, fund redemptions and cases needing special regimes, foreign tax credits or monetary correction. The estimator does not calculate article 50 corrections.",
+        "scope": "Scope: listed shares and eligible open-ended ETFs, mainland Portuguese residents, 2026 only. Use one taxpayer’s sales. Exclude cryptoassets, derivatives, unlisted shares, fund redemptions and cases needing special regimes, foreign tax credits or monetary correction. The estimator does not calculate article 50 corrections.",
         "row": "Review row {{number}}",
         "ready": "Ready to add",
         "needsReview": "Needs review — not included in the estimate",
