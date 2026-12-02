@@ -7395,8 +7395,8 @@
         "applicantAge": "Your age on the first day of the month you apply in (article 7, paragraph 6 of Portaria n.º 277-A/2010).",
         "household": "Only the young applicants count (18 to 35, and in a couple one of them up to 37) and their dependents: children, stepchildren and siblings with no income. Leave out anyone else who lives with you.",
         "monthlyIncome": "Every member's gross category A and B income added up, per month. Income from services on green receipts counts at 70% of the value.",
-        "municipality": "The municipality of the home you want to rent. The official reference rent table for {{year}} covers all 308 municipalities.",
-        "referenceRent": "The reference rent for your typology in your municipality, as the Portal da Habitação table prints it.",
+        "municipality": "The municipality of the home you want to rent. The official {{year}} table ({{act}}) covers all 308 municipalities, by typology.",
+        "referenceRent": "The reference rent for your typology in your municipality. If the application was decided on the table from before September 2026, enter that figure.",
         "typology": "The home's T. A household this size may rent up to {{maxTypology}}.",
         "rent": "The rent you expect to pay, without bills or the building's charges."
       },
@@ -7420,7 +7420,8 @@
         "t2": "T2",
         "t3": "T3",
         "t4": "T4",
-        "t5": "T5"
+        "t5": "T5",
+        "t6": "T6"
       },
       "bands": {
         "1": "1st band",
@@ -7429,6 +7430,7 @@
       },
       "errors": {
         "required": "Enter a valid number.",
+        "rentRequired": "Enter the rent you expect to pay.",
         "negative": "Enter a positive number.",
         "tooSmall": "Enter a valid value for this field.",
         "tooLarge": "Enter a value up to {{max}}.",
@@ -7450,8 +7452,8 @@
         },
         "effortRate": {
           "label": "Rent within 60% of the income",
-          "met": "Met. A rent of {{rent}} is {{effortRate}} of the {{income}} income; the ceiling is {{effortLimit}}.",
-          "unmet": "Not met. A rent of {{rent}} takes {{effortRate}} of the {{income}} income; the ceiling is {{effortLimit}} (article 7, paragraph 1, subparagraph e))."
+          "met": "Met. The rent of {{rent}} is {{effortRate}} of the income of {{income}}; the ceiling is {{effortLimit}}, that is {{effortLimitAmount}}.",
+          "unmet": "Not met. The rent of {{rent}} is {{effortRate}} of the income of {{income}}; the ceiling is {{effortLimit}}, that is {{effortLimitAmount}} (article 7, paragraph 1, subparagraph e))."
         },
         "incomeRmmg": {
           "label": "Corrected income within {{rmmgMultiple}} minimum wages",
@@ -7489,10 +7491,10 @@
         "correctedIncome": "Corrected monthly income",
         "score": "Estimated score",
         "band": "Band and percentage",
-        "tableNote": "Reference rent for {{municipality}} ({{typology}}): {{referenceRent}}. Official {{year}} table, read on {{date}}.",
+        "tableNote": "Reference rent for {{municipality}} ({{typology}}): {{referenceRent}}. It is the {{act}} ceiling for {{year}}, read on {{date}}.",
         "manualNote": "The reference rent you entered: {{referenceRent}}. It does not come from the official table, which covers all 308 municipalities by typology.",
         "periodNote": "{{percentage}} is the {{band}} percentage for the first {{monthsPerApplication}} months of support; the programme pays up to {{maxMonths}} months, with the percentage falling every 12.",
-        "coverage": "An indicative estimate: the IHRU decides the application, the score and who is awarded, in order of income and household and within the year's budget. It does not cover waiting lists, the landlord's terms, the increases for historic areas or the interior, dependents with a disability, or the yearly renewal. It is not a guarantee of support."
+        "coverage": "An indicative estimate. The reference rent is the ceiling the {{act}} fixes for each municipality and typology in {{year}}; since September 2026 it has replaced the earlier Programa de Apoio ao Arrendamento table, which the Portal da Habitação still publishes with lower values and which you can enter by hand. The IHRU decides the application, the score and the allocation, by income and household and up to the year's budget. It does not cover the waiting lists, the landlord's conditions, the increases for historic areas, the interior or single-parent households, the extra 0,25 per person with a disability in the equivalence scale, or the annual renewal. It is not a guarantee of support."
       },
       "guide": {
         "exampleTitle": "A worked example",
@@ -7516,12 +7518,12 @@
           "base": "The programme applies the percentage to the lower of two rents: the one you will pay and the highest reference rent of the municipality for the typology. A rent above the reference does not raise the grant.",
           "percentage": "The percentage comes from Quadro I of Portaria n.º 277-A/2010: 50%, 40% or 30% for the first 12 months, by the band the application's score falls in.",
           "band": "Quadro V's score adds four criteria, up to 240 points: the household (up to 90), the effort rate (up to 90), the income (up to 30) and the rent (up to 30). From 120 points it is the 1st band, from 90 to 120 the 2nd, and below 90 the 3rd.",
-          "household": "The household gives a scale of 1 to the first adult, 0,7 to each other adult and 0,25 to each dependent, plus 0,25 for each dependent in a single-parent household. Each scale point is worth 30 points, up to 90. In the example, {{members}} people give a scale of {{scale}} and {{householdPoints}} points.",
+          "household": "The household's own sum is 1 for the first young applicant, 0,7 for each other applicant and 0,25 for each dependent, plus 0,25 for a single-parent household. Each point is worth 30 score points, up to 90. In the example, {{members}} people give {{householdPoints}} points.",
           "effortRate": "The effort rate is the rent over the gross monthly income, uncorrected, and its ceiling is 60%: above that the application fails. Criterion B is the proportion between your rate and that ceiling, up to 90 points; in the example, {{effortRate}} gives {{effortPoints}} points.",
-          "income": "The corrected monthly income may not exceed four times the {{rmmg}} minimum wage, which is {{incomeRmmgLimit}}, nor four times the reference rent, {{incomeReferenceLimit}}. Criterion C gives 30 points below 2,5 reference rents, 20 between 2,5 and 3,5 and 10 above that.",
+          "income": "The corrected monthly income may not exceed four times the {{rmmg}} minimum wage, {{incomeRmmgLimit}}, nor the uncorrected income four times the reference rent, {{incomeReferenceLimit}}: that is how article 7, paragraph 1, subparagraph d), writes it, even though the programme's questions and answers apply the correction to both ceilings. In a household of more than one person the two readings give different results. Criterion C gives 30 points below 2,5 reference rents, 20 between 2,5 and 3,5 and 10 above that.",
           "rent": "Criterion D compares the rent with the reference rent: up to 50% is worth 30 points; above that each percentage point costs points, and from 100% it is worth none.",
-          "scale": "The equivalence scale weighs 1 for the first adult, 0,7 for each other adult and 0,25 for each dependent (article 5, paragraph 3 of Decreto-Lei n.º 308/2007). In the example, {{income}} divided by {{scale}} gives {{correctedIncome}}.",
-          "typology": "The typology allowed depends on the size of the household (Quadro III): up to two people, T2; three, T3; four, T4; five, T5; six or more, T5, the last the rent table prints. In the example, {{members}} people allow up to {{maxTypology}}."
+          "scale": "The equivalence scale weighs 1 for the first adult, 0,7 for each other adult and 0,25 for each dependent (article 5, paragraph 3 of Decreto-Lei n.º 308/2007). It leaves out the 0,25 per person with a disability, which this calculator does not ask for, and the single-parent 0,25, which belongs to the score. In the example, {{income}} divided by {{scale}} gives {{correctedIncome}}.",
+          "typology": "The typology allowed depends on the size of the household (Quadro III): up to two people, T2; three, T3; four, T4; five, T5; six or more, T6. The table prints T0 to T5 and, for each bedroom above five, its own increment, which gives T6. In the example, {{members}} people allow up to {{maxTypology}}."
         },
         "bandsTitle": "Support percentages",
         "bandsNote": "Quadro I of Portaria n.º 277-A/2010, with its last column extended to the {{maxMonths}} months Decreto-Lei n.º 308/2007 allows. The percentage falls with every 12 months of support.",
@@ -7541,14 +7543,16 @@
         },
         "scopeTitle": "What the estimate covers",
         "scopeSupportedTerm": "Covered",
-        "scopeSupportedBody": "The access conditions that depend on the figures you enter (age, household, income, municipality, typology and rent), the score of Quadro V's four criteria and the Quadro I percentage for the first 12 months.",
+        "scopeSupportedBody": "The access conditions that depend on the figures you enter (age, household, income, municipality, typology and rent), the score of Quadro V's four criteria and the Quadro I percentage for the first 12 months, on the reference rent of the {{act}}.",
         "scopeUnsupportedTerm": "Outside the estimate",
         "scopeUnsupportedBody": "The order applications are approved in and the waiting list, which depend on income, household and the year's budget; the landlord's and the contract's terms; the 20% increase in historic or urban rehabilitation areas, 10% in the interior and 15% or 20% for dependents, with 10% or 5% more for single-parent households; the more favourable NUTS III limits of Quadro II; the yearly renewal and follow-on applications. It is not a guarantee of support nor legal advice.",
         "sourcesTitle": "Sources",
         "sourceDecree": "Decreto-Lei n.º 308/2007, as amended by Decreto-Lei n.º 42/2024: the conditions, the income and the grant",
         "sourcePortaria": "Portaria n.º 277-A/2010, consolidated: Quadros I, III and V",
         "sourcePortariaPdf": "Portaria n.º 277-A/2010, on the Portal da Habitação: the scoring table",
-        "sourceReferenceRents": "Portal da Habitação: the highest rent admitted per municipality in {{year}}",
+        "sourceRsaa": "Decreto-Lei n.º 97/2026: the RSAA and where the rent limits now point (article 14)",
+        "sourceReferenceRents": "Portaria n.º 454/2026/1, of 13 October: the highest rent per municipality and typology for {{year}}",
+        "sourceReferenceRentsEarlier": "Portal da Habitação: the {{year}} ceilings of the earlier programme, which applied until October 2026",
         "sourceRmmg": "Portal da Habitação: the {{year}} minimum wage",
         "sourceProgramme": "Portal da Habitação: the Porta 65 Jovem questions and answers",
         "reviewed": "Rules, table and limits reviewed on {{reviewed}}."
