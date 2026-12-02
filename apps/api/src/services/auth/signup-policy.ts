@@ -18,6 +18,12 @@ export type SignupMode = 'closed' | 'invite' | 'open';
 export interface SignupPolicyDeps {
   hasAnyUser(): Promise<boolean>;
   hasPendingInvite(email: string): Promise<boolean>;
+  /**
+   * Take a transaction-scoped lock that serializes concurrent first-account sign-ups until the
+   * enclosing user-creation transaction commits or rolls back. Only called when `hasAnyUser()`
+   * first answers `false`, so an already-initialised instance never contends on it.
+   */
+  lockFirstUserSignup(): Promise<void>;
 }
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -25,7 +31,10 @@ type Env = Readonly<Record<string, string | undefined>>;
 export async function isSignupAllowed(email: string, deps: SignupPolicyDeps, env: Env = process.env): Promise<boolean> {
   const mode = resolveSignupMode(env);
   if (mode === 'open') return true;
-  if (!(await deps.hasAnyUser())) return true;
+  if (!(await deps.hasAnyUser())) {
+    await deps.lockFirstUserSignup();
+    if (!(await deps.hasAnyUser())) return true;
+  }
   if (mode === 'closed') return false;
   return deps.hasPendingInvite(email.trim().toLowerCase());
 }
@@ -63,7 +72,14 @@ export function signupPolicy({
           user: {
             create: {
               before: async (user, context) => {
-                if (oidc?.autoSignup && isOidcCallback(context)) return { data: user };
+                if (oidc?.autoSignup && isOidcCallback(context)) {
+                  // Serialize against a racing non-OIDC first-user signup on an empty server so
+                  // the non-OIDC request cannot observe the empty table before this commit lands.
+                  if (resolveSignupMode(env) !== 'open' && !(await deps.hasAnyUser())) {
+                    await deps.lockFirstUserSignup();
+                  }
+                  return { data: user };
+                }
                 if (!(await isSignupAllowed(user.email, deps, env))) {
                   throw new APIError('FORBIDDEN', { code: 'SIGNUP_DISABLED', message: 'Sign-up is not open on this server.' });
                 }
