@@ -109,8 +109,9 @@ import FigureCards from "@/components/shared/FigureCards.astro";
 import FinancialDisclaimer from "@/components/shared/FinancialDisclaimer";
 import type { OutlineEntry } from "@/lib/articleOutline";
 import type { FigureCard } from "@/lib/figureCards";
-import { figureForTool, PAGE_FIGURES } from "@/lib/hairline/articleFigures";
+import { figureForGuide, figureForTool, PAGE_FIGURES } from "@/lib/hairline/articleFigures";
 import { buildAlternateLinks, toLocalizedPath, type Lang } from "@/lib/routes";
+import { getRelatedLearnGuides } from "@/lib/relatedContentTools";
 import { getToolCatalogEntry } from "@/lib/toolsCatalog";
 import { ogImageFor, toolOgCard } from "@/lib/og/ogImages";
 import { buildToolStructuredData } from "@/lib/structuredData";
@@ -415,6 +416,17 @@ if ((SAVINGS_GUIDE_RELATED_ROUTE_IDS as readonly string[]).includes(routeId)) {
     description: t("savingsGuide.hubDescription"),
     href: toLocalizedPath("pageSavingsGuide", locale),
     figure: PAGE_FIGURES.pageSavingsGuide,
+    kind: guideLabel,
+  });
+}
+
+// The learn guide that puts this tool's result in context, where one exists for the locale.
+for (const learnGuide of getRelatedLearnGuides(routeId, locale)) {
+  relatedCards.push({
+    title: t(`learnGuideCards.${learnGuide.copyKey}.title`),
+    description: t(`learnGuideCards.${learnGuide.copyKey}.description`),
+    href: learnGuide.href,
+    figure: figureForGuide(learnGuide.slug) ?? PAGE_FIGURES.learnHub,
     kind: guideLabel,
   });
 }

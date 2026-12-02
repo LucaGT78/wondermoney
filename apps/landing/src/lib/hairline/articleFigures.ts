@@ -76,6 +76,8 @@ const GUIDE_FIGURES: Readonly<Record<string, FigureName>> = {
   "open-banking-e-seguranca": "doorchain",
   "tax-planning-investors": "taxwedge",
   "planeamento-fiscal-investidores": "taxwedge",
+  "from-payslip-to-irs-return": "payslip",
+  "do-recibo-de-vencimento-ao-irs": "payslip",
 };
 
 /** A learn guide's subject figure, or undefined for a guide nobody has mapped yet. */

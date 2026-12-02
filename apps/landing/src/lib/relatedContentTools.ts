@@ -186,3 +186,33 @@ export function getRelatedContentTools(
     return [{ href, title: t(`tools.${key}.title`), description: "", type: "calculator" as const }];
   });
 }
+
+/**
+ * The way back: a Learn guide a tool page links to under "Related content", so a reader who
+ * has just run the calculator meets the walkthrough that puts its result in context. A guide
+ * exists in en and pt only, so a locale without its slug shows no card; `copyKey` names the
+ * card's title and description in the catalogues (`learnGuideCards.<copyKey>`), which repeat
+ * the guide's own frontmatter title and excerpt.
+ */
+export const TOOL_LEARN_GUIDES: ReadonlyArray<{
+  sources: readonly ToolRouteId[];
+  copyKey: string;
+  slugs: Readonly<Partial<Record<Lang, string>>>;
+}> = [
+  {
+    sources: ["toolNetSalary", "toolWithholdingTables", "toolIrsAnnual"],
+    copyKey: "payslipToIrs",
+    slugs: { pt: "do-recibo-de-vencimento-ao-irs", en: "from-payslip-to-irs-return" },
+  },
+];
+
+/** The learn guides a tool page shows, with the slug (for its figure) and its localized path. */
+export function getRelatedLearnGuides(
+  routeId: ToolRouteId,
+  locale: Lang,
+): ReadonlyArray<{ copyKey: string; slug: string; href: string }> {
+  return TOOL_LEARN_GUIDES.filter((guide) => guide.sources.includes(routeId)).flatMap((guide) => {
+    const slug = guide.slugs[locale];
+    return slug ? [{ copyKey: guide.copyKey, slug, href: `/${locale}/learn/${slug}` }] : [];
+  });
+}
