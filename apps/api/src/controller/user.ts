@@ -48,7 +48,11 @@ export function getUserAccountInformation(req: Request, res: Response) {
 
 /** Return the authenticated user's profile using the mobile profile contract. */
 export async function getCurrentUserProfile(req: Request, res: Response) {
-  const profile = pick(req.user, ['emailAddress', 'firstName', 'lastName']);
+  const profile = {
+    emailAddress: req.user?.emailAddress,
+    firstName: req.user?.firstName ?? null,
+    lastName: req.user?.lastName ?? null,
+  };
   const bankSyncCredentials = req.tenant ? await bankSyncCredentialsFor(DI.em, req.tenant.tenantKey) : 'user';
   return res.json({
     profile: {
