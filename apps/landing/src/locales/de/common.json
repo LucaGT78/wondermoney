@@ -505,6 +505,134 @@
     "microcopy": "Kostenlos und Open Source"
   },
   "tools": {
+    "familyAllowance": {
+      "title": "Rechner für das portugiesische Kindergeld",
+      "shortName": "Kindergeld Portugal",
+      "subtitle": "Ermitteln Sie aus dem Einkommen und der Zusammensetzung Ihres Haushalts die Stufe des portugiesischen Kindergelds und sehen Sie, was jedes Kind im Monat und im Jahr bringt.",
+      "description": "Schätzen Sie das portugiesische Kindergeld aus dem Haushaltseinkommen und dem Alter der Kinder: Stufe, Betrag je Kind, Zuschläge sowie Monats- und Jahressumme.",
+      "pageTitle": "Portugiesisches Kindergeld berechnen 2026",
+      "pageDescription": "Schätzen Sie das Abono de Família 2026 aus dem Haushaltseinkommen und dem Alter der Kinder: Stufe, Betrag je Kind und Summe pro Monat und Jahr.",
+      "fields": {
+        "income": "Jahreseinkommen des Haushalts ({{year}})",
+        "singleParent": "Nur ein Erwachsener ist für die Kinder verantwortlich"
+      },
+      "help": {
+        "income": "Die Summe der Bruttojahreseinkommen aller Haushaltsmitglieder, vor Steuern und Beiträgen. Die Sozialversicherung betrachtet die Einkommen des Jahres vor dem Antrag.",
+        "singleParent": "Ankreuzen, wenn die Kinder nur bei Ihnen oder bei einem einzigen verantwortlichen Erwachsenen leben. Jedes Kind zählt dann 50 % mehr."
+      },
+      "household": {
+        "title": "Zusammensetzung des Haushalts"
+      },
+      "children": {
+        "title": "Kinder und Jugendliche mit Anspruch",
+        "label": "Kind {{n}}",
+        "ageLabel": "Alter: {{name}}",
+        "ageUnit": "Monate",
+        "add": "Kind hinzufügen",
+        "remove": "{{name}} entfernen",
+        "removed": "{{name}} entfernt.",
+        "help": "Das Alter in Monaten, denn so trennt das Gesetz die Beträge: bis 36 Monate, 37 bis 72 Monate und über 72 Monate.",
+        "max": "Der Rechner nimmt bis zu {{max}} Kinder."
+      },
+      "groups": {
+        "upTo36": "bis 36 Monate",
+        "from36To72": "37 bis 72 Monate",
+        "over72": "über 72 Monate"
+      },
+      "bands": {
+        "value": "Stufe {{band}}",
+        "none": "Stufe 5, kein Kindergeld"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "negative": "Geben Sie eine positive Zahl ein.",
+        "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
+        "whole": "Geben Sie die Monate als ganze Zahl ein.",
+        "tooMany": "Dieser Rechner nimmt bis zu acht Kinder.",
+        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen."
+      },
+      "result": {
+        "monthlyTotal": "Kindergeld pro Monat",
+        "band": "Einkommensstufe",
+        "referenceIncome": "Referenzeinkommen",
+        "annualTotal": "Kindergeld pro Jahr",
+        "perChildTitle": "Je Kind",
+        "row": "{{name}}, {{age}} Monate ({{group}})",
+        "rowSecondChild": "Enthält {{amount}} Zuschlag als zweites oder weiteres Kind.",
+        "rowSingleParent": "Enthält {{amount}} Zuschlag für Alleinerziehende.",
+        "aboveBands": "Über {{limit}} Referenzeinkommen liegt der Haushalt in Stufe 5 und erhält kein Kindergeld.",
+        "bandLimits": "Stufe 1 reicht bis {{first}} Referenzeinkommen im Jahr, Stufe 4 bis {{fourth}}.",
+        "tableNote": "Monatsbeträge für {{year}}, auf die Einkommen von {{incomeYear}} und den IAS jenes Jahres ({{ias}}). Geprüft am {{date}}.",
+        "coverage": "Eine Schätzung für einen Haushalt mit Kindern in Portugal. Sie lässt den Behindertenzuschlag, die Kinder garantie, das vorgeburtliche Kindergeld und Nachzahlungen aus, und sie ist keine Beratung."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Ein Haushalt mit {{income}} Einkommen im Jahr {{incomeYear}} und {{count}} Kindern teilt diesen Betrag durch {{divisor}}: das Referenzeinkommen ist {{reference}}, was Stufe {{band}} ergibt. Die Kinder bringen {{monthly}} im Monat, also {{annual}} im Jahr.",
+        "breakdownCaption": "Was jedes Kind im Beispiel im Monat bringt und was das im Monat und im Jahr summiert.",
+        "methodTitle": "So wird gerechnet",
+        "formulasLabel": "Formeln",
+        "terms": {
+          "reference": "Referenzeinkommen",
+          "bands": "Stufen",
+          "amounts": "Betrag je Kind",
+          "secondChild": "Zweites und weitere Kinder",
+          "singleParent": "Alleinerziehende",
+          "annual": "Jahr"
+        },
+        "method": {
+          "reference": "Die Jahreseinkommen aller Haushaltsmitglieder werden addiert und durch die Zahl der anspruchsberechtigten Kinder plus eins geteilt. Das ist der Schritt, den die Sozialversicherung in ihrem Praxisleitfaden beschreibt.",
+          "bands": "Das Ergebnis wird mit 0,5, 1, 1,7 und 2,5 mal dem IAS mal 14 verglichen. Mit dem IAS von {{incomeYear}}, {{ias}}, reicht Stufe 1 bis {{firstLimit}} und Stufe 4 bis {{fourthLimit}}; darüber gibt Stufe 5 nichts.",
+          "amounts": "Jedes Kind erhält den Betrag seiner Stufe nach Alter: bis 36 Monate, 37 bis 72 Monate oder über 72 Monate. In Stufe 4 gibt es ab 72 Monaten nichts mehr.",
+          "secondChild": "Das zweite und jedes weitere Kind fügt, solange es 36 Monate oder jünger ist, den Zuschlag aus der Tabelle weiter unten hinzu. Der Betrag hängt davon ab, ob der Haushalt zwei oder mehr als zwei Kinder hat; das älteste Kind ist der erste Anspruchsberechtigte und zählt dafür nicht.",
+          "singleParent": "Bei Alleinerziehenden zählt jedes Kind 50 % mehr: in Stufe 1 werden bis 36 Monate aus {{singleBase}} dann {{singleTotal}}. Der Zuschlag gilt auch für den Zuschlag des zweiten Kindes.",
+          "annual": "Das Kindergeld wird monatlich gezahlt, {{payments}} Mal im Jahr. Im September erhalten Kinder zwischen 6 und 16 Jahren der Stufe 1, die zur Schule gehen, den doppelten Betrag, was diese Schätzung nicht enthält."
+        },
+        "labels": {
+          "income": "Einkommen des Haushalts im Jahr",
+          "divisor": "Anspruchsberechtigte Kinder plus eins",
+          "reference": "Referenzeinkommen",
+          "child": "{{name}}, {{age}} Monate ({{group}})",
+          "limit": "Grenze der Stufe",
+          "ratio": "0,5 bis 2,5",
+          "ias": "IAS von {{incomeYear}}",
+          "amounts": "Beträge nach Alter",
+          "increases": "Zuschläge"
+        },
+        "none": "kein Betrag",
+        "tableTitle": "Monatsbetrag je Kind in {{year}}",
+        "tableAge": "Alter des Kindes",
+        "tableFirst": "Stufe 1",
+        "tableSecond": "Stufe 2",
+        "tableThird": "Stufe 3",
+        "tableFourth": "Stufe 4",
+        "tableNote": "Portaria n.º 60/2026/1, Artikel 2.º. In Stufe 5 gibt es in keinem Alter Kindergeld, und in Stufe 4 endet es über 72 Monaten.",
+        "increaseTitle": "Zuschlag für das zweite und weitere Kinder",
+        "increaseBody": "Nur für Kinder bis 36 Monate, bis Stufe 4, und je nachdem, ob der Haushalt zwei oder mehr als zwei Kinder hat. Er kommt zum Betrag der vorigen Tabelle hinzu.",
+        "increaseBand": "Stufe",
+        "increaseTwo": "Mit 2 Kindern",
+        "increaseMore": "Mit mehr als 2 Kindern",
+        "scopeTitle": "Was die Schätzung abdeckt",
+        "scopeSupportedTerm": "Sie deckt ab",
+        "scopeSupportedBody": "Einen Haushalt mit Kindern in Portugal, mit den Einkommen des Vorjahres und dem IAS jenes Jahres, die Beträge von 2026 nach Stufe und Alter, den Zuschlag für das zweite und weitere Kinder und den für Alleinerziehende.",
+        "scopeUnsupportedTerm": "Sie lässt aus",
+        "scopeUnsupportedBody": "Den Behindertenzuschlag, die Garantie für Kinder (mit einem Referenzwert von {{guarantee}} im Jahr), die doppelte Zahlung im September, Nachzahlungen und das Zusammenspiel mit dem Eingliederungseinkommen, das anderen Regeln folgt.",
+        "scopePrenatalTerm": "Vorgeburtliches Kindergeld",
+        "scopePrenatalBody": "Es gibt es 2026 weiterhin, mit denselben Beträgen wie die Zeile bis 36 Monate und 35 % mehr bei Alleinerziehenden, aber es wird ab der 13. Schwangerschaftswoche an die Schwangere gezahlt und nicht an ein Kind, deshalb ist es nicht Teil dieser Schätzung.",
+        "scopeIncomeTerm": "Ändernde Einkommen und Vermögen",
+        "scopeIncomeBody": "Ändern sich die Einkommen im Jahr, wird die Stufe neu bewertet; ein Haushalt, der das Kindergeld schon erhält, wird nach den Einkommen von vor zwei Jahren und dem IAS jenes Jahres bewertet, was eine andere Stufe ergeben kann. Außerdem darf der Haushalt nicht mehr als {{patrimony}} in Einlagen, Aktien und anderen Finanzanlagen halten.",
+        "sourcesTitle": "Quellen",
+        "sourceAmounts": "Portaria n.º 60/2026/1 vom 5. Februar, die die Beträge für 2026 festlegt (Diário da República)",
+        "sourceGuide": "Praxisleitfaden zum Kindergeld für Kinder und Jugendliche, Instituto da Segurança Social",
+        "sourceIncreases": "Praxisleitfaden zu den Zuschlägen des Kindergelds, des vorgeburtlichen Kindergelds und des Behindertenzuschlags",
+        "sourceBands": "Praxisleitfaden zum vorgeburtlichen Kindergeld: die fünf Stufen des Referenzeinkommens",
+        "sourceIas": "Portaria n.º 480-A/2025/1 vom 30. Dezember, die den IAS für 2026 aktualisiert",
+        "sourceLaw": "Decreto-Lei n.º 176/2003 vom 2. August, das das Kindergeld schafft (Diário da República)",
+        "reviewed": "Geprüft am {{date}}."
+      },
+      "nextStepHeadline": "Das Kindergeld ins Haushaltsbudget holen",
+      "nextStepDescription": "WonderMoney ergänzt das Kindergeld zum Gehalt und zu den Ausgaben des Monats, damit Sie sehen, was am Ende übrig bleibt.",
+      "nextStepCta": "Haushaltsbudget öffnen"
+    },
     "investmentTax": {
       "title": "Steuerrechner für Aktien und ETFs",
       "shortName": "Steuer auf Aktien und ETFs",
@@ -4307,6 +4435,15 @@
         "ruleAmount": "Das Weihnachtsgeld entspricht einem Monatsgehalt und ist bis zum 15. Dezember fällig (Código do Trabalho, Art. 263, Abs. 1).",
         "ruleHiringYear": "Im Jahr der Einstellung wird das Weihnachtsgeld anteilig nach der im Kalenderjahr geleisteten Arbeitszeit gezahlt (Art. 263, Abs. 2). Der Rechner zählt die Kalendertage vom Eintrittsdatum bis zum 31. Dezember; manche Arbeitgeber zählen Monate, was einige Euro Unterschied ergeben kann.",
         "methodPlan": "Das Netto ist zusätzliches Geld, das einmal im Jahr kommt. Am meisten bringt es mit einem Plan: zuerst die Ziele, dann die Ausgaben, die es decken soll."
+      },
+      "annual": {
+        "title": "Beide Sonderzahlungen im Jahr",
+        "intro": "Urlaubsgeld und Weihnachtsgeld kommen aus demselben Gehalt und demselben Eintrittsdatum, deshalb stehen sie hier zusammen: jede für sich und dann die Summe, die auf Ihrem Konto ankommt.",
+        "combined": "Netto beider Sonderzahlungen zusammen",
+        "monthlyLumpSum": "Derselbe Betrag für jeden Monat",
+        "monthlyHelp": "In Zwölfteln ist das der Betrag, den beide Sonderzahlungen zu jedem Monatsgehalt addieren. Als Einmalzahlung ist es dasselbe Jahresnetto, auf die zwölf Monate des Jahres verteilt.",
+        "reconcileNote": "Die Summe ist genau die Addition der beiden Beträge, auf den Cent: jede Sonderzahlung wird für sich einbehalten, mit denselben Tabellen 2026 und denselben 11 % Sozialversicherung.",
+        "worked": "Bei einem Gehalt von {{salary}} im Monat und einem vollen Arbeitsjahr ergibt das Urlaubsgeld {{holiday}} netto und das Weihnachtsgeld {{christmas}} netto. Zusammen sind das {{combined}}, also {{monthly}} für jeden der zwölf Monate."
       }
     },
     "holidayAllowance": {
@@ -4324,6 +4461,15 @@
         "ruleAmount": "Das Urlaubsgeld deckt die Mindestdauer des Urlaubs ab, zusätzlich zur Vergütung für die Urlaubszeit (Código do Trabalho, Art. 264, Abs. 2), und wird vor Urlaubsbeginn gezahlt, sofern nicht schriftlich anders vereinbart (Abs. 3). In einem vollen Jahr entspricht es einem Monatsgehalt.",
         "ruleHiringYear": "Im Eintrittsjahr stehen Ihnen 2 Arbeitstage Urlaub pro vollem Vertragsmonat zu, höchstens 20 Tage (Art. 239, Abs. 1). Der Rechner gewichtet das Urlaubsgeld mit diesen Tagen im Verhältnis zu den 22 Arbeitstagen eines vollen Jahres: 18 Tage ergeben 18/22 eines Monatsgehalts.",
         "methodPlan": "Das Netto ist Geld für die Auszeit. Es hilft, es für die Reise zurückzulegen, mit Ziel und Datum, bevor es ausgegeben ist."
+      },
+      "annual": {
+        "title": "Beide Sonderzahlungen im Jahr",
+        "intro": "Urlaubsgeld und Weihnachtsgeld kommen aus demselben Gehalt und demselben Eintrittsdatum, deshalb stehen sie hier zusammen: jede für sich und dann die Summe, die auf Ihrem Konto ankommt.",
+        "combined": "Netto beider Sonderzahlungen zusammen",
+        "monthlyLumpSum": "Derselbe Betrag für jeden Monat",
+        "monthlyHelp": "In Zwölfteln ist das der Betrag, den beide Sonderzahlungen zu jedem Monatsgehalt addieren. Als Einmalzahlung ist es dasselbe Jahresnetto, auf die zwölf Monate des Jahres verteilt.",
+        "reconcileNote": "Die Summe ist genau die Addition der beiden Beträge, auf den Cent: jede Sonderzahlung wird für sich einbehalten, mit denselben Tabellen 2026 und denselben 11 % Sozialversicherung.",
+        "worked": "Bei einem Gehalt von {{salary}} im Monat und einem vollen Arbeitsjahr ergibt das Urlaubsgeld {{holiday}} netto und das Weihnachtsgeld {{christmas}} netto. Zusammen sind das {{combined}}, also {{monthly}} für jeden der zwölf Monate."
       }
     },
     "allowance": {
@@ -6874,7 +7020,46 @@
         "cutsTitle": "Abzüge auf ihre eigene Obergrenze gekürzt",
         "cutFrom": "statt {{requested}}",
         "cappedNote": "Die Abzüge für Gesundheit, Bildung, Immobilien, Unterhalt und Rechnungen haben zusammen eine Obergrenze, die vom zu versteuernden Einkommen abhängt (Artikel 78 des CIRS). Der Betrag oben ist bereits darauf begrenzt.",
-        "note": "Nur der Einbehalt kann erstattet werden: die Abzüge senken die Steuer bis auf null, nie darunter. Zusammenveranlagung von Paaren, IRS Jovem und Einkommen anderer Kategorien bleiben außen vor."
+        "note": "Nur der Einbehalt kann erstattet werden: die Abzüge senken die Steuer bis auf null, nie darunter. IRS Jovem und Einkommen anderer Kategorien bleiben außen vor."
+      },
+      "household": {
+        "title": "Wer die Erklärung abgibt",
+        "single": "Eine Person",
+        "singleHelp": "Die IRS einer Person mit Einkünften aus unselbstständiger Arbeit, wie bisher.",
+        "couple": "Zwei Personen (Ehepaar oder Paar ohne Trauschein)",
+        "coupleHelp": "Vergleicht die gemeinsame Erklärung mit den zwei getrennten Erklärungen, aus denselben Einkünften und Ausgaben."
+      },
+      "couple": {
+        "statuses": {
+          "married": "Verheiratet, nicht getrennt lebend",
+          "uniaoDeFacto": "Paar ohne Trauschein seit mehr als zwei Jahren",
+          "widowedInYear": "Verwitwet im Todesjahr",
+          "separated": "Getrennt lebend, gerichtlich getrennt oder geschieden"
+        },
+        "statusTitle": "Der Haushalt",
+        "status": "Situation am 31. Dezember",
+        "statusHelp": "Maßgeblich ist die Situation am letzten Tag des Jahres (Artikel 13 Nr. 8 CIRS). Nur nicht getrennt lebende Ehegatten und Paare ohne Trauschein, die seit mehr als zwei Jahren zusammenleben, können die gemeinsame Erklärung wählen; Verwitwete nur im Todesjahr.",
+        "holderA": "Person A",
+        "holderB": "Person B",
+        "holderBHelp": "Eine Person ohne eigenes Einkommen lässt die Felder auf null: dann spart die gemeinsame Erklärung am meisten.",
+        "dependantsTitle": "Unterhaltsberechtigte des Haushalts",
+        "expensesHelp": "Die Ausgaben, die auf die Steuernummer dieser Person laufen. Die der Unterhaltsberechtigten tragen Sie je zur Hälfte bei beiden ein: in der getrennten Erklärung zählt das Gesetz 50 % ihrer Ausgaben in jeder (Artikel 78 Nr. 14).",
+        "verdictTitle": "Was sich lohnt",
+        "cheaper": {
+          "joint": "Gemeinsame Erklärung: Sie sparen {{difference}}",
+          "separate": "Getrennte Erklärungen: Sie sparen {{difference}}"
+        },
+        "tie": "Beides gleich: weder das eine noch das andere spart einen Cent",
+        "unavailable": "In diesem Jahr keine gemeinsame Erklärung",
+        "unavailableHelp": "Getrennt lebend, gerichtlich getrennt oder geschieden gibt jede Person ihre eigene Erklärung ab. Die gemeinsame Option gibt es nur für nicht getrennt lebende Ehegatten und für Paare ohne Trauschein, die seit mehr als zwei Jahren zusammenleben (Artikel 13 und 59 CIRS), und für Verwitwete nur im Todesjahr.",
+        "differenceNote": "{{tax}} IRS getrennt und {{jointTax}} gemeinsam: die Differenz von {{difference}} spart der Haushalt. Der Einbehalt ist in beiden Fällen derselbe, die Erstattung oder die Nachzahlung ändert sich also um genau diesen Betrag.",
+        "separateTitle": "Zwei getrennte Erklärungen",
+        "jointTitle": "Eine gemeinsame Erklärung",
+        "holderLine": "{{holder}}: {{settlement}}",
+        "toPay": "Noch zu zahlen",
+        "toReceive": "Zu erstatten",
+        "expenseNote": "Die Ausgaben jeder Person zählen in ihrer Erklärung, dazu 50 % der Ausgaben der Unterhaltsberechtigten (Artikel 78 Nr. 14 Buchstabe b). Gemeinsam zählen alle einmal, mit den Obergrenzen des Haushalts, und jede Obergrenze ist in jeder getrennten Erklärung halbiert.",
+        "note": "Die gemeinsame Erklärung teilt das zu versteuernde Einkommen des Paares durch zwei, wendet die Stufen auf diese Hälfte an und verdoppelt die Steuer (Artikel 69). Sie lohnt sich nur bei unterschiedlichen Einkommen: bei gleichen Einkommen kommt dasselbe heraus. Der Solidaritätszuschlag folgt derselben Hälfte (Artikel 68-A Nr. 3)."
       },
       "guide": {
         "exampleTitle": "Rechenbeispiel",
@@ -6892,15 +7077,33 @@
         "methodCapTerm": "Obergrenze der Abzüge",
         "methodCap": "Die Abzüge für Gesundheit, Bildung, Immobilien, Unterhalt und Rechnungen haben zusammen eine Obergrenze, die vom zu versteuernden Einkommen abhängt: keine bis zur ersten Stufe, eine Gerade von 2 500 € auf 1 000 € zwischen 8 342 € und 80 000 € und 1 000 € darüber, mit 5 % mehr je Unterhaltsberechtigtem, sobald es drei oder mehr sind.",
         "methodSettlement": "Die IRS-Schuld ist die Steuer nach den Abzügen. War der Einbehalt höher, wird die Differenz erstattet; war er niedriger, ist der Rest zu zahlen. Die Abzüge senken die Steuer nur bis null und nie darunter; der zusätzliche Solidaritätszuschlag kommt, wenn er anfällt, danach hinzu und ist nicht abzugsfähig.",
+        "coupleTitle": "Die zwei Erklärungen des Paares",
+        "coupleExample": "Mit {{grossA}} und {{grossB}} Bruttoeinkommen und {{dependants}} Unterhaltsberechtigten beträgt die IRS {{separateTax}} in zwei getrennten Erklärungen und {{jointTax}} in einer gemeinsamen Erklärung: {{difference}} Unterschied. Gemeinsam wird das zu versteuernde Einkommen von {{taxable}} durch zwei geteilt ({{half}}), die Stufen gelten für diese Hälfte und die Steuer wird verdoppelt.",
+        "coupleExampleCaption": "Derselbe Haushalt auf beide Arten gerechnet: die Steuer links, die Steuer rechts und der Unterschied.",
+        "coupleSeparateCard": "IRS in zwei Erklärungen",
+        "coupleJointCard": "IRS in einer gemeinsamen Erklärung",
+        "coupleDifferenceCard": "Unterschied",
+        "methodJointTerm": "Der Teiler (Artikel 69)",
+        "methodJoint": "Artikel 69 teilt das zu versteuernde Einkommen des Paares durch zwei, wendet darauf die Stufen des Artikels 68 an und verdoppelt die Steuer; der Solidaritätszuschlag folgt derselben Hälfte (Artikel 68-A Nr. 3). Bei gleichen Einkommen ergibt das genau dasselbe wie zwei getrennte Erklärungen.",
+        "methodSeparateTerm": "Getrennte Erklärungen (Artikel 59 und 78 Nr. 14)",
+        "methodSeparate": "Im getrennten Verfahren gibt jede Person eine Erklärung mit ihren Einkünften und 50 % der Einkünfte der Unterhaltsberechtigten ab (Artikel 59 Nr. 1); jede Obergrenze, die das Gesetz auf den Haushalt bezieht, wird halbiert (Artikel 78 Nr. 14 Buchstabe a)) und die Prozentsätze gelten für die eigenen Ausgaben plus 50 % der Ausgaben der Unterhaltsberechtigten (Buchstabe b)). Auch der Abzug je Unterhaltsberechtigtem wird halbiert (Nr. 9): 300 € je Person.",
+        "methodEligibilityTerm": "Wer wählen darf",
+        "methodEligibility": "Die gemeinsame Erklärung ist immer eine Option: beide müssen sie in der Erklärung ausüben, und sie gilt nur für dieses Jahr (Artikel 59 Nr. 2). Wählen dürfen nicht gerichtlich getrennt lebende Ehegatten und Paare ohne Trauschein, die seit mehr als zwei Jahren zusammenleben und einen gemeinsamen Steuerwohnsitz haben (Artikel 14 Nr. 2); Verwitwete nur im Todesjahr. Getrennt lebende und geschiedene Paare nicht.",
+        "methodDifferenceTerm": "Unterschied",
+        "methodBracketsTerm": "Stufen",
         "coverageTitle": "Was diese Schätzung abdeckt",
-        "coverage": "Sie deckt eine in Festlandportugal ansässige Person mit Einkünften aus unselbstständiger Arbeit (Kategorie A) aus 2026 ab, erklärt in der Erklärung von 2027, mit den von Ihnen eingegebenen Abzügen und deren gesetzlichen Obergrenzen. Regeln und Werte wurden am 1. Dezember 2026 geprüft.",
+        "coverage": "Sie deckt eine oder zwei in Festlandportugal ansässige Personen mit Einkünften aus unselbstständiger Arbeit (Kategorie A) aus 2026 ab, erklärt in der Erklärung von 2027, allein oder gemeinsam, mit den von Ihnen eingegebenen Abzügen und deren gesetzlichen Obergrenzen. Regeln und Werte wurden am 1. Dezember 2026 geprüft.",
+        "unsupportedCustody": "Unterhaltsberechtigte in gemeinsamer Obhut, in zwei Haushalten erklärt, mit der Aufteilung der Ausgaben nach Artikel 13 Nr. 9 und 78 Nr. 10 bis 12.",
         "unsupportedTitle": "Was fehlt",
-        "unsupportedJoint": "Die Zusammenveranlagung von Paaren und der Familienteiler: die Schätzung gilt für eine allein erklärende Person.",
         "unsupportedYouth": "IRS Jovem und die Freibeträge für junge Steuerpflichtige.",
         "unsupportedOtherIncome": "Einkünfte der Kategorien B, E, F, G und H (Selbstständige, erhaltene Mieten, Renten, Kapitalgewinne), der Autonomen Regionen und von Nichtansässigen.",
         "unsupportedDependants": "Der Abzug für bei Ihnen lebende Ascendenten und die 300 € für ein Kind in geteilter Obhut.",
         "unsupportedBenefits": "Steuervergünstigungen wie PPR, Behinderung, internationale Doppelbesteuerung und Haushaltsarbeit.",
         "unsupportedAccounts": "Vorauszahlungen und Einbehalte auf andere Einkünfte.",
+        "sourceArt13": "CIRS, Artikel 13: Steuerpflichtige und Haushalt",
+        "sourceArt14": "CIRS, Artikel 14: Paare ohne Trauschein",
+        "sourceArt59": "CIRS, Artikel 59: verheiratete und nicht verheiratete Paare",
+        "sourceArt69": "CIRS, Artikel 69: der Teiler (durch zwei teilen)",
         "sourcesTitle": "Quellen",
         "sourceArt25": "CIRS, Artikel 25: Abzüge der Kategorie A",
         "sourceArt68": "CIRS, Artikel 68: Stufen 2026",
@@ -6916,11 +7119,447 @@
         "sourceArt83a": "CIRS, Artikel 83-A: Unterhaltszahlungen",
         "sourceArt84": "CIRS, Artikel 84: Pflegeheime",
         "sourceIas": "Portaria n.º 480-A/2025/1: IAS 2026 (537,13 €)",
-        "reviewed": "Regeln und Werte am 1. Dezember 2026 im Portal das Finanças und im Diário da República geprüft."
+        "reviewed": "Regeln und Werte am 1. Dezember 2026 im Portal das Finanças und im Diário da República geprüft.",
+        "unsupportedJoint": "Die Zusammenveranlagung von Paaren und der Familienteiler: die Schätzung gilt für eine allein erklärende Person."
       },
       "nextStepHeadline": "Von der IRS zum Budget",
       "nextStepDescription": "Ob Erstattung oder Nachzahlung: WonderMoney zeigt, was das pro Monat bedeutet, und hilft beim Planen des restlichen Jahres.",
       "nextStepCta": "Die IRS im Budget einplanen"
+    },
+    "childcare": {
+      "title": "Kita-Kostenrechner",
+      "shortName": "Kita-Kosten",
+      "description": "Sehen Sie, was die Kita pro Monat nach der staatlichen Förderung kostet und was Ihr Budget tragen muss.",
+      "pageTitle": "Kita-Kostenrechner: Was die Kita nach der Förderung kostet",
+      "pageDescription": "Schätzen Sie die monatlichen Kosten einer Kita in Portugal: die kostenlose Kita, die comparticipação familiar, den ersten anteiligen Monat und die Jahressumme.",
+      "subtitle": "Geben Sie an, was die Kita verlangt, Ihren Haushalt und den Monat, in dem das Kind beginnt. Sie sehen, was Sie monatlich zahlen und was die Förderung wert ist.",
+      "fields": {
+        "quote": "Was die Kita pro Monat verlangt",
+        "coverage": "Ist die Kita im Programm für kostenlose Kitas?",
+        "birthDate": "Geburtsdatum des Kindes",
+        "startDate": "Erster Tag in der Kita",
+        "partMonth": "Wie die Kita einen angebrochenen Monat berechnet",
+        "income": "Monatliches Haushaltseinkommen",
+        "householdSize": "Personen im Haushalt",
+        "housing": "Miete oder Kreditrate pro Monat"
+      },
+      "help": {
+        "quote": "Der Monatsbeitrag, den die Kita genannt hat, vor jeder Förderung. Lassen Sie Windeln, Transport und freiwillige Angebote weg.",
+        "coverage": "Eine geförderte Kita gehört zur rede solidária mit Kooperationsvereinbarung oder ist eine private Kita aus der bolsa de creches aderentes.",
+        "birthDate": "Sie entscheidet über die Altersgrenze und über die Einkommensprüfung: Ein Kind, das am oder nach dem 1. September 2021 geboren ist, ist unabhängig vom Einkommen anspruchsberechtigt.",
+        "startDate": "Der erste Tag der Betreuung, im Jahr {{year}}. Ein Beginn mitten im Monat wird nach den Betreuungstagen berechnet, und die zwölf Monate zählen ab dem Monat, in dem die Kita beginnt.",
+        "partMonth": "Das Gesetz regelt einen angebrochenen Monat nicht: Die Kita berechnet entweder die Tage oder den ganzen Monat.",
+        "income": "Das Einkommen des Haushalts pro Monat, bereits nach den Steuern, die es bilden, bis {{incomeLimit}}.",
+        "householdSize": "Die Personen, die das Einkommen teilen, bis {{people}}: Die Einkommensprüfung teilt es durch sie.",
+        "housing": "Die Miete oder die Kreditrate pro Monat. Die Schätzung zieht sie bis zum Mindestlohn ({{rmmg}}) ab, und nie mehr als das Einkommen, das Sie angeben."
+      },
+      "coverageOptions": {
+        "programme": "Ja, sie ist im Programm",
+        "none": "Nein, sie hat keine Vereinbarung"
+      },
+      "partMonthOptions": {
+        "proRata": "Die Betreuungstage",
+        "fullMonth": "Der ganze Monat"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "tooSmall": "Geben Sie eine positive Zahl ein.",
+        "tooLarge": "Geben Sie einen Betrag bis {{max}} ein.",
+        "whole": "Geben Sie eine ganze Zahl von Personen ein.",
+        "invalidDate": "Geben Sie ein gültiges Datum ein.",
+        "outOfYear": "Diese Schätzung gilt für {{year}}: Geben Sie einen Beginn in diesem Jahr ein.",
+        "beforeBirth": "Die Kita kann nicht vor der Geburt des Kindes beginnen.",
+        "tooOld": "Eine Kita nimmt Kinder bis {{ageLimit}} Jahre auf, der Beginn muss also vor dem dritten Geburtstag liegen.",
+        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen."
+      },
+      "result": {
+        "monthly": "Sie zahlen pro Monat",
+        "support": "Was Sie pro Monat sparen",
+        "yearTotal": "Im ersten Kita-Jahr, {{from}} bis {{to}}",
+        "yearAverage": "Durchschnitt pro Monat in diesem ersten Jahr",
+        "escalao": "Einkommensstufe",
+        "escaloes": {
+          "1": "Stufe 1",
+          "2": "Stufe 2",
+          "3": "Stufe 3",
+          "4": "Stufe 4",
+          "5": "Stufe 5",
+          "6": "Stufe 6"
+        },
+        "familyShare": "Comparticipação familiar Ihrer Stufe",
+        "eligibilityTitle": "Haben Sie Anspruch?",
+        "eligibility": {
+          "bornFrom2021": "Ihr Kind ist am oder nach dem 1. September 2021 geboren: Das Programm für kostenlose Kitas deckt den ganzen Beitrag, unabhängig vom Einkommen des Haushalts (Portaria n.º 198/2022, Artikel 2.º). Eine Kita nimmt Kinder bis {{ageLimit}} Jahre auf, jedes Kind in einer Kita ist heute also nach diesem Datum geboren: Die Einkommensprüfung entscheidet nichts.",
+          "noAgreement": "Diese Kita ist nicht im Programm, Sie zahlen also, was sie verlangt: Die Förderung folgt dem Kind nicht in eine Kita außerhalb des Programms."
+        },
+        "inCoveredCreche": "In einer geförderten Kita würde dieser Haushalt {{covered}} pro Monat zahlen statt {{quoted}}.",
+        "coveredMonthly": "In einer geförderten Kita",
+        "monthsTitle": "Die zwölf Monate der Kita",
+        "monthPartial": "Berechnet für {{days}} der {{total}} Tage des Monats",
+        "assumptions": "Die Schätzung geht von {{income}} pro Monat aus, zieht {{deductible}} für Miete oder Kreditrate ab — nie mehr als das Einkommen und nie mehr als der Mindestlohn — und teilt den Rest durch {{people}} Personen: {{rc}} pro Person. Dann wendet sie den Prozentsatz der Stufe an und beendet die Kita im {{ageLimitMonth}}, dem Monat, in dem das Kind {{ageLimit}} Jahre alt wird. Jeder Monat wird auf den Cent gerundet.",
+        "coverage": "Schätzung für den Monatsbeitrag der Kita, mit den Tabellen der comparticipação familiar für 2026 und den {{stateValue}} pro Monat, die der Staat für einen kostenlosen Platz zahlt. Keine Steuer- oder Rechtsberatung."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Die Kita verlangt {{quoted}} pro Monat und das Kind beginnt im {{startMonth}}: {{firstMonthCost}} für die {{firstMonthDays}} der {{firstMonthDaysInMonth}} Tage dieses Monats. Ab dem nächsten Monat beträgt der Beitrag {{monthly}} und endet im {{ageLimitMonth}}, dem Monat des dritten Geburtstags. Im ersten Kita-Jahr, von {{from}} bis {{to}}, summiert sich der Beitrag auf {{total}} — durchschnittlich {{average}} pro Monat — und die Förderung spart Ihnen {{support}} pro Monat.",
+        "breakdownCaption": "Was Sie zahlen, was die Förderung spart, die comparticipação familiar Ihrer Stufe und was eine geförderte Kita Ihnen berechnen würde.",
+        "methodTitle": "So wird gerechnet",
+        "formulasLabel": "Formeln",
+        "terms": {
+          "perCapita": "Einkommen pro Person",
+          "band": "Einkommensstufe",
+          "familyShare": "Comparticipação familiar",
+          "free": "Was Sie zahlen",
+          "months": "Die zwölf Monate",
+          "ageLimit": "Altersgrenze"
+        },
+        "method": {
+          "perCapita": "Das Einkommen des Haushalts minus seine festen Ausgaben, geteilt durch die Personen, die es teilen: {{income}} minus {{deductible}}, geteilt durch {{people}}, ergibt {{rc}} pro Person. Abgezogen werden die Steuern, die das Nettoeinkommen bilden, die Miete oder Kreditrate, der Transport und die Gesundheit; die Schätzung geht vom bereits netto angegebenen Einkommen aus, zieht die angegebene Miete ab und zieht nie mehr ab als das Einkommen und nie mehr als der Mindestlohn ({{rmmg}}).",
+          "band": "Die Obergrenze jeder Stufe ist ein Anteil des Mindestlohns: bis 30 %, 50 %, 70 %, 100 % und 150 % davon und eine offene sechste Stufe darüber. Mit {{rc}} pro Person liegt dieser Haushalt in {{escalao}}.",
+          "familyShare": "Der Prozentsatz der Kita gilt für das Einkommen pro Person: {{cf}} pro Monat in Ihrer Stufe. Die Prozentsätze der Tabelle, die die Satzung jeder Kita anders festlegen kann, sind 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % und 35 %. Die Schätzung berechnet nie mehr als den Beitrag der Kita selbst.",
+          "free": "Seit dem 1. September 2021 deckt das Programm jedes danach geborene Kind, unabhängig vom Einkommen des Haushalts, in den Kitas der rede solidária und in den privaten, die der bolsa de creches aderentes beigetreten sind; ein davor geborenes Kind ist nur in den beiden unteren Stufen abgedeckt. Der Staat zahlt der Kita {{stateValue}} pro Monat für einen kostenlosen Platz, und die Familie zahlt nichts vom Beitrag. In der rede solidária lässt die Portaria n.º 198/2022 nur die freiwilligen Angebote und die Uniformen aus; in den beigetretenen privaten Kitas lässt die Portaria n.º 305/2022 auch Windeln, Transport und eine Kaution von höchstens 25 Euro aus.",
+          "months": "Das erste Jahr sind die zwölf Monate ab dem Monat, in dem die Kita beginnt, nicht das Kalenderjahr: nichts vor dem ersten Tag, die Betreuungstage eines angebrochenen Monats, wenn die Kita sie berechnet, und danach der ganze Beitrag. Ein angebrochener Monat teilt den Beitrag durch die Kalendertage des Monats. Die Summe addiert diese zwölf Monate, der Durchschnitt teilt sie durch zwölf.",
+          "ageLimit": "Eine Kita nimmt Kinder bis 3 Jahre auf: Die Schätzung beendet die Betreuung daher im {{ageLimitMonth}} und zählt diesen Monat bis zum Tag vor dem Geburtstag."
+        },
+        "scopeTitle": "Was die Schätzung abdeckt",
+        "scopeSupportedTerm": "Abgedeckt",
+        "scopeSupportedBody": "Eine Kita der rede solidária mit Kooperationsvereinbarung oder eine private Kita aus der bolsa de creches aderentes, für ein Kind unter 3 Jahren im Jahr 2026, mit dem Beitrag der Kita, dem Nettoeinkommen des Haushalts, seiner Größe und der Miete oder Kreditrate.",
+        "scopeUnsupportedTerm": "Nicht abgedeckt",
+        "scopeUnsupportedBody": "Der IRS-Abzug für Bildungsausgaben, der Nachlass für ein zweites Kind in derselben Kita, abweichende Prozentsätze der Satzung einer Kita, Mahlzeiten und Zusatzleistungen, die Kaution, der Transport, die Windeln, die regionalen Regelungen der Azoren und Madeiras und die Warteliste. Keine Steuer- oder Rechtsberatung.",
+        "incomeTestTitle": "Die Einkommensprüfung",
+        "incomeTest": "Sie entscheidet nur bei einem Kind, das vor dem 1. September 2021 geboren ist, über etwas. Eine Kita nimmt Kinder bis 3 Jahre auf, jedes Kind dort ist also später geboren und zahlt in einer geförderten Kita nichts. Die Stufe wird trotzdem berechnet, denn sie bestimmt die comparticipação familiar, die eine Kita außerhalb des Programms berechnen würde, und die Schätzung zeigt sie neben dem Preis der Kita.",
+        "sourcesTitle": "Quellen",
+        "sourceGratuitude": "Portaria n.º 198/2022: die kostenlose Kita und was sie umfasst",
+        "sourceAdherent": "Portaria n.º 305/2022: die privaten Kitas und die bolsa de creches aderentes",
+        "sourceIncomeTest": "Portarias n.º 271/2020 und n.º 199/2021: die beiden unteren Einkommensstufen",
+        "sourceFamilyShare": "Portaria n.º 196-A/2015: das Regulamento das comparticipações familiares",
+        "sourceGuide": "Segurança Social: Formel und Tabelle der comparticipação familiar",
+        "sourceCreche": "Portaria n.º 262/2011: die Kita, ihre Leistungen und die Altersgrenze",
+        "sourceProgramme": "Segurança Social: Creche Feliz, das Netz der kostenlosen Kitas",
+        "sourceMinimumWage": "Portal da Habitação: der Mindestlohn jedes Jahres",
+        "sourceStateValue": "Regierung: der Wert eines kostenlosen Platzes, 2026 auf 551,50 Euro erhöht",
+        "reviewed": "Zahlen geprüft am {{reviewed}}."
+      },
+      "nextStepHeadline": "Von der Kita ins Monatsbudget",
+      "nextStepDescription": "Übertragen Sie die Nettokosten in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allen Ausgaben bleibt.",
+      "nextStepCta": "Haushaltsbudget öffnen"
+    },
+    "parentalLeave": {
+      "title": "Elternzeit-Rechner Portugal 2026 (licença parental)",
+      "shortName": "Elternzeit",
+      "subtitle": "Vergleichen Sie die 120, 150 und 180 Tage Elternzeit: was jeder Elternteil monatlich erhält und wie sich das Haushaltseinkommen ändert.",
+      "description": "Schätzen Sie das portugiesische Elterngeld je Elternteil und Monat für jede Variante und die Veränderung gegenüber Ihrem normalen Einkommen.",
+      "pageTitle": "Elternzeit Portugal 2026: Leistung je Monat",
+      "pageDescription": "Vergleichen Sie die Elternzeit in Portugal: die Leistung jedes Elternteils Monat für Monat und die Veränderung gegenüber Ihrem normalen Einkommen.",
+      "fields": {
+        "arrangement": "Variante der Elternzeit und Aufteilung",
+        "children": "Gleichzeitig geborene Kinder",
+        "flexibility": "Die Tage nach Tag 120",
+        "regime": "Sozialschutz",
+        "reference": "Referenzentgelt pro Monat",
+        "net": "Normales Nettoeinkommen pro Monat"
+      },
+      "help": {
+        "arrangement": "Die 120 Tage zahlen 100 % des Referenzentgelts, die 150 Tage 80 %, und geteilte Elternzeit bringt 30 Tage mehr: 150 Tage zu 100 % mit je 30 Tagen, 180 Tage zu 83 % oder 180 Tage zu 90 %, wenn der Vater 60 Tage nimmt.",
+        "children": "Zwillinge, Drillinge und mehr: jedes Kind nach dem ersten bringt 30 Tage zu 100 % und 2 Arbeitstage für jeden Zeitraum des Vaters, die diese Schätzung als aufeinanderfolgende Tage zählt.",
+        "flexibility": "Ab Tag 121 kann jeder verbleibende Tag in Teilzeit genommen werden: jeder Tag Elternzeit wird zu zwei halben Tagen zum halben Tagessatz, die andere Hälfte des Tages wird gearbeitet, und die Elternzeit dauert für jeden dieser Tage einen Tag länger.",
+        "regime": "Das allgemeine System zahlt einen Prozentsatz des Referenzentgelts. Die soziale Elternleistung erhalten Personen ohne Beitragsanspruch, die die Bedürftigkeitsprüfung bestehen; sie zahlt einen Anteil des Sozialindex.",
+        "reference": "Das bei der Sozialversicherung gemeldete Entgelt der 6 ältesten der 8 Monate vor der Elternzeit, ohne Urlaubs- und Weihnachtsgeld. Bei gleichbleibendem Gehalt ist ein Monat ein Dreißigstel pro Tag.",
+        "net": "Was Sie in einem normalen Monat netto erhalten; damit vergleicht die Tabelle jeden Monat. Steuern werden hier nicht berechnet."
+      },
+      "arrangementOptions": {
+        "days120": "{{days}} Tage, nicht geteilt — {{rate}}",
+        "days150": "{{days}} Tage, nicht geteilt — {{rate}}",
+        "shared150": "{{days}} Tage geteilt, je 30 — {{rate}}",
+        "shared180": "{{days}} Tage geteilt, je 30 — {{rate}}",
+        "shared180Long": "{{days}} Tage, davon 60 beim Vater — {{rate}}"
+      },
+      "flexibilityOptions": {
+        "fullTime": "Elternzeit in Vollzeit",
+        "partTime": "Teilzeit nach Tag 120 (halber Tagessatz)"
+      },
+      "regimeOptions": {
+        "general": "Allgemeines System (mit Beiträgen)",
+        "social": "Soziale Elternleistung (ohne ausreichende Beiträge)"
+      },
+      "parents": {
+        "mother": "Mutter",
+        "father": "Vater"
+      },
+      "units": {
+        "days": "Tage"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "tooSmall": "Geben Sie mindestens {{min}} ein.",
+        "tooLarge": "Geben Sie höchstens {{max}} ein.",
+        "whole": "Geben Sie eine ganze Zahl ein.",
+        "summary": "Prüfen Sie die markierten Felder, um Ihre Schätzung zu sehen."
+      },
+      "result": {
+        "household": "Der Haushalt erhält von der Sozialversicherung",
+        "mother": "Die Mutter, {{days}} bezahlte Tage",
+        "father": "Der Vater, {{days}} bezahlte Tage",
+        "days": "Tage Elternzeit",
+        "daysValue": "{{days}} Tage",
+        "lowestChange": "Geringste Veränderung, Monat {{month}}",
+        "rate": "Satz der gewählten Variante",
+        "tableTitle": "Monat für Monat",
+        "tableMonth": "Monat",
+        "tableHousehold": "Haushalt",
+        "tableChange": "vs. normal",
+        "monthLabel": "Monat {{month}}",
+        "daysLabel": "Tage {{from}}–{{to}}",
+        "payLine": "+ {{amount}} Gehalt",
+        "tableNote": "Jeder Monat der Tabelle sind 30 Tage der Elternzeit selbst — Tag 1 bis 30, 31 bis 60 und so weiter —, kein Kalendermonat: die Schätzung hat kein Startdatum. Die Spalte jedes Elternteils ist die Leistung dieser Tage plus das Gehalt der Tage, an denen er oder sie schon arbeitet; die Haushaltsspalte addiert beides, und die letzte Spalte vergleicht diese Summe mit dem normalen Monatseinkommen. Eine Elternzeit über den 31. Dezember 2026 hinaus wird durchgehend mit den Regeln von 2026 gerechnet. Beträge in ganzen Euro.",
+        "benefitNote": "Der Tag der Mutter beträgt {{motherDaily}}: der Satz der Variante auf ihr Referenzentgelt. Der Vater erhält 100 % für seine 28 + 7 eigenen Tage, {{fatherDaily}} pro Tag, und die geteilten Tage zahlen den Satz der Variante auf sein Referenzentgelt. Die Tage für jedes Kind nach dem ersten zahlen 100 %, {{motherFullDaily}} pro Tag für die Mutter, die sie in dieser Schätzung nimmt. Ein Teilzeittag zählt die Hälfte.",
+        "floor": "Kein Tag zahlt weniger als 80 % eines Dreißigstels des Sozialindex, {{minimum}}: der Mindestbetrag wurde angewandt.",
+        "social": "Bei der sozialen Elternleistung ist der Tag ein Anteil des Sozialindex, {{amount}} in dieser Variante, unabhängig vom Gehalt.",
+        "partTime": "Die {{days}} Tage der Elternzeit nach Tag 120 werden in Teilzeit genommen: {{halfDays}} halbe Tage zum halben Tagessatz, die andere Hälfte jedes Tages wird gearbeitet und wie gewohnt bezahlt.",
+        "multiple": "{{days}} Tage der Elternzeit stammen aus der Mehrlingsgeburt: 30 Tage je Kind nach dem ersten, zu 100 % gezahlt und in dieser Schätzung von der Mutter genommen; die 2 Arbeitstage, die der Vater je Zeitraum dazugewinnt, zählen hier als aufeinanderfolgende Tage.",
+        "estimate": "Eine Schätzung zur Planung. Die Sozialversicherung berechnet den tatsächlichen Betrag aus den gemeldeten Entgelten beider Elternteile.",
+        "daysOverlap": "Die bezahlten Tage beider Eltern ergeben zusammen mehr als die Elternzeit, weil die 28 + 7 Tage des Vaters parallel zu den ersten 42 Tagen der Mutter laufen."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Ein Haushalt wählt die Variante {{arrangement}}: {{days}} Tage Elternzeit. Die Mutter erhält {{motherDaily}} pro Tag an {{motherDays}} bezahlten Tagen, insgesamt {{motherTotal}}; der Vater {{fatherDays}} bezahlte Tage für {{fatherTotal}}. Der Haushalt erhält {{household}} von der Sozialversicherung, gegenüber {{normal}} in einem normalen Monat, und die geringste Veränderung ist {{lowestChange}} im Monat {{lowestMonth}}.",
+        "gridCaption": "Die beiden Elternteile, der Haushalt und der Monat mit der geringsten Veränderung",
+        "figureDays": "Die bezahlten Tage der Mutter",
+        "figureRate": "Der Satz ihres Tages",
+        "figureMotherTotal": "Ihre Leistung",
+        "figureFatherTotal": "Die Leistung des Vaters",
+        "figureHouseholdTotal": "Von der Sozialversicherung",
+        "figureNormal": "Ihr normaler Monat",
+        "figureLowestChange": "Geringste monatliche Veränderung",
+        "figureLowestMonth": "Monat {{month}}",
+        "methodTitle": "Wie die Schätzung entsteht",
+        "formulasLabel": "Formeln",
+        "formulaDaily": "Leistung pro Tag",
+        "formulaReference": "Referenzentgelt pro Monat",
+        "formulaRate": "Satz der Variante",
+        "formulaHousehold": "Leistung des Haushalts",
+        "methodDailyTerm": "Der Tag",
+        "methodDaily": "Das Referenzentgelt durch 30 ergibt den Tag, auf den der Satz angewandt wird (Dekret-Gesetz 91/2009, Artikel 28: die 6 ältesten der 8 Monate davor, über 180 Tage).",
+        "methodRateTerm": "Der Satz",
+        "methodRate": "Er kommt aus der Variante (Artikel 30): 120 Tage zu 100 %, 150 zu 80 %, 150 geteilt zu 100 %, 180 geteilt mit je 30 Tagen zu 83 % und 180 mit 60 Tagen des Vaters zu 90 %. Seine eigenen 28 + 7 Tage zahlen immer 100 % (Artikel 31).",
+        "methodDaysTerm": "Wer welche Tage nimmt",
+        "methodDays": "Die Mutter nimmt ihre 42 Tage nach der Geburt und der Vater seine 28 Pflichttage, davon 7 direkt nach der Geburt, plus 7 freiwillige Tage, alle innerhalb ihrer ersten 42 Tage: deshalb ergeben die bezahlten Tage beider Eltern zusammen mehr als die Elternzeit. Der Rest und die 30 Tage aus der Aufteilung gehen an wen sie nimmt. Die 2 Arbeitstage, die jedes Kind nach dem ersten jedem Zeitraum des Vaters hinzufügt, zählen hier als aufeinanderfolgende Tage, und die 30 Tage dieses Kindes bleiben bei der Mutter.",
+        "methodHouseholdTerm": "Die Leistung des Haushalts",
+        "methodHousehold": "Sie ist die Summe der Zeilen der Tabelle: die Leistung jedes Monats, die die Tage jedes Elternteils zu den geltenden Sätzen schon zusammenführt.",
+        "methodChangeTerm": "Die Veränderung",
+        "methodChange": "Die Leistungen des Monats plus das Gehalt der Person, die schon arbeitet (oder die Hälfte davon im Teilzeitfenster), gegenüber dem, was der Haushalt in einem normalen Monat erhält. Eine positive Veränderung heißt, dass die Leistung mehr zahlt als das ersetzte Nettogehalt.",
+        "methodFloorTerm": "Der Mindestbetrag",
+        "methodFloor": "Kein Tag des allgemeinen Systems zahlt weniger als 80 % eines Dreißigstels des Index (Artikel 38), {{minimum}} im Jahr 2026.",
+        "methodSocialTerm": "Die andere Stufe",
+        "methodSocial": "Wer keinen Beitragsanspruch hat und die Bedürftigkeitsprüfung besteht, erhält die soziale Elternleistung, einen Anteil eines Dreißigstels des Index statt des Gehalts (Artikel 57): 80 % für die 120 Tage, 64 % für die 150, 80 % geteilt und 66 % für die 180 geteilten. Die 180 Tage zu 90 % werden analog gelesen, weil Artikel 57 dafür keinen Buchstaben hat.",
+        "methodPartTimeTerm": "Teilzeit nach Tag 120",
+        "methodPartTime": "Jeder Tag der Elternzeit nach Tag 120 kann in Teilzeit genommen werden: jeder wird zu zwei halben Tagen zu je der Hälfte (Artikel 30 Nummer 2), und die Elternzeit dauert für jeden so genommenen Tag einen Tag länger — in der Variante dieses Beispiels werden {{windowDays}} Tage zu {{halfDays}} halben Tagen.",
+        "scopeTitle": "Was das abdeckt",
+        "scopeSupportedTerm": "Abgedeckt",
+        "scopeSupportedBody": "Die Anfangszeit von 120, 150 und 180 Tagen und die Aufteilung, die jede verlangt; die 42 Tage der Mutter und die 28 + 7 des Vaters; die 30 Tage für jedes weitere Kind; die Sätze des allgemeinen Systems und die Beträge der sozialen Leistung; das Teilzeitfenster nach Tag 120. Die Tabelle zählt Monate von 30 Tagen der Elternzeit selbst, Tag 1 bis 30 und so weiter, ohne Startdatum, und eine Elternzeit über den 31. Dezember 2026 hinaus wird durchgehend mit den Regeln von 2026 gerechnet. Die Regeln von 2026, geprüft am {{reviewed}}.",
+        "scopeUnsupportedTerm": "Nicht abgedeckt",
+        "scopeUnsupportedBody": "Der Zuschuss des Arbeitgebers (manche Tarifverträge zahlen die Differenz bis zum vollen Gehalt), die Steuern, der Zuschlag von 2 % für Bewohner der autonomen Regionen, die Zusatztage bei Frühgeburt oder Krankenhausaufenthalt, die ergänzende und verlängerte Elternzeit, Adoption, die Leistung, wenn ein Elternteil die Zeit nicht nehmen kann, und die Bedürftigkeitsprüfung der sozialen Leistung. Zwei Änderungen bleiben außen vor: die Elternzeit von 150 Tagen zu 100 % ohne Aufteilung, 180 Tage mit Aufteilung und 210 Tage für Alleinerziehende, 2026 beschlossen für Zeiten ab dem 1. Januar 2027, und die prestação social única des Decreto-Lei n.º 166/2026, die die soziale Elternleistung ab dem 31. Dezember 2026 ersetzt.",
+        "sourcesTitle": "Quellen",
+        "sourceGuide": "Segurança Social: Guia Prático – Subsídio Parental Inicial (ISS 3010, v1.43, 20. Mai 2026)",
+        "sourceCitizen": "gov.pt: Ter uma criança — Elternzeit und Leistung (aktualisiert am 4. September 2026)",
+        "sourceLaw": "Dekret-Gesetz 91/2009, konsolidierte Fassung im Diário da República: Artikel 12, 13, 15, 28, 30 bis 32, 38 und 57 bis 59",
+        "sourceAmendment": "Dekret-Gesetz 53/2023: die Variante zu 90 % in Artikel 30, Buchstabe e)",
+        "reviewed": "Regeln und Werte 2026 am {{reviewed}} geprüft im Leitfaden der Sozialversicherung, auf gov.pt und im konsolidierten Dekret-Gesetz 91/2009.",
+        "formulaMonth": "Monat",
+        "formulaMonthRow": "Die Leistung des Monats",
+        "methodMonthlyTerm": "Die Leistung des Monats",
+        "methodMonthly": "Die Leistung eines Monats der Tabelle addiert die Tage jedes Elternteils in diesen 30 Tagen, jeden zum geltenden Satz: der Satz der Variante für ihre Tage der Elternzeit und für seine geteilten Tage, 100 % für die 28 + 7 eigenen Tage des Vaters und für die Tage der Mehrlingsgeburt, und die Hälfte für die halben Tage der Teilzeit. Die Leistung des Haushalts ist die Summe der Zeilen, und diese Summe zeigt die Formel.",
+        "sourceReplacement": "Decreto-Lei n.º 166/2026: die prestação social única ersetzt die soziale Elternleistung ab dem 31. Dezember 2026"
+      },
+      "nextStepHeadline": "Legen Sie die Monate der Elternzeit ins Budget",
+      "nextStepDescription": "WonderMoney zeigt, was Sie ausgeben, was Sie sparen und wie lange Ihre Ersparnisse einen Monat mit kleinerem Einkommen decken.",
+      "nextStepCta": "Die Elternzeit im Budget planen"
+    },
+    "porta65": {
+      "title": "Porta-65-Jovem-Rechner",
+      "shortName": "Porta 65 Jovem",
+      "description": "Prüfen Sie, welche Bedingungen des Porta 65 Jovem Ihr Haushalt erfüllt, wie viel monatliche Unterstützung möglich ist und was von der Miete für Sie bleibt.",
+      "pageTitle": "Porta-65-Jovem-Rechner 2026",
+      "pageDescription": "Schätzen Sie die Mietunterstützung des Porta 65 Jovem: die Bedingungen, Ihre Mietbelastung, die Referenzmiete der Gemeinde und die Miete, die für Sie bleibt.",
+      "subtitle": "Geben Sie Ihr Alter, den Haushalt, das Einkommen, die Gemeinde und die erwartete Miete ein. Sehen Sie Bedingung für Bedingung, was erfüllt ist, die indikative Unterstützung und was von der Miete bleibt.",
+      "years": "Jahre",
+      "fields": {
+        "applicantAge": "Ihr Alter",
+        "monthlyIncome": "Bruttomonatseinkommen des Haushalts",
+        "municipality": "Gemeinde",
+        "referenceRent": "Referenzmiete der Gemeinde",
+        "typology": "Typologie der Wohnung",
+        "rent": "Monatsmiete"
+      },
+      "help": {
+        "applicantAge": "Ihr Alter am ersten Tag des Monats, in dem Sie sich bewerben (Artikel 7, Absatz 6 der Portaria n.º 277-A/2010).",
+        "household": "Es zählen nur die jungen Antragsteller (18 bis 35 Jahre, bei einem Paar einer bis 37) und ihre Angehörigen : Kinder, Stiefkinder und Geschwister ohne Einkommen. Lassen Sie andere Personen, die bei Ihnen wohnen, weg.",
+        "monthlyIncome": "Die Summe der Bruttoeinkünfte der Kategorien A und B aller Mitglieder, pro Monat. Bei Dienstleistungen auf Rechnung zählen 70 % dieses Betrags.",
+        "municipality": "Die Gemeinde der Wohnung, die Sie mieten möchten. Die offizielle Tabelle von {{year}} ({{act}}) umfasst alle 308 Gemeinden, nach Typologie.",
+        "referenceRent": "Die Referenzmiete Ihrer Typologie in Ihrer Gemeinde. Wurde der Antrag mit der Tabelle vor September 2026 entschieden, geben Sie diesen Wert ein.",
+        "typology": "Das T der Wohnung. Ein Haushalt dieser Größe darf bis {{maxTypology}} mieten.",
+        "rent": "Die Miete, die Sie zahlen möchten, ohne Nebenkosten und ohne Hausgeld."
+      },
+      "household": {
+        "title": "Haushalt",
+        "person": "Alter der Person {{index}}",
+        "remove": "Person {{index}} entfernen",
+        "removeLabel": "Entfernen",
+        "add": "Person hinzufügen",
+        "roleCandidate": "Zählt als junger Antragsteller.",
+        "roleDependent": "Zählt als Angehöriger.",
+        "roleOther": "Gehört nicht zum jungen Haushalt des Programms."
+      },
+      "municipalities": {
+        "manual": "Andere Gemeinde",
+        "manualOption": "Andere Gemeinde (ich gebe die Referenzmiete ein)"
+      },
+      "typologies": {
+        "t0": "T0",
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5",
+        "t6": "T6"
+      },
+      "bands": {
+        "1": "1. Stufe",
+        "2": "2. Stufe",
+        "3": "3. Stufe"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "rentRequired": "Geben Sie die Miete ein, die Sie zahlen möchten.",
+        "negative": "Geben Sie eine positive Zahl ein.",
+        "tooSmall": "Geben Sie einen gültigen Wert für dieses Feld ein.",
+        "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
+        "unknown": "Wählen Sie eine Option aus der Liste.",
+        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen."
+      },
+      "conditions": {
+        "title": "Die Bedingungen des Programms",
+        "note": "Alle Bedingungen des Programms stehen hier, eine nach der anderen. Die noch zu bestätigenden zählen nicht in die Schätzung : der Antrag muss sie belegen.",
+        "age": {
+          "label": "Alter zwischen 18 und 35 Jahren",
+          "met": "Erfüllt. Das Programm unterstützt junge Menschen von {{minAge}} bis {{maxAge}} Jahren, bei einem Paar darf eine Person bis {{coupleMaxAge}} Jahre alt sein.",
+          "unmet": "Nicht erfüllt. Bewerben können sich nur junge Menschen von {{minAge}} bis {{maxAge}} Jahren, bei einem Paar eine Person bis {{coupleMaxAge}} Jahre (Artikel 4 des Decreto-Lei n.º 308/2007)."
+        },
+        "typology": {
+          "label": "Zum Haushalt passende Typologie",
+          "met": "Erfüllt. Eine Wohnung {{typology}} passt zu einem Haushalt von {{members}} Personen.",
+          "unmet": "Nicht erfüllt. Für {{members}} Personen geht die Typologie nur bis {{maxTypology}} (Quadro III der Portaria n.º 277-A/2010)."
+        },
+        "effortRate": {
+          "label": "Miete bis 60 % des Einkommens",
+          "met": "Erfüllt. Die Miete von {{rent}} entspricht {{effortRate}} des Einkommens von {{income}}; die Grenze liegt bei {{effortLimit}}, also {{effortLimitAmount}}.",
+          "unmet": "Nicht erfüllt. Eine Miete von {{rent}} macht {{effortRate}} des Einkommens von {{income}} aus; die Grenze liegt bei {{effortLimit}}, also {{effortLimitAmount}} (Artikel 7, Absatz 1, Buchstabe e))."
+        },
+        "incomeRmmg": {
+          "label": "Korrigiertes Einkommen bis {{rmmgMultiple}} Mindestlöhne",
+          "met": "Erfüllt. Das korrigierte Einkommen beträgt {{correctedIncome}}, die Grenze {{incomeRmmgLimit}} ({{rmmgMultiple}} Mal der Mindestlohn von {{rmmg}}).",
+          "unmet": "Nicht erfüllt. Das korrigierte Einkommen beträgt {{correctedIncome}} und liegt über der Grenze von {{incomeRmmgLimit}} ({{rmmgMultiple}} Mal der Mindestlohn von {{rmmg}}, Artikel 7, Absatz 1, Buchstabe f))."
+        },
+        "incomeReference": {
+          "label": "Einkommen bis {{referenceMultiple}} Referenzmieten",
+          "met": "Erfüllt. Das Einkommen von {{income}} bleibt unter der Grenze von {{incomeReferenceLimit}}, dem Vierfachen der Referenzmiete.",
+          "unmet": "Nicht erfüllt. Das Einkommen von {{income}} überschreitet die Grenze von {{incomeReferenceLimit}}, das Vierfache der Referenzmiete (Artikel 7, Absatz 1, Buchstabe d))."
+        },
+        "rentReference": {
+          "label": "Miete innerhalb der Referenzmiete",
+          "met": "Erfüllt. Eine Miete von {{rent}} passt in die Referenzmiete von {{referenceRent}}.",
+          "warning": "Über der Referenz. Die Unterstützung wird auf {{referenceRent}} berechnet, nicht auf die {{rent}} der Miete."
+        },
+        "otherHome": {
+          "label": "Niemand besitzt oder mietet eine andere Wohnung",
+          "check": "Im Antrag zu bestätigen : kein Mitglied darf Eigentümer oder Mieter einer anderen Wohnung zum Wohnen sein (Artikel 7, Absatz 1, Buchstabe b))."
+        },
+        "landlord": {
+          "label": "Niemand ist mit dem Vermieter verwandt",
+          "check": "Zu bestätigen : kein Mitglied darf mit dem Vermieter verwandt oder verschwägert sein, in gerader oder Seitenlinie (Artikel 7, Absatz 1, Buchstabe c))."
+        }
+      },
+      "result": {
+        "subsidy": "Geschätzte monatliche Unterstützung",
+        "subsidyNone": "Keine Unterstützung mit diesen Angaben",
+        "outOfPocket": "Miete, die für Sie bleibt",
+        "subsidyBase": "Berechnungsgrundlage (das Niedrigere aus Miete und Referenz)",
+        "referenceRent": "Referenzmiete ({{typology}})",
+        "referenceRentShort": "Referenzmiete",
+        "percentageLabel": "Unterstützungssatz",
+        "effortRate": "Mietbelastung",
+        "correctedIncome": "Korrigiertes Monatseinkommen",
+        "score": "Geschätzte Punktzahl",
+        "band": "Stufe und Satz",
+        "tableNote": "Referenzmiete von {{municipality}} ({{typology}}): {{referenceRent}}. Das ist die Obergrenze der {{act}} für {{year}}, gelesen am {{date}}.",
+        "manualNote": "Die von Ihnen eingegebene Referenzmiete : {{referenceRent}}. Sie stammt nicht aus der offiziellen Tabelle, die alle 308 Gemeinden nach Typologie abdeckt.",
+        "periodNote": "{{percentage}} ist der Satz der {{band}} für die ersten {{monthsPerApplication}} Monate ; das Programm zahlt bis zu {{maxMonths}} Monate, mit einem niedrigeren Satz alle 12 Monate.",
+        "coverage": "Eine indikative Schätzung. Die Referenzmiete ist die Obergrenze, die die {{act}} für jede Gemeinde und Typologie in {{year}} festlegt; seit September 2026 ersetzt sie die frühere Tabelle des Programa de Apoio ao Arrendamento, die das Portal da Habitação weiterhin mit niedrigeren Werten veröffentlicht und die Sie von Hand eingeben können. Das IHRU entscheidet über Antrag, Punktzahl und Zuteilung, nach Einkommen und Haushalt und innerhalb des Jahresbudgets. Nicht abgedeckt sind Wartelisten, die Bedingungen des Vermieters, die Zuschläge für historische Gebiete, das Landesinnere oder Alleinerziehende, die 0,25 je Person mit Behinderung in der Äquivalenzskala und die jährliche Verlängerung. Es ist keine Garantie auf Unterstützung."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Ein Paar von {{applicantAge}} und {{partnerAge}} Jahren mit einem Kind von {{childAge}} Jahren, {{members}} Personen, verdient {{income}} im Monat und möchte ein {{typology}} in der Gemeinde {{municipality}} für {{rent}} mieten. Die Referenzmiete beträgt {{referenceRent}}, die Mietbelastung liegt bei {{effortRate}} und das korrigierte Einkommen bei {{correctedIncome}}. Die Punktzahl erreicht {{score}} Punkte, was die {{band}} und {{percentage}} ergibt : die Unterstützung beträgt {{subsidy}} im Monat und die Miete bleibt bei {{outOfPocket}}.",
+        "flowCaption": "Die Unterstützung ist der Satz, angewendet auf die niedrigere der beiden Mieten.",
+        "breakdownCaption": "Die Belastung, die Punktzahl und was für Sie bleibt.",
+        "methodTitle": "So wird gerechnet",
+        "formulasLabel": "Formeln",
+        "terms": {
+          "base": "Berechnungsgrundlage",
+          "percentage": "Unterstützungssatz",
+          "band": "Stufe",
+          "household": "Haushalt",
+          "effortRate": "Mietbelastung",
+          "income": "Monatseinkommen",
+          "rent": "Miete",
+          "scale": "Äquivalenzskala",
+          "typology": "Typologie"
+        },
+        "method": {
+          "base": "Das Programm wendet den Satz auf die niedrigere der beiden Mieten an : auf die Miete, die Sie zahlen werden, und auf die höchste Referenzmiete der Gemeinde für die Typologie. Ist Ihre Miete höher, wächst die Unterstützung nicht mit.",
+          "percentage": "Der Satz stammt aus Quadro I der Portaria n.º 277-A/2010 : 50 %, 40 % oder 30 % für die ersten 12 Monate, je nach Stufe der Punktzahl des Antrags.",
+          "band": "Die Punktzahl in Quadro V addiert vier Kriterien, bis 240 Punkte : den Haushalt (bis 90), die Mietbelastung (bis 90), das Einkommen (bis 30) und die Miete (bis 30). Ab 120 Punkten ist es die 1. Stufe, von 90 bis 120 die 2. und unter 90 die 3.",
+          "household": "Die Summe des Haushalts beträgt 1 für den ersten jungen Antragsteller, 0,7 für jeden weiteren Antragsteller und 0,25 für jeden Angehörigen, plus 0,25 für einen alleinerziehenden Haushalt. Jeder Punkt zählt 30 Punkte der Punktzahl, bis 90. Im Beispiel ergeben {{members}} Personen {{householdPoints}} Punkte.",
+          "effortRate": "Die Mietbelastung ist die Miete über dem Bruttomonatseinkommen, unkorrigiert, und ihre Grenze liegt bei 60 % : darüber kommt der Antrag nicht durch. Kriterium B zählt das Verhältnis zwischen Ihrer Belastung und dieser Grenze, bis 90 Punkte ; im Beispiel ergeben {{effortRate}} insgesamt {{effortPoints}} Punkte.",
+          "income": "Das korrigierte Monatseinkommen darf weder das Vierfache des Mindestlohns von {{rmmg}}, also {{incomeRmmgLimit}}, noch das Vierfache der Referenzmiete beim unkorrigierten Einkommen, {{incomeReferenceLimit}}, überschreiten; so formuliert es Artikel 7, Absatz 1, Buchstabe d), auch wenn die Fragen und Antworten des Programms die Korrektur auf beide Grenzen anwenden. Bei einem Haushalt mit mehr als einer Person ergeben die beiden Lesarten unterschiedliche Ergebnisse. Kriterium C gibt 30 Punkte unter 2,5 Referenzmieten, 20 zwischen 2,5 und 3,5 und 10 darüber.",
+          "rent": "Kriterium D vergleicht die Miete mit der Referenzmiete : bis 50 % zählt es 30 Punkte ; darüber kostet jeder Prozentpunkt Punkte, und ab 100 % zählt es keine mehr.",
+          "scale": "Die Äquivalenzskala wiegt 1 für den ersten Erwachsenen, 0,7 für jeden weiteren Erwachsenen und 0,25 für jeden Angehörigen (Artikel 5, Absatz 3 des Decreto-Lei n.º 308/2007). Sie enthält weder die 0,25 je Person mit Behinderung, die dieser Rechner nicht abfragt, noch die 0,25 für Alleinerziehende, die zur Punktzahl gehören. Im Beispiel ergeben {{income}} geteilt durch {{scale}} den Wert {{correctedIncome}}.",
+          "typology": "Die zulässige Typologie hängt von der Größe des Haushalts ab (Quadro III): bis zwei Personen T2; drei T3; vier T4; fünf T5; sechs oder mehr T6. Die Tabelle gibt T0 bis T5 aus und für jedes Schlafzimmer über fünf ihren eigenen Zuschlag, der T6 ergibt. Im Beispiel erlauben {{members}} Personen bis {{maxTypology}}."
+        },
+        "bandsTitle": "Unterstützungssätze",
+        "bandsNote": "Quadro I der Portaria n.º 277-A/2010, deren letzte Spalte auf die {{maxMonths}} Monate erweitert ist, die das Decreto-Lei n.º 308/2007 zulässt. Der Satz sinkt alle 12 Monate.",
+        "bandColumn": "Stufe",
+        "pointsColumn": "Punkte (Minimum)",
+        "firstPeriod": "Bis 12 Zahlungen",
+        "secondPeriod": "13 bis 24",
+        "thirdPeriod": "25 bis 60",
+        "labels": {
+          "effortRate": "Mietbelastung",
+          "correctedIncome": "Korrigiertes Einkommen",
+          "scale": "Skala",
+          "householdCriterion": "Haushalt",
+          "effortCriterion": "Mietbelastung",
+          "incomeCriterion": "Einkommen",
+          "rentCriterion": "Miete"
+        },
+        "scopeTitle": "Was die Schätzung abdeckt",
+        "scopeSupportedTerm": "Abgedeckt",
+        "scopeSupportedBody": "Die Zugangsbedingungen, die von Ihren Angaben abhängen (Alter, Haushalt, Einkommen, Gemeinde, Typologie und Miete), die Punktzahl der vier Kriterien des Quadro V und der Prozentsatz des Quadro I für die ersten 12 Monate, bezogen auf die Referenzmiete der {{act}}.",
+        "scopeUnsupportedTerm": "Nicht abgedeckt",
+        "scopeUnsupportedBody": "Die Reihenfolge, in der Anträge bewilligt werden, und die Warteliste, die von Einkommen, Haushalt und Jahresbudget abhängen ; die Bedingungen des Vermieters und des Vertrags ; die Zuschläge von 20 % in historischen oder Sanierungsgebieten, von 10 % im Landesinneren und von 15 % oder 20 % für Angehörige, mit 10 % oder 5 % mehr für Ein-Eltern-Familien ; die günstigeren Grenzen von Quadro II nach NUTS III ; die jährliche Erneuerung und Folge-Anträge. Es ist keine Garantie auf Unterstützung und keine Rechtsberatung.",
+        "sourcesTitle": "Quellen",
+        "sourceDecree": "Decreto-Lei n.º 308/2007 in der Fassung des Decreto-Lei n.º 42/2024 : Bedingungen, Einkommen und Unterstützung",
+        "sourcePortaria": "Portaria n.º 277-A/2010, konsolidiert : Quadros I, III und V",
+        "sourcePortariaPdf": "Portaria n.º 277-A/2010 auf dem Portal da Habitação : die Punktetabelle",
+        "sourceRsaa": "Decreto-Lei n.º 97/2026: das RSAA und die neue Bezugsgröße der Mietobergrenzen (Artikel 14)",
+        "sourceReferenceRents": "Portaria n.º 454/2026/1 vom 13. Oktober: die höchste Miete je Gemeinde und Typologie für {{year}}",
+        "sourceReferenceRentsEarlier": "Portal da Habitação: die Tabelle {{year}} des früheren Regimes, gültig bis Oktober 2026",
+        "sourceRmmg": "Portal da Habitação : Mindestlohn {{year}}",
+        "sourceProgramme": "Portal da Habitação : häufige Fragen zum Porta 65 Jovem",
+        "reviewed": "Regeln, Tabelle und Grenzen überprüft am {{reviewed}}."
+      },
+      "nextStepHeadline": "Von der Unterstützung zum Monatsbudget",
+      "nextStepDescription": "Übertragen Sie die Miete, die für Sie bleibt, in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allem anderen übrig bleibt.",
+      "nextStepCta": "Haushaltsbudget öffnen"
     }
   },
   "resources": {
@@ -8962,6 +9601,12 @@
       "selfHostingDescription": "WonderMoney mit Docker Compose auf dem eigenen Server betreiben (auf Englisch)",
       "source": "Quellcode",
       "sourceDescription": "Das öffentliche Repository auf GitHub, unter der AGPL"
+    }
+  },
+  "learnGuideCards": {
+    "payslipToIrs": {
+      "title": "Vom Gehaltszettel zur IRS-Erklärung",
+      "description": "Lesen Sie den Gehaltszettel Zeile für Zeile, nehmen Sie die drei richtigen Zahlen in den IRS-Jahresrechner mit und entscheiden Sie, was mit der Rückerstattung oder der Steuernachzahlung geschieht."
     }
   }
 }

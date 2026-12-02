@@ -76,6 +76,8 @@ const GUIDE_FIGURES: Readonly<Record<string, FigureName>> = {
   "open-banking-e-seguranca": "doorchain",
   "tax-planning-investors": "taxwedge",
   "planeamento-fiscal-investidores": "taxwedge",
+  "from-payslip-to-irs-return": "payslip",
+  "do-recibo-de-vencimento-ao-irs": "payslip",
 };
 
 /** A learn guide's subject figure, or undefined for a guide nobody has mapped yet. */
@@ -131,6 +133,8 @@ const TOOL_FIGURES: Readonly<Record<string, FigureName>> = {
   toolBuyVsRent: "house",
   toolRateRevision: "house",
   toolRentUpdate: "house",
+  toolChildcare: "calendar",
+  toolPorta65: "house",
   toolPurchaseTaxes: "deed",
   toolPropertyTax: "deed",
   toolPropertyCapitalGains: "deed",
@@ -161,6 +165,7 @@ const TOOL_FIGURES: Readonly<Record<string, FigureName>> = {
   toolBrokerFees: "etfbox",
   toolPprComparison: "jar",
   toolInvestmentTax: "etfbox",
+  toolFamilyAllowance: "envelopes",
   pageFireCalculator: "deckchair",
 };
 

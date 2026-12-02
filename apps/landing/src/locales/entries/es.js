@@ -507,6 +507,134 @@ self.__WM_TRANSLATIONS__.es = {
     "microcopy": "Gratis y de código abierto"
   },
   "tools": {
+    "familyAllowance": {
+      "title": "Calculadora del abono de familia",
+      "shortName": "Abono de familia",
+      "subtitle": "Calcula el tramo del abono de familia a partir de los ingresos y la composición de tu hogar y mira lo que aporta cada hijo al mes y al año.",
+      "description": "Estima el abono de familia con los ingresos del hogar y la edad de los hijos: tramo, importe por hijo, majoraciones y total mensual y anual.",
+      "pageTitle": "Calculadora del abono de familia 2026",
+      "pageDescription": "Estima el abono de familia de 2026 con los ingresos del hogar y la edad de los hijos: tramo, importe por hijo y total mensual y anual.",
+      "fields": {
+        "income": "Ingresos anuales del hogar ({{year}})",
+        "singleParent": "Solo un adulto es responsable de los hijos"
+      },
+      "help": {
+        "income": "La suma de los ingresos anuales brutos de todos los miembros del hogar, antes de impuestos y cotizaciones. La Seguridad Social mira los ingresos del año anterior a la solicitud.",
+        "singleParent": "Marca si los hijos viven solo contigo o con un único adulto responsable. Cada hijo vale entonces un 50 % más."
+      },
+      "household": {
+        "title": "Composición del hogar"
+      },
+      "children": {
+        "title": "Hijos y jóvenes con derecho al abono",
+        "label": "Hijo {{n}}",
+        "ageLabel": "Edad: {{name}}",
+        "ageUnit": "meses",
+        "add": "Añadir un hijo",
+        "remove": "Quitar {{name}}",
+        "removed": "{{name}} eliminado.",
+        "help": "La edad en meses, que es como la ley separa los importes: hasta 36 meses, de 37 a 72 meses y más de 72 meses.",
+        "max": "La calculadora admite hasta {{max}} hijos."
+      },
+      "groups": {
+        "upTo36": "hasta 36 meses",
+        "from36To72": "de 37 a 72 meses",
+        "over72": "más de 72 meses"
+      },
+      "bands": {
+        "value": "Tramo {{band}}",
+        "none": "Tramo 5, sin abono"
+      },
+      "errors": {
+        "required": "Introduce un número válido.",
+        "negative": "Introduce un número positivo.",
+        "tooLarge": "Introduce un valor de hasta {{max}}.",
+        "whole": "Indica los meses con un número entero.",
+        "tooMany": "Esta calculadora admite hasta ocho hijos.",
+        "summary": "Revisa los campos marcados para ver la estimación."
+      },
+      "result": {
+        "monthlyTotal": "Abono al mes",
+        "band": "Tramo de ingresos",
+        "referenceIncome": "Renta de referencia",
+        "annualTotal": "Abono al año",
+        "perChildTitle": "Por hijo",
+        "row": "{{name}}, {{age}} meses ({{group}})",
+        "rowSecondChild": "Incluye {{amount}} de la majoración por ser el segundo hijo o siguiente.",
+        "rowSingleParent": "Incluye {{amount}} de la majoración de familia monoparental.",
+        "aboveBands": "Con una renta de referencia superior a {{limit}}, el hogar queda en el tramo 5 y no recibe abono.",
+        "bandLimits": "El tramo 1 llega hasta {{first}} de renta de referencia al año y el tramo 4 hasta {{fourth}}.",
+        "tableNote": "Importes mensuales de {{year}}, con los ingresos de {{incomeYear}} y el IAS de ese año ({{ias}}). Revisado el {{date}}.",
+        "coverage": "Estimación para un hogar con hijos a cargo en Portugal. No incluye la bonificación por discapacidad, la garantía infantil, el abono prenatal ni los atrasos, y no es asesoramiento."
+      },
+      "guide": {
+        "exampleTitle": "Ejemplo práctico",
+        "example": "Un hogar con {{income}} de ingresos en {{incomeYear}} y {{count}} hijos divide esa cifra por {{divisor}}: la renta de referencia es {{reference}}, que queda en el tramo {{band}}. Los hijos aportan {{monthly}} al mes, es decir {{annual}} al año.",
+        "breakdownCaption": "Lo que aporta cada hijo al mes en el ejemplo y lo que suma al mes y al año.",
+        "methodTitle": "Cómo se calcula",
+        "formulasLabel": "Fórmulas",
+        "terms": {
+          "reference": "Renta de referencia",
+          "bands": "Tramos",
+          "amounts": "Importe por hijo",
+          "secondChild": "Segundo hijo y siguientes",
+          "singleParent": "Familia monoparental",
+          "annual": "Año"
+        },
+        "method": {
+          "reference": "Se suman los ingresos anuales de todos los miembros del hogar y se dividen por el número de hijos con derecho al abono más uno. Es el paso que describe la Seguridad Social en su guía práctica del abono.",
+          "bands": "El resultado se compara con 0,5, 1, 1,7 y 2,5 veces el IAS por 14. Con el IAS de {{incomeYear}}, de {{ias}}, el tramo 1 llega hasta {{firstLimit}} y el tramo 4 hasta {{fourthLimit}}; por encima, el tramo 5 no da abono.",
+          "amounts": "Cada hijo recibe el importe del tramo según su edad: hasta 36 meses, de 37 a 72 meses o más de 72 meses. En el tramo 4 ya no hay abono a partir de los 72 meses.",
+          "secondChild": "El segundo hijo y los siguientes, mientras tengan 36 meses o menos, suman la majoración del cuadro de más abajo. El importe depende de que el hogar tenga dos hijos o más de dos, y el hijo mayor es el primer titular, así que no cuenta para esta subida.",
+          "singleParent": "En una familia monoparental cada hijo vale un 50 % más: en el tramo 1, hasta los 36 meses, {{singleBase}} pasan a {{singleTotal}}. La subida se aplica también a la majoración del segundo hijo.",
+          "annual": "El abono se paga todos los meses, {{payments}} veces al año. En septiembre, los hijos de entre 6 y 16 años del tramo 1 que estudian reciben el abono doble, algo que esta estimación no incluye."
+        },
+        "labels": {
+          "income": "Ingresos del hogar al año",
+          "divisor": "Hijos con abono más uno",
+          "reference": "Renta de referencia",
+          "child": "{{name}}, {{age}} meses ({{group}})",
+          "limit": "Límite del tramo",
+          "ratio": "0,5 a 2,5",
+          "ias": "IAS de {{incomeYear}}",
+          "amounts": "Importes por edad",
+          "increases": "Majoraciones"
+        },
+        "none": "sin abono",
+        "tableTitle": "Importe mensual por hijo en {{year}}",
+        "tableAge": "Edad del hijo",
+        "tableFirst": "Tramo 1",
+        "tableSecond": "Tramo 2",
+        "tableThird": "Tramo 3",
+        "tableFourth": "Tramo 4",
+        "tableNote": "Portaria n.º 60/2026/1, artículo 2.º. En el tramo 5 no hay abono a ninguna edad, y en el tramo 4 deja de haberlo por encima de los 72 meses.",
+        "increaseTitle": "Majoración del segundo hijo y siguientes",
+        "increaseBody": "Solo para hijos de hasta 36 meses, hasta el tramo 4, y según el hogar tenga dos hijos o más de dos. Se suma al importe del cuadro anterior.",
+        "increaseBand": "Tramo",
+        "increaseTwo": "Con 2 hijos",
+        "increaseMore": "Con más de 2 hijos",
+        "scopeTitle": "Qué cubre la estimación",
+        "scopeSupportedTerm": "Cubre",
+        "scopeSupportedBody": "Un hogar con hijos a cargo en Portugal, con los ingresos del año anterior y el IAS de ese año, los importes de 2026 por tramo y edad, la majoración del segundo hijo y siguientes y la de familia monoparental.",
+        "scopeUnsupportedTerm": "No cubre",
+        "scopeUnsupportedBody": "La bonificación por discapacidad, la garantía infantil (con un valor de referencia de {{guarantee}} al año), el abono doble de septiembre, los atrasos y la relación con el ingreso social de inserción, que sigue otras reglas.",
+        "scopePrenatalTerm": "Abono prenatal",
+        "scopePrenatalBody": "Sigue existiendo en 2026, con los mismos importes de la línea hasta 36 meses y un 35 % más en una familia monoparental, pero se paga a la embarazada desde la semana 13 y no a un hijo, así que no entra en esta estimación.",
+        "scopeIncomeTerm": "Ingresos que cambian y patrimonio",
+        "scopeIncomeBody": "Si los ingresos cambian durante el año, el tramo se reevalúa; un hogar que ya recibe el abono se evalúa con los ingresos de dos años antes y el IAS de ese año, lo que puede dar otro tramo. Además, el hogar no puede tener más de {{patrimony}} en depósitos, acciones y otros activos financieros.",
+        "sourcesTitle": "Fuentes",
+        "sourceAmounts": "Portaria n.º 60/2026/1, de 5 de febrero, que fija los importes de 2026 (Diário da República)",
+        "sourceGuide": "Guía práctica del abono de familia para niños y jóvenes, del Instituto da Segurança Social",
+        "sourceIncreases": "Guía práctica de las majoraciones del abono de familia, del abono prenatal y de la bonificación por discapacidad",
+        "sourceBands": "Guía práctica del abono prenatal: los cinco tramos de renta de referencia",
+        "sourceIas": "Portaria n.º 480-A/2025/1, de 30 de diciembre, que actualiza el IAS para 2026",
+        "sourceLaw": "Decreto-Lei n.º 176/2003, de 2 de agosto, que crea el abono de familia (Diário da República)",
+        "reviewed": "Revisado el {{date}}."
+      },
+      "nextStepHeadline": "Lleva el abono al presupuesto familiar",
+      "nextStepDescription": "WonderMoney suma el abono al sueldo y a los gastos del mes para que veas lo que queda al final.",
+      "nextStepCta": "Abrir el presupuesto familiar"
+    },
     "investmentTax": {
       "title": "Calculadora de impuesto sobre plusvalías de acciones y ETF",
       "shortName": "Impuesto de acciones y ETF",
@@ -4309,6 +4437,15 @@ self.__WM_TRANSLATIONS__.es = {
         "ruleAmount": "La paga de Navidad equivale a un mes de salario y se debe pagar antes del 15 de diciembre (Código do Trabalho, art. 263, n.º 1).",
         "ruleHiringYear": "En el año de incorporación, la paga es proporcional al tiempo trabajado en el año natural (art. 263, n.º 2). La calculadora cuenta los días naturales desde la fecha de inicio hasta el 31 de diciembre; algunas empresas cuentan meses, lo que puede variar unos pocos euros.",
         "methodPlan": "El neto es dinero extra que llega una vez al año, así que rinde más con un plan: primero las metas y después los gastos que debe cubrir."
+      },
+      "annual": {
+        "title": "Las dos pagas extras en un año",
+        "intro": "La paga de vacaciones y la de Navidad salen del mismo salario y de la misma fecha de inicio, así que aquí están juntas: cada una por su lado y después el total que llega a tu cuenta.",
+        "combined": "Neto de las dos pagas juntas",
+        "monthlyLumpSum": "El mismo total en cada mes",
+        "monthlyHelp": "En doceavas, esto es lo que las dos pagas suman a cada salario mensual. En un solo pago es el mismo neto anual repartido entre los doce meses del año.",
+        "reconcileNote": "El total es exactamente la suma de los dos importes, al céntimo: cada paga se retiene por separado, con las mismas tablas de 2026 y el mismo 11% de Seguridad Social.",
+        "worked": "Con un salario de {{salary}} al mes y el año completo trabajado, la paga de vacaciones son {{holiday}} netos y la de Navidad {{christmas}} netos. Juntas ponen {{combined}} en tu cuenta, {{monthly}} por cada uno de los doce meses."
       }
     },
     "holidayAllowance": {
@@ -4326,6 +4463,15 @@ self.__WM_TRANSLATIONS__.es = {
         "ruleAmount": "El subsídio de férias cubre la duración mínima de las vacaciones, además de la retribución del periodo de vacaciones (Código do Trabalho, art. 264, n.º 2), y se paga antes de que empiecen, salvo pacto escrito en contrario (n.º 3). En un año completo equivale a un mes de salario.",
         "ruleHiringYear": "En el año de incorporación tienes 2 días hábiles de vacaciones por cada mes completo de contrato, hasta 20 días (art. 239, n.º 1). La calculadora pondera la paga por esos días sobre los 22 días hábiles de un año completo, así que 18 días dan 18/22 de un mes de salario.",
         "methodPlan": "El neto es dinero pensado para descansar, así que conviene reservarlo para el viaje, con un objetivo y una fecha, antes de gastarlo."
+      },
+      "annual": {
+        "title": "Las dos pagas extras en un año",
+        "intro": "La paga de vacaciones y la de Navidad salen del mismo salario y de la misma fecha de inicio, así que aquí están juntas: cada una por su lado y después el total que llega a tu cuenta.",
+        "combined": "Neto de las dos pagas juntas",
+        "monthlyLumpSum": "El mismo total en cada mes",
+        "monthlyHelp": "En doceavas, esto es lo que las dos pagas suman a cada salario mensual. En un solo pago es el mismo neto anual repartido entre los doce meses del año.",
+        "reconcileNote": "El total es exactamente la suma de los dos importes, al céntimo: cada paga se retiene por separado, con las mismas tablas de 2026 y el mismo 11% de Seguridad Social.",
+        "worked": "Con un salario de {{salary}} al mes y el año completo trabajado, la paga de vacaciones son {{holiday}} netos y la de Navidad {{christmas}} netos. Juntas ponen {{combined}} en tu cuenta, {{monthly}} por cada uno de los doce meses."
       }
     },
     "allowance": {
@@ -6876,7 +7022,46 @@ self.__WM_TRANSLATIONS__.es = {
         "cutsTitle": "Deducciones recortadas por el límite de cada gasto",
         "cutFrom": "en vez de {{requested}}",
         "cappedNote": "La suma de las deducciones de salud, educación, vivienda, alimentos y facturas tiene un tope que depende de tu rendimiento liquidable (artículo 78 del CIRS). El importe de arriba ya está recortado a ese tope.",
-        "note": "Solo la retención da derecho a reembolso: las deducciones a la cuota reducen el impuesto hasta cero, pero no lo hacen negativo. La tributación conjunta, el IRS Jovem y los rendimientos de otras categorías quedan fuera."
+        "note": "Solo la retención da derecho a reembolso: las deducciones a la cuota reducen el impuesto hasta cero, pero no lo hacen negativo. El IRS Jovem y los rendimientos de otras categorías quedan fuera."
+      },
+      "household": {
+        "title": "Quién presenta la declaración",
+        "single": "Una persona",
+        "singleHelp": "El IRS de un titular con rendimientos del trabajo, como hasta ahora.",
+        "couple": "Dos personas (matrimonio o pareja de hecho)",
+        "coupleHelp": "Compara la declaración conjunta con las dos declaraciones separadas, a partir de los mismos ingresos y gastos."
+      },
+      "couple": {
+        "statuses": {
+          "married": "Casados, no separados",
+          "uniaoDeFacto": "Pareja de hecho de más de dos años",
+          "widowedInYear": "Viudo o viuda en el año del fallecimiento",
+          "separated": "Separados de hecho o judicialmente, o divorciados"
+        },
+        "statusTitle": "El hogar",
+        "status": "Situación a 31 de diciembre",
+        "statusHelp": "Cuenta la situación del último día del año (artículo 13, n.º 8, del CIRS). Solo los cónyuges no separados y las parejas de hecho de más de dos años pueden optar por la declaración conjunta; la persona viuda, solo en el año del fallecimiento.",
+        "holderA": "Titular A",
+        "holderB": "Titular B",
+        "holderBHelp": "Un titular sin ingresos propios deja los campos a cero: es el caso en el que la declaración conjunta más ahorra.",
+        "dependantsTitle": "Dependientes del hogar",
+        "expensesHelp": "Los gastos emitidos con el NIF de este titular. Los de los dependientes, ponlos mitad en cada titular: en la declaración separada la ley cuenta el 50% de los gastos de los dependientes en cada una (artículo 78, n.º 14).",
+        "verdictTitle": "Qué conviene",
+        "cheaper": {
+          "joint": "Declaración conjunta: ahorras {{difference}}",
+          "separate": "Declaraciones separadas: ahorras {{difference}}"
+        },
+        "tie": "Da lo mismo: ni una ni otras ahorran un céntimo",
+        "unavailable": "Este año no hay declaración conjunta",
+        "unavailableHelp": "Si estáis separados de hecho o judicialmente, o divorciados, cada uno presenta la suya. La opción conjunta solo existe para cónyuges no separados y parejas de hecho de más de dos años (artículos 13 y 59 del CIRS) y, en el caso de la persona viuda, solo en el año del fallecimiento.",
+        "differenceNote": "{{tax}} de IRS por separado y {{jointTax}} en conjunto: la diferencia de {{difference}} es lo que ahorra el hogar. La retención es la misma en los dos casos, así que el reembolso o lo que queda por pagar se mueve exactamente igual.",
+        "separateTitle": "Dos declaraciones separadas",
+        "jointTitle": "Una declaración conjunta",
+        "holderLine": "{{holder}}: {{settlement}}",
+        "toPay": "Aún por pagar",
+        "toReceive": "A devolver",
+        "expenseNote": "Los gastos de cada titular cuentan en su declaración, más el 50% de los gastos de los dependientes (artículo 78, n.º 14, letra b)). En la conjunta cuentan todos, una vez, con los límites del hogar, y cada límite es la mitad en cada declaración separada.",
+        "note": "La conjunta divide el rendimiento liquidable del matrimonio por dos, aplica los tramos a esa mitad y multiplica el impuesto por dos (artículo 69). Solo compensa cuando los ingresos son distintos: con ingresos iguales da lo mismo. El tipo adicional de solidaridad sigue la misma mitad (artículo 68-A, n.º 3)."
       },
       "guide": {
         "exampleTitle": "Ejemplo práctico",
@@ -6894,15 +7079,33 @@ self.__WM_TRANSLATIONS__.es = {
         "methodCapTerm": "Tope de las deducciones a la cuota",
         "methodCap": "La suma de las deducciones de salud, educación, vivienda, alimentos y facturas tiene un tope que depende del rendimiento liquidable: no hay límite hasta el primer tramo, baja de 2 500 € a 1 000 € entre 8 342 € y 80 000 € y queda en 1 000 € por encima, con un 5% más por cada dependiente cuando hay tres o más.",
         "methodSettlement": "El IRS a pagar es el impuesto después de las deducciones. Si la retención fue mayor, la diferencia se devuelve; si fue menor, es lo que queda por pagar. Las deducciones a la cuota solo reducen el impuesto hasta cero y nunca lo hacen negativo; el tipo adicional de solidaridad, cuando existe, se suma después y no es deducible.",
+        "coupleTitle": "Las dos declaraciones del matrimonio",
+        "coupleExample": "Con {{grossA}} y {{grossB}} de rendimiento bruto y {{dependants}} dependientes, el IRS es {{separateTax}} en dos declaraciones separadas y {{jointTax}} en una declaración conjunta: {{difference}} de diferencia. En conjunto, el rendimiento liquidable de {{taxable}} se divide por dos ({{half}}), los tramos se aplican a esa mitad y el impuesto se multiplica por dos.",
+        "coupleExampleCaption": "El mismo hogar resuelto de las dos maneras: el impuesto a la izquierda, el impuesto a la derecha y la diferencia.",
+        "coupleSeparateCard": "IRS en dos declaraciones",
+        "coupleJointCard": "IRS en una declaración conjunta",
+        "coupleDifferenceCard": "Diferencia",
+        "methodJointTerm": "El cociente (artículo 69)",
+        "methodJoint": "El artículo 69 divide por dos el rendimiento liquidable del matrimonio, aplica los tramos del artículo 68 a esa mitad y multiplica por dos el impuesto; el tipo adicional de solidaridad sigue la misma mitad (artículo 68-A, n.º 3). Con ingresos iguales da exactamente lo mismo que dos declaraciones separadas.",
+        "methodSeparateTerm": "Declaraciones separadas (artículos 59 y 78, n.º 14)",
+        "methodSeparate": "En el régimen separado cada uno presenta una declaración con sus rendimientos y el 50% de los rendimientos de los dependientes (artículo 59, n.º 1); cada límite que la ley refiere al hogar se reduce a la mitad (artículo 78, n.º 14, letra a)) y los porcentajes se aplican a sus gastos más el 50% de los de los dependientes (letra b)). La deducción por dependientes también es la mitad (n.º 9): 300 € cada uno.",
+        "methodEligibilityTerm": "Quién puede optar",
+        "methodEligibility": "La conjunta es siempre una opción: los dos tienen que ejercerla en la declaración y vale solo para ese año (artículo 59, n.º 2). Pueden los cónyuges no separados judicialmente y las parejas de hecho de más de dos años con domicilio fiscal común (artículo 14, n.º 2); la persona viuda, solo en el año del fallecimiento. Separados y divorciados, no.",
+        "methodDifferenceTerm": "Diferencia",
+        "methodBracketsTerm": "Tramos",
         "coverageTitle": "Qué cubre esta estimación",
-        "coverage": "Cubre un contribuyente residente en Portugal continental con rendimientos del trabajo por cuenta ajena (categoría A) de 2026, presentados en la declaración de 2027, con las deducciones a la cuota que introduzcas y el límite legal de cada una. Las reglas y los valores se revisaron el 1 de diciembre de 2026.",
+        "coverage": "Cubre uno o dos titulares residentes en Portugal continental con rendimientos del trabajo por cuenta ajena (categoría A) de 2026, presentados en la declaración de 2027, solos o en conjunto, con las deducciones a la cuota que introduzcas y el límite legal de cada una. Las reglas y los valores se revisaron el 1 de diciembre de 2026.",
+        "unsupportedCustody": "Los dependientes en custodia compartida, declarados en dos hogares, con el reparto de gastos de los artículos 13, n.º 9, y 78, n.º 10 a 12.",
         "unsupportedTitle": "Qué queda fuera",
-        "unsupportedJoint": "La tributación conjunta y el cociente familiar: la estimación es de un contribuyente que declara solo.",
         "unsupportedYouth": "El IRS Jovem y las exenciones para jóvenes.",
         "unsupportedOtherIncome": "Rendimientos de las categorías B, E, F, G y H (recibos verdes, alquileres cobrados, pensiones, plusvalías), los de las regiones autónomas y los de no residentes.",
         "unsupportedDependants": "La deducción por ascendientes que vivan contigo y los 300 € por dependiente en custodia compartida.",
         "unsupportedBenefits": "Los beneficios fiscales, como el PPR, la discapacidad, la doble imposición internacional y el trabajo doméstico.",
         "unsupportedAccounts": "Los pagos a cuenta y las retenciones sobre otros rendimientos.",
+        "sourceArt13": "CIRS, artículo 13: quién es contribuyente y el hogar",
+        "sourceArt14": "CIRS, artículo 14: parejas de hecho",
+        "sourceArt59": "CIRS, artículo 59: matrimonios y parejas de hecho",
+        "sourceArt69": "CIRS, artículo 69: el cociente (dividir por dos)",
         "sourcesTitle": "Fuentes",
         "sourceArt25": "CIRS, artículo 25: deducciones de la categoría A",
         "sourceArt68": "CIRS, artículo 68: tramos de 2026",
@@ -6918,11 +7121,447 @@ self.__WM_TRANSLATIONS__.es = {
         "sourceArt83a": "CIRS, artículo 83.º-A: pensiones de alimentos",
         "sourceArt84": "CIRS, artículo 84: residencias",
         "sourceIas": "Portaria n.º 480-A/2025/1: IAS de 2026 (537,13 €)",
-        "reviewed": "Reglas y valores revisados el 1 de diciembre de 2026 en el Portal das Finanças y el Diário da República."
+        "reviewed": "Reglas y valores revisados el 1 de diciembre de 2026 en el Portal das Finanças y el Diário da República.",
+        "unsupportedJoint": "La tributación conjunta y el cociente familiar: la estimación es de un contribuyente que declara solo."
       },
       "nextStepHeadline": "Del IRS a tu presupuesto",
       "nextStepDescription": "Ya sea reembolso o impuesto a pagar, WonderMoney te muestra cuánto vale al mes y te ayuda a planificar el resto del año.",
       "nextStepCta": "Incluye el IRS en tu presupuesto"
+    },
+    "childcare": {
+      "title": "Calculadora del coste de la guardería",
+      "shortName": "Coste de la guardería",
+      "description": "Mira cuánto te cuesta la guardería al mes después del apoyo público y qué tiene que soportar tu presupuesto.",
+      "pageTitle": "Calculadora del coste de la guardería después del apoyo",
+      "pageDescription": "Estima el coste mensual de la guardería en Portugal: la guardería gratuita, la comparticipação familiar, el primer mes proporcional y el total del año.",
+      "subtitle": "Indica lo que pide la guardería, tu hogar y el mes en que empieza el niño. Mira lo que pagas cada mes y lo que vale el apoyo.",
+      "fields": {
+        "quote": "Lo que pide la guardería al mes",
+        "coverage": "¿La guardería está en el programa de guardería gratuita?",
+        "birthDate": "Fecha de nacimiento del niño",
+        "startDate": "Primer día en la guardería",
+        "partMonth": "Cómo cobra la guardería un mes incompleto",
+        "income": "Ingreso mensual del hogar",
+        "householdSize": "Personas en el hogar",
+        "housing": "Alquiler o hipoteca al mes"
+      },
+      "help": {
+        "quote": "La cuota mensual que pidió la guardería, antes de cualquier apoyo. Deja fuera los pañales, el transporte y las actividades opcionales.",
+        "coverage": "Una guardería incluida es una de la rede solidária con acuerdo de cooperación, o una privada de la bolsa de creches aderentes.",
+        "birthDate": "Decide el límite de edad y la prueba de ingresos: un niño nacido a partir del 1 de septiembre de 2021 está cubierto gane lo que gane el hogar.",
+        "startDate": "El primer día de asistencia, en {{year}}. Un inicio a mitad de mes se cobra por los días de asistencia, y los doce meses se cuentan desde el mes en que empieza la guardería.",
+        "partMonth": "La ley no fija ninguna regla para un mes incompleto: la guardería cobra los días o el mes entero.",
+        "income": "El ingreso del hogar al mes, ya después de los impuestos que lo forman, hasta {{incomeLimit}}.",
+        "householdSize": "Las personas que comparten el ingreso, hasta {{people}}: la prueba de ingresos lo divide entre ellas.",
+        "housing": "El alquiler o la cuota de la casa al mes. La estimación lo descuenta hasta el salario mínimo ({{rmmg}}) y nunca más que el ingreso que indicas."
+      },
+      "coverageOptions": {
+        "programme": "Sí, está en el programa",
+        "none": "No, no tiene acuerdo"
+      },
+      "partMonthOptions": {
+        "proRata": "Los días de asistencia",
+        "fullMonth": "El mes entero"
+      },
+      "errors": {
+        "required": "Introduce un número válido.",
+        "tooSmall": "Introduce un número positivo.",
+        "tooLarge": "Introduce un importe de hasta {{max}}.",
+        "whole": "Introduce un número entero de personas.",
+        "invalidDate": "Introduce una fecha válida.",
+        "outOfYear": "Esta estimación cubre {{year}}: indica un inicio en ese año.",
+        "beforeBirth": "La guardería no puede empezar antes de que nazca el niño.",
+        "tooOld": "La guardería admite niños hasta los {{ageLimit}} años, así que el inicio tiene que ser antes del tercer cumpleaños.",
+        "summary": "Revisa los campos marcados para ver la estimación."
+      },
+      "result": {
+        "monthly": "Pagas al mes",
+        "support": "Lo que ahorras al mes",
+        "yearTotal": "En el primer año de guardería, de {{from}} a {{to}}",
+        "yearAverage": "Media al mes en ese primer año",
+        "escalao": "Tramo de renta",
+        "escaloes": {
+          "1": "Tramo 1",
+          "2": "Tramo 2",
+          "3": "Tramo 3",
+          "4": "Tramo 4",
+          "5": "Tramo 5",
+          "6": "Tramo 6"
+        },
+        "familyShare": "Comparticipação familiar en tu tramo",
+        "eligibilityTitle": "¿Tienes derecho?",
+        "eligibility": {
+          "bornFrom2021": "El niño nació a partir del 1 de septiembre de 2021, así que el programa de guardería gratuita cubre toda la cuota, gane lo que gane el hogar (Portaria n.º 198/2022, artículo 2.º). La guardería admite niños hasta los {{ageLimit}} años, así que cualquier niño en una guardería hoy nació después de esa fecha: la prueba de ingresos no decide nada.",
+          "noAgreement": "Esta guardería no está en el programa, así que pagas lo que pide: el apoyo no acompaña al niño a una guardería fuera de él."
+        },
+        "inCoveredCreche": "En una guardería incluida, este hogar pagaría {{covered}} al mes en vez de {{quoted}}.",
+        "coveredMonthly": "En una guardería incluida",
+        "monthsTitle": "Los doce meses de la guardería",
+        "monthPartial": "Cobrado por {{days}} de los {{total}} días del mes",
+        "assumptions": "La estimación parte de {{income}} al mes, descuenta {{deductible}} de alquiler o hipoteca —nunca más que el ingreso ni que el salario mínimo— y divide el resto entre {{people}} personas: {{rc}} por persona. Aplica después el porcentaje del tramo y termina la guardería en {{ageLimitMonth}}, el mes en que el niño cumple los {{ageLimit}} años. Cada mes se redondea al céntimo.",
+        "coverage": "Estimación para la cuota de la guardería, con las tablas de la comparticipação familiar de 2026 y los {{stateValue}} al mes que el Estado paga por una plaza gratuita. No es asesoramiento fiscal ni jurídico."
+      },
+      "guide": {
+        "exampleTitle": "Ejemplo práctico",
+        "example": "La guardería pide {{quoted}} al mes y el niño empieza en {{startMonth}}: {{firstMonthCost}} por los {{firstMonthDays}} de los {{firstMonthDaysInMonth}} días de ese mes. Desde el mes siguiente la cuota es {{monthly}} y termina en {{ageLimitMonth}}, el mes del tercer cumpleaños. En el primer año de guardería, de {{from}} a {{to}}, la cuota suma {{total}} —una media de {{average}} al mes— y el apoyo te ahorra {{support}} al mes.",
+        "breakdownCaption": "Lo que pagas, lo que te ahorra el apoyo, la comparticipação familiar de tu tramo y lo que te cobraría una guardería incluida.",
+        "methodTitle": "Cómo se calcula",
+        "formulasLabel": "Fórmulas",
+        "terms": {
+          "perCapita": "Renta per cápita",
+          "band": "Tramo de renta",
+          "familyShare": "Comparticipação familiar",
+          "free": "Lo que pagas",
+          "months": "Los doce meses",
+          "ageLimit": "Límite de edad"
+        },
+        "method": {
+          "perCapita": "El ingreso del hogar menos sus gastos fijos, dividido entre las personas que lo comparten: {{income}} menos {{deductible}}, dividido entre {{people}}, da {{rc}} por persona. Los gastos que la regla descuenta son los impuestos que forman la renta neta, el alquiler o la hipoteca, el transporte y la salud; la estimación parte del ingreso ya neto, descuenta el alquiler que indicas y no descuenta más que el ingreso ni que el salario mínimo ({{rmmg}}).",
+          "band": "El techo de cada tramo es una parte del salario mínimo: hasta el 30 %, 50 %, 70 %, 100 % y 150 % de él, y un sexto tramo abierto por encima. Con {{rc}} por persona, este hogar queda en el {{escalao}}.",
+          "familyShare": "El porcentaje de la guardería se aplica a la renta per cápita: {{cf}} al mes en tu tramo. Los porcentajes de la tabla, que el reglamento de cada guardería puede fijar de otra manera, son 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % y 35 %. La estimación nunca cobra más que la cuota de la propia guardería.",
+          "free": "Desde el 1 de septiembre de 2021 el programa cubre a todos los niños nacidos a partir de esa fecha, gane lo que gane el hogar, en las guarderías de la rede solidária y en las privadas que se sumaron a la bolsa de creches aderentes; un niño nacido antes solo está cubierto en los dos primeros tramos. El Estado paga a la guardería {{stateValue}} al mes por una plaza gratuita y la familia no paga nada de la cuota. En la rede solidária, la Portaria n.º 198/2022 deja fuera solo las actividades opcionales y los uniformes; en las guarderías privadas adheridas, la Portaria n.º 305/2022 deja fuera también los pañales, el transporte y una fianza de 25 euros como máximo.",
+          "months": "El primer año son los doce meses contados desde el mes en que empieza la guardería, no el año natural: nada antes del primer día, los días de asistencia en un mes incompleto cuando la guardería los cobra, y la cuota entera a partir de ahí. Un mes incompleto divide la cuota entre los días del calendario del mes. El total suma esos doce meses y la media lo divide entre doce.",
+          "ageLimit": "La guardería admite niños hasta los 3 años, así que la estimación termina la asistencia en {{ageLimitMonth}} y cuenta ese mes hasta el día anterior al cumpleaños."
+        },
+        "scopeTitle": "Qué cubre la estimación",
+        "scopeSupportedTerm": "Cubierto",
+        "scopeSupportedBody": "Una guardería de la rede solidária con acuerdo de cooperación, o una privada de la bolsa de creches aderentes, para un niño menor de 3 años en 2026, con la cuota que pide la guardería, el ingreso neto del hogar, su tamaño y el alquiler o la hipoteca.",
+        "scopeUnsupportedTerm": "Fuera de la estimación",
+        "scopeUnsupportedBody": "La deducción en el IRS de los gastos de educación, la reducción por un segundo hijo en la misma guardería, los porcentajes del reglamento de cada guardería, las comidas y los extras que cobra, la fianza, el transporte, los pañales, los regímenes regionales de Azores y Madeira y la lista de espera. No es asesoramiento fiscal ni jurídico.",
+        "incomeTestTitle": "La prueba de ingresos",
+        "incomeTest": "Solo decide algo para un niño nacido antes del 1 de septiembre de 2021. La guardería admite niños hasta los 3 años, así que cualquier niño que esté hoy en una nació después y no paga nada en una guardería incluida. El tramo se sigue calculando porque es el que fija la comparticipação familiar que cobraría una guardería fuera del programa, y la estimación la muestra junto al precio de la guardería.",
+        "sourcesTitle": "Fuentes",
+        "sourceGratuitude": "Portaria n.º 198/2022: la guardería gratuita y lo que cubre",
+        "sourceAdherent": "Portaria n.º 305/2022: las guarderías privadas y la bolsa de creches aderentes",
+        "sourceIncomeTest": "Portarias n.º 271/2020 y n.º 199/2021: los dos primeros tramos de renta",
+        "sourceFamilyShare": "Portaria n.º 196-A/2015: el Regulamento das comparticipações familiares",
+        "sourceGuide": "Seguridad Social: la fórmula y la tabla de la comparticipação familiar",
+        "sourceCreche": "Portaria n.º 262/2011: la guardería, sus servicios y el límite de edad",
+        "sourceProgramme": "Seguridad Social: Creche Feliz, la red de guarderías gratuitas",
+        "sourceMinimumWage": "Portal da Habitação: el salario mínimo de cada año",
+        "sourceStateValue": "Gobierno: el valor de una plaza gratuita, subido a 551,50 euros en 2026",
+        "reviewed": "Datos revisados el {{reviewed}}."
+      },
+      "nextStepHeadline": "De la guardería al presupuesto del mes",
+      "nextStepDescription": "Lleva el coste neto al presupuesto familiar de WonderMoney y mira lo que queda después de todos los gastos.",
+      "nextStepCta": "Abrir el presupuesto familiar"
+    },
+    "parentalLeave": {
+      "title": "Calculadora de permiso parental Portugal 2026 (licença parental)",
+      "shortName": "Permiso parental",
+      "subtitle": "Compara el permiso parental de 120, 150 y 180 días: lo que recibe cada progenitor cada mes y cómo cambia el ingreso de la familia.",
+      "description": "Estima el subsidio parental portugués por progenitor y por mes en cada modalidad de permiso, y la diferencia con tu ingreso normal.",
+      "pageTitle": "Permiso parental Portugal 2026: subsidio por mes",
+      "pageDescription": "Compara el permiso parental de 120, 150 y 180 días: el subsidio de cada progenitor mes a mes y la diferencia con tu ingreso normal.",
+      "fields": {
+        "arrangement": "Modalidad del permiso y reparto",
+        "children": "Niños nacidos a la vez",
+        "flexibility": "Los días después del día 120",
+        "regime": "Protección social",
+        "reference": "Remuneración de referencia mensual",
+        "net": "Ingreso neto normal al mes"
+      },
+      "help": {
+        "arrangement": "Los 120 días pagan el 100% de la remuneración de referencia, los 150 días el 80%, y compartir el permiso añade 30 días: 150 días al 100% con 30 días cada uno, 180 días al 83%, o 180 días al 90% cuando el padre toma 60 días.",
+        "children": "Gemelos, trillizos y más: cada niño además del primero añade 30 días pagados al 100% y 2 días hábiles a cada uno de los periodos del padre, que esta estimación cuenta como días seguidos.",
+        "flexibility": "Desde el día 121 todos los días que quedan pueden tomarse con trabajo a tiempo parcial: cada día de permiso pasa a dos medios días, pagados a la mitad del valor diario, y trabajas la otra mitad de la jornada; el permiso dura un día más por cada uno de ellos.",
+        "regime": "El régimen general paga un porcentaje de la remuneración de referencia. El subsidio social parental es para quien no tiene derecho contributivo y pasa la condición de recursos, y paga una parte del indexante de apoyos sociales.",
+        "reference": "La remuneración registrada en la Seguridad Social en los 6 meses más antiguos de los 8 anteriores al permiso, sin las pagas de vacaciones y de Navidad. Con un sueldo estable, un mes es un treintavo por día.",
+        "net": "Lo que cobras en un mes normal, con lo que la tabla compara cada mes. Los impuestos no se calculan aquí."
+      },
+      "arrangementOptions": {
+        "days120": "{{days}} días, sin reparto — {{rate}}",
+        "days150": "{{days}} días, sin reparto — {{rate}}",
+        "shared150": "{{days}} días compartidos, 30 cada uno — {{rate}}",
+        "shared180": "{{days}} días compartidos, 30 cada uno — {{rate}}",
+        "shared180Long": "{{days}} días, 60 de ellos con el padre — {{rate}}"
+      },
+      "flexibilityOptions": {
+        "fullTime": "Permiso a tiempo completo",
+        "partTime": "Tiempo parcial después del día 120 (la mitad del valor diario)"
+      },
+      "regimeOptions": {
+        "general": "Régimen general (con cotizaciones)",
+        "social": "Subsidio social parental (sin cotizaciones suficientes)"
+      },
+      "parents": {
+        "mother": "Madre",
+        "father": "Padre"
+      },
+      "units": {
+        "days": "días"
+      },
+      "errors": {
+        "required": "Introduce un número válido.",
+        "tooSmall": "Introduce un valor de al menos {{min}}.",
+        "tooLarge": "Introduce un valor de hasta {{max}}.",
+        "whole": "Introduce un número entero.",
+        "summary": "Revisa los campos marcados para ver tu estimación."
+      },
+      "result": {
+        "household": "La familia recibe de la Seguridad Social",
+        "mother": "La madre, {{days}} días pagados",
+        "father": "El padre, {{days}} días pagados",
+        "days": "Días de permiso",
+        "daysValue": "{{days}} días",
+        "lowestChange": "Menor variación, mes {{month}}",
+        "rate": "Porcentaje de la modalidad elegida",
+        "tableTitle": "Mes a mes",
+        "tableMonth": "Mes",
+        "tableHousehold": "Familia",
+        "tableChange": "vs normal",
+        "monthLabel": "Mes {{month}}",
+        "daysLabel": "días {{from}}–{{to}}",
+        "payLine": "+ {{amount}} de sueldo",
+        "tableNote": "Cada mes del cuadro son 30 días del propio permiso —del 1 al 30, del 31 al 60 y así—, no un mes de calendario: la estimación no tiene fecha de inicio. La columna de cada progenitor es el subsidio de esos días más el sueldo de los días en que ya trabaja; la columna de la familia suma las dos, y la última compara ese total con el ingreso normal del hogar. Un permiso que cruce el 31 de diciembre de 2026 se calcula con las reglas de 2026 hasta el final. Importes en euros enteros.",
+        "benefitNote": "El día de la madre es {{motherDaily}}: el porcentaje de la modalidad sobre su remuneración de referencia. El padre cobra el 100% en sus 28 + 7 días exclusivos, {{fatherDaily}} al día, y los días compartidos pagan el porcentaje de la modalidad sobre su remuneración. Los días que añade cada niño además del primero pagan el 100%, {{motherFullDaily}} al día para la madre, que los toma en esta estimación. Un día a tiempo parcial paga la mitad.",
+        "floor": "Ningún día paga menos del 80% de un treintavo del indexante, {{minimum}}: se aplicó el mínimo.",
+        "social": "En el subsidio social parental el día es una parte del indexante de apoyos sociales, {{amount}} en esta modalidad, sea cual sea el sueldo.",
+        "partTime": "Los {{days}} días del permiso después del día 120 se toman a tiempo parcial: {{halfDays}} medios días pagados a la mitad del valor diario, con la otra mitad de cada día trabajada y pagada como siempre.",
+        "multiple": "{{days}} días del permiso son del nacimiento múltiple: 30 días por cada niño además del primero, pagados al 100% y tomados por la madre en esta estimación; los 2 días hábiles que el padre gana en cada periodo se cuentan aquí como días seguidos.",
+        "estimate": "Una estimación para planificar. La Seguridad Social calcula el importe real a partir de las remuneraciones registradas de cada progenitor.",
+        "daysOverlap": "Los días pagados de cada progenitor suman más que el permiso porque los 28 + 7 días del padre transcurren a la vez que los primeros 42 de la madre."
+      },
+      "guide": {
+        "exampleTitle": "Ejemplo",
+        "example": "Una familia elige la modalidad {{arrangement}}: {{days}} días de permiso. La madre recibe {{motherDaily}} al día en {{motherDays}} días pagados, {{motherTotal}} en total; el padre {{fatherDays}} días pagados por {{fatherTotal}}. La familia recibe {{household}} de la Seguridad Social, frente a {{normal}} en un mes normal, y la menor variación es {{lowestChange}} en el mes {{lowestMonth}}.",
+        "gridCaption": "Los dos progenitores, la familia y el mes que menos cambia",
+        "figureDays": "Los días pagados de la madre",
+        "figureRate": "El porcentaje de su día",
+        "figureMotherTotal": "Su subsidio",
+        "figureFatherTotal": "El subsidio del padre",
+        "figureHouseholdTotal": "De la Seguridad Social",
+        "figureNormal": "Tu mes normal",
+        "figureLowestChange": "La menor variación mensual",
+        "figureLowestMonth": "Mes {{month}}",
+        "methodTitle": "Cómo se llega a la estimación",
+        "formulasLabel": "Fórmulas",
+        "formulaDaily": "Subsidio por día",
+        "formulaReference": "Remuneración de referencia mensual",
+        "formulaRate": "Porcentaje de la modalidad",
+        "formulaHousehold": "Subsidio de la familia",
+        "methodDailyTerm": "El día",
+        "methodDaily": "La remuneración de referencia dividida por 30 da el día al que se aplica el porcentaje (Decreto-Ley 91/2009, artículo 28: los 6 meses más antiguos de los 8 anteriores, sobre 180 días).",
+        "methodRateTerm": "El porcentaje",
+        "methodRate": "Viene de la modalidad (artículo 30): 120 días al 100%, 150 al 80%, 150 compartidos al 100%, 180 compartidos con 30 días cada uno al 83%, y 180 con 60 días del padre al 90%. Sus 28 + 7 días exclusivos pagan siempre el 100% (artículo 31).",
+        "methodDaysTerm": "Quién toma qué días",
+        "methodDays": "La madre toma sus 42 días después del parto y el padre sus 28 días obligatorios, 7 de ellos seguidos justo después del nacimiento, más 7 facultativos, todos dentro de los primeros 42 días de ella: por eso los días pagados de los dos suman más que el permiso. El resto, y los 30 días que añade el reparto, son de quien los toma. Los 2 días hábiles que cada niño además del primero añade a cada periodo del padre se cuentan aquí como días seguidos, y los 30 días de ese niño quedan con la madre.",
+        "methodHouseholdTerm": "El subsidio de la familia",
+        "methodHousehold": "Es la suma de las filas del cuadro: el subsidio de cada mes, que ya reúne los días de cada progenitor a las tasas que les corresponden.",
+        "methodChangeTerm": "La variación",
+        "methodChange": "El subsidio del mes más el sueldo de quien ya trabaja (o la mitad en la ventana de tiempo parcial), frente a lo que la familia cobra en un mes normal. Una variación positiva significa que el subsidio paga más que el sueldo neto al que sustituye.",
+        "methodFloorTerm": "El mínimo",
+        "methodFloor": "Ningún día del régimen general paga menos del 80% de un treintavo del indexante (artículo 38), {{minimum}} en 2026.",
+        "methodSocialTerm": "El otro escalón",
+        "methodSocial": "Quien no tiene derecho contributivo y pasa la condición de recursos recibe el subsidio social parental, una parte de un treintavo del indexante en vez del sueldo (artículo 57): 80% en los 120 días, 64% en los 150, 80% compartido y 66% en los 180 compartidos. Los 180 días al 90% se leen por analogía, porque el artículo 57 no tiene apartado para esa modalidad.",
+        "methodPartTimeTerm": "Tiempo parcial después del día 120",
+        "methodPartTime": "Todos los días del permiso después del día 120 pueden tomarse con trabajo a tiempo parcial: cada uno pasa a dos medios días pagados a la mitad (artículo 30, n.º 2), y el permiso dura un día más por cada día así tomado —en la modalidad de este ejemplo, {{windowDays}} días pasan a {{halfDays}} medios días.",
+        "scopeTitle": "Qué cubre esto",
+        "scopeSupportedTerm": "Cubierto",
+        "scopeSupportedBody": "El permiso inicial de 120, 150 y 180 días y el reparto que exige cada uno; los 42 días de la madre y los 28 + 7 del padre; los 30 días que añade cada niño además del primero; los porcentajes del régimen general y los importes del subsidio social; la ventana de tiempo parcial después del día 120. La tabla cuenta meses de 30 días del propio permiso, del día 1 al 30 y así, sin fecha de inicio, y un permiso que cruce el 31 de diciembre de 2026 se calcula con las reglas de 2026 hasta el final. Reglas de 2026, comprobadas el {{reviewed}}.",
+        "scopeUnsupportedTerm": "No cubierto",
+        "scopeUnsupportedBody": "El complemento de la empresa (algunos convenios colectivos pagan la diferencia hasta el sueldo completo), los impuestos, el aumento del 2% para quien vive en las regiones autónomas, los días extra por nacimiento prematuro u hospitalización, los permisos complementario y ampliado, la adopción, el subsidio cuando un progenitor no puede tomar el permiso y la condición de recursos del subsidio social. Quedan fuera dos cambios: el permiso de 150 días al 100% sin reparto, 180 días con reparto y 210 días para quien cría solo, aprobado en 2026 para los permisos que empiecen a partir del 1 de enero de 2027, y la prestación social única del Decreto-Ley n.º 166/2026, que sustituye al subsidio social parental a partir del 31 de diciembre de 2026.",
+        "sourcesTitle": "Fuentes",
+        "sourceGuide": "Segurança Social: Guia Prático – Subsídio Parental Inicial (ISS 3010, v1.43, 20 de mayo de 2026)",
+        "sourceCitizen": "gov.pt: Ter uma criança — permiso y subsidio parental (actualizado el 4 de septiembre de 2026)",
+        "sourceLaw": "Decreto-Ley 91/2009, versión consolidada en el Diário da República: artículos 12, 13, 15, 28, 30 a 32, 38 y 57 a 59",
+        "sourceAmendment": "Decreto-Ley 53/2023: la modalidad del 90% del artículo 30, párrafo e)",
+        "reviewed": "Reglas y valores de 2026 revisados el {{reviewed}} en el guía de la Segurança Social, en gov.pt y en el Decreto-Ley 91/2009 consolidado.",
+        "formulaMonth": "Mes",
+        "formulaMonthRow": "Subsidio del mes",
+        "methodMonthlyTerm": "El subsidio del mes",
+        "methodMonthly": "El subsidio de un mes del cuadro suma los días de cada progenitor en esos 30 días, cada uno a la tasa que le corresponde: el porcentaje de la modalidad en los días de permiso de ella y en los días compartidos de él, el 100% en los 28 + 7 días exclusivos del padre y en los días del nacimiento múltiple, y la mitad en los medios días del tiempo parcial. El subsidio de la familia es la suma de las filas, y esa suma es la que muestra la fórmula.",
+        "sourceReplacement": "Decreto-Ley n.º 166/2026: la prestación social única sustituye al subsidio social parental a partir del 31 de diciembre de 2026"
+      },
+      "nextStepHeadline": "Pon los meses del permiso en tu presupuesto",
+      "nextStepDescription": "WonderMoney muestra qué gastas, qué ahorras y durante cuánto tiempo tus ahorros cubren un mes con menos ingresos.",
+      "nextStepCta": "Planificar el permiso en el presupuesto"
+    },
+    "porta65": {
+      "title": "Simulador del Porta 65 Jovem",
+      "shortName": "Porta 65 Jovem",
+      "description": "Comprueba qué condiciones del Porta 65 Jovem cumple tu hogar, cuánta ayuda mensual puedes recibir y cuánto te queda del alquiler por pagar.",
+      "pageTitle": "Simulador del Porta 65 Jovem 2026",
+      "pageDescription": "Calcula la ayuda del Porta 65 Jovem: las condiciones del programa, la tasa de esfuerzo, la renta de referencia del municipio y el alquiler que te queda.",
+      "subtitle": "Indica tu edad, el hogar, los ingresos, el municipio y el alquiler que piensas pagar. Mira condición por condición lo que cumples, la ayuda indicativa y lo que te queda.",
+      "years": "años",
+      "fields": {
+        "applicantAge": "Tu edad",
+        "monthlyIncome": "Ingresos brutos mensuales del hogar",
+        "municipality": "Municipio",
+        "referenceRent": "Renta de referencia del municipio",
+        "typology": "Tipología de la vivienda",
+        "rent": "Alquiler mensual"
+      },
+      "help": {
+        "applicantAge": "La edad el primer día del mes en que te presentas (artículo 7.º, n.º 6, de la Portaria n.º 277-A/2010).",
+        "household": "Solo cuentan los jóvenes solicitantes (de 18 a 35 años, y en una pareja uno hasta los 37) y sus dependientes: hijos, hijastros y hermanos sin ingresos. No incluyas a otras personas que vivan contigo.",
+        "monthlyIncome": "La suma de los ingresos brutos de las categorías A y B de todos los miembros, al mes. En los recibos verdes de servicios cuenta el 70 % de ese valor.",
+        "municipality": "El municipio de la vivienda que quieres alquilar. La tabla oficial de {{year}} ({{act}}) cubre los 308 municipios, por tipología.",
+        "referenceRent": "La renta de referencia de tu tipología en tu municipio. Si la solicitud se resolvió con la tabla anterior a septiembre de 2026, introduce ese valor.",
+        "typology": "La T de la vivienda. Un hogar de este tamaño admite hasta la {{maxTypology}}.",
+        "rent": "El alquiler que piensas pagar, sin gastos ni comunidad."
+      },
+      "household": {
+        "title": "Hogar",
+        "person": "Edad de la persona {{index}}",
+        "remove": "Quitar a la persona {{index}}",
+        "removeLabel": "Quitar",
+        "add": "Añadir persona",
+        "roleCandidate": "Cuenta como joven solicitante.",
+        "roleDependent": "Cuenta como dependiente.",
+        "roleOther": "No entra en el hogar joven del programa."
+      },
+      "municipalities": {
+        "manual": "Otro municipio",
+        "manualOption": "Otro municipio (introduzco la renta de referencia)"
+      },
+      "typologies": {
+        "t0": "T0",
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5",
+        "t6": "T6"
+      },
+      "bands": {
+        "1": "1.er tramo",
+        "2": "2.º tramo",
+        "3": "3.er tramo"
+      },
+      "errors": {
+        "required": "Introduce un número válido.",
+        "rentRequired": "Introduce la renta que piensas pagar.",
+        "negative": "Introduce un número positivo.",
+        "tooSmall": "Introduce un valor válido para este campo.",
+        "tooLarge": "Introduce un valor de hasta {{max}}.",
+        "unknown": "Elige una opción de la lista.",
+        "summary": "Revisa los campos marcados para ver la estimación."
+      },
+      "conditions": {
+        "title": "Condiciones del programa",
+        "note": "Aquí están, una a una, las condiciones que exige el programa. Las que necesitan confirmación no entran en la estimación: tienen que demostrarse en la solicitud.",
+        "age": {
+          "label": "Edad entre 18 y 35 años",
+          "met": "Cumple. El programa apoya a jóvenes de {{minAge}} a {{maxAge}} años, y en una pareja uno de sus miembros puede tener hasta {{coupleMaxAge}}.",
+          "unmet": "No cumple. Solo se presentan jóvenes de {{minAge}} a {{maxAge}} años, y en una pareja uno hasta los {{coupleMaxAge}} (artículo 4.º del Decreto-Lei n.º 308/2007)."
+        },
+        "typology": {
+          "label": "Tipología adecuada al hogar",
+          "met": "Cumple. Una vivienda {{typology}} es adecuada para un hogar de {{members}} personas.",
+          "unmet": "No cumple. Para {{members}} personas la tipología llega hasta la {{maxTypology}} (Quadro III de la Portaria n.º 277-A/2010)."
+        },
+        "effortRate": {
+          "label": "Alquiler de hasta el 60 % de los ingresos",
+          "met": "Cumple. El alquiler de {{rent}} es el {{effortRate}} de los ingresos de {{income}}; el límite es el {{effortLimit}}, es decir {{effortLimitAmount}}.",
+          "unmet": "No cumple. Un alquiler de {{rent}} pesa el {{effortRate}} de los ingresos de {{income}}; el máximo es el {{effortLimit}}, es decir {{effortLimitAmount}} (artículo 7.º, n.º 1, letra e))."
+        },
+        "incomeRmmg": {
+          "label": "Ingresos corregidos de hasta {{rmmgMultiple}} salarios mínimos",
+          "met": "Cumple. Los ingresos corregidos son {{correctedIncome}} y el límite es {{incomeRmmgLimit}} ({{rmmgMultiple}} veces el salario mínimo de {{rmmg}}).",
+          "unmet": "No cumple. Los ingresos corregidos son {{correctedIncome}}, por encima del límite de {{incomeRmmgLimit}} ({{rmmgMultiple}} veces el salario mínimo de {{rmmg}}, artículo 7.º, n.º 1, letra f))."
+        },
+        "incomeReference": {
+          "label": "Ingresos de hasta {{referenceMultiple}} rentas de referencia",
+          "met": "Cumple. Los ingresos de {{income}} quedan por debajo del límite de {{incomeReferenceLimit}}, cuatro veces la renta de referencia.",
+          "unmet": "No cumple. Los ingresos de {{income}} superan el límite de {{incomeReferenceLimit}}, cuatro veces la renta de referencia (artículo 7.º, n.º 1, letra d))."
+        },
+        "rentReference": {
+          "label": "Alquiler dentro de la renta de referencia",
+          "met": "Cumple. Un alquiler de {{rent}} cabe en la renta de referencia de {{referenceRent}}.",
+          "warning": "Por encima de la referencia. La ayuda se calcula sobre {{referenceRent}}, no sobre los {{rent}} del alquiler."
+        },
+        "otherHome": {
+          "label": "Nadie es propietario ni arrendatario de otra vivienda",
+          "check": "Confirma en la solicitud: ningún miembro puede ser propietario ni arrendatario de otra vivienda para habitar (artículo 7.º, n.º 1, letra b))."
+        },
+        "landlord": {
+          "label": "Nadie es pariente del arrendador",
+          "check": "Confirma: ningún miembro puede ser pariente del arrendador, en línea recta o colateral (artículo 7.º, n.º 1, letra c))."
+        }
+      },
+      "result": {
+        "subsidy": "Ayuda mensual estimada",
+        "subsidyNone": "Sin ayuda con estos datos",
+        "outOfPocket": "Alquiler que te queda",
+        "subsidyBase": "Base del cálculo (la menor entre el alquiler y la referencia)",
+        "referenceRent": "Renta de referencia ({{typology}})",
+        "referenceRentShort": "Renta de referencia",
+        "percentageLabel": "Porcentaje de ayuda",
+        "effortRate": "Tasa de esfuerzo",
+        "correctedIncome": "Ingresos mensuales corregidos",
+        "score": "Puntuación estimada",
+        "band": "Tramo y porcentaje",
+        "tableNote": "Renta de referencia de {{municipality}} ({{typology}}): {{referenceRent}}. Es el límite máximo de la {{act}} para {{year}}, leído el {{date}}.",
+        "manualNote": "Renta de referencia que has introducido: {{referenceRent}}. No viene de la tabla oficial, que cubre los 308 municipios por tipología.",
+        "periodNote": "{{percentage}} es el porcentaje del {{band}} en los primeros {{monthsPerApplication}} meses de ayuda; el programa paga hasta {{maxMonths}} meses, con el porcentaje bajando cada 12.",
+        "coverage": "Estimación indicativa. La renta de referencia es el límite máximo que la {{act}} fija para cada municipio y tipología en {{year}}; desde septiembre de 2026 sustituyó a la tabla anterior del Programa de Apoio ao Arrendamento, que el Portal da Habitação sigue publicando con valores más bajos y que puedes introducir a mano. El IHRU decide la solicitud, la puntuación y la concesión, por orden de ingresos y hogar y hasta el presupuesto del año. No cubre las listas de espera, las condiciones del arrendador, las majoraciones de áreas históricas, del interior o de familias monoparentales, el 0,25 por persona con discapacidad en la escala de equivalencia ni la renovación anual. No es una garantía de ayuda."
+      },
+      "guide": {
+        "exampleTitle": "Ejemplo práctico",
+        "example": "Una pareja de {{applicantAge}} y {{partnerAge}} años con un hijo de {{childAge}} años, {{members}} personas, gana {{income}} al mes y quiere alquilar un {{typology}} en el municipio de {{municipality}} por {{rent}}. La renta de referencia es {{referenceRent}}, la tasa de esfuerzo queda en el {{effortRate}} y los ingresos corregidos en {{correctedIncome}}. La puntuación llega a {{score}} puntos, lo que da el {{band}} y el {{percentage}}: la ayuda es {{subsidy}} al mes y el alquiler queda en {{outOfPocket}}.",
+        "flowCaption": "La ayuda es el porcentaje aplicado a la menor de las dos rentas.",
+        "breakdownCaption": "El esfuerzo, la puntuación y lo que te queda por pagar.",
+        "methodTitle": "Cómo se calcula",
+        "formulasLabel": "Fórmulas",
+        "terms": {
+          "base": "Base del cálculo",
+          "percentage": "Porcentaje de ayuda",
+          "band": "Tramo",
+          "household": "Hogar",
+          "effortRate": "Tasa de esfuerzo",
+          "income": "Ingresos mensuales",
+          "rent": "Alquiler",
+          "scale": "Escala de equivalencia",
+          "typology": "Tipología"
+        },
+        "method": {
+          "base": "El programa aplica el porcentaje a la menor de las dos rentas: la que vas a pagar y la renta máxima de referencia del municipio para la tipología. Si tu alquiler es más alto, la ayuda no crece con él.",
+          "percentage": "El porcentaje viene del Quadro I de la Portaria n.º 277-A/2010: 50 %, 40 % o 30 % en los primeros 12 meses, según el tramo en que quede la puntuación de la solicitud.",
+          "band": "La puntuación del Quadro V suma cuatro criterios, hasta 240 puntos: el hogar (hasta 90), la tasa de esfuerzo (hasta 90), los ingresos (hasta 30) y el alquiler (hasta 30). De 120 puntos en adelante es el 1.er tramo, de 90 a 120 el 2.º y por debajo de 90 el 3.º.",
+          "household": "La suma del hogar es 1 por el primer joven solicitante, 0,7 por cada otro solicitante y 0,25 por cada dependiente, más 0,25 cuando es monoparental. Cada punto vale 30 puntos de puntuación, hasta 90. En el ejemplo, {{members}} personas dan {{householdPoints}} puntos.",
+          "effortRate": "La tasa de esfuerzo es el alquiler sobre los ingresos brutos mensuales, sin corrección, y el límite es el 60 %: por encima, la solicitud no pasa. El criterio B vale la proporción entre tu tasa y ese límite, hasta 90 puntos; en el ejemplo, el {{effortRate}} da {{effortPoints}} puntos.",
+          "income": "La renta mensual corregida no puede superar cuatro veces el salario mínimo de {{rmmg}}, {{incomeRmmgLimit}}, ni la renta sin corregir cuatro veces la renta de referencia, {{incomeReferenceLimit}}: así lo escribe el artículo 7.º, n.º 1, letra d), aunque las preguntas frecuentes del programa apliquen la corrección a los dos límites. En un hogar de más de una persona las dos lecturas dan resultados distintos. El criterio C da 30 puntos por debajo de 2,5 rentas de referencia, 20 entre 2,5 y 3,5 y 10 por encima.",
+          "rent": "El criterio D compara el alquiler con la renta de referencia: hasta el 50 % vale 30 puntos; por encima, cada punto porcentual resta puntos, y a partir del 100 % no vale ninguno.",
+          "scale": "La escala de equivalencia pesa 1 para el primer adulto, 0,7 para cada otro adulto y 0,25 para cada dependiente (artículo 5.º, n.º 3, del Decreto-Lei n.º 308/2007). No incluye el 0,25 por persona con discapacidad, que este simulador no pregunta, ni el 0,25 de la monoparentalidad, que es de la puntuación. En el ejemplo, {{income}} dividido por {{scale}} da {{correctedIncome}}.",
+          "typology": "La tipología admitida depende del tamaño del hogar (Quadro III): hasta dos personas, T2; tres, T3; cuatro, T4; cinco, T5; seis o más, T6. La tabla imprime de T0 a T5 y, por cada dormitorio por encima de cinco, su propio incremento, que da el T6. En el ejemplo, {{members}} personas admiten hasta la {{maxTypology}}."
+        },
+        "bandsTitle": "Porcentajes de ayuda",
+        "bandsNote": "Quadro I de la Portaria n.º 277-A/2010, con la última columna ampliada a los {{maxMonths}} meses que permite el Decreto-Lei n.º 308/2007. El porcentaje baja cada 12 meses de ayuda.",
+        "bandColumn": "Tramo",
+        "pointsColumn": "Puntos (mínimo)",
+        "firstPeriod": "Hasta 12 pagos",
+        "secondPeriod": "13 a 24",
+        "thirdPeriod": "25 a 60",
+        "labels": {
+          "effortRate": "Tasa de esfuerzo",
+          "correctedIncome": "Ingresos corregidos",
+          "scale": "Escala",
+          "householdCriterion": "Hogar",
+          "effortCriterion": "Tasa de esfuerzo",
+          "incomeCriterion": "Ingresos",
+          "rentCriterion": "Alquiler"
+        },
+        "scopeTitle": "Qué cubre la estimación",
+        "scopeSupportedTerm": "Cubierto",
+        "scopeSupportedBody": "Las condiciones de acceso que dependen de los datos que introduces (edad, hogar, renta, municipio, tipología y alquiler), la puntuación de los cuatro criterios del Quadro V y el porcentaje del Quadro I para los primeros 12 meses, sobre la renta de referencia de la {{act}}.",
+        "scopeUnsupportedTerm": "Fuera de la estimación",
+        "scopeUnsupportedBody": "El orden en que se aprueban las solicitudes y la lista de espera, que dependen de los ingresos, del hogar y del presupuesto del año; las condiciones del arrendador y del contrato; las majoraciones del 20 % en áreas históricas o de rehabilitación urbana, del 10 % en el interior y del 15 % o 20 % por dependientes, con un 10 % o 5 % más en familias monoparentales; los límites más favorables del Quadro II por NUTS III; la renovación anual y las solicitudes siguientes. No es una garantía de ayuda ni asesoramiento jurídico.",
+        "sourcesTitle": "Fuentes",
+        "sourceDecree": "Decreto-Lei n.º 308/2007, en la redacción del Decreto-Lei n.º 42/2024: condiciones, ingresos y ayuda",
+        "sourcePortaria": "Portaria n.º 277-A/2010, consolidada: Quadros I, III y V",
+        "sourcePortariaPdf": "Portaria n.º 277-A/2010, en el Portal da Habitação: el mapa de puntuación",
+        "sourceRsaa": "Decreto-Lei n.º 97/2026: el RSAA y el nuevo referente de los límites de renta (artículo 14.º)",
+        "sourceReferenceRents": "Portaria n.º 454/2026/1, de 13 de octubre: la renta máxima por municipio y tipología de {{year}}",
+        "sourceReferenceRentsEarlier": "Portal da Habitação: la tabla de {{year}} del régimen anterior, vigente hasta octubre de 2026",
+        "sourceRmmg": "Portal da Habitação: salario mínimo de {{year}}",
+        "sourceProgramme": "Portal da Habitação: preguntas frecuentes del Porta 65 Jovem",
+        "reviewed": "Reglas, tabla y límites revisados el {{reviewed}}."
+      },
+      "nextStepHeadline": "De la ayuda al presupuesto del mes",
+      "nextStepDescription": "Lleva el alquiler que te queda al presupuesto familiar de WonderMoney y mira lo que sobra después de todo.",
+      "nextStepCta": "Abrir el presupuesto familiar"
     }
   },
   "resources": {
@@ -8964,6 +9603,12 @@ self.__WM_TRANSLATIONS__.es = {
       "selfHostingDescription": "Instala WonderMoney en tu servidor con Docker Compose",
       "source": "Código fuente",
       "sourceDescription": "El repositorio público en GitHub, bajo la AGPL"
+    }
+  },
+  "learnGuideCards": {
+    "payslipToIrs": {
+      "title": "Del Recibo de Nómina al IRS",
+      "description": "Lee el recibo línea a línea, lleva las tres cifras correctas al simulador anual del IRS y decide qué hacer con la devolución o con el impuesto a pagar."
     }
   }
 };

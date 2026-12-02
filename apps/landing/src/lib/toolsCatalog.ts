@@ -1,5 +1,6 @@
 import {
 	ArrowLeftRight,
+	Baby,
 	BadgePercent,
 	Banknote,
 	Briefcase,
@@ -242,12 +243,30 @@ export const TOOLS_CATALOG = [
 		related: ["toolNetSalary", "toolEmergencyFund", "toolHouseholdBudget"],
 	},
 	{
+		key: "parentalLeave",
+		routeId: "toolParentalLeave",
+		group: "budgetAndSave",
+		icon: Baby,
+		// The salary and benefits heading holds eight links, its most; the leave is a cash-flow
+		// decision for the household's plan as much as a benefit.
+		subgroup: "planAndSave",
+		related: ["toolHouseholdBudget", "toolNetSalary", "toolEmergencyFund"],
+	},
+	{
 		key: "dismissalCompensation",
 		routeId: "toolDismissalCompensation",
 		group: "budgetAndSave",
 		icon: DoorOpen,
 		subgroup: "salaryAndBenefits",
 		related: ["toolUnemploymentBenefit", "toolEmergencyFund", "toolNetSalary"],
+	},
+	{
+		key: "familyAllowance",
+		routeId: "toolFamilyAllowance",
+		group: "budgetAndSave",
+		icon: Baby,
+		subgroup: "planAndSave",
+		related: ["toolNetSalary", "toolChristmasAllowance", "toolHouseholdBudget"],
 	},
 	{
 		key: "electricityIndex",
@@ -282,6 +301,14 @@ export const TOOLS_CATALOG = [
 		icon: Landmark,
 		comparator: true,
 		related: ["toolRemuneratedAccounts", "toolHouseholdBudget", "toolEmergencyFund", "toolSavingsRate"],
+	},
+	{
+		key: "childcare",
+		routeId: "toolChildcare",
+		group: "budgetAndSave",
+		icon: Baby,
+		subgroup: "planAndSave",
+		related: ["toolHouseholdBudget", "toolNetSalary", "toolSavingsGoal"],
 	},
 	// Borrow and buy a home
 	{
@@ -414,6 +441,14 @@ export const TOOLS_CATALOG = [
 		icon: CalendarSync,
 		subgroup: "buyingAndTaxes",
 		related: ["toolHouseholdBudget", "toolBuyVsRent", "toolPropertyTax"],
+	},
+	{
+		key: "porta65",
+		routeId: "toolPorta65",
+		group: "borrowAndBuyHome",
+		icon: House,
+		subgroup: "buyingAndTaxes",
+		related: ["toolHouseholdBudget", "toolRentUpdate", "toolBuyVsRent"],
 	},
 	// Invest and grow
 	{

@@ -505,6 +505,134 @@
     "microcopy": "Free and open source"
   },
   "tools": {
+    "familyAllowance": {
+      "title": "Family allowance calculator",
+      "shortName": "Family allowance",
+      "subtitle": "Work out which band your household falls in from its income and children, and see what each child brings a month and a year.",
+      "description": "Estimate Portugal's family allowance from the household's income and the children's ages: the band, each child's amount, the increases and the monthly and yearly totals.",
+      "pageTitle": "Portugal family allowance calculator 2026",
+      "pageDescription": "Estimate the 2026 abono de família from your household income and your children's ages: the band, each child's amount and the monthly and yearly totals.",
+      "fields": {
+        "income": "Household income for {{year}}",
+        "singleParent": "One adult is responsible for the children"
+      },
+      "help": {
+        "income": "Every member's gross annual income, before tax and contributions. Social Security looks at the income of the year before the request.",
+        "singleParent": "Tick if the children live with you alone or with a single responsible adult. Each child is then worth 50% more."
+      },
+      "household": {
+        "title": "Household composition"
+      },
+      "children": {
+        "title": "Children and young people entitled to the allowance",
+        "label": "Child {{n}}",
+        "ageLabel": "Age: {{name}}",
+        "ageUnit": "months",
+        "add": "Add a child",
+        "remove": "Remove {{name}}",
+        "removed": "{{name}} removed.",
+        "help": "The age in months, which is how the law splits the amounts: up to 36 months, 37 to 72 months, and over 72 months.",
+        "max": "The calculator takes up to {{max}} children."
+      },
+      "groups": {
+        "upTo36": "up to 36 months",
+        "from36To72": "37 to 72 months",
+        "over72": "over 72 months"
+      },
+      "bands": {
+        "value": "Band {{band}}",
+        "none": "Band 5, no allowance"
+      },
+      "errors": {
+        "required": "Enter a valid number.",
+        "negative": "Enter a positive number.",
+        "tooLarge": "Enter a value up to {{max}}.",
+        "whole": "Enter the months as a whole number.",
+        "tooMany": "This calculator takes up to eight children.",
+        "summary": "Check the marked fields to see the estimate."
+      },
+      "result": {
+        "monthlyTotal": "Allowance a month",
+        "band": "Income band",
+        "referenceIncome": "Reference income",
+        "annualTotal": "Allowance in a year",
+        "perChildTitle": "Per child",
+        "row": "{{name}}, {{age}} months ({{group}})",
+        "rowSecondChild": "Includes {{amount}} for being the second child or a later one.",
+        "rowSingleParent": "Includes {{amount}} of the single-parent increase.",
+        "aboveBands": "Above {{limit}} of reference income the household is in band 5 and gets no allowance.",
+        "bandLimits": "Band 1 runs up to {{first}} of reference income a year, and band 4 up to {{fourth}}.",
+        "tableNote": "Monthly amounts for {{year}}, on the {{incomeYear}} incomes and that year's IAS ({{ias}}). Reviewed on {{date}}.",
+        "coverage": "An estimate for a household with children in Portugal. It leaves out the disability bonus, the child guarantee, the pre-natal allowance and arrears, and it is not advice."
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "A household with {{income}} of income in {{incomeYear}} and {{count}} children divides that by {{divisor}}: the reference income is {{reference}}, which puts it in band {{band}}. The children bring {{monthly}} a month, or {{annual}} in a year.",
+        "breakdownCaption": "What each child brings a month in the example, and what that adds up to over a month and a year.",
+        "methodTitle": "How it is worked out",
+        "formulasLabel": "Formulas",
+        "terms": {
+          "reference": "Reference income",
+          "bands": "Bands",
+          "amounts": "Each child's amount",
+          "secondChild": "Second child and later ones",
+          "singleParent": "Single-parent household",
+          "annual": "Year"
+        },
+        "method": {
+          "reference": "Every member's annual income is added up and divided by the number of children entitled to the allowance plus one. It is the step Social Security describes in the allowance's practical guide.",
+          "bands": "The result is compared with 0,5, 1, 1,7 and 2,5 times the IAS times 14. With the {{incomeYear}} IAS of {{ias}}, band 1 runs to {{firstLimit}} and band 4 to {{fourthLimit}}; above that, band 5 pays nothing.",
+          "amounts": "Each child gets the band's amount for their age: up to 36 months, 37 to 72 months, or over 72 months. In band 4 there is nothing from 72 months on.",
+          "secondChild": "The second child and the ones after, while they are 36 months or younger, add the increase in the table further down. The amount depends on whether the household has two children or more than two, and the eldest child is the first holder, so does not count towards it.",
+          "singleParent": "In a single-parent household each child is worth 50% more: in band 1, up to 36 months, {{singleBase}} becomes {{singleTotal}}. The increase applies to the second child's increase too.",
+          "annual": "The allowance is paid monthly, {{payments}} times a year. In September, children between 6 and 16 in band 1 who are in school are paid double, which this estimate leaves out."
+        },
+        "labels": {
+          "income": "Household income in a year",
+          "divisor": "Children with the allowance plus one",
+          "reference": "Reference income",
+          "child": "{{name}}, {{age}} months ({{group}})",
+          "limit": "Band limit",
+          "ratio": "0,5 to 2,5",
+          "ias": "{{incomeYear}} IAS",
+          "amounts": "Amounts by age",
+          "increases": "Increases"
+        },
+        "none": "none",
+        "tableTitle": "Monthly amount per child in {{year}}",
+        "tableAge": "Child's age",
+        "tableFirst": "Band 1",
+        "tableSecond": "Band 2",
+        "tableThird": "Band 3",
+        "tableFourth": "Band 4",
+        "tableNote": "Portaria n.º 60/2026/1, article 2.º. Band 5 pays nothing at any age, and band 4 stops paying over 72 months.",
+        "increaseTitle": "The second child's increase and the following ones",
+        "increaseBody": "Only for children up to 36 months, up to band 4, and depending on whether the household has two children or more than two. It is added to the amount in the table above.",
+        "increaseBand": "Band",
+        "increaseTwo": "With 2 children",
+        "increaseMore": "With more than 2 children",
+        "scopeTitle": "What the estimate covers",
+        "scopeSupportedTerm": "It covers",
+        "scopeSupportedBody": "A household with children in Portugal, on the previous year's income and that year's IAS, with the 2026 amounts by band and age, the second child's increase and the single-parent one.",
+        "scopeUnsupportedTerm": "It leaves out",
+        "scopeUnsupportedBody": "The disability bonus, the child guarantee (with a reference value of {{guarantee}} a year), September's double payment, arrears, and how the allowance interacts with the social insertion income, which follows other rules.",
+        "scopePrenatalTerm": "Pre-natal allowance",
+        "scopePrenatalBody": "It still exists in 2026, with the same amounts as the up-to-36-months line and 35% more in a single-parent household, but it is paid to the pregnant woman from the 13th week and not to a child, so it is not part of this estimate.",
+        "scopeIncomeTerm": "Income that changes, and savings",
+        "scopeIncomeBody": "If the income changes during the year the band is reassessed; a household already receiving the allowance is assessed on the income of two years before and that year's IAS, which can give another band. The household's savings, shares and other financial assets may also not exceed {{patrimony}}.",
+        "sourcesTitle": "Sources",
+        "sourceAmounts": "Portaria n.º 60/2026/1, of 5 February, which sets the 2026 amounts (Diário da República)",
+        "sourceGuide": "Practical guide to the family allowance for children and young people, Instituto da Segurança Social",
+        "sourceIncreases": "Practical guide to the increases of the family allowance, the pre-natal allowance and the disability bonus",
+        "sourceBands": "Practical guide to the pre-natal allowance: the five reference income bands",
+        "sourceIas": "Portaria n.º 480-A/2025/1, of 30 December, which updates the IAS for 2026",
+        "sourceLaw": "Decreto-Lei n.º 176/2003, of 2 August, which created the family allowance (Diário da República)",
+        "reviewed": "Reviewed on {{date}}."
+      },
+      "nextStepHeadline": "Take the allowance into the household budget",
+      "nextStepDescription": "WonderMoney adds the allowance to the month's pay and bills, so you can see what is left at the end.",
+      "nextStepCta": "Open the household budget"
+    },
     "investmentTax": {
       "title": "Shares and ETF tax calculator",
       "shortName": "Shares and ETF tax",
@@ -4307,6 +4435,15 @@
         "ruleAmount": "The Christmas allowance equals one month's pay and is due by 15 December (Código do Trabalho, art. 263, n.º 1).",
         "ruleHiringYear": "In the year you are hired, the allowance is proportional to the time worked in the calendar year (art. 263, n.º 2). The calculator counts calendar days from your start date to 31 December; some employers count months, which can differ by a few euros.",
         "methodPlan": "The net figure is extra money that arrives once a year, so it works best with a plan: goals first, then the expenses it has to cover."
+      },
+      "annual": {
+        "title": "Both allowances in a year",
+        "intro": "The holiday and Christmas allowances come from the same salary and the same start date, so here they are together: each one on its own, then the total that reaches your account.",
+        "combined": "Net of the two allowances together",
+        "monthlyLumpSum": "The same total for each month",
+        "monthlyHelp": "Paid in twelfths, this is what the two allowances add to each monthly salary. Paid as lump sums, it is the same annual net spread over the twelve months of the year.",
+        "reconcileNote": "The total is exactly the sum of the two amounts, to the cent: each allowance is withheld on its own, with the same 2026 tables and the same 11% Social Security.",
+        "worked": "Employed for the whole year at {{salary}} a month, the holiday allowance is {{holiday}} net and the Christmas allowance {{christmas}} net. The two together put {{combined}} in your account, {{monthly}} of it for each of the twelve months."
       }
     },
     "holidayAllowance": {
@@ -4324,6 +4461,15 @@
         "ruleAmount": "The holiday allowance covers the minimum length of holidays, on top of your holiday pay (Código do Trabalho, art. 264, n.º 2), and is paid before the holidays start unless agreed otherwise in writing (n.º 3). For a full year it equals one month's pay.",
         "ruleHiringYear": "In the year you are hired you earn 2 working days of holiday per complete month of the contract, up to 20 days (art. 239, n.º 1). The calculator scales the allowance by those days over the 22 working days of a full year, so 18 days gives 18/22 of a month's pay.",
         "methodPlan": "The net figure is money meant for time off, so it helps to set it aside for the trip, with a target and a date, before it is spent."
+      },
+      "annual": {
+        "title": "Both allowances in a year",
+        "intro": "The holiday and Christmas allowances come from the same salary and the same start date, so here they are together: each one on its own, then the total that reaches your account.",
+        "combined": "Net of the two allowances together",
+        "monthlyLumpSum": "The same total for each month",
+        "monthlyHelp": "Paid in twelfths, this is what the two allowances add to each monthly salary. Paid as lump sums, it is the same annual net spread over the twelve months of the year.",
+        "reconcileNote": "The total is exactly the sum of the two amounts, to the cent: each allowance is withheld on its own, with the same 2026 tables and the same 11% Social Security.",
+        "worked": "Employed for the whole year at {{salary}} a month, the holiday allowance is {{holiday}} net and the Christmas allowance {{christmas}} net. The two together put {{combined}} in your account, {{monthly}} of it for each of the twelve months."
       }
     },
     "allowance": {
@@ -6874,7 +7020,46 @@
         "cutsTitle": "Deductions cut by their own cap",
         "cutFrom": "instead of {{requested}}",
         "cappedNote": "The health, education, property, alimony and invoice deductions together have a cap that depends on your taxable income (article 78 of the CIRS). The deduction above is already cut to it.",
-        "note": "Only the withholding can be refunded: the deductions from tax take the tax down to zero but never below it. A couple's joint return, IRS Jovem and income of other categories are left out."
+        "note": "Only the withholding can be refunded: the deductions from tax take the tax down to zero but never below it. IRS Jovem and income of other categories are left out."
+      },
+      "household": {
+        "title": "Whose return this is",
+        "single": "One person",
+        "singleHelp": "One holder's employment income, as before.",
+        "couple": "Two people (a married couple or unmarried partners)",
+        "coupleHelp": "Compares one joint return with the two separate returns, from the same income and expenses."
+      },
+      "couple": {
+        "statuses": {
+          "married": "Married, not separated",
+          "uniaoDeFacto": "Unmarried partners for more than two years",
+          "widowedInYear": "Widowed in the year of the death",
+          "separated": "Separated in fact or in law, or divorced"
+        },
+        "statusTitle": "The household",
+        "status": "Situation on 31 December",
+        "statusHelp": "What counts is the situation on the last day of the year (CIRS art. 13(8)). Only spouses not judicially separated and unmarried partners of more than two years may choose the joint return; a widowed person only in the year of the death.",
+        "holderA": "Holder A",
+        "holderB": "Holder B",
+        "holderBHelp": "A holder with no income of their own leaves the fields at zero: that is the case where filing together saves most.",
+        "dependantsTitle": "The household's dependants",
+        "expensesHelp": "The expenses issued under this holder's tax number. For the dependants', put half under each holder: in a separate return the law counts 50% of the dependants' expenses in each (art. 78(14)).",
+        "verdictTitle": "What pays off",
+        "cheaper": {
+          "joint": "Filing together: you save {{difference}}",
+          "separate": "Filing separately: you save {{difference}}"
+        },
+        "tie": "The same either way: neither saves a cent",
+        "unavailable": "No joint return this year",
+        "unavailableHelp": "If you are separated in fact or in law, or divorced, each of you files alone. The joint option exists only for spouses not separated and for unmarried partners of more than two years (CIRS arts. 13 and 59) and, for a widowed person, only in the year of the death.",
+        "differenceNote": "{{tax}} of IRS separately and {{jointTax}} together: the {{difference}} difference is what the household saves. The withholding is the same either way, so the refund or the bill moves by exactly that much.",
+        "separateTitle": "Two separate returns",
+        "jointTitle": "One joint return",
+        "holderLine": "{{holder}}: {{settlement}}",
+        "toPay": "Still to pay",
+        "toReceive": "To be refunded",
+        "expenseNote": "Each holder's expenses count in that holder's return, plus 50% of the dependants' (art. 78(14)(b)). Together they all count once, at the household's limits, and each limit is half in each separate return.",
+        "note": "Filing together divides the couple's taxable income by two, applies the brackets to that half and doubles the tax (art. 69). It only pays when the two incomes differ: with equal incomes it comes to the same. The solidarity surcharge follows the same half (art. 68-A(3))."
       },
       "guide": {
         "exampleTitle": "A worked example",
@@ -6892,15 +7077,33 @@
         "methodCapTerm": "Cap on the deductions from tax",
         "methodCap": "The health, education, property, alimony and invoice deductions together have a cap that depends on the taxable income: none up to the first bracket, a straight line from EUR 2,500 down to EUR 1,000 between EUR 8,342 and EUR 80,000, and EUR 1,000 above that, with 5% more per dependant once there are three or more.",
         "methodSettlement": "The IRS due is the tax after the deductions. If the withholding was higher, the difference is refunded; if it was lower, it is what is still to pay. The deductions from tax only take the tax down to zero and never below; the additional solidarity rate, when it applies, is added afterwards and is not deductible.",
+        "coupleTitle": "The couple's two returns",
+        "coupleExample": "With {{grossA}} and {{grossB}} of gross income and {{dependants}} dependants, the IRS is {{separateTax}} in two separate returns and {{jointTax}} in one joint return: a {{difference}} difference. Together, the {{taxable}} of taxable income is divided by two ({{half}}), the brackets apply to that half and the tax they give is doubled.",
+        "coupleExampleCaption": "The same household settled both ways: the tax on the left, the tax on the right, and the difference.",
+        "coupleSeparateCard": "IRS in two returns",
+        "coupleJointCard": "IRS in one joint return",
+        "coupleDifferenceCard": "Difference",
+        "methodJointTerm": "The quotient (art. 69)",
+        "methodJoint": "Art. 69 divides the couple's taxable income by two, applies the art. 68 brackets to that half and doubles the tax; the solidarity surcharge follows the same half (art. 68-A(3)). With equal incomes it gives exactly what two separate returns give.",
+        "methodSeparateTerm": "Separate returns (arts. 59 and 78(14))",
+        "methodSeparate": "In the separate regime each of them files a return with their own income and 50% of the dependants' income (art. 59(1)); each limit the Code ties to the household is halved (art. 78(14)(a)) and the percentages apply to their own expenses plus 50% of the dependants' (art. 78(14)(b)). The dependants' allowance is halved too (art. 78(9)): 300 EUR each.",
+        "methodEligibilityTerm": "Who may choose it",
+        "methodEligibility": "Filing together is always a choice: both must make it in the return and it holds for that year alone (art. 59(2)). Spouses not judicially separated and unmarried partners of more than two years with a common tax domicile (art. 14(2)) may choose it; a widowed person only in the year of the death. Separated and divorced couples cannot.",
+        "methodDifferenceTerm": "Difference",
+        "methodBracketsTerm": "Brackets",
         "coverageTitle": "What the estimate covers",
-        "coverage": "It covers one taxpayer resident in mainland Portugal with employment income (category A) of 2026, filed in the 2027 return, with the deductions from tax you enter and each one's legal cap. The rules and figures were checked on 1 December 2026.",
+        "coverage": "It covers one or two holders resident in mainland Portugal with employment income (category A) of 2026, filed in the 2027 return, alone or together, with the deductions from tax you enter and each one's legal cap. The rules and figures were checked on 1 December 2026.",
+        "unsupportedCustody": "Dependants in shared custody, filed in two households, with the expense split of arts. 13(9) and 78(10) to (12).",
         "unsupportedTitle": "What is left out",
-        "unsupportedJoint": "A couple's joint return and the household quotient: the estimate is for one taxpayer filing alone.",
         "unsupportedYouth": "IRS Jovem and the reliefs for young taxpayers.",
         "unsupportedOtherIncome": "Income of categories B, E, F, G and H (freelance, rents received, pensions, capital gains), the autonomous regions' and non-residents' rules.",
         "unsupportedDependants": "The deduction for ascendants living with you and the EUR 300 for a dependant in shared custody.",
         "unsupportedBenefits": "Tax benefits such as PPR, disability, international double taxation and domestic work.",
         "unsupportedAccounts": "Payments on account and tax withheld on other income.",
+        "sourceArt13": "CIRS, art. 13: who is a taxpayer and what the household is",
+        "sourceArt14": "CIRS, art. 14: unmarried partners",
+        "sourceArt59": "CIRS, art. 59: married and unmarried couples",
+        "sourceArt69": "CIRS, art. 69: the quotient (divide by two)",
         "sourcesTitle": "Sources",
         "sourceArt25": "CIRS, article 25: category A deductions",
         "sourceArt68": "CIRS, article 68: the 2026 brackets",
@@ -6916,11 +7119,447 @@
         "sourceArt83a": "CIRS, article 83-A: alimony",
         "sourceArt84": "CIRS, article 84: care homes",
         "sourceIas": "Portaria n.º 480-A/2025/1: the 2026 IAS (EUR 537.13)",
-        "reviewed": "Rules and figures checked on 1 December 2026 on the Portal das Finanças and the Diário da República."
+        "reviewed": "Rules and figures checked on 1 December 2026 on the Portal das Finanças and the Diário da República.",
+        "unsupportedJoint": "A couple's joint return and the household quotient: the estimate is for one taxpayer filing alone."
       },
       "nextStepHeadline": "From the IRS to your budget",
       "nextStepDescription": "Refund or bill, WonderMoney shows what it is worth per month and helps you plan the rest of the year.",
       "nextStepCta": "Put the IRS in your budget"
+    },
+    "childcare": {
+      "title": "Childcare cost calculator",
+      "shortName": "Childcare costs",
+      "description": "See what a creche costs you a month once the free-creche programme is taken into account, and what your budget has to carry.",
+      "pageTitle": "Childcare cost calculator: what a creche costs after support",
+      "pageDescription": "Estimate the net monthly cost of a creche in Portugal: the free-creche programme, the comparticipação familiar formula, the first month and the year's total.",
+      "subtitle": "Enter what the creche asks, your household and the month your child starts. See what you pay each month and what the support is worth.",
+      "fields": {
+        "quote": "What the creche asks a month",
+        "coverage": "Is the creche in the free-creche programme?",
+        "birthDate": "Child's date of birth",
+        "startDate": "First day at the creche",
+        "partMonth": "How the creche bills a part month",
+        "income": "Household's monthly income",
+        "householdSize": "People in the household",
+        "housing": "Rent or mortgage a month"
+      },
+      "help": {
+        "quote": "The monthly fee the creche quoted, before any support. Leave the nappies, the transport and the optional activities out.",
+        "coverage": "A creche in the programme is one of the rede solidária with a cooperation agreement, or a private creche in the bolsa de creches aderentes.",
+        "birthDate": "It decides both the age limit and the income test: a child born on or after 1 September 2021 is covered whatever the household earns.",
+        "startDate": "The first day of attendance, in {{year}}. A start in the middle of a month is billed for the days attended, and the twelve months run from the month the creche starts.",
+        "partMonth": "The law sets no rule for a part month: a creche bills either the days attended or the whole month.",
+        "income": "The household's income a month, after the taxes that form it, up to {{incomeLimit}}.",
+        "householdSize": "The people who share the income, up to {{people}}: the income test divides it by them.",
+        "housing": "The rent or the mortgage payment a month. The estimate deducts it up to the minimum wage ({{rmmg}}), and never more than the income you enter."
+      },
+      "coverageOptions": {
+        "programme": "Yes, it is in the programme",
+        "none": "No, it has no agreement"
+      },
+      "partMonthOptions": {
+        "proRata": "The days attended",
+        "fullMonth": "The whole month"
+      },
+      "errors": {
+        "required": "Enter a number.",
+        "tooSmall": "Enter a positive number.",
+        "tooLarge": "Enter an amount up to {{max}}.",
+        "whole": "Enter a whole number of people.",
+        "invalidDate": "Enter a valid date.",
+        "outOfYear": "This estimate covers {{year}}: enter a start date in that year.",
+        "beforeBirth": "The creche cannot start before the child is born.",
+        "tooOld": "A creche takes children up to {{ageLimit}} years, so the start has to come before the third birthday.",
+        "summary": "Check the marked fields to see the estimate."
+      },
+      "result": {
+        "monthly": "You pay a month",
+        "support": "What you save a month",
+        "yearTotal": "In the creche's first year, {{from}} to {{to}}",
+        "yearAverage": "Average a month over that first year",
+        "escalao": "Income band",
+        "escaloes": {
+          "1": "Band 1",
+          "2": "Band 2",
+          "3": "Band 3",
+          "4": "Band 4",
+          "5": "Band 5",
+          "6": "Band 6"
+        },
+        "familyShare": "Comparticipação familiar at your band",
+        "eligibilityTitle": "Do you qualify?",
+        "eligibility": {
+          "bornFrom2021": "Your child was born on or after 1 September 2021, so the free-creche programme covers the whole fee, whatever the household earns (Portaria n.º 198/2022, article 2.º). A creche takes children up to {{ageLimit}} years of age, so every child in a creche today was born after that date: the income test decides nothing.",
+          "noAgreement": "This creche is not in the programme, so you pay what it asks: the support does not follow the child to a creche outside it."
+        },
+        "inCoveredCreche": "In a creche the programme covers, this household would pay {{covered}} a month instead of {{quoted}}.",
+        "coveredMonthly": "In a creche the programme covers",
+        "monthsTitle": "The creche's twelve months",
+        "monthPartial": "Billed for {{days}} of the month's {{total}} days",
+        "assumptions": "The estimate starts from {{income}} a month, deducts {{deductible}} of rent or mortgage — never more than the income or the minimum wage — and divides the rest by {{people}} people: {{rc}} a head. It then applies the band's percentage and ends the creche in {{ageLimitMonth}}, the month the child turns {{ageLimit}}. Each month is rounded to the cent.",
+        "coverage": "Estimate for the creche's monthly fee, on the 2026 comparticipação familiar tables and the {{stateValue}} a month the State pays for a free place. Not tax or legal advice."
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "The creche asks {{quoted}} a month and the child starts in {{startMonth}}: {{firstMonthCost}} for the {{firstMonthDays}} of that month's {{firstMonthDaysInMonth}} days. From the next month the fee is {{monthly}} and it ends in {{ageLimitMonth}}, the month of the third birthday. Over the creche's first year, {{from}} to {{to}}, the fee comes to {{total}} — an average of {{average}} a month — and the support saves you {{support}} a month.",
+        "breakdownCaption": "What you pay, what the support saves you, the comparticipação familiar of your band and what a creche the programme covers would charge you.",
+        "methodTitle": "How it is worked out",
+        "formulasLabel": "Formulas",
+        "terms": {
+          "perCapita": "Per-capita income",
+          "band": "Income band",
+          "familyShare": "Comparticipação familiar",
+          "free": "What you pay",
+          "months": "The twelve months",
+          "ageLimit": "Age limit"
+        },
+        "method": {
+          "perCapita": "The household's income less its fixed expenses, divided by the people who share it: {{income}} less {{deductible}}, divided by {{people}}, gives {{rc}} a head. The expenses the rule deducts are the taxes that form the net income, the rent or the mortgage, the transport and the health costs; the estimate starts from the income already net, deducts the rent you enter and deducts no more than the income or the minimum wage ({{rmmg}}).",
+          "band": "The band's ceiling is a share of the minimum wage: up to 30 %, 50 %, 70 %, 100 % and 150 % of it, and an open sixth band above. The per-capita income of {{rc}} puts this household in {{escalao}}.",
+          "familyShare": "The creche's percentage applies to the per-capita income: {{cf}} a month at your band. The table's percentages, which each creche's own rules may set differently, are 15 %, 22.5 %, 27.5 %, 30 %, 32.5 % and 35 %. The estimate never charges more than the creche's own monthly fee.",
+          "free": "Since 1 September 2021 the programme covers every child born from that date, whatever the household earns, in the creches of the rede solidária and in the private ones that joined the bolsa de creches aderentes; a child born before it is covered in the first two bands only. The State pays the creche {{stateValue}} a month for a free place and the family pays nothing of the fee. In the rede solidária, Portaria n.º 198/2022 leaves out only the optional activities and the uniforms; in the adherent private creches, Portaria n.º 305/2022 also leaves out the nappies, the transport and a caução of at most 25 euros.",
+          "months": "The first year is the twelve months counted from the month the creche starts, not the calendar year: nothing before the first day, the days attended in a part month when the creche bills them, and the whole fee from then on. A part month divides the fee by the month's calendar days. The total sums those twelve months and the average divides it by twelve.",
+          "ageLimit": "A creche takes children up to 3 years of age, so the estimate ends the attendance in {{ageLimitMonth}} and counts that month up to the day before the birthday."
+        },
+        "scopeTitle": "What the estimate covers",
+        "scopeSupportedTerm": "Covered",
+        "scopeSupportedBody": "A creche of the rede solidária with a cooperation agreement, or a private creche in the bolsa de creches aderentes, for a child under 3 in 2026, with the fee the creche asks, the household's net income, its size and its rent or mortgage.",
+        "scopeUnsupportedTerm": "Out of the estimate",
+        "scopeUnsupportedBody": "The IRS deduction for education expenses, the reduction for a second child in the same creche, a creche's own percentages, the meals and extras it may charge, the caução, the transport, the nappies, the regional regimes of the Azores and Madeira, and the waiting list. Not tax or legal advice.",
+        "incomeTestTitle": "The income test",
+        "incomeTest": "It only decides something for a child born before 1 September 2021. A creche takes children up to 3 years, so every child in one today was born later and pays nothing in a creche the programme covers. The band is still worked out because it is what sets the comparticipação familiar a creche outside the programme would charge, and the estimate shows it beside the creche's own price.",
+        "sourcesTitle": "Sources",
+        "sourceGratuitude": "Portaria n.º 198/2022: the free creche and what it covers",
+        "sourceAdherent": "Portaria n.º 305/2022: the private creches and the bolsa de creches aderentes",
+        "sourceIncomeTest": "Portarias n.º 271/2020 and n.º 199/2021: the first two income bands",
+        "sourceFamilyShare": "Portaria n.º 196-A/2015: the Regulamento das comparticipações familiares",
+        "sourceGuide": "Segurança Social: the comparticipação familiar formula and table",
+        "sourceCreche": "Portaria n.º 262/2011: the creche, its services and the age limit",
+        "sourceProgramme": "Segurança Social: Creche Feliz, the network of free creches",
+        "sourceMinimumWage": "Portal da Habitação: the minimum wage of each year",
+        "sourceStateValue": "Government: the value of a free place, raised to 551,50 euros in 2026",
+        "reviewed": "Figures read on {{reviewed}}."
+      },
+      "nextStepHeadline": "From the creche to the month's budget",
+      "nextStepDescription": "Take the net cost to WonderMoney's household budget and see what is left after every expense.",
+      "nextStepCta": "Open the household budget"
+    },
+    "parentalLeave": {
+      "title": "Portugal parental leave calculator 2026 (licença parental)",
+      "shortName": "Parental leave",
+      "subtitle": "Compare the 120, 150 and 180-day parental leave: what each parent receives each month and how the household income changes.",
+      "description": "Estimate the Portuguese parental benefit by parent and by month in each leave arrangement, and the change against your normal income.",
+      "pageTitle": "Parental leave Portugal 2026: subsídio parental",
+      "pageDescription": "Compare Portugal's parental leave: the benefit each parent receives each month, the household total and the change against your normal income.",
+      "fields": {
+        "arrangement": "Leave and sharing arrangement",
+        "children": "Children born at the same time",
+        "flexibility": "The days after day 120",
+        "regime": "Social protection",
+        "reference": "Reference remuneration a month",
+        "net": "Normal net income a month"
+      },
+      "help": {
+        "arrangement": "The 120 days pay 100% of the reference remuneration, the 150 days 80%, and sharing the leave adds 30 days: 150 days at 100% with 30 days each, 180 days at 83%, or 180 days at 90% when the father takes 60 days.",
+        "children": "Twins, triplets and more: each child beyond the first adds 30 days paid at 100%, and 2 working days to each of the father's periods, which this estimate counts as consecutive days.",
+        "flexibility": "From day 121 every remaining day can be taken with part-time work: each day of leave becomes two half-days, paid half the daily amount, with the other half of the day worked, and the leave lasts one day longer for each of them.",
+        "regime": "The general regime pays a percentage of the reference remuneration. The social parental subsidy is for whoever has no contributory entitlement and passes the means test, and pays a share of the social support index instead.",
+        "reference": "The pay registered for Social Security in the 6 oldest of the 8 months before the leave, without the holiday and Christmas allowances. A steady month's pay is a thirtieth of it a day.",
+        "net": "What you take home in a normal month, which the table compares each month with. Tax is not modelled here."
+      },
+      "arrangementOptions": {
+        "days120": "{{days}} days, unshared — {{rate}}",
+        "days150": "{{days}} days, unshared — {{rate}}",
+        "shared150": "{{days}} days shared, 30 each — {{rate}}",
+        "shared180": "{{days}} days shared, 30 each — {{rate}}",
+        "shared180Long": "{{days}} days, 60 of them with the father — {{rate}}"
+      },
+      "flexibilityOptions": {
+        "fullTime": "Full-time leave",
+        "partTime": "Part-time after day 120 (half the day's amount)"
+      },
+      "regimeOptions": {
+        "general": "General regime (with contributions)",
+        "social": "Social parental subsidy (without enough contributions)"
+      },
+      "parents": {
+        "mother": "Mother",
+        "father": "Father"
+      },
+      "units": {
+        "days": "days"
+      },
+      "errors": {
+        "required": "Enter a valid number.",
+        "tooSmall": "Enter a value of at least {{min}}.",
+        "tooLarge": "Enter a value up to {{max}}.",
+        "whole": "Enter a whole number.",
+        "summary": "Check the highlighted fields to see your estimate."
+      },
+      "result": {
+        "household": "The household receives from Segurança Social",
+        "mother": "The mother, {{days}} paid days",
+        "father": "The father, {{days}} paid days",
+        "days": "Days of leave",
+        "daysValue": "{{days}} days",
+        "lowestChange": "Smallest change, month {{month}}",
+        "rate": "Rate of the chosen arrangement",
+        "tableTitle": "Month by month",
+        "tableMonth": "Month",
+        "tableHousehold": "Household",
+        "tableChange": "vs normal",
+        "monthLabel": "Month {{month}}",
+        "daysLabel": "days {{from}}–{{to}}",
+        "payLine": "+ {{amount}} pay",
+        "tableNote": "Each month of the table is 30 days of the leave itself — days 1 to 30, 31 to 60, and so on —, not a calendar month: the estimate has no start date. Each parent's column is the benefit for those days plus the pay of the days they are back at work; the household column adds both, and the last column compares that total with the household's normal monthly income. A leave crossing 31 December 2026 is worked out with the 2026 rules throughout. Amounts in whole euros.",
+        "benefitNote": "The mother's day is {{motherDaily}}: the arrangement's percentage of her reference remuneration. The father is paid 100% over his 28 + 7 exclusive days, {{fatherDaily}} a day, and the shared days pay the arrangement's percentage of his reference remuneration. The days each child beyond the first adds pay 100%, {{motherFullDaily}} a day for the mother, who takes them in this estimate. A part-time day pays half.",
+        "floor": "No day pays less than 80% of a thirtieth of the social support index, {{minimum}}: the floor was applied.",
+        "social": "On the social parental subsidy the day is a share of the social support index, {{amount}} for this arrangement, whatever the pay.",
+        "partTime": "The {{days}} days of the leave after day 120 are taken with part-time work: {{halfDays}} half-days paid half the daily amount, with the other half of each day worked and paid as usual.",
+        "multiple": "{{days}} days of the leave come from the multiple birth: 30 days per child beyond the first, paid at 100% and taken by the mother in this estimate; the 2 working days the father gains in each period are counted here as consecutive days.",
+        "estimate": "An estimate for planning. Segurança Social calculates the real amount from the pay registered for each parent.",
+        "daysOverlap": "The paid days of both parents add up to more than the leave because the father's 28 + 7 days run at the same time as the mother's first 42."
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "A household picks the {{arrangement}} arrangement: {{days}} days of leave. The mother receives {{motherDaily}} a day over {{motherDays}} paid days, {{motherTotal}} in all; the father {{fatherDays}} paid days for {{fatherTotal}}. The household receives {{household}} from Segurança Social, against {{normal}} in a normal month, and the smallest change is {{lowestChange}} in month {{lowestMonth}}.",
+        "gridCaption": "The two parents, the household and the month that changes least",
+        "figureDays": "The mother's paid days",
+        "figureRate": "Her day's rate",
+        "figureMotherTotal": "Her benefit",
+        "figureFatherTotal": "The father's benefit",
+        "figureHouseholdTotal": "From Segurança Social",
+        "figureNormal": "Your normal month",
+        "figureLowestChange": "Smallest monthly change",
+        "figureLowestMonth": "Month {{month}}",
+        "methodTitle": "How the estimate works",
+        "formulasLabel": "Formulas",
+        "formulaDaily": "Benefit a day",
+        "formulaReference": "Reference remuneration a month",
+        "formulaRate": "Rate of the arrangement",
+        "formulaHousehold": "The household's benefit",
+        "methodDailyTerm": "The day",
+        "methodDaily": "The reference remuneration over 30 gives the day the percentage applies to (Decree-Law 91/2009, article 28: the 6 oldest of the 8 months before the leave, over 180 days).",
+        "methodRateTerm": "The rate",
+        "methodRate": "The arrangement sets it (article 30): 120 days at 100%, 150 at 80%, 150 shared at 100%, 180 shared at 30 days each at 83%, and 180 with the father's 60 days at 90%. His exclusive 28 + 7 days always pay 100% (article 31).",
+        "methodDaysTerm": "Who takes which days",
+        "methodDays": "The mother takes her 42 days after the birth and the father his 28 compulsory days, 7 of them straight after the birth, plus 7 optional days, all inside her first 42 days: that is why the two parents' paid days add up to more than the leave. The rest, and the 30 days sharing adds, go to whoever takes them. The 2 working days each child beyond the first adds to each of the father's periods are counted here as consecutive days, and that child's 30 days stay with the mother.",
+        "methodHouseholdTerm": "The household's benefit",
+        "methodHousehold": "It is the sum of the table's rows: each month's benefit, which already brings together each parent's days at the rates that apply to them.",
+        "methodChangeTerm": "The change",
+        "methodChange": "The month's benefits plus the pay of whoever is back at work (or half of it in the part-time window), against what the household takes home in a normal month. A positive change means the benefit pays more than the net pay it replaces.",
+        "methodFloorTerm": "The floor",
+        "methodFloor": "No day of the general regime pays less than 80% of a thirtieth of the index (article 38), {{minimum}} in 2026.",
+        "methodSocialTerm": "The other tier",
+        "methodSocial": "Whoever has no contributory entitlement and passes the means test receives the social parental subsidy, a share of a thirtieth of the index instead of the pay (article 57): 80% for the 120 days, 64% for the 150, 80% shared and 66% for the 180 shared. The 90% arrangement of 180 days is read by analogy, because article 57 has no subparagraph for it.",
+        "methodPartTimeTerm": "Part-time after day 120",
+        "methodPartTime": "Every day of the leave after day 120 may be taken with part-time work: each becomes two half-days paid half (article 30, no. 2), and the leave lasts one day longer for every day taken so — in this example's arrangement, {{windowDays}} days become {{halfDays}} half-days.",
+        "scopeTitle": "What this covers",
+        "scopeSupportedTerm": "Supported",
+        "scopeSupportedBody": "The initial leave of 120, 150 and 180 days and the sharing each needs; the mother's 42 days and the father's 28 + 7; the 30 days each child beyond the first adds; the general regime's percentages and the social tier's amounts; the part-time window after day 120. The table counts months of 30 days of the leave itself, days 1 to 30 and on, with no start date, and a leave crossing 31 December 2026 is worked out with the 2026 rules throughout. The 2026 rules, checked on {{reviewed}}.",
+        "scopeUnsupportedTerm": "Not supported",
+        "scopeUnsupportedBody": "Your employer's top-up (some collective agreements pay the difference up to the full salary), the tax treatment, the 2% increase for residents of the autonomous regions, the extra days for a premature birth or a hospital stay, the complementary and extended leaves, adoption, the subsidy when one parent cannot take the leave, and the means test of the social subsidy. Two changes stay out of reach: the leave of 150 days at 100% without sharing, 180 days with sharing and 210 days for a single parent, approved in 2026 for leave starting on or after 1 January 2027, and the prestação social única of Decreto-Lei n.º 166/2026, which replaces the social parental subsidy from 31 December 2026.",
+        "sourcesTitle": "Sources",
+        "sourceGuide": "Segurança Social: Guia Prático – Subsídio Parental Inicial (ISS 3010, v1.43, 20 May 2026)",
+        "sourceCitizen": "gov.pt: Ter uma criança — parental leave and benefit (updated 4 September 2026)",
+        "sourceLaw": "Decree-Law 91/2009, consolidated in the Diário da República: articles 12, 13, 15, 28, 30 to 32, 38 and 57 to 59",
+        "sourceAmendment": "Decree-Law 53/2023: the 90% arrangement of article 30, paragraph e)",
+        "reviewed": "Rules and 2026 values reviewed on {{reviewed}} against the Segurança Social guide, gov.pt and the consolidated Decree-Law 91/2009.",
+        "formulaMonth": "Month",
+        "formulaMonthRow": "The month's benefit",
+        "methodMonthlyTerm": "The month's benefit",
+        "methodMonthly": "One month's benefit adds each parent's days in those 30 days, each at the rate that applies: the arrangement's percentage on her days of leave and on his shared days, 100% on the father's 28 + 7 exclusive days and on the days of a multiple birth, and half on the part-time half-days. The household's benefit is the sum of the rows, and that is the sum the formula shows.",
+        "sourceReplacement": "Decreto-Lei n.º 166/2026: the prestação social única replaces the social parental subsidy from 31 December 2026"
+      },
+      "nextStepHeadline": "Put the leave's months in your budget",
+      "nextStepDescription": "WonderMoney shows what you spend, what you save and how long your savings cover a month with a smaller income.",
+      "nextStepCta": "Plan the leave in your budget"
+    },
+    "porta65": {
+      "title": "Porta 65 Jovem calculator",
+      "shortName": "Porta 65 Jovem",
+      "description": "See which Porta 65 Jovem conditions your household meets, how much monthly support you could get and what the rent would leave you to pay.",
+      "pageTitle": "Porta 65 Jovem calculator 2026",
+      "pageDescription": "Estimate Portugal's Porta 65 Jovem rent support: the programme's conditions, your effort rate, the municipal reference rent, the band and the rent left for you.",
+      "subtitle": "Enter your age, household, income, municipality and the rent you expect to pay. See each condition in turn, an indicative grant and what the rent leaves in your pocket.",
+      "years": "years",
+      "fields": {
+        "applicantAge": "Your age",
+        "monthlyIncome": "The household's gross monthly income",
+        "municipality": "Municipality",
+        "referenceRent": "Reference rent for the municipality",
+        "typology": "Home's typology",
+        "rent": "Monthly rent"
+      },
+      "help": {
+        "applicantAge": "Your age on the first day of the month you apply in (article 7, paragraph 6 of Portaria n.º 277-A/2010).",
+        "household": "Only the young applicants count (18 to 35, and in a couple one of them up to 37) and their dependents: children, stepchildren and siblings with no income. Leave out anyone else who lives with you.",
+        "monthlyIncome": "Every member's gross category A and B income added up, per month. Income from services on green receipts counts at 70% of the value.",
+        "municipality": "The municipality of the home you want to rent. The official {{year}} table ({{act}}) covers all 308 municipalities, by typology.",
+        "referenceRent": "The reference rent for your typology in your municipality. If the application was decided on the table from before September 2026, enter that figure.",
+        "typology": "The home's T. A household this size may rent up to {{maxTypology}}.",
+        "rent": "The rent you expect to pay, without bills or the building's charges."
+      },
+      "household": {
+        "title": "Household",
+        "person": "Age of person {{index}}",
+        "remove": "Remove person {{index}}",
+        "removeLabel": "Remove",
+        "add": "Add a person",
+        "roleCandidate": "Counts as a young applicant.",
+        "roleDependent": "Counts as a dependent.",
+        "roleOther": "Not part of the programme's young household."
+      },
+      "municipalities": {
+        "manual": "Another municipality",
+        "manualOption": "Another municipality (I'll enter the reference rent)"
+      },
+      "typologies": {
+        "t0": "T0",
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5",
+        "t6": "T6"
+      },
+      "bands": {
+        "1": "1st band",
+        "2": "2nd band",
+        "3": "3rd band"
+      },
+      "errors": {
+        "required": "Enter a valid number.",
+        "rentRequired": "Enter the rent you expect to pay.",
+        "negative": "Enter a positive number.",
+        "tooSmall": "Enter a valid value for this field.",
+        "tooLarge": "Enter a value up to {{max}}.",
+        "unknown": "Choose an option from the list.",
+        "summary": "Check the marked fields to see the estimate."
+      },
+      "conditions": {
+        "title": "The programme's conditions",
+        "note": "Every condition the programme requires is here, one by one. The ones that need confirming play no part in the estimate: the application has to prove them.",
+        "age": {
+          "label": "Aged between 18 and 35",
+          "met": "Met. The programme supports young people aged {{minAge}} to {{maxAge}}, and in a couple one of them may be up to {{coupleMaxAge}}.",
+          "unmet": "Not met. Only young people aged {{minAge}} to {{maxAge}}, and in a couple one of them up to {{coupleMaxAge}}, may apply (article 4 of Decreto-Lei n.º 308/2007)."
+        },
+        "typology": {
+          "label": "A typology that fits the household",
+          "met": "Met. A {{typology}} home suits a household of {{members}} people.",
+          "unmet": "Not met. For {{members}} people the typology goes only up to {{maxTypology}} (Quadro III of Portaria n.º 277-A/2010)."
+        },
+        "effortRate": {
+          "label": "Rent within 60% of the income",
+          "met": "Met. The rent of {{rent}} is {{effortRate}} of the income of {{income}}; the ceiling is {{effortLimit}}, that is {{effortLimitAmount}}.",
+          "unmet": "Not met. The rent of {{rent}} is {{effortRate}} of the income of {{income}}; the ceiling is {{effortLimit}}, that is {{effortLimitAmount}} (article 7, paragraph 1, subparagraph e))."
+        },
+        "incomeRmmg": {
+          "label": "Corrected income within {{rmmgMultiple}} minimum wages",
+          "met": "Met. The corrected income is {{correctedIncome}} and the ceiling {{incomeRmmgLimit}} ({{rmmgMultiple}} times the {{rmmg}} minimum wage).",
+          "unmet": "Not met. The corrected income is {{correctedIncome}}, above the {{incomeRmmgLimit}} ceiling ({{rmmgMultiple}} times the {{rmmg}} minimum wage, article 7, paragraph 1, subparagraph f))."
+        },
+        "incomeReference": {
+          "label": "Income within {{referenceMultiple}} reference rents",
+          "met": "Met. The {{income}} income stays below the {{incomeReferenceLimit}} ceiling, four times the reference rent.",
+          "unmet": "Not met. The {{income}} income goes above the {{incomeReferenceLimit}} ceiling, four times the reference rent (article 7, paragraph 1, subparagraph d))."
+        },
+        "rentReference": {
+          "label": "Rent within the reference rent",
+          "met": "Met. A rent of {{rent}} fits the {{referenceRent}} reference rent.",
+          "warning": "Above the reference. The grant is worked out on {{referenceRent}}, not on the {{rent}} rent."
+        },
+        "otherHome": {
+          "label": "Nobody owns or rents another home",
+          "check": "Confirm in the application: no member may own or rent another home to live in (article 7, paragraph 1, subparagraph b))."
+        },
+        "landlord": {
+          "label": "Nobody is related to the landlord",
+          "check": "Confirm: no member may be a relative of the landlord, in the direct or collateral line (article 7, paragraph 1, subparagraph c))."
+        }
+      },
+      "result": {
+        "subsidy": "Estimated monthly grant",
+        "subsidyNone": "No grant with these figures",
+        "outOfPocket": "Rent left for you",
+        "subsidyBase": "Base of the calculation (the lower of the rent and the reference)",
+        "referenceRent": "Reference rent ({{typology}})",
+        "referenceRentShort": "Reference rent",
+        "percentageLabel": "Support percentage",
+        "effortRate": "Effort rate",
+        "correctedIncome": "Corrected monthly income",
+        "score": "Estimated score",
+        "band": "Band and percentage",
+        "tableNote": "Reference rent for {{municipality}} ({{typology}}): {{referenceRent}}. It is the {{act}} ceiling for {{year}}, read on {{date}}.",
+        "manualNote": "The reference rent you entered: {{referenceRent}}. It does not come from the official table, which covers all 308 municipalities by typology.",
+        "periodNote": "{{percentage}} is the {{band}} percentage for the first {{monthsPerApplication}} months of support; the programme pays up to {{maxMonths}} months, with the percentage falling every 12.",
+        "coverage": "An indicative estimate. The reference rent is the ceiling the {{act}} fixes for each municipality and typology in {{year}}; since September 2026 it has replaced the earlier Programa de Apoio ao Arrendamento table, which the Portal da Habitação still publishes with lower values and which you can enter by hand. The IHRU decides the application, the score and the allocation, by income and household and up to the year's budget. It does not cover the waiting lists, the landlord's conditions, the increases for historic areas, the interior or single-parent households, the extra 0,25 per person with a disability in the equivalence scale, or the annual renewal. It is not a guarantee of support."
+      },
+      "guide": {
+        "exampleTitle": "A worked example",
+        "example": "A couple of {{applicantAge}} and {{partnerAge}} with a child aged {{childAge}}, {{members}} people, earns {{income}} a month and wants to rent a {{typology}} in {{municipality}} for {{rent}}. The reference rent is {{referenceRent}}, the effort rate comes to {{effortRate}} and the corrected income to {{correctedIncome}}. The score reaches {{score}} points, which puts the application in the {{band}} and {{percentage}}: the grant is {{subsidy}} a month and the rent leaves {{outOfPocket}}.",
+        "flowCaption": "The grant is the percentage applied to the lower of the two rents.",
+        "breakdownCaption": "The effort, the score and what the rent leaves you to pay.",
+        "methodTitle": "How it is worked out",
+        "formulasLabel": "Formulas",
+        "terms": {
+          "base": "Base of the calculation",
+          "percentage": "Support percentage",
+          "band": "Band",
+          "household": "Household",
+          "effortRate": "Effort rate",
+          "income": "Monthly income",
+          "rent": "Rent",
+          "scale": "Equivalence scale",
+          "typology": "Typology"
+        },
+        "method": {
+          "base": "The programme applies the percentage to the lower of two rents: the one you will pay and the highest reference rent of the municipality for the typology. A rent above the reference does not raise the grant.",
+          "percentage": "The percentage comes from Quadro I of Portaria n.º 277-A/2010: 50%, 40% or 30% for the first 12 months, by the band the application's score falls in.",
+          "band": "Quadro V's score adds four criteria, up to 240 points: the household (up to 90), the effort rate (up to 90), the income (up to 30) and the rent (up to 30). From 120 points it is the 1st band, from 90 to 120 the 2nd, and below 90 the 3rd.",
+          "household": "The household's own sum is 1 for the first young applicant, 0,7 for each other applicant and 0,25 for each dependent, plus 0,25 for a single-parent household. Each point is worth 30 score points, up to 90. In the example, {{members}} people give {{householdPoints}} points.",
+          "effortRate": "The effort rate is the rent over the gross monthly income, uncorrected, and its ceiling is 60%: above that the application fails. Criterion B is the proportion between your rate and that ceiling, up to 90 points; in the example, {{effortRate}} gives {{effortPoints}} points.",
+          "income": "The corrected monthly income may not exceed four times the {{rmmg}} minimum wage, {{incomeRmmgLimit}}, nor the uncorrected income four times the reference rent, {{incomeReferenceLimit}}: that is how article 7, paragraph 1, subparagraph d), writes it, even though the programme's questions and answers apply the correction to both ceilings. In a household of more than one person the two readings give different results. Criterion C gives 30 points below 2,5 reference rents, 20 between 2,5 and 3,5 and 10 above that.",
+          "rent": "Criterion D compares the rent with the reference rent: up to 50% is worth 30 points; above that each percentage point costs points, and from 100% it is worth none.",
+          "scale": "The equivalence scale weighs 1 for the first adult, 0,7 for each other adult and 0,25 for each dependent (article 5, paragraph 3 of Decreto-Lei n.º 308/2007). It leaves out the 0,25 per person with a disability, which this calculator does not ask for, and the single-parent 0,25, which belongs to the score. In the example, {{income}} divided by {{scale}} gives {{correctedIncome}}.",
+          "typology": "The typology allowed depends on the size of the household (Quadro III): up to two people, T2; three, T3; four, T4; five, T5; six or more, T6. The table prints T0 to T5 and, for each bedroom above five, its own increment, which gives T6. In the example, {{members}} people allow up to {{maxTypology}}."
+        },
+        "bandsTitle": "Support percentages",
+        "bandsNote": "Quadro I of Portaria n.º 277-A/2010, with its last column extended to the {{maxMonths}} months Decreto-Lei n.º 308/2007 allows. The percentage falls with every 12 months of support.",
+        "bandColumn": "Band",
+        "pointsColumn": "Points (minimum)",
+        "firstPeriod": "Up to 12 payments",
+        "secondPeriod": "13 to 24",
+        "thirdPeriod": "25 to 60",
+        "labels": {
+          "effortRate": "Effort rate",
+          "correctedIncome": "Corrected income",
+          "scale": "Scale",
+          "householdCriterion": "Household",
+          "effortCriterion": "Effort rate",
+          "incomeCriterion": "Income",
+          "rentCriterion": "Rent"
+        },
+        "scopeTitle": "What the estimate covers",
+        "scopeSupportedTerm": "Covered",
+        "scopeSupportedBody": "The access conditions that depend on the figures you enter (age, household, income, municipality, typology and rent), the score of Quadro V's four criteria and the Quadro I percentage for the first 12 months, on the reference rent of the {{act}}.",
+        "scopeUnsupportedTerm": "Outside the estimate",
+        "scopeUnsupportedBody": "The order applications are approved in and the waiting list, which depend on income, household and the year's budget; the landlord's and the contract's terms; the 20% increase in historic or urban rehabilitation areas, 10% in the interior and 15% or 20% for dependents, with 10% or 5% more for single-parent households; the more favourable NUTS III limits of Quadro II; the yearly renewal and follow-on applications. It is not a guarantee of support nor legal advice.",
+        "sourcesTitle": "Sources",
+        "sourceDecree": "Decreto-Lei n.º 308/2007, as amended by Decreto-Lei n.º 42/2024: the conditions, the income and the grant",
+        "sourcePortaria": "Portaria n.º 277-A/2010, consolidated: Quadros I, III and V",
+        "sourcePortariaPdf": "Portaria n.º 277-A/2010, on the Portal da Habitação: the scoring table",
+        "sourceRsaa": "Decreto-Lei n.º 97/2026: the RSAA and where the rent limits now point (article 14)",
+        "sourceReferenceRents": "Portaria n.º 454/2026/1, of 13 October: the highest rent per municipality and typology for {{year}}",
+        "sourceReferenceRentsEarlier": "Portal da Habitação: the {{year}} ceilings of the earlier programme, which applied until October 2026",
+        "sourceRmmg": "Portal da Habitação: the {{year}} minimum wage",
+        "sourceProgramme": "Portal da Habitação: the Porta 65 Jovem questions and answers",
+        "reviewed": "Rules, table and limits reviewed on {{reviewed}}."
+      },
+      "nextStepHeadline": "From the grant to the month's budget",
+      "nextStepDescription": "Take the rent you are left paying into WonderMoney's household budget and see what is left after everything else.",
+      "nextStepCta": "Open the household budget"
     }
   },
   "resources": {
@@ -8962,6 +9601,12 @@
       "selfHostingDescription": "Run WonderMoney on your own server with Docker Compose",
       "source": "Source code",
       "sourceDescription": "The public repository on GitHub, under the AGPL"
+    }
+  },
+  "learnGuideCards": {
+    "payslipToIrs": {
+      "title": "From Payslip to IRS Return",
+      "description": "Read the payslip line by line, take the three right numbers to the annual IRS calculator, and decide what to do with the refund or the tax still to pay."
     }
   }
 }

@@ -3,11 +3,18 @@ import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
 import {
+  IRS_ANNUAL_COUPLE_EXAMPLE,
   IRS_ANNUAL_EXAMPLE,
+  IRS_ANNUAL_HOUSEHOLD_STATUSES,
   IRS_ANNUAL_LIMITS,
   computeIrsAnnual,
-  type IrsAnnualAmountField,
+  computeIrsAnnualCouple,
+  type IrsAnnualComparison,
+  type IrsAnnualHolderField,
+  type IrsAnnualHolderInput,
+  type IrsAnnualHouseholdStatus,
 } from "@/lib/calculators/irsAnnual";
+import { Select } from "@/components/ui/select";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney, formatPercent } from "@/lib/numberFormat";
@@ -24,7 +31,7 @@ export default function IrsAnnualCalculatorComp({ locale }: { locale: Lang }) {
 }
 
 /** The amount fields, in the order the form shows them: income first, then the expenses. */
-const AMOUNTS: ReadonlyArray<{ field: IrsAnnualAmountField; group: "income" | "expenses" }> = [
+const AMOUNTS: ReadonlyArray<{ field: IrsAnnualHolderField; group: "income" | "expenses" }> = [
   { field: "grossAnnual", group: "income" },
   { field: "socialSecurity", group: "income" },
   { field: "withholding", group: "income" },
@@ -46,30 +53,49 @@ function resize(ages: number[], count: number): number[] {
   return next;
 }
 
+/** The two ways to file: one holder on their own, or the two of them compared. */
+type Household = "single" | "couple";
+
 function IrsAnnualCalculator() {
   const { t, locale } = useTranslations();
+  const [household, setHousehold] = useState<Household>("single");
   const [input, setInput] = useState(IRS_ANNUAL_EXAMPLE);
+  const [couple, setCouple] = useState(IRS_ANNUAL_COUPLE_EXAMPLE);
   const used = useRef(false);
+  const asCouple = household === "couple";
   const calculation = computeIrsAnnual(input);
-  const valid = calculation.ok;
-  const errors = calculation.ok ? {} : calculation.errors;
-  const result = calculation.ok ? calculation.result : null;
+  const coupleCalculation = computeIrsAnnualCouple(couple);
+  const valid = asCouple ? coupleCalculation.ok : calculation.ok;
+  const result = !asCouple && calculation.ok ? calculation.result : null;
+  const comparison = asCouple && coupleCalculation.ok ? coupleCalculation.comparison : null;
+  const errors = !asCouple && !calculation.ok ? calculation.errors : {};
+  const coupleErrors = asCouple && !coupleCalculation.ok ? coupleCalculation.errors : null;
 
   useEffect(() => {
-    if (input === IRS_ANNUAL_EXAMPLE || !valid || used.current) return;
+    const touched = asCouple
+      ? couple !== IRS_ANNUAL_COUPLE_EXAMPLE
+      : input !== IRS_ANNUAL_EXAMPLE;
+    if (!touched || !valid || used.current) return;
     used.current = true;
     // Metadata only: never the income, the dependants or the result.
     pushGtmEvent({ event: "tool_used", tool: "irs_annual", page_type: getPageType() });
-  }, [input, valid]);
+  }, [asCouple, input, couple, valid]);
 
   const money = (cents: number) => formatMoney(locale, cents / 100, { decimals: 2 });
   const absolute = (cents: number) => formatMoney(locale, Math.abs(cents) / 100, { decimals: 2 });
   const update = <K extends keyof typeof input>(key: K, value: (typeof input)[K]) =>
     setInput((current) => ({ ...current, [key]: value }));
+  const updateHolder = (index: 0 | 1, field: IrsAnnualHolderField, value: number) =>
+    setCouple((current) => {
+      const holders: [IrsAnnualHolderInput, IrsAnnualHolderInput] = [{ ...current.holders[0] }, { ...current.holders[1] }];
+      holders[index] = { ...holders[index], [field]: value };
+      return { ...current, holders };
+    });
   const err = (field: keyof typeof errors, params?: Record<string, string>) =>
     errors[field] ? t(k(`errors.${errors[field]}`), params) : undefined;
+  const maxError = { max: formatMoney(locale, IRS_ANNUAL_LIMITS.amount, { decimals: 0 }) };
 
-  const amountField = (field: IrsAnnualAmountField) => (
+  const amountField = (field: IrsAnnualHolderField) => (
     <CalculatorInput
       id={`irsAnnual-${field}`}
       label={t(k(`fields.${field}`))}
@@ -80,10 +106,65 @@ function IrsAnnualCalculator() {
       step={0.01}
       prefix="€"
       helpText={t(k(`help.${field}`))}
-      error={err(field, {
-        max: formatMoney(locale, IRS_ANNUAL_LIMITS.amount, { decimals: 0 }),
-      })}
+      error={err(field, maxError)}
     />
+  );
+
+  /** One holder's eleven amounts, in the same order as the single-holder form. */
+  const holderFields = (index: 0 | 1, prefix: string) => {
+    const holder = couple.holders[index];
+    return AMOUNTS.map(({ field }) => (
+      <CalculatorInput
+        key={field}
+        id={`irsAnnual-${prefix}-${field}`}
+        label={t(k(`fields.${field}`))}
+        value={holder[field]}
+        onChange={(value) => updateHolder(index, field, value)}
+        min={0}
+        max={IRS_ANNUAL_LIMITS.amount}
+        step={0.01}
+        prefix="€"
+        helpText={field === "generalExpenses" ? t(k("couple.expensesHelp")) : undefined}
+        error={
+          coupleErrors && coupleErrors.holders[index][field]
+            ? t(k(`errors.${coupleErrors.holders[index][field]}`), maxError)
+            : undefined
+        }
+      />
+    ));
+  };
+
+  // The single holder's controls keep the ids they have always had; a couple's take a prefix.
+  const idBase = (prefix: string) => (prefix === "single" ? "irsAnnual" : `irsAnnual-${prefix}`);
+
+  const dependantCount = (ages: readonly number[], prefix: string, onCount: (count: number) => void, error?: string) => (
+    <CalculatorInput
+      id={`${idBase(prefix)}-dependants`}
+      label={t(k("fields.dependants"))}
+      value={ages.length}
+      onChange={(value) => onCount(Number.isNaN(value) ? 0 : Math.round(value))}
+      min={0}
+      max={IRS_ANNUAL_LIMITS.dependants}
+      helpText={t(k("help.dependants"))}
+      error={error}
+    />
+  );
+
+  const dependantAges = (ages: readonly number[], prefix: string, onChange: (ages: number[]) => void) => (
+    <div className="grid gap-4 sm:grid-cols-2" role="group" aria-label={t(k("fields.dependantAges"))}>
+      {ages.map((age, index) => (
+        <CalculatorInput
+          key={index}
+          id={`${idBase(prefix)}-dependantAge-${index}`}
+          label={t(k("fields.dependantAge"), { n: String(index + 1) })}
+          value={age}
+          onChange={(value) => onChange(ages.map((current, position) => (position === index ? value : current)))}
+          min={0}
+          max={120}
+          helpText={index === 0 ? t(k("help.dependantAge")) : undefined}
+        />
+      ))}
+    </div>
   );
 
   const balance = result?.balanceCents ?? 0;
@@ -94,75 +175,258 @@ function IrsAnnualCalculator() {
     result.deductions.limitCents !== null &&
     result.deductions.cappedSumCents > result.deductions.limitCents;
 
+  const settlement = (cents: number) =>
+    cents > 0 ? t(k("couple.toPay")) : cents < 0 ? t(k("couple.toReceive")) : t(k("result.settled"));
+
+  /**
+   * A regime's ledger: the household's figures for that regime, the bill, what was withheld and
+   * what it leaves to pay or to take back. The separate regime adds each holder's own settlement,
+   * because that is where a reader has to act.
+   */
+  const regimeItems = (
+    totals: {
+      taxableIncomeCents: number;
+      coletaCents: number;
+      deductedCents: number;
+      solidarityCents: number;
+      taxCents: number;
+      withholdingCents: number;
+      balanceCents: number;
+    },
+    prefix: string,
+    prelude: { label: string; value: string; id?: string }[] = [],
+  ) => [
+    ...prelude,
+    { label: t(k("result.taxableIncome")), value: money(totals.taxableIncomeCents), id: `${prefix}-taxable` },
+    { label: t(k("result.coleta")), value: money(totals.coletaCents), id: `${prefix}-coleta` },
+    { label: t(k("result.deductionsFromTax")), value: `−${money(totals.deductedCents)}`, id: `${prefix}-deductions` },
+    ...(totals.solidarityCents > 0
+      ? [{ label: t(k("result.solidarity")), value: `+${money(totals.solidarityCents)}`, id: `${prefix}-solidarity` }]
+      : []),
+    { label: t(k("result.totalTax")), value: money(totals.taxCents), id: `${prefix}-tax` },
+    { label: t(k("result.withheld")), value: `−${money(totals.withholdingCents)}`, id: `${prefix}-withheld` },
+    {
+      label: settlement(totals.balanceCents),
+      value: absolute(totals.balanceCents),
+      id: `${prefix}-balance`,
+      highlight: true,
+    },
+  ];
+
+  /** The two returns of the separate regime added up, and each holder's own settlement. */
+  const separateTotals = (filings: IrsAnnualComparison["separate"]) => {
+    const sum = (pick: (filing: IrsAnnualComparison["separate"][number]) => number) =>
+      filings.reduce((total, filing) => total + pick(filing), 0);
+    return {
+      taxableIncomeCents: sum((filing) => filing.taxableIncomeCents),
+      coletaCents: sum((filing) => filing.coletaCents),
+      deductedCents: sum((filing) => filing.deductions.appliedCents),
+      solidarityCents: sum((filing) => filing.solidarityCents),
+      taxCents: sum((filing) => filing.taxCents),
+      withholdingCents: sum((filing) => filing.withholdingCents),
+      balanceCents: sum((filing) => filing.balanceCents),
+    };
+  };
+
+  const verdict = comparison
+    ? comparison.cheapest === null
+      ? t(k("couple.unavailable"))
+      : comparison.cheapest === "tie"
+        ? t(k("couple.tie"))
+        : t(k(`couple.cheaper.${comparison.cheapest}`), { difference: money(Math.abs(comparison.differenceCents ?? 0)) })
+    : "";
+
   return (
     <CalculatorLayout>
       <div className="space-y-6 rounded-card border border-border bg-background p-6">
-        <fieldset className="space-y-5">
-          <legend className="mb-1 text-sm font-semibold text-foreground">{t(k("groups.income"))}</legend>
-          {AMOUNTS.filter((entry) => entry.group === "income").map((entry) => (
-            <div key={entry.field}>{amountField(entry.field)}</div>
-          ))}
-          <CalculatorInput
-            id="irsAnnual-dependants"
-            label={t(k("fields.dependants"))}
-            value={input.dependantAges.length}
-            onChange={(value) =>
-              update("dependantAges", resize(input.dependantAges, Number.isNaN(value) ? 0 : Math.round(value)))
-            }
-            min={0}
-            max={IRS_ANNUAL_LIMITS.dependants}
-            helpText={t(k("help.dependants"))}
-            error={err("dependants", { max: String(IRS_ANNUAL_LIMITS.dependants) })}
-          />
-          {input.dependantAges.length > 0 && (
-            <div className="grid gap-4 sm:grid-cols-2" role="group" aria-label={t(k("fields.dependantAges"))}>
-              {input.dependantAges.map((age, index) => (
-                <CalculatorInput
-                  key={index}
-                  id={`irsAnnual-dependantAge-${index}`}
-                  label={t(k("fields.dependantAge"), { n: String(index + 1) })}
-                  value={age}
-                  onChange={(value) =>
-                    update(
-                      "dependantAges",
-                      input.dependantAges.map((current, position) => (position === index ? value : current)),
-                    )
-                  }
-                  min={0}
-                  max={120}
-                  helpText={index === 0 ? t(k("help.dependantAge")) : undefined}
+        <fieldset className="space-y-3">
+          <legend className="mb-1 text-sm font-semibold text-foreground">{t(k("household.title"))}</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(["single", "couple"] as const).map((option) => (
+              <label
+                key={option}
+                className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 text-sm font-medium text-foreground ${
+                  household === option ? "border-primary bg-muted" : "border-border"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="irsAnnual-household"
+                  id={`irsAnnual-household-${option}`}
+                  checked={household === option}
+                  onChange={() => setHousehold(option)}
+                  className="mt-1 h-4 w-4"
                 />
-              ))}
-            </div>
-          )}
-          <label className="flex items-start gap-3 text-sm font-medium text-foreground">
-            <input
-              type="checkbox"
-              id="irsAnnual-singleParent"
-              checked={input.singleParent}
-              onChange={(event) => update("singleParent", event.target.checked)}
-              className="mt-1 h-4 w-4"
-            />
-            <span>
-              {t(k("fields.singleParent"))}
-              <span className="mt-1 block text-sm font-normal text-muted-foreground">{t(k("help.singleParent"))}</span>
-            </span>
-          </label>
-        </fieldset>
-
-        <fieldset className="space-y-5 rounded-md bg-muted p-4">
-          <legend className="float-left w-full text-sm font-semibold text-foreground">{t(k("groups.expenses"))}</legend>
-          <div className="clear-left space-y-5 pt-3">
-            {AMOUNTS.filter((entry) => entry.group === "expenses").map((entry) => (
-              <div key={entry.field}>{amountField(entry.field)}</div>
+                <span>
+                  {t(k(`household.${option}`))}
+                  <span className="mt-1 block text-sm font-normal text-muted-foreground">
+                    {t(k(`household.${option}Help`))}
+                  </span>
+                </span>
+              </label>
             ))}
           </div>
         </fieldset>
+
+        {!asCouple && (
+          <>
+            <fieldset className="space-y-5">
+              <legend className="mb-1 text-sm font-semibold text-foreground">{t(k("groups.income"))}</legend>
+              {AMOUNTS.filter((entry) => entry.group === "income").map((entry) => (
+                <div key={entry.field}>{amountField(entry.field)}</div>
+              ))}
+              {dependantCount(
+                input.dependantAges,
+                "single",
+                (count) => update("dependantAges", resize(input.dependantAges, count)),
+                err("dependants", { max: String(IRS_ANNUAL_LIMITS.dependants) }),
+              )}
+              {input.dependantAges.length > 0 &&
+                dependantAges(input.dependantAges, "single", (ages) => update("dependantAges", [...ages]))}
+              <label className="flex items-start gap-3 text-sm font-medium text-foreground">
+                <input
+                  type="checkbox"
+                  id="irsAnnual-singleParent"
+                  checked={input.singleParent}
+                  onChange={(event) => update("singleParent", event.target.checked)}
+                  className="mt-1 h-4 w-4"
+                />
+                <span>
+                  {t(k("fields.singleParent"))}
+                  <span className="mt-1 block text-sm font-normal text-muted-foreground">{t(k("help.singleParent"))}</span>
+                </span>
+              </label>
+            </fieldset>
+
+            <fieldset className="space-y-5 rounded-md bg-muted p-4">
+              <legend className="float-left w-full text-sm font-semibold text-foreground">{t(k("groups.expenses"))}</legend>
+              <div className="clear-left space-y-5 pt-3">
+                {AMOUNTS.filter((entry) => entry.group === "expenses").map((entry) => (
+                  <div key={entry.field}>{amountField(entry.field)}</div>
+                ))}
+              </div>
+            </fieldset>
+          </>
+        )}
+
+        {asCouple && (
+          <>
+            <fieldset className="space-y-5">
+              <legend className="mb-1 text-sm font-semibold text-foreground">{t(k("couple.statusTitle"))}</legend>
+              <div className="space-y-1.5">
+                <label htmlFor="irsAnnual-status" className="block text-sm font-medium text-foreground">
+                  {t(k("couple.status"))}
+                </label>
+                <Select
+                  id="irsAnnual-status"
+                  value={couple.status}
+                  onChange={(event) =>
+                    setCouple((current) => ({ ...current, status: event.target.value as IrsAnnualHouseholdStatus }))
+                  }
+                >
+                  {IRS_ANNUAL_HOUSEHOLD_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {t(k(`couple.statuses.${status}`))}
+                    </option>
+                  ))}
+                </Select>
+                <p className="text-sm text-muted-foreground">{t(k("couple.statusHelp"))}</p>
+              </div>
+            </fieldset>
+
+            <fieldset className="space-y-5 rounded-md bg-muted p-4">
+              <legend className="float-left w-full text-sm font-semibold text-foreground">{t(k("couple.holderA"))}</legend>
+              <div className="clear-left space-y-5 pt-3">{holderFields(0, "a")}</div>
+            </fieldset>
+
+            <fieldset className="space-y-5 rounded-md bg-muted p-4">
+              <legend className="float-left w-full text-sm font-semibold text-foreground">{t(k("couple.holderB"))}</legend>
+              <div className="clear-left space-y-5 pt-3">
+                <p className="text-sm text-muted-foreground">{t(k("couple.holderBHelp"))}</p>
+                {holderFields(1, "b")}
+              </div>
+            </fieldset>
+
+            <fieldset className="space-y-5">
+              <legend className="mb-1 text-sm font-semibold text-foreground">{t(k("couple.dependantsTitle"))}</legend>
+              {dependantCount(
+                couple.dependantAges,
+                "couple",
+                (count) => setCouple((current) => ({ ...current, dependantAges: resize([...current.dependantAges], count) })),
+                coupleErrors?.dependants
+                  ? t(k(`errors.${coupleErrors.dependants}`), { max: String(IRS_ANNUAL_LIMITS.dependants) })
+                  : undefined,
+              )}
+              {couple.dependantAges.length > 0 &&
+                dependantAges(couple.dependantAges, "couple", (ages) =>
+                  setCouple((current) => ({ ...current, dependantAges: ages })),
+                )}
+            </fieldset>
+          </>
+        )}
       </div>
 
       <div className="space-y-5 rounded-card border border-border bg-background p-6 lg:sticky lg:top-24">
         <div aria-live="polite">
-          {result ? (
+          {asCouple ? (
+            comparison ? (
+              <div className="space-y-4">
+                <div className="rounded-md bg-muted p-4">
+                  <p className="text-sm font-medium text-foreground">{t(k("couple.verdictTitle"))}</p>
+                  <p id="irsAnnual-verdict" className="mt-1 font-mono text-xl font-semibold tracking-tight text-primary">
+                    {verdict}
+                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {comparison.cheapest === null
+                      ? t(k("couple.unavailableHelp"))
+                      : t(k("couple.differenceNote"), {
+                          difference: money(Math.abs(comparison.differenceCents ?? 0)),
+                          tax: money(comparison.totals.separate.taxCents),
+                          jointTax: money(comparison.totals.joint?.taxCents ?? 0),
+                        })}
+                  </p>
+                </div>
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <div>
+                    <h3 className="mb-2 text-sm font-semibold text-foreground">{t(k("couple.separateTitle"))}</h3>
+                    <CalculatorResult
+                      items={regimeItems(separateTotals(comparison.separate), "irsAnnual-separate", [
+                        ...comparison.separate.map((filing, index) => ({
+                          label: t(k("couple.holderLine"), {
+                            holder: t(k(index === 0 ? "couple.holderA" : "couple.holderB")),
+                            settlement: settlement(filing.balanceCents),
+                          }),
+                          value: absolute(filing.balanceCents),
+                          id: `irsAnnual-separate-${index === 0 ? "a" : "b"}`,
+                        })),
+                      ])}
+                    />
+                  </div>
+                  {comparison.joint && (
+                    <div>
+                      <h3 className="mb-2 text-sm font-semibold text-foreground">{t(k("couple.jointTitle"))}</h3>
+                      <CalculatorResult
+                        items={regimeItems(
+                          {
+                            taxableIncomeCents: comparison.joint.taxableIncomeCents,
+                            coletaCents: comparison.joint.coletaCents,
+                            deductedCents: comparison.joint.deductions.appliedCents,
+                            solidarityCents: comparison.joint.solidarityCents,
+                            taxCents: comparison.joint.taxCents,
+                            withholdingCents: comparison.joint.withholdingCents,
+                            balanceCents: comparison.joint.balanceCents,
+                          },
+                          "irsAnnual-joint",
+                        )}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>
+            )
+          ) : result ? (
             <CalculatorResult
               items={[
                 { label: t(k("result.specificDeduction")), value: `−${money(result.specificDeductionCents)}`, id: "irsAnnual-specific" },
@@ -233,6 +497,12 @@ function IrsAnnualCalculator() {
               <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("result.cappedNote"))}</p>
             )}
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("result.note"))}</p>
+          </>
+        )}
+        {comparison && (
+          <>
+            <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("couple.expenseNote"))}</p>
+            <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("couple.note"))}</p>
           </>
         )}
       </div>

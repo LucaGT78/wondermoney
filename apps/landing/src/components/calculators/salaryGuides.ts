@@ -1,15 +1,17 @@
 /**
  * The content of the salary guides for one locale: net salary (NetSalaryGuide.astro), the
  * Christmas and holiday allowances (AllowanceGuide.astro) and the withholding tables
- * (WithholdingTablesGuide.astro). The worked examples' figures come from `computeNetSalary`
- * and `computeAllowance` on the examples the calculators start from; the method notes are
- * the guides' own strings under a term each.
+ * (WithholdingTablesGuide.astro). The worked examples' figures come from `computeNetSalary`,
+ * `computeAllowance` and, for the two allowances together, `computeAllowancePair`, on the
+ * examples the calculators start from; the method notes are the guides' own strings under a term
+ * each.
  */
-import { Landmark, Receipt, ShieldCheck, Wallet } from "lucide-react";
+import { CalendarDays, Gift, Landmark, Receipt, ShieldCheck, Wallet } from "lucide-react";
 import {
   ALLOWANCE_EXAMPLE,
   HOLIDAY_HIRING_YEAR_EXAMPLE,
   computeAllowance,
+  computeAllowancePair,
   type AllowanceKind,
 } from "@/lib/calculators/allowance";
 import { NET_SALARY_EXAMPLE, computeNetSalary } from "@/lib/calculators/payroll";
@@ -79,7 +81,14 @@ export function buildNetSalaryGuide(locale: Lang): SalaryExampleContent {
   return { values, flow, flowOperators: ["−", "−", "="], notes };
 }
 
-export function buildAllowanceGuide(locale: Lang, kind: AllowanceKind): SalaryExampleContent {
+/** The allowance guide also works the two allowances through together, for the same salary. */
+export type AllowanceGuideContent = SalaryExampleContent & {
+  /** Holiday + Christmas = the two together, on a full year's example. */
+  annualFlow: GuideFigure[];
+  annualFlowOperators: GuideFlowOperator[];
+};
+
+export function buildAllowanceGuide(locale: Lang, kind: AllowanceKind): AllowanceGuideContent {
   const t = getTranslations(locale);
   const page = (key: string) => t(`tools.${kind}Allowance.${key}`);
   const shared = (key: string) => t(`tools.allowance.${key}`);
@@ -87,8 +96,14 @@ export function buildAllowanceGuide(locale: Lang, kind: AllowanceKind): SalaryEx
   const example = computeAllowance(input);
   if (!example.ok) throw new Error("Invalid allowance worked example");
 
+  // The page's own example first, then the pair on the same salary for the whole year, so the two
+  // annual figures always agree with the calculators.
+  const pair = computeAllowancePair(ALLOWANCE_EXAMPLE);
+  if (!pair.ok) throw new Error("Invalid allowance pair worked example");
+
   const money = centsToMoney(locale);
   const { total, holidayDays } = example.result;
+  const annual = pair.result;
   const values = {
     salary: formatMoney(locale, input.grossMonthly, { decimals: 0 }),
     days: String(holidayDays ?? 0),
@@ -96,6 +111,10 @@ export function buildAllowanceGuide(locale: Lang, kind: AllowanceKind): SalaryEx
     withholding: money(total.withholdingCents),
     socialSecurity: money(total.socialSecurityCents),
     net: money(total.netCents),
+    holiday: money(annual.holiday.total.netCents),
+    christmas: money(annual.christmas.total.netCents),
+    combined: money(annual.combined.netCents),
+    monthly: money(annual.monthlyCents),
   };
 
   const flow: GuideFigure[] = [
@@ -114,7 +133,14 @@ export function buildAllowanceGuide(locale: Lang, kind: AllowanceKind): SalaryEx
     { term: shared("guide.planTerm"), body: page("guide.methodPlan") },
   ];
 
-  return { values, flow, flowOperators: ["−", "−", "="], notes };
+  // In the order they fall in the year, as on the calculator.
+  const annualFlow: GuideFigure[] = [
+    { label: t("tools.holidayAllowance.shortName"), value: values.holiday, icon: CalendarDays },
+    { label: t("tools.christmasAllowance.shortName"), value: values.christmas, icon: Gift },
+    { label: page("annual.combined"), value: values.combined, icon: Receipt },
+  ];
+
+  return { values, flow, flowOperators: ["−", "−", "="], notes, annualFlow, annualFlowOperators: ["+", "="] };
 }
 
 /** Stable ids of the withholding tables notes the formula links to. */

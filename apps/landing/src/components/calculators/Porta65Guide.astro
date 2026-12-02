@@ -1,0 +1,79 @@
+---
+// Prerendered worked example, method, band table and sources for the Porta 65 Jovem calculator,
+// on the guide building blocks. Every figure comes from the calculator's own module
+// (porta65Guide.ts).
+import ToolGuide from "./ToolGuide.astro";
+import GuideFigures from "./GuideFigures.astro";
+import GuideFormula from "./GuideFormula.astro";
+import GuideTermList from "./GuideTermList.astro";
+import { buildPorta65Guide } from "./porta65Guide";
+import type { Lang } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
+
+interface Props {
+  locale: Lang;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const k = (key: string) => `tools.porta65.guide.${key}`;
+const guide = buildPorta65Guide(locale);
+const { values } = guide;
+const cell = "px-3 py-2.5 text-right font-mono whitespace-nowrap text-foreground";
+---
+
+<ToolGuide>
+  <section>
+    <h2>{t(k("exampleTitle"))}</h2>
+    <p>{t(k("example"), values)}</p>
+    <GuideFigures items={guide.flow} operators={[...guide.flowOperators]} caption={t(k("flowCaption"))} />
+    <GuideFigures items={guide.breakdown} variant="grid" caption={t(k("breakdownCaption"))} />
+  </section>
+
+  <section>
+    <h2>{t(k("methodTitle"))}</h2>
+    <GuideFormula lines={guide.formulas} label={t(k("formulasLabel"))} />
+    <GuideTermList items={guide.notes} />
+    <h3 id={guide.ids.typology} class="scroll-mt-24 font-semibold text-foreground">{t(k("bandsTitle"))}</h3>
+    <p>{t(k("bandsNote"), values)}</p>
+    <div class="overflow-x-auto rounded-card border border-border">
+      <table class="w-full text-sm">
+        <thead class="bg-paper-2 text-muted-foreground">
+          <tr>
+            <th scope="col" class="px-3 py-2.5 text-left font-medium">{t(k("bandColumn"))}</th>
+            <th scope="col" class="px-3 py-2.5 text-right font-medium">{t(k("pointsColumn"))}</th>
+            <th scope="col" class="px-3 py-2.5 text-right font-medium">{t(k("firstPeriod"))}</th>
+            <th scope="col" class="px-3 py-2.5 text-right font-medium">{t(k("secondPeriod"))}</th>
+            <th scope="col" class="px-3 py-2.5 text-right font-medium">{t(k("thirdPeriod"))}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            guide.bandRows.map((row) => (
+              <tr class="border-t border-border">
+                <th scope="row" class="px-3 py-2.5 text-left font-medium text-foreground">{row.band}</th>
+                <td class={cell}>{row.points}</td>
+                {row.percentages.map((percentage) => (
+                  <td class={cell}>{percentage}</td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <h3 class="font-semibold text-foreground">{t(k("scopeTitle"))}</h3>
+    <GuideTermList items={guide.scope} />
+    <h3 class="font-semibold text-foreground">{t(k("sourcesTitle"))}</h3>
+    <ul class="list-disc space-y-2 pl-6">
+      {
+        guide.sources.map((source) => (
+          <li>
+            <a href={source.href} rel="noopener">{source.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="text-sm">{t(k("reviewed"), values)}</p>
+  </section>
+</ToolGuide>

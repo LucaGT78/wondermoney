@@ -505,6 +505,134 @@
     "microcopy": "Gratuito e open source"
   },
   "tools": {
+    "familyAllowance": {
+      "title": "Calcolatore dell'assegno familiare",
+      "shortName": "Assegno familiare",
+      "subtitle": "Calcola la fascia dell'assegno familiare portoghese dal reddito e dalla composizione del tuo nucleo e vedi quanto porta ogni figlio al mese e all'anno.",
+      "description": "Stima l'assegno familiare portoghese dal reddito del nucleo e dall'età dei figli: fascia, importo per figlio, maggiorazioni e totale mensile e annuale.",
+      "pageTitle": "Calcolatore assegno familiare 2026",
+      "pageDescription": "Stima l'abono de família 2026 dal reddito del nucleo e dall'età dei figli: fascia, importo per figlio e totale mensile e annuale.",
+      "fields": {
+        "income": "Reddito annuo del nucleo ({{year}})",
+        "singleParent": "Un solo adulto è responsabile dei figli"
+      },
+      "help": {
+        "income": "La somma dei redditi annui lordi di tutti i membri del nucleo, prima di imposte e contributi. La previdenza sociale guarda ai redditi dell'anno precedente alla domanda.",
+        "singleParent": "Spunta se i figli vivono solo con te o con un unico adulto responsabile. Ogni figlio vale allora il 50% in più."
+      },
+      "household": {
+        "title": "Composizione del nucleo"
+      },
+      "children": {
+        "title": "Figli e giovani con diritto all'assegno",
+        "label": "Figlio {{n}}",
+        "ageLabel": "Età: {{name}}",
+        "ageUnit": "mesi",
+        "add": "Aggiungi un figlio",
+        "remove": "Rimuovi {{name}}",
+        "removed": "{{name}} rimosso.",
+        "help": "L'età in mesi, che è come la legge separa gli importi: fino a 36 mesi, da 37 a 72 mesi e oltre 72 mesi.",
+        "max": "Il calcolatore accetta fino a {{max}} figli."
+      },
+      "groups": {
+        "upTo36": "fino a 36 mesi",
+        "from36To72": "da 37 a 72 mesi",
+        "over72": "oltre 72 mesi"
+      },
+      "bands": {
+        "value": "Fascia {{band}}",
+        "none": "Fascia 5, nessun assegno"
+      },
+      "errors": {
+        "required": "Inserisci un numero valido.",
+        "negative": "Inserisci un numero positivo.",
+        "tooLarge": "Inserisci un valore fino a {{max}}.",
+        "whole": "Indica i mesi con un numero intero.",
+        "tooMany": "Questo calcolatore accetta fino a otto figli.",
+        "summary": "Controlla i campi segnalati per vedere la stima."
+      },
+      "result": {
+        "monthlyTotal": "Assegno al mese",
+        "band": "Fascia di reddito",
+        "referenceIncome": "Reddito di riferimento",
+        "annualTotal": "Assegno all'anno",
+        "perChildTitle": "Per figlio",
+        "row": "{{name}}, {{age}} mesi ({{group}})",
+        "rowSecondChild": "Include {{amount}} di maggiorazione per il secondo figlio o i successivi.",
+        "rowSingleParent": "Include {{amount}} di maggiorazione per famiglia monoparentale.",
+        "aboveBands": "Oltre {{limit}} di reddito di riferimento il nucleo è nella fascia 5 e non riceve assegno.",
+        "bandLimits": "La fascia 1 arriva fino a {{first}} di reddito di riferimento all'anno e la fascia 4 fino a {{fourth}}.",
+        "tableNote": "Importi mensili del {{year}}, sui redditi del {{incomeYear}} e sull'IAS di quell'anno ({{ias}}). Verificato il {{date}}.",
+        "coverage": "Una stima per un nucleo con figli a carico in Portogallo. Non comprende la maggiorazione per disabilità, la garanzia per l'infanzia, l'assegno prenatale né gli arretrati, e non è una consulenza."
+      },
+      "guide": {
+        "exampleTitle": "Esempio pratico",
+        "example": "Un nucleo con {{income}} di reddito nel {{incomeYear}} e {{count}} figli divide questo importo per {{divisor}}: il reddito di riferimento è {{reference}}, che colloca il nucleo nella fascia {{band}}. I figli portano {{monthly}} al mese, cioè {{annual}} all'anno.",
+        "breakdownCaption": "Quanto porta ogni figlio al mese nell'esempio e quanto somma al mese e all'anno.",
+        "methodTitle": "Come si calcola",
+        "formulasLabel": "Formule",
+        "terms": {
+          "reference": "Reddito di riferimento",
+          "bands": "Fasce",
+          "amounts": "Importo per figlio",
+          "secondChild": "Secondo figlio e successivi",
+          "singleParent": "Famiglia monoparentale",
+          "annual": "Anno"
+        },
+        "method": {
+          "reference": "Si sommano i redditi annui di tutti i membri del nucleo e si divide per il numero di figli con diritto all'assegno più uno. È il passo che la previdenza sociale descrive nella sua guida pratica dell'assegno.",
+          "bands": "Il risultato si confronta con 0,5, 1, 1,7 e 2,5 volte l'IAS per 14. Con l'IAS del {{incomeYear}}, {{ias}}, la fascia 1 arriva a {{firstLimit}} e la fascia 4 a {{fourthLimit}}; oltre, la fascia 5 non dà nulla.",
+          "amounts": "Ogni figlio riceve l'importo della fascia per la sua età: fino a 36 mesi, da 37 a 72 mesi o oltre 72 mesi. Nella fascia 4 non c'è più nulla dai 72 mesi in su.",
+          "secondChild": "Il secondo figlio e i successivi, finché hanno 36 mesi o meno, aggiungono la maggiorazione della tabella più sotto. L'importo dipende dal fatto che il nucleo abbia due figli o più di due, e il figlio più grande è il primo titolare, quindi non conta per questa maggiorazione.",
+          "singleParent": "In una famiglia monoparentale ogni figlio vale il 50% in più: nella fascia 1, fino a 36 mesi, {{singleBase}} diventano {{singleTotal}}. La maggiorazione si applica anche a quella del secondo figlio.",
+          "annual": "L'assegno è pagato ogni mese, {{payments}} volte all'anno. A settembre i figli tra 6 e 16 anni della fascia 1 che studiano ricevono il doppio, cosa che questa stima non comprende."
+        },
+        "labels": {
+          "income": "Reddito del nucleo in un anno",
+          "divisor": "Figli con assegno più uno",
+          "reference": "Reddito di riferimento",
+          "child": "{{name}}, {{age}} mesi ({{group}})",
+          "limit": "Limite della fascia",
+          "ratio": "da 0,5 a 2,5",
+          "ias": "IAS del {{incomeYear}}",
+          "amounts": "Importi per età",
+          "increases": "Maggiorazioni"
+        },
+        "none": "nessun importo",
+        "tableTitle": "Importo mensile per figlio nel {{year}}",
+        "tableAge": "Età del figlio",
+        "tableFirst": "Fascia 1",
+        "tableSecond": "Fascia 2",
+        "tableThird": "Fascia 3",
+        "tableFourth": "Fascia 4",
+        "tableNote": "Portaria n.º 60/2026/1, articolo 2.º. Nella fascia 5 non c'è assegno a nessuna età, e nella fascia 4 finisce oltre i 72 mesi.",
+        "increaseTitle": "Maggiorazione del secondo figlio e dei successivi",
+        "increaseBody": "Solo per figli fino a 36 mesi, fino alla fascia 4, e secondo che il nucleo abbia due figli o più di due. Si somma all'importo della tabella precedente.",
+        "increaseBand": "Fascia",
+        "increaseTwo": "Con 2 figli",
+        "increaseMore": "Con più di 2 figli",
+        "scopeTitle": "Cosa copre la stima",
+        "scopeSupportedTerm": "Copre",
+        "scopeSupportedBody": "Un nucleo con figli a carico in Portogallo, con i redditi dell'anno precedente e l'IAS di quell'anno, gli importi del 2026 per fascia ed età, la maggiorazione del secondo figlio e dei successivi e quella per famiglia monoparentale.",
+        "scopeUnsupportedTerm": "Non copre",
+        "scopeUnsupportedBody": "La maggiorazione per disabilità, la garanzia per l'infanzia (con un valore di riferimento di {{guarantee}} all'anno), il doppio pagamento di settembre, gli arretrati e il rapporto con il reddito di inserimento sociale, che segue altre regole.",
+        "scopePrenatalTerm": "Assegno prenatale",
+        "scopePrenatalBody": "Esiste ancora nel 2026, con gli stessi importi della riga fino a 36 mesi e il 35% in più in una famiglia monoparentale, ma è pagato alla donna in gravidanza dalla 13ª settimana e non a un figlio, quindi non entra in questa stima.",
+        "scopeIncomeTerm": "Redditi che cambiano e patrimonio",
+        "scopeIncomeBody": "Se i redditi cambiano durante l'anno la fascia è rivalutata; un nucleo che riceve già l'assegno è valutato con i redditi di due anni prima e l'IAS di quell'anno, il che può dare un'altra fascia. Inoltre il nucleo non può avere più di {{patrimony}} in depositi, azioni e altri strumenti finanziari.",
+        "sourcesTitle": "Fonti",
+        "sourceAmounts": "Portaria n.º 60/2026/1, del 5 febbraio, che fissa gli importi del 2026 (Diário da República)",
+        "sourceGuide": "Guida pratica dell'assegno familiare per bambini e giovani, Instituto da Segurança Social",
+        "sourceIncreases": "Guida pratica delle maggiorazioni dell'assegno familiare, dell'assegno prenatale e della maggiorazione per disabilità",
+        "sourceBands": "Guida pratica dell'assegno prenatale: le cinque fasce del reddito di riferimento",
+        "sourceIas": "Portaria n.º 480-A/2025/1, del 30 dicembre, che aggiorna l'IAS per il 2026",
+        "sourceLaw": "Decreto-Lei n.º 176/2003, del 2 agosto, che istituisce l'assegno familiare (Diário da República)",
+        "reviewed": "Verificato il {{date}}."
+      },
+      "nextStepHeadline": "Porta l'assegno nel budget del nucleo",
+      "nextStepDescription": "WonderMoney aggiunge l'assegno allo stipendio e alle spese del mese, per vedere quanto resta alla fine.",
+      "nextStepCta": "Apri il budget familiare"
+    },
     "investmentTax": {
       "title": "Calcolatore dell'imposta sulle plusvalenze di azioni ed ETF",
       "shortName": "Imposta su azioni ed ETF",
@@ -4307,6 +4435,15 @@
         "ruleAmount": "La tredicesima equivale a una mensilità e va pagata entro il 15 dicembre (Código do Trabalho, art. 263, n. 1).",
         "ruleHiringYear": "Nell'anno di assunzione la tredicesima è proporzionale al tempo lavorato nell'anno solare (art. 263, n. 2). Il calcolatore conta i giorni di calendario dalla data di inizio al 31 dicembre; alcuni datori di lavoro contano i mesi, il che può dare una differenza di pochi euro.",
         "methodPlan": "Il netto è un'entrata extra che arriva una volta all'anno e rende di più con un piano: prima gli obiettivi, poi le spese che deve coprire."
+      },
+      "annual": {
+        "title": "Le due mensilità aggiuntive in un anno",
+        "intro": "L'indennità di ferie e la tredicesima nascono dallo stesso stipendio e dalla stessa data di inizio, quindi eccole insieme: ognuna per conto suo e poi il totale che arriva sul tuo conto.",
+        "combined": "Netto delle due mensilità insieme",
+        "monthlyLumpSum": "Lo stesso totale per ogni mese",
+        "monthlyHelp": "In dodicesimi è quanto le due mensilità aggiungono a ogni stipendio mensile. In un'unica soluzione è lo stesso netto annuo diviso sui dodici mesi dell'anno.",
+        "reconcileNote": "Il totale è esattamente la somma dei due importi, al centesimo: ogni mensilità è tassata per conto suo, con le stesse tabelle 2026 e lo stesso 11% di contributi.",
+        "worked": "Con uno stipendio di {{salary}} al mese e un anno intero di lavoro, l'indennità di ferie è {{holiday}} netti e la tredicesima {{christmas}} netti. Insieme mettono {{combined}} sul tuo conto, {{monthly}} per ciascuno dei dodici mesi."
       }
     },
     "holidayAllowance": {
@@ -4324,6 +4461,15 @@
         "ruleAmount": "L'indennità di ferie copre la durata minima delle ferie, in aggiunta alla retribuzione del periodo di ferie (Código do Trabalho, art. 264, n. 2), e si paga prima dell'inizio delle ferie salvo diverso accordo scritto (n. 3). In un anno intero equivale a una mensilità.",
         "ruleHiringYear": "Nell'anno di assunzione hai diritto a 2 giorni lavorativi di ferie per ogni mese completo di contratto, fino a 20 giorni (art. 239, n. 1). Il calcolatore calcola l'indennità in proporzione a quei giorni sui 22 giorni lavorativi di un anno intero: 18 giorni danno 18/22 di una mensilità.",
         "methodPlan": "Il netto è denaro pensato per riposarsi: conviene accantonarlo per il viaggio, con un obiettivo e una data, prima di spenderlo."
+      },
+      "annual": {
+        "title": "Le due mensilità aggiuntive in un anno",
+        "intro": "L'indennità di ferie e la tredicesima nascono dallo stesso stipendio e dalla stessa data di inizio, quindi eccole insieme: ognuna per conto suo e poi il totale che arriva sul tuo conto.",
+        "combined": "Netto delle due mensilità insieme",
+        "monthlyLumpSum": "Lo stesso totale per ogni mese",
+        "monthlyHelp": "In dodicesimi è quanto le due mensilità aggiungono a ogni stipendio mensile. In un'unica soluzione è lo stesso netto annuo diviso sui dodici mesi dell'anno.",
+        "reconcileNote": "Il totale è esattamente la somma dei due importi, al centesimo: ogni mensilità è tassata per conto suo, con le stesse tabelle 2026 e lo stesso 11% di contributi.",
+        "worked": "Con uno stipendio di {{salary}} al mese e un anno intero di lavoro, l'indennità di ferie è {{holiday}} netti e la tredicesima {{christmas}} netti. Insieme mettono {{combined}} sul tuo conto, {{monthly}} per ciascuno dei dodici mesi."
       }
     },
     "allowance": {
@@ -6874,7 +7020,46 @@
         "cutsTitle": "Detrazioni ridotte al limite della singola spesa",
         "cutFrom": "invece di {{requested}}",
         "cappedNote": "La somma delle detrazioni per sanità, istruzione, casa, mantenimento e fatture ha un tetto che dipende dal reddito imponibile (articolo 78 del CIRS). L'importo qui sopra è già ridotto a quel tetto.",
-        "note": "Solo la ritenuta può essere rimborsata: le detrazioni riducono l'imposta fino a zero, mai sotto. La tassazione congiunta della coppia, l'IRS Jovem e i redditi di altre categorie restano fuori."
+        "note": "Solo la ritenuta può essere rimborsata: le detrazioni riducono l'imposta fino a zero, mai sotto. L'IRS Jovem e i redditi di altre categorie restano fuori."
+      },
+      "household": {
+        "title": "Chi presenta la dichiarazione",
+        "single": "Una persona",
+        "singleHelp": "L'IRS di un contribuente con redditi da lavoro dipendente, come finora.",
+        "couple": "Due persone (coppia sposata o conviventi)",
+        "coupleHelp": "Confronta la dichiarazione congiunta con le due dichiarazioni separate, dagli stessi redditi e spese."
+      },
+      "couple": {
+        "statuses": {
+          "married": "Sposati, non separati",
+          "uniaoDeFacto": "Conviventi da più di due anni",
+          "widowedInYear": "Vedovo o vedova nell'anno del decesso",
+          "separated": "Separati di fatto o legalmente, o divorziati"
+        },
+        "statusTitle": "Il nucleo familiare",
+        "status": "Situazione al 31 dicembre",
+        "statusHelp": "Conta la situazione dell'ultimo giorno dell'anno (articolo 13, n.º 8, del CIRS). Solo i coniugi non separati e i conviventi da più di due anni possono scegliere la dichiarazione congiunta; la persona vedova, solo nell'anno del decesso.",
+        "holderA": "Titolare A",
+        "holderB": "Titolare B",
+        "holderBHelp": "Un titolare senza redditi propri lascia i campi a zero: è il caso in cui la dichiarazione congiunta fa risparmiare di più.",
+        "dependantsTitle": "Persone a carico del nucleo",
+        "expensesHelp": "Le spese emesse con il codice fiscale di questo titolare. Quelle delle persone a carico mettile metà per ciascuno: nella dichiarazione separata la legge conta il 50% delle loro spese in ciascuna (articolo 78, n.º 14).",
+        "verdictTitle": "Cosa conviene",
+        "cheaper": {
+          "joint": "Dichiarazione congiunta: risparmi {{difference}}",
+          "separate": "Dichiarazioni separate: risparmi {{difference}}"
+        },
+        "tie": "È lo stesso: né l'una né le altre fanno risparmiare un centesimo",
+        "unavailable": "Quest'anno non c'è la dichiarazione congiunta",
+        "unavailableHelp": "Separati di fatto o legalmente, o divorziati, ciascuno presenta la sua. L'opzione congiunta esiste solo per i coniugi non separati e per i conviventi da più di due anni (articoli 13 e 59 del CIRS) e, per la persona vedova, solo nell'anno del decesso.",
+        "differenceNote": "{{tax}} di IRS separatamente e {{jointTax}} insieme: la differenza di {{difference}} è ciò che il nucleo risparmia. La ritenuta è la stessa nei due casi, quindi il rimborso o quanto resta da pagare si muove esattamente dello stesso importo.",
+        "separateTitle": "Due dichiarazioni separate",
+        "jointTitle": "Una dichiarazione congiunta",
+        "holderLine": "{{holder}}: {{settlement}}",
+        "toPay": "Ancora da pagare",
+        "toReceive": "Da rimborsare",
+        "expenseNote": "Le spese di ciascun titolare contano nella sua dichiarazione, più il 50% di quelle delle persone a carico (articolo 78, n.º 14, lettera b)). Insieme contano tutte una volta, con i limiti del nucleo, e ogni limite è la metà in ciascuna dichiarazione separata.",
+        "note": "La congiunta divide il reddito imponibile della coppia per due, applica gli scaglioni a quella metà e moltiplica l'imposta per due (articolo 69). Conviene solo quando i redditi sono diversi: con redditi uguali dà lo stesso. L'aliquota addizionale di solidarietà segue la stessa metà (articolo 68-A, n.º 3)."
       },
       "guide": {
         "exampleTitle": "Esempio pratico",
@@ -6892,15 +7077,33 @@
         "methodCapTerm": "Tetto delle detrazioni",
         "methodCap": "La somma delle detrazioni per sanità, istruzione, casa, mantenimento e fatture ha un tetto che dipende dal reddito imponibile: nessuno fino al primo scaglione, una linea retta da 2 500 € a 1 000 € tra 8 342 € e 80 000 € e 1 000 € oltre, con il 5 % in più per ogni persona a carico quando ce ne sono tre o più.",
         "methodSettlement": "L'IRS dovuta è l'imposta dopo le detrazioni. Se la ritenuta è stata maggiore, la differenza viene rimborsata; se è stata minore, è quanto resta da pagare. Le detrazioni riducono l'imposta solo fino a zero e mai sotto; l'aliquota addizionale di solidarietà, quando si applica, si aggiunge dopo e non è detraibile.",
+        "coupleTitle": "Le due dichiarazioni della coppia",
+        "coupleExample": "Con {{grossA}} e {{grossB}} di reddito lordo e {{dependants}} persone a carico, l'IRS è {{separateTax}} in due dichiarazioni separate e {{jointTax}} in una dichiarazione congiunta: {{difference}} di differenza. Insieme, il reddito imponibile di {{taxable}} si divide per due ({{half}}), gli scaglioni si applicano a quella metà e l'imposta ottenuta si moltiplica per due.",
+        "coupleExampleCaption": "Lo stesso nucleo risolto nei due modi: l'imposta a sinistra, l'imposta a destra e la differenza.",
+        "coupleSeparateCard": "IRS in due dichiarazioni",
+        "coupleJointCard": "IRS in una dichiarazione congiunta",
+        "coupleDifferenceCard": "Differenza",
+        "methodJointTerm": "Il quoziente (articolo 69)",
+        "methodJoint": "L'articolo 69 divide per due il reddito imponibile della coppia, applica gli scaglioni dell'articolo 68 a quella metà e moltiplica per due l'imposta; l'aliquota addizionale di solidarietà segue la stessa metà (articolo 68-A, n.º 3). Con redditi uguali dà esattamente lo stesso di due dichiarazioni separate.",
+        "methodSeparateTerm": "Dichiarazioni separate (articoli 59 e 78, n.º 14)",
+        "methodSeparate": "Nel regime separato ciascuno presenta una dichiarazione con i propri redditi e il 50% dei redditi delle persone a carico (articolo 59, n.º 1); ogni limite che la legge riferisce al nucleo è ridotto a metà (articolo 78, n.º 14, lettera a)) e le percentuali si applicano alle proprie spese più il 50% di quelle delle persone a carico (lettera b)). Anche la detrazione per persona a carico è la metà (n.º 9): 300 € ciascuna.",
+        "methodEligibilityTerm": "Chi può sceglierla",
+        "methodEligibility": "La congiunta è sempre un'opzione: entrambi devono esercitarla nella dichiarazione e vale solo per quell'anno (articolo 59, n.º 2). Possono sceglierla i coniugi non separati legalmente e i conviventi da più di due anni con domicilio fiscale comune (articolo 14, n.º 2); la persona vedova, solo nell'anno del decesso. Separati e divorziati no.",
+        "methodDifferenceTerm": "Differenza",
+        "methodBracketsTerm": "Scaglioni",
         "coverageTitle": "Che cosa copre questa stima",
-        "coverage": "Copre un contribuente residente nel Portogallo continentale con redditi da lavoro dipendente (categoria A) del 2026, dichiarati nel 2027, con le detrazioni che inserisci e il limite di legge di ciascuna. Regole e valori sono stati verificati il 1º dicembre 2026.",
+        "coverage": "Copre uno o due titolari residenti nel Portogallo continentale con redditi da lavoro dipendente (categoria A) del 2026, dichiarati nel 2027, da soli o insieme, con le detrazioni che inserisci e il limite di legge di ciascuna. Regole e valori sono stati verificati il 1º dicembre 2026.",
+        "unsupportedCustody": "Le persone a carico in affidamento condiviso, dichiarate in due nuclei, con la divisione delle spese degli articoli 13, n.º 9, e 78, n.º 10 a 12.",
         "unsupportedTitle": "Che cosa resta fuori",
-        "unsupportedJoint": "La tassazione congiunta della coppia e il quoziente familiare: la stima riguarda un contribuente che dichiara da solo.",
         "unsupportedYouth": "L'IRS Jovem e le esenzioni per i giovani.",
         "unsupportedOtherIncome": "I redditi delle categorie B, E, F, G e H (autonomi, affitti incassati, pensioni, plusvalenze), quelli delle regioni autonome e dei non residenti.",
         "unsupportedDependants": "La detrazione per gli ascendenti che vivono con te e i 300 € per una persona a carico in affido condiviso.",
         "unsupportedBenefits": "I benefici fiscali, come il PPR, la disabilità, la doppia imposizione internazionale e il lavoro domestico.",
         "unsupportedAccounts": "Gli acconti e le ritenute su altri redditi.",
+        "sourceArt13": "CIRS, articolo 13: chi è contribuente e il nucleo familiare",
+        "sourceArt14": "CIRS, articolo 14: convivenze",
+        "sourceArt59": "CIRS, articolo 59: coppie sposate e conviventi",
+        "sourceArt69": "CIRS, articolo 69: il quoziente (dividere per due)",
         "sourcesTitle": "Fonti",
         "sourceArt25": "CIRS, articolo 25: deduzioni della categoria A",
         "sourceArt68": "CIRS, articolo 68: scaglioni del 2026",
@@ -6916,11 +7119,447 @@
         "sourceArt83a": "CIRS, articolo 83-A: assegni di mantenimento",
         "sourceArt84": "CIRS, articolo 84: case di riposo",
         "sourceIas": "Portaria n.º 480-A/2025/1: IAS del 2026 (537,13 €)",
-        "reviewed": "Regole e valori verificati il 1º dicembre 2026 nel Portal das Finanças e nel Diário da República."
+        "reviewed": "Regole e valori verificati il 1º dicembre 2026 nel Portal das Finanças e nel Diário da República.",
+        "unsupportedJoint": "La tassazione congiunta della coppia e il quoziente familiare: la stima riguarda un contribuente che dichiara da solo."
       },
       "nextStepHeadline": "Dall'IRS al tuo budget",
       "nextStepDescription": "Rimborso o imposta da pagare, WonderMoney mostra quanto vale al mese e ti aiuta a pianificare il resto dell'anno.",
       "nextStepCta": "Inserisci l'IRS nel budget"
+    },
+    "childcare": {
+      "title": "Calcolatore del costo dell'asilo nido",
+      "shortName": "Costo dell'asilo",
+      "description": "Vedi quanto ti costa l'asilo nido al mese dopo il sostegno pubblico e quanto deve sopportare il tuo budget.",
+      "pageTitle": "Calcolatore del costo dell'asilo nido dopo il sostegno",
+      "pageDescription": "Stima il costo mensile dell'asilo nido in Portogallo: l'asilo gratuito, la comparticipação familiar, il primo mese proporzionale e il totale dell'anno.",
+      "subtitle": "Indica quanto chiede l'asilo, il tuo nucleo familiare e il mese in cui inizia il bambino. Vedi quanto paghi ogni mese e quanto vale il sostegno.",
+      "fields": {
+        "quote": "Quanto chiede l'asilo al mese",
+        "coverage": "L'asilo fa parte del programma di asili gratuiti?",
+        "birthDate": "Data di nascita del bambino",
+        "startDate": "Primo giorno all'asilo",
+        "partMonth": "Come l'asilo fattura un mese incompleto",
+        "income": "Reddito mensile del nucleo",
+        "householdSize": "Persone nel nucleo",
+        "housing": "Affitto o rata al mese"
+      },
+      "help": {
+        "quote": "La retta mensile indicata dall'asilo, prima di qualsiasi sostegno. Lascia fuori pannolini, trasporto e attività facoltative.",
+        "coverage": "Un asilo coperto è un asilo della rede solidária con accordo di cooperazione, oppure un asilo privato della bolsa de creches aderentes.",
+        "birthDate": "Decide il limite di età e la verifica dei redditi: un bambino nato dal 1 settembre 2021 è coperto qualunque sia il reddito del nucleo.",
+        "startDate": "Il primo giorno di frequenza, nel {{year}}. Un inizio a metà mese è fatturato sui giorni di frequenza, e i dodici mesi si contano dal mese in cui inizia l'asilo.",
+        "partMonth": "La legge non fissa una regola per un mese incompleto: l'asilo fattura i giorni di frequenza o il mese intero.",
+        "income": "Il reddito del nucleo al mese, già al netto delle imposte che lo formano, fino a {{incomeLimit}}.",
+        "householdSize": "Le persone che condividono il reddito, fino a {{people}}: la verifica dei redditi lo divide tra loro.",
+        "housing": "L'affitto o la rata della casa al mese. La stima la deduce fino al salario minimo ({{rmmg}}) e mai più del reddito che indichi."
+      },
+      "coverageOptions": {
+        "programme": "Sì, fa parte del programma",
+        "none": "No, non ha un accordo"
+      },
+      "partMonthOptions": {
+        "proRata": "I giorni di frequenza",
+        "fullMonth": "Il mese intero"
+      },
+      "errors": {
+        "required": "Inserisci un numero valido.",
+        "tooSmall": "Inserisci un numero positivo.",
+        "tooLarge": "Inserisci un importo fino a {{max}}.",
+        "whole": "Inserisci un numero intero di persone.",
+        "invalidDate": "Inserisci una data valida.",
+        "outOfYear": "Questa stima copre il {{year}}: inserisci un inizio in quell'anno.",
+        "beforeBirth": "L'asilo non può iniziare prima della nascita del bambino.",
+        "tooOld": "L'asilo accoglie bambini fino a {{ageLimit}} anni, quindi l'inizio deve precedere il terzo compleanno.",
+        "summary": "Controlla i campi segnalati per vedere la stima."
+      },
+      "result": {
+        "monthly": "Paghi al mese",
+        "support": "Quanto risparmi al mese",
+        "yearTotal": "Nel primo anno di asilo, da {{from}} a {{to}}",
+        "yearAverage": "Media al mese in quel primo anno",
+        "escalao": "Fascia di reddito",
+        "escaloes": {
+          "1": "Fascia 1",
+          "2": "Fascia 2",
+          "3": "Fascia 3",
+          "4": "Fascia 4",
+          "5": "Fascia 5",
+          "6": "Fascia 6"
+        },
+        "familyShare": "Comparticipação familiar della tua fascia",
+        "eligibilityTitle": "Ne hai diritto?",
+        "eligibility": {
+          "bornFrom2021": "Il bambino è nato dal 1 settembre 2021, quindi il programma di asili gratuiti copre tutta la retta, qualunque sia il reddito del nucleo (Portaria n.º 198/2022, articolo 2.º). L'asilo accoglie bambini fino a {{ageLimit}} anni, quindi ogni bambino in un asilo oggi è nato dopo quella data: la verifica dei redditi non decide nulla.",
+          "noAgreement": "Questo asilo non fa parte del programma, quindi paghi quello che chiede: il sostegno non segue il bambino in un asilo fuori dal programma."
+        },
+        "inCoveredCreche": "In un asilo coperto questo nucleo pagherebbe {{covered}} al mese invece di {{quoted}}.",
+        "coveredMonthly": "In un asilo coperto",
+        "monthsTitle": "I dodici mesi dell'asilo",
+        "monthPartial": "Fatturato per {{days}} dei {{total}} giorni del mese",
+        "assumptions": "La stima parte da {{income}} al mese, deduce {{deductible}} di affitto o rata — mai più del reddito né del salario minimo — e divide il resto per {{people}} persone: {{rc}} a persona. Applica poi la percentuale della fascia e chiude l'asilo nel {{ageLimitMonth}}, il mese in cui il bambino compie {{ageLimit}} anni. Ogni mese è arrotondato al centesimo.",
+        "coverage": "Stima per la retta dell'asilo, con le tabelle della comparticipação familiar del 2026 e i {{stateValue}} al mese che lo Stato paga per un posto gratuito. Non è consulenza fiscale né legale."
+      },
+      "guide": {
+        "exampleTitle": "Esempio pratico",
+        "example": "L'asilo chiede {{quoted}} al mese e il bambino inizia nel {{startMonth}}: {{firstMonthCost}} per i {{firstMonthDays}} dei {{firstMonthDaysInMonth}} giorni di quel mese. Dal mese successivo la retta è {{monthly}} e si ferma nel {{ageLimitMonth}}, il mese del terzo compleanno. Nel primo anno di asilo, da {{from}} a {{to}}, la retta arriva a {{total}} — una media di {{average}} al mese — e il sostegno ti fa risparmiare {{support}} al mese.",
+        "breakdownCaption": "Quanto paghi, quanto ti fa risparmiare il sostegno, la comparticipação familiar della tua fascia e quanto ti chiederebbe un asilo coperto.",
+        "methodTitle": "Come si calcola",
+        "formulasLabel": "Formule",
+        "terms": {
+          "perCapita": "Reddito per persona",
+          "band": "Fascia di reddito",
+          "familyShare": "Comparticipação familiar",
+          "free": "Quanto paghi",
+          "months": "I dodici mesi",
+          "ageLimit": "Limite di età"
+        },
+        "method": {
+          "perCapita": "Il reddito del nucleo meno le spese fisse, diviso per le persone che lo condividono: {{income}} meno {{deductible}}, diviso per {{people}}, dà {{rc}} a persona. Le spese che la regola deduce sono le imposte che formano il reddito netto, l'affitto o la rata della casa, i trasporti e la salute; la stima parte dal reddito già netto, deduce l'affitto che indichi e non deduce più del reddito né più del salario minimo ({{rmmg}}).",
+          "band": "Il tetto di ogni fascia è una quota del salario minimo: fino al 30 %, 50 %, 70 %, 100 % e 150 % di esso, e una sesta fascia aperta sopra. Con {{rc}} a persona questo nucleo sta nella {{escalao}}.",
+          "familyShare": "La percentuale dell'asilo si applica al reddito per persona: {{cf}} al mese nella tua fascia. Le percentuali della tabella, che il regolamento di ogni asilo può fissare diversamente, sono 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % e 35 %. La stima non chiede mai più della retta dell'asilo stesso.",
+          "free": "Dal 1 settembre 2021 il programma copre tutti i bambini nati da quella data, qualunque sia il reddito del nucleo, negli asili della rede solidária e in quelli privati che hanno aderito alla bolsa de creches aderentes; un bambino nato prima è coperto solo nelle due fasce più basse. Lo Stato paga all'asilo {{stateValue}} al mese per un posto gratuito e la famiglia non paga nulla della retta. Nella rede solidária la Portaria n.º 198/2022 lascia fuori solo le attività facoltative e le divise; negli asili privati aderenti la Portaria n.º 305/2022 lascia fuori anche i pannolini, il trasporto e una cauzione di massimo 25 euro.",
+          "months": "Il primo anno sono i dodici mesi contati dal mese in cui inizia l'asilo, non l'anno civile: nulla prima del primo giorno, i giorni di frequenza di un mese incompleto quando l'asilo li fattura, e poi la retta intera. Un mese incompleto divide la retta per i giorni di calendario del mese. Il totale somma quei dodici mesi e la media li divide per dodici.",
+          "ageLimit": "L'asilo accoglie bambini fino a 3 anni, quindi la stima chiude la frequenza nel {{ageLimitMonth}} e conta quel mese fino al giorno prima del compleanno."
+        },
+        "scopeTitle": "Cosa copre la stima",
+        "scopeSupportedTerm": "Coperto",
+        "scopeSupportedBody": "Un asilo della rede solidária con accordo di cooperazione, o un asilo privato della bolsa de creches aderentes, per un bambino sotto i 3 anni nel 2026, con la retta chiesta dall'asilo, il reddito netto del nucleo, la sua dimensione e l'affitto o la rata.",
+        "scopeUnsupportedTerm": "Fuori dalla stima",
+        "scopeUnsupportedBody": "La detrazione delle spese di istruzione nel modello IRS, la riduzione per un secondo figlio nello stesso asilo, le percentuali del regolamento di ogni asilo, i pasti e gli extra che fattura, la cauzione, il trasporto, i pannolini, i regimi regionali delle Azzorre e di Madeira e la lista d'attesa. Non è consulenza fiscale né legale.",
+        "incomeTestTitle": "La verifica dei redditi",
+        "incomeTest": "Decide qualcosa solo per un bambino nato prima del 1 settembre 2021. L'asilo accoglie bambini fino a 3 anni, quindi ogni bambino che oggi lo frequenta è nato dopo e non paga nulla in un asilo coperto. La fascia si calcola comunque, perché è quella che fissa la comparticipação familiar che chiederebbe un asilo fuori dal programma, e la stima la mostra accanto al prezzo dell'asilo.",
+        "sourcesTitle": "Fonti",
+        "sourceGratuitude": "Portaria n.º 198/2022: l'asilo gratuito e cosa copre",
+        "sourceAdherent": "Portaria n.º 305/2022: gli asili privati e la bolsa de creches aderentes",
+        "sourceIncomeTest": "Portarias n.º 271/2020 e n.º 199/2021: le due fasce di reddito più basse",
+        "sourceFamilyShare": "Portaria n.º 196-A/2015: il Regulamento das comparticipações familiares",
+        "sourceGuide": "Segurança Social: la formula e la tabella della comparticipação familiar",
+        "sourceCreche": "Portaria n.º 262/2011: l'asilo, i suoi servizi e il limite di età",
+        "sourceProgramme": "Segurança Social: Creche Feliz, la rete degli asili gratuiti",
+        "sourceMinimumWage": "Portal da Habitação: il salario minimo di ogni anno",
+        "sourceStateValue": "Governo: il valore di un posto gratuito, salito a 551,50 euro nel 2026",
+        "reviewed": "Dati verificati il {{reviewed}}."
+      },
+      "nextStepHeadline": "Dall'asilo al budget del mese",
+      "nextStepDescription": "Porta il costo netto nel budget familiare di WonderMoney e vedi cosa resta dopo tutte le spese.",
+      "nextStepCta": "Aprire il budget familiare"
+    },
+    "parentalLeave": {
+      "title": "Calcolatore congedo parentale Portogallo 2026 (licença parental)",
+      "shortName": "Congedo parentale",
+      "subtitle": "Confronta il congedo parentale di 120, 150 e 180 giorni: quanto riceve ogni genitore mese per mese e come cambia il reddito della famiglia.",
+      "description": "Stima l'indennità parentale portoghese per genitore e per mese in ogni modalità, e la differenza rispetto al reddito normale.",
+      "pageTitle": "Congedo parentale Portogallo 2026: indennità mensile",
+      "pageDescription": "Confronta il congedo parentale in Portogallo: l'indennità di ogni genitore mese per mese e la differenza rispetto al reddito normale.",
+      "fields": {
+        "arrangement": "Modalità del congedo e condivisione",
+        "children": "Bambini nati insieme",
+        "flexibility": "I giorni dopo il giorno 120",
+        "regime": "Protezione sociale",
+        "reference": "Retribuzione di riferimento mensile",
+        "net": "Reddito netto normale al mese"
+      },
+      "help": {
+        "arrangement": "I 120 giorni pagano il 100% della retribuzione di riferimento, i 150 giorni l'80%, e la condivisione aggiunge 30 giorni: 150 giorni al 100% con 30 giorni a testa, 180 giorni all'83%, o 180 giorni al 90% quando il padre prende 60 giorni.",
+        "children": "Gemelli, trigemini e oltre: ogni bambino dopo il primo aggiunge 30 giorni pagati al 100% e 2 giorni lavorativi a ciascuno dei periodi del padre, che questa stima conta come giorni consecutivi.",
+        "flexibility": "Dal giorno 121 ogni giorno rimasto può essere preso con lavoro a tempo parziale: ogni giorno di congedo diventa due mezze giornate pagate metà del valore giornaliero, l'altra metà della giornata viene lavorata, e il congedo dura un giorno in più per ognuna di esse.",
+        "regime": "Il regime generale paga una percentuale della retribuzione di riferimento. L'indennità sociale parentale spetta a chi non ha diritto contributivo e supera la prova dei mezzi, e paga una parte dell'indice di sostegno sociale.",
+        "reference": "La retribuzione registrata presso la Previdenza sociale nei 6 mesi più vecchi degli 8 precedenti il congedo, senza le mensilità aggiuntive di ferie e Natale. Con uno stipendio stabile, un mese vale un trentesimo al giorno.",
+        "net": "Quello che incassi in un mese normale, con cui la tabella confronta ogni mese. Le imposte non sono calcolate qui."
+      },
+      "arrangementOptions": {
+        "days120": "{{days}} giorni, senza condivisione — {{rate}}",
+        "days150": "{{days}} giorni, senza condivisione — {{rate}}",
+        "shared150": "{{days}} giorni condivisi, 30 a testa — {{rate}}",
+        "shared180": "{{days}} giorni condivisi, 30 a testa — {{rate}}",
+        "shared180Long": "{{days}} giorni, 60 con il padre — {{rate}}"
+      },
+      "flexibilityOptions": {
+        "fullTime": "Congedo a tempo pieno",
+        "partTime": "Tempo parziale dopo il giorno 120 (metà del valore giornaliero)"
+      },
+      "regimeOptions": {
+        "general": "Regime generale (con contributi)",
+        "social": "Indennità sociale parentale (contributi insufficienti)"
+      },
+      "parents": {
+        "mother": "Madre",
+        "father": "Padre"
+      },
+      "units": {
+        "days": "giorni"
+      },
+      "errors": {
+        "required": "Inserisci un numero valido.",
+        "tooSmall": "Inserisci un valore di almeno {{min}}.",
+        "tooLarge": "Inserisci un valore fino a {{max}}.",
+        "whole": "Inserisci un numero intero.",
+        "summary": "Controlla i campi segnalati per vedere la stima."
+      },
+      "result": {
+        "household": "La famiglia riceve dalla Previdenza sociale",
+        "mother": "La madre, {{days}} giorni pagati",
+        "father": "Il padre, {{days}} giorni pagati",
+        "days": "Giorni di congedo",
+        "daysValue": "{{days}} giorni",
+        "lowestChange": "Variazione minore, mese {{month}}",
+        "rate": "Percentuale della modalità scelta",
+        "tableTitle": "Mese per mese",
+        "tableMonth": "Mese",
+        "tableHousehold": "Famiglia",
+        "tableChange": "vs normale",
+        "monthLabel": "Mese {{month}}",
+        "daysLabel": "giorni {{from}}–{{to}}",
+        "payLine": "+ {{amount}} di stipendio",
+        "tableNote": "Ogni mese della tabella sono 30 giorni del congedo stesso — dal 1º al 30º, dal 31º al 60º e così via —, non un mese di calendario: la stima non ha una data di inizio. La colonna di ogni genitore è l'indennità di quei giorni più lo stipendio dei giorni in cui è già al lavoro; la colonna della famiglia somma le due, e l'ultima confronta quel totale con il reddito normale della famiglia. Un congedo che attraversa il 31 dicembre 2026 è calcolato con le regole 2026 fino in fondo. Importi in euro interi.",
+        "benefitNote": "Il giorno della madre è {{motherDaily}}: la percentuale della modalità sulla sua retribuzione di riferimento. Il padre è pagato al 100% nei suoi 28 + 7 giorni esclusivi, {{fatherDaily}} al giorno, e i giorni condivisi pagano la percentuale della modalità sulla sua retribuzione. I giorni aggiunti da ogni bambino dopo il primo pagano il 100%, {{motherFullDaily}} al giorno per la madre, che li prende in questa stima. Un giorno a tempo parziale paga la metà.",
+        "floor": "Nessun giorno paga meno dell'80% di un trentesimo dell'indice, {{minimum}}: è stato applicato il minimo.",
+        "social": "Nell'indennità sociale parentale il giorno è una parte dell'indice di sostegno sociale, {{amount}} in questa modalità, qualunque sia lo stipendio.",
+        "partTime": "I {{days}} giorni del congedo dopo il giorno 120 sono presi a tempo parziale: {{halfDays}} mezze giornate pagate metà del valore giornaliero, con l'altra metà di ogni giornata lavorata e pagata come sempre.",
+        "multiple": "{{days}} giorni del congedo vengono dalla nascita multipla: 30 giorni per ogni bambino dopo il primo, pagati al 100% e presi dalla madre in questa stima; i 2 giorni lavorativi che il padre guadagna in ciascun periodo sono contati qui come giorni consecutivi.",
+        "estimate": "Una stima per programmare. La Previdenza sociale calcola l'importo reale dalle retribuzioni registrate di ciascun genitore.",
+        "daysOverlap": "I giorni pagati dei due genitori sommano più del congedo perché i 28 + 7 giorni del padre si svolgono insieme ai primi 42 della madre."
+      },
+      "guide": {
+        "exampleTitle": "Esempio",
+        "example": "Una famiglia sceglie la modalità {{arrangement}}: {{days}} giorni di congedo. La madre riceve {{motherDaily}} al giorno in {{motherDays}} giorni pagati, {{motherTotal}} in tutto; il padre {{fatherDays}} giorni pagati per {{fatherTotal}}. La famiglia riceve {{household}} dalla Previdenza sociale, contro {{normal}} in un mese normale, e la variazione minore è {{lowestChange}} nel mese {{lowestMonth}}.",
+        "gridCaption": "I due genitori, la famiglia e il mese che cambia meno",
+        "figureDays": "I giorni pagati della madre",
+        "figureRate": "La percentuale del suo giorno",
+        "figureMotherTotal": "La sua indennità",
+        "figureFatherTotal": "L'indennità del padre",
+        "figureHouseholdTotal": "Dalla Previdenza sociale",
+        "figureNormal": "Il tuo mese normale",
+        "figureLowestChange": "La variazione mensile minore",
+        "figureLowestMonth": "Mese {{month}}",
+        "methodTitle": "Come nasce la stima",
+        "formulasLabel": "Formule",
+        "formulaDaily": "Indennità al giorno",
+        "formulaReference": "Retribuzione di riferimento mensile",
+        "formulaRate": "Percentuale della modalità",
+        "formulaHousehold": "Indennità della famiglia",
+        "methodDailyTerm": "Il giorno",
+        "methodDaily": "La retribuzione di riferimento divisa per 30 dà il giorno a cui si applica la percentuale (decreto-legge 91/2009, articolo 28: i 6 mesi più vecchi degli 8 precedenti, su 180 giorni).",
+        "methodRateTerm": "La percentuale",
+        "methodRate": "Viene dalla modalità (articolo 30): 120 giorni al 100%, 150 all'80%, 150 condivisi al 100%, 180 condivisi con 30 giorni a testa all'83%, e 180 con 60 giorni del padre al 90%. I suoi 28 + 7 giorni esclusivi pagano sempre il 100% (articolo 31).",
+        "methodDaysTerm": "Chi prende quali giorni",
+        "methodDays": "La madre prende i suoi 42 giorni dopo il parto e il padre i 28 giorni obbligatori, 7 dei quali consecutivi dal giorno della nascita, più 7 facoltativi, tutti dentro i primi 42 giorni di lei: per questo i giorni pagati dei due sommano più del congedo. Il resto, e i 30 giorni aggiunti dalla condivisione, vanno a chi li prende. I 2 giorni lavorativi che ogni bambino dopo il primo aggiunge a ciascun periodo del padre sono contati qui come giorni consecutivi, e i 30 giorni di quel bambino restano alla madre.",
+        "methodHouseholdTerm": "L'indennità della famiglia",
+        "methodHousehold": "È la somma delle righe della tabella: l'indennità di ogni mese, che già riunisce i giorni di ogni genitore alle percentuali che gli spettano.",
+        "methodChangeTerm": "La variazione",
+        "methodChange": "L'indennità del mese più lo stipendio di chi è già al lavoro (o metà nella finestra a tempo parziale), rispetto a quello che la famiglia incassa in un mese normale. Una variazione positiva significa che l'indennità paga più dello stipendio netto che sostituisce.",
+        "methodFloorTerm": "Il minimo",
+        "methodFloor": "Nessun giorno del regime generale paga meno dell'80% di un trentesimo dell'indice (articolo 38), {{minimum}} nel 2026.",
+        "methodSocialTerm": "L'altro livello",
+        "methodSocial": "Chi non ha diritto contributivo e supera la prova dei mezzi riceve l'indennità sociale parentale, una parte di un trentesimo dell'indice invece dello stipendio (articolo 57): 80% per i 120 giorni, 64% per i 150, 80% condivisi e 66% per i 180 condivisi. I 180 giorni al 90% si leggono per analogia, perché l'articolo 57 non ha una lettera per quella modalità.",
+        "methodPartTimeTerm": "Tempo parziale dopo il giorno 120",
+        "methodPartTime": "Ogni giorno del congedo dopo il giorno 120 può essere preso con lavoro a tempo parziale: ognuno diventa due mezze giornate pagate metà (articolo 30, n.º 2), e il congedo dura un giorno in più per ogni giorno così preso — nella modalità di questo esempio, {{windowDays}} giorni diventano {{halfDays}} mezze giornate.",
+        "scopeTitle": "Che cosa copre",
+        "scopeSupportedTerm": "Coperto",
+        "scopeSupportedBody": "Il congedo iniziale di 120, 150 e 180 giorni e la condivisione che ognuno richiede; i 42 giorni della madre e i 28 + 7 del padre; i 30 giorni aggiunti da ogni bambino dopo il primo; le percentuali del regime generale e gli importi dell'indennità sociale; la finestra a tempo parziale dopo il giorno 120. La tabella conta mesi di 30 giorni del congedo stesso, dal giorno 1 al 30 e così via, senza data di inizio, e un congedo che attraversa il 31 dicembre 2026 è calcolato con le regole 2026 fino in fondo. Le regole 2026, verificate il {{reviewed}}.",
+        "scopeUnsupportedTerm": "Non coperto",
+        "scopeUnsupportedBody": "L'integrazione del datore di lavoro (alcuni contratti collettivi pagano la differenza fino allo stipendio pieno), le imposte, l'aumento del 2% per chi vive nelle regioni autonome, i giorni extra per nascita prematura o ricovero, i congedi complementare e prolungato, l'adozione, l'indennità quando un genitore non può prendere il congedo, e la prova dei mezzi dell'indennità sociale. Restano fuori due modifiche: il congedo di 150 giorni al 100% senza condivisione, 180 giorni con condivisione e 210 giorni per chi cresce da solo, approvato nel 2026 per i congedi che iniziano dal 1º gennaio 2027, e la prestazione sociale unica del Decreto-Lei n.º 166/2026, che sostituisce l'indennità sociale parentale dal 31 dicembre 2026.",
+        "sourcesTitle": "Fonti",
+        "sourceGuide": "Segurança Social: Guia Prático – Subsídio Parental Inicial (ISS 3010, v1.43, 20 maggio 2026)",
+        "sourceCitizen": "gov.pt: Ter uma criança — congedo e indennità parentale (aggiornato il 4 settembre 2026)",
+        "sourceLaw": "Decreto-legge 91/2009, versione consolidata nel Diário da República: articoli 12, 13, 15, 28, 30-32, 38 e 57-59",
+        "sourceAmendment": "Decreto-legge 53/2023: la modalità al 90% dell'articolo 30, lettera e)",
+        "reviewed": "Regole e valori 2026 verificati il {{reviewed}} nella guida della Previdenza sociale, su gov.pt e nel decreto-legge 91/2009 consolidato.",
+        "formulaMonth": "Mese",
+        "formulaMonthRow": "L'indennità del mese",
+        "methodMonthlyTerm": "L'indennità del mese",
+        "methodMonthly": "L'indennità di un mese della tabella somma i giorni di ogni genitore in quei 30 giorni, ognuno alla percentuale che gli spetta: la percentuale della modalità nei giorni di congedo di lei e nei giorni condivisi di lui, il 100% nei 28 + 7 giorni esclusivi del padre e nei giorni della nascita multipla, e la metà nelle mezze giornate del tempo parziale. L'indennità della famiglia è la somma delle righe, ed è quella somma che la formula mostra.",
+        "sourceReplacement": "Decreto-Lei n.º 166/2026: la prestazione sociale unica sostituisce l'indennità sociale parentale dal 31 dicembre 2026"
+      },
+      "nextStepHeadline": "Metti i mesi del congedo nel budget",
+      "nextStepDescription": "WonderMoney mostra quanto spendi, quanto risparmi e per quanto tempo i risparmi coprono un mese con meno reddito.",
+      "nextStepCta": "Programmare il congedo nel budget"
+    },
+    "porta65": {
+      "title": "Simulatore Porta 65 Jovem",
+      "shortName": "Porta 65 Jovem",
+      "description": "Scopri quali condizioni del Porta 65 Jovem rispetta il tuo nucleo, quanta sovvenzione mensile puoi ricevere e quanto ti resta da pagare d’affitto.",
+      "pageTitle": "Simulatore Porta 65 Jovem 2026",
+      "pageDescription": "Stima il sostegno all’affitto del Porta 65 Jovem: le condizioni, il tasso di sforzo, la rendita di riferimento del comune e l’affitto che ti resta.",
+      "subtitle": "Indica l’età, il nucleo, il reddito, il comune e l’affitto che pensi di pagare. Vedi condizione per condizione cosa rispetti, il sostegno indicativo e quanto resta a carico tuo.",
+      "years": "anni",
+      "fields": {
+        "applicantAge": "La tua età",
+        "monthlyIncome": "Reddito lordo mensile del nucleo",
+        "municipality": "Comune",
+        "referenceRent": "Rendita di riferimento del comune",
+        "typology": "Tipologia della casa",
+        "rent": "Affitto mensile"
+      },
+      "help": {
+        "applicantAge": "L’età il primo giorno del mese in cui presenti la domanda (articolo 7, comma 6, della Portaria n.º 277-A/2010).",
+        "household": "Contano solo i giovani richiedenti (dai 18 ai 35 anni, e in una coppia uno fino ai 37) e i loro familiari a carico : figli, figliastri e fratelli senza reddito. Non includere altre persone che vivono con te.",
+        "monthlyIncome": "La somma dei redditi lordi delle categorie A e B di tutti i membri, al mese. Per le prestazioni di servizi con ricevuta conta il 70 % di quel valore.",
+        "municipality": "Il comune della casa che vuoi affittare. La tabella ufficiale del {{year}} ({{act}}) copre tutti i 308 comuni, per tipologia.",
+        "referenceRent": "La rendita di riferimento della tua tipologia nel tuo comune. Se la domanda è stata decisa con la tabella precedente a settembre 2026, inserisci quel valore.",
+        "typology": "La T della casa. Un nucleo di questa dimensione ammette fino alla {{maxTypology}}.",
+        "rent": "L’affitto che pensi di pagare, senza spese e senza condominio."
+      },
+      "household": {
+        "title": "Nucleo",
+        "person": "Età della persona {{index}}",
+        "remove": "Rimuovi la persona {{index}}",
+        "removeLabel": "Rimuovi",
+        "add": "Aggiungi persona",
+        "roleCandidate": "Conta come giovane richiedente.",
+        "roleDependent": "Conta come familiare a carico.",
+        "roleOther": "Non entra nel nucleo giovane del programma."
+      },
+      "municipalities": {
+        "manual": "Altro comune",
+        "manualOption": "Altro comune (inserisco la rendita di riferimento)"
+      },
+      "typologies": {
+        "t0": "T0",
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5",
+        "t6": "T6"
+      },
+      "bands": {
+        "1": "1ª fascia",
+        "2": "2ª fascia",
+        "3": "3ª fascia"
+      },
+      "errors": {
+        "required": "Inserisci un numero valido.",
+        "rentRequired": "Inserisci l’affitto che pensi di pagare.",
+        "negative": "Inserisci un numero positivo.",
+        "tooSmall": "Inserisci un valore valido per questo campo.",
+        "tooLarge": "Inserisci un valore fino a {{max}}.",
+        "unknown": "Scegli un’opzione dell’elenco.",
+        "summary": "Controlla i campi segnalati per vedere la stima."
+      },
+      "conditions": {
+        "title": "Le condizioni del programma",
+        "note": "Le condizioni richieste dal programma sono qui, una per una. Quelle da confermare non entrano nella stima : la domanda deve dimostrarle.",
+        "age": {
+          "label": "Età tra 18 e 35 anni",
+          "met": "Rispettata. Il programma sostiene i giovani dai {{minAge}} ai {{maxAge}} anni, e in una coppia un membro può avere fino a {{coupleMaxAge}} anni.",
+          "unmet": "Non rispettata. Possono presentare domanda solo i giovani dai {{minAge}} ai {{maxAge}} anni, e in una coppia uno fino a {{coupleMaxAge}} anni (articolo 4 del Decreto-Lei n.º 308/2007)."
+        },
+        "typology": {
+          "label": "Tipologia adatta al nucleo",
+          "met": "Rispettata. Una casa {{typology}} è adatta a un nucleo di {{members}} persone.",
+          "unmet": "Non rispettata. Per {{members}} persone la tipologia arriva solo alla {{maxTypology}} (Quadro III della Portaria n.º 277-A/2010)."
+        },
+        "effortRate": {
+          "label": "Affitto entro il 60 % del reddito",
+          "met": "Rispettata. L’affitto di {{rent}} è il {{effortRate}} del reddito di {{income}}; il limite è il {{effortLimit}}, cioè {{effortLimitAmount}}.",
+          "unmet": "Non rispettata. Un affitto di {{rent}} pesa per il {{effortRate}} del reddito di {{income}}; il massimo è il {{effortLimit}}, cioè {{effortLimitAmount}} (articolo 7, comma 1, lettera e))."
+        },
+        "incomeRmmg": {
+          "label": "Reddito corretto entro {{rmmgMultiple}} salari minimi",
+          "met": "Rispettata. Il reddito corretto è {{correctedIncome}} e il limite è {{incomeRmmgLimit}} ({{rmmgMultiple}} volte il salario minimo di {{rmmg}}).",
+          "unmet": "Non rispettata. Il reddito corretto è {{correctedIncome}}, sopra il limite di {{incomeRmmgLimit}} ({{rmmgMultiple}} volte il salario minimo di {{rmmg}}, articolo 7, comma 1, lettera f))."
+        },
+        "incomeReference": {
+          "label": "Reddito entro {{referenceMultiple}} rendite di riferimento",
+          "met": "Rispettata. Il reddito di {{income}} resta sotto il limite di {{incomeReferenceLimit}}, quattro volte la rendita di riferimento.",
+          "unmet": "Non rispettata. Il reddito di {{income}} supera il limite di {{incomeReferenceLimit}}, quattro volte la rendita di riferimento (articolo 7, comma 1, lettera d))."
+        },
+        "rentReference": {
+          "label": "Affitto entro la rendita di riferimento",
+          "met": "Rispettata. Un affitto di {{rent}} sta nella rendita di riferimento di {{referenceRent}}.",
+          "warning": "Sopra il riferimento. Il sostegno si calcola su {{referenceRent}}, non sui {{rent}} dell’affitto."
+        },
+        "otherHome": {
+          "label": "Nessuno è proprietario o affittuario di un’altra casa",
+          "check": "Da confermare nella domanda : nessun membro può essere proprietario o affittuario di un’altra casa per abitazione (articolo 7, comma 1, lettera b))."
+        },
+        "landlord": {
+          "label": "Nessuno è parente del locatore",
+          "check": "Da confermare : nessun membro può essere parente o affine del locatore, in linea retta o collaterale (articolo 7, comma 1, lettera c))."
+        }
+      },
+      "result": {
+        "subsidy": "Sostegno mensile stimato",
+        "subsidyNone": "Nessun sostegno con questi dati",
+        "outOfPocket": "Affitto che ti resta",
+        "subsidyBase": "Base del calcolo (la minore tra l’affitto e il riferimento)",
+        "referenceRent": "Rendita di riferimento ({{typology}})",
+        "referenceRentShort": "Rendita di riferimento",
+        "percentageLabel": "Percentuale di sostegno",
+        "effortRate": "Tasso di sforzo",
+        "correctedIncome": "Reddito mensile corretto",
+        "score": "Punteggio stimato",
+        "band": "Fascia e percentuale",
+        "tableNote": "Rendita di riferimento di {{municipality}} ({{typology}}): {{referenceRent}}. È il limite massimo della {{act}} per il {{year}}, letto il {{date}}.",
+        "manualNote": "La rendita di riferimento che hai inserito : {{referenceRent}}. Non viene dalla tabella ufficiale, che copre i 308 comuni per tipologia.",
+        "periodNote": "{{percentage}} è la percentuale della {{band}} nei primi {{monthsPerApplication}} mesi di sostegno ; il programma paga fino a {{maxMonths}} mesi, con la percentuale che scende ogni 12.",
+        "coverage": "Stima indicativa. La rendita di riferimento è il limite massimo che la {{act}} fissa per ogni comune e tipologia nel {{year}}; da settembre 2026 ha sostituito la tabella precedente del Programa de Apoio ao Arrendamento, che il Portal da Habitação pubblica ancora con valori più bassi e che puoi inserire a mano. L’IHRU decide la domanda, il punteggio e l’assegnazione, per ordine di reddito e nucleo e entro il bilancio dell’anno. Non copre le liste d’attesa, le condizioni del locatore, le maggiorazioni per le aree storiche, l’interno o le famiglie monoparentali, lo 0,25 per persona con disabilità nella scala di equivalenza e il rinnovo annuale. Non è una garanzia di sostegno."
+      },
+      "guide": {
+        "exampleTitle": "Esempio pratico",
+        "example": "Una coppia di {{applicantAge}} e {{partnerAge}} anni con un figlio di {{childAge}} anni, {{members}} persone, guadagna {{income}} al mese e vuole affittare un {{typology}} nel comune di {{municipality}} per {{rent}}. La rendita di riferimento è {{referenceRent}}, il tasso di sforzo è {{effortRate}} e il reddito corretto {{correctedIncome}}. Il punteggio arriva a {{score}} punti, che danno la {{band}} e il {{percentage}} : il sostegno è {{subsidy}} al mese e l’affitto resta a {{outOfPocket}}.",
+        "flowCaption": "Il sostegno è la percentuale applicata alla minore delle due rendite.",
+        "breakdownCaption": "Lo sforzo, il punteggio e quanto resta a carico tuo.",
+        "methodTitle": "Come si calcola",
+        "formulasLabel": "Formule",
+        "terms": {
+          "base": "Base del calcolo",
+          "percentage": "Percentuale di sostegno",
+          "band": "Fascia",
+          "household": "Nucleo",
+          "effortRate": "Tasso di sforzo",
+          "income": "Reddito mensile",
+          "rent": "Affitto",
+          "scale": "Scala di equivalenza",
+          "typology": "Tipologia"
+        },
+        "method": {
+          "base": "Il programma applica la percentuale alla minore delle due rendite : quella che pagherai e la rendita massima di riferimento del comune per la tipologia. Se il tuo affitto è più alto, il sostegno non cresce con lui.",
+          "percentage": "La percentuale viene dal Quadro I della Portaria n.º 277-A/2010 : 50 %, 40 % o 30 % per i primi 12 mesi, secondo la fascia in cui cade il punteggio della domanda.",
+          "band": "Il punteggio del Quadro V somma quattro criteri, fino a 240 punti : il nucleo (fino a 90), il tasso di sforzo (fino a 90), il reddito (fino a 30) e l’affitto (fino a 30). Da 120 punti in su è la 1ª fascia, da 90 a 120 la 2ª e sotto 90 la 3ª.",
+          "household": "La somma del nucleo è 1 per il primo giovane richiedente, 0,7 per ogni altro richiedente e 0,25 per ogni familiare a carico, più 0,25 per un nucleo monoparentale. Ogni punto vale 30 punti di punteggio, fino a 90. Nell’esempio, {{members}} persone danno {{householdPoints}} punti.",
+          "effortRate": "Il tasso di sforzo è l’affitto sul reddito lordo mensile, senza correzione, e il limite è il 60 % : sopra, la domanda non passa. Il criterio B vale la proporzione tra il tuo tasso e quel limite, fino a 90 punti ; nell’esempio, {{effortRate}} dà {{effortPoints}} punti.",
+          "income": "Il reddito mensile corretto non può superare quattro volte il salario minimo di {{rmmg}}, cioè {{incomeRmmgLimit}}, né quattro volte la rendita di riferimento sul reddito non corretto, {{incomeReferenceLimit}}: è così che lo scrive l’articolo 7, comma 1, lettera d), anche se le domande frequenti del programma applicano la correzione a entrambi i limiti. Con un nucleo di più di una persona le due letture danno risultati diversi. Il criterio C dà 30 punti sotto 2,5 rendite di riferimento, 20 tra 2,5 e 3,5 e 10 oltre.",
+          "rent": "Il criterio D confronta l’affitto con la rendita di riferimento : fino al 50 % vale 30 punti ; sopra, ogni punto percentuale ne toglie, e dal 100 % non vale nessun punto.",
+          "scale": "La scala di equivalenza pesa 1 per il primo adulto, 0,7 per ogni altro adulto e 0,25 per ogni familiare a carico (articolo 5, comma 3, del Decreto-Lei n.º 308/2007). Non include lo 0,25 per persona con disabilità, che questo simulatore non chiede, né lo 0,25 della monoparentalità, che è del punteggio. Nell’esempio, {{income}} diviso per {{scale}} dà {{correctedIncome}}.",
+          "typology": "La tipologia ammessa dipende dalla dimensione del nucleo (Quadro III): fino a due persone T2; tre T3; quattro T4; cinque T5; sei o più T6. La tabella stampa da T0 a T5 e, per ogni camera oltre la quinta, il proprio incremento, che dà il T6. Nell’esempio, {{members}} persone ammettono fino alla {{maxTypology}}."
+        },
+        "bandsTitle": "Percentuali di sostegno",
+        "bandsNote": "Quadro I della Portaria n.º 277-A/2010, con l’ultima colonna estesa ai {{maxMonths}} mesi che il Decreto-Lei n.º 308/2007 consente. La percentuale scende ogni 12 mesi di sostegno.",
+        "bandColumn": "Fascia",
+        "pointsColumn": "Punti (minimo)",
+        "firstPeriod": "Fino a 12 pagamenti",
+        "secondPeriod": "Da 13 a 24",
+        "thirdPeriod": "Da 25 a 60",
+        "labels": {
+          "effortRate": "Tasso di sforzo",
+          "correctedIncome": "Reddito corretto",
+          "scale": "Scala",
+          "householdCriterion": "Nucleo",
+          "effortCriterion": "Tasso di sforzo",
+          "incomeCriterion": "Reddito",
+          "rentCriterion": "Affitto"
+        },
+        "scopeTitle": "Cosa copre la stima",
+        "scopeSupportedTerm": "Coperto",
+        "scopeSupportedBody": "Le condizioni di accesso che dipendono dai dati che inserisci (età, nucleo, reddito, comune, tipologia e affitto), il punteggio dei quattro criteri del Quadro V e la percentuale del Quadro I per i primi 12 mesi, sulla rendita di riferimento della {{act}}.",
+        "scopeUnsupportedTerm": "Fuori dalla stima",
+        "scopeUnsupportedBody": "L’ordine con cui le domande vengono approvate e la lista d’attesa, che dipendono dal reddito, dal nucleo e dal bilancio dell’anno ; le condizioni del locatore e del contratto ; le maggiorazioni del 20 % nelle aree storiche o di riqualificazione urbana, del 10 % nell’interno e del 15 % o 20 % per i familiari a carico, con il 10 % o 5 % in più per le famiglie monoparentali ; i limiti più favorevoli del Quadro II per NUTS III ; il rinnovo annuale e le domande successive. Non è una garanzia di sostegno né una consulenza legale.",
+        "sourcesTitle": "Fonti",
+        "sourceDecree": "Decreto-Lei n.º 308/2007, nella versione del Decreto-Lei n.º 42/2024 : condizioni, reddito e sostegno",
+        "sourcePortaria": "Portaria n.º 277-A/2010, consolidata : Quadri I, III e V",
+        "sourcePortariaPdf": "Portaria n.º 277-A/2010, sul Portal da Habitação : la tabella dei punteggi",
+        "sourceRsaa": "Decreto-Lei n.º 97/2026: il RSAA e il nuovo riferimento dei limiti di rendita (articolo 14)",
+        "sourceReferenceRents": "Portaria n.º 454/2026/1 del 13 ottobre: la rendita massima per comune e tipologia del {{year}}",
+        "sourceReferenceRentsEarlier": "Portal da Habitação: la tabella del {{year}} del regime precedente, in vigore fino a ottobre 2026",
+        "sourceRmmg": "Portal da Habitação : salario minimo del {{year}}",
+        "sourceProgramme": "Portal da Habitação : domande frequenti del Porta 65 Jovem",
+        "reviewed": "Regole, tabella e limiti rivisti il {{reviewed}}."
+      },
+      "nextStepHeadline": "Dal sostegno al budget del mese",
+      "nextStepDescription": "Porta l’affitto che ti resta nel budget familiare di WonderMoney e vedi quanto avanza dopo tutto.",
+      "nextStepCta": "Apri il budget familiare"
     }
   },
   "resources": {
@@ -8962,6 +9601,12 @@
       "selfHostingDescription": "Installa WonderMoney sul tuo server con Docker Compose (in inglese)",
       "source": "Codice sorgente",
       "sourceDescription": "Il repository pubblico su GitHub, con licenza AGPL"
+    }
+  },
+  "learnGuideCards": {
+    "payslipToIrs": {
+      "title": "Dalla Busta Paga all'IRS",
+      "description": "Leggi la busta paga riga per riga, porta i tre numeri giusti nel simulatore annuale dell'IRS e decidi cosa fare con il rimborso o con l'imposta da pagare."
     }
   }
 }
