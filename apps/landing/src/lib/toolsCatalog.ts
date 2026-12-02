@@ -493,6 +493,14 @@ export const TOOLS_CATALOG = [
 		related: ["toolCompoundInterest", "toolSavingsRate", "toolInvestmentReturn"],
 	},
 	{
+		key: "dividendIncome",
+		routeId: "toolDividendIncome",
+		group: "investAndGrow",
+		icon: HandCoins,
+		subgroup: "retirement",
+		related: ["toolStatePension", "toolInvestmentReturn", "toolInvestmentTax"],
+	},
+	{
 		key: "statePension",
 		routeId: "toolStatePension",
 		group: "investAndGrow",

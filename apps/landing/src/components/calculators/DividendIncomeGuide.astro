@@ -1,0 +1,24 @@
+---
+import ToolGuide from "./ToolGuide.astro";
+import { toLocalizedPath, type Lang } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
+interface Props { locale: Lang }
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const copy = (key: string) => t(`tools.dividendIncome.guide.${key}`);
+---
+<ToolGuide>
+  <section>
+    <h2>{copy("methodTitle")}</h2>
+    <p>{copy("method")}</p>
+    <p>{copy("taxMethod")}</p>
+    <p>{copy("allowance")}</p>
+    <p>{copy("sensitivity")}</p>
+  </section>
+  <section>
+    <h2>{copy("nextTitle")}</h2>
+    <p>{copy("next")}</p>
+    <p><a href={toLocalizedPath("pageFireCalculator", locale)}>{copy("retirementLink")}</a></p>
+    <p><a href={toLocalizedPath("featurePortfolio", locale)}>{copy("portfolioLink")}</a></p>
+  </section>
+</ToolGuide>
