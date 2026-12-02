@@ -32,6 +32,23 @@ describe("public claims alignment", () => {
     expect(matches.map(({ text }) => text)).toEqual(["em 30 segundos", "en segundos"]);
   });
 
+  it("allows crypto wording only for the standalone tax calculator's copy and route metadata", () => {
+    const catalogue = JSON.stringify({
+      tools: { cryptoTax: { title: "Crypto tax calculator", result: { title: "Crypto gains" } }, other: { title: "Track crypto" } },
+      lp: { portfolio: { title: "Track crypto" } },
+    }, null, 2);
+    expect(scanContent("src/locales/en/common.json", catalogue).map(({ classification }) => classification))
+      .toEqual(["not-claim", "not-claim", "claim", "claim"]);
+    expect(scanContent("src/locales/en/common.json", JSON.stringify({ lp: { cryptoTax: "Track crypto" } })).map(({ classification }) => classification))
+      .toEqual(["claim"]);
+    expect(scanContent("src/components/landing/FeaturePortfolio.tsx", "Track crypto")[0].classification).toBe("claim");
+    expect(scanContent("llms-en.txt", "- [Crypto tax](https://wonder.money/en/tools/portugal-crypto-capital-gains-calculator): Estimate crypto gains").every(({ classification }) => classification === "not-claim")).toBe(true);
+    expect(scanContent("llms-en.txt", "- [Crypto tracking](https://wonder.money/en/features/portfolio): Track crypto").every(({ classification }) => classification === "claim")).toBe(true);
+    expect(scanContent("src/lib/routes.ts", 'en: "portugal-crypto-capital-gains-calculator"')[0].classification).toBe("not-claim");
+    expect(scanContent("src/locales/en/common.json", JSON.stringify({ tools: { cryptoTax: { title: "Real-time crypto tax" } } })).map(({ rule, classification }) => [rule, classification]))
+      .toEqual([["instant/live freshness", "claim"], ["crypto positioning", "not-claim"]]);
+  });
+
   it("detects expanded timing, security, and crypto variants", () => {
     const matches = scanContent("src/components/Claim.astro", [
       "Connect in minutes.",

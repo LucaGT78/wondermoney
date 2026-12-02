@@ -797,6 +797,14 @@ const ROUTE_SLUGS = {
 		de: "rentenrechner-portugal",
 		it: "calcolatore-pensione-vecchiaia-portogallo",
 	},
+	toolCryptoTax: {
+		pt: "simulador-imposto-criptoativos",
+		en: "portugal-crypto-capital-gains-calculator",
+		es: "calculadora-impuestos-criptoactivos-portugal",
+		fr: "calculateur-impot-cryptoactifs-portugal",
+		de: "krypto-gewinnsteuer-rechner-portugal",
+		it: "calcolatore-imposte-crypto-portogallo",
+	},
 	toolInvestmentTax: {
 	
 		pt: "simulador-imposto-mais-valias-acoes-etfs",
@@ -1047,6 +1055,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolPprComparison",
 	"toolRentUpdate",
 	"toolInvestmentTax",
+	"toolCryptoTax",
 	"toolChildcare",
 	"toolParentalLeave",
 	"toolPorta65",
@@ -1468,6 +1477,9 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	"atualizacao-de-rendas": "toolRentUpdate",
 	"aumento-da-renda": "toolRentUpdate",
 	"toolinvestmenttax": "toolInvestmentTax",
+	"toolcryptotax": "toolCryptoTax",
+	"crypto-tax": "toolCryptoTax",
+	"imposto-criptoativos": "toolCryptoTax",
 	"shares-etf-tax": "toolInvestmentTax",
 	"investment-tax": "toolInvestmentTax",
 	"imposto-acoes-etfs": "toolInvestmentTax",

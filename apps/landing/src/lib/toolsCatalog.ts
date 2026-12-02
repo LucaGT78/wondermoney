@@ -580,7 +580,15 @@ export const TOOLS_CATALOG = [
 		group: "investAndGrow",
 		icon: Receipt,
 		subgroup: "investing",
-		related: ["toolBrokerFees", "toolInvestmentReturn", "toolPropertyCapitalGains"],
+		related: ["toolBrokerFees", "toolInvestmentReturn", "toolPropertyCapitalGains", "toolCryptoTax"],
+	},
+	{
+		key: "cryptoTax",
+		routeId: "toolCryptoTax",
+		group: "investAndGrow",
+		icon: Receipt,
+		subgroup: "investing",
+		related: ["toolInvestmentTax", "toolHouseholdBudget", "toolSavingsGoal"],
 	},
 	// Track your wealth
 	{

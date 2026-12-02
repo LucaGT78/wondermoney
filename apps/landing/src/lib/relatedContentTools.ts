@@ -160,6 +160,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolInvestmentTax",
   },
   {
+    sources: ["toolInvestmentTax"],
+    destination: "toolCryptoTax",
+  },
+  {
     sources: ["toolHouseholdBudget", "toolNetSalary", "toolSavingsGoal"],
     destination: "toolChildcare",
   },
