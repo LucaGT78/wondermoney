@@ -1,6 +1,7 @@
 import type { AuthSession } from './app-auth'
 import { createAppAuthAdapter, type BetterAuthClientPort } from './app-auth-adapter'
 import { createApiAuthClient } from './auth-client'
+import { betterAuthSessionKeys } from './session-namespace'
 import type { BetterAuthExpoStorage } from './secure-session-storage'
 import { createSessionLifecycle, type AppStatePort, type SessionLifecycleState } from './session-lifecycle'
 
@@ -21,6 +22,7 @@ jest.mock('expo-linking', () => ({
  */
 
 const CUSTOM_SERVER = 'http://localhost:3011'
+const CUSTOM_SERVER_COOKIE_KEY = betterAuthSessionKeys(CUSTOM_SERVER)[0]
 const SIGNED_IN_SESSION = 'session-on-localhost-3011'
 const USER = { id: 'user-sofia', email: 'sofia@wonder.money', name: 'Sofia', emailVerified: true }
 
@@ -147,13 +149,13 @@ describe('cold start on a custom server', () => {
   it('shows a retryable error, and keeps the stored session, when the server is unreachable at boot', async () => {
     const keychain = createKeychain()
     await signInThenKill(keychain.storage)
-    const storedCookie = keychain.values.get('better-auth_cookie')
+    const storedCookie = keychain.values.get(CUSTOM_SERVER_COOKIE_KEY)
     expect(storedCookie).toContain(encodeURIComponent(SIGNED_IN_SESSION))
 
     servers.setMode('offline')
     const offline = launch(keychain.storage)
     await expect(settled(offline.lifecycle)).resolves.toEqual({ status: 'recoverable-error' })
-    expect(keychain.values.get('better-auth_cookie')).toBe(storedCookie)
+    expect(keychain.values.get(CUSTOM_SERVER_COOKIE_KEY)).toBe(storedCookie)
 
     // Back online, the next launch (or the retry) restores the same session.
     servers.setMode('up')

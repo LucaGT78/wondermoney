@@ -1,5 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native'
 
+import { pairingCookieStorageKey } from '@/lib/auth/pairing'
+
 import { usePairing } from './use-pairing'
 
 const mockServerSwitch = {
@@ -71,7 +73,10 @@ describe('usePairing', () => {
 
     expect(outcome).toBe('paired')
     expect(calls).toEqual(['store', 'switch'])
-    expect(storage.setItem).toHaveBeenCalledWith('better-auth_cookie', expect.stringContaining('token.signature'))
+    expect(storage.setItem).toHaveBeenCalledWith(
+      pairingCookieStorageKey('https://api.example.test'),
+      expect.stringContaining('token.signature'),
+    )
     expect(mockServerSwitch.switchServer).toHaveBeenCalledWith('https://api.example.test')
   })
 

@@ -40,6 +40,8 @@ export type BetterAuthExpoStorage = Readonly<{
   getItemAsync: (key: string) => Promise<string | null>
   setItem: (key: string, value: string) => void
   setItemAsync: (key: string, value: string) => Promise<void>
+  /** Optional: `@better-auth/expo` never calls it; only the legacy alias below does. */
+  removeItemAsync?: (key: string) => Promise<void>
 }>
 
 type StorageOperation = 'read' | 'write' | 'delete'
@@ -140,6 +142,7 @@ export const createBetterAuthExpoStorage = (
   return {
     getItemAsync: (key) => sessionStorage.getItem(key),
     setItemAsync: (key, value) => sessionStorage.setItem(key, value),
+    removeItemAsync: (key) => sessionStorage.removeItem(key),
     getItem: (key) => {
       try {
         const value = store.getItem(key, options)
@@ -155,5 +158,55 @@ export const createBetterAuthExpoStorage = (
         throw new SecureSessionStorageError('write')
       }
     },
+  }
+}
+
+/**
+ * Puts one namespace in front of a storage, and lets the jar a build before these
+ * namespaces wrote answer a read of the same key. A write to the new key deletes the
+ * old entry, so the two can never hold different sessions afterwards.
+ */
+export const withLegacySessionAlias = (
+  storage: BetterAuthExpoStorage,
+  storagePrefix: string,
+  legacyPrefix: string,
+): BetterAuthExpoStorage => {
+  const removeAliasItem = storage.removeItemAsync
+
+  // Only the cookie jar and its cached session payload have a legacy entry; a
+  // chunk key (`<prefix>_cookie.0`) belongs to whichever namespace wrote it.
+  const aliasOf = (key: string): string | null => {
+    if (!key.startsWith(storagePrefix)) return null
+    const suffix = key.slice(storagePrefix.length)
+    return suffix === '_cookie' || suffix === '_session_data' ? `${legacyPrefix}${suffix}` : null
+  }
+
+  const dropAlias = async (key: string) => {
+    const alias = aliasOf(key)
+    if (alias !== null && removeAliasItem) await removeAliasItem(alias)
+  }
+
+  return {
+    getItem: (key) => {
+      const alias = aliasOf(key)
+      const value = storage.getItem(key)
+      return value === null && alias !== null ? storage.getItem(alias) : value
+    },
+    getItemAsync: async (key) => {
+      const alias = aliasOf(key)
+      const value = await storage.getItemAsync(key)
+      return value === null && alias !== null ? await storage.getItemAsync(alias) : value
+    },
+    setItem: (key, value) => {
+      storage.setItem(key, value)
+      // The synchronous path cannot await the delete; a failed one leaves the alias
+      // behind and the next write, synchronous or not, tries again.
+      void dropAlias(key).catch(() => undefined)
+    },
+    setItemAsync: async (key, value) => {
+      await storage.setItemAsync(key, value)
+      await dropAlias(key)
+    },
+    ...(removeAliasItem ? { removeItemAsync: removeAliasItem } : {}),
   }
 }

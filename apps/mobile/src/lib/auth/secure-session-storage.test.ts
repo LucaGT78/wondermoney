@@ -1,6 +1,11 @@
 import * as SecureStore from 'expo-secure-store'
 
-import { createBetterAuthExpoStorage, createSecureSessionStorage } from './secure-session-storage'
+import {
+  type BetterAuthExpoStorage,
+  createBetterAuthExpoStorage,
+  createSecureSessionStorage,
+  withLegacySessionAlias,
+} from './secure-session-storage'
 
 describe('secure session storage', () => {
   const key = 'sb-test-auth-token'
@@ -167,6 +172,7 @@ describe('createBetterAuthExpoStorage', () => {
     await expect(storage.getItemAsync(key)).resolves.toBe('async-value')
     storage.setItem(key, 'v')
     await storage.setItemAsync(key, 'v')
+    await storage.removeItemAsync?.(key)
 
     const options = {
       keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
@@ -176,6 +182,7 @@ describe('createBetterAuthExpoStorage', () => {
     expect(store.setItem).toHaveBeenCalledWith(key, 'v', options)
     expect(store.getItemAsync).toHaveBeenCalledWith(key, options)
     expect(store.setItemAsync).toHaveBeenCalledWith(key, 'v', options)
+    expect(store.deleteItemAsync).toHaveBeenCalledWith(key, options)
   })
 
   it('fails closed on a sync read/write error instead of returning plaintext', () => {
@@ -192,5 +199,67 @@ describe('createBetterAuthExpoStorage', () => {
 
     expect(() => storage.getItem(key)).toThrow('Secure session storage operation failed')
     expect(() => storage.setItem(key, 'v')).toThrow('Secure session storage operation failed')
+  })
+})
+
+describe('withLegacySessionAlias', () => {
+  const prefix = 'srv.0f1e2d3c.better-auth'
+  const legacyPrefix = 'prod.better-auth'
+  const cookieKey = `${prefix}_cookie`
+  const legacyCookieKey = `${legacyPrefix}_cookie`
+
+  const createKeychain = (seed: Record<string, string>) => {
+    const values = new Map(Object.entries(seed))
+    const storage: BetterAuthExpoStorage = {
+      getItem: (key) => values.get(key) ?? null,
+      getItemAsync: async (key) => values.get(key) ?? null,
+      setItem: (key, value) => { values.set(key, value) },
+      setItemAsync: async (key, value) => { values.set(key, value) },
+      removeItemAsync: async (key) => { values.delete(key) },
+    }
+    return { storage: withLegacySessionAlias(storage, prefix, legacyPrefix), values }
+  }
+
+  it('answers a read of the new keys from the legacy entry', async () => {
+    const { storage } = createKeychain({
+      [legacyCookieKey]: 'legacy-cookie',
+      [`${legacyPrefix}_session_data`]: 'legacy-session',
+    })
+
+    expect(storage.getItem(cookieKey)).toBe('legacy-cookie')
+    await expect(storage.getItemAsync(cookieKey)).resolves.toBe('legacy-cookie')
+    await expect(storage.getItemAsync(`${prefix}_session_data`)).resolves.toBe('legacy-session')
+  })
+
+  it('prefers what the new namespace holds', async () => {
+    const { storage } = createKeychain({ [cookieKey]: 'new-cookie', [legacyCookieKey]: 'legacy-cookie' })
+
+    expect(storage.getItem(cookieKey)).toBe('new-cookie')
+    await expect(storage.getItemAsync(cookieKey)).resolves.toBe('new-cookie')
+  })
+
+  it('retires the legacy entry on a write, sync or async', async () => {
+    const asyncWrite = createKeychain({ [legacyCookieKey]: 'legacy-cookie' })
+    await asyncWrite.storage.setItemAsync(cookieKey, 'new-cookie')
+
+    expect(asyncWrite.values.get(cookieKey)).toBe('new-cookie')
+    expect(asyncWrite.values.has(legacyCookieKey)).toBe(false)
+
+    const syncWrite = createKeychain({ [legacyCookieKey]: 'legacy-cookie' })
+    syncWrite.storage.setItem(cookieKey, 'new-cookie')
+    await Promise.resolve()
+
+    expect(syncWrite.values.get(cookieKey)).toBe('new-cookie')
+    expect(syncWrite.values.has(legacyCookieKey)).toBe(false)
+  })
+
+  it('leaves a jar outside both namespaces alone', async () => {
+    const { storage, values } = createKeychain({ 'better-auth_cookie': 'other-server-cookie' })
+
+    await storage.setItemAsync(cookieKey, 'new-cookie')
+    await storage.setItemAsync(`${prefix}_session_data`, 'new-session')
+
+    await expect(storage.getItemAsync(cookieKey)).resolves.toBe('new-cookie')
+    expect(values.get('better-auth_cookie')).toBe('other-server-cookie')
   })
 })

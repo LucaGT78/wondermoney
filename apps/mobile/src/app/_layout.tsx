@@ -17,6 +17,7 @@ import { SessionPreferencesProvider, useSessionPreferences } from '@/components/
 import { AppStatusBar } from '@/components/shell/app-status-bar'
 import { RootRouter } from '@/features/root/root-router'
 import { isValidApiBaseUrl } from '@/lib/api/fetch-transport'
+import { clearBetterAuthSession, sessionOriginToClear } from '@/lib/auth/session-namespace'
 import {
   createLiveAppDependencies,
   type LiveAppDependenciesResult,
@@ -155,15 +156,29 @@ export function RootRuntime({
 
   const switchServer = useCallback(async (url: string | null) => {
     if (url !== null && !isValidApiBaseUrl(url)) return
+    const previous = currentDependencies.status === 'available'
+      ? currentDependencies.dependencies.apiBaseUrl
+      : null
     await saveServerUrl(url)
     const next = createDependencies()
+    const nextOrigin = next.status === 'available' ? next.dependencies.apiBaseUrl : null
+    // The jar follows the origin: leaving one for another drops the session this device
+    // stored for it, so the new client is never handed the old server's token. Pairing on
+    // the current server keeps the origin and writes a fresh cookie there.
+    const originToClear = sessionOriginToClear(previous, nextOrigin)
+    if (originToClear !== null) {
+      // The per-origin namespace is the boundary that keeps the token from reaching the new
+      // origin; a keychain cleanup that fails must not leave the saved address and the running
+      // runtime disagreeing. The stale jar stays unreachable from the new namespace.
+      await clearBetterAuthSession(originToClear).catch(() => undefined)
+    }
     if (next.status !== 'available' || !next.dependencies.usesDefaultServer) {
       resetAnalytics()
       resetErrorReporting()
     }
     setCurrentDependencies(next)
     setGeneration((current) => current + 1)
-  }, [])
+  }, [currentDependencies])
 
   const serverSwitch = useMemo(
     () => currentDependencies.status === 'available'

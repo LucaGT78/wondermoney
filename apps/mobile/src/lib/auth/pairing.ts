@@ -1,4 +1,4 @@
-import { getBetterAuthCookiePrefix } from './cookie-prefix'
+import { getBetterAuthStoragePrefix } from './cookie-prefix'
 import { checkServer, normalizeServerUrl } from '@/lib/server/server-connection'
 
 /**
@@ -50,7 +50,7 @@ export function parsePairingUrl(rawUrl: null | string | undefined): PairingPaylo
 
 /** Where `@better-auth/expo` keeps its cookie jar for this server's storage prefix. */
 export function pairingCookieStorageKey(server: string): string {
-  return `${getBetterAuthCookiePrefix(server) ?? 'better-auth'}_cookie`
+  return `${getBetterAuthStoragePrefix(server)}_cookie`
 }
 
 /** The cookie jar the Expo client reads: one entry per cookie name. */
