@@ -6,4 +6,7 @@ it("renders the form on the server", () => {
   const html = renderToString(<StatePensionCalculatorComp locale="en" />);
   expect(html).toContain("state-pension-gross");
   expect(html).toContain("state-pension-monthly");
+  expect(html).toContain("state-pension-compare-years");
+  expect(html).toContain("state-pension-compare-entered");
+  expect(html).toContain("state-pension-compare-alternative");
 });

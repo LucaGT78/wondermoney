@@ -2,12 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   IAS_2026_CENTS,
   NORMAL_AGE_2026_MONTHS,
+  PENSION_HORIZON_AGE_MONTHS,
+  STATE_PENSION_COMPARISON_EXAMPLE,
   STATE_PENSION_EXAMPLE,
   STATE_PENSION_SOURCES,
+  compareStatePension,
   computeStatePension,
   lateBonusBp,
   minimumPensionCents,
   statutoryPensionCents,
+  validateComparisonDate,
   validateStatePension,
   type StatePensionInput,
 } from "./statePension";
@@ -176,5 +180,95 @@ describe("sources", () => {
     // www.seg-social.pt/pensao-de-velhice and /reforma now redirect to the portal home page.
     expect(STATE_PENSION_SOURCES.guide).toMatch(/^https:\/\/www\.seg-social\.pt\/ptss\/pssd\/documento\//);
     expect(STATE_PENSION_SOURCES.simulator).toBe("https://www.seg-social.pt/ptss/pssd/menu/simuladores/simulador-pensoes");
+  });
+});
+
+describe("two retirement dates side by side", () => {
+  const normal = { ageYears: 66, ageMonths: 9 };
+  const compare = (overrides: Partial<StatePensionInput> = {}, age = normal) =>
+    compareStatePension({ ...STATE_PENSION_EXAMPLE, ...overrides }, age);
+
+  it("starts the comparison at the 2026 normal age", () => {
+    expect(STATE_PENSION_COMPARISON_EXAMPLE).toEqual({ ageYears: 66, ageMonths: 9 });
+    expect(PENSION_HORIZON_AGE_MONTHS).toBe(1020);
+  });
+
+  it("prices both dates on the same salary and the same years of contributions", () => {
+    const outcome = compare();
+    if (!outcome.ok) throw new Error("the example must compare");
+    const { entered, alternative } = outcome.result;
+    expect(entered.result.monthlyCents).toBe(run().monthlyCents);
+    expect(alternative.result.monthlyCents).toBe(run({ ageYears: 66, ageMonths: 9 }).monthlyCents);
+    expect(outcome.result.earlier).toBe("entered");
+  });
+
+  it("adds the 14 yearly payments from each date to age 85", () => {
+    const outcome = compare();
+    if (!outcome.ok) throw new Error("the example must compare");
+    const { entered, alternative } = outcome.result;
+    // The example retires at 65, so it receives 20 years of pension; the normal age, 18.25.
+    expect(entered.receivingMonths).toBe(240);
+    expect(alternative.receivingMonths).toBe(219);
+    expect(entered.cumulativeCents).toBe(Math.round((entered.result.monthlyCents * 14 * 240) / 12));
+    expect(alternative.cumulativeCents).toBe(
+      Math.round((alternative.result.monthlyCents * 14 * 219) / 12),
+    );
+  });
+
+  it("finds the age at which the later date has paid out as much as the earlier one", () => {
+    const outcome = compare();
+    if (!outcome.ok || outcome.result.breakEvenAgeMonths === null) {
+      throw new Error("the example must break even");
+    }
+    const { entered, alternative, breakEvenAgeMonths } = outcome.result;
+    const total = (side: typeof entered, ageMonths: number) =>
+      side.result.monthlyCents * (ageMonths - side.ageInMonths);
+    expect(total(alternative, breakEvenAgeMonths)).toBeGreaterThanOrEqual(total(entered, breakEvenAgeMonths));
+    expect(total(alternative, breakEvenAgeMonths - 1)).toBeLessThan(total(entered, breakEvenAgeMonths - 1));
+    // Retiring at 66 and 9 months takes about 4 years of the early pension's head start to work off.
+    expect(breakEvenAgeMonths).toBeGreaterThan(66 * 12 + 9);
+    expect(breakEvenAgeMonths).toBeLessThan(72 * 12);
+    expect(outcome.result.ahead).toBe("alternative");
+  });
+
+  it("reports which date has paid out more by the horizon, either way round", () => {
+    // A short career leaves room for the late bonus: waiting from 68 to 70 pays 11% more a month
+    // but starts two years later, which 15 years of payments by 85 do not make up.
+    const waited = compare({ grossMonthly: 1000, years: 25, ageYears: 68, ageMonths: 0 }, { ageYears: 70, ageMonths: 0 });
+    if (!waited.ok) throw new Error("late dates must compare");
+    expect(waited.result.alternative.result.monthlyCents).toBeGreaterThan(waited.result.entered.result.monthlyCents);
+    expect(waited.result.ahead).toBe("entered");
+    expect(waited.result.breakEvenAgeMonths).toBeNull();
+  });
+
+  it("has nothing to compare when both dates are the same", () => {
+    const outcome = compare({ ageYears: 66, ageMonths: 9 });
+    if (!outcome.ok) throw new Error("the same date must still be valid");
+    expect(outcome.result.earlier).toBeNull();
+    expect(outcome.result.breakEvenAgeMonths).toBeNull();
+    expect(outcome.result.ahead).toBe("tie");
+    expect(outcome.result.entered.cumulativeCents).toBe(outcome.result.alternative.cumulativeCents);
+  });
+
+  it("never breaks even when waiting does not raise the pension", () => {
+    // Above the 92% cap the bonus stops: both dates pay the reference pension, so the earlier one
+    // stays ahead for good.
+    const outcome = compare({ grossMonthly: 1800, years: 40, ageYears: 67, ageMonths: 0 }, { ageYears: 69, ageMonths: 6 });
+    if (!outcome.ok) throw new Error("capped dates must compare");
+    expect(outcome.result.alternative.result.monthlyCents).toBe(outcome.result.entered.result.monthlyCents);
+    expect(outcome.result.breakEvenAgeMonths).toBeNull();
+    expect(outcome.result.ahead).toBe("entered");
+  });
+
+  it("rejects a comparison date the career cannot reach, and ages outside 60 to 70", () => {
+    const career = { ...STATE_PENSION_EXAMPLE, years: 45 };
+    expect(validateComparisonDate({ ageYears: 60, ageMonths: 0 }, career).compareAgeYears).toBe("tooLongForAge");
+    expect(validateComparisonDate({ ageYears: 58, ageMonths: 0 }, STATE_PENSION_EXAMPLE).compareAgeYears).toBe("tooSmall");
+    expect(validateComparisonDate({ ageYears: 71, ageMonths: 0 }, STATE_PENSION_EXAMPLE).compareAgeYears).toBe("tooLarge");
+    expect(validateComparisonDate({ ageYears: 70, ageMonths: 4 }, STATE_PENSION_EXAMPLE).compareAgeMonths).toBe("tooLarge");
+    expect(validateComparisonDate({ ageYears: Number.NaN, ageMonths: 0 }, STATE_PENSION_EXAMPLE).compareAgeYears).toBe("required");
+    const outcome = compareStatePension(STATE_PENSION_EXAMPLE, { ageYears: 58, ageMonths: 0 });
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) expect(outcome.errors.compareAgeYears).toBe("tooSmall");
   });
 });

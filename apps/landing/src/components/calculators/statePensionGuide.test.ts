@@ -3,7 +3,12 @@ import { SUSTAINABILITY_FACTOR_2026_BP } from "@/lib/calculators/statePension"
 import { formatMoney } from "@/lib/numberFormat"
 import { SUPPORTED_LANGS } from "@/lib/routes"
 import { expectFormulaLinks, expectStableIds, expectTerms } from "./guideTestUtils"
-import { STATE_PENSION_GUIDE_IDS, buildStatePensionGuide, statePensionExampleResult } from "./statePensionGuide"
+import {
+	STATE_PENSION_GUIDE_IDS,
+	buildStatePensionGuide,
+	statePensionExampleComparison,
+	statePensionExampleResult,
+} from "./statePensionGuide"
 
 const result = statePensionExampleResult()
 
@@ -12,7 +17,7 @@ describe("state pension guide content", () => {
 		const guide = buildStatePensionGuide(lang)
 
 		expectTerms(guide.notes)
-		expect(guide.notes).toHaveLength(8)
+		expect(guide.notes).toHaveLength(9)
 		expect(guide.formulas).toHaveLength(4)
 		expect(guide.pensionOperators).toHaveLength(guide.pensionFlow.length - 1)
 		expect(guide.gapOperators).toHaveLength(guide.gapFlow.length - 1)
@@ -46,6 +51,19 @@ describe("state pension guide content", () => {
 			money(result.gapCents),
 		])
 		expect(result.netPayCents - result.netPensionCents).toBe(result.gapCents)
+	})
+
+	it.each(SUPPORTED_LANGS)("puts the normal age beside the example's own date in %s", (lang) => {
+		const guide = buildStatePensionGuide(lang)
+		const comparison = statePensionExampleComparison()
+		const money = (cents: number) => formatMoney(lang, cents / 100, { decimals: 2 })
+
+		expect(guide.values.otherMonthly).toBe(money(comparison.alternative.result.monthlyCents))
+		expect(guide.values.enteredTotal).toBe(money(comparison.entered.cumulativeCents))
+		expect(guide.values.horizon).toBe("85")
+		expect(comparison.breakEvenAgeMonths).not.toBeNull()
+		expect(guide.values.breakEvenYears).toBe(String(Math.floor(comparison.breakEvenAgeMonths / 12)))
+		expect(guide.notes.some((note) => note.id === STATE_PENSION_GUIDE_IDS.compare)).toBe(true)
 	})
 
 	it("retires the example early, so the early formula applies to it", () => {
