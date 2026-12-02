@@ -1,0 +1,45 @@
+---
+import ToolGuide from "./ToolGuide.astro";
+import GuideFigures from "./GuideFigures.astro";
+import GuideTermList from "./GuideTermList.astro";
+import { ELECTRIC_VS_FUEL_EXAMPLE, computeElectricVsFuel } from "@/lib/calculators/electricVsFuel";
+import { formatMoney, formatNumber } from "@/lib/numberFormat";
+import type { Lang } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
+
+interface Props { locale: Lang }
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const k = (key: string) => `tools.electricVsFuel.${key}`;
+const calculation = computeElectricVsFuel(ELECTRIC_VS_FUEL_EXAMPLE);
+if (!calculation.ok) throw new Error("Invalid electric vs fuel worked example");
+const example = calculation.result;
+const figures = (["electric", "fuel"] as const).map((vehicle) => ({
+  label: t(k(vehicle)),
+  value: formatMoney(locale, example[vehicle].totalOwnership, { decimals: 2 }),
+  detail: t(k("results.totalOwnership")),
+  detailText: true,
+}));
+const notes = (["energy", "running", "ownership"] as const).map((key) => ({
+  term: t(k(`guide.${key}Term`)), body: t(k(`guide.${key}Body`)),
+}));
+---
+
+<ToolGuide>
+  <section>
+    <h2>{t(k("guide.exampleTitle"))}</h2>
+    <p>{t(k("guide.exampleBody"), {
+      distance: formatNumber(locale, example.totalDistance),
+      months: formatNumber(locale, ELECTRIC_VS_FUEL_EXAMPLE.ownershipMonths),
+    })}</p>
+    <GuideFigures items={figures} />
+  </section>
+  <section>
+    <h2>{t(k("guide.methodTitle"))}</h2>
+    <GuideTermList items={notes} columns={1} />
+  </section>
+  <section>
+    <h2>{t(k("guide.assumptionsTitle"))}</h2>
+    <p>{t(k("guide.assumptionsBody"))}</p>
+  </section>
+</ToolGuide>

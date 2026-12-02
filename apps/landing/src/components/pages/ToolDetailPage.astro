@@ -37,6 +37,8 @@ import RateRevisionGuide from "@/components/calculators/RateRevisionGuide.astro"
 import PersonalLoanCalculatorComp from "@/components/calculators/PersonalLoanCalculatorComp";
 import CarLoanCalculatorComp from "@/components/calculators/CarLoanCalculatorComp";
 import CarLoanGuide from "@/components/calculators/CarLoanGuide.astro";
+import ElectricVsFuelCalculatorComp from "@/components/calculators/ElectricVsFuelCalculatorComp";
+import ElectricVsFuelGuide from "@/components/calculators/ElectricVsFuelGuide.astro";
 import PersonalLoanGuide from "@/components/calculators/PersonalLoanGuide.astro";
 import InflationCalculatorComp from "@/components/calculators/InflationCalculatorComp";
 import InflationGuide from "@/components/calculators/InflationGuide.astro";
@@ -492,6 +494,7 @@ const schema = await buildToolStructuredData(routeId, locale);
         )}
         {routeId === "toolRateRevision" && <RateRevisionCalculatorComp locale={locale} client:load />}
         {routeId === "toolCarLoan" && <CarLoanCalculatorComp locale={locale} client:load />}
+        {routeId === "toolElectricVsFuel" && <ElectricVsFuelCalculatorComp locale={locale} client:load />}
         {routeId === "toolInflation" && <InflationCalculatorComp locale={locale} client:load />}
         {routeId === "toolSavingsCertificates" && (
           <SavingsCertificatesCalculatorComp locale={locale} client:load />
@@ -549,6 +552,7 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolBorrowingCapacity" && <BorrowingCapacityGuide locale={locale} />}
           {routeId === "toolRateRevision" && <RateRevisionGuide locale={locale} />}
           {routeId === "toolCarLoan" && <CarLoanGuide locale={locale} />}
+          {routeId === "toolElectricVsFuel" && <ElectricVsFuelGuide locale={locale} />}
           {routeId === "toolInflation" && <InflationGuide locale={locale} />}
           {routeId === "toolSavingsCertificates" && <SavingsCertificatesGuide locale={locale} />}
           {routeId === "toolPurchaseTaxes" && <PurchaseTaxesGuide locale={locale} />}
