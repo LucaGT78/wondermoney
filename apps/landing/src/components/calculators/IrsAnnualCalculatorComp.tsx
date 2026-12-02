@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup } from "@/components/ui/radioGroup";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorLayout from "./CalculatorLayout";
@@ -271,34 +273,21 @@ function IrsAnnualCalculator() {
   return (
     <CalculatorLayout>
       <div className="space-y-6 rounded-card border border-border bg-background p-6">
-        <fieldset className="space-y-3">
-          <legend className="mb-1 text-sm font-semibold text-foreground">{t(k("household.title"))}</legend>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {(["single", "couple"] as const).map((option) => (
-              <label
-                key={option}
-                className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 text-sm font-medium text-foreground ${
-                  household === option ? "border-primary bg-muted" : "border-border"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="irsAnnual-household"
-                  id={`irsAnnual-household-${option}`}
-                  checked={household === option}
-                  onChange={() => setHousehold(option)}
-                  className="mt-1 h-4 w-4"
-                />
-                <span>
-                  {t(k(`household.${option}`))}
-                  <span className="mt-1 block text-sm font-normal text-muted-foreground">
-                    {t(k(`household.${option}Help`))}
-                  </span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <RadioGroup
+          name="irsAnnual-household"
+          legend={t(k("household.title"))}
+          legendClassName="mb-1 font-semibold"
+          value={household}
+          variant="cards"
+          onChange={setHousehold}
+          className="space-y-3"
+          options={(["single", "couple"] as const).map((option) => ({
+            value: option,
+            id: `irsAnnual-household-${option}`,
+            label: t(k(`household.${option}`)),
+            description: t(k(`household.${option}Help`)),
+          }))}
+        />
 
         {!asCouple && (
           <>
@@ -315,13 +304,12 @@ function IrsAnnualCalculator() {
               )}
               {input.dependantAges.length > 0 &&
                 dependantAges(input.dependantAges, "single", (ages) => update("dependantAges", [...ages]))}
-              <label className="flex items-start gap-3 text-sm font-medium text-foreground">
-                <input
-                  type="checkbox"
+              <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-foreground">
+                <Checkbox
                   id="irsAnnual-singleParent"
                   checked={input.singleParent}
                   onChange={(event) => update("singleParent", event.target.checked)}
-                  className="mt-1 h-4 w-4"
+                  className="mt-1"
                 />
                 <span>
                   {t(k("fields.singleParent"))}

@@ -25,6 +25,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Disclosure } from "@/components/ui/disclosure";
 import type { MarketView, OffersSource } from "./ElectricityTariffComparisonComp";
 import type { ElectricityOffer } from "@/lib/calculators/electricityOfferTypes";
 import { supplierName } from "@/lib/calculators/electricitySuppliers";
@@ -495,13 +497,11 @@ function ResultRow({
             <UnitPrices result={result} />
             <div className="flex items-center gap-3">
               <label htmlFor={compareId} className="flex cursor-pointer items-center gap-1.5 text-sm text-ink-2 hover:text-foreground">
-                <input
+                <Checkbox
                   id={compareId}
-                  type="checkbox"
                   checked={compared}
                   disabled={!compared && compareFull}
                   onChange={onCompare}
-                  className="size-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed"
                   aria-label={t(k("row.compareOffer"), { offer: offer.name })}
                 />
                 <span aria-hidden="true">{t(k("row.compare"))}</span>
@@ -913,20 +913,23 @@ function CompareTable({ selected, view, sortBy }: { selected: RankedOffer[]; vie
 function SourceNote({ source, date, market }: { source: OffersSource; date: string; market: MarketView | null }) {
   const { t, locale } = useTranslations();
   return (
-    <details className="group rounded-lg bg-paper-2 px-4 py-3 text-sm text-foreground">
-      <summary className="flex cursor-pointer list-none items-center gap-2 text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        <Info aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-        <span className="flex-1">
-          {t(k("source.asOf"), {
-            date,
-            offers: formatNumber(locale, source.offerCount, 0),
-            suppliers: formatNumber(locale, source.supplierCount - 1, 0),
-          })}
+    <Disclosure
+      variant="muted"
+      summary={
+        <span className="flex items-center gap-2 font-normal text-ink-2">
+          <Info aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          <span>
+            {t(k("source.asOf"), {
+              date,
+              offers: formatNumber(locale, source.offerCount, 0),
+              suppliers: formatNumber(locale, source.supplierCount - 1, 0),
+            })}
+          </span>
         </span>
-        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" />
-      </summary>
-      <div className="mt-3 space-y-2 pl-6">
-        <ul className="list-disc space-y-1 pl-5 text-ink-2">
+      }
+      contentClassName="mt-3 space-y-2 pl-6"
+    >
+      <ul className="list-disc space-y-1 pl-5 text-ink-2">
           <li>{t(k("source.negotiation"))}</li>
           <li>
             {market
@@ -954,7 +957,6 @@ function SourceNote({ source, date, market }: { source: OffersSource; date: stri
             </>
           )}
         </p>
-      </div>
-    </details>
+    </Disclosure>
   );
 }

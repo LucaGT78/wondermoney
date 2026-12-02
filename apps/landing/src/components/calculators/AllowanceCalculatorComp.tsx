@@ -23,9 +23,8 @@ import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { FieldMessage } from "@/components/ui/fieldMessage";
+import { DateField } from "@/components/ui/dateField";
+import { SelectField } from "@/components/ui/selectField";
 
 // Labels shared with the net salary page live under tools.netSalary; the rest under tools.allowance.
 const a = (key: string) => `tools.allowance.${key}`;
@@ -42,32 +41,6 @@ export default function AllowanceCalculatorComp({ locale, kind }: { locale: Lang
     <ReactTranslationsProvider locale={locale}>
       <AllowanceCalculator kind={kind} />
     </ReactTranslationsProvider>
-  );
-}
-
-function SelectField<T extends string>({
-  id, label, value, options, onChange, help,
-}: {
-  id: string;
-  label: string;
-  value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
-  onChange: (value: T) => void;
-  help?: string;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</label>
-      <Select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value as T)}
-        aria-describedby={help ? `${id}-help` : undefined}
-      >
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </Select>
-      {help && <FieldMessage id={`${id}-help`}>{help}</FieldMessage>}
-    </div>
   );
 }
 
@@ -152,22 +125,14 @@ function AllowanceCalculator({ kind }: { kind: AllowanceKind }) {
           onChange={(value) => update("mode", value)}
           help={t(a("help.mode"))}
         />
-        <div className="space-y-1.5">
-          <label htmlFor={`${kind}Allowance-start`} className="block text-sm font-medium text-foreground">
-            {t(a("fields.startDate"))}
-          </label>
-          <Input
-            id={`${kind}Allowance-start`}
-            type="date"
-            value={input.startDate}
-            onChange={(event) => update("startDate", event.currentTarget.value)}
-            aria-invalid={startDateError ? true : undefined}
-            aria-describedby={`${kind}Allowance-start-help`}
-          />
-          <FieldMessage id={`${kind}Allowance-start-help`} tone={startDateError ? "error" : "help"}>
-            {startDateError ?? t(a(`help.startDate.${kind}`), { year: String(ALLOWANCE_YEAR) })}
-          </FieldMessage>
-        </div>
+        <DateField
+          id={`${kind}Allowance-start`}
+          label={t(a("fields.startDate"))}
+          value={input.startDate}
+          onChange={(value) => update("startDate", value)}
+          error={startDateError}
+          help={t(a(`help.startDate.${kind}`), { year: String(ALLOWANCE_YEAR) })}
+        />
       </div>
       <div className="space-y-5 rounded-card border border-border bg-background p-6 lg:sticky lg:top-24">
         <div aria-live="polite">

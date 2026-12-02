@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup } from "@/components/ui/radioGroup";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorLayout from "./CalculatorLayout";
@@ -21,7 +23,6 @@ import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney, formatPercent } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
-import { cn } from "@/lib/utils";
 
 const k = (key: string) => `tools.purchaseTaxes.${key}`;
 
@@ -98,14 +99,14 @@ function PurchaseTaxesCalculator() {
           <legend className="mb-3 text-lg font-semibold">{t(k("propertyTitle"))}</legend>
           {field("price")}
           {field("taxValue")}
-          <ChoiceGroup
+          <RadioGroup
             name="purchaseTaxes-region"
             legend={t(k("fields.region"))}
             value={input.region}
             options={REGIONS.map((value) => ({ value, label: t(k(`regions.${value}`)) }))}
             onChange={(region) => setInput((current) => ({ ...current, region }))}
           />
-          <ChoiceGroup
+          <RadioGroup
             name="purchaseTaxes-use"
             legend={t(k("fields.use"))}
             value={input.use}
@@ -116,13 +117,12 @@ function PurchaseTaxesCalculator() {
         <div className="border-t border-border pt-5">
           <fieldset className="space-y-4">
             <legend className="mb-3 text-lg font-semibold">{t(k("financingTitle"))}</legend>
-            <label className="flex items-start gap-3 text-sm font-medium text-foreground">
-              <input
-                type="checkbox"
+            <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-foreground">
+              <Checkbox
                 id="purchaseTaxes-cashPurchase"
                 checked={cashPurchase}
                 onChange={(event) => setCashPurchase(event.target.checked)}
-                className="mt-1 h-4 w-4"
+                className="mt-1"
               />
               <span>{t(k("fields.cashPurchase"))}</span>
             </label>
@@ -147,13 +147,12 @@ function PurchaseTaxesCalculator() {
             <legend className="mb-3 text-lg font-semibold">{t(k("youngTitle"))}</legend>
             {own ? (
               <>
-                <label className="flex items-start gap-3 text-sm font-medium text-foreground">
-                  <input
-                    type="checkbox"
+                <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-foreground">
+                  <Checkbox
                     id="purchaseTaxes-young"
                     checked={input.young}
                     onChange={(event) => setInput((current) => ({ ...current, young: event.target.checked }))}
-                    className="mt-1 h-4 w-4"
+                    className="mt-1"
                   />
                   <span>{t(k("fields.young"))}</span>
                 </label>
@@ -258,50 +257,5 @@ function PurchaseTaxesCalculator() {
         </p>
       </div>
     </CalculatorLayout>
-  );
-}
-
-function ChoiceGroup<T extends string>({
-  name,
-  legend,
-  value,
-  options,
-  onChange,
-}: {
-  name: string;
-  legend: string;
-  value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <fieldset className="space-y-1.5">
-      <legend className="mb-1.5 block text-sm font-medium text-foreground">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((option) => (
-          <label key={option.value} className="relative">
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              className="peer sr-only"
-            />
-            <span
-              className={cn(
-                "inline-flex min-h-9 cursor-pointer items-center rounded-md border px-3 py-1 text-sm font-medium transition-colors",
-                "peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2",
-                value === option.value
-                  ? "border-primary/60 bg-primary/10 text-primary"
-                  : "border-input bg-background text-foreground hover:bg-accent",
-              )}
-            >
-              {option.label}
-            </span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

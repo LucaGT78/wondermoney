@@ -1,4 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup } from "@/components/ui/radioGroup";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import {
@@ -92,33 +94,20 @@ function BrokerFees() {
       <div className="mt-6">
         <CalculatorLayout>
           <div className="space-y-5 rounded-card border border-border bg-background p-5 sm:p-6 lg:sticky lg:top-24">
-            <fieldset>
-              <legend className="text-sm font-medium text-foreground">{t(k("calculator.profile"))}</legend>
-              <div className="mt-2 grid gap-2">
-                {PROFILE_IDS.map((id) => (
-                  <label
-                    key={id}
-                    className={`flex cursor-pointer gap-3 rounded-md border p-3 text-sm ${
-                      profile === id ? "border-primary/60 bg-paper-2" : "border-input bg-background hover:bg-accent"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="broker-fees-profile"
-                      value={id}
-                      checked={profile === id}
-                      onChange={() => pickProfile(id)}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
-                    />
-                    <span>
-                      <span className="block font-semibold text-foreground">{t(k(`profiles.${id}.label`))}</span>
-                      <span className="mt-1 block text-muted-foreground">{t(k(`profiles.${id}.description`))}</span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-              {profile === "custom" && <p className="mt-2 text-xs text-muted-foreground">{t(k("profiles.custom"))}</p>}
-            </fieldset>
+            <RadioGroup
+              name="broker-fees-profile"
+              legend={t(k("calculator.profile"))}
+              value={profile === "custom" ? null : profile}
+              variant="cards"
+              columns={1}
+              onChange={pickProfile}
+              help={profile === "custom" ? t(k("profiles.custom")) : undefined}
+              options={PROFILE_IDS.map((id) => ({
+                value: id,
+                label: t(k(`profiles.${id}.label`)),
+                description: t(k(`profiles.${id}.description`)),
+              }))}
+            />
 
             <div className="grid gap-5 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               <div className="space-y-1.5">
@@ -178,12 +167,11 @@ function BrokerFees() {
                 }
               />
               {scenario.market === "etfEu" && (
-                <label className="col-span-full flex min-h-11 items-center gap-2 text-sm font-medium text-foreground">
-                  <input
-                    type="checkbox"
+                <label className="col-span-full flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-foreground">
+                  <Checkbox
                     checked={scenario.useSavingsPlan}
                     onChange={(event) => update("useSavingsPlan", event.currentTarget.checked)}
-                    className="h-5 w-5 shrink-0 rounded border-input accent-primary"
+                    className="h-5 w-5"
                   />
                   {t(k("fields.savingsPlan"))}
                 </label>

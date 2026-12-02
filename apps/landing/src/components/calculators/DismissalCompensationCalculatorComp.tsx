@@ -20,7 +20,7 @@ import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
-import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/dateField";
 import { Select } from "@/components/ui/select";
 import { FieldMessage } from "@/components/ui/fieldMessage";
 
@@ -34,34 +34,6 @@ export default function DismissalCompensationCalculatorComp({ locale }: { locale
     <ReactTranslationsProvider locale={locale}>
       <DismissalCompensationCalculator />
     </ReactTranslationsProvider>
-  );
-}
-
-function DateField({
-  id, label, value, onChange, help, error,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  help: string;
-  error?: string;
-}) {
-  const describedBy = [error ? `${id}-error` : null, `${id}-help`].filter(Boolean).join(" ");
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</label>
-      <Input
-        id={id}
-        type="date"
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-      />
-      {error && <FieldMessage tone="error" id={`${id}-error`}>{error}</FieldMessage>}
-      <FieldMessage id={`${id}-help`}>{help}</FieldMessage>
-    </div>
   );
 }
 

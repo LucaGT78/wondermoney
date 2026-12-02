@@ -222,8 +222,15 @@ The app's radius scale, from one `--radius: 0.5rem`: `sm` 4px (badges), `md` 6px
 
 ### Selects
 - **One component:** every dropdown is `Select` (`src/components/ui/select.tsx`), a native `<select>` with the browser's arrow removed and its own chevron 12px from the right edge, the same inset as the text on the left. The native arrow sits flush with the border; `selectUsage.test.ts` fails on a raw `<select>` anywhere else.
+- **Composed fields:** use `Field` (`src/components/ui/field.tsx`) for label + error + help wiring (`fieldDescribedBy`), `SelectField` (`src/components/ui/selectField.tsx`) for labelled dropdowns, and `DateField` (`src/components/ui/dateField.tsx`) for ISO date inputs — never re-declare file-local `SelectField`, `DateField`, or `ChoiceGroup` helpers (`fieldCompositionUsage.test.ts` enforces this).
 - **Shape:** the text field's (`fieldControlClass`): 40px tall, 6px radius, Input Stroke border, canvas fill, instant focus ring with a 2px offset, the error border on `aria-invalid`; `disabled` dims the control and its chevron.
 - **Type:** the body face, also for a list of years — the component keeps Geist Mono out, since a choice is not a figure.
+
+### Checkboxes, radio groups, toggle groups and disclosures
+- **Checkboxes:** every React checkbox uses `Checkbox`, `CheckboxField` (inline or card), or `ToggleChip` (`src/components/ui/checkbox.tsx`); `checkboxUsage.test.ts` fails on a raw `<input type="checkbox">` elsewhere in React components.
+- **Radio groups:** every React radio choice uses `RadioGroup` (`pills`, `segmented`, `cards`, or `list`) or `RadioInput` (`src/components/ui/radioGroup.tsx`); `radioUsage.test.ts` fails on a raw `<input type="radio">` elsewhere in React components.
+- **Toggle / preset groups:** use `ToggleGroup` (`src/components/ui/toggleGroup.tsx`) for `role="group"` + `aria-pressed` preset and scenario pill bars.
+- **Disclosures:** every React `<details>` block uses `Disclosure` (`src/components/ui/disclosure.tsx`, `card`, `muted`, or `plain`); `disclosureUsage.test.ts` fails on a raw `<details>` elsewhere in React components. Static Astro `.astro` pages keep zero-JS native `<details>`.
 
 ### Cards / Preview Frames
 - **Corner Style:** 8px radius, the app's card radius.

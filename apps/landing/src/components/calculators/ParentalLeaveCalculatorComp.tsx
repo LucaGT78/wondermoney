@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
-import { FieldMessage } from "@/components/ui/fieldMessage";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@/components/ui/selectField";
 import {
   PARENTAL_LEAVE_ARRANGEMENTS,
   PARENTAL_LEAVE_EXAMPLE,
@@ -30,32 +29,6 @@ export default function ParentalLeaveCalculatorComp({ locale }: { locale: Lang }
     <ReactTranslationsProvider locale={locale}>
       <ParentalLeaveCalculator />
     </ReactTranslationsProvider>
-  );
-}
-
-function SelectField<T extends string>({
-  id, label, value, options, onChange, help,
-}: {
-  id: string;
-  label: string;
-  value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
-  onChange: (value: T) => void;
-  help?: string;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</label>
-      <Select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value as T)}
-        aria-describedby={help ? `${id}-help` : undefined}
-      >
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </Select>
-      {help && <FieldMessage id={`${id}-help`}>{help}</FieldMessage>}
-    </div>
   );
 }
 

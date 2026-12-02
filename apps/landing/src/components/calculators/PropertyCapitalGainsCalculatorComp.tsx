@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
@@ -128,13 +129,12 @@ function PropertyCapitalGainsCalculator() {
           <fieldset className="space-y-4">
             <legend className="mb-3 text-lg font-semibold">{t(k("sections.income"))}</legend>
             {amountField("otherIncome", true)}
-            <label className="flex items-start gap-3 text-sm font-medium text-foreground">
-              <input
-                type="checkbox"
+            <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-foreground">
+              <Checkbox
                 id="capitalGains-joint"
                 checked={input.joint}
                 onChange={(event) => setInput((current) => ({ ...current, joint: event.target.checked }))}
-                className="mt-1 h-4 w-4"
+                className="mt-1"
               />
               <span>{t(k("fields.joint"))}</span>
             </label>
@@ -144,13 +144,12 @@ function PropertyCapitalGainsCalculator() {
         <div className="border-t border-border pt-5">
           <fieldset className="space-y-4">
             <legend className="mb-3 text-lg font-semibold">{t(k("sections.reinvestment"))}</legend>
-            <label className="flex items-start gap-3 text-sm font-medium text-foreground">
-              <input
-                type="checkbox"
+            <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-foreground">
+              <Checkbox
                 id="capitalGains-ownHome"
                 checked={input.ownPermanentHome}
                 onChange={(event) => setInput((current) => ({ ...current, ownPermanentHome: event.target.checked }))}
-                className="mt-1 h-4 w-4"
+                className="mt-1"
               />
               <span>{t(k("fields.ownHome"))}</span>
             </label>

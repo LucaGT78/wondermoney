@@ -5,8 +5,12 @@
 // indexed offers from OMIE's prices, it loads the monthly market data and the suppliers' formulas
 // (data/indexedMarket.ts) the same way, and with a load diagram the quarter-hour prices
 // (public/data/omie-pt-quarter-hours.json) with a fetch.
-import { Check, ChevronDown, CreditCard, Leaf, Link2, Lock, Unlock, UserCheck, Wrench, type LucideIcon } from "lucide-react";
+import { CreditCard, Leaf, Link2, Lock, Unlock, UserCheck, Wrench, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Checkbox, ToggleChip } from "@/components/ui/checkbox";
+import { Disclosure } from "@/components/ui/disclosure";
+import { RadioGroup, RadioInput } from "@/components/ui/radioGroup";
+import { ToggleGroup } from "@/components/ui/toggleGroup";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorNextSteps from "./CalculatorNextSteps";
 import ElectricityInvoiceUpload from "./ElectricityInvoiceUpload";
@@ -236,7 +240,6 @@ const KWH_PRESETS = [100, 200, 300, 400, 600] as const;
 
 const summaryClass =
   "flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-4 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden";
-const chevronClass = "size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none";
 
 
 function ElectricityTariffComparison({
@@ -483,14 +486,13 @@ function ElectricityTariffComparison({
   const optionLabel = (option: TariffOption) => t(k(`options.${option}`));
   const checkbox = (id: string, label: string, checked: boolean, onChange: (value: boolean) => void, help?: string) => (
     <div className="space-y-1">
-      <label htmlFor={id} className="flex items-start gap-2 text-sm text-foreground">
-        <input
+      <label htmlFor={id} className="flex cursor-pointer items-start gap-2 text-sm text-foreground">
+        <Checkbox
           id={id}
-          type="checkbox"
           checked={checked}
           onChange={(event) => onChange(event.currentTarget.checked)}
           aria-describedby={help ? `${id}-help` : undefined}
-          className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="mt-0.5"
         />
         <span>{label}</span>
       </label>
@@ -541,51 +543,34 @@ function ElectricityTariffComparison({
     onChange: (value: V) => void,
     hideLegend = false,
   ) => (
-    <fieldset>
-      <legend className={hideLegend ? "sr-only" : "mb-2 text-sm font-medium text-foreground"}>{legend}</legend>
-      <div className="grid gap-1 rounded-md bg-paper-2 p-1" style={{ gridTemplateColumns: `repeat(${choices.length}, minmax(0, 1fr))` }}>
-        {choices.map((choice) => (
-          <label
-            key={choice.value}
-            className={`flex min-h-9 cursor-pointer items-center justify-center rounded-[4px] px-2 py-1.5 text-center text-sm font-medium leading-tight has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
-              value === choice.value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <input type="radio" name={name} value={choice.value} checked={value === choice.value} onChange={() => onChange(choice.value)} className="sr-only" />
-            {choice.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <RadioGroup
+      name={name}
+      legend={legend}
+      value={value}
+      options={choices}
+      onChange={onChange}
+      variant="segmented"
+      hideLegend={hideLegend}
+    />
   );
   const chip = (id: string, label: string, checked: boolean, onChange: (value: boolean) => void, Icon: LucideIcon) => (
-    <label
-      htmlFor={id}
-      className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 ${
-        checked ? "border-primary bg-primary/10 font-medium text-primary" : "border-input bg-background text-foreground hover:bg-paper-2"
-      }`}
-    >
-      <input id={id} type="checkbox" checked={checked} onChange={(event) => onChange(event.currentTarget.checked)} className="sr-only" />
-      {checked ? <Check aria-hidden="true" className="size-3.5" /> : <Icon aria-hidden="true" className="size-3.5 text-muted-foreground" />}
-      {label}
-    </label>
+    <ToggleChip
+      id={id}
+      label={label}
+      checked={checked}
+      onChange={onChange}
+      icon={<Icon aria-hidden="true" className="size-3.5 text-muted-foreground" />}
+    />
   );
   const presets = (values: readonly number[], current: number, onPick: (value: number) => void, format: (value: number) => string, label: string) => (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
-      {values.map((value) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={current === value}
-          onClick={() => onPick(value)}
-          className={`h-8 rounded-md border px-2.5 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-            current === value ? "border-primary bg-primary/10 text-primary" : "border-input bg-background text-foreground hover:bg-paper-2"
-          }`}
-        >
-          {format(value)}
-        </button>
-      ))}
-    </div>
+    <ToggleGroup
+      ariaLabel={label}
+      value={current}
+      onChange={onPick}
+      size="sm"
+      mono
+      options={values.map((value) => ({ value, label: format(value) }))}
+    />
   );
   const periodLabel = (option: TariffOption, index: number) => t(k(`periods.${PERIOD_KEYS[option][index]}`));
   const fromBill = consumption && "fromBill" in consumption ? consumption.fromBill : undefined;
@@ -859,12 +844,13 @@ function ElectricityTariffComparison({
         />
 
 
-        <details className="group rounded-card border border-border bg-background" open={form.myTariffOn || undefined}>
-          <summary className={summaryClass}>
-            <span>{t(k("myTariff.title"))}</span>
-            <ChevronDown aria-hidden="true" className={chevronClass} />
-          </summary>
-          <div className="space-y-4 border-t border-border px-6 py-5">
+        <Disclosure
+          variant="card"
+          open={form.myTariffOn || undefined}
+          summary={t(k("myTariff.title"))}
+          summaryClassName={summaryClass}
+          contentClassName="space-y-4 border-t border-border px-6 py-5"
+        >
             <p className="text-sm text-ink-2">{t(k("myTariff.intro"))}</p>
             {checkbox("tariff-mine", t(k("myTariff.toggle")), form.myTariffOn, (value) => update("myTariffOn", value))}
             {form.myTariffOn && (
@@ -898,18 +884,19 @@ function ElectricityTariffComparison({
                 <p className="text-xs text-muted-foreground">{t(k("myTariff.help"), { option: optionLabel(form.option) })}</p>
               </fieldset>
             )}
-          </div>
-        </details>
+        </Disclosure>
 
-        <details className="group rounded-card border border-border bg-background">
-          <summary className={summaryClass}>
-            <span>
+        <Disclosure
+          variant="card"
+          summary={
+            <>
               {t(k("filters.title"))}
               <span className="sr-only"> {t(k("filters.summary"))}</span>
-            </span>
-            <ChevronDown aria-hidden="true" className={chevronClass} />
-          </summary>
-          <div className="space-y-5 border-t border-border px-6 py-5">
+            </>
+          }
+          summaryClassName={summaryClass}
+          contentClassName="space-y-5 border-t border-border px-6 py-5"
+        >
             {select(
               "tariff-sort",
               t(k("filters.sortBy")),
@@ -928,8 +915,7 @@ function ElectricityTariffComparison({
             {checkbox("tariff-refunds", t(k("filters.includeRefunds")), form.includeRefunds, (value) => update("includeRefunds", value), t(k("filters.includeRefundsHelp")))}
             {checkbox("tariff-einvoice", t(k("filters.eInvoice")), form.filters.allowEInvoice, (value) => updateFilter("allowEInvoice", value))}
             {checkbox("tariff-dual", t(k("filters.includeDual")), form.includeDual, (value) => update("includeDual", value), t(k("filters.includeDualHelp")))}
-          </div>
-        </details>
+        </Disclosure>
       </form>
 
       <div className="min-w-0">
@@ -1022,15 +1008,14 @@ function IndexedChoiceField({
         {t(k("indexed.legend"))}
       </p>
       {choices.map((choice) => (
-        <label key={choice.value} className="flex items-start gap-2 text-sm text-foreground">
-          <input
-            type="radio"
+        <label key={choice.value} className="flex cursor-pointer items-start gap-2 text-sm text-foreground">
+          <RadioInput
             name="tariff-indexed"
             value={choice.value}
             checked={value === choice.value}
             onChange={() => onChange(choice.value)}
             aria-describedby="tariff-indexed-help"
-            className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-0.5"
           />
           <span>{choice.label}</span>
         </label>

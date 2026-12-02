@@ -1,5 +1,5 @@
 import NumericInput from "./NumericInput";
-import { FieldMessage } from "@/components/ui/fieldMessage";
+import { Field, fieldDescribedBy } from "@/components/ui/field";
 
 interface Props {
   label: string;
@@ -31,15 +31,10 @@ export default function CalculatorInput({
   error,
   id,
 }: Props) {
-  const helpId = helpText ? `${id}-help` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [errorId, helpId].filter(Boolean).join(" ") || undefined;
+  const { describedBy } = fieldDescribedBy(id, { error, help: helpText });
 
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">
-        {label}
-      </label>
+    <Field id={id} label={label} help={helpText} error={error}>
       <NumericInput
         id={id}
         value={value}
@@ -52,14 +47,6 @@ export default function CalculatorInput({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
       />
-      {error && (
-        <FieldMessage tone="error" id={errorId}>
-          {error}
-        </FieldMessage>
-      )}
-      {helpText && (
-        <FieldMessage id={helpId}>{helpText}</FieldMessage>
-      )}
-    </div>
+    </Field>
   );
 }

@@ -5,7 +5,7 @@ import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import { FieldMessage } from "@/components/ui/fieldMessage";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@/components/ui/selectField";
 import {
 	PORTA65_EXAMPLE,
 	PORTA65_INPUT_LIMITS,
@@ -40,43 +40,6 @@ const STATUS_STYLE: Record<Porta65ConditionStatus, { Icon: typeof Check; classNa
 	warning: { Icon: AlertTriangle, className: "text-warning-text" },
 	check: { Icon: CircleHelp, className: "text-muted-foreground" },
 };
-
-function SelectField<T extends string>({
-	id,
-	label,
-	value,
-	options,
-	onChange,
-	help,
-}: {
-	id: string;
-	label: string;
-	value: T;
-	options: ReadonlyArray<{ value: T; label: string }>;
-	onChange: (value: T) => void;
-	help?: string;
-}) {
-	return (
-		<div className="space-y-1.5">
-			<label htmlFor={id} className="block text-sm font-medium text-foreground">
-				{label}
-			</label>
-			<Select
-				id={id}
-				value={value}
-				onChange={(event) => onChange(event.currentTarget.value as T)}
-				aria-describedby={help ? `${id}-help` : undefined}
-			>
-				{options.map((option) => (
-					<option key={option.value} value={option.value}>
-						{option.label}
-					</option>
-				))}
-			</Select>
-			{help && <FieldMessage id={`${id}-help`}>{help}</FieldMessage>}
-		</div>
-	);
-}
 
 /** The municipality list with the manual entry at the top of the alphabetical order. */
 const MANUAL = "";

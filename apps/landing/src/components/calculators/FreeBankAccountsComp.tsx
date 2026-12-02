@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   filterFreeAccounts,
   groupFreeAccounts,
@@ -43,15 +44,14 @@ function FreeBankAccounts() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-foreground">
-          <input
-            type="checkbox"
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-foreground">
+          <Checkbox
             checked={twoHoldersOnly}
             onChange={(event) => {
               setTouched(true);
               setTwoHoldersOnly(event.currentTarget.checked);
             }}
-            className="h-5 w-5 rounded border-input accent-primary"
+            className="h-5 w-5"
           />
           {t(k("filters.twoHolders"))}
         </label>

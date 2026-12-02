@@ -14,6 +14,7 @@ import {
 import { useTranslations } from "@/lib/reactTranslations";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import { Disclosure } from "@/components/ui/disclosure";
 import {
   FIRE_MAX_YEARS,
   FIRE_RETURN_MAX,
@@ -312,29 +313,32 @@ function FireCalculatorContent() {
             </ResponsiveContainer>
           </div>
 
-          <details className="mt-4">
-            <summary className="cursor-pointer text-sm font-medium text-foreground">{t(k("tableToggle"))}</summary>
-            <div className="mt-3 max-h-80 overflow-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="sticky top-0 bg-background">
-                  <tr className="border-b border-border text-muted-foreground">
-                    <th scope="col" className="py-2 pr-4 font-normal">{t(k("chartYear"))}</th>
-                    <th scope="col" className="py-2 pr-4 text-right font-normal">{t(k("chartAssets"))}</th>
-                    <th scope="col" className="py-2 text-right font-normal">{t(k("chartContributed"))}</th>
+          <Disclosure
+            variant="plain"
+            className="mt-4"
+            summary={t(k("tableToggle"))}
+            summaryClassName="text-foreground"
+            contentClassName="mt-3 max-h-80 overflow-auto"
+          >
+            <table className="w-full text-left text-sm">
+              <thead className="sticky top-0 bg-background">
+                <tr className="border-b border-border text-muted-foreground">
+                  <th scope="col" className="py-2 pr-4 font-normal">{t(k("chartYear"))}</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-normal">{t(k("chartAssets"))}</th>
+                  <th scope="col" className="py-2 text-right font-normal">{t(k("chartContributed"))}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.path.map((point) => (
+                  <tr key={point.year} className="border-b border-border-2">
+                    <td className="py-1.5 pr-4 font-mono">{point.year}</td>
+                    <td className="py-1.5 pr-4 text-right font-mono">{money(point.assets)}</td>
+                    <td className="py-1.5 text-right font-mono">{money(point.contributed)}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {result.path.map((point) => (
-                    <tr key={point.year} className="border-b border-border-2">
-                      <td className="py-1.5 pr-4 font-mono">{point.year}</td>
-                      <td className="py-1.5 pr-4 text-right font-mono">{money(point.assets)}</td>
-                      <td className="py-1.5 text-right font-mono">{money(point.contributed)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
+                ))}
+              </tbody>
+            </table>
+          </Disclosure>
         </div>
       )}
     </div>

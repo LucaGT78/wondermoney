@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslations } from "@/lib/reactTranslations";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
@@ -122,14 +123,12 @@ function SavingsRateCalculatorContent() {
         <div className="space-y-1.5">
           <label
             htmlFor="includeDuodecimos"
-            className="flex items-center gap-2 text-sm font-medium text-foreground"
+            className="flex cursor-pointer items-center gap-2 text-sm font-medium text-foreground"
           >
-            <input
+            <Checkbox
               id="includeDuodecimos"
-              type="checkbox"
               checked={includeDuodecimos}
               onChange={(e) => setIncludeDuodecimos(e.target.checked)}
-              className="h-4 w-4 rounded border-border text-primary focus:ring-ring"
             />
             {t("tools.savingsRate.includeDuodecimos")}
           </label>
