@@ -46,6 +46,14 @@ export function buildChildcareGuide(locale: Lang) {
 	const firstMonthDate = `${result.year}-${String(firstMonth.month).padStart(2, "0")}-01`;
 	const values = {
 		year: String(result.year),
+	const monthRef = (year: number, month: number) =>
+		formatMonthYear(locale, new Date(Date.UTC(year, month - 1, 1)));
+	const firstMonthDate = `${firstMonth.year}-${String(firstMonth.month).padStart(2, "0")}-01`;
+	const values = {
+		year: String(CHILDCARE_2026.year),
+		// The twelve months run from the start month: the window is the first year of attendance.
+		from: monthRef(result.from.year, result.from.month),
+		to: monthRef(result.to.year, result.to.month),
 		quoted: money(result.quotedCents),
 		monthly: money(result.monthlyCents),
 		support: money(result.supportCents),
@@ -73,6 +81,8 @@ export function buildChildcareGuide(locale: Lang) {
 
 	// The example's year: what the creche asks, the first month as the creche bills it, and what
 	// the twelve months come to.
+	// The example's first year of attendance: what the creche asks, the first month as the creche
+	// bills it, and what the twelve months from the start month come to.
 	const flow: GuideFigure[] = [
 		{ label: tool("fields.quote"), value: values.quoted, icon: Receipt },
 		{

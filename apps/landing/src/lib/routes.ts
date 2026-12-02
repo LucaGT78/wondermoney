@@ -797,6 +797,13 @@ const ROUTE_SLUGS = {
 		fr: "calculateur-conge-parental-portugal",
 		de: "elternzeit-rechner-portugal",
 		it: "calcolatore-congedo-parentale-portogallo",
+	toolChildcare: {
+		pt: "simulador-custo-creche",
+		en: "childcare-cost-calculator",
+		es: "calculadora-coste-guarderia-portugal",
+		fr: "calculateur-cout-creche-portugal",
+		de: "kita-kosten-rechner-portugal",
+		it: "calcolatore-costo-asilo-nido-portogallo",
 	},
 	pagePersonalFinanceApp: {
 	
@@ -1486,6 +1493,10 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	"family-allowance-calculator": "toolFamilyAllowance",
 	"abono-de-familia": "toolFamilyAllowance",
 	"abono-familia": "toolFamilyAllowance",
+	toolchildcare: "toolChildcare",
+	"childcare-costs": "toolChildcare",
+	"custo-da-creche": "toolChildcare",
+	"creche-gratuita": "toolChildcare",
 }
 
 function normalizeRouteLookupKey(value: string): string {

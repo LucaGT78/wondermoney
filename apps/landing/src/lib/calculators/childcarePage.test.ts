@@ -106,6 +106,11 @@ describe("localized childcare tool page", () => {
   });
 
   it("names the monthly fee, the support and the year's total in every locale", () => {
+      expect(copy.result.assumptions, lang).toContain("{{ageLimit}}");
+    }
+  });
+
+  it("names the monthly fee, the saving and the first year's total in every locale", () => {
     for (const lang of SUPPORTED_LANGS) {
       const copy = localeCopy(lang, "src");
       expect(copy.result.monthly, lang).toMatch(/\S/);
@@ -114,7 +119,24 @@ describe("localized childcare tool page", () => {
       expect(copy.result.inCoveredCreche, lang).toContain("{{covered}}");
       expect(copy.result.inCoveredCreche, lang).toContain("{{quoted}}");
       expect(copy.result.eligibility.incomeTooHigh, lang).toContain("{{cf}}");
+      // The twelve months run from the start month, so the total names its window, never a year.
+      expect(copy.result.yearTotal, lang).toContain("{{from}}");
+      expect(copy.result.yearTotal, lang).toContain("{{to}}");
+      expect(copy.result.inCoveredCreche, lang).toContain("{{covered}}");
+      expect(copy.result.inCoveredCreche, lang).toContain("{{quoted}}");
+      expect(copy.guide.example, lang).toContain("{{from}}");
       expect(copy.nextStepCta, lang).toMatch(/\S/);
+    }
+  });
+
+  it("keeps only the two cases a creche today can be in", () => {
+    for (const lang of SUPPORTED_LANGS) {
+      const eligibility = localeCopy(lang, "src").result.eligibility;
+      expect(Object.keys(eligibility).sort(), lang).toEqual(["bornFrom2021", "noAgreement"]);
+      // No band label is passed to these sentences, so none may hold a placeholder the page cannot fill.
+      expect(eligibility.bornFrom2021, lang).not.toContain("{{escalao}}");
+      expect(eligibility.bornFrom2021, lang).not.toContain("{{cf}}");
+      expect(eligibility.noAgreement, lang).not.toContain("{{escalao}}");
     }
   });
 

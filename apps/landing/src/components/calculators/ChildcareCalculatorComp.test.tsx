@@ -28,6 +28,8 @@ it("shows the example: a private creche, a mid-month start and the age limit ins
   expect(screen.getByText("€68.66")).toBeTruthy();
   expect(screen.getByText("Billed for 13 of its 28 days")).toBeTruthy();
   expect(screen.getByText("Billed for 11 of its 30 days")).toBeTruthy();
+  expect(screen.getByText("Billed for 13 of the month's 28 days")).toBeTruthy();
+  expect(screen.getByText("Billed for 11 of the month's 30 days")).toBeTruthy();
   expect(screen.getByText(/This creche is not in the programme/)).toBeTruthy();
   // The child was born after 1 September 2021, so a covered creche would charge nothing.
   expect(screen.getByText(/would pay €0\.00 a month instead of €450\.00/)).toBeTruthy();
@@ -60,6 +62,20 @@ it("bills the whole month when the creche does", () => {
   // February and April are billed whole: 450,00 € × 3 months.
   expect(screen.getByText("€1,350.00")).toBeTruthy();
   expect(screen.queryByText("Billed for 13 of its 28 days")).toBeNull();
+  expect(screen.queryByText("Billed for 13 of the month's 28 days")).toBeNull();
+});
+
+it("totals the twelve months from the start month, across the new year", () => {
+  render(<ChildcareCalculatorComp locale="en" />);
+
+  fireEvent.change(screen.getByLabelText("Child's date of birth"), { target: { value: "2025-01-15" } });
+  fireEvent.change(screen.getByLabelText("First day at the creche"), { target: { value: "2026-09-01" } });
+
+  // September 2026 to August 2027: the whole fee twelve times, not the four months of a civil year.
+  expect(screen.getByText("In the creche's first year, Sept 2026 to Aug 2027")).toBeTruthy();
+  expect(screen.getByText("€5,400.00")).toBeTruthy();
+  expect(screen.getByText("Average a month over that first year")).toBeTruthy();
+  expect(screen.getByText("The creche's twelve months")).toBeTruthy();
 });
 
 it("refuses a date outside the year its tables cover", () => {

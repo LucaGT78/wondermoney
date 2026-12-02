@@ -7128,6 +7128,9 @@ self.__WM_TRANSLATIONS__.fr = {
       "nextStepCta": "Intégrez l'IRS dans votre budget"
     },
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> feat/childcare-costs
     "childcare": {
       "title": "Calculateur du coût de la crèche",
       "shortName": "Coût de la crèche",
@@ -7149,11 +7152,19 @@ self.__WM_TRANSLATIONS__.fr = {
         "quote": "La mensualité annoncée par la crèche, avant toute aide. Laissez de côté les couches, le transport et les activités facultatives.",
         "coverage": "Une crèche couverte est une crèche de la rede solidária avec un accord de coopération, ou une crèche privée de la bolsa de creches aderentes.",
         "birthDate": "Elle décide et de la limite d'âge et du test de revenus : un enfant né à partir du 1er septembre 2021 est couvert, quel que soit le revenu du foyer.",
+<<<<<<< HEAD
         "startDate": "Le premier jour de fréquentation, en {{year}}. Un début en milieu de mois est facturé au nombre de jours fréquentés.",
         "partMonth": "La loi ne fixe aucune règle pour un mois incomplet : la crèche facture les jours fréquentés ou le mois entier.",
         "income": "Le revenu du foyer par mois, déjà net des impôts qui le forment, jusqu'à {{incomeLimit}}.",
         "householdSize": "Les personnes qui partagent le revenu, jusqu'à {{people}} : le test de revenus le divise par elles.",
         "housing": "Le loyer ou la mensualité du logement par mois, que le test de revenus déduit jusqu'au salaire minimum ({{rmmg}})."
+=======
+        "startDate": "Le premier jour de fréquentation, en {{year}}. Un début en milieu de mois est facturé au nombre de jours fréquentés, et les douze mois se comptent à partir du mois où la crèche commence.",
+        "partMonth": "La loi ne fixe aucune règle pour un mois incomplet : la crèche facture les jours fréquentés ou le mois entier.",
+        "income": "Le revenu du foyer par mois, déjà net des impôts qui le forment, jusqu'à {{incomeLimit}}.",
+        "householdSize": "Les personnes qui partagent le revenu, jusqu'à {{people}} : le test de revenus le divise par elles.",
+        "housing": "Le loyer ou la mensualité du logement par mois. L'estimation le déduit jusqu'au salaire minimum ({{rmmg}}), et jamais plus que le revenu que vous indiquez."
+>>>>>>> feat/childcare-costs
       },
       "coverageOptions": {
         "programme": "Oui, elle fait partie du programme",
@@ -7176,9 +7187,15 @@ self.__WM_TRANSLATIONS__.fr = {
       },
       "result": {
         "monthly": "Vous payez par mois",
+<<<<<<< HEAD
         "support": "Ce que l'aide vous fait économiser par mois",
         "yearTotal": "La première année, {{year}}",
         "yearAverage": "Moyenne par mois en {{year}}",
+=======
+        "support": "Ce que vous économisez par mois",
+        "yearTotal": "La première année de crèche, de {{from}} à {{to}}",
+        "yearAverage": "Moyenne par mois sur cette première année",
+>>>>>>> feat/childcare-costs
         "escalao": "Tranche de revenu",
         "escaloes": {
           "1": "Tranche 1",
@@ -7191,21 +7208,35 @@ self.__WM_TRANSLATIONS__.fr = {
         "familyShare": "Comparticipação familiar de votre tranche",
         "eligibilityTitle": "Y avez-vous droit ?",
         "eligibility": {
+<<<<<<< HEAD
           "bornFrom2021": "Votre enfant est né à partir du 1er septembre 2021 : le programme de gratuité couvre toute la mensualité, quel que soit le revenu du foyer (Portaria n.º 198/2022, article 2.º).",
           "incomeBand": "Votre enfant est né avant le 1er septembre 2021 et le foyer se situe dans l'une des deux premières tranches de revenu : le programme couvre toute la mensualité.",
           "incomeTooHigh": "Votre enfant est né avant le 1er septembre 2021 et le foyer est dans la {{escalao}} : vous payez la comparticipação familiar de {{cf}} par mois et non toute la mensualité.",
+=======
+          "bornFrom2021": "Votre enfant est né à partir du 1er septembre 2021 : le programme de gratuité couvre toute la mensualité, quel que soit le revenu du foyer (Portaria n.º 198/2022, article 2.º). Une crèche accueille les enfants jusqu'à {{ageLimit}} ans : tout enfant en crèche aujourd'hui est donc né après cette date et le test de revenus ne décide plus rien.",
+>>>>>>> feat/childcare-costs
           "noAgreement": "Cette crèche ne fait pas partie du programme : vous payez ce qu'elle demande, l'aide ne suit pas l'enfant dans une crèche hors du programme."
         },
         "inCoveredCreche": "Dans une crèche couverte, ce foyer paierait {{covered}} par mois au lieu de {{quoted}}.",
         "coveredMonthly": "Dans une crèche couverte",
+<<<<<<< HEAD
         "monthsTitle": "Les douze mois de {{year}}",
         "monthPartial": "Facturé pour {{days}} de ses {{total}} jours",
         "assumptions": "L'estimation prend {{income}} par mois, en déduit {{deductible}} de logement et divise par {{people}} personnes : {{rc}} par personne. Elle applique le pourcentage de la tranche et arrête la crèche en {{ageLimitMonth}}, l'âge jusqu'auquel la réponse accueille des enfants, en arrondissant chaque mois au centime.",
+=======
+        "monthsTitle": "Les douze mois de la crèche",
+        "monthPartial": "Facturé pour {{days}} des {{total}} jours du mois",
+        "assumptions": "L'estimation part de {{income}} par mois, en déduit {{deductible}} de loyer ou de mensualité — jamais plus que le revenu ni que le salaire minimum — et divise le reste par {{people}} personnes : {{rc}} par personne. Elle applique ensuite le pourcentage de la tranche et arrête la crèche en {{ageLimitMonth}}, le mois des {{ageLimit}} ans de l'enfant. Chaque mois est arrondi au centime.",
+>>>>>>> feat/childcare-costs
         "coverage": "Estimation de la mensualité de la crèche, avec les tables de la comparticipação familiar de 2026 et les {{stateValue}} par mois que l'État paie pour une place gratuite. Ni conseil fiscal ni conseil juridique."
       },
       "guide": {
         "exampleTitle": "Exemple concret",
+<<<<<<< HEAD
         "example": "La crèche demande {{quoted}} par mois et l'enfant commence en {{startMonth}} : {{firstMonthCost}} pour les {{firstMonthDays}} de ses {{firstMonthDaysInMonth}} jours. Dès le mois suivant, la mensualité est de {{monthly}} et s'arrête en {{ageLimitMonth}}, le mois du troisième anniversaire. Sur {{year}}, la mensualité totalise {{total}} — une moyenne de {{average}} par mois — et l'aide vous fait économiser {{support}} par mois.",
+=======
+        "example": "La crèche demande {{quoted}} par mois et l'enfant commence en {{startMonth}} : {{firstMonthCost}} pour les {{firstMonthDays}} des {{firstMonthDaysInMonth}} jours de ce mois. Dès le mois suivant, la mensualité est de {{monthly}} et s'arrête en {{ageLimitMonth}}, le mois du troisième anniversaire. Sur la première année de crèche, de {{from}} à {{to}}, la mensualité totalise {{total}} — une moyenne de {{average}} par mois — et l'aide vous fait économiser {{support}} par mois.",
+>>>>>>> feat/childcare-costs
         "breakdownCaption": "Ce que vous payez, ce que l'aide vous fait économiser, la comparticipação familiar de votre tranche et ce qu'une crèche couverte vous facturerait.",
         "methodTitle": "Comment c'est calculé",
         "formulasLabel": "Formules",
@@ -7218,12 +7249,21 @@ self.__WM_TRANSLATIONS__.fr = {
           "ageLimit": "Limite d'âge"
         },
         "method": {
+<<<<<<< HEAD
           "perCapita": "Le revenu du foyer moins ses dépenses fixes, divisé par les personnes qui le partagent : {{income}} moins {{deductible}}, divisé par {{people}}, donne {{rc}} par personne. Les dépenses que la règle déduit sont les impôts qui forment le revenu net, le loyer ou la mensualité du logement, le transport et la santé ; l'estimation part du revenu déjà net, déduit le loyer que vous indiquez et plafonne cette déduction au salaire minimum ({{rmmg}}).",
           "band": "Le plafond de chaque tranche est une part du salaire minimum : jusqu'à 30 %, 50 %, 70 %, 100 % et 150 % de celui-ci, et une sixième tranche ouverte au-dessus. Avec {{rc}} par personne, ce foyer se situe dans la {{escalao}}.",
           "familyShare": "Le pourcentage de la crèche s'applique au revenu par personne : {{cf}} par mois dans votre tranche. Les pourcentages de la table, que le règlement de chaque crèche peut fixer autrement, sont 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % et 35 %, et la comparticipação ne dépasse jamais la mensualité de la crèche (n.os 11.1.1 et 11.1.2 du Regulamento annexé à la Portaria n.º 196-A/2015).",
           "free": "Depuis le 1er septembre 2021, le programme couvre tous les enfants nés à partir de cette date, quel que soit le revenu du foyer, dans les crèches de la rede solidária et dans les privées qui ont rejoint la bolsa de creches aderentes ; un enfant né avant n'est couvert que dans les deux premières tranches. L'État paie à la crèche {{stateValue}} par mois pour une place gratuite, et la famille ne paie rien de la mensualité : seulement les activités facultatives, les couches, les uniformes, le transport et une caution de 25 euros au plus.",
           "months": "La première année, ce sont les douze mois de l'année civile où la crèche commence : rien avant le premier jour, les jours fréquentés d'un mois incomplet quand la crèche les facture, puis la mensualité entière. Le total de l'année additionne ces mois et la moyenne le divise par douze.",
           "ageLimit": "La crèche accueille les enfants jusqu'à 3 ans : l'estimation arrête donc la fréquentation en {{ageLimitMonth}} et compte ce mois jusqu'à la veille de l'anniversaire. Une crèche qui garde l'enfant jusqu'à la fin de cette année scolaire facture la même mensualité pour les mois en plus."
+=======
+          "perCapita": "Le revenu du foyer moins ses dépenses fixes, divisé par les personnes qui le partagent : {{income}} moins {{deductible}}, divisé par {{people}}, donne {{rc}} par personne. Les dépenses que la règle déduit sont les impôts qui forment le revenu net, le loyer ou la mensualité du logement, le transport et la santé ; l'estimation part du revenu déjà net, déduit le loyer que vous indiquez et ne déduit jamais plus que le revenu ni que le salaire minimum ({{rmmg}}).",
+          "band": "Le plafond de chaque tranche est une part du salaire minimum : jusqu'à 30 %, 50 %, 70 %, 100 % et 150 % de celui-ci, et une sixième tranche ouverte au-dessus. Avec {{rc}} par personne, ce foyer se situe dans la {{escalao}}.",
+          "familyShare": "Le pourcentage de la crèche s'applique au revenu par personne : {{cf}} par mois dans votre tranche. Les pourcentages de la table, que le règlement de chaque crèche peut fixer autrement, sont 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % et 35 %. L'estimation ne facture jamais plus que la mensualité de la crèche elle-même.",
+          "free": "Depuis le 1er septembre 2021, le programme couvre tous les enfants nés à partir de cette date, quel que soit le revenu du foyer, dans les crèches de la rede solidária et dans les privées qui ont rejoint la bolsa de creches aderentes ; un enfant né avant n'est couvert que dans les deux premières tranches. L'État paie à la crèche {{stateValue}} par mois pour une place gratuite et la famille ne paie rien de la mensualité. Dans la rede solidária, la Portaria n.º 198/2022 ne laisse de côté que les activités facultatives et les uniformes ; dans les crèches privées adhérentes, la Portaria n.º 305/2022 laisse aussi de côté les couches, le transport et une caution de 25 euros au plus.",
+          "months": "La première année, ce sont les douze mois comptés à partir du mois où la crèche commence, et non l'année civile : rien avant le premier jour, les jours fréquentés d'un mois incomplet quand la crèche les facture, puis la mensualité entière. Un mois incomplet divise la mensualité par les jours du calendrier du mois. Le total additionne ces douze mois et la moyenne le divise par douze.",
+          "ageLimit": "La crèche accueille les enfants jusqu'à 3 ans : l'estimation arrête donc la fréquentation en {{ageLimitMonth}} et compte ce mois jusqu'à la veille de l'anniversaire."
+>>>>>>> feat/childcare-costs
         },
         "scopeTitle": "Ce que l'estimation couvre",
         "scopeSupportedTerm": "Couvert",
@@ -7231,7 +7271,11 @@ self.__WM_TRANSLATIONS__.fr = {
         "scopeUnsupportedTerm": "Hors de l'estimation",
         "scopeUnsupportedBody": "La déduction fiscale des frais d'éducation, la réduction pour un deuxième enfant dans la même crèche, les pourcentages du règlement de chaque crèche, les repas et les extras qu'elle facture, la caution, le transport, les couches, les régimes régionaux des Açores et de Madère et la liste d'attente. Ni conseil fiscal ni conseil juridique.",
         "incomeTestTitle": "Le test de revenus",
+<<<<<<< HEAD
         "incomeTest": "Il ne décide de rien pour un enfant né avant le 1er septembre 2021. La crèche accueille les enfants jusqu'à 3 ans : tout enfant qui y est aujourd'hui est né après cette date et ne paie rien dans une crèche couverte. Les tranches disent toujours ce qu'une crèche couverte facture à un foyer que le test couvrait, et l'estimation place le prix d'une crèche privée à côté.",
+=======
+        "incomeTest": "Il ne décide quelque chose que pour un enfant né avant le 1er septembre 2021. La crèche accueille les enfants jusqu'à 3 ans : tout enfant qui y est aujourd'hui est né après cette date et ne paie rien dans une crèche couverte. La tranche est tout de même calculée, car c'est elle qui fixe la comparticipação familiar qu'une crèche hors du programme facturerait, et l'estimation la place à côté du prix de la crèche.",
+>>>>>>> feat/childcare-costs
         "sourcesTitle": "Sources",
         "sourceGratuitude": "Portaria n.º 198/2022 : la gratuité et ce qu'elle couvre",
         "sourceAdherent": "Portaria n.º 305/2022 : les crèches privées et la bolsa de creches aderentes",
@@ -7247,6 +7291,7 @@ self.__WM_TRANSLATIONS__.fr = {
       "nextStepHeadline": "De la crèche au budget du mois",
       "nextStepDescription": "Portez le coût net dans le budget familial de WonderMoney et voyez ce qui reste après toutes les dépenses.",
       "nextStepCta": "Ouvrir le budget familial"
+<<<<<<< HEAD
     },
 =======
 >>>>>>> feat/parental-leave-income
@@ -7628,6 +7673,8 @@ self.__WM_TRANSLATIONS__.fr = {
       "nextStepCta": "Ouvrir le budget familial"
 =======
 >>>>>>> feat/parental-leave-income
+=======
+>>>>>>> feat/childcare-costs
     }
   },
   "resources": {
