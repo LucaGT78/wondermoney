@@ -5,7 +5,7 @@
  * The figures are the ones the annual return (Modelo 3) applies to the income of 2026, delivered
  * in 2027. Every rule below was read on the Portal das Finanças' consolidated CIRS on 2026-12-01
  * (see IRS_ANNUAL_SOURCE_URLS), and the IAS is the 2026 one (Portaria n.º 480-A/2025/1, de 30 de
- * dezembro, EUR 537,13; the constant lives in unemploymentBenefit.ts):
+ * dezembro, EUR 537,13; the constant lives in data/ias.ts):
  *
  * 1. Rendimento coletável = gross employment income − specific deduction (art. 25.º: 8,54 × IAS,
  *    or the Social Security contributions when higher) − the minimum-existence abatement
@@ -35,14 +35,18 @@
  *    may opt at all is art. 13.º, n.º 2 to 4 and n.º 8, art. 14.º, n.º 2 and art. 59.º, n.º 2: see
  *    jointFilingAvailable.
  *
- * Not supported, and said on the page: IRS Jovem, category B and other income, pensions, the
+ * IRS Jovem (2026, reviewed 2026-12-02): arts. 12.º-B and 22.º exempt the eligible share of
+ * each holder's gross category A income, capped at 55 IAS, but retain it without deductions
+ * for progression. The average rate on taxable plus exempt income applies only to taxable income.
+ * Eligibility, income-year bands and official references are in irsJovem.ts.
+ *
+ * Not supported, and said on the page: category B and other income, pensions, the
  * regional parliaments' rates, the disability and ascendant deductions, the EUR 300 for a dependant
  * in shared custody (art. 78.º-A, n.º 1 b)), PPR, donations and the other tax benefits of art. 78.º,
  * n.º 1 k), the payments on account on other income, the expenses a dependant holds in their own
  * NIF (the page asks for them split half to each holder), and the withholding tables themselves
  * (payroll.ts). The engine takes the year's tables as one object, a filing mode and per-holder
- * inputs, so a later year or IRS Jovem (a per-holder exempt part, already carried by
- * holderShare) needs no new formulas.
+ * inputs, including each holder's own IRS Jovem election.
  */
 
 import {
@@ -50,7 +54,8 @@ import {
   annualBracketTaxCents,
   specificDeductionCents,
 } from "./payroll";
-import { IAS_2026_CENTS } from "./unemploymentBenefit";
+import { IAS_2026_CENTS } from "./data/ias";
+import { irsJovemExemptionCents, validIrsJovem, type IrsJovemInput } from "./irsJovem";
 
 const CIRS = "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages";
 
@@ -329,13 +334,14 @@ export function solidaritySurchargeCents(
 export const IRS_ANNUAL_LIMITS = { amount: 1_000_000, dependants: 10 } as const;
 
 export type IrsAnnualField =
-  | "grossAnnual" | "withholding" | "socialSecurity" | "dependants"
+  | "grossAnnual" | "withholding" | "socialSecurity" | "dependants" | "irsJovem"
   | "generalExpenses" | "health" | "education" | "rent" | "mortgageInterest" | "careHomes" | "alimony" | "invoiceIva";
 /** The fields that hold an amount in euros (the dependants are ages, held apart). */
-export type IrsAnnualAmountField = Exclude<IrsAnnualField, "dependants">;
-type FieldError = "required" | "negative" | "tooLarge" | "whole";
+export type IrsAnnualAmountField = Exclude<IrsAnnualField, "dependants" | "irsJovem">;
+type FieldError = "required" | "negative" | "tooLarge" | "whole" | "ineligible";
 
 export interface IrsAnnualInput {
+  irsJovem?: IrsJovemInput;
   /** Gross employment income of the year, in euros, before the specific deduction. */
   grossAnnual: number;
   /** The IRS actually withheld during the year (retenção na fonte), in euros. */
@@ -382,11 +388,15 @@ export type CappedDeductionField =
   | "generalExpenses" | "health" | "education" | "rent" | "mortgageInterest" | "careHomes" | "invoiceIva";
 
 export interface IrsAnnualResult {
+  /** Gross exempt income, included without deductions for progression (art. 22.º, n.º 7). */
+  exemptCents: number;
+  /** Taxable plus exempt income; determines the average art. 68.º rate. */
+  progressionIncomeCents: number;
   grossCents: number;
   socialSecurityCents: number;
   specificDeductionCents: number;
   minimumExistenceAbatementCents: number;
-  /** Rendimento coletável, the income the brackets are applied to. */
+  /** Rendimento coletável subject to tax, excluding the exempt income used for progression. */
   taxableIncomeCents: number;
   /** Coleta: the art. 68.º brackets on it, before the deductions from tax. */
   coletaCents: number;
@@ -446,6 +456,7 @@ export function validateIrsAnnual(input: IrsAnnualInput): Partial<Record<IrsAnnu
   };
 
   set("grossAnnual", checkIncome(input.grossAnnual));
+  if (input.irsJovem && !validIrsJovem(input.irsJovem)) set("irsJovem", "ineligible");
   for (const field of ["withholding", "socialSecurity"] as const) {
     set(field, checkAmount(input[field]));
   }
@@ -485,6 +496,7 @@ export interface IrsAnnualExpenses {
  * leave of the holder's own gross income for the brackets.
  */
 export interface IrsAnnualHolderShare {
+  readonly exemptCents: number;
   readonly grossCents: number;
   readonly socialSecurityCents: number;
   readonly specificDeductionCents: number;
@@ -526,7 +538,7 @@ function holderShare(
     readonly grossCents: number;
     readonly socialSecurityCents: number;
     readonly withholdingCents: number;
-    /** A part of the income the law exempts, which never enters the coletável: 0 until #887. */
+    /** Gross income exempt under art. 12.º-B, retained for progression. */
     readonly exemptCents: number;
     readonly expenses: IrsAnnualExpenses;
   },
@@ -534,15 +546,18 @@ function holderShare(
   abatementAvailable: boolean,
 ): IrsAnnualHolderShare {
   // Art. 25.º: the deduction is taken up to the income's amount, never past it.
-  const specificCents = Math.min(holder.grossCents, specificDeductionCents(tables.iasCents, holder.socialSecurityCents));
+  const exemptCents = Math.min(holder.grossCents, Math.max(0, holder.exemptCents));
+  const nonExemptCents = holder.grossCents - exemptCents;
+  const specificCents = Math.min(nonExemptCents, specificDeductionCents(tables.iasCents, holder.socialSecurityCents));
   // Art. 70.º, n.º 4, alínea a): the abatement is lost for every holder once the household's gross
   // income passes 2,2 × 14 × IAS per taxpayer, which is why it is decided for the whole return.
-  const abatementCents = abatementAvailable ? minimumExistenceAbatementCents(holder.grossCents, specificCents, tables) : 0;
+  const abatementCents = abatementAvailable
+    ? Math.min(nonExemptCents - specificCents, minimumExistenceAbatementCents(holder.grossCents, specificCents, tables)) : 0;
   // The exempt part comes off the income, not off the deductions; the gross income still counts for
   // art. 70.º, n.º 4, whose n.º 5, alínea a) counts the income "ainda que isentos ou excluídos".
-  const exemptCents = Number.isFinite(holder.exemptCents) ? Math.max(0, holder.exemptCents) : 0;
   const taxableIncomeCents = Math.max(0, holder.grossCents - exemptCents - specificCents - abatementCents);
   return {
+    exemptCents,
     grossCents: holder.grossCents,
     socialSecurityCents: holder.socialSecurityCents,
     specificDeductionCents: specificCents,
@@ -583,6 +598,10 @@ function settle(options: {
   const specificDeductionCents = sum((holder) => holder.specificDeductionCents);
   const minimumExistenceAbatementCents = sum((holder) => holder.minimumExistenceAbatementCents);
   const taxableIncomeCents = sum((holder) => holder.taxableIncomeCents);
+  const exemptCents = sum((holder) => holder.exemptCents);
+  // Arts. 12.º-B(4), 22.º(4,7): include exempt income without deductions to determine the
+  // average rate, then apply that rate only to the taxable income. Art. 69.º applies afterwards.
+  const progressionIncomeCents = taxableIncomeCents + exemptCents;
   const withholdingCents = sum((holder) => holder.withholdingCents);
   const expenses: IrsAnnualExpenses = {
     generalExpensesCents: sum((holder) => holder.expenses.generalExpensesCents),
@@ -597,10 +616,12 @@ function settle(options: {
 
   // Art. 69.º: in a joint return the brackets and the surcharge take half the couple's income, and
   // what they give is doubled. Every other return sees its own income whole.
-  const bracketIncomeCents = quotient ? Math.round(taxableIncomeCents / 2) : taxableIncomeCents;
+  const bracketIncomeCents = quotient ? Math.round(progressionIncomeCents / 2) : progressionIncomeCents;
+  const taxableQuotientCents = quotient ? Math.round(taxableIncomeCents / 2) : taxableIncomeCents;
   const scale = quotient ? 2 : 1;
   // Art. 68.º alone: the deductions from tax come off this, and art. 68.º-A is added afterwards.
-  const coletaCents = annualBracketTaxCents(bracketIncomeCents) * scale;
+  const coletaCents = progressionIncomeCents > 0
+    ? Math.round(annualBracketTaxCents(bracketIncomeCents) * scale * taxableIncomeCents / progressionIncomeCents) : 0;
 
   const cuts: Array<{ field: CappedDeductionField; requestedCents: number; appliedCents: number }> = [];
   const deductionOf = (
@@ -620,11 +641,11 @@ function settle(options: {
   const educationCents = deductionOf("education", expenses.educationCents, tables.education);
   const rentCents = deductionOf("rent", expenses.rentCents, {
     rateBp: tables.rent.rateBp,
-    limitCents: rentLimitCents(bracketIncomeCents, tables),
+    limitCents: rentLimitCents(taxableQuotientCents, tables),
   });
   const mortgageInterestCents = deductionOf("mortgageInterest", expenses.mortgageInterestCents, {
     rateBp: tables.mortgageInterest.rateBp,
-    limitCents: mortgageInterestLimitCents(bracketIncomeCents, tables),
+    limitCents: mortgageInterestLimitCents(taxableQuotientCents, tables),
   });
   const careHomesCents = deductionOf("careHomes", expenses.careHomesCents, tables.careHomes);
   // Alimony has no cap of its own (art. 83.º-A), so it never appears in the capped lines.
@@ -635,19 +656,21 @@ function settle(options: {
     healthCents + educationCents + rentCents + mortgageInterestCents + careHomesCents + alimonyCents + invoiceCents;
   // Art. 78.º, n.º 7: the cap is the household's, worked out on the income the brackets see (half of
   // the couple's in a joint return) and halved again in a separate one (n.º 14, alínea a)).
-  const householdLimitCents = deductionLimitCents(bracketIncomeCents, dependants, tables);
+  const householdLimitCents = deductionLimitCents(taxableQuotientCents, dependants, tables);
   const limitCents =
     householdLimitCents === null ? null : halvesLimits ? halved(householdLimitCents) : householdLimitCents;
   const cappedCents = limitCents === null ? cappedSumCents : Math.min(cappedSumCents, limitCents);
   const deductionsWantedCents = options.dependantsCents + generalExpensesCents + cappedCents;
   const appliedCents = Math.min(deductionsWantedCents, coletaCents);
   const taxAfterDeductionsCents = coletaCents - appliedCents;
-  const solidarityCents = solidaritySurchargeCents(bracketIncomeCents, tables) * scale;
+  const solidarityCents = solidaritySurchargeCents(taxableQuotientCents, tables) * scale;
   const taxCents = taxAfterDeductionsCents + solidarityCents;
   const balanceCents = taxCents - withholdingCents;
 
   return {
     mode,
+    exemptCents,
+    progressionIncomeCents,
     holders,
     bracketIncomeCents,
     grossCents,
@@ -690,7 +713,7 @@ export function computeIrsAnnual(input: IrsAnnualInput, tables: IrsAnnualTables 
       grossCents: amountCents(input.grossAnnual),
       socialSecurityCents: amountCents(input.socialSecurity),
       withholdingCents: amountCents(input.withholding),
-      exemptCents: 0,
+      exemptCents: input.irsJovem ? irsJovemExemptionCents(amountCents(input.grossAnnual), input.irsJovem.year, 55 * tables.iasCents) : 0,
       expenses: expensesOf(input),
     },
     tables,
@@ -755,12 +778,7 @@ export type IrsAnnualHolderField = (typeof IRS_ANNUAL_HOLDER_AMOUNTS)[number];
 export type IrsAnnualHolderInput = {
   readonly [field in IrsAnnualHolderField]: number;
 } & {
-  /**
-   * A part of the holder's income the law exempts, in euros, which comes off the income before the
-   * specific deduction and never enters the coletável. Nothing in 2026 sets it: IRS Jovem (#887)
-   * will fill it per holder, and the arithmetic below already takes it.
-   */
-  readonly exemptAnnual?: number;
+  readonly irsJovem?: IrsJovemInput;
 };
 
 export interface IrsAnnualCoupleInput {
@@ -785,7 +803,7 @@ export interface IrsAnnualTotals {
 export interface IrsAnnualFiling extends IrsAnnualResult {
   readonly mode: IrsFilingMode;
   readonly holders: readonly IrsAnnualHolderShare[];
-  /** The income the art. 68.º brackets took: the coletável, or half of the couple's (art. 69.º). */
+  /** The art. 68.º rate base, including exempt income; halved for joint filing (art. 69.º). */
   readonly bracketIncomeCents: number;
 }
 
@@ -806,7 +824,7 @@ export interface IrsAnnualComparison {
 }
 
 export interface IrsAnnualCoupleErrors {
-  readonly holders: ReadonlyArray<Partial<Record<IrsAnnualHolderField, FieldError>>>;
+  readonly holders: ReadonlyArray<Partial<Record<IrsAnnualHolderField | "irsJovem", FieldError>>>;
   readonly dependants?: FieldError;
 }
 
@@ -815,8 +833,9 @@ export interface IrsAnnualCoupleErrors {
  * needs nothing filled in) but none may be negative or past the ceiling, and the dependants follow
  * the single-holder rules.
  */
-function holderErrors(holder: IrsAnnualHolderInput): Partial<Record<IrsAnnualHolderField, FieldError>> {
-  const errors: Partial<Record<IrsAnnualHolderField, FieldError>> = {};
+function holderErrors(holder: IrsAnnualHolderInput): Partial<Record<IrsAnnualHolderField | "irsJovem", FieldError>> {
+  const errors: Partial<Record<IrsAnnualHolderField | "irsJovem", FieldError>> = {};
+  if (holder.irsJovem && !validIrsJovem(holder.irsJovem)) errors.irsJovem = "ineligible";
   for (const field of IRS_ANNUAL_HOLDER_AMOUNTS) {
     const error = checkAmount(holder[field]);
     if (error) errors[field] = error;
@@ -877,7 +896,7 @@ export function computeIrsAnnualCouple(
         grossCents: grossCents[index],
         socialSecurityCents: amountCents(holder.socialSecurity),
         withholdingCents: amountCents(holder.withholding),
-        exemptCents: amountCents(holder.exemptAnnual ?? 0),
+        exemptCents: holder.irsJovem ? irsJovemExemptionCents(grossCents[index], holder.irsJovem.year, 55 * tables.iasCents) : 0,
         expenses: expensesOf(holder),
       },
       tables,

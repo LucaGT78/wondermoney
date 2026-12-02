@@ -20,6 +20,8 @@ import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
 import { SelectField } from "@/components/ui/selectField";
+import IrsJovemFields from "./IrsJovemFields";
+import IrsJovemComparison from "./IrsJovemComparison";
 
 const k = (key: string) => `tools.netSalary.${key}`;
 
@@ -39,6 +41,7 @@ function NetSalaryCalculator() {
   const valid = calculation.ok;
   const errors = calculation.ok ? {} : calculation.errors;
   const result = calculation.ok ? calculation.result : null;
+  const standard = computeNetSalary({ ...input, irsJovem: undefined });
 
   useEffect(() => {
     if (input === NET_SALARY_EXAMPLE || !valid || used.current) return;
@@ -99,6 +102,7 @@ function NetSalaryCalculator() {
           onChange={(value) => update("allowances", value)}
           help={t(k("help.allowances"))}
         />
+        <IrsJovemFields id="netSalary-young" value={input.irsJovem} onChange={value => update("irsJovem", value)} />
         <fieldset className="rounded-md bg-muted p-4">
           <legend className="float-left w-full text-sm font-semibold text-foreground">{t(k("fields.mealGroup"))}</legend>
           <div className="clear-left space-y-4 pt-3">
@@ -156,6 +160,8 @@ function NetSalaryCalculator() {
         </div>
         {result && (
           <>
+            {input.irsJovem && standard.ok && <IrsJovemComparison id="netSalary-young" kind="payroll"
+              standardCents={standard.result.monthly.withholdingCents} jovemCents={result.monthly.withholdingCents} />}
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("result.notFinalTax"))}</p>
             <CalculatorNextSteps routeId="toolNetSalary" />
           </>

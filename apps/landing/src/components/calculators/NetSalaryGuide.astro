@@ -4,6 +4,7 @@
 import ToolGuide from "./ToolGuide.astro";
 import GuideFigures from "./GuideFigures.astro";
 import GuideTermList from "./GuideTermList.astro";
+import IrsJovemGuide from "./IrsJovemGuide.astro";
 import { buildNetSalaryGuide } from "./salaryGuides";
 import type { Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
@@ -37,7 +38,7 @@ const sources = [
     <p>{t(k("final"))}</p>
     <h3 class="font-semibold text-foreground">{t(k("unsupportedTitle"))}</h3>
     <ul class="list-disc space-y-2 pl-6">
-      {["unsupportedYouth", "unsupportedDisability", "unsupportedNovember", "unsupportedOther"].map((key) => <li>{t(k(key))}</li>)}
+      {["unsupportedDisability", "unsupportedNovember", "unsupportedOther"].map((key) => <li>{t(k(key))}</li>)}
     </ul>
     <h3 class="font-semibold text-foreground">{t(k("sourcesTitle"))}</h3>
     <ul class="list-disc space-y-2 pl-6">
@@ -49,4 +50,5 @@ const sources = [
     </ul>
     <p class="text-sm">{t(k("reviewed"))}</p>
   </section>
+  <IrsJovemGuide locale={locale} mode="payroll" />
 </ToolGuide>

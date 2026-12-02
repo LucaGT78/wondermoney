@@ -1,0 +1,28 @@
+---
+import { buildIrsJovemGuide } from "./irsJovemGuide";
+import { IRS_JOVEM_SOURCES } from "@/lib/calculators/irsJovem";
+import { appSignupUrl } from "@/lib/appLinks";
+import { getTranslations } from "@/lib/translations";
+import type { Lang } from "@/lib/routes";
+interface Props { locale: Lang; mode: "annual" | "payroll" }
+const { locale, mode } = Astro.props;
+const t = getTranslations(locale);
+const guide = buildIrsJovemGuide(locale, mode);
+const copy = (key: string) => t(`tools.irsJovem.${key}`, guide);
+const sources = mode === "annual"
+  ? [["CIRS · 12.º-B", IRS_JOVEM_SOURCES.eligibility], ["CIRS · 22.º", IRS_JOVEM_SOURCES.progression]]
+  : [["CIRS · 99.º-F", IRS_JOVEM_SOURCES.withholding], ["CIRS · 99.º-C", IRS_JOVEM_SOURCES.allowances], ["AT · 20274/2025", IRS_JOVEM_SOURCES.payrollInstructions]];
+---
+<section>
+  <h2>{copy("guideTitle")}</h2>
+  <p>{copy("eligibility")}</p>
+  <p>{copy(`${mode}Method`)}</p>
+  <p>{copy(`${mode}Example`)}</p>
+  <p class="text-sm">{copy("reviewed")}</p>
+  <ul class="list-disc space-y-2 pl-6">
+    {[...sources, ["AT · IRS Jovem", IRS_JOVEM_SOURCES.leaflet], ["IAS · 2026", IRS_JOVEM_SOURCES.ias]].map(([label, href]) => (
+      <li><a href={href} rel="noopener">{label}</a></li>
+    ))}
+  </ul>
+  <p><a href={appSignupUrl(locale)}>{copy("appLink")}</a></p>
+</section>

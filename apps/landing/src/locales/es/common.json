@@ -4020,7 +4020,8 @@
         "tooSmall": "Introduce un número positivo.",
         "tooLarge": "Introduce un valor de hasta {{max}}.",
         "whole": "Introduce un número entero.",
-        "summary": "Revisa los campos marcados para ver tu estimación."
+        "summary": "Revisa los campos marcados para ver tu estimación.",
+        "ineligible": "Confirma las condiciones e indica una edad de hasta 35 años y un año de ingresos del 1 al 10."
       },
       "result": {
         "netMonthly": "Neto estimado en un mes normal",
@@ -7240,7 +7241,8 @@
         "negative": "Introduce un valor igual o mayor que cero.",
         "tooLarge": "Introduce un valor de hasta {{max}}.",
         "whole": "Introduce un número entero.",
-        "summary": "Revisa los campos marcados para ver la estimación."
+        "summary": "Revisa los campos marcados para ver la estimación.",
+        "ineligible": "Confirma las condiciones e indica una edad de hasta 35 años y un año de ingresos del 1 al 10."
       },
       "result": {
         "specificDeduction": "Deducción específica (8,54 × IAS)",
@@ -7300,7 +7302,7 @@
         "toPay": "Aún por pagar",
         "toReceive": "A devolver",
         "expenseNote": "Los gastos de cada titular cuentan en su declaración, más el 50% de los gastos de los dependientes (artículo 78, n.º 14, letra b)). En la conjunta cuentan todos, una vez, con los límites del hogar, y cada límite es la mitad en cada declaración separada.",
-        "note": "La conjunta divide el rendimiento liquidable del matrimonio por dos, aplica los tramos a esa mitad y multiplica el impuesto por dos (artículo 69). Solo compensa cuando los ingresos son distintos: con ingresos iguales da lo mismo. El tipo adicional de solidaridad sigue la misma mitad (artículo 68-A, n.º 3)."
+        "note": "La tributación conjunta divide por dos los ingresos de la pareja utilizados para determinar el tipo y duplica el impuesto obtenido (artículo 69). Con IRS Jovem, los ingresos exentos cuentan para el tipo, pero solo se grava la parte imponible. Compara los resultados con las exenciones y deducciones de cada titular: salarios brutos iguales no garantizan el mismo resultado. El tipo adicional de solidaridad se aplica a la mitad de la renta imponible (artículo 68-A, n.º 3)."
       },
       "guide": {
         "exampleTitle": "Ejemplo práctico",
@@ -7325,7 +7327,7 @@
         "coupleJointCard": "IRS en una declaración conjunta",
         "coupleDifferenceCard": "Diferencia",
         "methodJointTerm": "El cociente (artículo 69)",
-        "methodJoint": "El artículo 69 divide por dos el rendimiento liquidable del matrimonio, aplica los tramos del artículo 68 a esa mitad y multiplica por dos el impuesto; el tipo adicional de solidaridad sigue la misma mitad (artículo 68-A, n.º 3). Con ingresos iguales da exactamente lo mismo que dos declaraciones separadas.",
+        "methodJoint": "El artículo 69 divide por dos los ingresos de la pareja utilizados para determinar el tipo y duplica el impuesto obtenido. Con IRS Jovem, los ingresos exentos determinan el tipo aplicado solo a la parte imponible. El tipo adicional de solidaridad se aplica a la mitad de la renta imponible (artículo 68-A, n.º 3). Compara la tributación conjunta y separada con los datos reales de ambos: las opciones por IRS Jovem y las deducciones pueden diferir incluso con salarios brutos iguales.",
         "methodSeparateTerm": "Declaraciones separadas (artículos 59 y 78, n.º 14)",
         "methodSeparate": "En el régimen separado cada uno presenta una declaración con sus rendimientos y el 50% de los rendimientos de los dependientes (artículo 59, n.º 1); cada límite que la ley refiere al hogar se reduce a la mitad (artículo 78, n.º 14, letra a)) y los porcentajes se aplican a sus gastos más el 50% de los de los dependientes (letra b)). La deducción por dependientes también es la mitad (n.º 9): 300 € cada uno.",
         "methodEligibilityTerm": "Quién puede optar",
@@ -7336,7 +7338,6 @@
         "coverage": "Cubre uno o dos titulares residentes en Portugal continental con rendimientos del trabajo por cuenta ajena (categoría A) de 2026, presentados en la declaración de 2027, solos o en conjunto, con las deducciones a la cuota que introduzcas y el límite legal de cada una. Las reglas y los valores se revisaron el 1 de diciembre de 2026.",
         "unsupportedCustody": "Los dependientes en custodia compartida, declarados en dos hogares, con el reparto de gastos de los artículos 13, n.º 9, y 78, n.º 10 a 12.",
         "unsupportedTitle": "Qué queda fuera",
-        "unsupportedYouth": "El IRS Jovem y las exenciones para jóvenes.",
         "unsupportedOtherIncome": "Rendimientos de las categorías B, E, F, G y H (recibos verdes, alquileres cobrados, pensiones, plusvalías), los de las regiones autónomas y los de no residentes.",
         "unsupportedDependants": "La deducción por ascendientes que vivan contigo y los 300 € por dependiente en custodia compartida.",
         "unsupportedBenefits": "Los beneficios fiscales, como el PPR, la discapacidad, la doble imposición internacional y el trabajo doméstico.",
@@ -7859,6 +7860,36 @@
         "electricityToIndex": "Compara con la evolución de los precios de la electricidad en Portugal",
         "electricityToEmergencyFund": "Comprueba cómo una factura menor reduce tu fondo de emergencia"
       }
+    },
+    "irsJovem": {
+      "enabled": "Comparar IRS Jovem",
+      "age": "Edad a 31 de diciembre",
+      "ageHelp": "Edad al finalizar 2026, el año de los ingresos.",
+      "year": "Año de obtención de ingresos",
+      "yearOption": "Año {{year}} · {{rate}}% exento",
+      "yearHelp": "Cuenta los años con ingresos A o B, incluidos los anteriores a 2025. Excluye los años como dependiente, sin ingresos A/B o con exención de presentar declaración. Una pausa no reinicia la cuenta.",
+      "conditions": "Cumplo las demás condiciones de acceso",
+      "conditionsHelp": "No soy dependiente, tengo regularizada mi situación tributaria, nunca me he beneficiado del RNH ni del IFICI y no he optado por el régimen de antiguos residentes (art. 12.º-A).",
+      "error": "Confirma las condiciones e indica una edad de hasta 35 años y un año de ingresos del 1 al 10.",
+      "without": "Sin IRS Jovem",
+      "with": "Con IRS Jovem",
+      "difference": "Diferencia (con − sin)",
+      "exempt": "Ingresos exentos por IRS Jovem",
+      "progression": "Ingresos para determinar el tipo",
+      "annualTitle": "Comparación del IRS anual",
+      "annualJointTitle": "IRS anual · declaración conjunta",
+      "annualSeparateTitle": "IRS anual · declaraciones separadas",
+      "payrollTitle": "Comparación de la retención mensual",
+      "annualNote": "La retención real es igual en ambos escenarios. Una diferencia negativa reduce el impuesto anual; la devolución también depende de lo retenido. Elige IRS Jovem en la declaración anual.",
+      "payrollNote": "Una diferencia negativa significa menos retención y más sueldo neto, con la misma Seguridad Social. Pide a tu empresa que aplique IRS Jovem e indica tu año de ingresos. Es un anticipo, no el ahorro fiscal anual.",
+      "guideTitle": "IRS Jovem en 2026",
+      "eligibility": "Hasta los 35 años a 31 de diciembre y durante los diez primeros años computables de ingresos: exención del 100% en el año 1, 75% en los años 2–4, 50% en los años 5–7 y 25% en los años 8–10. La propia exención se limita a {{cap}} por persona en 2026 (55 × IAS). Elegirlo por primera vez no reinicia la cuenta.",
+      "annualMethod": "Liquidación anual: los ingresos exentos siguen determinando el tipo medio (arts. 12.º-B y 22.º). Resta la deducción específica de categoría A a la parte no exenta, hasta su importe. Aplica el tipo de la renta imponible más la exenta solo a la imponible; después se aplican las deducciones de cuota. En conjunta, incluye ambos titulares antes de dividir entre dos. Alcance: residentes en Portugal continental con solo categoría A, ingresos de 2026 declarados en 2027.",
+      "payrollMethod": "Nómina: calcula el tipo efectivo sobre la remuneración completa, redondeado a dos decimales porcentuales, y aplícalo a la parte no exenta. La exención por paga completa se limita a {{monthlyCap}} (55 × IAS ÷ 14); la retención final se redondea al euro inferior. Las pagas de vacaciones y Navidad tributan por separado, también proporcionalmente en doceavas partes. Alcance: salario regular de categoría A de una empresa en 2026, con las tablas de la región elegida; se excluyen pagos irregulares, varias empresas y el ajuste excepcional de noviembre.",
+      "annualExample": "Ejemplo: 25 años, año 5 de ingresos, {{gross}} brutos y {{ss}} de Seguridad Social, sin dependientes ni deducciones de cuota. Exento: {{exempt}}; deducción específica: {{specific}}; imponible: {{taxable}}. El tipo se determina sobre {{progression}}. IRS anual: {{young}}, frente a {{standard}} sin IRS Jovem.",
+      "payrollExample": "Ejemplo: 25 años, año 2 de ingresos, soltero sin dependientes, Portugal continental, {{gross}} brutos × 14 y sin ayuda de comida. Retención mensual normal: {{standard}}. Su tipo efectivo del {{rate}} se aplica a {{taxable}} tras la exención del 75%: con IRS Jovem se retienen {{young}} al redondear hacia abajo; neto: {{net}}. Seguridad Social: {{ss}}.",
+      "reviewed": "Reglas verificadas el {{date}}. Fuentes: CIRS, instrucciones de retención y folleto IRS Jovem de la AT, y orden del IAS de 2026.",
+      "appLink": "Planificar la diferencia en WonderMoney"
     }
   },
   "resources": {

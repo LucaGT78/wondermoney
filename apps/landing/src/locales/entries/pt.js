@@ -4022,7 +4022,8 @@ self.__WM_TRANSLATIONS__.pt = {
         "tooSmall": "Introduz um número positivo.",
         "tooLarge": "Introduz um valor até {{max}}.",
         "whole": "Introduz um número inteiro.",
-        "summary": "Verifica os campos assinalados para ver a estimativa."
+        "summary": "Verifica os campos assinalados para ver a estimativa.",
+        "ineligible": "Confirma as condições e indica uma idade até 35 anos e um ano de rendimentos de 1 a 10."
       },
       "result": {
         "netMonthly": "Líquido estimado num mês normal",
@@ -7242,7 +7243,8 @@ self.__WM_TRANSLATIONS__.pt = {
         "negative": "Introduz um valor igual ou maior do que zero.",
         "tooLarge": "Introduz um valor até {{max}}.",
         "whole": "Introduz um número inteiro.",
-        "summary": "Verifica os campos assinalados para ver a estimativa."
+        "summary": "Verifica os campos assinalados para ver a estimativa.",
+        "ineligible": "Confirma as condições e indica uma idade até 35 anos e um ano de rendimentos de 1 a 10."
       },
       "result": {
         "specificDeduction": "Dedução específica (8,54 × IAS)",
@@ -7302,7 +7304,7 @@ self.__WM_TRANSLATIONS__.pt = {
         "toPay": "Ainda a pagar",
         "toReceive": "A receber",
         "expenseNote": "As despesas de cada titular contam na declaração dele, mais 50% das despesas dos dependentes (artigo 78.º, n.º 14, alínea b)). Na conjunta contam todas, uma vez, com os limites do agregado. Cada limite é metade em cada declaração separada.",
-        "note": "A conjunta divide o rendimento coletável do casal por dois, aplica os escalões a essa metade e multiplica o imposto por dois (artigo 69.º). Só compensa quando os rendimentos são diferentes: com rendimentos iguais dá o mesmo. A taxa adicional de solidariedade segue a mesma metade (artigo 68.º-A, n.º 3)."
+        "note": "A tributação conjunta aplica o divisor dois ao rendimento do casal usado para determinar a taxa e duplica o imposto obtido (artigo 69.º). No IRS Jovem, a parte isenta conta para a taxa, mas só a parte coletável é tributada. Compara os resultados com as isenções e deduções de cada titular: salários brutos iguais não garantem o mesmo resultado. A taxa adicional de solidariedade aplica-se à metade do rendimento coletável (artigo 68.º-A, n.º 3)."
       },
       "guide": {
         "exampleTitle": "Exemplo prático",
@@ -7327,7 +7329,7 @@ self.__WM_TRANSLATIONS__.pt = {
         "coupleJointCard": "IRS numa declaração conjunta",
         "coupleDifferenceCard": "Diferença",
         "methodJointTerm": "O quociente (artigo 69.º)",
-        "methodJoint": "O artigo 69.º manda dividir o rendimento coletável do casal por dois, aplicar-lhe os escalões do artigo 68.º e multiplicar por dois o imposto obtido; a taxa adicional de solidariedade segue a mesma metade (artigo 68.º-A, n.º 3). Com rendimentos iguais dá exatamente o mesmo que as duas declarações separadas.",
+        "methodJoint": "O artigo 69.º aplica o divisor dois ao rendimento do casal usado para determinar a taxa e duplica o imposto obtido. No IRS Jovem, inclui-se o rendimento isento para determinar a taxa, aplicada apenas à parte coletável. A taxa adicional de solidariedade incide sobre metade do rendimento coletável (artigo 68.º-A, n.º 3). Compara a tributação conjunta e a separada com os dados de ambos: as opções pelo IRS Jovem e as deduções podem diferir mesmo com salários brutos iguais.",
         "methodSeparateTerm": "Declarações separadas (artigos 59.º e 78.º, n.º 14)",
         "methodSeparate": "Na tributação separada cada um entrega uma declaração com os seus rendimentos e 50% dos rendimentos dos dependentes (artigo 59.º, n.º 1); cada limite que a lei refere ao agregado fica reduzido a metade (artigo 78.º, n.º 14, alínea a)) e as percentagens aplicam-se às suas despesas mais 50% das despesas dos dependentes (alínea b)). A dedução por dependentes também é metade (n.º 9): 300 € por cada um.",
         "methodEligibilityTerm": "Quem pode optar",
@@ -7338,7 +7340,6 @@ self.__WM_TRANSLATIONS__.pt = {
         "coverage": "Cobre um ou dois titulares residentes em Portugal Continental com rendimentos de trabalho dependente (categoria A) de 2026, entregues na declaração de 2027, sozinhos ou em conjunto, com as deduções à coleta que introduzires e o limite legal de cada uma. As regras e os valores foram revistos a 1 de dezembro de 2026.",
         "unsupportedCustody": "Os dependentes em guarda partilhada, declarados em dois agregados, com a divisão de despesas dos artigos 13.º, n.º 9, e 78.º, n.º 10 a 12.",
         "unsupportedTitle": "O que fica de fora",
-        "unsupportedYouth": "O IRS Jovem e as isenções para jovens.",
         "unsupportedOtherIncome": "Rendimentos das categorias B, E, F, G e H (recibos verdes, rendas recebidas, pensões, mais-valias), os das Regiões Autónomas e os de não residentes.",
         "unsupportedDependants": "A dedução por ascendentes que vivam contigo e a dedução de 300 € por dependente em guarda partilhada.",
         "unsupportedBenefits": "Os benefícios fiscais, como o PPR, a deficiência, a dupla tributação internacional e o trabalho doméstico.",
@@ -7861,6 +7862,36 @@ self.__WM_TRANSLATIONS__.pt = {
         "electricityToIndex": "Compara com a evolução dos preços da eletricidade em Portugal",
         "electricityToEmergencyFund": "Vê como faturas mais baixas reduzem o teu fundo de emergência"
       }
+    },
+    "irsJovem": {
+      "enabled": "Comparar IRS Jovem",
+      "age": "Idade a 31 de dezembro",
+      "ageHelp": "Idade no fim de 2026, o ano dos rendimentos.",
+      "year": "Ano de obtenção de rendimentos",
+      "yearOption": "Ano {{year}} · {{rate}}% isento",
+      "yearHelp": "Conta os anos com rendimentos A ou B, incluindo os anteriores a 2025. Exclui os anos como dependente, sem rendimentos A/B ou com dispensa de entrega da declaração. Uma interrupção não reinicia a contagem.",
+      "conditions": "Cumpro as restantes condições de acesso",
+      "conditionsHelp": "Não sou dependente, tenho a situação tributária regularizada, nunca beneficiei do RNH ou do IFICI e não optei pelo regime dos ex-residentes (art. 12.º-A).",
+      "error": "Confirma as condições e indica uma idade até 35 anos e um ano de rendimentos de 1 a 10.",
+      "without": "Sem IRS Jovem",
+      "with": "Com IRS Jovem",
+      "difference": "Diferença (com − sem)",
+      "exempt": "Rendimento isento pelo IRS Jovem",
+      "progression": "Rendimento para determinar a taxa",
+      "annualTitle": "Comparação do IRS anual",
+      "annualJointTitle": "IRS anual · tributação conjunta",
+      "annualSeparateTitle": "IRS anual · tributação separada",
+      "payrollTitle": "Comparação da retenção mensal",
+      "annualNote": "A retenção efetivamente paga é igual nos dois cenários. Uma diferença negativa reduz o imposto anual; o reembolso depende também do que foi retido. Opta pelo IRS Jovem na declaração anual.",
+      "payrollNote": "Uma diferença negativa significa menos retenção e mais salário líquido, com a mesma Segurança Social. Pede à entidade empregadora a aplicação do IRS Jovem e indica o ano de rendimentos. É um adiantamento, não a poupança no imposto anual.",
+      "guideTitle": "IRS Jovem em 2026",
+      "eligibility": "Até 35 anos a 31 de dezembro e nos primeiros dez anos de rendimentos que contam: isenção de 100% no ano 1, 75% nos anos 2–4, 50% nos anos 5–7 e 25% nos anos 8–10. A própria isenção tem o limite de {{cap}} por titular em 2026 (55 × IAS). A primeira opção não reinicia a contagem dos anos.",
+      "annualMethod": "Liquidação anual: o rendimento isento continua a determinar a taxa média (arts. 12.º-B e 22.º). Deduz a dedução específica da categoria A à parte não isenta, até ao valor dessa parte. Aplica a taxa do rendimento coletável mais o isento apenas ao coletável; depois aplicam-se as deduções à coleta. Na tributação conjunta, inclui ambos os titulares antes do divisor dois. Abrangido aqui: residentes no continente com apenas categoria A, rendimentos de 2026 declarados em 2027.",
+      "payrollMethod": "Salário: determina a taxa efetiva de retenção sobre a remuneração total, arredondada a duas casas decimais em percentagem, e aplica-a à parte não isenta. A isenção por remuneração completa tem o limite de {{monthlyCap}} (55 × IAS ÷ 14); a retenção final arredonda para o euro inferior. Os subsídios de férias e de Natal têm retenção autónoma, também proporcionalmente em duodécimos. Abrangido aqui: salário regular da categoria A de uma entidade em 2026, com as tabelas da região escolhida; ficam de fora remunerações irregulares, várias entidades e o ajuste excecional de novembro.",
+      "annualExample": "Exemplo: 25 anos, 5.º ano de rendimentos, {{gross}} brutos e {{ss}} de Segurança Social, sem dependentes nem deduções à coleta. Isenção: {{exempt}}; dedução específica: {{specific}}; coletável: {{taxable}}. A taxa determina-se sobre {{progression}}. O IRS anual é {{young}}, face a {{standard}} sem IRS Jovem.",
+      "payrollExample": "Exemplo: 25 anos, 2.º ano de rendimentos, solteiro, sem dependentes, continente, salário bruto de {{gross}} × 14 e sem subsídio de alimentação. A retenção mensal normal é {{standard}}. A taxa efetiva de {{rate}} aplica-se a {{taxable}} após a isenção de 75%: a retenção com IRS Jovem é {{young}} após arredondar para baixo; o líquido é {{net}}. A Segurança Social mantém-se em {{ss}}.",
+      "reviewed": "Regras verificadas em {{date}}. Fontes: CIRS, instruções de retenção e folheto IRS Jovem da AT, e portaria do IAS de 2026.",
+      "appLink": "Planear a diferença no WonderMoney"
     }
   },
   "resources": {

@@ -8,10 +8,12 @@
  * without touching the formulas. Christmas and holiday allowance pages can reuse
  * `computeWithholdingCents` and `computeNetSalary`.
  *
- * Not supported: IRS Jovem, the disability tables (IV to VII), pension tables (VIII to XI),
+ * Not supported: the disability tables (IV to VII), pension tables (VIII to XI),
  * non-resident rules, and the one-off November 2026 adjustment (Despacho 12523-A/2026, which
  * halves the mainland withholding for income paid in that month only).
  */
+
+import { IRS_JOVEM_2026, irsJovemExemptionCents, validIrsJovem, type IrsJovemInput } from "./irsJovem";
 
 export type PayrollRegion = "mainland" | "azores" | "madeira";
 export type HolderStatus = "single" | "marriedOneEarner" | "marriedTwoEarners";
@@ -381,10 +383,11 @@ export function computeWithholdingCents(remunerationCents: number, context: With
 
 export const PAYROLL_LIMITS = { grossMonthly: 100_000, mealDaily: 50, mealDays: 31, dependants: 10 } as const;
 
-export type NetSalaryField = "grossMonthly" | "dependants" | "mealDaily" | "mealDays";
-type FieldError = "required" | "tooSmall" | "tooLarge" | "whole";
+export type NetSalaryField = "grossMonthly" | "dependants" | "mealDaily" | "mealDays" | "irsJovem";
+type FieldError = "required" | "tooSmall" | "tooLarge" | "whole" | "ineligible";
 
 export interface NetSalaryInput {
+  irsJovem?: IrsJovemInput;
   /** Base gross monthly salary in euros, before allowances. */
   grossMonthly: number;
   region: PayrollRegion;
@@ -431,7 +434,21 @@ export function validateNetSalary(input: NetSalaryInput): Partial<Record<NetSala
   check("dependants", input.dependants, 0, PAYROLL_LIMITS.dependants, true);
   check("mealDaily", input.mealDaily, 0, PAYROLL_LIMITS.mealDaily);
   check("mealDays", input.mealDays, 0, PAYROLL_LIMITS.mealDays, true);
+  if (input.irsJovem && !validIrsJovem(input.irsJovem)) errors.irsJovem = "ineligible";
   return errors;
+}
+
+/**
+ * Art. 99.º-F(4), AT Ofício 20274/2025 and leaflet §3: full-income effective rate (percentage
+ * rounded to two decimals) on the non-exempt share, with 55 IAS / 14 per full remuneration.
+ * The final IRS Jovem withholding is rounded down to whole euros, as in AT's worked examples.
+ */
+export function computeIrsJovemWithholdingCents(remunerationCents: number, context: WithholdingContext, year: number): number {
+  if (remunerationCents <= 0) return 0;
+  const full = computeWithholdingCents(remunerationCents, context);
+  const effectiveBp = Math.round(full * 10000 / remunerationCents);
+  const exempt = irsJovemExemptionCents(remunerationCents, year, Math.round(IRS_JOVEM_2026.capCents / 14));
+  return Math.floor((remunerationCents - exempt) * effectiveBp / 1000000) * 100;
 }
 
 export function computeNetSalary(input: NetSalaryInput) {
@@ -451,7 +468,14 @@ export function computeNetSalary(input: NetSalaryInput) {
   const mealTaxableCents = mealAllowanceCents - mealExemptCents;
 
   const payment = (taxableCents: number, extraNetCents: number): PayrollPayment => {
-    const withholdingCents = computeWithholdingCents(taxableCents, context);
+    const withhold = (cents: number) => input.irsJovem
+      ? computeIrsJovemWithholdingCents(cents, context, input.irsJovem.year)
+      : computeWithholdingCents(cents, context);
+    // Art. 99.º-C(5–6): holiday and Christmas allowances are taxed autonomously, including
+    // when paid in twelfths. The monthly cap belongs to each full remuneration, not their sum.
+    const withholdingCents = twelfths
+      ? withhold(grossCents + mealTaxableCents) + Math.round(withhold(grossCents) / 6)
+      : withhold(taxableCents);
     const socialSecurityCents = Math.round((taxableCents * EMPLOYEE_SOCIAL_SECURITY_BP) / 10_000);
     return {
       taxableCents, withholdingCents, socialSecurityCents,
