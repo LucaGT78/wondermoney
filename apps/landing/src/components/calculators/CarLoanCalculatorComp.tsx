@@ -17,7 +17,13 @@ import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslati
 const k = (key: string) => `tools.carLoan.${key}`;
 const purchaseFields = ["price", "deposit"] as const;
 const financingFields = ["termMonths", "annualRate", "upfrontFees", "monthlyFees"] as const;
-const runningFields = ["monthlyFuel", "annualInsurance", "annualTax", "annualMaintenance"] as const;
+const runningFields = [
+  "monthlyFuel", "monthlyParking", "monthlyTolls", "annualInsurance", "annualTax",
+  "annualMaintenance",
+] as const;
+const ownershipFields = ["ownershipYears", "resaleValue"] as const;
+const countFields: ReadonlySet<CarLoanField> = new Set(["termMonths", "ownershipYears"]);
+const percentFields: ReadonlySet<CarLoanField> = new Set(["annualRate"]);
 const maxShownApr = 1000;
 
 export default function CarLoanCalculatorComp({ locale }: { locale: Lang }) {
@@ -43,13 +49,15 @@ function CarLoanCalculator() {
   }, [input, valid]);
 
   const money = (value: number) => formatMoney(locale, value, { decimals: 2 });
+  // Money coming back (the resale value) is shown as a deduction in the ledger.
+  const deducted = (value: number) => `−${money(value)}`;
   const field = (id: CarLoanField) => {
     const error = calculation.ok ? undefined : calculation.errors[id];
     const max = CAR_LOAN_LIMITS[id];
-    const isMoney = id !== "annualRate" && id !== "termMonths";
+    const isMoney = !countFields.has(id) && !percentFields.has(id);
     const formattedMax = isMoney
       ? formatMoney(locale, max, { decimals: 0 })
-      : id === "annualRate"
+      : percentFields.has(id)
         ? formatPercent(locale, max, { decimals: 0 })
         : formatNumber(locale, max);
     return (
@@ -59,11 +67,11 @@ function CarLoanCalculator() {
         label={t(k(`fields.${id}`))}
         value={input[id]}
         onChange={(value) => setInput((current) => ({ ...current, [id]: value }))}
-        min={id === "termMonths" ? 1 : 0}
+        min={countFields.has(id) ? 1 : 0}
         max={max}
-        step={id === "annualRate" ? 0.01 : 1}
+        step={percentFields.has(id) ? 0.01 : 1}
         prefix={isMoney ? "€" : undefined}
-        suffix={id === "annualRate" ? "%" : undefined}
+        suffix={percentFields.has(id) ? "%" : undefined}
         error={error ? t(k(`errors.${error}`), { max: formattedMax }) : undefined}
       />
     );
@@ -76,6 +84,9 @@ function CarLoanCalculator() {
     : apr > maxShownApr
       ? t(k("aprOver"), { max: formatPercent(locale, maxShownApr, { decimals: 0 }) })
       : formatPercent(locale, apr, { decimals: 2 });
+  const horizon = result
+    ? `${formatNumber(locale, result.ownershipYears)} ${t(k(result.ownershipYears === 1 ? "units.year" : "units.years"))}`
+    : "";
 
   return (
     <CalculatorLayout>
@@ -99,6 +110,13 @@ function CarLoanCalculator() {
             {runningFields.map(field)}
           </fieldset>
         </div>
+        <div className="border-t border-border pt-5">
+          <fieldset className="space-y-4">
+            <legend className="mb-3 text-lg font-semibold">{t(k("ownershipTitle"))}</legend>
+            <p className="text-sm text-muted-foreground">{t(k("ownershipNote"))}</p>
+            {ownershipFields.map(field)}
+          </fieldset>
+        </div>
       </div>
       <div className="space-y-5 rounded-card border border-border bg-background p-6 lg:sticky lg:top-24">
         {!result && <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>}
@@ -117,6 +135,8 @@ function CarLoanCalculator() {
                   { label: t(k("result.monthlyRunning")), value: money(result.monthlyRunning) },
                 ]),
                 { label: t(k("result.monthlyFuel")), value: money(result.monthlyFuel) },
+                { label: t(k("result.monthlyParking")), value: money(result.monthlyParking) },
+                { label: t(k("result.monthlyTolls")), value: money(result.monthlyTolls) },
                 { label: t(k("result.monthlyInsurance")), value: money(result.monthlyInsurance) },
                 { label: t(k("result.monthlyTax")), value: money(result.monthlyTax) },
                 { label: t(k("result.monthlyMaintenance")), value: money(result.monthlyMaintenance) },
@@ -133,12 +153,29 @@ function CarLoanCalculator() {
                 ]),
               ]}
             />
+            <CalculatorResult
+              items={[
+                {
+                  label: t(k("result.monthlyOwnershipCost")),
+                  value: money(result.monthlyOwnershipCost),
+                  highlight: true,
+                  id: "carLoan-monthlyOwnershipCost",
+                },
+                { label: t(k("result.totalOwnershipCost"), { horizon }), value: money(result.totalOwnershipCost) },
+                { label: t(k("result.depreciation"), { horizon }), value: money(result.depreciation) },
+                ...(cash ? [] : [
+                  { label: t(k("result.financingCostToSale")), value: money(result.financingCostToSale) },
+                ]),
+                { label: t(k("result.runningOverHorizon"), { horizon }), value: money(result.runningOverHorizon) },
+                { label: t(k("result.resaleValue"), { horizon }), value: deducted(result.resaleValue) },
+              ]}
+            />
           </>
         )}
         {/* The answer is the ledger's headline; this line only announces it to screen readers. */}
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           {result
-            ? `${t(k(cash ? "result.monthlyRunning" : "result.monthlyBudget"))}: ${money(result.monthlyBudget)}`
+            ? `${t(k(cash ? "result.monthlyRunning" : "result.monthlyBudget"))}: ${money(result.monthlyBudget)}. ${t(k("result.monthlyOwnershipCost"))}: ${money(result.monthlyOwnershipCost)}.`
             : ""}
         </p>
       </div>
