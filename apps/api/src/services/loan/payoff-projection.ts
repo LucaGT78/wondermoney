@@ -1,7 +1,7 @@
 import { calculateRemainingTermMonths } from '@service/loan/loan-calculation.service';
 import { roundDisplay } from '@utils/money';
 
-import { addMonthsClamped } from './amortization-schedule';
+import { addMonthsClamped, MAX_LOAN_TERM_MONTHS } from './amortization-schedule';
 import { type LoanRatePeriodInput, resolveLoanRate } from './rate-resolver';
 
 /**
@@ -13,7 +13,7 @@ import { type LoanRatePeriodInput, resolveLoanRate } from './rate-resolver';
  * consistent with the loan repayment allocation math.
  */
 
-const MAX_MONTHS = 1200; // 100-year guard against runaway simulations.
+const MAX_MONTHS = MAX_LOAN_TERM_MONTHS; // 100-year guard against runaway simulations.
 
 export interface PayoffProjection {
   months: null | number;

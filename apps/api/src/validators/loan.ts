@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+import {
+  addMonthsClamped,
+  isLoanDateInRange,
+  isLoanTermWithinHorizon,
+  MAX_LOAN_HORIZON_YEAR,
+  MAX_LOAN_TERM_MONTHS,
+  MIN_LOAN_YEAR,
+} from '@service/loan/amortization-schedule';
 import { validateRepaymentAllocation } from '@service/loan/loan-calculation.service';
 import { LoanAdjustmentType, LoanAmortizationMethod, LoanPaymentFrequency, LoanRateType, LoanStatus, LoanType } from '@service/loan/loan-types';
 import { finiteAmount, positiveIntId, validDate } from '@validators/shared';
@@ -15,18 +23,22 @@ const dateSchema = z
   })
   .pipe(validDate);
 
+const loanDateSchema = dateSchema.refine(isLoanDateInRange, {
+  error: `Date must fall between ${MIN_LOAN_YEAR} and ${MAX_LOAN_HORIZON_YEAR}`,
+});
+
 const booleanLike = z.union([z.boolean(), z.string()]).transform((val) => (typeof val === 'string' ? val.toLowerCase() === 'true' : val));
 
 const baseLoanSchema = z.object({
   amortizationMethod: z.enum(LoanAmortizationMethod).optional(),
   annualInterestRateBps: z.coerce.number().int().min(0).max(10_000).refine(Number.isSafeInteger).optional(),
   currencyKey: positiveIntId,
-  firstPaymentDate: dateSchema.optional(),
+  firstPaymentDate: loanDateSchema.optional(),
   includeInNetWorth: booleanLike.optional().default(true),
-  maturityDate: dateSchema.optional(),
+  maturityDate: loanDateSchema.optional(),
   name: z.string().min(1).max(255),
   notes: z.string().max(10_000).optional(),
-  openingBalanceDate: dateSchema,
+  openingBalanceDate: loanDateSchema,
   openingPrincipalBalance: finiteAmount.refine((value) => value > 0),
   originalPrincipal: finiteAmount.optional(),
   paymentDayOfMonth: z.coerce.number().int().min(1).max(31).refine(Number.isSafeInteger).optional(),
@@ -37,9 +49,32 @@ const baseLoanSchema = z.object({
   /** The household asset the loan finances; null unlinks it. */
   securedAssetKey: positiveIntId.nullable().optional(),
   status: z.enum(LoanStatus).optional(),
-  termMonths: z.coerce.number().int().positive().refine(Number.isSafeInteger).optional(),
+  termMonths: z.coerce.number().int().positive().max(MAX_LOAN_TERM_MONTHS).refine(Number.isSafeInteger).optional(),
   type: z.enum(LoanType),
 });
+
+function checkScheduleHorizon(
+  data: {
+    firstPaymentDate?: Date;
+    openingBalanceDate?: Date;
+    paymentDayOfMonth?: number;
+    termMonths?: number;
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (data.termMonths == null) return;
+  const firstPaymentDate = data.firstPaymentDate
+    ?? (data.openingBalanceDate
+      ? addMonthsClamped(data.openingBalanceDate, 1, data.paymentDayOfMonth ?? data.openingBalanceDate.getUTCDate())
+      : undefined);
+  if (firstPaymentDate && !isLoanTermWithinHorizon(firstPaymentDate, data.termMonths)) {
+    ctx.addIssue({
+      code: 'custom',
+      message: `Loan schedule must fall between ${MIN_LOAN_YEAR} and ${MAX_LOAN_HORIZON_YEAR}`,
+      path: [data.firstPaymentDate ? 'firstPaymentDate' : 'termMonths'],
+    });
+  }
+}
 
 export const createLoanSchema = z.object({
   body: baseLoanSchema
@@ -53,6 +88,7 @@ export const createLoanSchema = z.object({
       if (data.maturityDate && data.maturityDate <= data.openingBalanceDate) {
         ctx.addIssue({ code: 'custom', message: 'maturityDate must be after openingBalanceDate', path: ['maturityDate'] });
       }
+      checkScheduleHorizon(data, ctx);
     }),
 });
 
@@ -66,6 +102,7 @@ export const updateLoanSchema = z.object({
       if (data.maturityDate && data.openingBalanceDate && data.maturityDate <= data.openingBalanceDate) {
         ctx.addIssue({ code: 'custom', message: 'maturityDate must be after openingBalanceDate', path: ['maturityDate'] });
       }
+      checkScheduleHorizon(data, ctx);
     }),
   params: z.object({
     loanId: positiveIntId,

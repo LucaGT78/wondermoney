@@ -4,6 +4,7 @@ import { PortfolioCostBasisMethod } from '@app/constants/portfolio-cost-basis';
 import { TransactionTemplateDirection } from '@entity/TransactionTemplate';
 import { BUDGET_PERIOD_START_DAY_MAX, BUDGET_PERIOD_START_DAY_MIN } from '@service/budget/budget-period';
 import { EXPORT_FORMAT } from '@service/data-export/export-format';
+import { MAX_LOAN_TERM_MONTHS } from '@service/loan/amortization-schedule';
 import { LoanAmortizationMethod } from '@service/loan/loan-types';
 import { MAX_INSTALLMENT_COUNT, MIN_INSTALLMENT_COUNT } from '@validators/installment-plan';
 import { isSafeImageUrl, MERCHANT_LOGO_URL_MAX_LENGTH, MERCHANT_WEBSITE_MAX_LENGTH } from '@validators/merchant';
@@ -380,7 +381,7 @@ const loan = z.object({
   /** The manual asset the loan finances (1.3); absent from older exports. */
   securedAssetId: ref.optional(),
   status: z.enum(['ACTIVE', 'CLOSED', 'PAID_OFF']),
-  termMonths: z.number().int().min(0).max(2000).nullable(),
+  termMonths: z.number().int().min(1).max(MAX_LOAN_TERM_MONTHS).nullable(),
   type: z.enum(['AUTO_LOAN', 'MORTGAGE', 'OTHER', 'PERSONAL_LOAN', 'STUDENT_LOAN']),
 });
 const manualAsset = z.object({
