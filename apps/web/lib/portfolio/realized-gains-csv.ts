@@ -1,3 +1,5 @@
+import { neutralizeCsvFormula } from "@wondermoney/shared/csv-escape";
+
 import type { RealizedDisposal } from "@/lib/api/portfolio/useRealizedGains";
 
 /** Column headers, in the viewer's language. */
@@ -44,14 +46,14 @@ export function realizedGainsCsvRows(
 ): Record<string, string>[] {
   return disposals.map((disposal) => ({
     [labels.date]: utcDay(disposal.date),
-    [labels.portfolio]: disposal.portfolioName,
-    [labels.asset]: disposal.symbol,
-    [labels.name]: disposal.financialAssetName,
+    [labels.portfolio]: neutralizeCsvFormula(disposal.portfolioName),
+    [labels.asset]: neutralizeCsvFormula(disposal.symbol),
+    [labels.name]: neutralizeCsvFormula(disposal.financialAssetName),
     [labels.quantity]: String(disposal.quantity),
     [labels.proceeds]: disposal.proceeds.toFixed(2),
     [labels.costBasis]: disposal.costBasis.toFixed(2),
     [labels.realizedGain]: disposal.realizedGain.toFixed(2),
-    [labels.currency]: disposal.currencyCode ?? "",
+    [labels.currency]: neutralizeCsvFormula(disposal.currencyCode ?? ""),
     [labels.heldSince]: utcDay(disposal.holdingPeriodStart),
   }));
 }
