@@ -23,6 +23,11 @@ import { BadRequestError, ConflictError, InternalServerError, NotFoundError } fr
 
 import { DI } from '../app';
 
+/**
+ * Permanently delete the authenticated user's account.
+ *
+ * Behind `requireSensitiveSession`: a fresh session, plus TOTP when the user has it enabled.
+ */
 export async function deleteCurrentUserAccount(req: Request, res: Response) {
   const user = authedUser(req);
   await deleteWonderMoneyAccount(user);

@@ -4050,12 +4050,20 @@
     "acknowledge": "Entiendo que esto elimina permanentemente mi cuenta y no se puede deshacer",
     "deleteAction": "Eliminar cuenta permanentemente",
     "deleting": "Eliminando cuenta…",
+    "deleteTotpLabel": "Código del autenticador",
+    "deleteTotpHint": "De tu app de autenticación, porque tienes activada la autenticación en dos pasos.",
+    "deleteStaleSessionTitle": "Primero, vuelve a iniciar sesión",
+    "signInAgain": "Volver a iniciar sesión",
     "errors": {
       "unknown": "No pudimos confirmar que tu cuenta se eliminó. Tu cuenta no ha cambiado. Comprueba tu conexión e inténtalo de nuevo.",
       "demo": "La eliminación de la cuenta no está disponible en modo demostración.",
       "access": "Tu sesión no pudo autorizar esta acción. Tu cuenta no ha cambiado.",
       "mfa": "Se requiere autenticación multifactor antes de eliminar tu cuenta.",
-      "cancelled": "La eliminación de la cuenta se canceló. Tu cuenta no ha cambiado."
+      "cancelled": "La eliminación de la cuenta se canceló. Tu cuenta no ha cambiado.",
+      "session-not-fresh": "Por seguridad, eliminar tu cuenta requiere un inicio de sesión reciente. Vuelve a iniciar sesión ahora y WonderMoney te traerá de vuelta aquí.",
+      "totp-required": "Introduce tu código del autenticador para continuar.",
+      "invalid-totp": "Ese código del autenticador no es válido. Introduce el actual.",
+      "rate-limited": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo."
     },
     "passkeys": {
       "heading": "Llaves de acceso",

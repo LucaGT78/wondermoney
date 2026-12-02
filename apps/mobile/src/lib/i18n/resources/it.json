@@ -4050,12 +4050,20 @@
     "acknowledge": "Ho capito che questa operazione elimina definitivamente il mio account e non si può annullare",
     "deleteAction": "Elimina l'account definitivamente",
     "deleting": "Eliminazione dell'account…",
+    "deleteTotpLabel": "Codice dell'autenticatore",
+    "deleteTotpHint": "Dalla tua app di autenticazione, perché hai attiva l'autenticazione a due fattori.",
+    "deleteStaleSessionTitle": "Prima accedi di nuovo",
+    "signInAgain": "Accedi di nuovo",
     "errors": {
       "unknown": "Non abbiamo potuto confermare l'eliminazione del tuo account. Il tuo account non è cambiato. Controlla la connessione e riprova.",
       "demo": "L'eliminazione dell'account non è disponibile in modalità demo.",
       "access": "La tua sessione non ha potuto autorizzare questa azione. Il tuo account non è cambiato.",
       "mfa": "Per eliminare l'account serve l'autenticazione a più fattori.",
-      "cancelled": "L'eliminazione dell'account è stata annullata. Il tuo account non è cambiato."
+      "cancelled": "L'eliminazione dell'account è stata annullata. Il tuo account non è cambiato.",
+      "session-not-fresh": "Per sicurezza, eliminare il tuo account richiede un accesso recente. Accedi di nuovo ora e WonderMoney ti riporterà qui.",
+      "totp-required": "Inserisci il codice dell'autenticatore per continuare.",
+      "invalid-totp": "Quel codice dell'autenticatore non è valido. Inserisci quello attuale.",
+      "rate-limited": "Troppi tentativi. Attendi qualche minuto e riprova."
     },
     "passkeys": {
       "heading": "Passkey",

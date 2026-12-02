@@ -14,9 +14,13 @@
  * The screens that send a person to sign in again: the bank picker, with the query it was opened
  * with (the first-run journey's version, `features/onboarding/onboarding-bank-connect.ts`, or where
  * it was opened from, `features/banking/connect-bank-entry.ts`), so the picker still completes the
- * journey and counts the same entry afterwards.
+ * journey and counts the same entry afterwards; and Security, for sensitive account actions such
+ * as deleting the account.
  */
-export type ReturnAfterSignInHref = '/more/banking/connect' | `/more/banking/connect?${string}`
+export type ReturnAfterSignInHref =
+  | '/more/banking/connect'
+  | `/more/banking/connect?${string}`
+  | '/settings/security'
 
 export type ReturnAfterSignInRequest = Readonly<{
   href: ReturnAfterSignInHref
