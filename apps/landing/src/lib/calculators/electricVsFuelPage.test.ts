@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { getToolStaticPaths } from "../pageStaticPaths";
 import { SUPPORTED_LANGS, resolveToolRouteIdFromLegacy, toLocalizedPath, type Lang } from "../routes";
 import { buildToolsHub } from "../toolsCatalog";
+import { filterSearchItems } from "../contentSearch";
+import { buildToolsHubSearchItems } from "../toolsSearch";
+import { getTranslations } from "../translations";
 
 const slugs = {
   pt: "carro-eletrico-ou-combustivel",
@@ -42,6 +45,14 @@ describe("localized electric versus fuel tool page", () => {
     const copy = localeCopy(lang, "src");
     expect(copyShape(copy)).toEqual(copyShape(localeCopy("en", "src")));
     expect(localeCopy(lang, "public")).toEqual(copy);
+  });
+
+  it.each([
+    ["pt", "carregamento em casa"], ["en", "home charging"], ["es", "carga domestica"],
+    ["fr", "recharge a domicile"], ["de", "Ladeverluste"], ["it", "ricarica domestica"],
+  ] as const)("finds the comparison by a familiar charging term in %s", (lang, query) => {
+    const matches = filterSearchItems(buildToolsHubSearchItems(lang, getTranslations(lang)), query);
+    expect(matches).toContainEqual(expect.objectContaining({ href: toLocalizedPath("toolElectricVsFuel", lang) }));
   });
 
   it("has distinct titles and descriptions", () => {

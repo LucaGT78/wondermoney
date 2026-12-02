@@ -332,6 +332,16 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			it: ["Euribor oggi", "storico Euribor", "Euribor 12 mesi"],
 		},
 	},
+	electricVsFuel: {
+		byLocale: {
+			pt: ["carro elétrico", "carregamento em casa", "custo por quilómetro", "elétrico ou gasolina"],
+			en: ["electric vehicle", "home charging", "charging losses", "EV versus petrol"],
+			es: ["coche eléctrico", "carga doméstica", "eléctrico o gasolina"],
+			fr: ["voiture électrique", "recharge à domicile", "électrique ou essence"],
+			de: ["Elektroauto", "Ladeverluste", "zu Hause laden", "Strom oder Benzin"],
+			it: ["auto elettrica", "ricarica domestica", "elettrica o benzina"],
+		},
+	},
 	carLoan: {
 		shared: ["TAEG", "MTIC", "TAN"],
 		byLocale: {

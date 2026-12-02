@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
-import { Disclosure } from "@/components/ui/Disclosure";
+import { Disclosure } from "@/components/ui/disclosure";
 import {
   COMPARISON_LIMITS, ELECTRIC_VS_FUEL_EXAMPLE, computeElectricVsFuel,
   type ComparisonField,
