@@ -57,6 +57,48 @@ Bump `version` in `app.config.ts`; EAS increments the build numbers itself
 
 `eas submit` reads the store keys from `secrets/`, which is gitignored.
 
+### Over-the-air updates
+
+Ship the first build with `expo-updates` through the stores. Older builds cannot receive
+these updates. Store builds use the `production` channel and internal release builds use
+`preview`. The app checks Expo for updates at startup with a zero-millisecond launch wait.
+A downloaded update is used on the next cold launch. This works with any connected server.
+
+Use EAS Update for JavaScript and asset changes when both platforms' runtime fingerprints
+match the builds you are targeting. Use a new store release for changes to native code,
+dependencies, or native configuration that change the fingerprint. Before publishing, check
+each destination build with `eas fingerprint:compare --build-id <build-id> --environment
+<environment>`.
+
+Run the following from `apps/mobile`. Use the same `EXPO_PUBLIC_*` values and Expo project
+settings the target build used. `eas update --environment` loads the EAS environment, so set
+the production build profile's public values in that environment too. Use the same passkey
+domains and, when needed to reproduce the Android fingerprint, point
+`WONDERMONEY_GOOGLE_SERVICES_FILE` at your local copy of the Firebase configuration. EAS
+secret/file values are unavailable to local update commands. Set `SENTRY_AUTH_TOKEN` in the
+publishing shell to upload the matching source maps. Run the command for your target channel:
+
+```bash
+eas update --channel preview --environment preview --message "Describe the change" \
+  && pnpm exec sentry-expo-upload-sourcemaps dist
+
+eas update --channel production --environment production --message "Describe the change" \
+  && pnpm exec sentry-expo-upload-sourcemaps dist
+```
+
+The Sentry Metro configuration embeds matching Debug IDs in the bundle and source map.
+Sentry keeps the native release and build number and attaches the Expo update ID to crash
+reports. If the upload fails after publication, keep `dist` and retry the upload from it.
+
+To roll back, republish the previous known-good update group with the same runtime versions:
+
+```bash
+eas update:republish --group <previous-group-id> --destination-channel production --message "Roll back update"
+```
+
+For `preview`, use `--destination-channel preview`. If there is no previous update group,
+use `eas update:rollback` and select the target channel, runtime, and embedded bundle.
+
 ### EAS configuration
 
 The Expo account and the EAS project are not in the repository. `app.config.ts` reads them
