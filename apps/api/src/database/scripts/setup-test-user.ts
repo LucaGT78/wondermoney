@@ -4,13 +4,19 @@
  * - Budget with income and category templates
  * - Portfolio + financial transactions + snapshots
  *
+ * Refuses to run against a non-local database. Takes the password from
+ * `SETUP_TEST_USER_PASSWORD`, or generates a random password printed once.
+ *
  * Usage: pnpm setup:test
  */
+
+import { pathToFileURL } from 'node:url';
 
 import { MikroORM } from '@mikro-orm/core';
 import { startOfDay, startOfToday, subDays } from 'date-fns';
 import { v4 as uuidv4 } from 'uuid';
 
+import { loadDotenv } from '@config/load-dotenv';
 import { Account } from '@entity/Account';
 import { AccountType } from '@entity/AccountType';
 import { Appuser, SupportedLanguages } from '@entity/Appuser';
@@ -39,13 +45,25 @@ import { normalizeMerchantName } from '@service/transaction/merchant-normalizati
 import { calculateAmountBudgeted, Recurrency } from '@utils/budget';
 import { getRef } from '@utils/em-helpers';
 
-import config from '../../mikro-orm.config';
-import { createUser } from '../utils/better-auth-user';
 import { transactionTemplates } from '../utils/transactions';
+
+import { assertSetupTestUserTarget, resolveSetupTestUserPassword } from './setup-test-user.helpers';
 
 const EXCHANGE_RATE_USD_TO_EUR = 0.94;
 
 async function main() {
+  // Load .env and verify the database target is local BEFORE importing MikroORM config or
+  // better-auth, so nothing opens a connection against a non-local database.
+  loadDotenv();
+  assertSetupTestUserTarget(process.env);
+  const { generated: passwordGenerated, password } = resolveSetupTestUserPassword(process.env);
+
+  const [{ default: config }, { createUser }, { closeBetterAuthPool }] = await Promise.all([
+    import('../../mikro-orm.config'),
+    import('../utils/better-auth-user'),
+    import('@service/auth/better-auth'),
+  ]);
+
   console.log('Initializing MikroORM...');
   const orm = await MikroORM.init(config);
   const em = orm.em.fork();
@@ -56,7 +74,6 @@ async function main() {
     // ──────────────────────────────────────────
     const timestamp = Date.now();
     const email = `test-dev-${timestamp}@wonder.money`;
-    const password = 'TestPassword123!';
 
     console.log(`Creating better-auth user: ${email}`);
     const { id: externalUserId } = await createUser({ email, password });
@@ -539,7 +556,11 @@ async function main() {
     console.log('  Test User Setup Complete!');
     console.log('========================================');
     console.log(`  Email:    ${email}`);
-    console.log(`  Password: ${password}`);
+    if (passwordGenerated) {
+      console.log(`  Password: ${password} (generated — shown once)`);
+    } else {
+      console.log('  Password: (from SETUP_TEST_USER_PASSWORD)');
+    }
     console.log(`  AppuserKey: ${appuser.appuserKey}`);
     console.log(`  TenantKey:  ${tenant.tenantKey}`);
     console.log('');
@@ -553,10 +574,15 @@ async function main() {
     throw error;
   } finally {
     await orm.close();
+    await closeBetterAuthPool();
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+const executedAsScript = process.argv[1] ? import.meta.url === pathToFileURL(process.argv[1]).href : false;
+
+if (executedAsScript) {
+  main().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });
+}

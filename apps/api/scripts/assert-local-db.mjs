@@ -10,10 +10,12 @@
  * `pnpm migrate:dev:fresh` is one line-reorder away from dropping staging or
  * production. Documentation is not a control; this is.
  *
- * Two tiers:
+ * Three tiers:
  *
  *   - **Destructive** (default, `*:fresh`) — deliberately un-overridable. There is no
  *     legitimate reason to drop a remote database from a `package.json` script.
+ *   - **Local-only** (`--local-only`: `setup:test`) — also un-overridable, for local fixture
+ *     and test scripts that must never run against a remote database.
  *   - **Writing** (`--opt-in`: `migrate:dev`, `migrate:manual`, `seed:dev`, `demo:*:dev`) —
  *     these write to whatever `.env` resolves to, and CLAUDE.md explicitly recommends `migrate:dev` to move a real database
  *     forward, so a hard block would break a documented workflow. Instead the remote case
@@ -51,10 +53,12 @@ import { loadDotenv } from '../src/config/load-dotenv.ts';
 
 loadDotenv();
 
+const localOnly = process.argv.includes('--local-only');
 const result = checkLocalDbTarget({
   command: process.argv[2] ?? 'this destructive command',
   env: process.env,
-  optIn: process.argv.includes('--opt-in'),
+  localOnly,
+  optIn: !localOnly && process.argv.includes('--opt-in'),
 });
 
 if (result.level === 'ok') console.log(result.message);

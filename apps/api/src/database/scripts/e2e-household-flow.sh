@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 #
-# End-to-end proof of the household flow against a RUNNING API +
-# real database. Provisions two better-auth identities in-process (see the companion
+# End-to-end proof of the household flow against a RUNNING local API +
+# local database. Provisions two better-auth identities in-process (see the companion
 # e2e-household-flow.auth.ts helper), mints bearer tokens by signing in against the
 # running API, then drives the whole flow over HTTP and asserts the outcomes, cleaning
 # up after itself. This is the live counterpart to the DB-level verify-household-invite.ts.
+#
+# Refuses to run against a non-local API_URL, database target, or psql PG* environment.
 #
 # It exercises: owner provisioning, invite creation, the public pre-signup
 # validation endpoint, invite-token signup consumption (partner joins the owner's
@@ -18,9 +20,10 @@
 # session token as `set-auth-token`; `getAuthSession` accepts it as `Authorization: Bearer`).
 #
 # Prereqs — all via env, no secrets in this file:
-#   API_URL         default http://localhost:3001
-#   ENV_FILE        path to the API .env (for DB_*, used by the better-auth helper)
-#   PGHOST/PGPORT/PGUSER/PGPASSWORD/PGDATABASE   point at the API's database
+#   API_URL            default http://localhost:3001 (must be local loopback)
+#   ENV_FILE           path to the API .env (for DB_* / DATABASE_URL, must be local)
+#   E2E_TEST_PASSWORD  optional password for the ephemeral users (random per run if unset)
+#   PGHOST/PGPORT/PGUSER/PGPASSWORD/PGDATABASE   point at the local API database
 #
 #   API_URL=http://localhost:3001 ENV_FILE=./.env \
 #     PGHOST=localhost PGUSER=... PGPASSWORD=... PGDATABASE=... \
@@ -30,7 +33,11 @@ set -euo pipefail
 
 API="${API_URL:-http://localhost:3001}"
 ENV_FILE="${ENV_FILE:-./.env}"
-PW="testpassword123"
+if [ -n "${E2E_TEST_PASSWORD:-}" ]; then
+  PW="$E2E_TEST_PASSWORD"
+else
+  PW="$(node -e 'const { randomBytes } = require("node:crypto"); process.stdout.write(randomBytes(24).toString("base64url"));')"
+fi
 TAG="$RANDOM"
 OWNER="test+hho${TAG}@wonder.money"
 PARTNER="test+hhp${TAG}@wonder.money"
@@ -45,25 +52,31 @@ AUTH_HELPER="$ROOT/src/database/scripts/e2e-household-flow.auth.ts"
 # id (create) or bearer token (signin), never logged.
 auth () {
   ( cd "$ROOT" && NODE_ENV=development ENV_FILE="$ENV_FILE" API_URL="$API" \
+      E2E_TEST_PASSWORD="$PW" \
       NODE_OPTIONS='--import=tsx' node "$AUTH_HELPER" "$@" )
 }
+
+# Refuse non-local API_URL, database target, or psql PG* settings before touching anything.
+auth check
 
 q () { psql -tAc "$1"; }
 expect () { # expect <label> <actual> <wanted>
   if [ "$2" = "$3" ]; then echo "  ✓ $1"; else echo "  ✗ $1 (got '$2', wanted '$3')"; FAILED=1; fi
 }
-create_user () { auth create "$1" "$PW"; }
-signin () { auth signin "$1" "$PW"; }
+create_user () { auth create "$1"; }
+signin () { auth signin "$1"; }
 code () { tail -n1 <<<"$1"; }
 body () { sed '$d' <<<"$1"; }
 
-OID="$(create_user "$OWNER")"; OTOK="$(signin "$OWNER")"
-PID="$(create_user "$PARTNER")"
+create_user "$OWNER" >/dev/null
+OTOK="$(signin "$OWNER")"
+create_user "$PARTNER" >/dev/null
 
 cleanup () {
   auth delete "$OWNER" >/dev/null 2>&1 || true
   auth delete "$PARTNER" >/dev/null 2>&1 || true
-  q "delete from household_invite; delete from account where account_name='Owner Secret';
+  q "delete from household_invite where email_address in ('$OWNER','$PARTNER');
+     delete from account where account_name='Owner Secret' and account_owner_appuser_key in (select appuser_key from appuser where email_address in ('$OWNER','$PARTNER'));
      delete from appuser_tenant where appuser_key in (select appuser_key from appuser where email_address in ('$OWNER','$PARTNER'));
      delete from tenant where owner_appuser_key in (select appuser_key from appuser where email_address in ('$OWNER','$PARTNER'));
      delete from appuser where email_address in ('$OWNER','$PARTNER');" >/dev/null 2>&1 || true

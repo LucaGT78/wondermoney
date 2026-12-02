@@ -50,7 +50,7 @@
     "sentry:inject": "sentry-cli sourcemaps inject --org wonder-money --project api ./dist",
     "sentry:sourcemaps": "pnpm run sentry:inject && sentry-cli sourcemaps upload --org wonder-money --project api ./dist",
     "bootstrap": "node scripts/bootstrap.mjs",
-    "setup:test": "NODE_ENV=development NODE_OPTIONS='--import=tsx' node src/database/scripts/setup-test-user.ts",
+    "setup:test": "node scripts/assert-local-db.mjs setup:test --local-only && NODE_ENV=development NODE_OPTIONS='--import=tsx' node src/database/scripts/setup-test-user.ts",
     "start": "NODE_ENV=production node dist/server.js",
     "swagger": "tsx scripts/swagger.ts",
     "openapi": "tsx scripts/openapi.ts",
