@@ -25,6 +25,13 @@ describe('normalizeServerUrl', () => {
     expect(normalizeServerUrl('https://user:pass@money.example.com')).toBeNull()
     expect(normalizeServerUrl('https://money.example.com?x=1')).toBeNull()
   })
+
+  it('keeps plaintext for a server on the local network, and refuses it for a public host', () => {
+    expect(normalizeServerUrl('http://localhost:3001')).toBe('http://localhost:3001')
+    expect(normalizeServerUrl('http://192.168.1.10:3001')).toBe('http://192.168.1.10:3001')
+    expect(normalizeServerUrl('http://example.com')).toBeNull()
+    expect(normalizeServerUrl('https://example.com')).toBe('https://example.com')
+  })
 })
 
 describe('isOlderVersion', () => {

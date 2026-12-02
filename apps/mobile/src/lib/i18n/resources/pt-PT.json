@@ -195,8 +195,11 @@
       "cameraPermission": "Permite o acesso à câmara para ler o código de emparelhamento.",
       "grantCamera": "Permitir câmara",
       "cancel": "Cancelar",
+      "confirm": "Confirmar",
       "connecting": "A ligar ao servidor…",
       "invalidCode": "Este não é um código de emparelhamento WonderMoney.",
+      "confirmTitle": "Confirma o servidor",
+      "confirmBody": "Ao confirmares, este telemóvel inicia sessão em {{server}}. Confirma apenas se foste tu a mostrar esse código nesse servidor.",
       "errors": {
         "invalidCode": "Esse código expirou ou já foi usado. Mostra um novo na web.",
         "unavailable": "Não foi possível ligar a esse servidor. Tenta novamente."

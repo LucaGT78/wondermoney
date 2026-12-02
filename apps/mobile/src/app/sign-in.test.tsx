@@ -11,7 +11,7 @@ import SignInRoute from './sign-in'
 const mockSignInWithPassword = jest.fn()
 const mockClearActivationError = jest.fn()
 const mockParams: { notice?: string; pairCode?: string; pairServer?: string } = {}
-const mockPair = jest.fn()
+const mockPairRequest = jest.fn()
 const mockSignInWithSso = jest.fn()
 const mockBlockAccess = jest.fn()
 const mockServer: { demo: boolean; oidc: { name: string } | null; passkey: boolean; passwordSignIn: boolean } = { demo: false, oidc: null, passkey: false, passwordSignIn: true }
@@ -35,7 +35,7 @@ const mockRememberSignedIn = jest.fn()
 jest.mock('@/lib/auth/first-run-intro', () => ({ rememberSignedIn: () => mockRememberSignedIn() }))
 
 jest.mock('@/features/auth/use-pairing', () => ({
-  usePairing: () => ({ minAppVersion: null, pair: mockPair, reset: jest.fn(), status: 'idle' }),
+  usePairing: () => ({ cancel: jest.fn(), confirm: jest.fn(), minAppVersion: null, pending: null, request: mockPairRequest, reset: jest.fn(), status: 'idle' }),
 }))
 
 jest.mock('@/components/providers/product-runtime-provider', () => ({
@@ -82,7 +82,7 @@ describe('SignInRoute', () => {
   beforeEach(() => {
     captured.mockClear()
     mockSignInWithPassword.mockReset()
-    mockPair.mockReset()
+    mockPairRequest.mockReset()
     delete mockParams.notice
     delete mockParams.pairCode
     delete mockParams.pairServer
@@ -198,15 +198,14 @@ describe('SignInRoute', () => {
     expect(mockReplace).not.toHaveBeenCalled()
   })
 
-  it('exchanges a pairing code that arrived as a deep link, once', async () => {
+  it('holds a pairing code that arrived as a deep link for confirmation, once', async () => {
     mockParams.pairServer = 'https://api.example.test'
     mockParams.pairCode = 'abcdefghijklmnop'
-    mockPair.mockResolvedValue('paired')
 
     await renderRoute()
 
-    await waitFor(() => expect(mockPair).toHaveBeenCalledTimes(1))
-    expect(mockPair).toHaveBeenCalledWith({ code: 'abcdefghijklmnop', server: 'https://api.example.test' })
+    await waitFor(() => expect(mockPairRequest).toHaveBeenCalledTimes(1))
+    expect(mockPairRequest).toHaveBeenCalledWith({ code: 'abcdefghijklmnop', server: 'https://api.example.test' })
   })
 
   describe('single sign-on', () => {
