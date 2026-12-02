@@ -1,6 +1,7 @@
 "use client";
 
 import { Amount } from "@/components/ui/Amount";
+import { RadioInput } from "@/components/ui/radio";
 import { cn } from "@/lib/utils";
 
 export interface LinkOption {
@@ -49,13 +50,11 @@ export function LinkOptionList({
                   checked && "bg-primary/10",
                 )}
               >
-                <input
-                  type="radio"
+                <RadioInput
                   name={name}
                   value={option.key}
                   checked={checked}
                   onChange={() => onChange(option.key)}
-                  className="accent-primary size-4 shrink-0"
                 />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-foreground truncate text-sm">

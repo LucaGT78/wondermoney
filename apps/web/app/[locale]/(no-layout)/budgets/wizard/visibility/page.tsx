@@ -16,6 +16,7 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/Form";
+import { RadioInput } from "@/components/ui/radio";
 import { Heading } from "@/components/ui/Typography";
 import Text from "@/components/ui/Typography/Text";
 import { useRouter } from "@/i18n/navigation";
@@ -96,14 +97,13 @@ export default function VisibilityPage() {
                                   checked && "bg-primary/10",
                                 )}
                               >
-                                <input
-                                  type="radio"
+                                <RadioInput
                                   name={field.name}
                                   value={option}
                                   checked={checked}
                                   onChange={() => field.onChange(option)}
                                   onBlur={field.onBlur}
-                                  className="accent-primary mt-1 size-4 shrink-0"
+                                  className="mt-1"
                                 />
                                 <Icon
                                   aria-hidden="true"

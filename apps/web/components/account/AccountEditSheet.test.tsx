@@ -7,6 +7,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import {
   afterEach,
@@ -83,6 +84,9 @@ beforeAll(() => {
     unobserve() {}
     disconnect() {}
   } as unknown as typeof ResizeObserver;
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.releasePointerCapture ??= () => {};
+  Element.prototype.scrollIntoView ??= () => {};
 });
 beforeEach(() => {
   api.editAccount.mockReset().mockResolvedValue(undefined);
@@ -150,7 +154,16 @@ function renderSheet(
 const accessFor = (name: string) =>
   screen.getByRole("combobox", {
     name: `Access for ${name}`,
-  }) as HTMLSelectElement;
+  });
+
+const chooseAccess = async (
+  user: ReturnType<typeof userEvent.setup>,
+  name: string,
+  optionLabel: string,
+) => {
+  await user.click(accessFor(name));
+  await user.click(screen.getByRole("option", { name: optionLabel }));
+};
 
 const save = () =>
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -209,36 +222,40 @@ describe("sharing in the account edit sheet", () => {
       screen.queryByRole("combobox", { name: "Access for Ana" }),
     ).toBeNull();
     // A shared account starts with everyone at the most they can have.
-    expect(accessFor("Rui").value).toBe("write");
-    expect(accessFor("Eva").value).toBe("read");
+    expect(accessFor("Rui").textContent).toBe("Can edit");
+    expect(accessFor("Eva").textContent).toBe("Can view");
     expect(
       within(sharing).getByText(/People who join your household later/),
     ).toBeTruthy();
   });
 
-  test("offers a viewer only Hidden and Can view", () => {
+  test("offers a viewer only Hidden and Can view", async () => {
+    const user = userEvent.setup();
     api.shares = shares();
     renderSheet();
 
-    const options = (select: HTMLSelectElement) =>
-      Array.from(select.options).map((option) => option.textContent);
-    expect(options(accessFor("Eva"))).toEqual(["Hidden", "Can view"]);
-    expect(options(accessFor("Rui"))).toEqual([
-      "Hidden",
-      "Can view",
-      "Can edit",
-    ]);
+    const optionsOf = async (name: string) => {
+      await user.click(accessFor(name));
+      const labels = screen
+        .getAllByRole("option")
+        .map((option) => option.textContent);
+      await user.keyboard("{Escape}");
+      return labels;
+    };
+    expect(await optionsOf("Eva")).toEqual(["Hidden", "Can view"]);
+    expect(await optionsOf("Rui")).toEqual(["Hidden", "Can view", "Can edit"]);
   });
 
   test("everyone back at their maximum shares the account with the household", async () => {
+    const user = userEvent.setup();
     api.shares = shares({
       isPrivate: true,
       members: [ana, { ...rui, share: "read", access: "read" }, eva],
     });
     renderSheet();
 
-    fireEvent.change(accessFor("Rui"), { target: { value: "write" } });
-    fireEvent.change(accessFor("Eva"), { target: { value: "read" } });
+    await chooseAccess(user, "Rui", "Can edit");
+    await chooseAccess(user, "Eva", "Can view");
     save();
 
     await waitFor(() =>
@@ -254,11 +271,12 @@ describe("sharing in the account edit sheet", () => {
   });
 
   test("a member below their maximum makes the account private, with each visible member's share", async () => {
+    const user = userEvent.setup();
     api.shares = shares();
     renderSheet();
 
-    fireEvent.change(accessFor("Rui"), { target: { value: "read" } });
-    fireEvent.change(accessFor("Eva"), { target: { value: "hidden" } });
+    await chooseAccess(user, "Rui", "Can view");
+    await chooseAccess(user, "Eva", "Hidden");
     save();
 
     await waitFor(() =>

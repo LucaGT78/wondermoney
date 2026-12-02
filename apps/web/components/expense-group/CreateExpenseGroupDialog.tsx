@@ -10,6 +10,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DrawerDialog } from "@/components/ui/dialog-responsive";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/Label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/Select";
 import { useRouter } from "@/i18n/navigation";
 import useCurrencies from "@/lib/api/account/useCurrencies";
 import type { ExpenseGroupMemberInput } from "@/lib/api/expense-group/types";
@@ -17,7 +24,7 @@ import { useCreateExpenseGroup } from "@/lib/api/expense-group/useExpenseGroups"
 import useHousehold from "@/lib/api/household/useHousehold";
 import useNetWorth from "@/lib/api/net-worth/useNetWorth";
 
-import { selectClassName, useGroupErrorMessage } from "./shared";
+import { useGroupErrorMessage } from "./shared";
 
 interface OutsiderRow {
   id: number;
@@ -161,19 +168,22 @@ export function CreateExpenseGroupDialog({
           </div>
           <div className="space-y-1">
             <Label htmlFor="expense-group-currency">{t("currency")}</Label>
-            <select
-              id="expense-group-currency"
-              className={selectClassName}
+            <Select
               disabled={busy}
               value={chosenCurrency}
-              onChange={(event) => setCurrency(event.target.value)}
+              onValueChange={setCurrency}
             >
-              {currencyCodes.map((code) => (
-                <option key={code} value={code}>
-                  {code}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="expense-group-currency">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {currencyCodes.map((code) => (
+                  <SelectItem key={code} value={code}>
+                    {code}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
         <p className="text-muted-foreground -mt-4 text-xs">

@@ -1,17 +1,12 @@
 "use client";
 
 import { format } from "date-fns";
-import { CalendarIcon, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/Calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import DatePickerWithRange, {
+  type DateRangePresetItem,
+} from "@/components/ui/DatePickerRange";
 import { cn } from "@/lib/utils";
 
 import {
@@ -28,6 +23,19 @@ interface DateRangePickerProps {
   className?: string;
 }
 
+const REPORT_PRESET_KEYS: readonly DateRangePreset[] = [
+  "last3Months",
+  "thisMonth",
+  "lastMonth",
+  "last6Months",
+  "last12Months",
+  "allTime",
+];
+
+/**
+ * Report-specific date range picker wrapping the shared `ui/DatePickerRange`
+ * with the reports preset list and `input`-variant trigger.
+ */
 export function DateRangePicker({
   value,
   onChange,
@@ -36,14 +44,11 @@ export function DateRangePicker({
   const t = useTranslations("reports.filters");
   const [isOpen, setIsOpen] = useState(false);
 
-  const presets: { value: DateRangePreset; label: string }[] = [
-    { value: "last3Months", label: t("preset.last3Months") },
-    { value: "thisMonth", label: t("preset.thisMonth") },
-    { value: "lastMonth", label: t("preset.lastMonth") },
-    { value: "last6Months", label: t("preset.last6Months") },
-    { value: "last12Months", label: t("preset.last12Months") },
-    { value: "allTime", label: t("preset.allTime") },
-  ];
+  const presets: DateRangePresetItem[] = REPORT_PRESET_KEYS.map((preset) => ({
+    key: preset,
+    label: t(`preset.${preset}`),
+    range: getPresetDateRange(preset),
+  }));
 
   const activePreset = detectPresetForRange(value);
   const displayLabel =
@@ -51,59 +56,32 @@ export function DateRangePicker({
       ? `${format(value.from, "dd MMM yyyy")} - ${format(value.to, "dd MMM yyyy")}`
       : t(`preset.${activePreset}` as const);
 
-  const handlePreset = (preset: DateRangePreset) => {
-    onChange(getPresetDateRange(preset));
-    if (preset !== "allTime") {
-      setIsOpen(false);
-    }
-  };
-
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="input"
-          className={cn("justify-start px-3 text-left", className)}
-          aria-label={t("dateRange")}
-        >
-          <CalendarIcon className="size-4" />
-          <span className="truncate">{displayLabel}</span>
-          <ChevronDown className="ml-auto size-4 opacity-50" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <div className="flex flex-col gap-3 p-3 sm:flex-row">
-          <div className="flex flex-col gap-1 border-b pb-2 sm:w-40 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-3">
-            <span className="text-muted-foreground px-2 py-1 text-xs font-medium">
-              {t("dateRange")}
-            </span>
-            {presets.map((preset) => (
-              <Button
-                key={preset.value}
-                variant={activePreset === preset.value ? "secondary" : "ghost"}
-                size="sm"
-                className="justify-start"
-                onClick={() => handlePreset(preset.value)}
-              >
-                {preset.label}
-              </Button>
-            ))}
-          </div>
-          <Calendar
-            mode="range"
-            numberOfMonths={2}
-            defaultMonth={value.from}
-            startMonth={ALL_TIME_START}
-            endMonth={new Date()}
-            selected={{ from: value.from, to: value.to }}
-            onSelect={(range) => {
-              if (range?.from && range?.to) {
-                onChange({ from: range.from, to: range.to });
-              }
-            }}
-          />
-        </div>
-      </PopoverContent>
-    </Popover>
+    <DatePickerWithRange
+      value={{ from: value.from, to: value.to }}
+      presets={presets}
+      activePresetKey={activePreset === "custom" ? null : activePreset}
+      presetHeading={t("dateRange")}
+      triggerVariant="input"
+      triggerClassName={cn("justify-start px-3 text-left", className)}
+      ariaLabel={t("dateRange")}
+      displayLabel={displayLabel}
+      showChevron
+      startMonth={ALL_TIME_START}
+      endMonth={new Date()}
+      open={isOpen}
+      onOpenChange={setIsOpen}
+      onPresetSelect={(preset) => {
+        onChange(getPresetDateRange(preset.key as DateRangePreset));
+        if (preset.key !== "allTime") {
+          setIsOpen(false);
+        }
+      }}
+      onSelect={(range) => {
+        if (range?.from && range?.to) {
+          onChange({ from: range.from, to: range.to });
+        }
+      }}
+    />
   );
 }

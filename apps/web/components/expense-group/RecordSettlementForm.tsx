@@ -10,6 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/Label";
 import { MoneyInput } from "@/components/ui/MoneyInput";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/textarea";
 import {
   amountToUnits,
@@ -30,11 +37,7 @@ import { canLinkSettlement } from "@/lib/expense-group/expense-group";
 import { formatDateInputValue } from "@/lib/loans/calendar-day";
 import { cn } from "@/lib/utils";
 
-import {
-  keepEnterInside,
-  selectClassName,
-  useGroupErrorMessage,
-} from "./shared";
+import { keepEnterInside, useGroupErrorMessage } from "./shared";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -187,46 +190,50 @@ export function RecordSettlementForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1">
           <Label htmlFor={id("from")}>{t("from")}</Label>
-          <select
-            id={id("from")}
-            className={selectClassName}
+          <Select
             disabled={busy}
-            value={fromKey}
-            onChange={(event) =>
-              changePeople(Number(event.target.value), toKey)
-            }
+            value={String(fromKey)}
+            onValueChange={(value) => changePeople(Number(value), toKey)}
           >
-            {members.map((member) => (
-              <option
-                key={member.expenseGroupMemberKey}
-                value={member.expenseGroupMemberKey}
-              >
-                {member.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id={id("from")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {members.map((member) => (
+                <SelectItem
+                  key={member.expenseGroupMemberKey}
+                  value={String(member.expenseGroupMemberKey)}
+                >
+                  {member.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="space-y-1">
           <Label htmlFor={id("to")}>{t("to")}</Label>
-          <select
-            id={id("to")}
-            className={selectClassName}
+          <Select
             disabled={busy}
-            value={toKey}
-            aria-invalid={submitted && samePerson ? true : undefined}
-            onChange={(event) =>
-              changePeople(fromKey, Number(event.target.value))
-            }
+            value={String(toKey)}
+            onValueChange={(value) => changePeople(fromKey, Number(value))}
           >
-            {members.map((member) => (
-              <option
-                key={member.expenseGroupMemberKey}
-                value={member.expenseGroupMemberKey}
-              >
-                {member.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              id={id("to")}
+              aria-invalid={submitted && samePerson ? true : undefined}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {members.map((member) => (
+                <SelectItem
+                  key={member.expenseGroupMemberKey}
+                  value={String(member.expenseGroupMemberKey)}
+                >
+                  {member.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
       {submitted && samePerson ? (
@@ -253,22 +260,25 @@ export function RecordSettlementForm({
         </div>
         <div className="space-y-1">
           <Label htmlFor={id("currency")}>{t("currency")}</Label>
-          <select
-            id={id("currency")}
-            className={selectClassName}
+          <Select
             disabled={busy}
             value={currency}
-            onChange={(event) => {
-              setCurrency(event.target.value);
+            onValueChange={(value) => {
+              setCurrency(value);
               setLinked(null);
             }}
           >
-            {currencyCodes.map((code) => (
-              <option key={code} value={code}>
-                {code}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id={id("currency")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {currencyCodes.map((code) => (
+                <SelectItem key={code} value={code}>
+                  {code}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
