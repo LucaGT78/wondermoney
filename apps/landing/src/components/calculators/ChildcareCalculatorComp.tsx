@@ -18,7 +18,7 @@ import {
 } from "@/lib/calculators/childcare";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
-import { formatMoney, formatMonth, formatMonthYear } from "@/lib/numberFormat";
+import { formatMoney, formatMonthYear } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
 
 const k = (key: string) => `tools.childcare.${key}`;
@@ -103,8 +103,8 @@ function ChildcareCalculator() {
   }, [input, valid]);
 
   const money = (cents: number) => formatMoney(locale, cents / 100, { decimals: 2 });
-  const monthName = (month: number) =>
-    formatMonth(locale, new Date(Date.UTC(result?.year ?? CHILDCARE_2026.year, month - 1, 1)));
+  const monthYear = (year: number, month: number) =>
+    formatMonthYear(locale, new Date(Date.UTC(year, month - 1, 1)));
   const update = <K extends keyof ChildcareInput>(key: K, value: ChildcareInput[K]) =>
     setInput((current) => ({ ...current, [key]: value }));
   const err = (field: keyof typeof errors, params?: Record<string, string>) =>
@@ -120,6 +120,12 @@ function ChildcareCalculator() {
     rmmg: formatMoney(locale, CHILDCARE_2026.rmmgCents / 100, { decimals: 0 }),
     ageLimit: String(CHILDCARE_2026.ageLimitYears),
   };
+
+  // The twelve months run from the start month, so the labels name that window, not a calendar year.
+  const window = result
+    ? { from: monthYear(result.from.year, result.from.month), to: monthYear(result.to.year, result.to.month) }
+    : { from: monthYear(CHILDCARE_2026.year, 1), to: monthYear(CHILDCARE_2026.year, 12) };
+  const resultValues = { ...values, ...window };
 
   return (
     <CalculatorLayout>
@@ -211,8 +217,8 @@ function ChildcareCalculator() {
               items={[
                 { label: t(k("result.monthly")), value: money(result.monthlyCents), highlight: true, id: "childcare-monthly" },
                 { label: t(k("result.support")), value: money(result.supportCents) },
-                { label: t(k("result.yearTotal"), values), value: money(result.totalCents), id: "childcare-total" },
-                { label: t(k("result.yearAverage"), values), value: money(result.averageCents) },
+                { label: t(k("result.yearTotal"), resultValues), value: money(result.totalCents), id: "childcare-total" },
+                { label: t(k("result.yearAverage"), resultValues), value: money(result.averageCents) },
                 {
                   label: t(k("result.escalao")),
                   value: t(k(`result.escaloes.${result.escalao}`)),
@@ -241,11 +247,15 @@ function ChildcareCalculator() {
               )}
             </div>
             <div className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
-              <p className="font-medium text-foreground">{t(k("result.monthsTitle"), values)}</p>
+              <p className="font-medium text-foreground">{t(k("result.monthsTitle"), resultValues)}</p>
               <ul className="mt-1 space-y-0.5">
                 {result.months.map((month) => (
-                  <li key={month.month} id={`childcare-month-${month.month}`} className="flex flex-wrap justify-between gap-x-4">
-                    <span>{monthName(month.month)}</span>
+                  <li
+                    key={`${month.year}-${month.month}`}
+                    id={`childcare-month-${month.month}`}
+                    className="flex flex-wrap justify-between gap-x-4"
+                  >
+                    <span>{monthYear(month.year, month.month)}</span>
                     <span className="font-mono">{money(month.costCents)}</span>
                     {month.partial && result.partMonth === "proRata" && (
                       <span className="w-full text-xs">
@@ -261,7 +271,7 @@ function ChildcareCalculator() {
             </div>
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
               {t(k("result.assumptions"), {
-                ...values,
+                ...resultValues,
                 rc: money(result.rcCents),
                 income: money(result.incomeCents),
                 deductible: money(result.deductibleCents),

@@ -29,21 +29,23 @@
  * agreement, the family's share is the comparticipação familiar of the Regulamento annexed to
  * Portaria n.º 196-A/2015, de 1 de julho, in its current wording: the household is placed in one
  * of six income bands indexed to the RMMG by its per-capita income, and a percentage of the
- * creche's row applies to that income (n.os 11.1.1 and 11.1.2 of the Regulamento, as the ISS's
- * Guia Prático "Apoios Sociais — Crianças e Jovens" states them). The per-capita income is the
- * household's income less its fixed expenses over its number of people; the fixed expenses are
- * the taxes that form the net income, the rent or the mortgage on the permanent home, the
- * transport up to the zone's fare and the health expenses, and their sum is capped at the RMMG.
- * This module takes the income already net of taxes (so the taxes' deduction is the visitor's
- * figure), deducts the rent or mortgage and leaves the cap to the same rule; the transport and
- * health lines are left to the visitor as well.
+ * creche's row applies to that income, as the ISS's Guia Prático "Apoios Sociais — Crianças e
+ * Jovens" lists the bands and the percentages. The per-capita income is the household's income
+ * less its fixed expenses over its number of people; the fixed expenses are the taxes that form
+ * the net income, the rent or the mortgage on the permanent home, the transport up to the zone's
+ * fare and the health expenses, and their sum is capped at the RMMG. This module takes the income
+ * already net of taxes (so the taxes' deduction is the visitor's figure), deducts the rent or
+ * mortgage, and never deducts more than the income itself; the transport and health lines are
+ * left to the visitor as well. Two caps belong to this estimate rather than to the rule: the
+ * housing deduction stops at the RMMG, and the comparticipação never comes to more than the
+ * creche's own monthly fee.
  *
  * From 1 September 2021 the income test only decides anything for a child born before it, and a
  * creche takes children up to 3 years of age (Portaria n.º 262/2011, art. 3.º), so no child in a
- * creche today was born before it: in a creche the programme covers, the family pays nothing. The
- * module still puts the household in its band and computes the comparticipação, which is what a
- * creche outside the programme would charge were it inside it, and what the estimate quotes for a
- * child the income test does cover.
+ * creche today was born before it: in a creche the programme covers, the family pays nothing, and
+ * the band decides nothing. The module still puts the household in its band and computes the
+ * comparticipação, because that is the figure the page shows as the price a creche outside the
+ * programme would charge were it inside it.
  *
  * Tables, all read on 2026-12-01: the RMMG of 2026, 920 euros (Decreto-Lei n.º 139/2025, de 29 de
  * dezembro, listed with the act that set it on the Portal da Habitação); the bands and their
@@ -54,15 +56,16 @@
  * rise); and the creche's age limit, 3 years (Portaria n.º 262/2011, art. 3.º).
  *
  * Not supported: the IRS deduction for education expenses, the reduction of the comparticipação
- * for a second child in the same creche (n.º 9.3 of the Regulamento, 10% to 20%, set by each
- * institution), a creche's own regulamento interno setting different percentages (n.º 11.1.2
- * allows it), the meals and extras a creche may charge, the caução, the transport, the nappies,
- * the monthly IRS withholding of whoever pays, and the regional regimes of the Azores and Madeira.
+ * for a second child in the same creche (each institution sets it, from 10% to 20%), a creche's
+ * own regulamento interno setting different percentages, the meals and extras a creche may
+ * charge, the caução, the transport, the nappies, the monthly IRS withholding of whoever pays,
+ * and the regional regimes of the Azores and Madeira.
  *
  * A creche charges a whole month for a part of one, or bills the days: the law sets no rule for
  * the family's share, so `partMonth` says which one the visitor's creche does and the estimate
- * follows it. The creche ends on the third birthday (the age Portaria n.º 262/2011 gives it), and
- * its month is counted up to the day before.
+ * follows it. The days billed are the calendar days of the month, which is the denominator the
+ * estimate divides by. The creche ends on the third birthday (the age Portaria n.º 262/2011 gives
+ * it), and its month is counted up to the day before.
  */
 
 /** One income band of the comparticipação familiar: its ceiling and the share applied over it. */
@@ -80,10 +83,10 @@ const RMMG_2026_CENTS = 92_000;
 
 /**
  * The six bands of the comparticipação familiar and the percentage of the per-capita income a
- * creche's row applies (n.os 11.1.1 and 11.1.2 of the Regulamento annexed to Portaria
- * n.º 196-A/2015: the ISS guide lists 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % and 35 % for creches and
- * creches familiares). The ceilings are shares of the minimum wage, so they are worked out from
- * the year's own figure below.
+ * creche's row applies (the ISS guide lists 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % and 35 % for
+ * creches and creches familiares under the Regulamento annexed to Portaria n.º 196-A/2015). The
+ * ceilings are shares of the minimum wage, so they are worked out from the year's own figure
+ * below.
  */
 const BAND_ROWS: ReadonlyArray<{ upToBp: number | null; percentBp: number }> = [
 	{ upToBp: 3000, percentBp: 1500 },
@@ -236,8 +239,9 @@ export function childcareEscalao(rcCents: number): number {
 }
 
 /**
- * The comparticipação familiar for a per-capita income: the band's share of it, in cents, and
- * never more than the creche asks a month.
+ * The comparticipação familiar for a per-capita income: the band's share of it, in cents. The
+ * estimate never puts it above the creche's own monthly fee, as no family pays more than the
+ * price of the place it uses.
  */
 export function familyShareCents(rcCents: number, escalao: number, quoteCents: number): number {
 	const band = CHILDCARE_BANDS[Math.min(Math.max(escalao, 1), CHILDCARE_BANDS.length) - 1];
@@ -257,10 +261,11 @@ export function programmeCovers(birthDate: string, escalao: number): boolean {
 }
 
 export interface ChildcareMonth {
+	readonly year: number;
 	/** 1 for January. */
 	readonly month: number;
 	readonly daysInMonth: number;
-	/** The days of the month the creche keeps the child, before the age limit. */
+	/** The calendar days of the month the creche keeps the child, before the age limit. */
 	readonly attendedDays: number;
 	readonly costCents: number;
 	/** The month is billed for part of its days: the first one, or the one of the third birthday. */
@@ -268,18 +273,19 @@ export interface ChildcareMonth {
 }
 
 /**
- * The twelve months of `year`, each with the days the creche keeps the child and what the family
- * pays for it: nothing before the start, the months' share of the monthly cost when the creche
- * bills the days, and nothing from the third birthday.
+ * The twelve months of the creche's first year, counted from the month the child starts, each
+ * with the calendar days the creche keeps the child and what the family pays for it: the days of
+ * a part month when the creche bills them, and nothing from the third birthday on.
+ *
+ * The window is the first year of attendance, not the calendar year: a start in September runs to
+ * the August after it, which is what a family budgets for in the year the creche begins.
  */
 export function childcareMonths({
-	year,
 	startDate,
 	ageLimitDate,
 	monthlyCents,
 	partMonth,
 }: {
-	year: number;
 	startDate: string;
 	ageLimitDate: string;
 	monthlyCents: number;
@@ -287,16 +293,21 @@ export function childcareMonths({
 }): ChildcareMonth[] {
 	const start = parseIsoDay(startDate);
 	const dayBeforeAgeLimit = new Date(Date.parse(`${ageLimitDate}T00:00:00Z`) - DAY_MS);
+	// The start month as an absolute month number, so the window can cross into the next year.
+	const first = (start ? start.getUTCFullYear() : 0) * 12 + (start ? start.getUTCMonth() : 0);
 	const months: ChildcareMonth[] = [];
-	for (let index = 0; index < 12; index += 1) {
-		const monthStart = Date.UTC(year, index, 1);
-		const monthEnd = Date.UTC(year, index + 1, 0);
+	for (let offset = 0; offset < 12; offset += 1) {
+		const index = first + offset;
+		const year = Math.floor(index / 12);
+		const month = index % 12;
+		const monthStart = Date.UTC(year, month, 1);
+		const monthEnd = Date.UTC(year, month + 1, 0);
 		const daysInMonth = Math.round((monthEnd - monthStart) / DAY_MS) + 1;
 		const from = Math.max(monthStart, start ? start.getTime() : monthStart);
 		const to = Math.min(monthEnd, dayBeforeAgeLimit.getTime());
 		const attendedDays = to >= from ? Math.round((to - from) / DAY_MS) + 1 : 0;
 		if (attendedDays === 0) {
-			months.push({ month: index + 1, daysInMonth, attendedDays: 0, costCents: 0, partial: false });
+			months.push({ year, month: month + 1, daysInMonth, attendedDays: 0, costCents: 0, partial: false });
 			continue;
 		}
 		const partial = attendedDays < daysInMonth;
@@ -304,7 +315,7 @@ export function childcareMonths({
 			partial && partMonth === "proRata"
 				? Math.round((monthlyCents * attendedDays) / daysInMonth)
 				: monthlyCents;
-		months.push({ month: index + 1, daysInMonth, attendedDays, costCents, partial });
+		months.push({ year, month: month + 1, daysInMonth, attendedDays, costCents, partial });
 	}
 	return months;
 }
@@ -352,12 +363,24 @@ export function validateChildcare(input: ChildcareInput): Partial<Record<Childca
 	return errors;
 }
 
-/** Why the family pays what it pays. */
-export type ChildcareEligibility = "bornFrom2021" | "incomeBand" | "incomeTooHigh" | "noAgreement";
+/**
+ * Why the family pays what it pays. Two cases only: a child the programme covers from its birth
+ * date, and a creche outside it. The income test decides nothing today, since a creche takes
+ * children up to 3 years of age and every child in one was born after 1 September 2021.
+ */
+export type ChildcareEligibility = "bornFrom2021" | "noAgreement";
+
+/** A month of the calendar, as the twelve month rows are labelled. */
+export interface ChildcareMonthRef {
+	readonly year: number;
+	/** 1 for January. */
+	readonly month: number;
+}
 
 export interface ChildcareResult {
-	/** The year the twelve months cover: the start's own. */
-	readonly year: number;
+	/** The first and the last of the twelve months: the first year of attendance, not the civil one. */
+	readonly from: ChildcareMonthRef;
+	readonly to: ChildcareMonthRef;
 	readonly coverage: ChildcareCoverage;
 	readonly partMonth: ChildcarePartMonth;
 	/** The household's income and the fixed expense deducted, in cents. */
@@ -376,13 +399,16 @@ export interface ChildcareResult {
 	readonly eligibility: ChildcareEligibility;
 	/** What the family pays a month once the creche is running, in cents. */
 	readonly monthlyCents: number;
-	/** What the support is worth a month: the creche's cost less what the family pays. */
+	/**
+	 * What the family saves a month: the creche's cost less what it pays. Not what the State
+	 * pays the institution, which is `CHILDCARE_2026.stateValueCents`.
+	 */
 	readonly supportCents: number;
 	/** What a creche the programme covers would charge this household a month. */
 	readonly coveredMonthlyCents: number;
 	readonly months: ReadonlyArray<ChildcareMonth>;
 	readonly attendedMonths: number;
-	/** What the twelve months cost in all, and their average, in cents. */
+	/** What the twelve months of the first year of attendance cost in all, and their average. */
 	readonly totalCents: number;
 	readonly averageCents: number;
 	/** The third birthday, the last month's partial days ending the day before it. */
@@ -397,7 +423,8 @@ export function computeChildcare(
 
 	const incomeCents = toCents(input.income);
 	const housingCents = Number.isNaN(input.housing) ? 0 : toCents(Math.max(input.housing, 0));
-	const deductibleCents = Math.min(housingCents, CHILDCARE_2026.rmmgCents);
+	// Never more than the income itself: the estimate does not shade a per-capita income below zero.
+	const deductibleCents = Math.min(housingCents, CHILDCARE_2026.rmmgCents, incomeCents);
 	const rcCents = Math.max(Math.round((incomeCents - deductibleCents) / input.householdSize), 0);
 	const escalao = childcareEscalao(rcCents);
 	const quotedCents = toCents(input.quote);
@@ -410,31 +437,26 @@ export function computeChildcare(
 
 	const childCovered = programmeCovers(input.birthDate, escalao);
 	const coveredMonthlyCents = childCovered ? 0 : cfCents;
-	const eligibility: ChildcareEligibility =
-		input.coverage === "none"
-			? "noAgreement"
-			: childCovered
-				? input.birthDate >= CHILDCARE_2026.freeFromBirthDate
-					? "bornFrom2021"
-					: "incomeBand"
-				: "incomeTooHigh";
+	const eligibility: ChildcareEligibility = input.coverage === "none" ? "noAgreement" : "bornFrom2021";
 	// A creche the programme covers charges the family nothing; one outside it charges its own
 	// price, which is the visitor's figure and the one the estimate follows.
 	const monthlyCents = input.coverage === "programme" ? coveredMonthlyCents : quotedCents;
 
 	const months = childcareMonths({
-		year: CHILDCARE_2026.year,
 		startDate: input.startDate,
 		ageLimitDate,
 		monthlyCents,
 		partMonth: input.partMonth,
 	});
 	const totalCents = months.reduce((sum, month) => sum + month.costCents, 0);
+	const firstMonth = months[0];
+	const lastMonth = months[months.length - 1];
 
 	return {
 		ok: true,
 		result: {
-			year: CHILDCARE_2026.year,
+			from: { year: firstMonth.year, month: firstMonth.month },
+			to: { year: lastMonth.year, month: lastMonth.month },
 			coverage: input.coverage,
 			partMonth: input.partMonth,
 			incomeCents,

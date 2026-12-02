@@ -6945,11 +6945,11 @@ self.__WM_TRANSLATIONS__.de = {
         "quote": "Der Monatsbeitrag, den die Kita genannt hat, vor jeder Förderung. Lassen Sie Windeln, Transport und freiwillige Angebote weg.",
         "coverage": "Eine geförderte Kita gehört zur rede solidária mit Kooperationsvereinbarung oder ist eine private Kita aus der bolsa de creches aderentes.",
         "birthDate": "Sie entscheidet über die Altersgrenze und über die Einkommensprüfung: Ein Kind, das am oder nach dem 1. September 2021 geboren ist, ist unabhängig vom Einkommen anspruchsberechtigt.",
-        "startDate": "Der erste Tag der Betreuung, im Jahr {{year}}. Ein Beginn mitten im Monat wird nach den Betreuungstagen berechnet.",
+        "startDate": "Der erste Tag der Betreuung, im Jahr {{year}}. Ein Beginn mitten im Monat wird nach den Betreuungstagen berechnet, und die zwölf Monate zählen ab dem Monat, in dem die Kita beginnt.",
         "partMonth": "Das Gesetz regelt einen angebrochenen Monat nicht: Die Kita berechnet entweder die Tage oder den ganzen Monat.",
         "income": "Das Einkommen des Haushalts pro Monat, bereits nach den Steuern, die es bilden, bis {{incomeLimit}}.",
         "householdSize": "Die Personen, die das Einkommen teilen, bis {{people}}: Die Einkommensprüfung teilt es durch sie.",
-        "housing": "Die Miete oder die Kreditrate pro Monat, die die Einkommensprüfung bis zum Mindestlohn ({{rmmg}}) abzieht."
+        "housing": "Die Miete oder die Kreditrate pro Monat. Die Schätzung zieht sie bis zum Mindestlohn ({{rmmg}}) ab, und nie mehr als das Einkommen, das Sie angeben."
       },
       "coverageOptions": {
         "programme": "Ja, sie ist im Programm",
@@ -6972,9 +6972,9 @@ self.__WM_TRANSLATIONS__.de = {
       },
       "result": {
         "monthly": "Sie zahlen pro Monat",
-        "support": "Was die Förderung pro Monat spart",
-        "yearTotal": "Im ersten Jahr, {{year}}",
-        "yearAverage": "Durchschnitt pro Monat in {{year}}",
+        "support": "Was Sie pro Monat sparen",
+        "yearTotal": "Im ersten Kita-Jahr, {{from}} bis {{to}}",
+        "yearAverage": "Durchschnitt pro Monat in diesem ersten Jahr",
         "escalao": "Einkommensstufe",
         "escaloes": {
           "1": "Stufe 1",
@@ -6987,21 +6987,19 @@ self.__WM_TRANSLATIONS__.de = {
         "familyShare": "Comparticipação familiar Ihrer Stufe",
         "eligibilityTitle": "Haben Sie Anspruch?",
         "eligibility": {
-          "bornFrom2021": "Ihr Kind ist am oder nach dem 1. September 2021 geboren: Das Programm für kostenlose Kitas deckt den ganzen Beitrag, unabhängig vom Einkommen des Haushalts (Portaria n.º 198/2022, Artikel 2.º).",
-          "incomeBand": "Ihr Kind ist vor dem 1. September 2021 geboren und der Haushalt liegt in einer der beiden unteren Einkommensstufen: Das Programm deckt den ganzen Beitrag.",
-          "incomeTooHigh": "Ihr Kind ist vor dem 1. September 2021 geboren und der Haushalt liegt in {{escalao}}: Sie zahlen die comparticipação familiar von {{cf}} pro Monat und nicht den ganzen Beitrag.",
+          "bornFrom2021": "Ihr Kind ist am oder nach dem 1. September 2021 geboren: Das Programm für kostenlose Kitas deckt den ganzen Beitrag, unabhängig vom Einkommen des Haushalts (Portaria n.º 198/2022, Artikel 2.º). Eine Kita nimmt Kinder bis {{ageLimit}} Jahre auf, jedes Kind in einer Kita ist heute also nach diesem Datum geboren: Die Einkommensprüfung entscheidet nichts.",
           "noAgreement": "Diese Kita ist nicht im Programm, Sie zahlen also, was sie verlangt: Die Förderung folgt dem Kind nicht in eine Kita außerhalb des Programms."
         },
         "inCoveredCreche": "In einer geförderten Kita würde dieser Haushalt {{covered}} pro Monat zahlen statt {{quoted}}.",
         "coveredMonthly": "In einer geförderten Kita",
-        "monthsTitle": "Die zwölf Monate von {{year}}",
-        "monthPartial": "Berechnet für {{days}} seiner {{total}} Tage",
-        "assumptions": "Die Schätzung nimmt {{income}} pro Monat, zieht {{deductible}} für das Wohnen ab und teilt durch {{people}} Personen: {{rc}} pro Person. Sie wendet den Prozentsatz der Stufe an, beendet die Kita in {{ageLimitMonth}}, dem Alter, bis zu dem die Einrichtung Kinder aufnimmt, und rundet jeden Monat auf den Cent.",
+        "monthsTitle": "Die zwölf Monate der Kita",
+        "monthPartial": "Berechnet für {{days}} der {{total}} Tage des Monats",
+        "assumptions": "Die Schätzung geht von {{income}} pro Monat aus, zieht {{deductible}} für Miete oder Kreditrate ab — nie mehr als das Einkommen und nie mehr als der Mindestlohn — und teilt den Rest durch {{people}} Personen: {{rc}} pro Person. Dann wendet sie den Prozentsatz der Stufe an und beendet die Kita im {{ageLimitMonth}}, dem Monat, in dem das Kind {{ageLimit}} Jahre alt wird. Jeder Monat wird auf den Cent gerundet.",
         "coverage": "Schätzung für den Monatsbeitrag der Kita, mit den Tabellen der comparticipação familiar für 2026 und den {{stateValue}} pro Monat, die der Staat für einen kostenlosen Platz zahlt. Keine Steuer- oder Rechtsberatung."
       },
       "guide": {
         "exampleTitle": "Rechenbeispiel",
-        "example": "Die Kita verlangt {{quoted}} pro Monat und das Kind beginnt im {{startMonth}}: {{firstMonthCost}} für die {{firstMonthDays}} seiner {{firstMonthDaysInMonth}} Tage. Ab dem nächsten Monat beträgt der Beitrag {{monthly}} und endet im {{ageLimitMonth}}, dem Monat des dritten Geburtstags. Über {{year}} summiert sich der Beitrag auf {{total}} — durchschnittlich {{average}} pro Monat — und die Förderung spart {{support}} pro Monat.",
+        "example": "Die Kita verlangt {{quoted}} pro Monat und das Kind beginnt im {{startMonth}}: {{firstMonthCost}} für die {{firstMonthDays}} der {{firstMonthDaysInMonth}} Tage dieses Monats. Ab dem nächsten Monat beträgt der Beitrag {{monthly}} und endet im {{ageLimitMonth}}, dem Monat des dritten Geburtstags. Im ersten Kita-Jahr, von {{from}} bis {{to}}, summiert sich der Beitrag auf {{total}} — durchschnittlich {{average}} pro Monat — und die Förderung spart Ihnen {{support}} pro Monat.",
         "breakdownCaption": "Was Sie zahlen, was die Förderung spart, die comparticipação familiar Ihrer Stufe und was eine geförderte Kita Ihnen berechnen würde.",
         "methodTitle": "So wird gerechnet",
         "formulasLabel": "Formeln",
@@ -7014,12 +7012,12 @@ self.__WM_TRANSLATIONS__.de = {
           "ageLimit": "Altersgrenze"
         },
         "method": {
-          "perCapita": "Das Einkommen des Haushalts minus seine festen Ausgaben, geteilt durch die Personen, die es teilen: {{income}} minus {{deductible}}, geteilt durch {{people}}, ergibt {{rc}} pro Person. Abgezogen werden die Steuern, die das Nettoeinkommen bilden, die Miete oder Kreditrate, der Transport und die Gesundheit; die Schätzung geht vom bereits netto angegebenen Einkommen aus, zieht die angegebene Miete ab und begrenzt diesen Abzug auf den Mindestlohn ({{rmmg}}).",
+          "perCapita": "Das Einkommen des Haushalts minus seine festen Ausgaben, geteilt durch die Personen, die es teilen: {{income}} minus {{deductible}}, geteilt durch {{people}}, ergibt {{rc}} pro Person. Abgezogen werden die Steuern, die das Nettoeinkommen bilden, die Miete oder Kreditrate, der Transport und die Gesundheit; die Schätzung geht vom bereits netto angegebenen Einkommen aus, zieht die angegebene Miete ab und zieht nie mehr ab als das Einkommen und nie mehr als der Mindestlohn ({{rmmg}}).",
           "band": "Die Obergrenze jeder Stufe ist ein Anteil des Mindestlohns: bis 30 %, 50 %, 70 %, 100 % und 150 % davon und eine offene sechste Stufe darüber. Mit {{rc}} pro Person liegt dieser Haushalt in {{escalao}}.",
-          "familyShare": "Der Prozentsatz der Kita gilt für das Einkommen pro Person: {{cf}} pro Monat in Ihrer Stufe. Die Prozentsätze der Tabelle, die die Satzung jeder Kita anders festlegen kann, sind 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % und 35 %, und die comparticipação übersteigt nie den Beitrag der Kita selbst (n.os 11.1.1 und 11.1.2 des Regulamento im Anhang der Portaria n.º 196-A/2015).",
-          "free": "Seit dem 1. September 2021 deckt das Programm jedes danach geborene Kind, unabhängig vom Einkommen des Haushalts, in den Kitas der rede solidária und in den privaten, die der bolsa de creches aderentes beigetreten sind; ein davor geborenes Kind ist nur in den beiden unteren Stufen abgedeckt. Der Staat zahlt der Kita {{stateValue}} pro Monat für einen kostenlosen Platz, und die Familie zahlt nichts vom Beitrag: nur die freiwilligen Angebote, Windeln, Uniformen, Transport und eine Kaution von höchstens 25 Euro.",
-          "months": "Das erste Jahr sind die zwölf Monate des Kalenderjahres, in dem die Kita beginnt: nichts vor dem ersten Tag, die Betreuungstage eines angebrochenen Monats, wenn die Kita sie berechnet, und danach der ganze Beitrag. Die Jahressumme addiert diese Monate, der Durchschnitt teilt sie durch zwölf.",
-          "ageLimit": "Eine Kita nimmt Kinder bis 3 Jahre auf: Die Schätzung beendet die Betreuung daher im {{ageLimitMonth}} und zählt diesen Monat bis zum Tag vor dem Geburtstag. Eine Kita, die das Kind bis zum Ende dieses Schuljahres behält, berechnet denselben Beitrag für die zusätzlichen Monate."
+          "familyShare": "Der Prozentsatz der Kita gilt für das Einkommen pro Person: {{cf}} pro Monat in Ihrer Stufe. Die Prozentsätze der Tabelle, die die Satzung jeder Kita anders festlegen kann, sind 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % und 35 %. Die Schätzung berechnet nie mehr als den Beitrag der Kita selbst.",
+          "free": "Seit dem 1. September 2021 deckt das Programm jedes danach geborene Kind, unabhängig vom Einkommen des Haushalts, in den Kitas der rede solidária und in den privaten, die der bolsa de creches aderentes beigetreten sind; ein davor geborenes Kind ist nur in den beiden unteren Stufen abgedeckt. Der Staat zahlt der Kita {{stateValue}} pro Monat für einen kostenlosen Platz, und die Familie zahlt nichts vom Beitrag. In der rede solidária lässt die Portaria n.º 198/2022 nur die freiwilligen Angebote und die Uniformen aus; in den beigetretenen privaten Kitas lässt die Portaria n.º 305/2022 auch Windeln, Transport und eine Kaution von höchstens 25 Euro aus.",
+          "months": "Das erste Jahr sind die zwölf Monate ab dem Monat, in dem die Kita beginnt, nicht das Kalenderjahr: nichts vor dem ersten Tag, die Betreuungstage eines angebrochenen Monats, wenn die Kita sie berechnet, und danach der ganze Beitrag. Ein angebrochener Monat teilt den Beitrag durch die Kalendertage des Monats. Die Summe addiert diese zwölf Monate, der Durchschnitt teilt sie durch zwölf.",
+          "ageLimit": "Eine Kita nimmt Kinder bis 3 Jahre auf: Die Schätzung beendet die Betreuung daher im {{ageLimitMonth}} und zählt diesen Monat bis zum Tag vor dem Geburtstag."
         },
         "scopeTitle": "Was die Schätzung abdeckt",
         "scopeSupportedTerm": "Abgedeckt",
@@ -7027,7 +7025,7 @@ self.__WM_TRANSLATIONS__.de = {
         "scopeUnsupportedTerm": "Nicht abgedeckt",
         "scopeUnsupportedBody": "Der IRS-Abzug für Bildungsausgaben, der Nachlass für ein zweites Kind in derselben Kita, abweichende Prozentsätze der Satzung einer Kita, Mahlzeiten und Zusatzleistungen, die Kaution, der Transport, die Windeln, die regionalen Regelungen der Azoren und Madeiras und die Warteliste. Keine Steuer- oder Rechtsberatung.",
         "incomeTestTitle": "Die Einkommensprüfung",
-        "incomeTest": "Sie entscheidet nur bei einem Kind, das vor dem 1. September 2021 geboren ist, über etwas. Eine Kita nimmt Kinder bis 3 Jahre auf, jedes Kind dort ist also später geboren und zahlt in einer geförderten Kita nichts. Die Stufen zeigen weiterhin, was eine geförderte Kita einem Haushalt berechnet, den die Prüfung abdeckte, und die Schätzung stellt den Preis einer privaten Kita daneben.",
+        "incomeTest": "Sie entscheidet nur bei einem Kind, das vor dem 1. September 2021 geboren ist, über etwas. Eine Kita nimmt Kinder bis 3 Jahre auf, jedes Kind dort ist also später geboren und zahlt in einer geförderten Kita nichts. Die Stufe wird trotzdem berechnet, denn sie bestimmt die comparticipação familiar, die eine Kita außerhalb des Programms berechnen würde, und die Schätzung zeigt sie neben dem Preis der Kita.",
         "sourcesTitle": "Quellen",
         "sourceGratuitude": "Portaria n.º 198/2022: die kostenlose Kita und was sie umfasst",
         "sourceAdherent": "Portaria n.º 305/2022: die privaten Kitas und die bolsa de creches aderentes",

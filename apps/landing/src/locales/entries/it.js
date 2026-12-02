@@ -6945,11 +6945,11 @@ self.__WM_TRANSLATIONS__.it = {
         "quote": "La retta mensile indicata dall'asilo, prima di qualsiasi sostegno. Lascia fuori pannolini, trasporto e attività facoltative.",
         "coverage": "Un asilo coperto è un asilo della rede solidária con accordo di cooperazione, oppure un asilo privato della bolsa de creches aderentes.",
         "birthDate": "Decide il limite di età e la verifica dei redditi: un bambino nato dal 1 settembre 2021 è coperto qualunque sia il reddito del nucleo.",
-        "startDate": "Il primo giorno di frequenza, nel {{year}}. Un inizio a metà mese è fatturato sui giorni di frequenza.",
+        "startDate": "Il primo giorno di frequenza, nel {{year}}. Un inizio a metà mese è fatturato sui giorni di frequenza, e i dodici mesi si contano dal mese in cui inizia l'asilo.",
         "partMonth": "La legge non fissa una regola per un mese incompleto: l'asilo fattura i giorni di frequenza o il mese intero.",
         "income": "Il reddito del nucleo al mese, già al netto delle imposte che lo formano, fino a {{incomeLimit}}.",
         "householdSize": "Le persone che condividono il reddito, fino a {{people}}: la verifica dei redditi lo divide tra loro.",
-        "housing": "L'affitto o la rata della casa al mese, che la verifica dei redditi deduce fino al salario minimo ({{rmmg}})."
+        "housing": "L'affitto o la rata della casa al mese. La stima la deduce fino al salario minimo ({{rmmg}}) e mai più del reddito che indichi."
       },
       "coverageOptions": {
         "programme": "Sì, fa parte del programma",
@@ -6972,9 +6972,9 @@ self.__WM_TRANSLATIONS__.it = {
       },
       "result": {
         "monthly": "Paghi al mese",
-        "support": "Quanto ti fa risparmiare il sostegno al mese",
-        "yearTotal": "Nel primo anno, {{year}}",
-        "yearAverage": "Media al mese nel {{year}}",
+        "support": "Quanto risparmi al mese",
+        "yearTotal": "Nel primo anno di asilo, da {{from}} a {{to}}",
+        "yearAverage": "Media al mese in quel primo anno",
         "escalao": "Fascia di reddito",
         "escaloes": {
           "1": "Fascia 1",
@@ -6987,21 +6987,19 @@ self.__WM_TRANSLATIONS__.it = {
         "familyShare": "Comparticipação familiar della tua fascia",
         "eligibilityTitle": "Ne hai diritto?",
         "eligibility": {
-          "bornFrom2021": "Il bambino è nato dal 1 settembre 2021, quindi il programma di asili gratuiti copre tutta la retta, qualunque sia il reddito del nucleo (Portaria n.º 198/2022, articolo 2.º).",
-          "incomeBand": "Il bambino è nato prima del 1 settembre 2021 e il nucleo è in una delle due fasce di reddito più basse, quindi il programma copre tutta la retta.",
-          "incomeTooHigh": "Il bambino è nato prima del 1 settembre 2021 e il nucleo è nella {{escalao}}, quindi paghi la comparticipação familiar di {{cf}} al mese e non tutta la retta.",
+          "bornFrom2021": "Il bambino è nato dal 1 settembre 2021, quindi il programma di asili gratuiti copre tutta la retta, qualunque sia il reddito del nucleo (Portaria n.º 198/2022, articolo 2.º). L'asilo accoglie bambini fino a {{ageLimit}} anni, quindi ogni bambino in un asilo oggi è nato dopo quella data: la verifica dei redditi non decide nulla.",
           "noAgreement": "Questo asilo non fa parte del programma, quindi paghi quello che chiede: il sostegno non segue il bambino in un asilo fuori dal programma."
         },
         "inCoveredCreche": "In un asilo coperto questo nucleo pagherebbe {{covered}} al mese invece di {{quoted}}.",
         "coveredMonthly": "In un asilo coperto",
-        "monthsTitle": "I dodici mesi del {{year}}",
-        "monthPartial": "Fatturato per {{days}} dei suoi {{total}} giorni",
-        "assumptions": "La stima prende {{income}} al mese, deduce {{deductible}} di abitazione e divide per {{people}} persone: {{rc}} a persona. Applica la percentuale della fascia e chiude l'asilo nel {{ageLimitMonth}}, l'età fino alla quale la risposta accoglie bambini, arrotondando ogni mese al centesimo.",
+        "monthsTitle": "I dodici mesi dell'asilo",
+        "monthPartial": "Fatturato per {{days}} dei {{total}} giorni del mese",
+        "assumptions": "La stima parte da {{income}} al mese, deduce {{deductible}} di affitto o rata — mai più del reddito né del salario minimo — e divide il resto per {{people}} persone: {{rc}} a persona. Applica poi la percentuale della fascia e chiude l'asilo nel {{ageLimitMonth}}, il mese in cui il bambino compie {{ageLimit}} anni. Ogni mese è arrotondato al centesimo.",
         "coverage": "Stima per la retta dell'asilo, con le tabelle della comparticipação familiar del 2026 e i {{stateValue}} al mese che lo Stato paga per un posto gratuito. Non è consulenza fiscale né legale."
       },
       "guide": {
         "exampleTitle": "Esempio pratico",
-        "example": "L'asilo chiede {{quoted}} al mese e il bambino inizia nel {{startMonth}}: {{firstMonthCost}} per i {{firstMonthDays}} dei suoi {{firstMonthDaysInMonth}} giorni. Dal mese successivo la retta è {{monthly}} e si ferma nel {{ageLimitMonth}}, il mese del terzo compleanno. Nel {{year}} la retta arriva a {{total}} — una media di {{average}} al mese — e il sostegno ti fa risparmiare {{support}} al mese.",
+        "example": "L'asilo chiede {{quoted}} al mese e il bambino inizia nel {{startMonth}}: {{firstMonthCost}} per i {{firstMonthDays}} dei {{firstMonthDaysInMonth}} giorni di quel mese. Dal mese successivo la retta è {{monthly}} e si ferma nel {{ageLimitMonth}}, il mese del terzo compleanno. Nel primo anno di asilo, da {{from}} a {{to}}, la retta arriva a {{total}} — una media di {{average}} al mese — e il sostegno ti fa risparmiare {{support}} al mese.",
         "breakdownCaption": "Quanto paghi, quanto ti fa risparmiare il sostegno, la comparticipação familiar della tua fascia e quanto ti chiederebbe un asilo coperto.",
         "methodTitle": "Come si calcola",
         "formulasLabel": "Formule",
@@ -7014,12 +7012,12 @@ self.__WM_TRANSLATIONS__.it = {
           "ageLimit": "Limite di età"
         },
         "method": {
-          "perCapita": "Il reddito del nucleo meno le spese fisse, diviso per le persone che lo condividono: {{income}} meno {{deductible}}, diviso per {{people}}, dà {{rc}} a persona. Le spese che la regola deduce sono le imposte che formano il reddito netto, l'affitto o la rata della casa, i trasporti e la salute; la stima parte dal reddito già netto, deduce l'affitto che indichi e limita quella deduzione al salario minimo ({{rmmg}}).",
+          "perCapita": "Il reddito del nucleo meno le spese fisse, diviso per le persone che lo condividono: {{income}} meno {{deductible}}, diviso per {{people}}, dà {{rc}} a persona. Le spese che la regola deduce sono le imposte che formano il reddito netto, l'affitto o la rata della casa, i trasporti e la salute; la stima parte dal reddito già netto, deduce l'affitto che indichi e non deduce più del reddito né più del salario minimo ({{rmmg}}).",
           "band": "Il tetto di ogni fascia è una quota del salario minimo: fino al 30 %, 50 %, 70 %, 100 % e 150 % di esso, e una sesta fascia aperta sopra. Con {{rc}} a persona questo nucleo sta nella {{escalao}}.",
-          "familyShare": "La percentuale dell'asilo si applica al reddito per persona: {{cf}} al mese nella tua fascia. Le percentuali della tabella, che il regolamento di ogni asilo può fissare diversamente, sono 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % e 35 %, e la comparticipação non supera mai la retta dell'asilo (n.os 11.1.1 e 11.1.2 del Regulamento allegato alla Portaria n.º 196-A/2015).",
-          "free": "Dal 1 settembre 2021 il programma copre tutti i bambini nati da quella data, qualunque sia il reddito del nucleo, negli asili della rede solidária e in quelli privati che hanno aderito alla bolsa de creches aderentes; un bambino nato prima è coperto solo nelle due fasce più basse. Lo Stato paga all'asilo {{stateValue}} al mese per un posto gratuito, e la famiglia non paga nulla della retta: solo le attività facoltative, i pannolini, le divise, il trasporto e una cauzione di massimo 25 euro.",
-          "months": "Il primo anno sono i dodici mesi dell'anno civile in cui inizia l'asilo: nulla prima del primo giorno, i giorni di frequenza di un mese incompleto quando l'asilo li fattura, e poi la retta intera. Il totale dell'anno somma quei mesi e la media li divide per dodici.",
-          "ageLimit": "L'asilo accoglie bambini fino a 3 anni, quindi la stima chiude la frequenza nel {{ageLimitMonth}} e conta quel mese fino al giorno prima del compleanno. Un asilo che tiene il bambino fino alla fine di quell'anno scolastico fattura la stessa retta per i mesi in più."
+          "familyShare": "La percentuale dell'asilo si applica al reddito per persona: {{cf}} al mese nella tua fascia. Le percentuali della tabella, che il regolamento di ogni asilo può fissare diversamente, sono 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % e 35 %. La stima non chiede mai più della retta dell'asilo stesso.",
+          "free": "Dal 1 settembre 2021 il programma copre tutti i bambini nati da quella data, qualunque sia il reddito del nucleo, negli asili della rede solidária e in quelli privati che hanno aderito alla bolsa de creches aderentes; un bambino nato prima è coperto solo nelle due fasce più basse. Lo Stato paga all'asilo {{stateValue}} al mese per un posto gratuito e la famiglia non paga nulla della retta. Nella rede solidária la Portaria n.º 198/2022 lascia fuori solo le attività facoltative e le divise; negli asili privati aderenti la Portaria n.º 305/2022 lascia fuori anche i pannolini, il trasporto e una cauzione di massimo 25 euro.",
+          "months": "Il primo anno sono i dodici mesi contati dal mese in cui inizia l'asilo, non l'anno civile: nulla prima del primo giorno, i giorni di frequenza di un mese incompleto quando l'asilo li fattura, e poi la retta intera. Un mese incompleto divide la retta per i giorni di calendario del mese. Il totale somma quei dodici mesi e la media li divide per dodici.",
+          "ageLimit": "L'asilo accoglie bambini fino a 3 anni, quindi la stima chiude la frequenza nel {{ageLimitMonth}} e conta quel mese fino al giorno prima del compleanno."
         },
         "scopeTitle": "Cosa copre la stima",
         "scopeSupportedTerm": "Coperto",
@@ -7027,7 +7025,7 @@ self.__WM_TRANSLATIONS__.it = {
         "scopeUnsupportedTerm": "Fuori dalla stima",
         "scopeUnsupportedBody": "La detrazione delle spese di istruzione nel modello IRS, la riduzione per un secondo figlio nello stesso asilo, le percentuali del regolamento di ogni asilo, i pasti e gli extra che fattura, la cauzione, il trasporto, i pannolini, i regimi regionali delle Azzorre e di Madeira e la lista d'attesa. Non è consulenza fiscale né legale.",
         "incomeTestTitle": "La verifica dei redditi",
-        "incomeTest": "Decide qualcosa solo per un bambino nato prima del 1 settembre 2021. L'asilo accoglie bambini fino a 3 anni, quindi ogni bambino che oggi lo frequenta è nato dopo e non paga nulla in un asilo coperto. Le fasce dicono comunque quanto un asilo coperto chiede a un nucleo che la verifica copriva, e la stima mette accanto il prezzo di un asilo privato.",
+        "incomeTest": "Decide qualcosa solo per un bambino nato prima del 1 settembre 2021. L'asilo accoglie bambini fino a 3 anni, quindi ogni bambino che oggi lo frequenta è nato dopo e non paga nulla in un asilo coperto. La fascia si calcola comunque, perché è quella che fissa la comparticipação familiar che chiederebbe un asilo fuori dal programma, e la stima la mostra accanto al prezzo dell'asilo.",
         "sourcesTitle": "Fonti",
         "sourceGratuitude": "Portaria n.º 198/2022: l'asilo gratuito e cosa copre",
         "sourceAdherent": "Portaria n.º 305/2022: gli asili privati e la bolsa de creches aderentes",

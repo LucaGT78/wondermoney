@@ -52,6 +52,20 @@ describe("childcare guide content", () => {
 		expect(guide.values.firstMonthDaysInMonth).toBe(formatNumber(lang, firstMonth.daysInMonth));
 	});
 
+	it("labels the first year of attendance, not the civil year", () => {
+		const guide = buildChildcareGuide("en");
+		const first = result.months[0];
+		const last = result.months[11];
+
+		expect(first).toMatchObject({ year: 2026, month: 2 });
+		expect(last).toMatchObject({ year: 2027, month: 1 });
+		// February 2026 to January 2027: the twelve months from the start, in the label and the note.
+		expect(guide.values.from).toBe("Feb 2026");
+		expect(guide.values.to).toBe("Jan 2027");
+		expect(guide.flow[2].label).toContain(guide.values.from);
+		expect(guide.flow[2].label).toContain(guide.values.to);
+	});
+
 	it("works the example out the way the figures say", () => {
 		const firstMonth = result.months.find((month) => month.attendedDays > 0)!;
 

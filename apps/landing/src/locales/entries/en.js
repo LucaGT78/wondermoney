@@ -6945,11 +6945,11 @@ self.__WM_TRANSLATIONS__.en = {
         "quote": "The monthly fee the creche quoted, before any support. Leave the nappies, the transport and the optional activities out.",
         "coverage": "A creche in the programme is one of the rede solidária with a cooperation agreement, or a private creche in the bolsa de creches aderentes.",
         "birthDate": "It decides both the age limit and the income test: a child born on or after 1 September 2021 is covered whatever the household earns.",
-        "startDate": "The first day of attendance, in {{year}}. A start in the middle of a month is billed for the days attended.",
+        "startDate": "The first day of attendance, in {{year}}. A start in the middle of a month is billed for the days attended, and the twelve months run from the month the creche starts.",
         "partMonth": "The law sets no rule for a part month: a creche bills either the days attended or the whole month.",
         "income": "The household's income a month, after the taxes that form it, up to {{incomeLimit}}.",
         "householdSize": "The people who share the income, up to {{people}}: the income test divides it by them.",
-        "housing": "The rent or the mortgage payment a month, which the income test deducts up to the minimum wage ({{rmmg}})."
+        "housing": "The rent or the mortgage payment a month. The estimate deducts it up to the minimum wage ({{rmmg}}), and never more than the income you enter."
       },
       "coverageOptions": {
         "programme": "Yes, it is in the programme",
@@ -6972,9 +6972,9 @@ self.__WM_TRANSLATIONS__.en = {
       },
       "result": {
         "monthly": "You pay a month",
-        "support": "What the support saves you a month",
-        "yearTotal": "In the first year, {{year}}",
-        "yearAverage": "Average a month in {{year}}",
+        "support": "What you save a month",
+        "yearTotal": "In the creche's first year, {{from}} to {{to}}",
+        "yearAverage": "Average a month over that first year",
         "escalao": "Income band",
         "escaloes": {
           "1": "Band 1",
@@ -6987,21 +6987,19 @@ self.__WM_TRANSLATIONS__.en = {
         "familyShare": "Comparticipação familiar at your band",
         "eligibilityTitle": "Do you qualify?",
         "eligibility": {
-          "bornFrom2021": "Your child was born on or after 1 September 2021, so the free-creche programme covers the whole fee, whatever the household earns (Portaria n.º 198/2022, article 2.º).",
-          "incomeBand": "Your child was born before 1 September 2021 and the household is in one of the two first income bands, so the programme covers the whole fee.",
-          "incomeTooHigh": "Your child was born before 1 September 2021 and the household is in {{escalao}}, so you pay the comparticipação familiar of {{cf}} a month rather than the whole fee.",
+          "bornFrom2021": "Your child was born on or after 1 September 2021, so the free-creche programme covers the whole fee, whatever the household earns (Portaria n.º 198/2022, article 2.º). A creche takes children up to {{ageLimit}} years of age, so every child in a creche today was born after that date: the income test decides nothing.",
           "noAgreement": "This creche is not in the programme, so you pay what it asks: the support does not follow the child to a creche outside it."
         },
         "inCoveredCreche": "In a creche the programme covers, this household would pay {{covered}} a month instead of {{quoted}}.",
         "coveredMonthly": "In a creche the programme covers",
-        "monthsTitle": "The twelve months of {{year}}",
-        "monthPartial": "Billed for {{days}} of its {{total}} days",
-        "assumptions": "The estimate takes {{income}} a month, deducts {{deductible}} of housing over {{people}} people — {{rc}} a head — and applies the band's percentage. It ends the creche in {{ageLimitMonth}}, the age the response takes children to, and rounds each month to the cent.",
+        "monthsTitle": "The creche's twelve months",
+        "monthPartial": "Billed for {{days}} of the month's {{total}} days",
+        "assumptions": "The estimate starts from {{income}} a month, deducts {{deductible}} of rent or mortgage — never more than the income or the minimum wage — and divides the rest by {{people}} people: {{rc}} a head. It then applies the band's percentage and ends the creche in {{ageLimitMonth}}, the month the child turns {{ageLimit}}. Each month is rounded to the cent.",
         "coverage": "Estimate for the creche's monthly fee, on the 2026 comparticipação familiar tables and the {{stateValue}} a month the State pays for a free place. Not tax or legal advice."
       },
       "guide": {
         "exampleTitle": "Worked example",
-        "example": "The creche asks {{quoted}} a month and your child starts in {{startMonth}}: {{firstMonthCost}} for the {{firstMonthDays}} of its {{firstMonthDaysInMonth}} days. From the next month the fee is {{monthly}}, and it stops in {{ageLimitMonth}}, the month of the third birthday. Across {{year}} the fee comes to {{total}} — an average of {{average}} a month — and the support saves you {{support}} a month.",
+        "example": "The creche asks {{quoted}} a month and the child starts in {{startMonth}}: {{firstMonthCost}} for the {{firstMonthDays}} of that month's {{firstMonthDaysInMonth}} days. From the next month the fee is {{monthly}} and it ends in {{ageLimitMonth}}, the month of the third birthday. Over the creche's first year, {{from}} to {{to}}, the fee comes to {{total}} — an average of {{average}} a month — and the support saves you {{support}} a month.",
         "breakdownCaption": "What you pay, what the support saves you, the comparticipação familiar of your band and what a creche the programme covers would charge you.",
         "methodTitle": "How it is worked out",
         "formulasLabel": "Formulas",
@@ -7014,12 +7012,12 @@ self.__WM_TRANSLATIONS__.en = {
           "ageLimit": "Age limit"
         },
         "method": {
-          "perCapita": "The household's income less its fixed expenses, over the people who share it: {{income}} less {{deductible}}, over {{people}}, is {{rc}} a head. The expenses the rule deducts are the taxes that form the net income, the rent or mortgage, the transport and the health costs; the estimate takes the income already net, deducts the rent you enter, and caps that deduction at the minimum wage ({{rmmg}}).",
+          "perCapita": "The household's income less its fixed expenses, divided by the people who share it: {{income}} less {{deductible}}, divided by {{people}}, gives {{rc}} a head. The expenses the rule deducts are the taxes that form the net income, the rent or the mortgage, the transport and the health costs; the estimate starts from the income already net, deducts the rent you enter and deducts no more than the income or the minimum wage ({{rmmg}}).",
           "band": "The band's ceiling is a share of the minimum wage: up to 30 %, 50 %, 70 %, 100 % and 150 % of it, and an open sixth band above. The per-capita income of {{rc}} puts this household in {{escalao}}.",
-          "familyShare": "The creche's percentage applies to the per-capita income: {{cf}} a month at your band. The percentages of the table, which a creche's own regulation may set differently, are 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % and 35 %, and the comparticipação never comes to more than the creche's own fee (n.os 11.1.1 and 11.1.2 of the Regulamento annexed to Portaria n.º 196-A/2015).",
-          "free": "From 1 September 2021 the programme covers every child born on or after it, whatever the household earns, in the creches of the rede solidária and in the private ones that joined the bolsa de creches aderentes; a child born before it is covered in the first two bands only. The State pays the creche {{stateValue}} a month for a free place, and the family pays nothing of the fee — only the optional activities, the nappies, the uniforms, the transport and a caução of at most 25 euros.",
-          "months": "The first year is the twelve months of the calendar year the creche starts in: nothing before the first day, the days attended in a part month when the creche bills them, and the whole fee after. The year's total adds those months and the average divides it by twelve.",
-          "ageLimit": "A creche takes children up to 3 years, so the estimate ends the attendance in {{ageLimitMonth}} and counts that month up to the day before the birthday. A creche that keeps the child until the end of that school year costs the same fee for the extra months."
+          "familyShare": "The creche's percentage applies to the per-capita income: {{cf}} a month at your band. The table's percentages, which each creche's own rules may set differently, are 15 %, 22.5 %, 27.5 %, 30 %, 32.5 % and 35 %. The estimate never charges more than the creche's own monthly fee.",
+          "free": "Since 1 September 2021 the programme covers every child born from that date, whatever the household earns, in the creches of the rede solidária and in the private ones that joined the bolsa de creches aderentes; a child born before it is covered in the first two bands only. The State pays the creche {{stateValue}} a month for a free place and the family pays nothing of the fee. In the rede solidária, Portaria n.º 198/2022 leaves out only the optional activities and the uniforms; in the adherent private creches, Portaria n.º 305/2022 also leaves out the nappies, the transport and a caução of at most 25 euros.",
+          "months": "The first year is the twelve months counted from the month the creche starts, not the calendar year: nothing before the first day, the days attended in a part month when the creche bills them, and the whole fee from then on. A part month divides the fee by the month's calendar days. The total sums those twelve months and the average divides it by twelve.",
+          "ageLimit": "A creche takes children up to 3 years of age, so the estimate ends the attendance in {{ageLimitMonth}} and counts that month up to the day before the birthday."
         },
         "scopeTitle": "What the estimate covers",
         "scopeSupportedTerm": "Covered",
@@ -7027,7 +7025,7 @@ self.__WM_TRANSLATIONS__.en = {
         "scopeUnsupportedTerm": "Out of the estimate",
         "scopeUnsupportedBody": "The IRS deduction for education expenses, the reduction for a second child in the same creche, a creche's own percentages, the meals and extras it may charge, the caução, the transport, the nappies, the regional regimes of the Azores and Madeira, and the waiting list. Not tax or legal advice.",
         "incomeTestTitle": "The income test",
-        "incomeTest": "It only decides something for a child born before 1 September 2021. A creche takes children up to 3 years, so every child in one today was born later and pays nothing in a creche the programme covers. The bands still say what a covered creche charges a household the test did cover, and the estimate shows a private creche's price against them.",
+        "incomeTest": "It only decides something for a child born before 1 September 2021. A creche takes children up to 3 years, so every child in one today was born later and pays nothing in a creche the programme covers. The band is still worked out because it is what sets the comparticipação familiar a creche outside the programme would charge, and the estimate shows it beside the creche's own price.",
         "sourcesTitle": "Sources",
         "sourceGratuitude": "Portaria n.º 198/2022: the free creche and what it covers",
         "sourceAdherent": "Portaria n.º 305/2022: the private creches and the bolsa de creches aderentes",
