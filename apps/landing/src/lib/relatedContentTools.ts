@@ -208,7 +208,44 @@ export const TOOL_LEARN_GUIDES: ReadonlyArray<{
     copyKey: "payslipToIrs",
     slugs: { pt: "do-recibo-de-vencimento-ao-irs", en: "from-payslip-to-irs-return" },
   },
+  {
+    sources: ["toolHouseholdBudget", "toolRentUpdate", "toolPorta65", "toolSavingsRate"],
+    copyKey: "monthlyBudget",
+    slugs: { pt: "como-criar-orcamento-mensal", en: "build-monthly-budget" },
+  },
+  {
+    sources: ["toolPurchaseTaxes", "toolYouthMortgage", "toolBorrowingCapacity"],
+    copyKey: "cashToBuyHome",
+    slugs: { pt: "dinheiro-para-comprar-casa", en: "cash-needed-to-buy-a-home" },
+  },
+  {
+    sources: ["toolEmergencyFund", "toolUnemploymentBenefit", "toolSickPay"],
+    copyKey: "emergencyFund",
+    slugs: { pt: "fundo-de-emergencia", en: "emergency-fund-guide" },
+  },
+  {
+    sources: ["toolDebtToIncome", "toolEarlyRepayment", "toolPersonalLoan"],
+    copyKey: "debtPayoff",
+    slugs: { pt: "plano-para-pagar-dividas", en: "debt-payoff-plan" },
+  },
 ];
+
+export type ToolLearnGuideCopyKey =
+  | "payslipToIrs"
+  | "monthlyBudget"
+  | "cashToBuyHome"
+  | "emergencyFund"
+  | "debtPayoff";
+
+/** Resolve one learn guide by its registry key for a locale, or null when that locale has no guide. */
+export function resolveLearnGuide(
+  copyKey: ToolLearnGuideCopyKey,
+  locale: Lang,
+): { copyKey: ToolLearnGuideCopyKey; slug: string; href: string } | null {
+  const guide = TOOL_LEARN_GUIDES.find((entry) => entry.copyKey === copyKey);
+  const slug = guide?.slugs[locale];
+  return slug ? { copyKey, slug, href: `/${locale}/learn/${slug}` } : null;
+}
 
 /** The learn guides a tool page shows, with the slug (for its figure) and its localized path. */
 export function getRelatedLearnGuides(

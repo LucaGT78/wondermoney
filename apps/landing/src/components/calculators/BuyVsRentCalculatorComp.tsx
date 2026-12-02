@@ -11,6 +11,7 @@ import {
 } from "@/components/shared/charts";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   BUY_VS_RENT_EXAMPLE,
@@ -261,6 +262,8 @@ function BuyVsRentCalculatorContent() {
                   </LineChart>
                 </ResponsiveContainer>
               </div>
+
+              <CalculatorNextSteps routeId="toolBuyVsRent" />
             </>
           ) : (
             <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>

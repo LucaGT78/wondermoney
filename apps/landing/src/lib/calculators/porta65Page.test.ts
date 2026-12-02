@@ -57,11 +57,12 @@ describe("localized Porta 65 Jovem tool page", () => {
     }
   });
 
-  it("suggests the household budget first, then the rent update and buy-versus-rent", () => {
+  it("suggests the household budget first, then the rent update, buy-versus-rent and savings goal", () => {
     expect(getToolCatalogEntry("toolPorta65").related).toEqual([
       "toolHouseholdBudget",
       "toolRentUpdate",
       "toolBuyVsRent",
+      "toolSavingsGoal",
     ]);
   });
 

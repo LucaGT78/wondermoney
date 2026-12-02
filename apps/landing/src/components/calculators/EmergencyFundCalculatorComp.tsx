@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   EXAMPLE_INPUTS,
@@ -204,6 +205,8 @@ function EmergencyFundCalculatorContent() {
             </p>
           )}
         </div>
+
+        <CalculatorNextSteps routeId="toolEmergencyFund" />
       </div>
     </CalculatorLayout>
   );

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Check, CircleHelp, X } from "lucide-react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import { FieldMessage } from "@/components/ui/fieldMessage";
 import { Select } from "@/components/ui/select";
@@ -359,6 +360,8 @@ function Porta65Calculator() {
 							<p className="text-xs text-muted-foreground">{t(k("result.periodNote"), values)}</p>
 							<p className="text-sm text-muted-foreground">{t(k("result.coverage"), values)}</p>
 						</div>
+
+						<CalculatorNextSteps routeId="toolPorta65" />
 					</>
 				) : (
 					<p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>

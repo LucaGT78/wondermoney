@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   IRS_ANNUAL_COUPLE_EXAMPLE,
@@ -497,12 +498,14 @@ function IrsAnnualCalculator() {
               <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("result.cappedNote"))}</p>
             )}
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("result.note"))}</p>
+            <CalculatorNextSteps routeId="toolIrsAnnual" />
           </>
         )}
         {comparison && (
           <>
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("couple.expenseNote"))}</p>
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("couple.note"))}</p>
+            <CalculatorNextSteps routeId="toolIrsAnnual" />
           </>
         )}
       </div>

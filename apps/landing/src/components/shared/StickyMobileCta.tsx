@@ -22,7 +22,7 @@ function StickyMobileCtaContent() {
   return (
     <div
       className={cn(
-        "fixed inset-x-0 bottom-0 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:hidden",
+        "fixed inset-x-0 bottom-0 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:hidden print:hidden",
         LAYER.stickyCta,
       )}
     >

@@ -150,7 +150,7 @@ export const TOOLS_CATALOG = [
 		group: "budgetAndSave",
 		icon: Wallet,
 		subgroup: "planAndSave",
-		related: ["toolSavingsRate", "toolNetWorth", "toolCompoundInterest", "toolFreeBankAccounts", "toolRemuneratedAccounts"],
+		related: ["toolEmergencyFund", "toolSavingsGoal", "toolSavingsRate", "toolNetWorth", "toolFreeBankAccounts", "toolRemuneratedAccounts"],
 		footer: true,
 	},
 	{
@@ -167,7 +167,7 @@ export const TOOLS_CATALOG = [
 		group: "budgetAndSave",
 		icon: LifeBuoy,
 		subgroup: "planAndSave",
-		related: ["toolSavingsRate", "toolNetWorth", "toolCompoundInterest", "toolUnemploymentBenefit", "toolSickPay"],
+		related: ["toolHouseholdBudget", "toolSavingsGoal", "toolSavingsCertificates", "toolRemuneratedAccounts", "toolUnemploymentBenefit", "toolSickPay"],
 	},
 	{
 		key: "savingsGoal",
@@ -175,7 +175,7 @@ export const TOOLS_CATALOG = [
 		group: "budgetAndSave",
 		icon: Flag,
 		subgroup: "planAndSave",
-		related: ["toolCompoundInterest", "toolSavingsRate", "toolEmergencyFund"],
+		related: ["toolHouseholdBudget", "toolEmergencyFund", "toolSavingsCertificates", "toolCompoundInterest", "toolSavingsRate"],
 	},
 	{
 		key: "inflation",
@@ -191,7 +191,7 @@ export const TOOLS_CATALOG = [
 		group: "budgetAndSave",
 		icon: Banknote,
 		subgroup: "salaryAndBenefits",
-		related: ["toolWithholdingTables", "toolHouseholdBudget", "toolSavingsRate", "toolUnemploymentBenefit", "toolDismissalCompensation"],
+		related: ["toolIrsAnnual", "toolHouseholdBudget", "toolWithholdingTables", "toolSavingsRate", "toolUnemploymentBenefit", "toolDismissalCompensation"],
 		footer: true,
 	},
 	{
@@ -200,7 +200,7 @@ export const TOOLS_CATALOG = [
 		group: "budgetAndSave",
 		icon: Gift,
 		subgroup: "salaryAndBenefits",
-		related: ["toolHolidayAllowance", "toolNetSalary", "toolSavingsGoal"],
+		related: ["toolNetSalary", "toolIrsAnnual", "toolHouseholdBudget", "toolSavingsGoal", "toolHolidayAllowance"],
 	},
 	{
 		key: "holidayAllowance",
@@ -208,7 +208,7 @@ export const TOOLS_CATALOG = [
 		group: "budgetAndSave",
 		icon: TreePalm,
 		subgroup: "salaryAndBenefits",
-		related: ["toolChristmasAllowance", "toolNetSalary", "toolSavingsGoal"],
+		related: ["toolNetSalary", "toolIrsAnnual", "toolHouseholdBudget", "toolSavingsGoal", "toolChristmasAllowance"],
 	},
 	{
 		key: "withholdingTables",
@@ -216,7 +216,7 @@ export const TOOLS_CATALOG = [
 		group: "budgetAndSave",
 		icon: Table,
 		subgroup: "salaryAndBenefits",
-		related: ["toolNetSalary", "toolHouseholdBudget", "toolBorrowingCapacity"],
+		related: ["toolIrsAnnual", "toolNetSalary", "toolHouseholdBudget", "toolBorrowingCapacity"],
 	},
 	{
 		key: "irsAnnual",
@@ -224,7 +224,7 @@ export const TOOLS_CATALOG = [
 		group: "budgetAndSave",
 		icon: FileText,
 		subgroup: "salaryAndBenefits",
-		related: ["toolWithholdingTables", "toolNetSalary", "toolHouseholdBudget", "toolSavingsGoal", "toolPprComparison"],
+		related: ["toolHouseholdBudget", "toolSavingsGoal", "toolNetSalary", "toolWithholdingTables", "toolPprComparison"],
 	},
 	{
 		key: "unemploymentBenefit",
@@ -317,7 +317,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: House,
 		subgroup: "homeLoan",
-		related: ["toolDebtToIncome", "toolEarlyRepayment", "toolSavingsRate"],
+		related: ["toolPurchaseTaxes", "toolSavingsGoal", "toolHouseholdBudget", "toolDebtToIncome", "toolEarlyRepayment"],
 		footer: true,
 	},
 	{
@@ -326,7 +326,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: Gauge,
 		subgroup: "homeLoan",
-		related: ["toolSavingsRate", "toolNetWorth", "toolCompoundInterest"],
+		related: ["toolBorrowingCapacity", "toolHouseholdBudget", "toolMortgage", "toolEarlyRepayment"],
 	},
 	{
 		key: "borrowingCapacity",
@@ -334,7 +334,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: Calculator,
 		subgroup: "homeLoan",
-		related: ["toolMortgage", "toolDebtToIncome", "toolSavingsGoal"],
+		related: ["toolMortgage", "toolPurchaseTaxes", "toolSavingsGoal", "toolDebtToIncome"],
 	},
 	{
 		key: "earlyRepayment",
@@ -358,7 +358,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: Scale,
 		subgroup: "buyingAndTaxes",
-		related: ["toolMortgage", "toolNetWorth", "toolCompoundInterest"],
+		related: ["toolHouseholdBudget", "toolPurchaseTaxes", "toolMortgage", "toolBorrowingCapacity", "toolNetWorth"],
 	},
 	{
 		key: "rateRevision",
@@ -366,7 +366,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: RefreshCw,
 		subgroup: "homeLoan",
-		related: ["toolMortgage", "toolDebtToIncome", "toolEarlyRepayment"],
+		related: ["toolHouseholdBudget", "toolDebtToIncome", "toolMortgageTransfer", "toolEarlyRepayment"],
 	},
 	{
 		key: "euribor",
@@ -374,7 +374,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: ChartLine,
 		subgroup: "homeLoan",
-		related: ["toolRateRevision", "toolMortgage", "toolDebtToIncome"],
+		related: ["toolRateRevision", "toolHouseholdBudget", "toolMortgage", "toolDebtToIncome"],
 		footer: true,
 	},
 	{
@@ -408,7 +408,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: KeyRound,
 		subgroup: "homeLoan",
-		related: ["toolMortgage", "toolPurchaseTaxes", "toolSavingsGoal"],
+		related: ["toolPurchaseTaxes", "toolMortgage", "toolSavingsGoal", "toolHouseholdBudget"],
 	},
 	{
 		key: "vehicleTax",
@@ -424,7 +424,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: HousePlus,
 		subgroup: "buyingAndTaxes",
-		related: ["toolPurchaseTaxes", "toolPropertyTax", "toolMortgage"],
+		related: ["toolIrsAnnual", "toolPurchaseTaxes", "toolSavingsGoal", "toolPropertyTax"],
 	},
 	{
 		key: "personalLoan",
@@ -440,7 +440,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: CalendarSync,
 		subgroup: "buyingAndTaxes",
-		related: ["toolHouseholdBudget", "toolBuyVsRent", "toolPropertyTax"],
+		related: ["toolHouseholdBudget", "toolPorta65", "toolBuyVsRent", "toolEmergencyFund", "toolPropertyTax"],
 	},
 	{
 		key: "porta65",
@@ -448,7 +448,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: House,
 		subgroup: "buyingAndTaxes",
-		related: ["toolHouseholdBudget", "toolRentUpdate", "toolBuyVsRent"],
+		related: ["toolHouseholdBudget", "toolRentUpdate", "toolBuyVsRent", "toolSavingsGoal"],
 	},
 	// Invest and grow
 	{

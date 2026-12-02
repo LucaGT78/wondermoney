@@ -55,10 +55,12 @@ describe("localized rent update tool page", () => {
     }
   });
 
-  it("suggests the household budget first, then the housing pages", () => {
+  it("suggests the household budget first, then the rent support and housing pages", () => {
     expect(getToolCatalogEntry("toolRentUpdate").related).toEqual([
       "toolHouseholdBudget",
+      "toolPorta65",
       "toolBuyVsRent",
+      "toolEmergencyFund",
       "toolPropertyTax",
     ]);
   });

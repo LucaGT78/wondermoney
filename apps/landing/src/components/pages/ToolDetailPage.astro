@@ -1,7 +1,6 @@
 ---
 import "@/styles/globals.css";
 import ContentLayout from "@/layouts/ContentLayout.astro";
-import { SAVINGS_GUIDE_RELATED_ROUTE_IDS } from "@/content/savingsGuide";
 import CompoundInterestCalculatorComp from "@/components/calculators/CompoundInterestCalculatorComp";
 import CompoundInterestGuide from "@/components/calculators/CompoundInterestGuide.astro";
 import NetWorthCalculatorComp from "@/components/calculators/NetWorthCalculatorComp";
@@ -110,8 +109,8 @@ import CTABanner from "@/components/shared/CTABanner";
 import FigureCards from "@/components/shared/FigureCards.astro";
 import FinancialDisclaimer from "@/components/shared/FinancialDisclaimer";
 import type { OutlineEntry } from "@/lib/articleOutline";
-import type { FigureCard } from "@/lib/figureCards";
-import { figureForTool, PAGE_FIGURES } from "@/lib/hairline/articleFigures";
+import { toolRelatedCards } from "@/lib/figureCards";
+import { figureForTool } from "@/lib/hairline/articleFigures";
 import { buildAlternateLinks, toLocalizedPath, type Lang } from "@/lib/routes";
 import { getToolCatalogEntry } from "@/lib/toolsCatalog";
 import { ogImageFor, toolOgCard } from "@/lib/og/ogImages";
@@ -127,7 +126,7 @@ interface Props {
 const { locale, routeId } = Astro.props;
 const t = getTranslations(locale);
 
-const { key, related } = getToolCatalogEntry(routeId);
+const { key } = getToolCatalogEntry(routeId);
 
 // Tools whose closing call to action names their own next step in the app.
 const nextStepCtaByRouteId: Partial<
@@ -410,28 +409,7 @@ const nextStepCtaByRouteId: Partial<
 
 const calculatorLabel = t("global.relatedContent.calculator");
 const guideLabel = t("global.relatedContent.guide");
-
-const relatedCards: FigureCard[] = related.map((relatedRouteId) => {
-  const relatedKey = getToolCatalogEntry(relatedRouteId).key;
-
-  return {
-    title: t(`tools.${relatedKey}.title`),
-    description: t(`tools.${relatedKey}.description`),
-    href: toLocalizedPath(relatedRouteId, locale),
-    figure: figureForTool(relatedRouteId),
-    kind: calculatorLabel,
-  };
-});
-
-if ((SAVINGS_GUIDE_RELATED_ROUTE_IDS as readonly string[]).includes(routeId)) {
-  relatedCards.push({
-    title: t("savingsGuide.title"),
-    description: t("savingsGuide.hubDescription"),
-    href: toLocalizedPath("pageSavingsGuide", locale),
-    figure: PAGE_FIGURES.pageSavingsGuide,
-    kind: guideLabel,
-  });
-}
+const relatedCards = toolRelatedCards(routeId, locale, t);
 
 // Every calculator but these two has a guide under it; the hero's chips jump to both.
 const toolsWithoutGuide: readonly ToolRouteId[] = ["toolNetWorth", "toolSavingsRate"];
@@ -620,7 +598,7 @@ const schema = await buildToolStructuredData(routeId, locale);
     <CTABanner locale={locale} variant="card" client:idle {...nextStepCtaByRouteId[routeId]} />
 
     {relatedCards.length > 0 && (
-      <section aria-labelledby="related-content" class="mt-16">
+      <section aria-labelledby="related-content" data-related-content class="mt-16">
         <h2 id="related-content" class="text-base font-semibold text-foreground">{t("global.relatedContent.title")}</h2>
         <FigureCards locale={locale} cards={relatedCards} class="mt-4" />
       </section>

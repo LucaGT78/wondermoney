@@ -7635,6 +7635,64 @@
       "nextStepHeadline": "De l’aide au budget du mois",
       "nextStepDescription": "Portez le loyer qui vous reste au budget familial de WonderMoney et voyez ce qu’il reste après tout le reste.",
       "nextStepCta": "Ouvrir le budget familial"
+    },
+    "nextSteps": {
+      "title": "Prochaines étapes",
+      "copy": "Copier les étapes",
+      "copied": "Copié",
+      "copyFailed": "Copie impossible",
+      "print": "Imprimer",
+      "items": {
+        "netSalaryToIrs": "Vérifiez comment cette retenue se régularise dans le simulateur d’IRS annuel",
+        "netSalaryToBudget": "Intégrez votre salaire net mensuel dans le budget familial",
+        "payslipToIrsGuide": "Lisez le guide : du bulletin de paie à la déclaration d’IRS",
+        "withholdingToNetSalary": "Calculez votre salaire net complet avec Sécurité sociale et panier-repas",
+        "withholdingToIrs": "Estimez votre remboursement ou solde d’IRS annuel à payer",
+        "irsToBudget": "Intégrez le remboursement ou le solde d’IRS dans votre budget familial",
+        "irsToSavingsGoal": "Transformez le remboursement ou la provision fiscale en objectif d’épargne",
+        "allowanceToNetSalary": "Comparez avec votre salaire net mensuel habituel",
+        "allowanceToIrs": "Vérifiez l’effet des primes sur votre régularisation d’IRS annuel",
+        "allowanceToBudget": "Planifiez l’utilisation de cette prime dans votre budget familial",
+        "budgetToEmergencyFund": "Calculez votre fonds d’urgence à partir de ces dépenses mensuelles",
+        "budgetToSavingsGoal": "Transformez votre excédent mensuel en objectif d’épargne",
+        "monthlyBudgetGuide": "Lisez le guide : construire un budget mensuel durable",
+        "rentUpdateToBudget": "Vérifiez comment le nouveau loyer s’intègre dans votre budget familial",
+        "rentUpdateToPorta65": "Vérifiez si Porta 65 Jovem peut couvrir une partie du loyer",
+        "rentUpdateToBuyVsRent": "Comparez ce loyer avec l’achat d’un logement",
+        "porta65ToBudget": "Intégrez le loyer restant à charge dans votre budget familial",
+        "porta65ToRentUpdate": "Simulez la prochaine revalorisation annuelle du loyer",
+        "porta65ToSavingsGoal": "Placez l’économie mensuelle de l’aide vers un objectif d’épargne",
+        "buyVsRentToBudget": "Testez la charge mensuelle de logement dans votre budget familial",
+        "buyVsRentToPurchaseTaxes": "Calculez l’IMT, le droit de timbre et l’apport total le jour de l’acte",
+        "buyVsRentToMortgage": "Consultez la mensualité et le tableau d’amortissement complet",
+        "purchaseTaxesToMortgage": "Simulez la mensualité de prêt immobilier et son tableau d’amortissement",
+        "cashToBuyGuide": "Lisez le guide détaillé des liquidités nécessaires le jour de l’acte",
+        "borrowingToPurchaseTaxes": "Calculez l’IMT, les taxes et les frais exacts le jour de l’acte",
+        "borrowingToSavingsGoal": "Planifiez le temps nécessaire pour épargner l’apport et les frais",
+        "mortgageToPurchaseTaxes": "Ajoutez l’IMT, le droit de timbre et les frais d’acte à votre apport",
+        "mortgageToSavingsGoal": "Fixez un objectif d’épargne pour l’apport et les frais d’achat",
+        "mortgageToBudget": "Vérifiez comment cette mensualité s’intègre dans votre budget familial",
+        "youthToPurchaseTaxes": "Vérifiez les frais complets d’acte avec l’exonération jeune acheteur",
+        "youthToMortgage": "Ouvrez le simulateur de prêt immobilier pour le tableau année par année",
+        "youthToSavingsGoal": "Fixez un objectif d’épargne pour les frais annexes restants",
+        "euriborToRateRevision": "Testez l’impact de la prochaine révision de taux sur votre mensualité",
+        "euriborToBudget": "Vérifiez comment la mensualité révisée s’intègre dans votre budget familial",
+        "euriborToMortgage": "Consultez la mensualité et le tableau d’amortissement complet",
+        "rateRevisionToBudget": "Ajustez votre budget familial à la mensualité révisée",
+        "rateRevisionToDti": "Vérifiez votre taux d’endettement mis à jour",
+        "rateRevisionToTransfer": "Comparez si transférer votre prêt réduit la mensualité",
+        "savingsGoalToBudget": "Dégagez la place pour ce versement mensuel dans votre budget familial",
+        "toSavingsGuide": "Comparez où placer votre épargne au Portugal",
+        "savingsGoalToCertificates": "Simulez le rendement des Certificats d’Épargne sur cet horizon",
+        "emergencyFundToBudget": "Passez en revue vos dépenses mensuelles essentielles dans le budget familial",
+        "emergencyFundGuide": "Lisez le guide du fonds d’urgence : quel montant et quel support",
+        "dtiToBorrowingCapacity": "Estimez combien vous pouvez emprunter dans votre limite d’endettement",
+        "dtiToBudget": "Intégrez vos mensualités de crédit dans votre budget familial",
+        "debtPayoffGuide": "Lisez le guide : un plan simple pour rembourser vos dettes",
+        "electricityToBudget": "Intégrez votre nouvelle facture d’électricité dans le budget familial",
+        "electricityToIndex": "Comparez avec l’évolution des prix de l’électricité au Portugal",
+        "electricityToEmergencyFund": "Vérifiez comment des factures plus basses réduisent votre fonds d’urgence"
+      }
     }
   },
   "resources": {
@@ -9682,6 +9740,49 @@
     "payslipToIrs": {
       "title": "De la Fiche de Paie à l'IRS",
       "description": "Lire la fiche de paie ligne par ligne, reporter les trois bons chiffres dans le simulateur annuel de l'IRS et décider quoi faire du remboursement ou de l'impôt à payer."
+    },
+    "monthlyBudget": {
+      "title": "Construire un budget mensuel qui fonctionne",
+      "description": "Une méthode pratique avec des catégories claires, des limites et un point hebdomadaire."
+    },
+    "cashToBuyHome": {
+      "title": "Combien de liquidités faut-il pour acheter un logement ?",
+      "description": "Apport, IMT, droit de timbre et frais d’acte détaillés ligne par ligne avec les barèmes 2026."
+    },
+    "emergencyFund": {
+      "title": "Guide du fonds d’urgence : montant et placement",
+      "description": "Apprenez à dimensionner votre épargne de précaution et à la garder sûre et disponible."
+    },
+    "debtPayoff": {
+      "title": "Plan de remboursement des dettes",
+      "description": "Mettez en place une méthode simple pour réduire vos dettes avec discipline."
+    }
+  },
+  "learnGuideNextSteps": {
+    "payslipToIrs": {
+      "headline": "Simulez votre propre déclaration d’IRS annuel",
+      "description": "Reportez les trois totaux de votre bulletin de paie, estimez le remboursement ou le solde à payer, puis ajustez votre budget familial.",
+      "ctaText": "Ouvrir le simulateur d’IRS annuel"
+    },
+    "cashToBuyHome": {
+      "headline": "Calculez vos propres frais le jour de l’acte",
+      "description": "Saisissez le prix, l’apport et la région pour estimer l’IMT et les frais d’achat, puis passez au prêt immobilier et à votre objectif d’épargne.",
+      "ctaText": "Ouvrir le simulateur de frais d’achat"
+    },
+    "monthlyBudget": {
+      "headline": "Cartographiez vos revenus et dépenses du mois",
+      "description": "Appliquez cette méthode à vos chiffres réels, voyez votre reste à vivre et dimensionnez ensuite votre fonds d’urgence.",
+      "ctaText": "Ouvrir le budget familial"
+    },
+    "emergencyFund": {
+      "headline": "Calculez le montant de votre fonds d’urgence",
+      "description": "Indiquez vos dépenses mensuelles essentielles et votre épargne actuelle pour connaître votre cible et votre délai.",
+      "ctaText": "Ouvrir le calculateur de fonds d’urgence"
+    },
+    "debtPayoff": {
+      "headline": "Vérifiez votre taux d’endettement actuel",
+      "description": "Additionnez vos mensualités face à votre revenu net avant de choisir quelle dette solder en priorité.",
+      "ctaText": "Ouvrir le calculateur de taux d’endettement"
     }
   }
 }

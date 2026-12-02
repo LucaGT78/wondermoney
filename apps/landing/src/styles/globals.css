@@ -572,3 +572,26 @@ a.guide-formula__variable:hover {
   padding: 0.3125rem 0.375rem 0;
   border-top: 1.5px solid oklch(var(--foreground) / 0.55);
 }
+
+/* Print output for calculator and guide pages: unstick and unclamp result
+ * panels so figures never clip, keep contextual next steps, result CTAs and
+ * related content visible, and reveal their clean canonical URLs on paper/PDF. */
+@media print {
+  .calculator-layout > * {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .calculator-result,
+  .calculator-next-steps,
+  [data-next-steps],
+  [data-result-cta],
+  [data-related-content] {
+    display: block !important;
+    break-inside: avoid;
+  }
+  .next-step-print-url {
+    display: block !important;
+    color: oklch(var(--ink-2));
+  }
+}

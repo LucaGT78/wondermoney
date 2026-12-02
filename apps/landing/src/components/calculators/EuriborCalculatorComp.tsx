@@ -11,6 +11,7 @@ import {
 } from "@/components/shared/charts";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   EURIBOR_EXAMPLE,
@@ -242,6 +243,7 @@ function EuriborContent() {
               {input.change === 0 && (
                 <p className="text-sm text-muted-foreground">{t(k("result.noChange"))}</p>
               )}
+              <CalculatorNextSteps routeId="toolEuribor" />
             </>
           ) : (
             <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>

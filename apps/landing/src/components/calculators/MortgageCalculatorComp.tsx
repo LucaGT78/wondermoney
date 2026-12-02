@@ -13,6 +13,7 @@ import {
 } from "@/components/shared/charts";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   MORTGAGE_EXAMPLE,
@@ -242,6 +243,8 @@ function MortgageCalculatorContent() {
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
+
+              <CalculatorNextSteps routeId="toolMortgage" />
             </>
           ) : (
             <p className="text-sm text-muted-foreground">{t("tools.mortgage.errors.summary")}</p>

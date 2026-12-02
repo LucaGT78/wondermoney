@@ -11,6 +11,7 @@ import {
 } from "@/components/shared/charts";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   DEFAULT_ANNUAL_RETURN,
@@ -265,6 +266,7 @@ function SavingsGoalCalculatorContent() {
             <p>{t(k("assumptionsReturn"))}</p>
             <p>{t(k("assumptionsCosts"))}</p>
           </div>
+          {result && <CalculatorNextSteps routeId="toolSavingsGoal" />}
         </div>
       </CalculatorLayout>
 

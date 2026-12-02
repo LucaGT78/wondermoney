@@ -7635,6 +7635,64 @@
       "nextStepHeadline": "Dal sostegno al budget del mese",
       "nextStepDescription": "Porta l’affitto che ti resta nel budget familiare di WonderMoney e vedi quanto avanza dopo tutto.",
       "nextStepCta": "Apri il budget familiare"
+    },
+    "nextSteps": {
+      "title": "Prossimi passi",
+      "copy": "Copia prossimi passi",
+      "copied": "Copiato",
+      "copyFailed": "Impossibile copiare",
+      "print": "Stampa",
+      "items": {
+        "netSalaryToIrs": "Verifica come questa ritenuta si regola nel simulatore IRS annuale",
+        "netSalaryToBudget": "Porta il tuo stipendio netto mensile nel bilancio familiare",
+        "payslipToIrsGuide": "Leggi la guida: dalla busta paga alla dichiarazione IRS annuale",
+        "withholdingToNetSalary": "Calcola lo stipendio netto completo con previdenza e buono pasto",
+        "withholdingToIrs": "Stima il rimborso o il saldo IRS annuale da versare",
+        "irsToBudget": "Inserisci il rimborso o l’imposta dovuta nel tuo bilancio familiare",
+        "irsToSavingsGoal": "Trasforma il rimborso o la riserva fiscale in un obiettivo di risparmio",
+        "allowanceToNetSalary": "Confronta con il tuo stipendio netto mensile abituale",
+        "allowanceToIrs": "Verifica l’effetto delle mensilità aggiuntive sull’IRS annuale",
+        "allowanceToBudget": "Pianifica come usare la mensilità aggiuntiva nel bilancio familiare",
+        "budgetToEmergencyFund": "Calcola il fondo di emergenza a partire da queste spese mensili",
+        "budgetToSavingsGoal": "Trasforma il margine mensile in un obiettivo di risparmio",
+        "monthlyBudgetGuide": "Leggi la guida: come costruire un budget mensile che funziona",
+        "rentUpdateToBudget": "Verifica come il nuovo affitto rientra nel tuo bilancio familiare",
+        "rentUpdateToPorta65": "Verifica se Porta 65 Jovem aiuta a coprire parte dell’affitto",
+        "rentUpdateToBuyVsRent": "Confronta questo affitto con l’acquisto di una casa",
+        "porta65ToBudget": "Porta l’affitto a tuo carico nel bilancio familiare",
+        "porta65ToRentUpdate": "Simula il prossimo aggiornamento annuale dell’affitto",
+        "porta65ToSavingsGoal": "Destina il risparmio mensile del contributo a un obiettivo di risparmio",
+        "buyVsRentToBudget": "Verifica il costo mensile della casa nel tuo bilancio familiare",
+        "buyVsRentToPurchaseTaxes": "Calcola IMT, imposta di bollo e liquidità totale al rogito",
+        "buyVsRentToMortgage": "Consulta la rata mensile del mutuo e il piano di ammortamento",
+        "purchaseTaxesToMortgage": "Simula la rata mensile del mutuo e il piano di ammortamento",
+        "cashToBuyGuide": "Leggi la guida voce per voce sulla liquidità necessaria al rogito",
+        "borrowingToPurchaseTaxes": "Calcola IMT, imposte e costi esatti del rogito",
+        "borrowingToSavingsGoal": "Pianifica quanto tempo serve per risparmiare anticipo e spese",
+        "mortgageToPurchaseTaxes": "Aggiungi IMT, imposta di bollo e costi di rogito all’anticipo",
+        "mortgageToSavingsGoal": "Imposta un obiettivo di risparmio per anticipo e spese di acquisto",
+        "mortgageToBudget": "Verifica come questa rata mensile rientra nel bilancio familiare",
+        "youthToPurchaseTaxes": "Controlla i costi completi di rogito con l’esenzione giovani IMT",
+        "youthToMortgage": "Apri il calcolatore mutuo per il piano completo anno per anno",
+        "youthToSavingsGoal": "Imposta un obiettivo di risparmio per i costi residui di acquisto",
+        "euriborToRateRevision": "Verifica l’impatto della prossima revisione del tasso sulla rata",
+        "euriborToBudget": "Verifica come la rata rivista rientra nel tuo bilancio familiare",
+        "euriborToMortgage": "Consulta il piano completo di ammortamento del mutuo",
+        "rateRevisionToBudget": "Adatta il bilancio familiare alla rata aggiornata",
+        "rateRevisionToDti": "Verifica il tuo rapporto rata-reddito aggiornato",
+        "rateRevisionToTransfer": "Verifica se surrogare il mutuo riduce la rata mensile",
+        "savingsGoalToBudget": "Trova spazio per il versamento mensile nel tuo bilancio familiare",
+        "toSavingsGuide": "Confronta dove tenere i tuoi risparmi in Portogallo",
+        "savingsGoalToCertificates": "Simula il rendimento dei Certificati di Risparmio su questo orizzonte",
+        "emergencyFundToBudget": "Rivedi le spese mensili essenziali nel bilancio familiare",
+        "emergencyFundGuide": "Leggi la guida al fondo di emergenza: quanto accantonare e dove",
+        "dtiToBorrowingCapacity": "Scopri quanto puoi finanziare entro il tuo limite di sostenibilità",
+        "dtiToBudget": "Inserisci le rate mensili dei prestiti nel tuo bilancio familiare",
+        "debtPayoffGuide": "Leggi la guida: un sistema semplice per estinguere i debiti",
+        "electricityToBudget": "Porta la bolletta elettrica aggiornata nel tuo bilancio familiare",
+        "electricityToIndex": "Confronta con l’andamento dei prezzi dell’elettricità in Portogallo",
+        "electricityToEmergencyFund": "Verifica come bollette più basse riducono il fondo di emergenza"
+      }
     }
   },
   "resources": {
@@ -9682,6 +9740,49 @@
     "payslipToIrs": {
       "title": "Dalla Busta Paga all'IRS",
       "description": "Leggi la busta paga riga per riga, porta i tre numeri giusti nel simulatore annuale dell'IRS e decidi cosa fare con il rimborso o con l'imposta da pagare."
+    },
+    "monthlyBudget": {
+      "title": "Come costruire un budget mensile che funziona",
+      "description": "Un metodo pratico con categorie chiare, limiti e una revisione settimanale."
+    },
+    "cashToBuyHome": {
+      "title": "Quanta liquidità serve per comprare casa in Portogallo",
+      "description": "Anticipo, IMT, imposta di bollo e spese di rogito voce per voce con i valori del 2026."
+    },
+    "emergencyFund": {
+      "title": "Guida al fondo di emergenza: quanto accantonare e dove tenerlo",
+      "description": "Impara a dimensionare il tuo fondo di emergenza e mantenerlo sicuro e liquido."
+    },
+    "debtPayoff": {
+      "title": "Piano per estinguere i debiti e riprendere il controllo",
+      "description": "Crea una strategia semplice tra rate minime e rimborsi extra mirati."
+    }
+  },
+  "learnGuideNextSteps": {
+    "payslipToIrs": {
+      "headline": "Simula i tuoi numeri nel calcolatore IRS annuale",
+      "description": "Inserisci i tre totali dalla busta paga, stima il rimborso o il saldo dovuto e porta il risultato nel tuo bilancio familiare.",
+      "ctaText": "Apri il simulatore IRS annuale"
+    },
+    "cashToBuyHome": {
+      "headline": "Calcola la liquidità esatta per il tuo rogito",
+      "description": "Inserisci prezzo, anticipo e regione per stimare IMT e spese, poi passa al mutuo e al tuo obiettivo di risparmio.",
+      "ctaText": "Apri il calcolatore costi di acquisto"
+    },
+    "monthlyBudget": {
+      "headline": "Mappa le tue entrate e spese mensili",
+      "description": "Applica questo metodo ai tuoi numeri reali, scopri quanto resta a fine mese e dimensiona poi il fondo di emergenza.",
+      "ctaText": "Apri il bilancio familiare"
+    },
+    "emergencyFund": {
+      "headline": "Calcola l’obiettivo del tuo fondo di emergenza",
+      "description": "Inserisci spese mensili essenziali e risparmi attuali per vedere l’importo obiettivo e i mesi necessari.",
+      "ctaText": "Apri il calcolatore fondo di emergenza"
+    },
+    "debtPayoff": {
+      "headline": "Verifica il tuo rapporto rata-reddito attuale",
+      "description": "Somma tutte le rate mensili rispetto al reddito netto prima di decidere quale debito ridurre per primo.",
+      "ctaText": "Apri il calcolatore rata-reddito"
     }
   }
 }

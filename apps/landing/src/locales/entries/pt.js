@@ -7637,6 +7637,64 @@ self.__WM_TRANSLATIONS__.pt = {
       "nextStepHeadline": "Do apoio ao orçamento do mês",
       "nextStepDescription": "Leva a renda que ficas a pagar ao orçamento familiar da WonderMoney e vê o que sobra depois de tudo.",
       "nextStepCta": "Abrir o orçamento familiar"
+    },
+    "nextSteps": {
+      "title": "Próximos passos",
+      "copy": "Copiar próximos passos",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar",
+      "print": "Imprimir",
+      "items": {
+        "netSalaryToIrs": "Verifica como esta retenção se acerta no simulador do IRS anual",
+        "netSalaryToBudget": "Leva o teu salário líquido mensal para o orçamento familiar",
+        "payslipToIrsGuide": "Lê o guia: do recibo de vencimento ao IRS anual",
+        "withholdingToNetSalary": "Calcula o salário líquido completo com Segurança Social e subsídio de refeição",
+        "withholdingToIrs": "Estima o teu reembolso ou imposto a pagar no IRS anual",
+        "irsToBudget": "Encaixa o reembolso ou imposto a pagar no teu orçamento familiar",
+        "irsToSavingsGoal": "Transforma o reembolso ou a reserva para imposto num objetivo de poupança",
+        "allowanceToNetSalary": "Compara com o teu salário líquido mensal habitual",
+        "allowanceToIrs": "Vê como os subsídios entram no acerto do IRS anual",
+        "allowanceToBudget": "Planeia o destino do subsídio no teu orçamento familiar",
+        "budgetToEmergencyFund": "Calcula o teu fundo de emergência a partir destas despesas mensais",
+        "budgetToSavingsGoal": "Transforma a folga mensal num objetivo de poupança",
+        "monthlyBudgetGuide": "Lê o guia: como criar um orçamento mensal que funciona",
+        "rentUpdateToBudget": "Vê como a nova renda encaixa no teu orçamento familiar",
+        "rentUpdateToPorta65": "Verifica se o Porta 65 Jovem ajuda a pagar parte da renda",
+        "rentUpdateToBuyVsRent": "Compara manter esta renda com comprar casa",
+        "porta65ToBudget": "Leva a renda a teu cargo para o orçamento familiar",
+        "porta65ToRentUpdate": "Simula o impacto da próxima atualização anual da renda",
+        "porta65ToSavingsGoal": "Canaliza a poupança mensal do apoio para um objetivo de poupança",
+        "buyVsRentToBudget": "Testa o encargo mensal da habitação no teu orçamento familiar",
+        "buyVsRentToPurchaseTaxes": "Calcula o IMT, o Imposto do Selo e o dinheiro necessário na escritura",
+        "buyVsRentToMortgage": "Vê a prestação do crédito habitação e o plano ano a ano",
+        "purchaseTaxesToMortgage": "Simula a prestação mensal e o plano de amortização do crédito habitação",
+        "cashToBuyGuide": "Lê o guia linha a linha sobre o dinheiro necessário para comprar casa",
+        "borrowingToPurchaseTaxes": "Calcula o IMT, o Imposto do Selo e os custos exatos da escritura",
+        "borrowingToSavingsGoal": "Planeia quanto tempo precisas para juntar a entrada e os custos",
+        "mortgageToPurchaseTaxes": "Soma o IMT, o Imposto do Selo e os custos da escritura à entrada",
+        "mortgageToSavingsGoal": "Define um objetivo de poupança para a entrada e os custos de compra",
+        "mortgageToBudget": "Confirma como esta prestação mensal encaixa no teu orçamento familiar",
+        "youthToPurchaseTaxes": "Vê a conta completa da escritura com a isenção de IMT para jovens",
+        "youthToMortgage": "Abre o simulador de crédito habitação para ver o plano ano a ano",
+        "youthToSavingsGoal": "Define um objetivo de poupança para os restantes custos da compra",
+        "euriborToRateRevision": "Testa o impacto da próxima revisão da taxa na tua prestação",
+        "euriborToBudget": "Vê como a prestação revista encaixa no teu orçamento familiar",
+        "euriborToMortgage": "Consulta o plano completo de amortização do crédito habitação",
+        "rateRevisionToBudget": "Ajusta o teu orçamento familiar à prestação revista",
+        "rateRevisionToDti": "Verifica a tua taxa de esforço atualizada",
+        "rateRevisionToTransfer": "Simula se transferir o crédito habitação reduz a prestação",
+        "savingsGoalToBudget": "Abre espaço no teu orçamento familiar para o reforço mensal",
+        "toSavingsGuide": "Compara onde colocar as tuas poupanças em Portugal",
+        "savingsGoalToCertificates": "Simula o rendimento dos Certificados de Aforro neste prazo",
+        "emergencyFundToBudget": "Revê as tuas despesas mensais essenciais no orçamento familiar",
+        "emergencyFundGuide": "Lê o guia do fundo de emergência: quanto guardar e onde colocar",
+        "dtiToBorrowingCapacity": "Vê quanto podes pedir emprestado dentro do teu limite de esforço",
+        "dtiToBudget": "Encaixa as prestações mensais no teu orçamento familiar",
+        "debtPayoffGuide": "Lê o guia: plano prático para pagar dívidas",
+        "electricityToBudget": "Leva a tua fatura de eletricidade atualizada para o orçamento familiar",
+        "electricityToIndex": "Compara com a evolução dos preços da eletricidade em Portugal",
+        "electricityToEmergencyFund": "Vê como faturas mais baixas reduzem o teu fundo de emergência"
+      }
     }
   },
   "resources": {
@@ -9684,6 +9742,49 @@ self.__WM_TRANSLATIONS__.pt = {
     "payslipToIrs": {
       "title": "Do Recibo de Vencimento ao IRS",
       "description": "Lê o recibo linha a linha, leva os três números certos ao simulador do IRS anual e decide o que fazer com o reembolso ou com o imposto a pagar."
+    },
+    "monthlyBudget": {
+      "title": "Como Criar um Orçamento Mensal que Funciona",
+      "description": "Um método prático para gerir o orçamento mensal com categorias claras, limites e revisão semanal."
+    },
+    "cashToBuyHome": {
+      "title": "Quanto dinheiro precisas para comprar casa? A conta do dia da escritura",
+      "description": "Uma casa de 250 000 € com 50 000 € de entrada ainda pede 61 485,64 € no dia da escritura. Vê linha a linha de onde vem cada euro, com os valores de 2026."
+    },
+    "emergencyFund": {
+      "title": "Fundo de Emergência: Quanto Guardar e Onde Colocar",
+      "description": "Aprende a definir o valor do fundo de emergência e a manter liquidez com segurança."
+    },
+    "debtPayoff": {
+      "title": "Plano para Pagar Dívidas e Recuperar Controlo",
+      "description": "Cria uma estratégia simples para reduzir dívida com foco, disciplina e progresso visível."
+    }
+  },
+  "learnGuideNextSteps": {
+    "payslipToIrs": {
+      "headline": "Simula o teu caso no calculador do IRS anual",
+      "description": "Leva os três totais do recibo ou da Modelo 10, estima o reembolso ou o imposto a pagar e planeia o resultado no teu orçamento familiar.",
+      "ctaText": "Abrir o simulador do IRS anual"
+    },
+    "cashToBuyHome": {
+      "headline": "Calcula a tua conta do dia da escritura",
+      "description": "Introduz o preço, a entrada e a região para estimar o IMT, o Imposto do Selo e as despesas, e passa logo ao crédito habitação e ao objetivo de poupança.",
+      "ctaText": "Abrir o simulador de custos de compra"
+    },
+    "monthlyBudget": {
+      "headline": "Organiza os teus rendimentos e despesas mensais",
+      "description": "Aplica este método com os teus números reais, vê quanto sobra no fim do mês e calcula de seguida o teu fundo de emergência.",
+      "ctaText": "Abrir o simulador de orçamento familiar"
+    },
+    "emergencyFund": {
+      "headline": "Calcula o valor do teu fundo de emergência",
+      "description": "Indica as tuas despesas mensais essenciais e a poupança atual para ver o valor-alvo e quantos meses faltam para o atingir.",
+      "ctaText": "Abrir o simulador de fundo de emergência"
+    },
+    "debtPayoff": {
+      "headline": "Verifica a tua taxa de esforço atual",
+      "description": "Soma as prestações mensais face ao rendimento líquido antes de decidires que dívida amortizar primeiro.",
+      "ctaText": "Abrir o simulador de taxa de esforço"
     }
   }
 };

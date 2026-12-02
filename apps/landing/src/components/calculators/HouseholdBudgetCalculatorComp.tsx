@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import NumericInput from "./NumericInput";
 import BudgetSankey from "./BudgetSankey";
 import {
@@ -245,6 +246,8 @@ function HouseholdBudgetCalculatorContent() {
               />
             )}
           </figure>
+
+          <CalculatorNextSteps routeId="toolHouseholdBudget" />
         </div>
       </CalculatorLayout>
 

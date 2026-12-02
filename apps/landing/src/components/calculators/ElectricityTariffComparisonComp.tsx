@@ -8,6 +8,7 @@
 import { Check, ChevronDown, CreditCard, Leaf, Link2, Lock, Unlock, UserCheck, Wrench, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import ElectricityInvoiceUpload from "./ElectricityInvoiceUpload";
 import ElectricityTariffResults, { k, monthRange, PERIOD_KEYS } from "./ElectricityTariffResults";
 import {
@@ -963,19 +964,30 @@ function ElectricityTariffComparison({
           </div>
         )}
         {load.state === "ready" && (
-          <ElectricityTariffResults
-            outcome={outcome && outcome.ok ? outcome.view : null}
-            error={consumption && "error" in consumption ? t(k("errors.summary")) : engineError}
-            source={load.source}
-            option={form.option}
-            sortBy={form.sortBy}
-            socialTariffAsked={form.socialTariff}
-            myTariffOn={form.myTariffOn}
-            market={indexedPricing ? marketView : null}
-            cheapestPerSupplier={form.cheapestPerSupplier}
-            toolbar={toolbar}
-            actions={shareButton}
-          />
+          <>
+            <ElectricityTariffResults
+              outcome={outcome && outcome.ok ? outcome.view : null}
+              error={consumption && "error" in consumption ? t(k("errors.summary")) : engineError}
+              source={load.source}
+              option={form.option}
+              sortBy={form.sortBy}
+              socialTariffAsked={form.socialTariff}
+              myTariffOn={form.myTariffOn}
+              market={indexedPricing ? marketView : null}
+              cheapestPerSupplier={form.cheapestPerSupplier}
+              toolbar={toolbar}
+              actions={shareButton}
+            />
+            <CalculatorNextSteps
+              routeId="toolElectricityTariffComparison"
+              shareUrl={
+                typeof window !== "undefined" && window.location.origin.startsWith("http")
+                  ? `${window.location.origin}${window.location.pathname}${shareFragment(form)}`
+                  : undefined
+              }
+              className="mt-8"
+            />
+          </>
         )}
       </div>
     </div>

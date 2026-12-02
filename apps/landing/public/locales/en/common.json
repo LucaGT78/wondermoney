@@ -7635,6 +7635,64 @@
       "nextStepHeadline": "From the grant to the month's budget",
       "nextStepDescription": "Take the rent you are left paying into WonderMoney's household budget and see what is left after everything else.",
       "nextStepCta": "Open the household budget"
+    },
+    "nextSteps": {
+      "title": "Next steps",
+      "copy": "Copy next steps",
+      "copied": "Copied",
+      "copyFailed": "Could not copy",
+      "print": "Print",
+      "items": {
+        "netSalaryToIrs": "Check how this withholding settles in the annual IRS calculator",
+        "netSalaryToBudget": "Take your monthly take-home pay into the household budget",
+        "payslipToIrsGuide": "Read the guide: from payslip to annual IRS return",
+        "withholdingToNetSalary": "Calculate your full monthly net salary with Social Security and meal allowance",
+        "withholdingToIrs": "Estimate your annual IRS refund or tax still to pay",
+        "irsToBudget": "Fit the IRS refund or tax bill into your household budget",
+        "irsToSavingsGoal": "Turn the refund or tax reserve into a savings goal",
+        "allowanceToNetSalary": "Compare with your regular monthly net salary",
+        "allowanceToIrs": "Check how the allowances affect your annual IRS settlement",
+        "allowanceToBudget": "Plan how to use the allowance inside your household budget",
+        "budgetToEmergencyFund": "Size your emergency fund from these monthly expenses",
+        "budgetToSavingsGoal": "Turn your monthly surplus into a savings goal",
+        "monthlyBudgetGuide": "Read the guide: how to build a monthly budget that works",
+        "rentUpdateToBudget": "See how the updated rent fits inside your household budget",
+        "rentUpdateToPorta65": "Check if Porta 65 Jovem helps cover part of the rent",
+        "rentUpdateToBuyVsRent": "Compare keeping this rent against buying a home",
+        "porta65ToBudget": "Take your out-of-pocket rent into the household budget",
+        "porta65ToRentUpdate": "Check how the next annual rent update changes the rent",
+        "porta65ToSavingsGoal": "Put the monthly subsidy difference toward a savings goal",
+        "buyVsRentToBudget": "Test the monthly housing cost in your household budget",
+        "buyVsRentToPurchaseTaxes": "Calculate IMT, stamp duty and total cash needed on deed day",
+        "buyVsRentToMortgage": "See the full mortgage payment and year-by-year schedule",
+        "purchaseTaxesToMortgage": "Simulate the monthly mortgage payment and amortization schedule",
+        "cashToBuyGuide": "Read the deed-day cash guide line by line",
+        "borrowingToPurchaseTaxes": "Calculate exact IMT, stamp duty and deed-day closing costs",
+        "borrowingToSavingsGoal": "Plan how long it takes to save the down payment and closing costs",
+        "mortgageToPurchaseTaxes": "Add IMT, stamp duty and deed-day closing costs to your deposit",
+        "mortgageToSavingsGoal": "Set a savings goal for the deposit and purchase costs",
+        "mortgageToBudget": "Check how this monthly payment fits in your household budget",
+        "youthToPurchaseTaxes": "Check full deed-day costs with the young-buyer IMT exemption",
+        "youthToMortgage": "Open the mortgage calculator for the full year-by-year schedule",
+        "youthToSavingsGoal": "Set a savings goal for remaining closing and moving costs",
+        "euriborToRateRevision": "Stress-test your next mortgage rate revision",
+        "euriborToBudget": "See how the revised payment fits in your household budget",
+        "euriborToMortgage": "Review the full mortgage payment and amortization schedule",
+        "rateRevisionToBudget": "Adjust your household budget for the revised payment",
+        "rateRevisionToDti": "Check your updated debt-to-income ratio",
+        "rateRevisionToTransfer": "Check whether transferring your mortgage lowers the payment",
+        "savingsGoalToBudget": "Make room for the monthly contribution in your household budget",
+        "toSavingsGuide": "Compare where to keep your savings in Portugal",
+        "savingsGoalToCertificates": "Simulate what Savings Certificates could earn over this horizon",
+        "emergencyFundToBudget": "Review your essential monthly expenses in the household budget",
+        "emergencyFundGuide": "Read the emergency fund guide: how much to hold and where",
+        "dtiToBorrowingCapacity": "See how much you could borrow within your debt-to-income limit",
+        "dtiToBudget": "Fit your monthly loan payments inside your household budget",
+        "debtPayoffGuide": "Read the guide: a simple system to pay off debt",
+        "electricityToBudget": "Bring your updated electricity bill into the household budget",
+        "electricityToIndex": "Compare with recent Portuguese household electricity prices",
+        "electricityToEmergencyFund": "Check how lower monthly bills affect your emergency fund target"
+      }
     }
   },
   "resources": {
@@ -9682,6 +9740,49 @@
     "payslipToIrs": {
       "title": "From Payslip to IRS Return",
       "description": "Read the payslip line by line, take the three right numbers to the annual IRS calculator, and decide what to do with the refund or the tax still to pay."
+    },
+    "monthlyBudget": {
+      "title": "How to Build a Monthly Budget That Actually Works",
+      "description": "A practical monthly budgeting method with clear categories, limits and a weekly review routine."
+    },
+    "cashToBuyHome": {
+      "title": "How Much Cash You Need to Buy a Home: the Bill on the Deed Day",
+      "description": "A €250,000 home with a €50,000 down payment still takes €61,485.64 on the deed day. Follow the bill line by line, with the 2026 figures."
+    },
+    "emergencyFund": {
+      "title": "Emergency Fund Guide: How Much You Need and Where to Keep It",
+      "description": "Learn how to size your emergency fund and store it safely while keeping access fast."
+    },
+    "debtPayoff": {
+      "title": "Debt Payoff Plan: A Simple System to Regain Control",
+      "description": "Create a focused debt strategy using minimum payments plus a targeted extra-payment method."
+    }
+  },
+  "learnGuideNextSteps": {
+    "payslipToIrs": {
+      "headline": "Put your own numbers into the annual IRS calculator",
+      "description": "Take the three totals from your payslip or Modelo 10, estimate your refund or balance due, and plan the result in your household budget.",
+      "ctaText": "Open the annual IRS calculator"
+    },
+    "cashToBuyHome": {
+      "headline": "Calculate your own deed-day cash bill",
+      "description": "Enter your target price, down payment and region to estimate IMT, stamp duty and closing costs, then move straight to the mortgage and savings goal.",
+      "ctaText": "Open the purchase costs calculator"
+    },
+    "monthlyBudget": {
+      "headline": "Map your monthly income and expenses",
+      "description": "Put this method into practice with your real numbers, see what is left at the end of the month, and size your emergency fund next.",
+      "ctaText": "Open the household budget calculator"
+    },
+    "emergencyFund": {
+      "headline": "Calculate your emergency fund target",
+      "description": "Enter your essential monthly expenses and savings to see your target balance and how long it takes to reach it.",
+      "ctaText": "Open the emergency fund calculator"
+    },
+    "debtPayoff": {
+      "headline": "Check your current debt-to-income ratio",
+      "description": "Add up your monthly repayments against take-home pay to see where you stand before deciding which loan to tackle first.",
+      "ctaText": "Open the debt-to-income calculator"
     }
   }
 }

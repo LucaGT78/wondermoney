@@ -7635,6 +7635,64 @@
       "nextStepHeadline": "De la ayuda al presupuesto del mes",
       "nextStepDescription": "Lleva el alquiler que te queda al presupuesto familiar de WonderMoney y mira lo que sobra después de todo.",
       "nextStepCta": "Abrir el presupuesto familiar"
+    },
+    "nextSteps": {
+      "title": "Siguientes pasos",
+      "copy": "Copiar siguientes pasos",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar",
+      "print": "Imprimir",
+      "items": {
+        "netSalaryToIrs": "Comprueba cómo se regulariza esta retención en la calculadora de IRS anual",
+        "netSalaryToBudget": "Lleva tu salario neto mensual al presupuesto familiar",
+        "payslipToIrsGuide": "Lee la guía paso a paso de la nómina a la declaración anual de IRS",
+        "withholdingToNetSalary": "Calcula tu salario neto mensual completo con Seguridad Social y subsidio de comida",
+        "withholdingToIrs": "Estima tu devolución o impuesto pendiente en el IRS anual",
+        "irsToBudget": "Integra la devolución o el importe a pagar en tu presupuesto familiar",
+        "irsToSavingsGoal": "Convierte la devolución o la reserva fiscal en un objetivo de ahorro",
+        "allowanceToNetSalary": "Compara con tu salario neto mensual habitual",
+        "allowanceToIrs": "Comprueba cómo afectan las pagas extra a tu IRS anual",
+        "allowanceToBudget": "Planifica el uso de la paga extra en tu presupuesto familiar",
+        "budgetToEmergencyFund": "Calcula tu fondo de emergencia a partir de estos gastos mensuales",
+        "budgetToSavingsGoal": "Convierte tu excedente mensual en un objetivo de ahorro",
+        "monthlyBudgetGuide": "Lee la guía para crear un presupuesto mensual que funcione",
+        "rentUpdateToBudget": "Comprueba cómo encaja el nuevo alquiler en tu presupuesto familiar",
+        "rentUpdateToPorta65": "Comprueba si Porta 65 Jovem ayuda a cubrir parte del alquiler",
+        "rentUpdateToBuyVsRent": "Compara mantener este alquiler con comprar vivienda",
+        "porta65ToBudget": "Lleva el alquiler a tu cargo al presupuesto familiar",
+        "porta65ToRentUpdate": "Simula el efecto de la próxima actualización anual del alquiler",
+        "porta65ToSavingsGoal": "Destina el ahorro mensual de la ayuda a un objetivo de ahorro",
+        "buyVsRentToBudget": "Prueba el coste mensual de vivienda en tu presupuesto familiar",
+        "buyVsRentToPurchaseTaxes": "Calcula el IMT, el impuesto de actos jurídicos y el efectivo en la escritura",
+        "buyVsRentToMortgage": "Consulta la cuota mensual y el cuadro completo de amortización",
+        "purchaseTaxesToMortgage": "Simula la cuota mensual y el cuadro de amortización de la hipoteca",
+        "cashToBuyGuide": "Lee la guía detallada del efectivo necesario para comprar vivienda",
+        "borrowingToPurchaseTaxes": "Calcula el IMT, los impuestos y los gastos exactos de escritura",
+        "borrowingToSavingsGoal": "Planifica cuánto tardarás en ahorrar la entrada y los gastos",
+        "mortgageToPurchaseTaxes": "Suma el IMT, los impuestos y los gastos de escritura a la entrada",
+        "mortgageToSavingsGoal": "Fija un objetivo de ahorro para la entrada y los gastos de compra",
+        "mortgageToBudget": "Comprueba cómo encaja esta cuota mensual en tu presupuesto familiar",
+        "youthToPurchaseTaxes": "Consulta todos los gastos de escritura con la exención joven de IMT",
+        "youthToMortgage": "Abre la calculadora de hipoteca para ver el cuadro año a año",
+        "youthToSavingsGoal": "Crea un objetivo de ahorro para los gastos restantes de compra",
+        "euriborToRateRevision": "Comprueba el impacto de la próxima revisión de tipo en tu cuota",
+        "euriborToBudget": "Comprueba cómo encaja la cuota revisada en tu presupuesto familiar",
+        "euriborToMortgage": "Revisa la cuota y el cuadro completo de amortización",
+        "rateRevisionToBudget": "Ajusta tu presupuesto familiar a la cuota revisada",
+        "rateRevisionToDti": "Comprueba tu nueva tasa de esfuerzo financiero",
+        "rateRevisionToTransfer": "Simula si cambiar la hipoteca de banco reduce la cuota",
+        "savingsGoalToBudget": "Haz hueco en tu presupuesto familiar para la aportación mensual",
+        "toSavingsGuide": "Compara dónde guardar tus ahorros en Portugal",
+        "savingsGoalToCertificates": "Simula el rendimiento de los Certificados de Aforro en este plazo",
+        "emergencyFundToBudget": "Revisa tus gastos mensuales esenciales en el presupuesto familiar",
+        "emergencyFundGuide": "Lee la guía del fondo de emergencia: cuánto ahorrar y dónde guardarlo",
+        "dtiToBorrowingCapacity": "Comprueba cuánto podrías financiar dentro de tu límite de esfuerzo",
+        "dtiToBudget": "Encaja las cuotas mensuales de préstamos en tu presupuesto familiar",
+        "debtPayoffGuide": "Lee la guía para diseñar un plan de amortización de deudas",
+        "electricityToBudget": "Lleva tu factura de electricidad actualizada al presupuesto familiar",
+        "electricityToIndex": "Compara con la evolución de los precios de la electricidad en Portugal",
+        "electricityToEmergencyFund": "Comprueba cómo una factura menor reduce tu fondo de emergencia"
+      }
     }
   },
   "resources": {
@@ -9682,6 +9740,49 @@
     "payslipToIrs": {
       "title": "Del Recibo de Nómina al IRS",
       "description": "Lee el recibo línea a línea, lleva las tres cifras correctas al simulador anual del IRS y decide qué hacer con la devolución o con el impuesto a pagar."
+    },
+    "monthlyBudget": {
+      "title": "Cómo crear un presupuesto mensual que funciona",
+      "description": "Un método práctico de presupuesto mensual con categorías claras, límites y revisión semanal."
+    },
+    "cashToBuyHome": {
+      "title": "Cuánto efectivo necesitas para comprar casa en Portugal",
+      "description": "Un desglose paso a paso de entrada, IMT, impuesto de timbre y gastos de escritura con cifras de 2026."
+    },
+    "emergencyFund": {
+      "title": "Guía del fondo de emergencia: cuánto ahorrar y dónde guardarlo",
+      "description": "Aprende a dimensionar tu fondo de emergencia y mantenerlo seguro y accesible."
+    },
+    "debtPayoff": {
+      "title": "Plan para pagar deudas y recuperar el control",
+      "description": "Crea una estrategia clara para reducir tus deudas con pagos mínimos y aportaciones extra."
+    }
+  },
+  "learnGuideNextSteps": {
+    "payslipToIrs": {
+      "headline": "Simula tus propios datos en la calculadora de IRS anual",
+      "description": "Introduce los totales de tu nómina, estima la devolución o el importe a pagar y traslada el resultado a tu presupuesto familiar.",
+      "ctaText": "Abrir la calculadora de IRS anual"
+    },
+    "cashToBuyHome": {
+      "headline": "Calcula el efectivo exacto para tu escritura",
+      "description": "Introduce el precio, la entrada y la región para estimar IMT, impuestos y gastos, y sigue hacia la hipoteca y tu objetivo de ahorro.",
+      "ctaText": "Abrir la calculadora de gastos de compra"
+    },
+    "monthlyBudget": {
+      "headline": "Organiza tus ingresos y gastos mensuales",
+      "description": "Lleva este método a tus cifras reales, comprueba qué margen queda cada mes y calcula después tu fondo de emergencia.",
+      "ctaText": "Abrir el presupuesto familiar"
+    },
+    "emergencyFund": {
+      "headline": "Calcula el importe de tu fondo de emergencia",
+      "description": "Introduce tus gastos mensuales esenciales y ahorros actuales para ver tu objetivo y el plazo estimado.",
+      "ctaText": "Abrir la calculadora de fondo de emergencia"
+    },
+    "debtPayoff": {
+      "headline": "Comprueba tu tasa de esfuerzo actual",
+      "description": "Suma tus cuotas mensuales frente a tus ingresos netos antes de decidir qué deuda amortizar primero.",
+      "ctaText": "Abrir la calculadora de tasa de esfuerzo"
     }
   }
 }
