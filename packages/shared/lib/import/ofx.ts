@@ -31,7 +31,7 @@ export class OfxUnreadableError extends Error {
 /** Whether the bytes look like an OFX document (either version), by its header or first element. */
 export function isOfxFile(input: Uint8Array): boolean {
   const head = new TextDecoder('latin1').decode(input.subarray(0, 4096));
-  return /(?:^|\n)\s*OFXHEADER\s*:/i.test(head) || /<\?OFX[\s>]/i.test(head) || /<OFX[\s>]/i.test(head);
+  return /^[ \t\r]*OFXHEADER[ \t]*:/im.test(head) || /<\?OFX[\s>]/i.test(head) || /<OFX[\s>]/i.test(head);
 }
 
 export const ofxImportAdapter: ImportAdapter<OfxAdapterOptions> = {
@@ -102,11 +102,44 @@ function charsetLabel(encoding: string | undefined, charset: string | undefined)
 function extractBody(text: string): string {
   const index = text.search(/<OFX[\s>]/i);
   if (index < 0) throw new OfxUnreadableError('not_ofx');
-  return text
-    .slice(index)
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<\?[\s\S]*?\?>/g, '')
-    .replace(/<!DOCTYPE[^>]*>/gi, '');
+  let body = text.slice(index);
+  body = stripDelimited(body, '<!--', '-->');
+  body = stripDelimited(body, '<?', '?>');
+  body = stripDelimited(body, /<!DOCTYPE/gi, '>');
+  return body;
+}
+
+/**
+ * Remove every non-overlapping `open ... close` span in one linear pass. Once `close` is absent
+ * from the remainder, no later `open` can match either, avoiding quadratic rescanning on unclosed
+ * comments, processing instructions or doctypes.
+ */
+function stripDelimited(text: string, open: RegExp | string, close: string): string {
+  let chunks: string[] | undefined;
+  let cursor = 0;
+  while (cursor < text.length) {
+    let openIndex: number;
+    let openLength: number;
+    if (typeof open === 'string') {
+      openIndex = text.indexOf(open, cursor);
+      openLength = open.length;
+    } else {
+      open.lastIndex = cursor;
+      const match = open.exec(text);
+      if (!match) break;
+      openIndex = match.index;
+      openLength = match[0].length;
+    }
+    if (openIndex < 0) break;
+    const closeIndex = text.indexOf(close, openIndex + openLength);
+    if (closeIndex < 0) break;
+    chunks ??= [];
+    chunks.push(text.slice(cursor, openIndex));
+    cursor = closeIndex + close.length;
+  }
+  if (!chunks) return text;
+  chunks.push(text.slice(cursor));
+  return chunks.join('');
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -123,36 +156,107 @@ interface OfxToken {
   value: string;
 }
 
-const TAG_PATTERN = /<\s*(\/?)\s*([A-Za-z0-9_.:-]+)((?:\s+[^<>]*?)?)\s*(\/?)\s*>/g;
-
 /**
  * One pass over the document. SGML leaves values unclosed (`<NAME>CONTINENTE`), XML closes them
  * (`<NAME>CONTINENTE</NAME>`); either way a tag's value is the text up to the next tag, so the
  * scanner below can treat both versions the same.
+ *
+ * Uses an index scan rather than a regex over tag attributes so unclosed tags and long runs of
+ * whitespace always complete in O(n) time.
  */
 function tokenize(body: string): OfxToken[] {
   const tokens: OfxToken[] = [];
   let lastToken: OfxToken | undefined;
   let valueStart = 0;
   let line = 1;
-  for (const match of body.matchAll(TAG_PATTERN)) {
-    const index = match.index ?? 0;
-    const before = body.slice(valueStart, index);
-    if (lastToken && !lastToken.closing && !lastToken.selfClosing) lastToken.value = decodeEntities(before.trim());
-    line += countNewlines(before);
-    const token: OfxToken = {
-      closing: match[1] === '/',
-      line,
-      name: (match[2] ?? '').toUpperCase(),
-      selfClosing: match[4] === '/',
-      value: '',
-    };
-    tokens.push(token);
-    lastToken = token;
-    valueStart = index + match[0].length;
+  let lt = body.indexOf('<');
+  let gt = -1;
+  while (lt !== -1) {
+    if (gt <= lt) {
+      gt = body.indexOf('>', lt + 1);
+      if (gt === -1) break;
+    }
+    const nextLt = body.indexOf('<', lt + 1);
+    if (nextLt !== -1 && nextLt < gt) {
+      lt = nextLt;
+      continue;
+    }
+    const parsed = parseTagInner(body, lt + 1, gt);
+    if (parsed) {
+      const before = body.slice(valueStart, lt);
+      if (lastToken && !lastToken.closing && !lastToken.selfClosing) lastToken.value = decodeEntities(before.trim());
+      line += countNewlines(before);
+      const token: OfxToken = {
+        closing: parsed.closing,
+        line,
+        name: parsed.name.toUpperCase(),
+        selfClosing: parsed.selfClosing,
+        value: '',
+      };
+      tokens.push(token);
+      lastToken = token;
+      valueStart = gt + 1;
+    }
+    lt = nextLt;
   }
   if (lastToken && !lastToken.closing && !lastToken.selfClosing) lastToken.value = decodeEntities(body.slice(valueStart).trim());
   return tokens;
+}
+
+/**
+ * Parse the contents between `<` and `>` (guaranteed to contain neither): optional leading `/`,
+ * tag name `[A-Za-z0-9_.:-]+`, optional whitespace-separated attributes, and optional trailing `/`,
+ * in O(end - start) time without backtracking.
+ */
+function parseTagInner(body: string, start: number, end: number): { closing: boolean; name: string; selfClosing: boolean } | undefined {
+  let i = skipWhitespace(body, start, end);
+  let closing = false;
+  if (i < end && body.charCodeAt(i) === 0x2f /* '/' */) {
+    closing = true;
+    i = skipWhitespace(body, i + 1, end);
+  }
+  const nameStart = i;
+  while (i < end && isTagNameChar(body.charCodeAt(i))) i++;
+  if (i === nameStart) return undefined;
+  const name = body.slice(nameStart, i);
+
+  let selfClosing = false;
+  if (i < end) {
+    if (isWhitespace(body, i)) {
+      let tail = end;
+      while (tail > i && isWhitespace(body, tail - 1)) tail--;
+      selfClosing = tail > i && body.charCodeAt(tail - 1) === 0x2f /* '/' */;
+    } else if (body.charCodeAt(i) === 0x2f /* '/' */ && skipWhitespace(body, i + 1, end) === end) {
+      selfClosing = true;
+    } else {
+      return undefined;
+    }
+  }
+  return { closing, name, selfClosing };
+}
+
+function skipWhitespace(text: string, start: number, end: number): number {
+  let i = start;
+  while (i < end && isWhitespace(text, i)) i++;
+  return i;
+}
+
+function isWhitespace(text: string, index: number): boolean {
+  const code = text.charCodeAt(index);
+  if (code === 0x20 || (code >= 0x09 && code <= 0x0d)) return true;
+  return code >= 0xa0 && /\s/.test(text[index]!);
+}
+
+function isTagNameChar(code: number): boolean {
+  return (
+    (code >= 0x41 && code <= 0x5a) || // A-Z
+    (code >= 0x61 && code <= 0x7a) || // a-z
+    (code >= 0x30 && code <= 0x39) || // 0-9
+    code === 0x5f || // _
+    code === 0x2e || // .
+    code === 0x3a || // :
+    code === 0x2d // -
+  );
 }
 
 /** XML escapes its values; SGML files may carry the same entities, and decoding them is harmless. */

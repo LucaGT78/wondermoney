@@ -119,3 +119,90 @@ describe('isOfxFile', () => {
     expect(isOfxFile(new Uint8Array(Buffer.from('date,amount\n2026-09-01,-1\n')))).toBe(false);
   });
 });
+
+describe('tag syntax and markup edge cases', () => {
+  const parseText = (text: string) => ofxImportAdapter.parse(new TextEncoder().encode(text), {});
+
+  it('handles XML attributes, self-closing tags, whitespace inside tags, comments, PIs and doctypes', async () => {
+    const doc = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<OFX version="2.2">',
+      '  <!DOCTYPE OFX SYSTEM "ofx.dtd">',
+      '  <!-- statement comment -->',
+      '  <?OFX OFXHEADER="200" VERSION="220"?>',
+      '  <BANKMSGSRSV1>',
+      '    <STMTTRNRS>',
+      '      <STMTRS>',
+      '        <CURDEF>EUR</CURDEF>',
+      '        <BANKTRANLIST>',
+      '          < STMTTRN  id="tx-1" >',
+      '            <TRNTYPE>DEBIT</TRNTYPE>',
+      '            <DTPOSTED>20260915</DTPOSTED>',
+      '            <TRNAMT>-19.99</TRNAMT>',
+      '            <FITID>ATTR-1</FITID>',
+      '            <NAME lang="en" >BOOKSHOP &amp; CAFE</ NAME >',
+      '            <MEMO attr="empty" />ignored trailing text',
+      '          < / STMTTRN >',
+      '          <STMTTRN>',
+      '            <DTPOSTED>20260916</DTPOSTED>',
+      '            <TRNAMT>10.00</TRNAMT>',
+      '            <FITID>ATTR-2</FITID>',
+      '            <NAME>CAFE</NAME>',
+      '            <MEMO/>',
+      '            <MEMO>Note with <1+2> and stray < before tag</MEMO>',
+      '          </STMTTRN>',
+      '        </BANKTRANLIST>',
+      '      </STMTRS>',
+      '    </STMTTRNRS>',
+      '  </BANKMSGSRSV1>',
+      '</OFX>',
+    ].join('\n');
+
+    const result = await parseText(doc);
+
+    expect(rowsOf(result)).toEqual([
+      { amount: -19.99, date: '2026-09-15', description: 'BOOKSHOP & CAFE', externalId: 'fitid:ATTR-1', merchant: 'BOOKSHOP & CAFE', sourceAccountLabel: undefined, trusted: true },
+      { amount: 10, date: '2026-09-16', description: 'Note with <1+2> and stray < before tag', externalId: 'fitid:ATTR-2', merchant: 'CAFE', sourceAccountLabel: undefined, trusted: true },
+    ]);
+  });
+});
+
+describe('adversarial inputs (linear-time scanning)', () => {
+  const parseText = (text: string) => ofxImportAdapter.parse(new TextEncoder().encode(text), {});
+
+  it('finishes in linear time on unclosed tags and long runs of whitespace or angle brackets', async () => {
+    const cases = [
+      `<OFX><A${' '.repeat(40_000)}`,
+      `<OFX><A${' '.repeat(200_000)}`,
+      `<OFX><${' '.repeat(100_000)}`,
+      `<OFX>${'<A '.repeat(40_000)}`,
+      `<OFX>${'<'.repeat(100_000)}>`,
+    ];
+
+    for (const payload of cases) {
+      const start = performance.now();
+      const result = await parseText(payload);
+      const elapsedMs = performance.now() - start;
+
+      expect(result.rows).toEqual([]);
+      expect(elapsedMs).toBeLessThan(200);
+    }
+  });
+
+  it('finishes in linear time on repeated unclosed comments, processing instructions and doctypes', async () => {
+    const cases = [
+      `<OFX>${'<!--'.repeat(50_000)}`,
+      `<OFX>${'<?'.repeat(50_000)}`,
+      `<OFX>${'<!DOCTYPE'.repeat(50_000)}`,
+    ];
+
+    for (const payload of cases) {
+      const start = performance.now();
+      const result = await parseText(payload);
+      const elapsedMs = performance.now() - start;
+
+      expect(result.rows).toEqual([]);
+      expect(elapsedMs).toBeLessThan(200);
+    }
+  });
+});
