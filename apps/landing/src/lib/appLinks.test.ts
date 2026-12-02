@@ -6,12 +6,17 @@ import {
   appDemoUrl,
   appFaqUrl,
   appLang,
+  appPortfolioUrl,
   appSignupUrl,
   isAppSignupUrl,
 } from "./appLinks";
 
 // The page's language and the app's language it opens, for every route tree of the site.
 const APP_LANG_FOR_PAGE = { pt: "pt", en: "en", es: "es", it: "it", fr: "en", de: "en" } as const;
+
+it.each(SUPPORTED_LANGS)("links the portfolio in the app's supported language for %s", (locale) => {
+  expect(appPortfolioUrl(locale)).toBe(`https://app.wonder.money/${APP_LANG_FOR_PAGE[locale]}/portfolio`);
+});
 
 describe("appLang", () => {
   it("opens the app in the page's language, or English where the app has no translation", () => {

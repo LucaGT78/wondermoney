@@ -8022,6 +8022,76 @@ self.__WM_TRANSLATIONS__.pt = {
       },
       "description": "Estima o IRS de 2026 de vendas por dinheiro, com despesas e exclusão aos 365 dias.",
       "shortName": "IRS de criptoativos"
+    },
+    "treasuryBonds": {
+      "title": "Rentabilidade de obrigações do Tesouro",
+      "shortName": "Obrigações do Tesouro",
+      "description": "Compara o custo de compra, os cupões e a rentabilidade líquida de duas OT mantidas até ao vencimento.",
+      "pageTitle": "Simulador de rentabilidade líquida de OT | WonderMoney",
+      "pageDescription": "Estima cupões datados, juros corridos, comissões e rentabilidade anualizada líquida das OT com vencimento em junho de 2029 ou 2035.",
+      "subtitle": "Vê quanto pagas hoje, quanto recebes por cupão e quanto chega no vencimento.",
+      "nextStepHeadline": "Integra o investimento no teu plano",
+      "nextStepDescription": "Usa o WonderMoney para rever a tua carteira e registar os movimentos nas tuas contas. Esta estimativa não importa uma operação.",
+      "nextStepCta": "Começar a planear a carteira",
+      "assumption": "Manutenção até ao vencimento, com reembolso integral ao par. Os preços e custos são pressupostos teus, não ofertas de mercado.",
+      "taxScope": "Líquido da retenção dos cupões, comissões introduzidas e reserva fiscal no reembolso. Uma reserva de zero não significa que o ganho esteja isento.",
+      "unavailable": "Fora do intervalo de apresentação",
+      "fields": {
+        "issue": "Emissão de OT",
+        "settlement": "Data de liquidação",
+        "nominal": "Valor nominal",
+        "price": "Preço limpo por 100 €",
+        "purchaseFee": "Comissão de compra",
+        "couponFee": "Custo por cupão",
+        "redemptionFee": "Comissão de reembolso",
+        "couponTaxRate": "Retenção do cupão (%)",
+        "redemptionTax": "Reserva fiscal no reembolso",
+        "couponFeeHelp": "Custo total em cada data de cupão. Inclui custódia apenas se cobrada nessas datas; outros calendários de custos ficam fora do modelo.",
+        "redemptionTaxHelp": "Introduz o imposto adicional que esperas pagar no reembolso, confirmado com o intermediário ou contabilista. Zero é apenas um pressuposto."
+      },
+      "result": {
+        "yield": "Rentabilidade anualizada líquida dos fluxos",
+        "purchase": "Custo de compra sem juros corridos",
+        "accrued": "Juros corridos pagos",
+        "initialOutlay": "Desembolso inicial, com comissão de compra",
+        "grossCoupons": "Total de cupões brutos",
+        "totalTax": "Imposto dos cupões + reserva fiscal",
+        "totalFees": "Total de comissões",
+        "maturityCash": "Montante líquido na data de vencimento",
+        "profit": "Lucro líquido no período"
+      },
+      "table": {
+        "title": "Fluxos de caixa datados (EUR)",
+        "date": "Data de pagamento",
+        "grossCoupon": "Cupão bruto",
+        "tax": "Imposto / reserva",
+        "fees": "Comissões",
+        "principal": "Capital",
+        "net": "Montante líquido"
+      },
+      "errors": {
+        "amount": "Introduz um valor finito entre 0 e 1 000 000; nominal e preço têm de ser positivos.",
+        "rate": "Introduz uma taxa entre 0% e 100%.",
+        "date": "Usa uma data válida a partir de 2026-06-15 e anterior ao vencimento, fora do intervalo entre o direito a um cupão adiado e o pagamento.",
+        "issue": "Escolhe uma emissão de OT suportada.",
+        "fee": "Os custos e a reserva fiscal têm de deixar cupões não negativos e um pagamento final positivo.",
+        "summary": "Corrige os campos assinalados para veres a estimativa."
+      },
+      "guide": {
+        "scopeTitle": "Que obrigações do Tesouro abrange?",
+        "scope": "Estas duas Obrigações do Tesouro (OT) em euros e de taxa fixa pagam um cupão anual a 15 de junho e reembolsam o capital nominal no vencimento. O IGCP publicou as condições abaixo; o modelo começa a 15 de junho de 2026, depois dos primeiros cupões irregulares.",
+        "effective": "Condições da emissão publicadas em {{date}}",
+        "excluded": "Outras OT, OTRV, Bilhetes do Tesouro (BT), Certificados de Aforro, Certificados do Tesouro, títulos destacados e vendas antecipadas ficam de fora. Pressupõe uma compra após o direito a qualquer cupão do dia de liquidação. Um cupão ao fim de semana é pago na segunda-feira seguinte, sem juros adicionais; não se aceita uma liquidação nesse intervalo.",
+        "reviewed": "Fontes verificadas em {{date}}. As regras e os pressupostos fiscais futuros mantêm-se constantes na estimativa.",
+        "exampleTitle": "Exemplo: OT 1,95%, junho de 2029",
+        "example": "Considera 10 000 € nominais comprados a 100 em 2026-06-15, com 20 € de compra, 2 € por cupão, 5 € de reembolso, retenção de 28% nos cupões e sem reserva fiscal adicional no reembolso. Pagas {{outlay}} inicialmente. Recebes {{coupon}} em 2027-06-15 e em 2028-06-15, e depois {{maturity}} em 2029-06-15, incluindo o capital. O lucro total é {{profit}} e a rentabilidade anualizada datada é {{yield}}. É um cenário histórico ilustrativo, não uma cotação.",
+        "methodTitle": "Como funciona a estimativa",
+        "pricing": "Custo limpo = nominal × preço cotado / 100. Somam-se os juros corridos e a comissão de compra. Os juros corridos usam os dias reais decorridos divididos pelos dias reais entre o cupão contratual anterior e o seguinte (Atual/Atual), com arredondamento aos cêntimos. O cupão seguinte mantém o valor anual completo.",
+        "method": "A rentabilidade anualizada é a taxa interna r que iguala o desembolso inicial à soma dos pagamentos líquidos descontados por (1 + r) elevado aos dias reais desde a liquidação / 365. Usa as datas dos cupões e do vencimento, incluindo os dias bissextos. Não acumula cupões no pagamento final nem promete uma taxa de reinvestimento.",
+        "fees": "A compra é cobrada na liquidação, o custo por cupão em cada data de cupão e o reembolso no vencimento. Introduz custos totais em euros, incluindo IVA ou imposto do selo aplicáveis. Cupões, retenção e comissões são arredondados aos cêntimos por pagamento. O lucro é a soma dos recebimentos líquidos menos o desembolso inicial, não apenas o valor recebido no vencimento.",
+        "tax": "A retenção predefinida de 28% pressupõe uma pessoa singular residente em Portugal, sem englobamento ou isenções, e incide sobre cada cupão bruto completo. Não se considera crédito pelos juros corridos pagos. A reserva fiscal no reembolso é introduzida por ti e deduzida no vencimento, mesmo que o imposto seja pago depois. Não se calculam regras de mais-valias, exclusões por prazo, perdas, englobamento, taxas regionais ou alterações fiscais futuras. Confirma a reserva e o tratamento do cupão com o intermediário; zero não comprova uma isenção.",
+        "risk": "Manter até ao vencimento pressupõe pagamento integral pelo emitente. O preço de mercado pode cair antes disso; subsistem riscos de liquidez, soberano e de inflação. Os preços são introduzidos por ti. A simulação não é uma recomendação de compra."
+      }
     }
   },
   "resources": {

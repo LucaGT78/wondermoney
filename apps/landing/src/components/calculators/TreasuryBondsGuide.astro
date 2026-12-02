@@ -1,0 +1,56 @@
+---
+import ToolGuide from "./ToolGuide.astro";
+import GuideFigures from "./GuideFigures.astro";
+import { computeTreasuryBonds, TREASURY_EXAMPLE, TREASURY_ISSUES, TREASURY_RULES } from "@/lib/calculators/treasuryBonds";
+import { formatMoney, formatPercent } from "@/lib/numberFormat";
+import type { Lang } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
+interface Props { locale: Lang }
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const key = (name: string) => `tools.treasuryBonds.${name}`;
+const example = computeTreasuryBonds(TREASURY_EXAMPLE);
+if (!example.ok) throw new Error("Invalid Treasury worked example");
+const result = example.result;
+const money = (value: number) => formatMoney(locale, value, { decimals: 2 });
+const values = {
+  outlay: money(result.initialOutlay), coupon: money(result.flows[0].net),
+  maturity: money(result.maturityCash), profit: money(result.profit),
+  yield: formatPercent(locale, result.netAnnualYield ?? 0, { decimals: 2 }),
+};
+---
+<ToolGuide>
+  <section>
+    <h2>{t(key("guide.scopeTitle"))}</h2>
+    <p>{t(key("guide.scope"))}</p>
+    <ul class="list-disc space-y-2 pl-6">
+      {Object.values(TREASURY_ISSUES).map((issue) => <li>
+        <a href={issue.source} rel="noopener">{issue.label}</a>
+        {" · "}{t(key("guide.effective"), { date: issue.effective })}
+      </li>)}
+    </ul>
+    <p>{t(key("guide.excluded"))}</p>
+    <p>{t(key("guide.reviewed"), { date: TREASURY_RULES.reviewed })}{" · "}
+      <a href={TREASURY_RULES.instruction} rel="noopener">IGCP — Instrução 3/2024 (2024-02-08)</a>{" · "}
+      <a href={TREASURY_RULES.taxSource} rel="noopener">CIRS — Art. 71</a>
+    </p>
+  </section>
+  <section>
+    <h2>{t(key("guide.exampleTitle"))}</h2>
+    <p>{t(key("guide.example"), values)}</p>
+    <GuideFigures items={[
+      { label: t(key("result.initialOutlay")), value: values.outlay },
+      { label: t(key("result.maturityCash")), value: values.maturity },
+      { label: t(key("result.profit")), value: values.profit },
+      { label: t(key("result.yield")), value: values.yield },
+    ]} />
+  </section>
+  <section>
+    <h2>{t(key("guide.methodTitle"))}</h2>
+    <p>{t(key("guide.pricing"))}</p>
+    <p>{t(key("guide.method"))}</p>
+    <p>{t(key("guide.fees"))}</p>
+    <p>{t(key("guide.tax"))}</p>
+    <p>{t(key("guide.risk"))}</p>
+  </section>
+</ToolGuide>

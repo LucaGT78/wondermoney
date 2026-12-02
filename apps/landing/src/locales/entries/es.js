@@ -8022,6 +8022,76 @@ self.__WM_TRANSLATIONS__.es = {
       },
       "description": "Estima el IRS de 2026 en ventas por dinero, con gastos y exclusión a los 365 días.",
       "shortName": "Impuesto de criptoactivos"
+    },
+    "treasuryBonds": {
+      "title": "Rentabilidad de bonos del Tesoro portugués",
+      "shortName": "Bonos del Tesoro",
+      "description": "Compara la compra, los cupones y la rentabilidad neta de dos OT portuguesas mantenidas hasta vencimiento.",
+      "pageTitle": "Rentabilidad neta de OT portuguesas | WonderMoney",
+      "pageDescription": "Estima cupones con fecha, interés corrido, comisiones y rentabilidad neta anualizada de las OT con vencimiento en junio de 2029 o 2035.",
+      "subtitle": "Consulta cuánto pagas hoy, qué aporta cada cupón y cuánto recibes al vencimiento.",
+      "nextStepHeadline": "Integra la inversión en tu plan",
+      "nextStepDescription": "Usa WonderMoney para revisar tu cartera y registrar movimientos en tus cuentas. Esta estimación no importa una operación.",
+      "nextStepCta": "Empezar a planificar la cartera",
+      "assumption": "Mantenimiento hasta vencimiento con reembolso íntegro a la par. Precios y gastos son tus supuestos, no ofertas en directo.",
+      "taxScope": "Neto de retenciones de cupones, gastos introducidos y tu reserva fiscal de reembolso. Una reserva cero no implica exención.",
+      "unavailable": "Fuera del intervalo visible",
+      "fields": {
+        "issue": "Emisión de OT",
+        "settlement": "Fecha de liquidación",
+        "nominal": "Valor nominal",
+        "price": "Precio limpio por 100 €",
+        "purchaseFee": "Comisión de compra",
+        "couponFee": "Gasto por cupón",
+        "redemptionFee": "Comisión de reembolso",
+        "couponTaxRate": "Retención del cupón (%)",
+        "redemptionTax": "Reserva fiscal al reembolso",
+        "couponFeeHelp": "Gasto total en cada fecha de cupón. Incluye custodia solo si se cobra en esas fechas; otros calendarios quedan fuera.",
+        "redemptionTaxHelp": "Introduce el impuesto adicional previsto al reembolso, confirmado con tu intermediario o asesor fiscal. Cero es solo un supuesto."
+      },
+      "result": {
+        "yield": "Rentabilidad anualizada neta de los flujos",
+        "purchase": "Coste de compra sin interés corrido",
+        "accrued": "Interés corrido pagado",
+        "initialOutlay": "Desembolso inicial con comisión",
+        "grossCoupons": "Cupones brutos totales",
+        "totalTax": "Impuesto de cupones + reserva",
+        "totalFees": "Comisiones totales",
+        "maturityCash": "Efectivo neto al vencimiento",
+        "profit": "Beneficio neto del período"
+      },
+      "table": {
+        "title": "Flujos con fecha (EUR)",
+        "date": "Fecha de pago",
+        "grossCoupon": "Cupón bruto",
+        "tax": "Impuesto / reserva",
+        "fees": "Gastos",
+        "principal": "Capital",
+        "net": "Efectivo neto"
+      },
+      "errors": {
+        "amount": "Introduce un importe finito entre 0 y 1.000.000; nominal y precio deben ser positivos.",
+        "rate": "Introduce un tipo entre 0% y 100%.",
+        "date": "Usa una fecha válida desde 2026-06-15 y anterior al vencimiento, fuera del intervalo entre el derecho a un cupón aplazado y su pago.",
+        "issue": "Elige una emisión admitida.",
+        "fee": "Los gastos y la reserva deben dejar cupones no negativos y un pago final positivo.",
+        "summary": "Corrige los campos señalados para ver la estimación."
+      },
+      "guide": {
+        "scopeTitle": "¿Qué bonos se incluyen?",
+        "scope": "Estas dos Obrigações do Tesouro (OT) en euros y a tipo fijo pagan cupón anual el 15 de junio y devuelven el nominal al vencimiento. El IGCP publicó las condiciones siguientes; el modelo empieza el 15 de junio de 2026, después de sus primeros cupones irregulares.",
+        "effective": "Condiciones publicadas el {{date}}",
+        "excluded": "Quedan fuera otras OT, OTRV, letras del Tesoro (BT), certificados de ahorro y del Tesoro, títulos segregados y ventas anticipadas. Se supone la compra después del derecho a cualquier cupón del día de liquidación. Los cupones de fin de semana se pagan el lunes siguiente sin interés adicional; se excluye liquidar en ese intervalo.",
+        "reviewed": "Fuentes verificadas el {{date}}. Las reglas y los supuestos fiscales futuros se mantienen constantes.",
+        "exampleTitle": "Ejemplo: OT 1,95%, junio de 2029",
+        "example": "Supón 10.000 € nominales comprados a 100 el 2026-06-15, con 20 € de compra, 2 € por cupón, 5 € de reembolso, retención del 28% y sin reserva fiscal adicional. Pagas {{outlay}} inicialmente. Recibes {{coupon}} el 2027-06-15 y el 2028-06-15, y {{maturity}} el 2029-06-15, incluido el capital. El beneficio es {{profit}} y la rentabilidad anualizada con fechas es {{yield}}. Es un escenario histórico ilustrativo, no una cotización.",
+        "methodTitle": "Cómo se calcula",
+        "pricing": "Coste limpio = nominal × precio / 100. Se suman el interés corrido y la comisión de compra. El interés corrido usa días reales transcurridos divididos entre días reales del período contractual de cupón (Actual/Actual), redondeado a céntimos. El siguiente cupón sigue siendo anual completo.",
+        "method": "La rentabilidad anualizada es la tasa interna r que iguala el desembolso inicial a los pagos netos descontados por (1 + r) elevado a días reales desde liquidación / 365. Usa las fechas de cupones y vencimiento, incluidos días bisiestos. No acumula cupones al pago final ni promete reinversión.",
+        "fees": "La compra se cobra en la liquidación, el gasto por cupón en cada cupón y el reembolso al vencimiento. Introduce importes totales en euros con IVA o impuesto de timbre aplicables. Cupones, retenciones y gastos se redondean a céntimos por pago. Beneficio = todos los cobros netos menos el desembolso inicial, no solo el cobro final.",
+        "tax": "El 28% predeterminado supone una persona física residente en Portugal sin agregación ni exenciones, sobre cada cupón bruto completo. No se aplica crédito por interés corrido comprado. La reserva fiscal de reembolso la introduces tú y se descuenta al vencimiento aunque el impuesto se pague después. No se calculan plusvalías, reducciones por plazo, pérdidas, agregación, tipos regionales ni cambios fiscales futuros. Confirma la reserva y el tratamiento del cupón con tu intermediario; cero no demuestra exención.",
+        "risk": "Mantener hasta vencimiento supone que el emisor paga íntegramente. El precio puede bajar antes; persisten riesgos de liquidez, soberano e inflación. Sin precios en directo ni recomendación de compra."
+      }
     }
   },
   "resources": {

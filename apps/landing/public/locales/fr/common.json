@@ -8020,6 +8020,76 @@
       },
       "description": "Estimez l’IRS 2026 sur les ventes contre des euros, avec frais et exclusion à 365 jours.",
       "shortName": "Impôt sur les cryptoactifs"
+    },
+    "treasuryBonds": {
+      "title": "Rendement des obligations du Trésor portugais",
+      "shortName": "Obligations du Trésor",
+      "description": "Comparez achat, coupons et rendement net de deux OT portugaises conservées jusqu’à échéance.",
+      "pageTitle": "Rendement net des OT portugaises | WonderMoney",
+      "pageDescription": "Estimez coupons datés, intérêts courus, frais et rendement net annualisé des OT arrivant à échéance en juin 2029 ou 2035.",
+      "subtitle": "Voyez le coût initial, chaque coupon et le montant reçu à échéance.",
+      "nextStepHeadline": "Intégrez ce placement à votre plan",
+      "nextStepDescription": "Utilisez WonderMoney pour examiner votre portefeuille et enregistrer les mouvements de vos comptes. Cette estimation n’importe aucune opération.",
+      "nextStepCta": "Commencer à planifier le portefeuille",
+      "assumption": "Conservation jusqu’à échéance avec remboursement intégral au pair. Prix et frais sont vos hypothèses, pas des offres en direct.",
+      "taxScope": "Net des retenues sur coupons, des frais saisis et de votre provision fiscale au remboursement. Une provision nulle ne signifie pas une exonération.",
+      "unavailable": "Hors de la plage d’affichage",
+      "fields": {
+        "issue": "Émission du Trésor",
+        "settlement": "Date de règlement",
+        "nominal": "Montant nominal",
+        "price": "Prix hors coupon pour 100 €",
+        "purchaseFee": "Frais d’achat",
+        "couponFee": "Frais par coupon",
+        "redemptionFee": "Frais de remboursement",
+        "couponTaxRate": "Retenue sur coupon (%)",
+        "redemptionTax": "Provision fiscale au remboursement",
+        "couponFeeHelp": "Frais totaux à chaque date de coupon. Incluez la garde uniquement si facturée à ces dates ; les autres calendriers sont exclus.",
+        "redemptionTaxHelp": "Saisissez l’impôt supplémentaire prévu au remboursement, confirmé avec votre intermédiaire ou conseiller fiscal. Zéro reste une hypothèse."
+      },
+      "result": {
+        "yield": "Rendement annualisé net des flux",
+        "purchase": "Coût d’achat hors coupon",
+        "accrued": "Intérêts courus payés",
+        "initialOutlay": "Décaissement initial avec frais",
+        "grossCoupons": "Total des coupons bruts",
+        "totalTax": "Impôt sur coupons + provision",
+        "totalFees": "Total des frais",
+        "maturityCash": "Montant net à échéance",
+        "profit": "Bénéfice net de la période"
+      },
+      "table": {
+        "title": "Flux datés (EUR)",
+        "date": "Date de paiement",
+        "grossCoupon": "Coupon brut",
+        "tax": "Impôt / provision",
+        "fees": "Frais",
+        "principal": "Capital",
+        "net": "Montant net"
+      },
+      "errors": {
+        "amount": "Saisissez un montant fini entre 0 et 1 000 000 ; nominal et prix doivent être positifs.",
+        "rate": "Saisissez un taux entre 0 % et 100 %.",
+        "date": "Choisissez une date valide à partir du 2026-06-15 et avant l’échéance, hors intervalle entre droit à un coupon différé et paiement.",
+        "issue": "Choisissez une émission prise en charge.",
+        "fee": "Les frais et la provision doivent laisser des coupons non négatifs et un paiement final positif.",
+        "summary": "Corrigez les champs signalés pour voir l’estimation."
+      },
+      "guide": {
+        "scopeTitle": "Quelles obligations sont couvertes ?",
+        "scope": "Ces deux Obrigações do Tesouro (OT) en euros à taux fixe versent un coupon annuel le 15 juin et remboursent le nominal à échéance. L’IGCP a publié les conditions ci-dessous ; le modèle commence le 15 juin 2026, après leurs premiers coupons irréguliers.",
+        "effective": "Conditions publiées le {{date}}",
+        "excluded": "Les autres OT, OTRV, bons du Trésor (BT), certificats d’épargne et du Trésor, titres démembrés et ventes anticipées sont exclus. L’achat est supposé postérieur au droit à tout coupon du jour de règlement. Un coupon tombant le week-end est payé le lundi suivant sans intérêts supplémentaires ; les règlements dans cet intervalle sont exclus.",
+        "reviewed": "Sources vérifiées le {{date}}. Règles et hypothèses fiscales futures restent constantes.",
+        "exampleTitle": "Exemple : OT 1,95 %, juin 2029",
+        "example": "Supposons 10 000 € de nominal achetés à 100 le 2026-06-15, avec 20 € de frais d’achat, 2 € par coupon, 5 € au remboursement, 28 % de retenue et aucune provision fiscale supplémentaire. Décaissement initial : {{outlay}}. Vous recevez {{coupon}} les 2027-06-15 et 2028-06-15, puis {{maturity}} le 2029-06-15, capital compris. Le bénéfice est de {{profit}} et le rendement annualisé daté de {{yield}}. Scénario historique illustratif, pas une cotation.",
+        "methodTitle": "Méthode de calcul",
+        "pricing": "Coût hors coupon = nominal × prix / 100. Ajoutez intérêts courus et frais d’achat. Les intérêts courus utilisent les jours réels écoulés divisés par les jours réels entre dates contractuelles de coupons (Actuel/Actuel), arrondis au centime. Le prochain coupon reste un coupon annuel complet.",
+        "method": "Le rendement annualisé est le taux interne r égalisant le décaissement initial et la somme des paiements nets actualisés par (1 + r) à la puissance jours réels depuis règlement / 365. Il utilise les dates des coupons et de l’échéance, y compris les jours bissextiles. Il ne reporte pas les coupons sur le paiement final et ne promet aucun taux de réinvestissement.",
+        "fees": "Les frais d’achat sont payés au règlement, ceux des coupons à chaque coupon et ceux de remboursement à échéance. Saisissez des frais totaux en euros, TVA ou droit de timbre applicables compris. Coupons, retenues et frais sont arrondis au centime par paiement. Le bénéfice correspond à toutes les recettes nettes moins le décaissement initial, pas au seul paiement final.",
+        "tax": "Le taux par défaut de 28 % suppose une personne physique résidente au Portugal sans agrégation ni exonération, sur chaque coupon brut entier. Aucun crédit pour intérêts courus achetés n’est appliqué. Vous saisissez la provision fiscale du remboursement, déduite à échéance même si l’impôt est payé plus tard. Plus-values, abattements de durée, pertes, agrégation, taux régionaux et changements fiscaux futurs ne sont pas calculés. Confirmez provision et traitement du coupon avec l’intermédiaire ; zéro ne prouve aucune exonération.",
+        "risk": "La conservation jusqu’à échéance suppose un paiement intégral de l’émetteur. Le prix peut baisser avant ; risques de liquidité, souverain et d’inflation subsistent. Sans cours en direct ni recommandation d’achat."
+      }
     }
   },
   "resources": {

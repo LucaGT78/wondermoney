@@ -527,6 +527,14 @@ const ROUTE_SLUGS = {
 		de: "autokredit-rechner",
 		it: "simulatore-prestito-auto",
 	},
+	toolTreasuryBonds: {
+		pt: "simulador-obrigacoes-tesouro",
+		en: "treasury-bond-yield-calculator",
+		es: "calculadora-bonos-tesoro-portugal",
+		fr: "calculateur-obligations-tresor-portugal",
+		de: "staatsanleihen-portugal-rechner",
+		it: "calcolatore-titoli-stato-portogallo",
+	},
 	toolSavingsCertificates: {
 	
 		pt: "simulador-certificados-de-aforro",
@@ -1027,6 +1035,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolPersonalLoan",
 	"toolInflation",
 	"toolSavingsCertificates",
+	"toolTreasuryBonds",
 	"toolPropertyTax",
 	"toolPurchaseTaxes",
 	"toolYouthMortgage",
@@ -1378,6 +1387,7 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	"certificados-de-aforro": "toolSavingsCertificates",
 	"certificados-de-aforro-serie-f": "toolSavingsCertificates",
 	"savings-certificates": "toolSavingsCertificates",
+	"treasury-bonds": "toolTreasuryBonds",
 	"toolpurchasetaxes": "toolPurchaseTaxes",
 	"imt-calculator": "toolPurchaseTaxes",
 	"simulador-imt": "toolPurchaseTaxes",

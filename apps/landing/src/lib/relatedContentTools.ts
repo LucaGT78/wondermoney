@@ -8,6 +8,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
   destination: ToolRouteId;
 }> = [
   {
+    sources: ["toolSavingsCertificates", "toolTermDeposit", "toolBrokerFees"],
+    destination: "toolTreasuryBonds",
+  },
+  {
     sources: ["toolCompoundInterest"],
     destination: "toolInvestmentReturn",
   },
