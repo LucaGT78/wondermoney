@@ -88,7 +88,12 @@ self.__WM_TRANSLATIONS__.en = {
     "search": {
       "placeholder": "Search...",
       "label": "Search",
-      "noResults": "No results found. Try a different search term."
+      "noResults": "No results found. Try a different search term.",
+      "clear": "Clear",
+      "clearLabel": "Clear search",
+      "resultsLabel": "Search results",
+      "resultsCountOne": "1 result found",
+      "resultsCount": "{{count}} results found"
     },
     "relatedContent": {
       "title": "Related content",
@@ -962,7 +967,9 @@ self.__WM_TRANSLATIONS__.en = {
           "title": "Track your wealth",
           "intro": "Add up what you own and what you owe to see where you stand today."
         }
-      }
+      },
+      "searchLabel": "Search calculators and comparators",
+      "searchPlaceholder": "Search by name or topic (e.g. IRS Jovem, TAEG, mortgage, Euribor…)"
     },
     "fire": {
       "title": "FIRE Calculator",

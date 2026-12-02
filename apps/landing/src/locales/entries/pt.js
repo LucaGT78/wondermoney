@@ -88,7 +88,12 @@ self.__WM_TRANSLATIONS__.pt = {
     "search": {
       "placeholder": "Pesquisar...",
       "label": "Pesquisar",
-      "noResults": "Nenhum resultado encontrado. Tenta outro termo de pesquisa."
+      "noResults": "Nenhum resultado encontrado. Tenta outro termo de pesquisa.",
+      "clear": "Limpar",
+      "clearLabel": "Limpar pesquisa",
+      "resultsLabel": "Resultados da pesquisa",
+      "resultsCountOne": "1 resultado encontrado",
+      "resultsCount": "{{count}} resultados encontrados"
     },
     "relatedContent": {
       "title": "Conteúdo relacionado",
@@ -962,7 +967,9 @@ self.__WM_TRANSLATIONS__.pt = {
           "title": "Acompanhar o património",
           "intro": "Soma o que tens e o que deves para saberes onde estás hoje."
         }
-      }
+      },
+      "searchLabel": "Pesquisar calculadoras e comparadores",
+      "searchPlaceholder": "Pesquisar por nome ou tema (ex.: IRS Jovem, TAEG, IMT, Euribor…)"
     },
     "fire": {
       "title": "Calculadora FIRE",

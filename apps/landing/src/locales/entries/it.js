@@ -88,7 +88,12 @@ self.__WM_TRANSLATIONS__.it = {
     "search": {
       "placeholder": "Cerca...",
       "label": "Cerca",
-      "noResults": "Nessun risultato trovato. Prova con un termine di ricerca diverso."
+      "noResults": "Nessun risultato trovato. Prova con un termine di ricerca diverso.",
+      "clear": "Cancella",
+      "clearLabel": "Cancella ricerca",
+      "resultsLabel": "Risultati di ricerca",
+      "resultsCountOne": "1 risultato trovato",
+      "resultsCount": "{{count}} risultati trovati"
     },
     "relatedContent": {
       "title": "Contenuti correlati",
@@ -962,7 +967,9 @@ self.__WM_TRANSLATIONS__.it = {
           "title": "Monitora il tuo patrimonio",
           "intro": "Somma ciò che possiedi e ciò che devi per sapere a che punto sei oggi."
         }
-      }
+      },
+      "searchLabel": "Cerca calcolatori e comparatori",
+      "searchPlaceholder": "Cerca per nome o tema (es. IRS Jovem, TAEG, mutuo, Euribor…)"
     },
     "fire": {
       "title": "Calcolatore FIRE",

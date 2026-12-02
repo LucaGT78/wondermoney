@@ -88,7 +88,12 @@ self.__WM_TRANSLATIONS__.de = {
     "search": {
       "placeholder": "Suchen...",
       "label": "Suchen",
-      "noResults": "Keine Ergebnisse gefunden. Versuchen Sie einen anderen Suchbegriff."
+      "noResults": "Keine Ergebnisse gefunden. Versuchen Sie einen anderen Suchbegriff.",
+      "clear": "Löschen",
+      "clearLabel": "Suche löschen",
+      "resultsLabel": "Suchergebnisse",
+      "resultsCountOne": "1 Ergebnis gefunden",
+      "resultsCount": "{{count}} Ergebnisse gefunden"
     },
     "relatedContent": {
       "title": "Verwandte Inhalte",
@@ -962,7 +967,9 @@ self.__WM_TRANSLATIONS__.de = {
           "title": "Vermögen im Blick",
           "intro": "Rechnen Sie zusammen, was Sie besitzen und was Sie schulden, um zu sehen, wo Sie heute stehen."
         }
-      }
+      },
+      "searchLabel": "Rechner und Vergleichsrechner durchsuchen",
+      "searchPlaceholder": "Nach Namen oder Thema suchen (z. B. IRS Jovem, TAEG, Hypothek, Euribor…)"
     },
     "fire": {
       "title": "FIRE-Rechner",

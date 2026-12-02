@@ -86,7 +86,12 @@
     "search": {
       "placeholder": "Rechercher...",
       "label": "Rechercher",
-      "noResults": "Aucun résultat trouvé. Essayez un autre terme."
+      "noResults": "Aucun résultat trouvé. Essayez un autre terme.",
+      "clear": "Effacer",
+      "clearLabel": "Effacer la recherche",
+      "resultsLabel": "Résultats de recherche",
+      "resultsCountOne": "1 résultat trouvé",
+      "resultsCount": "{{count}} résultats trouvés"
     },
     "relatedContent": {
       "title": "Contenu associé",
@@ -960,7 +965,9 @@
           "title": "Suivre votre patrimoine",
           "intro": "Additionnez ce que vous possédez et ce que vous devez pour savoir où vous en êtes aujourd'hui."
         }
-      }
+      },
+      "searchLabel": "Rechercher des calculateurs et comparateurs",
+      "searchPlaceholder": "Rechercher par nom ou thème (ex. : IRS Jovem, TAEG, crédit, Euribor…)"
     },
     "fire": {
       "title": "Calculateur FIRE",
