@@ -102,10 +102,6 @@ describe("localized childcare tool page", () => {
       expect(copy.errors.tooOld, lang).toContain("{{ageLimit}}");
       expect(copy.guide.method.ageLimit, lang).toContain("{{ageLimitMonth}}");
       expect(copy.result.assumptions, lang).toContain("{{ageLimitMonth}}");
-    }
-  });
-
-  it("names the monthly fee, the support and the year's total in every locale", () => {
       expect(copy.result.assumptions, lang).toContain("{{ageLimit}}");
     }
   });
@@ -115,10 +111,6 @@ describe("localized childcare tool page", () => {
       const copy = localeCopy(lang, "src");
       expect(copy.result.monthly, lang).toMatch(/\S/);
       expect(copy.result.support, lang).toMatch(/\S/);
-      expect(copy.result.yearTotal, lang).toContain("{{year}}");
-      expect(copy.result.inCoveredCreche, lang).toContain("{{covered}}");
-      expect(copy.result.inCoveredCreche, lang).toContain("{{quoted}}");
-      expect(copy.result.eligibility.incomeTooHigh, lang).toContain("{{cf}}");
       // The twelve months run from the start month, so the total names its window, never a year.
       expect(copy.result.yearTotal, lang).toContain("{{from}}");
       expect(copy.result.yearTotal, lang).toContain("{{to}}");

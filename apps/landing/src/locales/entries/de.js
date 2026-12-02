@@ -507,7 +507,7 @@ self.__WM_TRANSLATIONS__.de = {
     "microcopy": "Kostenlos und Open Source"
   },
   "tools": {
-    "familyAllowance":     {
+    "familyAllowance": {
       "title": "Rechner für das portugiesische Kindergeld",
       "shortName": "Kindergeld Portugal",
       "subtitle": "Ermitteln Sie aus dem Einkommen und der Zusammensetzung Ihres Haushalts die Stufe des portugiesischen Kindergelds und sehen Sie, was jedes Kind im Monat und im Jahr bringt.",
@@ -7121,16 +7121,13 @@ self.__WM_TRANSLATIONS__.de = {
         "sourceArt83a": "CIRS, Artikel 83-A: Unterhaltszahlungen",
         "sourceArt84": "CIRS, Artikel 84: Pflegeheime",
         "sourceIas": "Portaria n.º 480-A/2025/1: IAS 2026 (537,13 €)",
-        "reviewed": "Regeln und Werte am 1. Dezember 2026 im Portal das Finanças und im Diário da República geprüft."
+        "reviewed": "Regeln und Werte am 1. Dezember 2026 im Portal das Finanças und im Diário da República geprüft.",
+        "unsupportedJoint": "Die Zusammenveranlagung von Paaren und der Familienteiler: die Schätzung gilt für eine allein erklärende Person."
       },
       "nextStepHeadline": "Von der IRS zum Budget",
       "nextStepDescription": "Ob Erstattung oder Nachzahlung: WonderMoney zeigt, was das pro Monat bedeutet, und hilft beim Planen des restlichen Jahres.",
       "nextStepCta": "Die IRS im Budget einplanen"
     },
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> feat/childcare-costs
     "childcare": {
       "title": "Kita-Kostenrechner",
       "shortName": "Kita-Kosten",
@@ -7152,19 +7149,11 @@ self.__WM_TRANSLATIONS__.de = {
         "quote": "Der Monatsbeitrag, den die Kita genannt hat, vor jeder Förderung. Lassen Sie Windeln, Transport und freiwillige Angebote weg.",
         "coverage": "Eine geförderte Kita gehört zur rede solidária mit Kooperationsvereinbarung oder ist eine private Kita aus der bolsa de creches aderentes.",
         "birthDate": "Sie entscheidet über die Altersgrenze und über die Einkommensprüfung: Ein Kind, das am oder nach dem 1. September 2021 geboren ist, ist unabhängig vom Einkommen anspruchsberechtigt.",
-<<<<<<< HEAD
-        "startDate": "Der erste Tag der Betreuung, im Jahr {{year}}. Ein Beginn mitten im Monat wird nach den Betreuungstagen berechnet.",
-        "partMonth": "Das Gesetz regelt einen angebrochenen Monat nicht: Die Kita berechnet entweder die Tage oder den ganzen Monat.",
-        "income": "Das Einkommen des Haushalts pro Monat, bereits nach den Steuern, die es bilden, bis {{incomeLimit}}.",
-        "householdSize": "Die Personen, die das Einkommen teilen, bis {{people}}: Die Einkommensprüfung teilt es durch sie.",
-        "housing": "Die Miete oder die Kreditrate pro Monat, die die Einkommensprüfung bis zum Mindestlohn ({{rmmg}}) abzieht."
-=======
         "startDate": "Der erste Tag der Betreuung, im Jahr {{year}}. Ein Beginn mitten im Monat wird nach den Betreuungstagen berechnet, und die zwölf Monate zählen ab dem Monat, in dem die Kita beginnt.",
         "partMonth": "Das Gesetz regelt einen angebrochenen Monat nicht: Die Kita berechnet entweder die Tage oder den ganzen Monat.",
         "income": "Das Einkommen des Haushalts pro Monat, bereits nach den Steuern, die es bilden, bis {{incomeLimit}}.",
         "householdSize": "Die Personen, die das Einkommen teilen, bis {{people}}: Die Einkommensprüfung teilt es durch sie.",
         "housing": "Die Miete oder die Kreditrate pro Monat. Die Schätzung zieht sie bis zum Mindestlohn ({{rmmg}}) ab, und nie mehr als das Einkommen, das Sie angeben."
->>>>>>> feat/childcare-costs
       },
       "coverageOptions": {
         "programme": "Ja, sie ist im Programm",
@@ -7187,15 +7176,9 @@ self.__WM_TRANSLATIONS__.de = {
       },
       "result": {
         "monthly": "Sie zahlen pro Monat",
-<<<<<<< HEAD
-        "support": "Was die Förderung pro Monat spart",
-        "yearTotal": "Im ersten Jahr, {{year}}",
-        "yearAverage": "Durchschnitt pro Monat in {{year}}",
-=======
         "support": "Was Sie pro Monat sparen",
         "yearTotal": "Im ersten Kita-Jahr, {{from}} bis {{to}}",
         "yearAverage": "Durchschnitt pro Monat in diesem ersten Jahr",
->>>>>>> feat/childcare-costs
         "escalao": "Einkommensstufe",
         "escaloes": {
           "1": "Stufe 1",
@@ -7208,35 +7191,19 @@ self.__WM_TRANSLATIONS__.de = {
         "familyShare": "Comparticipação familiar Ihrer Stufe",
         "eligibilityTitle": "Haben Sie Anspruch?",
         "eligibility": {
-<<<<<<< HEAD
-          "bornFrom2021": "Ihr Kind ist am oder nach dem 1. September 2021 geboren: Das Programm für kostenlose Kitas deckt den ganzen Beitrag, unabhängig vom Einkommen des Haushalts (Portaria n.º 198/2022, Artikel 2.º).",
-          "incomeBand": "Ihr Kind ist vor dem 1. September 2021 geboren und der Haushalt liegt in einer der beiden unteren Einkommensstufen: Das Programm deckt den ganzen Beitrag.",
-          "incomeTooHigh": "Ihr Kind ist vor dem 1. September 2021 geboren und der Haushalt liegt in {{escalao}}: Sie zahlen die comparticipação familiar von {{cf}} pro Monat und nicht den ganzen Beitrag.",
-=======
           "bornFrom2021": "Ihr Kind ist am oder nach dem 1. September 2021 geboren: Das Programm für kostenlose Kitas deckt den ganzen Beitrag, unabhängig vom Einkommen des Haushalts (Portaria n.º 198/2022, Artikel 2.º). Eine Kita nimmt Kinder bis {{ageLimit}} Jahre auf, jedes Kind in einer Kita ist heute also nach diesem Datum geboren: Die Einkommensprüfung entscheidet nichts.",
->>>>>>> feat/childcare-costs
           "noAgreement": "Diese Kita ist nicht im Programm, Sie zahlen also, was sie verlangt: Die Förderung folgt dem Kind nicht in eine Kita außerhalb des Programms."
         },
         "inCoveredCreche": "In einer geförderten Kita würde dieser Haushalt {{covered}} pro Monat zahlen statt {{quoted}}.",
         "coveredMonthly": "In einer geförderten Kita",
-<<<<<<< HEAD
-        "monthsTitle": "Die zwölf Monate von {{year}}",
-        "monthPartial": "Berechnet für {{days}} seiner {{total}} Tage",
-        "assumptions": "Die Schätzung nimmt {{income}} pro Monat, zieht {{deductible}} für das Wohnen ab und teilt durch {{people}} Personen: {{rc}} pro Person. Sie wendet den Prozentsatz der Stufe an, beendet die Kita in {{ageLimitMonth}}, dem Alter, bis zu dem die Einrichtung Kinder aufnimmt, und rundet jeden Monat auf den Cent.",
-=======
         "monthsTitle": "Die zwölf Monate der Kita",
         "monthPartial": "Berechnet für {{days}} der {{total}} Tage des Monats",
         "assumptions": "Die Schätzung geht von {{income}} pro Monat aus, zieht {{deductible}} für Miete oder Kreditrate ab — nie mehr als das Einkommen und nie mehr als der Mindestlohn — und teilt den Rest durch {{people}} Personen: {{rc}} pro Person. Dann wendet sie den Prozentsatz der Stufe an und beendet die Kita im {{ageLimitMonth}}, dem Monat, in dem das Kind {{ageLimit}} Jahre alt wird. Jeder Monat wird auf den Cent gerundet.",
->>>>>>> feat/childcare-costs
         "coverage": "Schätzung für den Monatsbeitrag der Kita, mit den Tabellen der comparticipação familiar für 2026 und den {{stateValue}} pro Monat, die der Staat für einen kostenlosen Platz zahlt. Keine Steuer- oder Rechtsberatung."
       },
       "guide": {
         "exampleTitle": "Rechenbeispiel",
-<<<<<<< HEAD
-        "example": "Die Kita verlangt {{quoted}} pro Monat und das Kind beginnt im {{startMonth}}: {{firstMonthCost}} für die {{firstMonthDays}} seiner {{firstMonthDaysInMonth}} Tage. Ab dem nächsten Monat beträgt der Beitrag {{monthly}} und endet im {{ageLimitMonth}}, dem Monat des dritten Geburtstags. Über {{year}} summiert sich der Beitrag auf {{total}} — durchschnittlich {{average}} pro Monat — und die Förderung spart {{support}} pro Monat.",
-=======
         "example": "Die Kita verlangt {{quoted}} pro Monat und das Kind beginnt im {{startMonth}}: {{firstMonthCost}} für die {{firstMonthDays}} der {{firstMonthDaysInMonth}} Tage dieses Monats. Ab dem nächsten Monat beträgt der Beitrag {{monthly}} und endet im {{ageLimitMonth}}, dem Monat des dritten Geburtstags. Im ersten Kita-Jahr, von {{from}} bis {{to}}, summiert sich der Beitrag auf {{total}} — durchschnittlich {{average}} pro Monat — und die Förderung spart Ihnen {{support}} pro Monat.",
->>>>>>> feat/childcare-costs
         "breakdownCaption": "Was Sie zahlen, was die Förderung spart, die comparticipação familiar Ihrer Stufe und was eine geförderte Kita Ihnen berechnen würde.",
         "methodTitle": "So wird gerechnet",
         "formulasLabel": "Formeln",
@@ -7249,21 +7216,12 @@ self.__WM_TRANSLATIONS__.de = {
           "ageLimit": "Altersgrenze"
         },
         "method": {
-<<<<<<< HEAD
-          "perCapita": "Das Einkommen des Haushalts minus seine festen Ausgaben, geteilt durch die Personen, die es teilen: {{income}} minus {{deductible}}, geteilt durch {{people}}, ergibt {{rc}} pro Person. Abgezogen werden die Steuern, die das Nettoeinkommen bilden, die Miete oder Kreditrate, der Transport und die Gesundheit; die Schätzung geht vom bereits netto angegebenen Einkommen aus, zieht die angegebene Miete ab und begrenzt diesen Abzug auf den Mindestlohn ({{rmmg}}).",
-          "band": "Die Obergrenze jeder Stufe ist ein Anteil des Mindestlohns: bis 30 %, 50 %, 70 %, 100 % und 150 % davon und eine offene sechste Stufe darüber. Mit {{rc}} pro Person liegt dieser Haushalt in {{escalao}}.",
-          "familyShare": "Der Prozentsatz der Kita gilt für das Einkommen pro Person: {{cf}} pro Monat in Ihrer Stufe. Die Prozentsätze der Tabelle, die die Satzung jeder Kita anders festlegen kann, sind 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % und 35 %, und die comparticipação übersteigt nie den Beitrag der Kita selbst (n.os 11.1.1 und 11.1.2 des Regulamento im Anhang der Portaria n.º 196-A/2015).",
-          "free": "Seit dem 1. September 2021 deckt das Programm jedes danach geborene Kind, unabhängig vom Einkommen des Haushalts, in den Kitas der rede solidária und in den privaten, die der bolsa de creches aderentes beigetreten sind; ein davor geborenes Kind ist nur in den beiden unteren Stufen abgedeckt. Der Staat zahlt der Kita {{stateValue}} pro Monat für einen kostenlosen Platz, und die Familie zahlt nichts vom Beitrag: nur die freiwilligen Angebote, Windeln, Uniformen, Transport und eine Kaution von höchstens 25 Euro.",
-          "months": "Das erste Jahr sind die zwölf Monate des Kalenderjahres, in dem die Kita beginnt: nichts vor dem ersten Tag, die Betreuungstage eines angebrochenen Monats, wenn die Kita sie berechnet, und danach der ganze Beitrag. Die Jahressumme addiert diese Monate, der Durchschnitt teilt sie durch zwölf.",
-          "ageLimit": "Eine Kita nimmt Kinder bis 3 Jahre auf: Die Schätzung beendet die Betreuung daher im {{ageLimitMonth}} und zählt diesen Monat bis zum Tag vor dem Geburtstag. Eine Kita, die das Kind bis zum Ende dieses Schuljahres behält, berechnet denselben Beitrag für die zusätzlichen Monate."
-=======
           "perCapita": "Das Einkommen des Haushalts minus seine festen Ausgaben, geteilt durch die Personen, die es teilen: {{income}} minus {{deductible}}, geteilt durch {{people}}, ergibt {{rc}} pro Person. Abgezogen werden die Steuern, die das Nettoeinkommen bilden, die Miete oder Kreditrate, der Transport und die Gesundheit; die Schätzung geht vom bereits netto angegebenen Einkommen aus, zieht die angegebene Miete ab und zieht nie mehr ab als das Einkommen und nie mehr als der Mindestlohn ({{rmmg}}).",
           "band": "Die Obergrenze jeder Stufe ist ein Anteil des Mindestlohns: bis 30 %, 50 %, 70 %, 100 % und 150 % davon und eine offene sechste Stufe darüber. Mit {{rc}} pro Person liegt dieser Haushalt in {{escalao}}.",
           "familyShare": "Der Prozentsatz der Kita gilt für das Einkommen pro Person: {{cf}} pro Monat in Ihrer Stufe. Die Prozentsätze der Tabelle, die die Satzung jeder Kita anders festlegen kann, sind 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % und 35 %. Die Schätzung berechnet nie mehr als den Beitrag der Kita selbst.",
           "free": "Seit dem 1. September 2021 deckt das Programm jedes danach geborene Kind, unabhängig vom Einkommen des Haushalts, in den Kitas der rede solidária und in den privaten, die der bolsa de creches aderentes beigetreten sind; ein davor geborenes Kind ist nur in den beiden unteren Stufen abgedeckt. Der Staat zahlt der Kita {{stateValue}} pro Monat für einen kostenlosen Platz, und die Familie zahlt nichts vom Beitrag. In der rede solidária lässt die Portaria n.º 198/2022 nur die freiwilligen Angebote und die Uniformen aus; in den beigetretenen privaten Kitas lässt die Portaria n.º 305/2022 auch Windeln, Transport und eine Kaution von höchstens 25 Euro aus.",
           "months": "Das erste Jahr sind die zwölf Monate ab dem Monat, in dem die Kita beginnt, nicht das Kalenderjahr: nichts vor dem ersten Tag, die Betreuungstage eines angebrochenen Monats, wenn die Kita sie berechnet, und danach der ganze Beitrag. Ein angebrochener Monat teilt den Beitrag durch die Kalendertage des Monats. Die Summe addiert diese zwölf Monate, der Durchschnitt teilt sie durch zwölf.",
           "ageLimit": "Eine Kita nimmt Kinder bis 3 Jahre auf: Die Schätzung beendet die Betreuung daher im {{ageLimitMonth}} und zählt diesen Monat bis zum Tag vor dem Geburtstag."
->>>>>>> feat/childcare-costs
         },
         "scopeTitle": "Was die Schätzung abdeckt",
         "scopeSupportedTerm": "Abgedeckt",
@@ -7271,11 +7229,7 @@ self.__WM_TRANSLATIONS__.de = {
         "scopeUnsupportedTerm": "Nicht abgedeckt",
         "scopeUnsupportedBody": "Der IRS-Abzug für Bildungsausgaben, der Nachlass für ein zweites Kind in derselben Kita, abweichende Prozentsätze der Satzung einer Kita, Mahlzeiten und Zusatzleistungen, die Kaution, der Transport, die Windeln, die regionalen Regelungen der Azoren und Madeiras und die Warteliste. Keine Steuer- oder Rechtsberatung.",
         "incomeTestTitle": "Die Einkommensprüfung",
-<<<<<<< HEAD
-        "incomeTest": "Sie entscheidet nur bei einem Kind, das vor dem 1. September 2021 geboren ist, über etwas. Eine Kita nimmt Kinder bis 3 Jahre auf, jedes Kind dort ist also später geboren und zahlt in einer geförderten Kita nichts. Die Stufen zeigen weiterhin, was eine geförderte Kita einem Haushalt berechnet, den die Prüfung abdeckte, und die Schätzung stellt den Preis einer privaten Kita daneben.",
-=======
         "incomeTest": "Sie entscheidet nur bei einem Kind, das vor dem 1. September 2021 geboren ist, über etwas. Eine Kita nimmt Kinder bis 3 Jahre auf, jedes Kind dort ist also später geboren und zahlt in einer geförderten Kita nichts. Die Stufe wird trotzdem berechnet, denn sie bestimmt die comparticipação familiar, die eine Kita außerhalb des Programms berechnen würde, und die Schätzung zeigt sie neben dem Preis der Kita.",
->>>>>>> feat/childcare-costs
         "sourcesTitle": "Quellen",
         "sourceGratuitude": "Portaria n.º 198/2022: die kostenlose Kita und was sie umfasst",
         "sourceAdherent": "Portaria n.º 305/2022: die privaten Kitas und die bolsa de creches aderentes",
@@ -7291,10 +7245,7 @@ self.__WM_TRANSLATIONS__.de = {
       "nextStepHeadline": "Von der Kita ins Monatsbudget",
       "nextStepDescription": "Übertragen Sie die Nettokosten in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allen Ausgaben bleibt.",
       "nextStepCta": "Haushaltsbudget öffnen"
-<<<<<<< HEAD
     },
-=======
->>>>>>> feat/parental-leave-income
     "parentalLeave": {
       "title": "Elternzeit-Rechner Portugal 2026 (licença parental)",
       "shortName": "Elternzeit",
@@ -7305,24 +7256,15 @@ self.__WM_TRANSLATIONS__.de = {
       "fields": {
         "arrangement": "Variante der Elternzeit und Aufteilung",
         "children": "Gleichzeitig geborene Kinder",
-<<<<<<< HEAD
-        "flexibility": "Die 30 Tage nach Tag 120",
-=======
         "flexibility": "Die Tage nach Tag 120",
->>>>>>> feat/parental-leave-income
         "regime": "Sozialschutz",
         "reference": "Referenzentgelt pro Monat",
         "net": "Normales Nettoeinkommen pro Monat"
       },
       "help": {
         "arrangement": "Die 120 Tage zahlen 100 % des Referenzentgelts, die 150 Tage 80 %, und geteilte Elternzeit bringt 30 Tage mehr: 150 Tage zu 100 % mit je 30 Tagen, 180 Tage zu 83 % oder 180 Tage zu 90 %, wenn der Vater 60 Tage nimmt.",
-<<<<<<< HEAD
-        "children": "Zwillinge, Drillinge und mehr: jedes Kind nach dem ersten bringt 30 Tage zu 100 % und 2 Tage für jeden Zeitraum des Vaters.",
-        "flexibility": "Ab Tag 121 können die restlichen Tage in Teilzeit genommen werden: 30 Tage Elternzeit werden zu 60 halben Tagen, jeder zur Hälfte des Tagessatzes, und die andere Hälfte des Tages wird gearbeitet.",
-=======
         "children": "Zwillinge, Drillinge und mehr: jedes Kind nach dem ersten bringt 30 Tage zu 100 % und 2 Arbeitstage für jeden Zeitraum des Vaters, die diese Schätzung als aufeinanderfolgende Tage zählt.",
         "flexibility": "Ab Tag 121 kann jeder verbleibende Tag in Teilzeit genommen werden: jeder Tag Elternzeit wird zu zwei halben Tagen zum halben Tagessatz, die andere Hälfte des Tages wird gearbeitet, und die Elternzeit dauert für jeden dieser Tage einen Tag länger.",
->>>>>>> feat/parental-leave-income
         "regime": "Das allgemeine System zahlt einen Prozentsatz des Referenzentgelts. Die soziale Elternleistung erhalten Personen ohne Beitragsanspruch, die die Bedürftigkeitsprüfung bestehen; sie zahlt einen Anteil des Sozialindex.",
         "reference": "Das bei der Sozialversicherung gemeldete Entgelt der 6 ältesten der 8 Monate vor der Elternzeit, ohne Urlaubs- und Weihnachtsgeld. Bei gleichbleibendem Gehalt ist ein Monat ein Dreißigstel pro Tag.",
         "net": "Was Sie in einem normalen Monat netto erhalten; damit vergleicht die Tabelle jeden Monat. Steuern werden hier nicht berechnet."
@@ -7358,13 +7300,8 @@ self.__WM_TRANSLATIONS__.de = {
       },
       "result": {
         "household": "Der Haushalt erhält von der Sozialversicherung",
-<<<<<<< HEAD
-        "mother": "Die Mutter, über {{days}} Tage",
-        "father": "Der Vater, über {{days}} Tage",
-=======
         "mother": "Die Mutter, {{days}} bezahlte Tage",
         "father": "Der Vater, {{days}} bezahlte Tage",
->>>>>>> feat/parental-leave-income
         "days": "Tage Elternzeit",
         "daysValue": "{{days}} Tage",
         "lowestChange": "Geringste Veränderung, Monat {{month}}",
@@ -7376,22 +7313,6 @@ self.__WM_TRANSLATIONS__.de = {
         "monthLabel": "Monat {{month}}",
         "daysLabel": "Tage {{from}}–{{to}}",
         "payLine": "+ {{amount}} Gehalt",
-<<<<<<< HEAD
-        "tableNote": "Die Spalte jedes Elternteils ist, was die Sozialversicherung ihm in diesem Monat zahlt, plus das Gehalt der Tage, an denen er oder sie schon arbeitet. Die Haushaltsspalte addiert beides, und die letzte Spalte vergleicht diese Summe mit dem normalen Monatseinkommen. Beträge in ganzen Euro.",
-        "benefitNote": "Der Tag beträgt {{motherDaily}} für die Mutter und {{fatherDaily}} für den Vater: der Satz der Variante auf das Referenzentgelt und 100 % im eigenen Zeitraum des Vaters.",
-        "capped": "Entgelt über dem 12-fachen des Sozialindex ({{ceiling}} pro Monat) wird nicht bei der Sozialversicherung gemeldet, daher ist das Referenzentgelt darauf begrenzt.",
-        "floor": "Kein Tag zahlt weniger als 80 % eines Dreißigstels des Sozialindex, {{minimum}}: der Mindestbetrag wurde angewandt.",
-        "social": "Bei der sozialen Elternleistung ist der Tag ein Anteil des Sozialindex, {{amount}} in dieser Variante, unabhängig vom Gehalt.",
-        "partTime": "Die 30 Tage nach Tag 120 werden in Teilzeit genommen: 60 halbe Tage zum halben Tagessatz, die andere Hälfte jedes Tages wird gearbeitet und wie gewohnt bezahlt.",
-        "multiple": "{{days}} Tage der Elternzeit stammen aus der Mehrlingsgeburt: 30 Tage je Kind nach dem ersten, zu 100 % gezahlt.",
-        "estimate": "Eine Schätzung zur Planung. Die Sozialversicherung berechnet den tatsächlichen Betrag aus den gemeldeten Entgelten beider Elternteile."
-      },
-      "guide": {
-        "exampleTitle": "Rechenbeispiel",
-        "example": "Ein Haushalt wählt die Variante {{arrangement}}: {{days}} Tage Elternzeit. Die Mutter verdient {{motherDaily}} pro Tag und nimmt {{motherDays}} Tage, insgesamt {{motherTotal}}; der Vater nimmt seine {{fatherDays}} Tage für {{fatherTotal}}. Der Haushalt erhält {{household}} von der Sozialversicherung, gegenüber {{normal}} in einem normalen Monat, und die geringste Veränderung ist {{lowestChange}} im Monat {{lowestMonth}}.",
-        "gridCaption": "Die beiden Elternteile, der Haushalt und der Monat mit der geringsten Veränderung",
-        "figureDays": "Die Tage der Mutter",
-=======
         "tableNote": "Jeder Monat der Tabelle sind 30 Tage der Elternzeit selbst — Tag 1 bis 30, 31 bis 60 und so weiter —, kein Kalendermonat: die Schätzung hat kein Startdatum. Die Spalte jedes Elternteils ist die Leistung dieser Tage plus das Gehalt der Tage, an denen er oder sie schon arbeitet; die Haushaltsspalte addiert beides, und die letzte Spalte vergleicht diese Summe mit dem normalen Monatseinkommen. Eine Elternzeit über den 31. Dezember 2026 hinaus wird durchgehend mit den Regeln von 2026 gerechnet. Beträge in ganzen Euro.",
         "benefitNote": "Der Tag der Mutter beträgt {{motherDaily}}: der Satz der Variante auf ihr Referenzentgelt. Der Vater erhält 100 % für seine 28 + 7 eigenen Tage, {{fatherDaily}} pro Tag, und die geteilten Tage zahlen den Satz der Variante auf sein Referenzentgelt. Die Tage für jedes Kind nach dem ersten zahlen 100 %, {{motherFullDaily}} pro Tag für die Mutter, die sie in dieser Schätzung nimmt. Ein Teilzeittag zählt die Hälfte.",
         "floor": "Kein Tag zahlt weniger als 80 % eines Dreißigstels des Sozialindex, {{minimum}}: der Mindestbetrag wurde angewandt.",
@@ -7406,7 +7327,6 @@ self.__WM_TRANSLATIONS__.de = {
         "example": "Ein Haushalt wählt die Variante {{arrangement}}: {{days}} Tage Elternzeit. Die Mutter erhält {{motherDaily}} pro Tag an {{motherDays}} bezahlten Tagen, insgesamt {{motherTotal}}; der Vater {{fatherDays}} bezahlte Tage für {{fatherTotal}}. Der Haushalt erhält {{household}} von der Sozialversicherung, gegenüber {{normal}} in einem normalen Monat, und die geringste Veränderung ist {{lowestChange}} im Monat {{lowestMonth}}.",
         "gridCaption": "Die beiden Elternteile, der Haushalt und der Monat mit der geringsten Veränderung",
         "figureDays": "Die bezahlten Tage der Mutter",
->>>>>>> feat/parental-leave-income
         "figureRate": "Der Satz ihres Tages",
         "figureMotherTotal": "Ihre Leistung",
         "figureFatherTotal": "Die Leistung des Vaters",
@@ -7420,37 +7340,11 @@ self.__WM_TRANSLATIONS__.de = {
         "formulaReference": "Referenzentgelt pro Monat",
         "formulaRate": "Satz der Variante",
         "formulaHousehold": "Leistung des Haushalts",
-<<<<<<< HEAD
-        "formulaMotherDays": "Die Tage der Mutter",
-        "formulaFatherDays": "Die Tage des Vaters",
-        "formulaFatherDaily": "Der Tag des Vaters",
-=======
->>>>>>> feat/parental-leave-income
         "methodDailyTerm": "Der Tag",
         "methodDaily": "Das Referenzentgelt durch 30 ergibt den Tag, auf den der Satz angewandt wird (Dekret-Gesetz 91/2009, Artikel 28: die 6 ältesten der 8 Monate davor, über 180 Tage).",
         "methodRateTerm": "Der Satz",
         "methodRate": "Er kommt aus der Variante (Artikel 30): 120 Tage zu 100 %, 150 zu 80 %, 150 geteilt zu 100 %, 180 geteilt mit je 30 Tagen zu 83 % und 180 mit 60 Tagen des Vaters zu 90 %. Seine eigenen 28 + 7 Tage zahlen immer 100 % (Artikel 31).",
         "methodDaysTerm": "Wer welche Tage nimmt",
-<<<<<<< HEAD
-        "methodDays": "Die Mutter nimmt ihre 42 Tage nach der Geburt; der Vater seine 28 Pflichttage, davon 7 direkt nach der Geburt, plus 7 freiwillige Tage, alle innerhalb ihrer ersten 42 Tage. Der Rest und die 30 Tage aus der Aufteilung gehören, wer sie nimmt, und die Tabelle folgt der Aufteilung, die jede Variante verlangt.",
-        "methodHouseholdTerm": "Die Leistung des Haushalts",
-        "methodHousehold": "Die Tage jedes Elternteils zu seinem Tagessatz, addiert. Jedes Kind nach dem ersten bringt 30 Tage zu 100 % und 2 Tage für jeden Zeitraum des Vaters.",
-        "methodChangeTerm": "Die Veränderung",
-        "methodChange": "Die Leistungen des Monats plus das Gehalt der Person, die schon arbeitet (oder die Hälfte davon im Teilzeitfenster), gegenüber dem, was der Haushalt in einem normalen Monat erhält. Eine positive Veränderung heißt, dass die Leistung mehr zahlt als das ersetzte Nettogehalt.",
-        "methodCeilingTerm": "Die Obergrenze",
-        "methodCeiling": "Die Beitragsbemessungsgrundlage endet beim 12-fachen des Sozialindex (Gesetz 110/2009, Artikel 66), {{ceiling}} pro Monat im Jahr 2026; ein höheres Gehalt erhöht das Referenzentgelt daher nicht.",
-        "methodFloorTerm": "Der Mindestbetrag",
-        "methodFloor": "Kein Tag des allgemeinen Systems zahlt weniger als 80 % eines Dreißigstels des Index (Artikel 38), {{minimum}} im Jahr 2026.",
-        "methodSocialTerm": "Die andere Stufe",
-        "methodSocial": "Wer keinen Beitragsanspruch hat und die Bedürftigkeitsprüfung besteht, erhält die soziale Elternleistung, einen Anteil eines Dreißigstels des Index statt des Gehalts (Artikel 57): 80 % für die 120 Tage, 64 % für die 150, 80 % geteilt und 66 % für die 180.",
-        "methodPartTimeTerm": "Teilzeit nach Tag 120",
-        "methodPartTime": "Die Tage nach Tag 120 können in Teilzeit genommen werden: 30 Tage Elternzeit werden zu 60 halben Tagen, jeder zur Hälfte gezahlt (Artikel 30 Nummer 2); die Elternzeit dauert 30 Tage länger, und die gearbeitete Hälfte wird wie gewohnt bezahlt.",
-        "scopeTitle": "Was das abdeckt",
-        "scopeSupportedTerm": "Abgedeckt",
-        "scopeSupportedBody": "Die Anfangszeit von 120, 150 und 180 Tagen und die Aufteilung, die jede verlangt; die 42 Tage der Mutter und die 28 + 7 des Vaters; die 30 Tage für jedes weitere Kind; die Sätze und die Obergrenze des allgemeinen Systems und die Beträge der sozialen Leistung; das Teilzeitfenster nach Tag 120. Die Regeln von 2026, geprüft am {{reviewed}}.",
-        "scopeUnsupportedTerm": "Nicht abgedeckt",
-        "scopeUnsupportedBody": "Der Zuschuss des Arbeitgebers (manche Tarifverträge zahlen die Differenz bis zum vollen Gehalt), die Steuern, der Zuschlag von 2 % für Bewohner der autonomen Regionen, die Zusatztage bei Frühgeburt oder Krankenhausaufenthalt, die ergänzende und verlängerte Elternzeit, Adoption, die Leistung, wenn ein Elternteil die Zeit nicht nehmen kann, die Bedürftigkeitsprüfung der sozialen Leistung und die Änderung von 2026 auf 180 Tage zu 100 %, die für Zeiten ab dem 1. Januar 2027 gilt.",
-=======
         "methodDays": "Die Mutter nimmt ihre 42 Tage nach der Geburt und der Vater seine 28 Pflichttage, davon 7 direkt nach der Geburt, plus 7 freiwillige Tage, alle innerhalb ihrer ersten 42 Tage: deshalb ergeben die bezahlten Tage beider Eltern zusammen mehr als die Elternzeit. Der Rest und die 30 Tage aus der Aufteilung gehen an wen sie nimmt. Die 2 Arbeitstage, die jedes Kind nach dem ersten jedem Zeitraum des Vaters hinzufügt, zählen hier als aufeinanderfolgende Tage, und die 30 Tage dieses Kindes bleiben bei der Mutter.",
         "methodHouseholdTerm": "Die Leistung des Haushalts",
         "methodHousehold": "Sie ist die Summe der Zeilen der Tabelle: die Leistung jedes Monats, die die Tage jedes Elternteils zu den geltenden Sätzen schon zusammenführt.",
@@ -7467,28 +7361,21 @@ self.__WM_TRANSLATIONS__.de = {
         "scopeSupportedBody": "Die Anfangszeit von 120, 150 und 180 Tagen und die Aufteilung, die jede verlangt; die 42 Tage der Mutter und die 28 + 7 des Vaters; die 30 Tage für jedes weitere Kind; die Sätze des allgemeinen Systems und die Beträge der sozialen Leistung; das Teilzeitfenster nach Tag 120. Die Tabelle zählt Monate von 30 Tagen der Elternzeit selbst, Tag 1 bis 30 und so weiter, ohne Startdatum, und eine Elternzeit über den 31. Dezember 2026 hinaus wird durchgehend mit den Regeln von 2026 gerechnet. Die Regeln von 2026, geprüft am {{reviewed}}.",
         "scopeUnsupportedTerm": "Nicht abgedeckt",
         "scopeUnsupportedBody": "Der Zuschuss des Arbeitgebers (manche Tarifverträge zahlen die Differenz bis zum vollen Gehalt), die Steuern, der Zuschlag von 2 % für Bewohner der autonomen Regionen, die Zusatztage bei Frühgeburt oder Krankenhausaufenthalt, die ergänzende und verlängerte Elternzeit, Adoption, die Leistung, wenn ein Elternteil die Zeit nicht nehmen kann, und die Bedürftigkeitsprüfung der sozialen Leistung. Zwei Änderungen bleiben außen vor: die Elternzeit von 150 Tagen zu 100 % ohne Aufteilung, 180 Tage mit Aufteilung und 210 Tage für Alleinerziehende, 2026 beschlossen für Zeiten ab dem 1. Januar 2027, und die prestação social única des Decreto-Lei n.º 166/2026, die die soziale Elternleistung ab dem 31. Dezember 2026 ersetzt.",
->>>>>>> feat/parental-leave-income
         "sourcesTitle": "Quellen",
         "sourceGuide": "Segurança Social: Guia Prático – Subsídio Parental Inicial (ISS 3010, v1.43, 20. Mai 2026)",
         "sourceCitizen": "gov.pt: Ter uma criança — Elternzeit und Leistung (aktualisiert am 4. September 2026)",
         "sourceLaw": "Dekret-Gesetz 91/2009, konsolidierte Fassung im Diário da República: Artikel 12, 13, 15, 28, 30 bis 32, 38 und 57 bis 59",
         "sourceAmendment": "Dekret-Gesetz 53/2023: die Variante zu 90 % in Artikel 30, Buchstabe e)",
-<<<<<<< HEAD
-        "sourceContribution": "Gesetz 110/2009 (Código dos Regimes Contributivos), Artikel 66: die Beitragsbemessungsgrundlage endet beim 12-fachen des Index",
-        "reviewed": "Regeln und Werte 2026 am {{reviewed}} geprüft im Leitfaden der Sozialversicherung, auf gov.pt und im konsolidierten Dekret-Gesetz 91/2009."
-=======
         "reviewed": "Regeln und Werte 2026 am {{reviewed}} geprüft im Leitfaden der Sozialversicherung, auf gov.pt und im konsolidierten Dekret-Gesetz 91/2009.",
         "formulaMonth": "Monat",
         "formulaMonthRow": "Die Leistung des Monats",
         "methodMonthlyTerm": "Die Leistung des Monats",
         "methodMonthly": "Die Leistung eines Monats der Tabelle addiert die Tage jedes Elternteils in diesen 30 Tagen, jeden zum geltenden Satz: der Satz der Variante für ihre Tage der Elternzeit und für seine geteilten Tage, 100 % für die 28 + 7 eigenen Tage des Vaters und für die Tage der Mehrlingsgeburt, und die Hälfte für die halben Tage der Teilzeit. Die Leistung des Haushalts ist die Summe der Zeilen, und diese Summe zeigt die Formel.",
         "sourceReplacement": "Decreto-Lei n.º 166/2026: die prestação social única ersetzt die soziale Elternleistung ab dem 31. Dezember 2026"
->>>>>>> feat/parental-leave-income
       },
       "nextStepHeadline": "Legen Sie die Monate der Elternzeit ins Budget",
       "nextStepDescription": "WonderMoney zeigt, was Sie ausgeben, was Sie sparen und wie lange Ihre Ersparnisse einen Monat mit kleinerem Einkommen decken.",
       "nextStepCta": "Die Elternzeit im Budget planen"
-<<<<<<< HEAD
     },
     "porta65": {
       "title": "Porta-65-Jovem-Rechner",
@@ -7675,10 +7562,6 @@ self.__WM_TRANSLATIONS__.de = {
       "nextStepHeadline": "Von der Unterstützung zum Monatsbudget",
       "nextStepDescription": "Übertragen Sie die Miete, die für Sie bleibt, in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allem anderen übrig bleibt.",
       "nextStepCta": "Haushaltsbudget öffnen"
-=======
->>>>>>> feat/parental-leave-income
-=======
->>>>>>> feat/childcare-costs
     }
   },
   "resources": {

@@ -116,21 +116,6 @@ describe("the household cases", () => {
 		expect(result.averageCents).toBe(0);
 	});
 
-	it("keeps the months before the start and after the age limit at zero", () => {
-		const calculation = computeChildcare(base);
-		if (!calculation.ok) throw new Error("the example should calculate");
-
-		expect(calculation.result.months.map((month) => month.month)).toEqual([
-			1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
-		]);
-		expect(calculation.result.months.map((month) => month.attendedDays)).toEqual([
-			0, 13, 31, 11, 0, 0, 0, 0, 0, 0, 0, 0,
-		]);
-		expect(calculation.result.months.map((month) => month.costCents)).toEqual([
-			0, 20_893, 45_000, 16_500, 0, 0, 0, 0, 0, 0, 0, 0,
-		]);
-		expect(calculation.result.months.filter((month) => month.partial).map((month) => month.month)).toEqual([2, 4]);
-		expect(calculation.result.ageLimitDate).toBe("2026-04-12");
 	it("runs the twelve months from the start, the months after the age limit at zero", () => {
 		const calculation = computeChildcare(base);
 		if (!calculation.ok) throw new Error("the example should calculate");
@@ -159,7 +144,6 @@ describe("the household cases", () => {
 		if (!calculation.ok) throw new Error("the example should calculate");
 
 		expect(calculation.result.months.map((month) => month.costCents)).toEqual([
-			0, 45_000, 45_000, 45_000, 0, 0, 0, 0, 0, 0, 0, 0,
 			45_000, 45_000, 45_000, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 		]);
 		expect(calculation.result.totalCents).toBe(135_000);
@@ -306,18 +290,12 @@ describe("the household cases", () => {
 
 describe("the months of the first year", () => {
 	const months = childcareMonths({
-		year: 2026,
 		startDate: "2026-11-20",
 		ageLimitDate: "2029-12-31",
 		monthlyCents: 30_000,
 		partMonth: "proRata",
 	});
 
-	it("shows the whole calendar year of the start, the months before it at zero", () => {
-		expect(months).toHaveLength(12);
-		expect(months.slice(0, 10).every((month) => month.costCents === 0 && month.attendedDays === 0)).toBe(true);
-		expect(months[10]).toMatchObject({ month: 11, attendedDays: 11, partial: true, costCents: 11_000 });
-		expect(months[11]).toMatchObject({ month: 12, attendedDays: 31, partial: false, costCents: 30_000 });
 	it("starts at the start month and runs twelve months, across the year", () => {
 		expect(months).toHaveLength(12);
 		expect(months.map((month) => `${month.year}-${month.month}`)).toEqual([
@@ -331,7 +309,6 @@ describe("the months of the first year", () => {
 
 	it("stops on the day before the third birthday, pro-rating that month", () => {
 		const [january] = childcareMonths({
-			year: 2026,
 			startDate: "2026-01-01",
 			ageLimitDate: "2026-01-10",
 			monthlyCents: 31_000,
@@ -341,9 +318,6 @@ describe("the months of the first year", () => {
 		expect(january).toMatchObject({ attendedDays: 9, daysInMonth: 31, partial: true, costCents: 9_000 });
 	});
 
-	it("charges nothing in a month that begins after the age limit", () => {
-		const after = childcareMonths({
-			year: 2026,
 	it("charges nothing in the month of a birthday that falls on the 1st, and the month before it whole", () => {
 		const counts = childcareMonths({
 			startDate: "2026-01-01",
@@ -368,8 +342,6 @@ describe("the months of the first year", () => {
 	});
 
 	it("rounds each month to the cent", () => {
-		const [, february] = childcareMonths({
-			year: 2026,
 		const [february] = childcareMonths({
 			startDate: "2026-02-16",
 			ageLimitDate: "2029-12-31",

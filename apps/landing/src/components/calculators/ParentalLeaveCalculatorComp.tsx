@@ -67,7 +67,6 @@ function ParentalLeaveCalculator() {
   const valid = calculation.ok;
   const errors = calculation.ok ? {} : calculation.errors;
   const result = calculation.ok ? calculation.result : null;
-  const partTimeAvailable = findParentalLeaveArrangement(input.arrangement).days > 120;
   // Every arrangement that runs past day 120 — the days a multiple birth adds included — may be
   // taken with part-time work, so the option has to follow the children too.
   const partTimeAvailable = partTimeAvailableFor(findParentalLeaveArrangement(input.arrangement), input.children);
@@ -264,17 +263,6 @@ function ParentalLeaveCalculator() {
               <p className="text-xs text-muted-foreground">{t(k("result.tableNote"))}</p>
             </div>
             <div className="space-y-2 rounded-md bg-muted p-3 text-sm text-muted-foreground">
-              <p>
-                {t(k("result.benefitNote"), {
-                  motherDaily: money(result.mother.dailyCents),
-                  fatherDaily: money(result.father.dailyCents),
-                })}
-              </p>
-              {(result.mother.capped || result.father.capped) && (
-                <p id="parentalLeave-ceiling">{t(k("result.capped"), { ceiling: money(result.mother.ceilingCents) })}</p>
-              )}
-              {(result.mother.dailyCents === result.minimumDailyCents ||
-                result.father.dailyCents === result.minimumDailyCents) && (
               <p id="parentalLeave-benefit">
                 {t(k("result.benefitNote"), {
                   motherDaily: money(result.mother.arrangementDailyCents),
@@ -289,7 +277,6 @@ function ParentalLeaveCalculator() {
               {(result.mother.regime === "social" || result.father.regime === "social") && (
                 <p id="parentalLeave-social">{t(k("result.social"), { amount: money(result.socialDailyCents) })}</p>
               )}
-              {result.partTime && <p id="parentalLeave-partTime">{t(k("result.partTime"))}</p>}
               {result.partTime && (
                 <p id="parentalLeave-partTime">
                   {t(k("result.partTime"), {

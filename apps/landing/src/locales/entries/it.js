@@ -507,7 +507,7 @@ self.__WM_TRANSLATIONS__.it = {
     "microcopy": "Gratuito e open source"
   },
   "tools": {
-    "familyAllowance":     {
+    "familyAllowance": {
       "title": "Calcolatore dell'assegno familiare",
       "shortName": "Assegno familiare",
       "subtitle": "Calcola la fascia dell'assegno familiare portoghese dal reddito e dalla composizione del tuo nucleo e vedi quanto porta ogni figlio al mese e all'anno.",
@@ -7121,16 +7121,13 @@ self.__WM_TRANSLATIONS__.it = {
         "sourceArt83a": "CIRS, articolo 83-A: assegni di mantenimento",
         "sourceArt84": "CIRS, articolo 84: case di riposo",
         "sourceIas": "Portaria n.º 480-A/2025/1: IAS del 2026 (537,13 €)",
-        "reviewed": "Regole e valori verificati il 1º dicembre 2026 nel Portal das Finanças e nel Diário da República."
+        "reviewed": "Regole e valori verificati il 1º dicembre 2026 nel Portal das Finanças e nel Diário da República.",
+        "unsupportedJoint": "La tassazione congiunta della coppia e il quoziente familiare: la stima riguarda un contribuente che dichiara da solo."
       },
       "nextStepHeadline": "Dall'IRS al tuo budget",
       "nextStepDescription": "Rimborso o imposta da pagare, WonderMoney mostra quanto vale al mese e ti aiuta a pianificare il resto dell'anno.",
       "nextStepCta": "Inserisci l'IRS nel budget"
     },
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> feat/childcare-costs
     "childcare": {
       "title": "Calcolatore del costo dell'asilo nido",
       "shortName": "Costo dell'asilo",
@@ -7152,19 +7149,11 @@ self.__WM_TRANSLATIONS__.it = {
         "quote": "La retta mensile indicata dall'asilo, prima di qualsiasi sostegno. Lascia fuori pannolini, trasporto e attività facoltative.",
         "coverage": "Un asilo coperto è un asilo della rede solidária con accordo di cooperazione, oppure un asilo privato della bolsa de creches aderentes.",
         "birthDate": "Decide il limite di età e la verifica dei redditi: un bambino nato dal 1 settembre 2021 è coperto qualunque sia il reddito del nucleo.",
-<<<<<<< HEAD
-        "startDate": "Il primo giorno di frequenza, nel {{year}}. Un inizio a metà mese è fatturato sui giorni di frequenza.",
-        "partMonth": "La legge non fissa una regola per un mese incompleto: l'asilo fattura i giorni di frequenza o il mese intero.",
-        "income": "Il reddito del nucleo al mese, già al netto delle imposte che lo formano, fino a {{incomeLimit}}.",
-        "householdSize": "Le persone che condividono il reddito, fino a {{people}}: la verifica dei redditi lo divide tra loro.",
-        "housing": "L'affitto o la rata della casa al mese, che la verifica dei redditi deduce fino al salario minimo ({{rmmg}})."
-=======
         "startDate": "Il primo giorno di frequenza, nel {{year}}. Un inizio a metà mese è fatturato sui giorni di frequenza, e i dodici mesi si contano dal mese in cui inizia l'asilo.",
         "partMonth": "La legge non fissa una regola per un mese incompleto: l'asilo fattura i giorni di frequenza o il mese intero.",
         "income": "Il reddito del nucleo al mese, già al netto delle imposte che lo formano, fino a {{incomeLimit}}.",
         "householdSize": "Le persone che condividono il reddito, fino a {{people}}: la verifica dei redditi lo divide tra loro.",
         "housing": "L'affitto o la rata della casa al mese. La stima la deduce fino al salario minimo ({{rmmg}}) e mai più del reddito che indichi."
->>>>>>> feat/childcare-costs
       },
       "coverageOptions": {
         "programme": "Sì, fa parte del programma",
@@ -7187,15 +7176,9 @@ self.__WM_TRANSLATIONS__.it = {
       },
       "result": {
         "monthly": "Paghi al mese",
-<<<<<<< HEAD
-        "support": "Quanto ti fa risparmiare il sostegno al mese",
-        "yearTotal": "Nel primo anno, {{year}}",
-        "yearAverage": "Media al mese nel {{year}}",
-=======
         "support": "Quanto risparmi al mese",
         "yearTotal": "Nel primo anno di asilo, da {{from}} a {{to}}",
         "yearAverage": "Media al mese in quel primo anno",
->>>>>>> feat/childcare-costs
         "escalao": "Fascia di reddito",
         "escaloes": {
           "1": "Fascia 1",
@@ -7208,35 +7191,19 @@ self.__WM_TRANSLATIONS__.it = {
         "familyShare": "Comparticipação familiar della tua fascia",
         "eligibilityTitle": "Ne hai diritto?",
         "eligibility": {
-<<<<<<< HEAD
-          "bornFrom2021": "Il bambino è nato dal 1 settembre 2021, quindi il programma di asili gratuiti copre tutta la retta, qualunque sia il reddito del nucleo (Portaria n.º 198/2022, articolo 2.º).",
-          "incomeBand": "Il bambino è nato prima del 1 settembre 2021 e il nucleo è in una delle due fasce di reddito più basse, quindi il programma copre tutta la retta.",
-          "incomeTooHigh": "Il bambino è nato prima del 1 settembre 2021 e il nucleo è nella {{escalao}}, quindi paghi la comparticipação familiar di {{cf}} al mese e non tutta la retta.",
-=======
           "bornFrom2021": "Il bambino è nato dal 1 settembre 2021, quindi il programma di asili gratuiti copre tutta la retta, qualunque sia il reddito del nucleo (Portaria n.º 198/2022, articolo 2.º). L'asilo accoglie bambini fino a {{ageLimit}} anni, quindi ogni bambino in un asilo oggi è nato dopo quella data: la verifica dei redditi non decide nulla.",
->>>>>>> feat/childcare-costs
           "noAgreement": "Questo asilo non fa parte del programma, quindi paghi quello che chiede: il sostegno non segue il bambino in un asilo fuori dal programma."
         },
         "inCoveredCreche": "In un asilo coperto questo nucleo pagherebbe {{covered}} al mese invece di {{quoted}}.",
         "coveredMonthly": "In un asilo coperto",
-<<<<<<< HEAD
-        "monthsTitle": "I dodici mesi del {{year}}",
-        "monthPartial": "Fatturato per {{days}} dei suoi {{total}} giorni",
-        "assumptions": "La stima prende {{income}} al mese, deduce {{deductible}} di abitazione e divide per {{people}} persone: {{rc}} a persona. Applica la percentuale della fascia e chiude l'asilo nel {{ageLimitMonth}}, l'età fino alla quale la risposta accoglie bambini, arrotondando ogni mese al centesimo.",
-=======
         "monthsTitle": "I dodici mesi dell'asilo",
         "monthPartial": "Fatturato per {{days}} dei {{total}} giorni del mese",
         "assumptions": "La stima parte da {{income}} al mese, deduce {{deductible}} di affitto o rata — mai più del reddito né del salario minimo — e divide il resto per {{people}} persone: {{rc}} a persona. Applica poi la percentuale della fascia e chiude l'asilo nel {{ageLimitMonth}}, il mese in cui il bambino compie {{ageLimit}} anni. Ogni mese è arrotondato al centesimo.",
->>>>>>> feat/childcare-costs
         "coverage": "Stima per la retta dell'asilo, con le tabelle della comparticipação familiar del 2026 e i {{stateValue}} al mese che lo Stato paga per un posto gratuito. Non è consulenza fiscale né legale."
       },
       "guide": {
         "exampleTitle": "Esempio pratico",
-<<<<<<< HEAD
-        "example": "L'asilo chiede {{quoted}} al mese e il bambino inizia nel {{startMonth}}: {{firstMonthCost}} per i {{firstMonthDays}} dei suoi {{firstMonthDaysInMonth}} giorni. Dal mese successivo la retta è {{monthly}} e si ferma nel {{ageLimitMonth}}, il mese del terzo compleanno. Nel {{year}} la retta arriva a {{total}} — una media di {{average}} al mese — e il sostegno ti fa risparmiare {{support}} al mese.",
-=======
         "example": "L'asilo chiede {{quoted}} al mese e il bambino inizia nel {{startMonth}}: {{firstMonthCost}} per i {{firstMonthDays}} dei {{firstMonthDaysInMonth}} giorni di quel mese. Dal mese successivo la retta è {{monthly}} e si ferma nel {{ageLimitMonth}}, il mese del terzo compleanno. Nel primo anno di asilo, da {{from}} a {{to}}, la retta arriva a {{total}} — una media di {{average}} al mese — e il sostegno ti fa risparmiare {{support}} al mese.",
->>>>>>> feat/childcare-costs
         "breakdownCaption": "Quanto paghi, quanto ti fa risparmiare il sostegno, la comparticipação familiar della tua fascia e quanto ti chiederebbe un asilo coperto.",
         "methodTitle": "Come si calcola",
         "formulasLabel": "Formule",
@@ -7249,21 +7216,12 @@ self.__WM_TRANSLATIONS__.it = {
           "ageLimit": "Limite di età"
         },
         "method": {
-<<<<<<< HEAD
-          "perCapita": "Il reddito del nucleo meno le spese fisse, diviso per le persone che lo condividono: {{income}} meno {{deductible}}, diviso per {{people}}, dà {{rc}} a persona. Le spese che la regola deduce sono le imposte che formano il reddito netto, l'affitto o la rata della casa, i trasporti e la salute; la stima parte dal reddito già netto, deduce l'affitto che indichi e limita quella deduzione al salario minimo ({{rmmg}}).",
-          "band": "Il tetto di ogni fascia è una quota del salario minimo: fino al 30 %, 50 %, 70 %, 100 % e 150 % di esso, e una sesta fascia aperta sopra. Con {{rc}} a persona questo nucleo sta nella {{escalao}}.",
-          "familyShare": "La percentuale dell'asilo si applica al reddito per persona: {{cf}} al mese nella tua fascia. Le percentuali della tabella, che il regolamento di ogni asilo può fissare diversamente, sono 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % e 35 %, e la comparticipação non supera mai la retta dell'asilo (n.os 11.1.1 e 11.1.2 del Regulamento allegato alla Portaria n.º 196-A/2015).",
-          "free": "Dal 1 settembre 2021 il programma copre tutti i bambini nati da quella data, qualunque sia il reddito del nucleo, negli asili della rede solidária e in quelli privati che hanno aderito alla bolsa de creches aderentes; un bambino nato prima è coperto solo nelle due fasce più basse. Lo Stato paga all'asilo {{stateValue}} al mese per un posto gratuito, e la famiglia non paga nulla della retta: solo le attività facoltative, i pannolini, le divise, il trasporto e una cauzione di massimo 25 euro.",
-          "months": "Il primo anno sono i dodici mesi dell'anno civile in cui inizia l'asilo: nulla prima del primo giorno, i giorni di frequenza di un mese incompleto quando l'asilo li fattura, e poi la retta intera. Il totale dell'anno somma quei mesi e la media li divide per dodici.",
-          "ageLimit": "L'asilo accoglie bambini fino a 3 anni, quindi la stima chiude la frequenza nel {{ageLimitMonth}} e conta quel mese fino al giorno prima del compleanno. Un asilo che tiene il bambino fino alla fine di quell'anno scolastico fattura la stessa retta per i mesi in più."
-=======
           "perCapita": "Il reddito del nucleo meno le spese fisse, diviso per le persone che lo condividono: {{income}} meno {{deductible}}, diviso per {{people}}, dà {{rc}} a persona. Le spese che la regola deduce sono le imposte che formano il reddito netto, l'affitto o la rata della casa, i trasporti e la salute; la stima parte dal reddito già netto, deduce l'affitto che indichi e non deduce più del reddito né più del salario minimo ({{rmmg}}).",
           "band": "Il tetto di ogni fascia è una quota del salario minimo: fino al 30 %, 50 %, 70 %, 100 % e 150 % di esso, e una sesta fascia aperta sopra. Con {{rc}} a persona questo nucleo sta nella {{escalao}}.",
           "familyShare": "La percentuale dell'asilo si applica al reddito per persona: {{cf}} al mese nella tua fascia. Le percentuali della tabella, che il regolamento di ogni asilo può fissare diversamente, sono 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % e 35 %. La stima non chiede mai più della retta dell'asilo stesso.",
           "free": "Dal 1 settembre 2021 il programma copre tutti i bambini nati da quella data, qualunque sia il reddito del nucleo, negli asili della rede solidária e in quelli privati che hanno aderito alla bolsa de creches aderentes; un bambino nato prima è coperto solo nelle due fasce più basse. Lo Stato paga all'asilo {{stateValue}} al mese per un posto gratuito e la famiglia non paga nulla della retta. Nella rede solidária la Portaria n.º 198/2022 lascia fuori solo le attività facoltative e le divise; negli asili privati aderenti la Portaria n.º 305/2022 lascia fuori anche i pannolini, il trasporto e una cauzione di massimo 25 euro.",
           "months": "Il primo anno sono i dodici mesi contati dal mese in cui inizia l'asilo, non l'anno civile: nulla prima del primo giorno, i giorni di frequenza di un mese incompleto quando l'asilo li fattura, e poi la retta intera. Un mese incompleto divide la retta per i giorni di calendario del mese. Il totale somma quei dodici mesi e la media li divide per dodici.",
           "ageLimit": "L'asilo accoglie bambini fino a 3 anni, quindi la stima chiude la frequenza nel {{ageLimitMonth}} e conta quel mese fino al giorno prima del compleanno."
->>>>>>> feat/childcare-costs
         },
         "scopeTitle": "Cosa copre la stima",
         "scopeSupportedTerm": "Coperto",
@@ -7271,11 +7229,7 @@ self.__WM_TRANSLATIONS__.it = {
         "scopeUnsupportedTerm": "Fuori dalla stima",
         "scopeUnsupportedBody": "La detrazione delle spese di istruzione nel modello IRS, la riduzione per un secondo figlio nello stesso asilo, le percentuali del regolamento di ogni asilo, i pasti e gli extra che fattura, la cauzione, il trasporto, i pannolini, i regimi regionali delle Azzorre e di Madeira e la lista d'attesa. Non è consulenza fiscale né legale.",
         "incomeTestTitle": "La verifica dei redditi",
-<<<<<<< HEAD
-        "incomeTest": "Decide qualcosa solo per un bambino nato prima del 1 settembre 2021. L'asilo accoglie bambini fino a 3 anni, quindi ogni bambino che oggi lo frequenta è nato dopo e non paga nulla in un asilo coperto. Le fasce dicono comunque quanto un asilo coperto chiede a un nucleo che la verifica copriva, e la stima mette accanto il prezzo di un asilo privato.",
-=======
         "incomeTest": "Decide qualcosa solo per un bambino nato prima del 1 settembre 2021. L'asilo accoglie bambini fino a 3 anni, quindi ogni bambino che oggi lo frequenta è nato dopo e non paga nulla in un asilo coperto. La fascia si calcola comunque, perché è quella che fissa la comparticipação familiar che chiederebbe un asilo fuori dal programma, e la stima la mostra accanto al prezzo dell'asilo.",
->>>>>>> feat/childcare-costs
         "sourcesTitle": "Fonti",
         "sourceGratuitude": "Portaria n.º 198/2022: l'asilo gratuito e cosa copre",
         "sourceAdherent": "Portaria n.º 305/2022: gli asili privati e la bolsa de creches aderentes",
@@ -7291,10 +7245,7 @@ self.__WM_TRANSLATIONS__.it = {
       "nextStepHeadline": "Dall'asilo al budget del mese",
       "nextStepDescription": "Porta il costo netto nel budget familiare di WonderMoney e vedi cosa resta dopo tutte le spese.",
       "nextStepCta": "Aprire il budget familiare"
-<<<<<<< HEAD
     },
-=======
->>>>>>> feat/parental-leave-income
     "parentalLeave": {
       "title": "Calcolatore congedo parentale Portogallo 2026 (licença parental)",
       "shortName": "Congedo parentale",
@@ -7305,24 +7256,15 @@ self.__WM_TRANSLATIONS__.it = {
       "fields": {
         "arrangement": "Modalità del congedo e condivisione",
         "children": "Bambini nati insieme",
-<<<<<<< HEAD
-        "flexibility": "I 30 giorni dopo il giorno 120",
-=======
         "flexibility": "I giorni dopo il giorno 120",
->>>>>>> feat/parental-leave-income
         "regime": "Protezione sociale",
         "reference": "Retribuzione di riferimento mensile",
         "net": "Reddito netto normale al mese"
       },
       "help": {
         "arrangement": "I 120 giorni pagano il 100% della retribuzione di riferimento, i 150 giorni l'80%, e la condivisione aggiunge 30 giorni: 150 giorni al 100% con 30 giorni a testa, 180 giorni all'83%, o 180 giorni al 90% quando il padre prende 60 giorni.",
-<<<<<<< HEAD
-        "children": "Gemelli, trigemini e oltre: ogni bambino dopo il primo aggiunge 30 giorni pagati al 100% e 2 giorni a ciascuno dei periodi del padre.",
-        "flexibility": "Dal giorno 121 i giorni rimasti possono essere presi con lavoro a tempo parziale: 30 giorni di congedo diventano 60 mezze giornate, ognuna pagata metà del valore giornaliero, e l'altra metà della giornata viene lavorata.",
-=======
         "children": "Gemelli, trigemini e oltre: ogni bambino dopo il primo aggiunge 30 giorni pagati al 100% e 2 giorni lavorativi a ciascuno dei periodi del padre, che questa stima conta come giorni consecutivi.",
         "flexibility": "Dal giorno 121 ogni giorno rimasto può essere preso con lavoro a tempo parziale: ogni giorno di congedo diventa due mezze giornate pagate metà del valore giornaliero, l'altra metà della giornata viene lavorata, e il congedo dura un giorno in più per ognuna di esse.",
->>>>>>> feat/parental-leave-income
         "regime": "Il regime generale paga una percentuale della retribuzione di riferimento. L'indennità sociale parentale spetta a chi non ha diritto contributivo e supera la prova dei mezzi, e paga una parte dell'indice di sostegno sociale.",
         "reference": "La retribuzione registrata presso la Previdenza sociale nei 6 mesi più vecchi degli 8 precedenti il congedo, senza le mensilità aggiuntive di ferie e Natale. Con uno stipendio stabile, un mese vale un trentesimo al giorno.",
         "net": "Quello che incassi in un mese normale, con cui la tabella confronta ogni mese. Le imposte non sono calcolate qui."
@@ -7358,13 +7300,8 @@ self.__WM_TRANSLATIONS__.it = {
       },
       "result": {
         "household": "La famiglia riceve dalla Previdenza sociale",
-<<<<<<< HEAD
-        "mother": "La madre, su {{days}} giorni",
-        "father": "Il padre, su {{days}} giorni",
-=======
         "mother": "La madre, {{days}} giorni pagati",
         "father": "Il padre, {{days}} giorni pagati",
->>>>>>> feat/parental-leave-income
         "days": "Giorni di congedo",
         "daysValue": "{{days}} giorni",
         "lowestChange": "Variazione minore, mese {{month}}",
@@ -7376,22 +7313,6 @@ self.__WM_TRANSLATIONS__.it = {
         "monthLabel": "Mese {{month}}",
         "daysLabel": "giorni {{from}}–{{to}}",
         "payLine": "+ {{amount}} di stipendio",
-<<<<<<< HEAD
-        "tableNote": "La colonna di ogni genitore è quello che la Previdenza sociale gli paga in quel mese, più lo stipendio dei giorni in cui è già al lavoro. La colonna della famiglia somma le due, e l'ultima confronta quel totale con il reddito mensile normale della famiglia. Importi in euro interi.",
-        "benefitNote": "Il giorno è {{motherDaily}} per la madre e {{fatherDaily}} per il padre: la percentuale della modalità sulla retribuzione di riferimento, e il 100% nel periodo esclusivo del padre.",
-        "capped": "La retribuzione oltre 12 volte l'indice di sostegno sociale ({{ceiling}} al mese) non viene registrata dalla Previdenza sociale, quindi la retribuzione di riferimento si ferma lì.",
-        "floor": "Nessun giorno paga meno dell'80% di un trentesimo dell'indice, {{minimum}}: è stato applicato il minimo.",
-        "social": "Nell'indennità sociale parentale il giorno è una parte dell'indice di sostegno sociale, {{amount}} in questa modalità, qualunque sia lo stipendio.",
-        "partTime": "I 30 giorni dopo il giorno 120 sono presi a tempo parziale: 60 mezze giornate a metà del valore giornaliero, con l'altra metà di ogni giornata lavorata e pagata come sempre.",
-        "multiple": "{{days}} giorni del congedo vengono dalla nascita multipla: 30 giorni per ogni bambino dopo il primo, pagati al 100%.",
-        "estimate": "Una stima per programmare. La Previdenza sociale calcola l'importo reale dalle retribuzioni registrate di ciascun genitore."
-      },
-      "guide": {
-        "exampleTitle": "Esempio",
-        "example": "Una famiglia sceglie la modalità {{arrangement}}: {{days}} giorni di congedo. La madre guadagna {{motherDaily}} al giorno e prende {{motherDays}} giorni, {{motherTotal}} in tutto; il padre prende i suoi {{fatherDays}} giorni per {{fatherTotal}}. La famiglia riceve {{household}} dalla Previdenza sociale, contro {{normal}} in un mese normale, e la variazione minore è {{lowestChange}} nel mese {{lowestMonth}}.",
-        "gridCaption": "I due genitori, la famiglia e il mese che cambia meno",
-        "figureDays": "I giorni della madre",
-=======
         "tableNote": "Ogni mese della tabella sono 30 giorni del congedo stesso — dal 1º al 30º, dal 31º al 60º e così via —, non un mese di calendario: la stima non ha una data di inizio. La colonna di ogni genitore è l'indennità di quei giorni più lo stipendio dei giorni in cui è già al lavoro; la colonna della famiglia somma le due, e l'ultima confronta quel totale con il reddito normale della famiglia. Un congedo che attraversa il 31 dicembre 2026 è calcolato con le regole 2026 fino in fondo. Importi in euro interi.",
         "benefitNote": "Il giorno della madre è {{motherDaily}}: la percentuale della modalità sulla sua retribuzione di riferimento. Il padre è pagato al 100% nei suoi 28 + 7 giorni esclusivi, {{fatherDaily}} al giorno, e i giorni condivisi pagano la percentuale della modalità sulla sua retribuzione. I giorni aggiunti da ogni bambino dopo il primo pagano il 100%, {{motherFullDaily}} al giorno per la madre, che li prende in questa stima. Un giorno a tempo parziale paga la metà.",
         "floor": "Nessun giorno paga meno dell'80% di un trentesimo dell'indice, {{minimum}}: è stato applicato il minimo.",
@@ -7406,7 +7327,6 @@ self.__WM_TRANSLATIONS__.it = {
         "example": "Una famiglia sceglie la modalità {{arrangement}}: {{days}} giorni di congedo. La madre riceve {{motherDaily}} al giorno in {{motherDays}} giorni pagati, {{motherTotal}} in tutto; il padre {{fatherDays}} giorni pagati per {{fatherTotal}}. La famiglia riceve {{household}} dalla Previdenza sociale, contro {{normal}} in un mese normale, e la variazione minore è {{lowestChange}} nel mese {{lowestMonth}}.",
         "gridCaption": "I due genitori, la famiglia e il mese che cambia meno",
         "figureDays": "I giorni pagati della madre",
->>>>>>> feat/parental-leave-income
         "figureRate": "La percentuale del suo giorno",
         "figureMotherTotal": "La sua indennità",
         "figureFatherTotal": "L'indennità del padre",
@@ -7420,37 +7340,11 @@ self.__WM_TRANSLATIONS__.it = {
         "formulaReference": "Retribuzione di riferimento mensile",
         "formulaRate": "Percentuale della modalità",
         "formulaHousehold": "Indennità della famiglia",
-<<<<<<< HEAD
-        "formulaMotherDays": "I giorni della madre",
-        "formulaFatherDays": "I giorni del padre",
-        "formulaFatherDaily": "Il giorno del padre",
-=======
->>>>>>> feat/parental-leave-income
         "methodDailyTerm": "Il giorno",
         "methodDaily": "La retribuzione di riferimento divisa per 30 dà il giorno a cui si applica la percentuale (decreto-legge 91/2009, articolo 28: i 6 mesi più vecchi degli 8 precedenti, su 180 giorni).",
         "methodRateTerm": "La percentuale",
         "methodRate": "Viene dalla modalità (articolo 30): 120 giorni al 100%, 150 all'80%, 150 condivisi al 100%, 180 condivisi con 30 giorni a testa all'83%, e 180 con 60 giorni del padre al 90%. I suoi 28 + 7 giorni esclusivi pagano sempre il 100% (articolo 31).",
         "methodDaysTerm": "Chi prende quali giorni",
-<<<<<<< HEAD
-        "methodDays": "La madre prende i suoi 42 giorni dopo il parto; il padre i 28 giorni obbligatori, 7 dei quali consecutivi dal giorno della nascita, più 7 facoltativi, tutti dentro i primi 42 giorni di lei. Il resto, e i 30 giorni aggiunti dalla condivisione, vanno a chi li prende, e la tabella segue la divisione che ogni modalità richiede.",
-        "methodHouseholdTerm": "L'indennità della famiglia",
-        "methodHousehold": "I giorni di ogni genitore al suo valore giornaliero, sommati. Ogni bambino dopo il primo aggiunge 30 giorni al 100% e 2 giorni a ciascuno dei periodi del padre.",
-        "methodChangeTerm": "La variazione",
-        "methodChange": "L'indennità del mese più lo stipendio di chi è già al lavoro (o metà nella finestra a tempo parziale), rispetto a quello che la famiglia incassa in un mese normale. Una variazione positiva significa che l'indennità paga più dello stipendio netto che sostituisce.",
-        "methodCeilingTerm": "Il massimo",
-        "methodCeiling": "La base contributiva non supera 12 volte l'indice (legge 110/2009, articolo 66), {{ceiling}} al mese nel 2026: uno stipendio più alto quindi non aumenta la retribuzione di riferimento.",
-        "methodFloorTerm": "Il minimo",
-        "methodFloor": "Nessun giorno del regime generale paga meno dell'80% di un trentesimo dell'indice (articolo 38), {{minimum}} nel 2026.",
-        "methodSocialTerm": "L'altro livello",
-        "methodSocial": "Chi non ha diritto contributivo e supera la prova dei mezzi riceve l'indennità sociale parentale, una parte di un trentesimo dell'indice invece dello stipendio (articolo 57): 80% per i 120 giorni, 64% per i 150, 80% condivisi e 66% per i 180.",
-        "methodPartTimeTerm": "Tempo parziale dopo il giorno 120",
-        "methodPartTime": "I giorni dopo il giorno 120 possono essere presi con lavoro a tempo parziale: 30 giorni di congedo diventano 60 mezze giornate, ognuna pagata metà (articolo 30, n.º 2), quindi il congedo dura 30 giorni in più e la metà lavorata è pagata come sempre.",
-        "scopeTitle": "Che cosa copre",
-        "scopeSupportedTerm": "Coperto",
-        "scopeSupportedBody": "Il congedo iniziale di 120, 150 e 180 giorni e la condivisione che ognuno richiede; i 42 giorni della madre e i 28 + 7 del padre; i 30 giorni aggiunti da ogni bambino dopo il primo; le percentuali e il massimo del regime generale e gli importi dell'indennità sociale; la finestra a tempo parziale dopo il giorno 120. Le regole 2026, verificate il {{reviewed}}.",
-        "scopeUnsupportedTerm": "Non coperto",
-        "scopeUnsupportedBody": "L'integrazione del datore di lavoro (alcuni contratti collettivi pagano la differenza fino allo stipendio pieno), le imposte, l'aumento del 2% per chi vive nelle regioni autonome, i giorni extra per nascita prematura o ricovero, i congedi complementare e prolungato, l'adozione, l'indennità quando un genitore non può prendere il congedo, la prova dei mezzi dell'indennità sociale, e la modifica del 2026 a 180 giorni al 100%, che si applica ai congedi che iniziano dal 1º gennaio 2027.",
-=======
         "methodDays": "La madre prende i suoi 42 giorni dopo il parto e il padre i 28 giorni obbligatori, 7 dei quali consecutivi dal giorno della nascita, più 7 facoltativi, tutti dentro i primi 42 giorni di lei: per questo i giorni pagati dei due sommano più del congedo. Il resto, e i 30 giorni aggiunti dalla condivisione, vanno a chi li prende. I 2 giorni lavorativi che ogni bambino dopo il primo aggiunge a ciascun periodo del padre sono contati qui come giorni consecutivi, e i 30 giorni di quel bambino restano alla madre.",
         "methodHouseholdTerm": "L'indennità della famiglia",
         "methodHousehold": "È la somma delle righe della tabella: l'indennità di ogni mese, che già riunisce i giorni di ogni genitore alle percentuali che gli spettano.",
@@ -7467,28 +7361,21 @@ self.__WM_TRANSLATIONS__.it = {
         "scopeSupportedBody": "Il congedo iniziale di 120, 150 e 180 giorni e la condivisione che ognuno richiede; i 42 giorni della madre e i 28 + 7 del padre; i 30 giorni aggiunti da ogni bambino dopo il primo; le percentuali del regime generale e gli importi dell'indennità sociale; la finestra a tempo parziale dopo il giorno 120. La tabella conta mesi di 30 giorni del congedo stesso, dal giorno 1 al 30 e così via, senza data di inizio, e un congedo che attraversa il 31 dicembre 2026 è calcolato con le regole 2026 fino in fondo. Le regole 2026, verificate il {{reviewed}}.",
         "scopeUnsupportedTerm": "Non coperto",
         "scopeUnsupportedBody": "L'integrazione del datore di lavoro (alcuni contratti collettivi pagano la differenza fino allo stipendio pieno), le imposte, l'aumento del 2% per chi vive nelle regioni autonome, i giorni extra per nascita prematura o ricovero, i congedi complementare e prolungato, l'adozione, l'indennità quando un genitore non può prendere il congedo, e la prova dei mezzi dell'indennità sociale. Restano fuori due modifiche: il congedo di 150 giorni al 100% senza condivisione, 180 giorni con condivisione e 210 giorni per chi cresce da solo, approvato nel 2026 per i congedi che iniziano dal 1º gennaio 2027, e la prestazione sociale unica del Decreto-Lei n.º 166/2026, che sostituisce l'indennità sociale parentale dal 31 dicembre 2026.",
->>>>>>> feat/parental-leave-income
         "sourcesTitle": "Fonti",
         "sourceGuide": "Segurança Social: Guia Prático – Subsídio Parental Inicial (ISS 3010, v1.43, 20 maggio 2026)",
         "sourceCitizen": "gov.pt: Ter uma criança — congedo e indennità parentale (aggiornato il 4 settembre 2026)",
         "sourceLaw": "Decreto-legge 91/2009, versione consolidata nel Diário da República: articoli 12, 13, 15, 28, 30-32, 38 e 57-59",
         "sourceAmendment": "Decreto-legge 53/2023: la modalità al 90% dell'articolo 30, lettera e)",
-<<<<<<< HEAD
-        "sourceContribution": "Legge 110/2009 (Código dos Regimes Contributivos), articolo 66: la base contributiva non supera 12 volte l'indice",
-        "reviewed": "Regole e valori 2026 verificati il {{reviewed}} nella guida della Previdenza sociale, su gov.pt e nel decreto-legge 91/2009 consolidato."
-=======
         "reviewed": "Regole e valori 2026 verificati il {{reviewed}} nella guida della Previdenza sociale, su gov.pt e nel decreto-legge 91/2009 consolidato.",
         "formulaMonth": "Mese",
         "formulaMonthRow": "L'indennità del mese",
         "methodMonthlyTerm": "L'indennità del mese",
         "methodMonthly": "L'indennità di un mese della tabella somma i giorni di ogni genitore in quei 30 giorni, ognuno alla percentuale che gli spetta: la percentuale della modalità nei giorni di congedo di lei e nei giorni condivisi di lui, il 100% nei 28 + 7 giorni esclusivi del padre e nei giorni della nascita multipla, e la metà nelle mezze giornate del tempo parziale. L'indennità della famiglia è la somma delle righe, ed è quella somma che la formula mostra.",
         "sourceReplacement": "Decreto-Lei n.º 166/2026: la prestazione sociale unica sostituisce l'indennità sociale parentale dal 31 dicembre 2026"
->>>>>>> feat/parental-leave-income
       },
       "nextStepHeadline": "Metti i mesi del congedo nel budget",
       "nextStepDescription": "WonderMoney mostra quanto spendi, quanto risparmi e per quanto tempo i risparmi coprono un mese con meno reddito.",
       "nextStepCta": "Programmare il congedo nel budget"
-<<<<<<< HEAD
     },
     "porta65": {
       "title": "Simulatore Porta 65 Jovem",
@@ -7675,10 +7562,6 @@ self.__WM_TRANSLATIONS__.it = {
       "nextStepHeadline": "Dal sostegno al budget del mese",
       "nextStepDescription": "Porta l’affitto che ti resta nel budget familiare di WonderMoney e vedi quanto avanza dopo tutto.",
       "nextStepCta": "Apri il budget familiare"
-=======
->>>>>>> feat/parental-leave-income
-=======
->>>>>>> feat/childcare-costs
     }
   },
   "resources": {

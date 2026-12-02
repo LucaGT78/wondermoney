@@ -507,7 +507,7 @@ self.__WM_TRANSLATIONS__.es = {
     "microcopy": "Gratis y de código abierto"
   },
   "tools": {
-    "familyAllowance":     {
+    "familyAllowance": {
       "title": "Calculadora del abono de familia",
       "shortName": "Abono de familia",
       "subtitle": "Calcula el tramo del abono de familia a partir de los ingresos y la composición de tu hogar y mira lo que aporta cada hijo al mes y al año.",
@@ -7121,16 +7121,13 @@ self.__WM_TRANSLATIONS__.es = {
         "sourceArt83a": "CIRS, artículo 83.º-A: pensiones de alimentos",
         "sourceArt84": "CIRS, artículo 84: residencias",
         "sourceIas": "Portaria n.º 480-A/2025/1: IAS de 2026 (537,13 €)",
-        "reviewed": "Reglas y valores revisados el 1 de diciembre de 2026 en el Portal das Finanças y el Diário da República."
+        "reviewed": "Reglas y valores revisados el 1 de diciembre de 2026 en el Portal das Finanças y el Diário da República.",
+        "unsupportedJoint": "La tributación conjunta y el cociente familiar: la estimación es de un contribuyente que declara solo."
       },
       "nextStepHeadline": "Del IRS a tu presupuesto",
       "nextStepDescription": "Ya sea reembolso o impuesto a pagar, WonderMoney te muestra cuánto vale al mes y te ayuda a planificar el resto del año.",
       "nextStepCta": "Incluye el IRS en tu presupuesto"
     },
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> feat/childcare-costs
     "childcare": {
       "title": "Calculadora del coste de la guardería",
       "shortName": "Coste de la guardería",
@@ -7152,19 +7149,11 @@ self.__WM_TRANSLATIONS__.es = {
         "quote": "La cuota mensual que pidió la guardería, antes de cualquier apoyo. Deja fuera los pañales, el transporte y las actividades opcionales.",
         "coverage": "Una guardería incluida es una de la rede solidária con acuerdo de cooperación, o una privada de la bolsa de creches aderentes.",
         "birthDate": "Decide el límite de edad y la prueba de ingresos: un niño nacido a partir del 1 de septiembre de 2021 está cubierto gane lo que gane el hogar.",
-<<<<<<< HEAD
-        "startDate": "El primer día de asistencia, en {{year}}. Un inicio a mitad de mes se cobra por los días de asistencia.",
-        "partMonth": "La ley no fija ninguna regla para un mes incompleto: la guardería cobra los días o el mes entero.",
-        "income": "El ingreso del hogar al mes, ya después de los impuestos que lo forman, hasta {{incomeLimit}}.",
-        "householdSize": "Las personas que comparten el ingreso, hasta {{people}}: la prueba de ingresos lo divide entre ellas.",
-        "housing": "El alquiler o la cuota de la casa al mes, que la prueba de ingresos descuenta hasta el salario mínimo ({{rmmg}})."
-=======
         "startDate": "El primer día de asistencia, en {{year}}. Un inicio a mitad de mes se cobra por los días de asistencia, y los doce meses se cuentan desde el mes en que empieza la guardería.",
         "partMonth": "La ley no fija ninguna regla para un mes incompleto: la guardería cobra los días o el mes entero.",
         "income": "El ingreso del hogar al mes, ya después de los impuestos que lo forman, hasta {{incomeLimit}}.",
         "householdSize": "Las personas que comparten el ingreso, hasta {{people}}: la prueba de ingresos lo divide entre ellas.",
         "housing": "El alquiler o la cuota de la casa al mes. La estimación lo descuenta hasta el salario mínimo ({{rmmg}}) y nunca más que el ingreso que indicas."
->>>>>>> feat/childcare-costs
       },
       "coverageOptions": {
         "programme": "Sí, está en el programa",
@@ -7187,15 +7176,9 @@ self.__WM_TRANSLATIONS__.es = {
       },
       "result": {
         "monthly": "Pagas al mes",
-<<<<<<< HEAD
-        "support": "Lo que el apoyo te ahorra al mes",
-        "yearTotal": "En el primer año, {{year}}",
-        "yearAverage": "Media al mes en {{year}}",
-=======
         "support": "Lo que ahorras al mes",
         "yearTotal": "En el primer año de guardería, de {{from}} a {{to}}",
         "yearAverage": "Media al mes en ese primer año",
->>>>>>> feat/childcare-costs
         "escalao": "Tramo de renta",
         "escaloes": {
           "1": "Tramo 1",
@@ -7208,35 +7191,19 @@ self.__WM_TRANSLATIONS__.es = {
         "familyShare": "Comparticipação familiar en tu tramo",
         "eligibilityTitle": "¿Tienes derecho?",
         "eligibility": {
-<<<<<<< HEAD
-          "bornFrom2021": "El niño nació a partir del 1 de septiembre de 2021, así que el programa de guardería gratuita cubre toda la cuota, gane lo que gane el hogar (Portaria n.º 198/2022, artículo 2.º).",
-          "incomeBand": "El niño nació antes del 1 de septiembre de 2021 y el hogar está en uno de los dos primeros tramos de renta, así que el programa cubre toda la cuota.",
-          "incomeTooHigh": "El niño nació antes del 1 de septiembre de 2021 y el hogar está en el {{escalao}}, así que pagas la comparticipação familiar de {{cf}} al mes y no toda la cuota.",
-=======
           "bornFrom2021": "El niño nació a partir del 1 de septiembre de 2021, así que el programa de guardería gratuita cubre toda la cuota, gane lo que gane el hogar (Portaria n.º 198/2022, artículo 2.º). La guardería admite niños hasta los {{ageLimit}} años, así que cualquier niño en una guardería hoy nació después de esa fecha: la prueba de ingresos no decide nada.",
->>>>>>> feat/childcare-costs
           "noAgreement": "Esta guardería no está en el programa, así que pagas lo que pide: el apoyo no acompaña al niño a una guardería fuera de él."
         },
         "inCoveredCreche": "En una guardería incluida, este hogar pagaría {{covered}} al mes en vez de {{quoted}}.",
         "coveredMonthly": "En una guardería incluida",
-<<<<<<< HEAD
-        "monthsTitle": "Los doce meses de {{year}}",
-        "monthPartial": "Cobrado por {{days}} de sus {{total}} días",
-        "assumptions": "La estimación toma {{income}} al mes, descuenta {{deductible}} de vivienda y lo divide entre {{people}} personas: {{rc}} por persona. Aplica el porcentaje del tramo y termina la guardería en {{ageLimitMonth}}, la edad hasta la que la respuesta admite niños, redondeando cada mes al céntimo.",
-=======
         "monthsTitle": "Los doce meses de la guardería",
         "monthPartial": "Cobrado por {{days}} de los {{total}} días del mes",
         "assumptions": "La estimación parte de {{income}} al mes, descuenta {{deductible}} de alquiler o hipoteca —nunca más que el ingreso ni que el salario mínimo— y divide el resto entre {{people}} personas: {{rc}} por persona. Aplica después el porcentaje del tramo y termina la guardería en {{ageLimitMonth}}, el mes en que el niño cumple los {{ageLimit}} años. Cada mes se redondea al céntimo.",
->>>>>>> feat/childcare-costs
         "coverage": "Estimación para la cuota de la guardería, con las tablas de la comparticipação familiar de 2026 y los {{stateValue}} al mes que el Estado paga por una plaza gratuita. No es asesoramiento fiscal ni jurídico."
       },
       "guide": {
         "exampleTitle": "Ejemplo práctico",
-<<<<<<< HEAD
-        "example": "La guardería pide {{quoted}} al mes y el niño empieza en {{startMonth}}: {{firstMonthCost}} por los {{firstMonthDays}} de sus {{firstMonthDaysInMonth}} días. Desde el mes siguiente la cuota es {{monthly}} y termina en {{ageLimitMonth}}, el mes del tercer cumpleaños. A lo largo de {{year}} la cuota suma {{total}} — una media de {{average}} al mes — y el apoyo te ahorra {{support}} al mes.",
-=======
         "example": "La guardería pide {{quoted}} al mes y el niño empieza en {{startMonth}}: {{firstMonthCost}} por los {{firstMonthDays}} de los {{firstMonthDaysInMonth}} días de ese mes. Desde el mes siguiente la cuota es {{monthly}} y termina en {{ageLimitMonth}}, el mes del tercer cumpleaños. En el primer año de guardería, de {{from}} a {{to}}, la cuota suma {{total}} —una media de {{average}} al mes— y el apoyo te ahorra {{support}} al mes.",
->>>>>>> feat/childcare-costs
         "breakdownCaption": "Lo que pagas, lo que te ahorra el apoyo, la comparticipação familiar de tu tramo y lo que te cobraría una guardería incluida.",
         "methodTitle": "Cómo se calcula",
         "formulasLabel": "Fórmulas",
@@ -7249,21 +7216,12 @@ self.__WM_TRANSLATIONS__.es = {
           "ageLimit": "Límite de edad"
         },
         "method": {
-<<<<<<< HEAD
-          "perCapita": "El ingreso del hogar menos sus gastos fijos, dividido entre las personas que lo comparten: {{income}} menos {{deductible}}, dividido entre {{people}}, da {{rc}} por persona. Los gastos que la regla descuenta son los impuestos que forman la renta neta, el alquiler o la hipoteca, el transporte y la salud; la estimación parte del ingreso ya neto, descuenta el alquiler que indicas y limita ese descuento al salario mínimo ({{rmmg}}).",
-          "band": "El techo de cada tramo es una parte del salario mínimo: hasta el 30 %, 50 %, 70 %, 100 % y 150 % de él, y un sexto tramo abierto por encima. Con {{rc}} por persona, este hogar queda en el {{escalao}}.",
-          "familyShare": "El porcentaje de la guardería se aplica a la renta per cápita: {{cf}} al mes en tu tramo. Los porcentajes de la tabla, que el reglamento de cada guardería puede fijar de otra manera, son 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % y 35 %, y la comparticipación nunca supera la cuota de la propia guardería (n.os 11.1.1 y 11.1.2 del Reglamento anexo a la Portaria n.º 196-A/2015).",
-          "free": "Desde el 1 de septiembre de 2021 el programa cubre a todos los niños nacidos a partir de esa fecha, gane lo que gane el hogar, en las guarderías de la rede solidária y en las privadas que se sumaron a la bolsa de creches aderentes; un niño nacido antes solo está cubierto en los dos primeros tramos. El Estado paga a la guardería {{stateValue}} al mes por una plaza gratuita, y la familia no paga nada de la cuota: solo las actividades opcionales, los pañales, los uniformes, el transporte y una fianza de 25 euros como máximo.",
-          "months": "El primer año son los doce meses del año natural en que empieza la guardería: nada antes del primer día, los días de asistencia en un mes incompleto cuando la guardería los cobra, y la cuota entera a partir de ahí. El total del año suma esos meses y la media lo divide entre doce.",
-          "ageLimit": "La guardería admite niños hasta los 3 años, así que la estimación termina la asistencia en {{ageLimitMonth}} y cuenta ese mes hasta el día anterior al cumpleaños. Una guardería que se quede con el niño hasta el final de ese curso cobra la misma cuota por los meses de más."
-=======
           "perCapita": "El ingreso del hogar menos sus gastos fijos, dividido entre las personas que lo comparten: {{income}} menos {{deductible}}, dividido entre {{people}}, da {{rc}} por persona. Los gastos que la regla descuenta son los impuestos que forman la renta neta, el alquiler o la hipoteca, el transporte y la salud; la estimación parte del ingreso ya neto, descuenta el alquiler que indicas y no descuenta más que el ingreso ni que el salario mínimo ({{rmmg}}).",
           "band": "El techo de cada tramo es una parte del salario mínimo: hasta el 30 %, 50 %, 70 %, 100 % y 150 % de él, y un sexto tramo abierto por encima. Con {{rc}} por persona, este hogar queda en el {{escalao}}.",
           "familyShare": "El porcentaje de la guardería se aplica a la renta per cápita: {{cf}} al mes en tu tramo. Los porcentajes de la tabla, que el reglamento de cada guardería puede fijar de otra manera, son 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % y 35 %. La estimación nunca cobra más que la cuota de la propia guardería.",
           "free": "Desde el 1 de septiembre de 2021 el programa cubre a todos los niños nacidos a partir de esa fecha, gane lo que gane el hogar, en las guarderías de la rede solidária y en las privadas que se sumaron a la bolsa de creches aderentes; un niño nacido antes solo está cubierto en los dos primeros tramos. El Estado paga a la guardería {{stateValue}} al mes por una plaza gratuita y la familia no paga nada de la cuota. En la rede solidária, la Portaria n.º 198/2022 deja fuera solo las actividades opcionales y los uniformes; en las guarderías privadas adheridas, la Portaria n.º 305/2022 deja fuera también los pañales, el transporte y una fianza de 25 euros como máximo.",
           "months": "El primer año son los doce meses contados desde el mes en que empieza la guardería, no el año natural: nada antes del primer día, los días de asistencia en un mes incompleto cuando la guardería los cobra, y la cuota entera a partir de ahí. Un mes incompleto divide la cuota entre los días del calendario del mes. El total suma esos doce meses y la media lo divide entre doce.",
           "ageLimit": "La guardería admite niños hasta los 3 años, así que la estimación termina la asistencia en {{ageLimitMonth}} y cuenta ese mes hasta el día anterior al cumpleaños."
->>>>>>> feat/childcare-costs
         },
         "scopeTitle": "Qué cubre la estimación",
         "scopeSupportedTerm": "Cubierto",
@@ -7271,11 +7229,7 @@ self.__WM_TRANSLATIONS__.es = {
         "scopeUnsupportedTerm": "Fuera de la estimación",
         "scopeUnsupportedBody": "La deducción en el IRS de los gastos de educación, la reducción por un segundo hijo en la misma guardería, los porcentajes del reglamento de cada guardería, las comidas y los extras que cobra, la fianza, el transporte, los pañales, los regímenes regionales de Azores y Madeira y la lista de espera. No es asesoramiento fiscal ni jurídico.",
         "incomeTestTitle": "La prueba de ingresos",
-<<<<<<< HEAD
-        "incomeTest": "Solo decide algo para un niño nacido antes del 1 de septiembre de 2021. La guardería admite niños hasta los 3 años, así que cualquier niño que esté hoy en una nació después y no paga nada en una guardería incluida. Los tramos siguen diciendo cuánto cobra una guardería incluida a un hogar al que la prueba cubría, y la estimación muestra el precio de una guardería privada al lado.",
-=======
         "incomeTest": "Solo decide algo para un niño nacido antes del 1 de septiembre de 2021. La guardería admite niños hasta los 3 años, así que cualquier niño que esté hoy en una nació después y no paga nada en una guardería incluida. El tramo se sigue calculando porque es el que fija la comparticipação familiar que cobraría una guardería fuera del programa, y la estimación la muestra junto al precio de la guardería.",
->>>>>>> feat/childcare-costs
         "sourcesTitle": "Fuentes",
         "sourceGratuitude": "Portaria n.º 198/2022: la guardería gratuita y lo que cubre",
         "sourceAdherent": "Portaria n.º 305/2022: las guarderías privadas y la bolsa de creches aderentes",
@@ -7291,10 +7245,7 @@ self.__WM_TRANSLATIONS__.es = {
       "nextStepHeadline": "De la guardería al presupuesto del mes",
       "nextStepDescription": "Lleva el coste neto al presupuesto familiar de WonderMoney y mira lo que queda después de todos los gastos.",
       "nextStepCta": "Abrir el presupuesto familiar"
-<<<<<<< HEAD
     },
-=======
->>>>>>> feat/parental-leave-income
     "parentalLeave": {
       "title": "Calculadora de permiso parental Portugal 2026 (licença parental)",
       "shortName": "Permiso parental",
@@ -7305,24 +7256,15 @@ self.__WM_TRANSLATIONS__.es = {
       "fields": {
         "arrangement": "Modalidad del permiso y reparto",
         "children": "Niños nacidos a la vez",
-<<<<<<< HEAD
-        "flexibility": "Los 30 días después del día 120",
-=======
         "flexibility": "Los días después del día 120",
->>>>>>> feat/parental-leave-income
         "regime": "Protección social",
         "reference": "Remuneración de referencia mensual",
         "net": "Ingreso neto normal al mes"
       },
       "help": {
         "arrangement": "Los 120 días pagan el 100% de la remuneración de referencia, los 150 días el 80%, y compartir el permiso añade 30 días: 150 días al 100% con 30 días cada uno, 180 días al 83%, o 180 días al 90% cuando el padre toma 60 días.",
-<<<<<<< HEAD
-        "children": "Gemelos, trillizos y más: cada niño además del primero añade 30 días pagados al 100% y 2 días a cada uno de los periodos del padre.",
-        "flexibility": "Desde el día 121 los días que quedan pueden tomarse con trabajo a tiempo parcial: 30 días de permiso pasan a 60 medios días, cada uno pagado a la mitad del valor diario, y trabajas la otra mitad del día.",
-=======
         "children": "Gemelos, trillizos y más: cada niño además del primero añade 30 días pagados al 100% y 2 días hábiles a cada uno de los periodos del padre, que esta estimación cuenta como días seguidos.",
         "flexibility": "Desde el día 121 todos los días que quedan pueden tomarse con trabajo a tiempo parcial: cada día de permiso pasa a dos medios días, pagados a la mitad del valor diario, y trabajas la otra mitad de la jornada; el permiso dura un día más por cada uno de ellos.",
->>>>>>> feat/parental-leave-income
         "regime": "El régimen general paga un porcentaje de la remuneración de referencia. El subsidio social parental es para quien no tiene derecho contributivo y pasa la condición de recursos, y paga una parte del indexante de apoyos sociales.",
         "reference": "La remuneración registrada en la Seguridad Social en los 6 meses más antiguos de los 8 anteriores al permiso, sin las pagas de vacaciones y de Navidad. Con un sueldo estable, un mes es un treintavo por día.",
         "net": "Lo que cobras en un mes normal, con lo que la tabla compara cada mes. Los impuestos no se calculan aquí."
@@ -7358,13 +7300,8 @@ self.__WM_TRANSLATIONS__.es = {
       },
       "result": {
         "household": "La familia recibe de la Seguridad Social",
-<<<<<<< HEAD
-        "mother": "La madre, en {{days}} días",
-        "father": "El padre, en {{days}} días",
-=======
         "mother": "La madre, {{days}} días pagados",
         "father": "El padre, {{days}} días pagados",
->>>>>>> feat/parental-leave-income
         "days": "Días de permiso",
         "daysValue": "{{days}} días",
         "lowestChange": "Menor variación, mes {{month}}",
@@ -7376,22 +7313,6 @@ self.__WM_TRANSLATIONS__.es = {
         "monthLabel": "Mes {{month}}",
         "daysLabel": "días {{from}}–{{to}}",
         "payLine": "+ {{amount}} de sueldo",
-<<<<<<< HEAD
-        "tableNote": "La columna de cada progenitor es lo que le paga la Seguridad Social ese mes, más el sueldo de los días en que ya trabaja. La columna de la familia suma las dos, y la última compara ese total con el ingreso normal del hogar. Importes en euros enteros.",
-        "benefitNote": "El día es {{motherDaily}} para la madre y {{fatherDaily}} para el padre: el porcentaje de la modalidad sobre la remuneración de referencia, y el 100% en el periodo exclusivo del padre.",
-        "capped": "La remuneración por encima de 12 veces el indexante de apoyos sociales ({{ceiling}} al mes) no se registra en la Seguridad Social, así que la remuneración de referencia queda limitada a ese valor.",
-        "floor": "Ningún día paga menos del 80% de un treintavo del indexante, {{minimum}}: se aplicó el mínimo.",
-        "social": "En el subsidio social parental el día es una parte del indexante de apoyos sociales, {{amount}} en esta modalidad, sea cual sea el sueldo.",
-        "partTime": "Los 30 días después del día 120 se toman a tiempo parcial: 60 medios días a la mitad del valor diario, con la otra mitad de cada día trabajada y pagada como siempre.",
-        "multiple": "{{days}} días del permiso son del nacimiento múltiple: 30 días por cada niño además del primero, pagados al 100%.",
-        "estimate": "Una estimación para planificar. La Seguridad Social calcula el importe real a partir de las remuneraciones registradas de cada progenitor."
-      },
-      "guide": {
-        "exampleTitle": "Ejemplo",
-        "example": "Una familia elige la modalidad {{arrangement}}: {{days}} días de permiso. La madre gana {{motherDaily}} al día y toma {{motherDays}} días, {{motherTotal}} en total; el padre toma sus {{fatherDays}} días por {{fatherTotal}}. La familia recibe {{household}} de la Seguridad Social, frente a {{normal}} en un mes normal, y la menor variación es {{lowestChange}} en el mes {{lowestMonth}}.",
-        "gridCaption": "Los dos progenitores, la familia y el mes que menos cambia",
-        "figureDays": "Los días de la madre",
-=======
         "tableNote": "Cada mes del cuadro son 30 días del propio permiso —del 1 al 30, del 31 al 60 y así—, no un mes de calendario: la estimación no tiene fecha de inicio. La columna de cada progenitor es el subsidio de esos días más el sueldo de los días en que ya trabaja; la columna de la familia suma las dos, y la última compara ese total con el ingreso normal del hogar. Un permiso que cruce el 31 de diciembre de 2026 se calcula con las reglas de 2026 hasta el final. Importes en euros enteros.",
         "benefitNote": "El día de la madre es {{motherDaily}}: el porcentaje de la modalidad sobre su remuneración de referencia. El padre cobra el 100% en sus 28 + 7 días exclusivos, {{fatherDaily}} al día, y los días compartidos pagan el porcentaje de la modalidad sobre su remuneración. Los días que añade cada niño además del primero pagan el 100%, {{motherFullDaily}} al día para la madre, que los toma en esta estimación. Un día a tiempo parcial paga la mitad.",
         "floor": "Ningún día paga menos del 80% de un treintavo del indexante, {{minimum}}: se aplicó el mínimo.",
@@ -7406,7 +7327,6 @@ self.__WM_TRANSLATIONS__.es = {
         "example": "Una familia elige la modalidad {{arrangement}}: {{days}} días de permiso. La madre recibe {{motherDaily}} al día en {{motherDays}} días pagados, {{motherTotal}} en total; el padre {{fatherDays}} días pagados por {{fatherTotal}}. La familia recibe {{household}} de la Seguridad Social, frente a {{normal}} en un mes normal, y la menor variación es {{lowestChange}} en el mes {{lowestMonth}}.",
         "gridCaption": "Los dos progenitores, la familia y el mes que menos cambia",
         "figureDays": "Los días pagados de la madre",
->>>>>>> feat/parental-leave-income
         "figureRate": "El porcentaje de su día",
         "figureMotherTotal": "Su subsidio",
         "figureFatherTotal": "El subsidio del padre",
@@ -7420,37 +7340,11 @@ self.__WM_TRANSLATIONS__.es = {
         "formulaReference": "Remuneración de referencia mensual",
         "formulaRate": "Porcentaje de la modalidad",
         "formulaHousehold": "Subsidio de la familia",
-<<<<<<< HEAD
-        "formulaMotherDays": "Los días de la madre",
-        "formulaFatherDays": "Los días del padre",
-        "formulaFatherDaily": "El día del padre",
-=======
->>>>>>> feat/parental-leave-income
         "methodDailyTerm": "El día",
         "methodDaily": "La remuneración de referencia dividida por 30 da el día al que se aplica el porcentaje (Decreto-Ley 91/2009, artículo 28: los 6 meses más antiguos de los 8 anteriores, sobre 180 días).",
         "methodRateTerm": "El porcentaje",
         "methodRate": "Viene de la modalidad (artículo 30): 120 días al 100%, 150 al 80%, 150 compartidos al 100%, 180 compartidos con 30 días cada uno al 83%, y 180 con 60 días del padre al 90%. Sus 28 + 7 días exclusivos pagan siempre el 100% (artículo 31).",
         "methodDaysTerm": "Quién toma qué días",
-<<<<<<< HEAD
-        "methodDays": "La madre toma sus 42 días después del parto; el padre sus 28 días obligatorios, 7 de ellos seguidos justo después del nacimiento, más 7 facultativos, todos dentro de los primeros 42 días de ella. El resto, y los 30 días que añade el reparto, son de quien los toma, y la tabla sigue el reparto que cada modalidad exige.",
-        "methodHouseholdTerm": "El subsidio de la familia",
-        "methodHousehold": "Los días de cada progenitor a su valor diario, sumados. Cada niño además del primero añade 30 días al 100% y 2 días a cada uno de los periodos del padre.",
-        "methodChangeTerm": "La variación",
-        "methodChange": "El subsidio del mes más el sueldo de quien ya trabaja (o la mitad en la ventana de tiempo parcial), frente a lo que la familia cobra en un mes normal. Una variación positiva significa que el subsidio paga más que el sueldo neto al que sustituye.",
-        "methodCeilingTerm": "El límite máximo",
-        "methodCeiling": "La base de cotización no pasa de 12 veces el indexante (Ley 110/2009, artículo 66), {{ceiling}} al mes en 2026, así que un sueldo mayor no aumenta la remuneración de referencia.",
-        "methodFloorTerm": "El mínimo",
-        "methodFloor": "Ningún día del régimen general paga menos del 80% de un treintavo del indexante (artículo 38), {{minimum}} en 2026.",
-        "methodSocialTerm": "El otro escalón",
-        "methodSocial": "Quien no tiene derecho contributivo y pasa la condición de recursos recibe el subsidio social parental, una parte de un treintavo del indexante en vez del sueldo (artículo 57): 80% en los 120 días, 64% en los 150, 80% compartido y 66% en los 180.",
-        "methodPartTimeTerm": "Tiempo parcial después del día 120",
-        "methodPartTime": "Los días después del día 120 pueden tomarse con trabajo a tiempo parcial: 30 días de permiso pasan a 60 medios días, cada uno pagado a la mitad (artículo 30, n.º 2), así que el permiso dura 30 días más y la mitad trabajada se paga como siempre.",
-        "scopeTitle": "Qué cubre esto",
-        "scopeSupportedTerm": "Cubierto",
-        "scopeSupportedBody": "El permiso inicial de 120, 150 y 180 días y el reparto que exige cada uno; los 42 días de la madre y los 28 + 7 del padre; los 30 días que añade cada niño además del primero; los porcentajes y el límite máximo del régimen general y los importes del subsidio social; la ventana de tiempo parcial después del día 120. Reglas de 2026, comprobadas el {{reviewed}}.",
-        "scopeUnsupportedTerm": "No cubierto",
-        "scopeUnsupportedBody": "El complemento de la empresa (algunos convenios colectivos pagan la diferencia hasta el sueldo completo), los impuestos, el aumento del 2% para quien vive en las regiones autónomas, los días extra por nacimiento prematuro u hospitalización, los permisos complementario y ampliado, la adopción, el subsidio cuando un progenitor no puede tomar el permiso, la condición de recursos del subsidio social, y el cambio de 2026 a 180 días al 100%, que se aplica a los permisos que empiecen a partir del 1 de enero de 2027.",
-=======
         "methodDays": "La madre toma sus 42 días después del parto y el padre sus 28 días obligatorios, 7 de ellos seguidos justo después del nacimiento, más 7 facultativos, todos dentro de los primeros 42 días de ella: por eso los días pagados de los dos suman más que el permiso. El resto, y los 30 días que añade el reparto, son de quien los toma. Los 2 días hábiles que cada niño además del primero añade a cada periodo del padre se cuentan aquí como días seguidos, y los 30 días de ese niño quedan con la madre.",
         "methodHouseholdTerm": "El subsidio de la familia",
         "methodHousehold": "Es la suma de las filas del cuadro: el subsidio de cada mes, que ya reúne los días de cada progenitor a las tasas que les corresponden.",
@@ -7467,28 +7361,21 @@ self.__WM_TRANSLATIONS__.es = {
         "scopeSupportedBody": "El permiso inicial de 120, 150 y 180 días y el reparto que exige cada uno; los 42 días de la madre y los 28 + 7 del padre; los 30 días que añade cada niño además del primero; los porcentajes del régimen general y los importes del subsidio social; la ventana de tiempo parcial después del día 120. La tabla cuenta meses de 30 días del propio permiso, del día 1 al 30 y así, sin fecha de inicio, y un permiso que cruce el 31 de diciembre de 2026 se calcula con las reglas de 2026 hasta el final. Reglas de 2026, comprobadas el {{reviewed}}.",
         "scopeUnsupportedTerm": "No cubierto",
         "scopeUnsupportedBody": "El complemento de la empresa (algunos convenios colectivos pagan la diferencia hasta el sueldo completo), los impuestos, el aumento del 2% para quien vive en las regiones autónomas, los días extra por nacimiento prematuro u hospitalización, los permisos complementario y ampliado, la adopción, el subsidio cuando un progenitor no puede tomar el permiso y la condición de recursos del subsidio social. Quedan fuera dos cambios: el permiso de 150 días al 100% sin reparto, 180 días con reparto y 210 días para quien cría solo, aprobado en 2026 para los permisos que empiecen a partir del 1 de enero de 2027, y la prestación social única del Decreto-Ley n.º 166/2026, que sustituye al subsidio social parental a partir del 31 de diciembre de 2026.",
->>>>>>> feat/parental-leave-income
         "sourcesTitle": "Fuentes",
         "sourceGuide": "Segurança Social: Guia Prático – Subsídio Parental Inicial (ISS 3010, v1.43, 20 de mayo de 2026)",
         "sourceCitizen": "gov.pt: Ter uma criança — permiso y subsidio parental (actualizado el 4 de septiembre de 2026)",
         "sourceLaw": "Decreto-Ley 91/2009, versión consolidada en el Diário da República: artículos 12, 13, 15, 28, 30 a 32, 38 y 57 a 59",
         "sourceAmendment": "Decreto-Ley 53/2023: la modalidad del 90% del artículo 30, párrafo e)",
-<<<<<<< HEAD
-        "sourceContribution": "Ley 110/2009 (Código dos Regimes Contributivos), artículo 66: la base de cotización no pasa de 12 veces el indexante",
-        "reviewed": "Reglas y valores de 2026 revisados el {{reviewed}} en el guía de la Segurança Social, en gov.pt y en el Decreto-Ley 91/2009 consolidado."
-=======
         "reviewed": "Reglas y valores de 2026 revisados el {{reviewed}} en el guía de la Segurança Social, en gov.pt y en el Decreto-Ley 91/2009 consolidado.",
         "formulaMonth": "Mes",
         "formulaMonthRow": "Subsidio del mes",
         "methodMonthlyTerm": "El subsidio del mes",
         "methodMonthly": "El subsidio de un mes del cuadro suma los días de cada progenitor en esos 30 días, cada uno a la tasa que le corresponde: el porcentaje de la modalidad en los días de permiso de ella y en los días compartidos de él, el 100% en los 28 + 7 días exclusivos del padre y en los días del nacimiento múltiple, y la mitad en los medios días del tiempo parcial. El subsidio de la familia es la suma de las filas, y esa suma es la que muestra la fórmula.",
         "sourceReplacement": "Decreto-Ley n.º 166/2026: la prestación social única sustituye al subsidio social parental a partir del 31 de diciembre de 2026"
->>>>>>> feat/parental-leave-income
       },
       "nextStepHeadline": "Pon los meses del permiso en tu presupuesto",
       "nextStepDescription": "WonderMoney muestra qué gastas, qué ahorras y durante cuánto tiempo tus ahorros cubren un mes con menos ingresos.",
       "nextStepCta": "Planificar el permiso en el presupuesto"
-<<<<<<< HEAD
     },
     "porta65": {
       "title": "Simulador del Porta 65 Jovem",
@@ -7675,10 +7562,6 @@ self.__WM_TRANSLATIONS__.es = {
       "nextStepHeadline": "De la ayuda al presupuesto del mes",
       "nextStepDescription": "Lleva el alquiler que te queda al presupuesto familiar de WonderMoney y mira lo que sobra después de todo.",
       "nextStepCta": "Abrir el presupuesto familiar"
-=======
->>>>>>> feat/parental-leave-income
-=======
->>>>>>> feat/childcare-costs
     }
   },
   "resources": {

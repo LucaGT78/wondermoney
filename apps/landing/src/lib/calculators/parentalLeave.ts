@@ -20,8 +20,6 @@
  *   15 consecutive days after the mother's 42 — adds 30 consecutive days (art. 12 n.º 2), so
  *   120 becomes 150 and 150 becomes 180.
  * - Each child beyond the first in a multiple birth adds 30 days (art. 12 n.º 3), always at 100%
- *   of the reference remuneration (art. 32), and adds 2 days to each of the father's two
- *   periods (art. 15 n.º 2).
  *   of the reference remuneration (art. 32), and adds 2 working days to each of the father's two
  *   periods (art. 15 n.º 2; the Segurança Social guide words them "dois dias úteis", and the model
  *   counts them as consecutive days). Here the mother takes the whole 30-day increase.
@@ -32,11 +30,6 @@
  *   https://files.diariodarepublica.pt/1s/2023/07/12900/0000600029.pdf).
  * - The reference remuneration (RR) is the pay registered in the 6 oldest of the 8 months before
  *   the leave over 180 days, without the holiday and Christmas allowances (art. 28), so a steady
- *   month's pay is a 30th of it a day. It cannot go above the ceiling of the contribution base,
- *   12 times the social support index (IAS) — Código dos Regimes Contributivos, aprovado pela Lei
- *   n.º 110/2009, art. 66 n.º 1,
- *   https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2009-34514575 — which in 2026 is
- *   6 445,56 euros a month.
  *   month's pay is a 30th of it a day. The article sets no ceiling on it: art. 38 gives only a
  *   minimum, and the contribution base's 12 IAS ceiling (Lei n.º 110/2009, art. 66) caps what is
  *   contributed on, not the remunerations art. 28 averages, so the model applies none.
@@ -44,7 +37,6 @@
  *   14,32 euros in 2026 with the IAS of 537,13 euros (Portaria n.º 480-A/2025/1, de 30 de
  *   dezembro).
  * - After day 120 the remaining days may be taken with part-time work, half of each day as leave
- *   and half worked; each of those days pays half the daily amount (art. 30 n.º 2).
  *   and half worked; each of those days pays half the daily amount (art. 30 n.º 2), so the window
  *   is every day of the leave after day 120 — the days a multiple birth adds included — and the
  *   leave lasts 30 days longer for every 30 of them.
@@ -52,7 +44,6 @@
  *   paid to whoever has no contributory entitlement and passes the means test, and its amounts are
  *   fractions of a 30th of the IAS instead of the RR (art. 57): 80% for the 120 days, 64% for the
  *   150, 80% for the 150 shared and 66% for the 180 shared; 80% of the father's exclusive period
- *   (art. 58) and 80% of the days of a multiple birth (art. 59).
  *   (art. 58) and 80% of the days of a multiple birth (art. 59). Art. 57 has no alínea for the
  *   180 days of the 90% arrangement, so the model reads that case by analogy from alínea d).
  *   Decreto-Lei n.º 166/2026 replaces the social parental subsidy by the prestação social única
@@ -63,9 +54,6 @@
  * n.º 7/2016), the increase for a premature birth or a hospital stay (art. 12 n.ºs 5 and 6), the
  * complementary and extended leaves, adoption and civil godparenthood, the parental subsidy when
  * one parent cannot take the leave, the means test of the social subsidy and the days of leave
- * taken before the birth. The 2026 Parliament change that widens the leave to 180 days paid at
- * 100% applies to leave starting on or after 1 January 2027, so it is not the 2026 rule modelled
- * here.
  * taken before the birth. The change approved in 2026 — 150 days at 100% without sharing, 180 days
  * when the parents share the leave and 210 days for a single parent — applies to leave starting on
  * or after 1 January 2027, so it is not the 2026 rule modelled here, and neither is the prestação
@@ -145,8 +133,6 @@ export const PARENTAL_LEAVE_RULES_2026 = {
 	iasCents: 53_713,
 	/** DL 91/2009 art. 38 n.º 1: no day of the general regime pays less than 80% of a 30th of the IAS. */
 	minimumDailyIasBp: 8_000,
-	/** Lei n.º 110/2009 art. 66 n.º 1: the contribution base stops at 12 times the IAS. */
-	referenceCeilingIas: 12,
 	/** DL 91/2009 art. 13: 42 consecutive days for the mother, after the birth. */
 	motherCompulsoryDays: 42,
 	/** DL 91/2009 art. 15 n.º 1, alínea a): 28 compulsory days for the father. */
@@ -161,10 +147,6 @@ export const PARENTAL_LEAVE_RULES_2026 = {
 	partTimeShareBp: 5_000,
 	/** Days of a licence month, the unit of the result's table. */
 	daysPerMonth: 30,
-	/** The first day whose leave may be taken with part-time work (art. 30 n.º 2 counts the first 120). */
-	partTimeFromDay: 121,
-	/** Days the part-time window covers: the 30 days from day 121 to day 150. */
-	partTimeWindowDays: 30,
 	/**
 	 * The first day whose leave may be taken with part-time work: art. 30 n.º 2 counts the first 120
 	 * days, so every day from here to the end of the leave may be half a day of leave and half work.
@@ -183,8 +165,6 @@ export const PARENTAL_LEAVE_SOURCES = {
 	law: "https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2009-70157403",
 	/** Decreto-Lei n.º 53/2023, which added the 90% arrangement (art. 5.º). */
 	amendment: "https://files.diariodarepublica.pt/1s/2023/07/12900/0000600029.pdf",
-	/** Código dos Regimes Contributivos (Lei n.º 110/2009), art. 66: the 12 IAS ceiling. */
-	contributionBase: "https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2009-34514575",
 	/** Decreto-Lei n.º 166/2026, which replaces the social parental subsidy from 31 December 2026. */
 	socialReplacement: "https://diariodarepublica.pt/dr/detalhe/decreto-lei/166-2026-1156670556",
 } as const;
@@ -303,21 +283,6 @@ export interface ParentalLeaveMonth {
 /** One parent's side of the estimate. */
 export interface ParentalLeaveParentResult {
 	readonly regime: ParentalLeaveRegime;
-	/** The pay the reference remuneration is computed from, in cents, capped at 12 IAS. */
-	readonly referenceCents: number;
-	/** What was entered, in cents, so the page can say when the ceiling applied. */
-	readonly enteredReferenceCents: number;
-	readonly capped: boolean;
-	/**
-	 * The day of the arrangement's rate for the mother, and of 100% for the father's exclusive
-	 * period, which the page shows beside the parent's total.
-	 */
-	readonly dailyCents: number;
-	readonly leaveDays: number;
-	readonly partTimeDays: number;
-	readonly benefitCents: number;
-	/** The monthly pay the 12 IAS ceiling allows, in cents. */
-	readonly ceilingCents: number;
 	/** The reference remuneration the days are paid on, in cents: the 6/180 average of art. 28. */
 	readonly referenceCents: number;
 	/**
@@ -338,8 +303,6 @@ export interface ParentalLeaveParentResult {
 export interface ParentalLeaveResult {
 	readonly arrangement: ParentalLeaveArrangement;
 	readonly flexibility: ParentalLeaveFlexibility;
-	/** Whether the arrangement has days after day 120 to take with part-time work. */
-	readonly partTimeAvailable: boolean;
 	/** Whether the leave runs past day 120, so part of it may be taken with part-time work. */
 	readonly partTimeAvailable: boolean;
 	/** The leave's days after day 120: every one of them may be halved (art. 30 n.º 2). */
@@ -393,7 +356,6 @@ export function computeParentalLeave(
 	const rules = PARENTAL_LEAVE_RULES_2026;
 	const perMonth = rules.daysPerMonth;
 
-	const ceilingCents = rules.referenceCeilingIas * rules.iasCents;
 	const minimumDailyCents = Math.round((rules.iasCents * rules.minimumDailyIasBp) / 10_000 / perMonth);
 	const iasDaily = rules.iasCents / perMonth;
 
@@ -401,7 +363,6 @@ export function computeParentalLeave(
 		parent === "mother" ? input.motherRegime : input.fatherRegime;
 	const netOf = (parent: ParentalLeaveParent) => toCents(parent === "mother" ? input.motherNet : input.fatherNet);
 	const referenceOf = (parent: ParentalLeaveParent) =>
-		Math.min(toCents(parent === "mother" ? input.motherReference : input.fatherReference), ceilingCents);
 		toCents(parent === "mother" ? input.motherReference : input.fatherReference);
 
 	/** One day of a parent, in cents: the social tier's fraction of the IAS, or the RR's. */
@@ -447,14 +408,6 @@ export function computeParentalLeave(
 		dayCount += multipleDays;
 	}
 
-	const fullLeave = Math.min(arrangement.days, dayCount);
-	const partTimeAvailable = fullLeave > rules.partTimeFromDay - 1;
-	const partTime = partTimeAvailable && input.flexibility === "partTime";
-	let days = timeline;
-	if (partTime) {
-		// The 30 days from day 121 become 60 half-days, so the leave grows by 30 calendar days.
-		const from = rules.partTimeFromDay - 1;
-		const to = Math.min(from + rules.partTimeWindowDays, dayCount);
 	const partTimeWindowDays = Math.max(dayCount - (rules.partTimeFromDay - 1), 0);
 	const partTimeAvailable = partTimeWindowDays > 0;
 	const partTime = partTimeAvailable && input.flexibility === "partTime";
@@ -525,17 +478,6 @@ export function computeParentalLeave(
 	const parentResult = (parent: ParentalLeaveParent): ParentalLeaveParentResult => ({
 		regime: regimeOf(parent),
 		referenceCents: referenceOf(parent),
-		enteredReferenceCents:
-			regimeOf(parent) === "general"
-				? toCents(parent === "mother" ? input.motherReference : input.fatherReference)
-				: 0,
-		capped: regimeOf(parent) === "general" && toCents(parent === "mother" ? input.motherReference : input.fatherReference) > ceilingCents,
-		// The mother's day of the arrangement, or the father's day of his exclusive period.
-		dailyCents: dailyFor(parent, parent === "mother" ? arrangementDay : ownDay),
-		leaveDays: totals[parent].leaveDays,
-		partTimeDays: totals[parent].partTimeDays,
-		benefitCents: totals[parent].benefitCents,
-		ceilingCents,
 		arrangementDailyCents: dailyFor(parent, arrangementDay),
 		fullDailyCents: dailyFor(parent, ownDay),
 		leaveDays: totals[parent].leaveDays,

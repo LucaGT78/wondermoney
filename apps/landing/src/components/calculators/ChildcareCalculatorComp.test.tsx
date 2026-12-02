@@ -26,8 +26,6 @@ it("shows the example: a private creche, a mid-month start and the age limit ins
   // 208,93 € for 13 of February's 28 days, 450,00 € in March, 165,00 € for 11 of April's 30.
   expect(screen.getByText("€823.93")).toBeTruthy();
   expect(screen.getByText("€68.66")).toBeTruthy();
-  expect(screen.getByText("Billed for 13 of its 28 days")).toBeTruthy();
-  expect(screen.getByText("Billed for 11 of its 30 days")).toBeTruthy();
   expect(screen.getByText("Billed for 13 of the month's 28 days")).toBeTruthy();
   expect(screen.getByText("Billed for 11 of the month's 30 days")).toBeTruthy();
   expect(screen.getByText(/This creche is not in the programme/)).toBeTruthy();
@@ -61,7 +59,6 @@ it("bills the whole month when the creche does", () => {
 
   // February and April are billed whole: 450,00 € × 3 months.
   expect(screen.getByText("€1,350.00")).toBeTruthy();
-  expect(screen.queryByText("Billed for 13 of its 28 days")).toBeNull();
   expect(screen.queryByText("Billed for 13 of the month's 28 days")).toBeNull();
 });
 

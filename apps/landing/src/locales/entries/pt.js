@@ -507,7 +507,7 @@ self.__WM_TRANSLATIONS__.pt = {
     "microcopy": "Gratuito e open source"
   },
   "tools": {
-    "familyAllowance":     {
+    "familyAllowance": {
       "title": "Simulador do abono de família",
       "shortName": "Abono de família",
       "subtitle": "Calcula o escalão do abono de família a partir dos rendimentos e da composição do teu agregado e vê o que cada criança traz por mês e por ano.",
@@ -7121,16 +7121,13 @@ self.__WM_TRANSLATIONS__.pt = {
         "sourceArt83a": "CIRS, artigo 83.º-A: pensões de alimentos",
         "sourceArt84": "CIRS, artigo 84.º: encargos com lares",
         "sourceIas": "Portaria n.º 480-A/2025/1: IAS de 2026 (537,13 €)",
-        "reviewed": "Regras e valores revistos a 1 de dezembro de 2026 no Portal das Finanças e no Diário da República."
+        "reviewed": "Regras e valores revistos a 1 de dezembro de 2026 no Portal das Finanças e no Diário da República.",
+        "unsupportedJoint": "A tributação conjunta e o quociente familiar: a estimativa é de um titular que entrega sozinho."
       },
       "nextStepHeadline": "Do IRS ao teu orçamento",
       "nextStepDescription": "Seja reembolso ou imposto a pagar, a WonderMoney mostra o que isso vale por mês e ajuda-te a planear o resto do ano.",
       "nextStepCta": "Planeia o IRS no teu orçamento"
     },
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> feat/childcare-costs
     "childcare": {
       "title": "Simulador do custo da creche",
       "shortName": "Custo da creche",
@@ -7152,19 +7149,11 @@ self.__WM_TRANSLATIONS__.pt = {
         "quote": "O valor mensal que a creche pediu, antes de qualquer apoio. Deixa de fora as fraldas, o transporte e as atividades opcionais.",
         "coverage": "Uma creche abrangida é uma creche da rede solidária com acordo de cooperação, ou uma creche privada da bolsa de creches aderentes.",
         "birthDate": "Decide o limite de idade e o teste de rendimentos: uma criança nascida a partir de 1 de setembro de 2021 está abrangida, seja qual for o rendimento do agregado.",
-<<<<<<< HEAD
-        "startDate": "O primeiro dia de frequência, em {{year}}. Um início a meio do mês é cobrado pelos dias de frequência.",
-        "partMonth": "A lei não fixa regra para um mês incompleto: a creche cobra os dias de frequência ou o mês inteiro.",
-        "income": "O rendimento do agregado por mês, já depois dos impostos que o formam, até {{incomeLimit}}.",
-        "householdSize": "As pessoas que partilham o rendimento, até {{people}}: o teste de rendimentos divide-o por elas.",
-        "housing": "A renda ou a prestação da casa por mês, que o teste de rendimentos desconta até ao salário mínimo ({{rmmg}})."
-=======
         "startDate": "O primeiro dia de frequência, em {{year}}. Um início a meio do mês é cobrado pelos dias de frequência, e os doze meses contam-se a partir do mês em que a creche começa.",
         "partMonth": "A lei não fixa regra para um mês incompleto: a creche cobra os dias de frequência ou o mês inteiro.",
         "income": "O rendimento do agregado por mês, já depois dos impostos que o formam, até {{incomeLimit}}.",
         "householdSize": "As pessoas que partilham o rendimento, até {{people}}: o teste de rendimentos divide-o por elas.",
         "housing": "A renda ou a prestação da casa por mês. A estimativa desconta-a até ao salário mínimo ({{rmmg}}) e nunca mais do que o rendimento que indicas."
->>>>>>> feat/childcare-costs
       },
       "coverageOptions": {
         "programme": "Sim, está no programa",
@@ -7187,15 +7176,9 @@ self.__WM_TRANSLATIONS__.pt = {
       },
       "result": {
         "monthly": "Pagas por mês",
-<<<<<<< HEAD
-        "support": "O que o apoio te poupa por mês",
-        "yearTotal": "No primeiro ano, {{year}}",
-        "yearAverage": "Média por mês em {{year}}",
-=======
         "support": "O que poupas por mês",
         "yearTotal": "No primeiro ano de creche, de {{from}} a {{to}}",
         "yearAverage": "Média por mês nesse primeiro ano",
->>>>>>> feat/childcare-costs
         "escalao": "Escalão de rendimento",
         "escaloes": {
           "1": "1.º escalão",
@@ -7208,35 +7191,19 @@ self.__WM_TRANSLATIONS__.pt = {
         "familyShare": "Comparticipação familiar no teu escalão",
         "eligibilityTitle": "Tens direito?",
         "eligibility": {
-<<<<<<< HEAD
-          "bornFrom2021": "A criança nasceu a partir de 1 de setembro de 2021, por isso o programa de creche gratuita cobre a mensalidade toda, seja qual for o rendimento do agregado (Portaria n.º 198/2022, artigo 2.º).",
-          "incomeBand": "A criança nasceu antes de 1 de setembro de 2021 e o agregado está num dos dois primeiros escalões de rendimento, por isso o programa cobre a mensalidade toda.",
-          "incomeTooHigh": "A criança nasceu antes de 1 de setembro de 2021 e o agregado está no {{escalao}}, por isso pagas a comparticipação familiar de {{cf}} por mês e não a mensalidade toda.",
-=======
           "bornFrom2021": "A criança nasceu a partir de 1 de setembro de 2021, por isso o programa de creche gratuita cobre a mensalidade toda, seja qual for o rendimento do agregado (Portaria n.º 198/2022, artigo 2.º). A creche recebe crianças até aos {{ageLimit}} anos, por isso qualquer criança numa creche hoje nasceu depois dessa data: o teste de rendimentos não decide nada.",
->>>>>>> feat/childcare-costs
           "noAgreement": "Esta creche não está no programa, por isso pagas o que ela pede: o apoio não acompanha a criança para uma creche fora dele."
         },
         "inCoveredCreche": "Numa creche abrangida, este agregado pagaria {{covered}} por mês em vez de {{quoted}}.",
         "coveredMonthly": "Numa creche abrangida",
-<<<<<<< HEAD
-        "monthsTitle": "Os doze meses de {{year}}",
-        "monthPartial": "Cobrado por {{days}} dos {{total}} dias",
-        "assumptions": "A estimativa pega em {{income}} por mês, desconta {{deductible}} de habitação e divide por {{people}} pessoas: {{rc}} por pessoa. Aplica a percentagem do escalão e acaba a creche em {{ageLimitMonth}}, a idade até à qual a resposta recebe crianças, arredondando cada mês ao cêntimo.",
-=======
         "monthsTitle": "Os doze meses da creche",
         "monthPartial": "Cobrado por {{days}} dos {{total}} dias do mês",
         "assumptions": "A estimativa parte de {{income}} por mês, desconta {{deductible}} de renda ou prestação — nunca mais do que o rendimento nem do que o salário mínimo — e divide o resto por {{people}} pessoas: {{rc}} por pessoa. Aplica depois a percentagem do escalão e acaba a creche em {{ageLimitMonth}}, o mês em que a criança faz os {{ageLimit}} anos. Cada mês é arredondado ao cêntimo.",
->>>>>>> feat/childcare-costs
         "coverage": "Estimativa para a mensalidade da creche, com as tabelas da comparticipação familiar de 2026 e os {{stateValue}} por mês que o Estado paga por uma vaga gratuita. Não é aconselhamento fiscal nem jurídico."
       },
       "guide": {
         "exampleTitle": "Exemplo prático",
-<<<<<<< HEAD
-        "example": "A creche pede {{quoted}} por mês e a criança começa em {{startMonth}}: {{firstMonthCost}} pelos {{firstMonthDays}} dos {{firstMonthDaysInMonth}} dias desse mês. A partir do mês seguinte a mensalidade é {{monthly}} e acaba em {{ageLimitMonth}}, o mês do terceiro aniversário. Ao longo de {{year}} a mensalidade soma {{total}} — uma média de {{average}} por mês — e o apoio poupa-te {{support}} por mês.",
-=======
         "example": "A creche pede {{quoted}} por mês e a criança começa em {{startMonth}}: {{firstMonthCost}} pelos {{firstMonthDays}} dos {{firstMonthDaysInMonth}} dias desse mês. A partir do mês seguinte a mensalidade é {{monthly}} e acaba em {{ageLimitMonth}}, o mês do terceiro aniversário. No primeiro ano de creche, de {{from}} a {{to}}, a mensalidade soma {{total}} — uma média de {{average}} por mês — e o apoio poupa-te {{support}} por mês.",
->>>>>>> feat/childcare-costs
         "breakdownCaption": "O que pagas, o que o apoio te poupa, a comparticipação familiar do teu escalão e o que uma creche abrangida te cobraria.",
         "methodTitle": "Como se calcula",
         "formulasLabel": "Fórmulas",
@@ -7249,21 +7216,12 @@ self.__WM_TRANSLATIONS__.pt = {
           "ageLimit": "Limite de idade"
         },
         "method": {
-<<<<<<< HEAD
-          "perCapita": "O rendimento do agregado menos as despesas fixas, dividido pelas pessoas que o partilham: {{income}} menos {{deductible}}, a dividir por {{people}}, dá {{rc}} por pessoa. As despesas que a regra desconta são os impostos que formam o rendimento líquido, a renda ou a prestação da casa, os transportes e a saúde; a estimativa parte do rendimento já líquido, desconta a renda que indicas e limita esse desconto ao salário mínimo ({{rmmg}}).",
-          "band": "O limite de cada escalão é uma fatia do salário mínimo: até 30 %, 50 %, 70 %, 100 % e 150 % dele, e um sexto escalão aberto acima. Com {{rc}} por pessoa, este agregado fica no {{escalao}}.",
-          "familyShare": "A percentagem da creche aplica-se ao rendimento per capita: {{cf}} por mês no teu escalão. As percentagens da tabela, que o regulamento de cada creche pode fixar de outra forma, são 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % e 35 %, e a comparticipação nunca passa da mensalidade da própria creche (n.os 11.1.1 e 11.1.2 do Regulamento anexo à Portaria n.º 196-A/2015).",
-          "free": "Desde 1 de setembro de 2021 o programa cobre todas as crianças nascidas a partir dessa data, seja qual for o rendimento do agregado, nas creches da rede solidária e nas privadas que aderiram à bolsa de creches aderentes; uma criança nascida antes só está abrangida nos dois primeiros escalões. O Estado paga à creche {{stateValue}} por mês por uma vaga gratuita, e a família não paga nada da mensalidade: só as atividades opcionais, as fraldas, as fardas, o transporte e uma caução de, no máximo, 25 euros.",
-          "months": "O primeiro ano são os doze meses do ano civil em que a creche começa: nada antes do primeiro dia, os dias de frequência num mês incompleto quando a creche os cobra, e a mensalidade inteira a partir daí. O total do ano soma esses meses e a média divide-o por doze.",
-          "ageLimit": "A creche recebe crianças até aos 3 anos, por isso a estimativa termina a frequência em {{ageLimitMonth}} e conta esse mês até ao dia anterior ao aniversário. Uma creche que fique com a criança até ao fim desse ano letivo cobra a mesma mensalidade pelos meses a mais."
-=======
           "perCapita": "O rendimento do agregado menos as despesas fixas, dividido pelas pessoas que o partilham: {{income}} menos {{deductible}}, a dividir por {{people}}, dá {{rc}} por pessoa. As despesas que a regra desconta são os impostos que formam o rendimento líquido, a renda ou a prestação da casa, os transportes e a saúde; a estimativa parte do rendimento já líquido, desconta a renda que indicas e não desconta mais do que o rendimento nem do que o salário mínimo ({{rmmg}}).",
           "band": "O limite de cada escalão é uma fatia do salário mínimo: até 30 %, 50 %, 70 %, 100 % e 150 % dele, e um sexto escalão aberto acima. Com {{rc}} por pessoa, este agregado fica no {{escalao}}.",
           "familyShare": "A percentagem da creche aplica-se ao rendimento per capita: {{cf}} por mês no teu escalão. As percentagens da tabela, que o regulamento de cada creche pode fixar de outra forma, são 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % e 35 %. A estimativa nunca cobra mais do que a mensalidade da própria creche.",
           "free": "Desde 1 de setembro de 2021 o programa cobre todas as crianças nascidas a partir dessa data, seja qual for o rendimento do agregado, nas creches da rede solidária e nas privadas que aderiram à bolsa de creches aderentes; uma criança nascida antes só está abrangida nos dois primeiros escalões. O Estado paga à creche {{stateValue}} por mês por uma vaga gratuita e a família não paga nada da mensalidade. Na rede solidária, a Portaria n.º 198/2022 deixa de fora apenas as atividades opcionais e as fardas; nas creches privadas aderentes, a Portaria n.º 305/2022 deixa de fora também as fraldas, o transporte e uma caução de, no máximo, 25 euros.",
           "months": "O primeiro ano são os doze meses contados a partir do mês em que a creche começa, e não o ano civil: nada antes do primeiro dia, os dias de frequência num mês incompleto quando a creche os cobra, e a mensalidade inteira a partir daí. Um mês incompleto divide a mensalidade pelos dias do calendário do mês. O total soma esses doze meses e a média divide-o por doze.",
           "ageLimit": "A creche recebe crianças até aos 3 anos, por isso a estimativa termina a frequência em {{ageLimitMonth}} e conta esse mês até ao dia anterior ao aniversário."
->>>>>>> feat/childcare-costs
         },
         "scopeTitle": "O que a estimativa cobre",
         "scopeSupportedTerm": "Coberto",
@@ -7271,11 +7229,7 @@ self.__WM_TRANSLATIONS__.pt = {
         "scopeUnsupportedTerm": "Fora da estimativa",
         "scopeUnsupportedBody": "A dedução no IRS das despesas de educação, a redução para um segundo filho na mesma creche, as percentagens do regulamento de cada creche, as refeições e os extras que ela cobra, a caução, o transporte, as fraldas, os regimes regionais dos Açores e da Madeira e a lista de espera. Não é aconselhamento fiscal nem jurídico.",
         "incomeTestTitle": "O teste de rendimentos",
-<<<<<<< HEAD
-        "incomeTest": "Só decide alguma coisa para uma criança nascida antes de 1 de setembro de 2021. A creche recebe crianças até aos 3 anos, por isso qualquer criança numa creche hoje nasceu depois dessa data e não paga nada numa creche abrangida. Os escalões continuam a dizer quanto é que uma creche abrangida cobra a um agregado que o teste abrangia, e a estimativa mostra o preço de uma creche privada ao lado deles.",
-=======
         "incomeTest": "Só decide alguma coisa para uma criança nascida antes de 1 de setembro de 2021. A creche recebe crianças até aos 3 anos, por isso qualquer criança numa creche hoje nasceu depois dessa data e não paga nada numa creche abrangida. O escalão continua a calcular-se porque é ele que fixa a comparticipação familiar que uma creche fora do programa cobraria, e a estimativa mostra-a ao lado do preço que a creche pede.",
->>>>>>> feat/childcare-costs
         "sourcesTitle": "Fontes",
         "sourceGratuitude": "Portaria n.º 198/2022: a creche gratuita e o que ela cobre",
         "sourceAdherent": "Portaria n.º 305/2022: as creches privadas e a bolsa de creches aderentes",
@@ -7291,10 +7245,7 @@ self.__WM_TRANSLATIONS__.pt = {
       "nextStepHeadline": "Da creche para o orçamento do mês",
       "nextStepDescription": "Leva o custo líquido ao orçamento familiar da WonderMoney e vê o que sobra depois de todas as despesas.",
       "nextStepCta": "Abrir o orçamento familiar"
-<<<<<<< HEAD
     },
-=======
->>>>>>> feat/parental-leave-income
     "parentalLeave": {
       "title": "Simulador de licença parental 2026 (subsídio parental inicial)",
       "shortName": "Licença parental",
@@ -7305,24 +7256,15 @@ self.__WM_TRANSLATIONS__.pt = {
       "fields": {
         "arrangement": "Modalidade da licença e partilha",
         "children": "Crianças nascidas ao mesmo tempo",
-<<<<<<< HEAD
-        "flexibility": "Os 30 dias depois do 120.º dia",
-=======
         "flexibility": "Os dias depois do 120.º",
->>>>>>> feat/parental-leave-income
         "regime": "Proteção social",
         "reference": "Remuneração de referência mensal",
         "net": "Rendimento líquido normal por mês"
       },
       "help": {
         "arrangement": "Os 120 dias pagam 100% da remuneração de referência, os 150 dias 80%, e a partilha acrescenta 30 dias: 150 dias a 100% com 30 dias de cada progenitor, 180 dias a 83%, ou 180 dias a 90% quando o pai goza 60 dias.",
-<<<<<<< HEAD
-        "children": "Gémeos, trigémeos e mais: cada criança além da primeira acrescenta 30 dias pagos a 100% e 2 dias a cada um dos períodos do pai.",
-        "flexibility": "A partir do 121.º dia, os dias que faltam podem ser gozados com trabalho a tempo parcial: 30 dias de licença passam a 60 meios-dias, cada um pago a metade do valor diário, e trabalhas a outra metade do dia.",
-=======
         "children": "Gémeos, trigémeos e mais: cada criança além da primeira acrescenta 30 dias pagos a 100% e 2 dias úteis a cada um dos períodos do pai, que esta estimativa conta como dias seguidos.",
         "flexibility": "A partir do 121.º dia, todos os dias que faltam podem ser gozados com trabalho a tempo parcial: cada um passa a dois meios-dias, pagos a metade do valor diário, e trabalhas a outra metade do dia. A licença dura mais um dia por cada dia assim gozado.",
->>>>>>> feat/parental-leave-income
         "regime": "O regime geral paga uma percentagem da remuneração de referência. O subsídio social parental destina-se a quem não tem direito contributivo e passa a condição de recursos, e paga uma parte do indexante dos apoios sociais.",
         "reference": "A remuneração registada na Segurança Social nos 6 meses mais antigos dos 8 anteriores à licença, sem os subsídios de férias e de Natal. Com um salário estável, um mês é um trinta avos por dia.",
         "net": "O que recebes num mês normal, com que a tabela compara cada mês. Os impostos não são calculados aqui."
@@ -7358,13 +7300,8 @@ self.__WM_TRANSLATIONS__.pt = {
       },
       "result": {
         "household": "A família recebe da Segurança Social",
-<<<<<<< HEAD
-        "mother": "A mãe, em {{days}} dias",
-        "father": "O pai, em {{days}} dias",
-=======
         "mother": "A mãe, {{days}} dias pagos",
         "father": "O pai, {{days}} dias pagos",
->>>>>>> feat/parental-leave-income
         "days": "Dias de licença",
         "daysValue": "{{days}} dias",
         "lowestChange": "Menor variação, mês {{month}}",
@@ -7376,22 +7313,6 @@ self.__WM_TRANSLATIONS__.pt = {
         "monthLabel": "Mês {{month}}",
         "daysLabel": "dias {{from}}–{{to}}",
         "payLine": "+ {{amount}} de salário",
-<<<<<<< HEAD
-        "tableNote": "A coluna de cada progenitor é o que a Segurança Social lhe paga nesse mês, mais o salário dos dias em que já está a trabalhar. A coluna da família soma os dois, e a última compara esse total com o rendimento normal do agregado. Valores em euros inteiros.",
-        "benefitNote": "O dia é {{motherDaily}} para a mãe e {{fatherDaily}} para o pai: a percentagem da modalidade sobre a remuneração de referência, e 100% no período exclusivo do pai.",
-        "capped": "A remuneração acima de 12 vezes o indexante dos apoios sociais ({{ceiling}} por mês) não é registada na Segurança Social, por isso a remuneração de referência fica limitada a esse valor.",
-        "floor": "O dia não pode valer menos de 80% de um trinta avos do indexante, {{minimum}}: o mínimo foi aplicado.",
-        "social": "No subsídio social parental o dia é uma parte do indexante dos apoios sociais, {{amount}} nesta modalidade, seja qual for o salário.",
-        "partTime": "Os 30 dias depois do 120.º são gozados a tempo parcial: 60 meios-dias a metade do valor diário, com a outra metade de cada dia trabalhada e paga como habitualmente.",
-        "multiple": "{{days}} dias da licença são do nascimento múltiplo: 30 dias por cada criança além da primeira, pagos a 100%.",
-        "estimate": "Uma estimativa para planear. A Segurança Social calcula o valor real a partir das remunerações registadas de cada progenitor."
-      },
-      "guide": {
-        "exampleTitle": "Exemplo",
-        "example": "Uma família escolhe a modalidade {{arrangement}}: {{days}} dias de licença. A mãe ganha {{motherDaily}} por dia e goza {{motherDays}} dias, {{motherTotal}} no total; o pai goza {{fatherDays}} dias por {{fatherTotal}}. A família recebe {{household}} da Segurança Social, contra {{normal}} por mês normais, e a menor variação é {{lowestChange}} no mês {{lowestMonth}}.",
-        "gridCaption": "Os dois progenitores, a família e o mês que menos muda",
-        "figureDays": "Os dias da mãe",
-=======
         "tableNote": "Cada mês do quadro são 30 dias da própria licença — do 1.º ao 30.º, do 31.º ao 60.º, e por aí —, não um mês de calendário: a estimativa não tem data de início. A coluna de cada progenitor é o subsídio desses dias mais o salário dos dias em que já está a trabalhar; a coluna da família soma os dois, e a última compara esse total com o rendimento normal do agregado. Uma licença que atravesse 31 de dezembro de 2026 é calculada com as regras de 2026 até ao fim. Valores em euros inteiros.",
         "benefitNote": "O dia da mãe é {{motherDaily}}: a percentagem da modalidade sobre a remuneração de referência dela. O pai recebe 100% nos 28 + 7 dias exclusivos, {{fatherDaily}} por dia, e os dias partilhados pagam a percentagem da modalidade sobre a remuneração dele. Os dias que cada criança além da primeira acrescenta pagam 100%, {{motherFullDaily}} por dia para a mãe, que os goza nesta estimativa. Um dia a tempo parcial paga metade.",
         "floor": "O dia não pode valer menos de 80% de um trinta avos do indexante, {{minimum}}: o mínimo foi aplicado.",
@@ -7406,7 +7327,6 @@ self.__WM_TRANSLATIONS__.pt = {
         "example": "Uma família escolhe a modalidade {{arrangement}}: {{days}} dias de licença. A mãe recebe {{motherDaily}} por dia em {{motherDays}} dias pagos, {{motherTotal}} no total; o pai {{fatherDays}} dias pagos, {{fatherTotal}}. A família recebe {{household}} da Segurança Social, contra {{normal}} por mês normal, e a menor variação é {{lowestChange}} no mês {{lowestMonth}}.",
         "gridCaption": "Os dois progenitores, a família e o mês que menos muda",
         "figureDays": "Os dias pagos da mãe",
->>>>>>> feat/parental-leave-income
         "figureRate": "A percentagem do dia dela",
         "figureMotherTotal": "O subsídio dela",
         "figureFatherTotal": "O subsídio do pai",
@@ -7420,37 +7340,11 @@ self.__WM_TRANSLATIONS__.pt = {
         "formulaReference": "Remuneração de referência mensal",
         "formulaRate": "Percentagem da modalidade",
         "formulaHousehold": "Subsídio da família",
-<<<<<<< HEAD
-        "formulaMotherDays": "Os dias da mãe",
-        "formulaFatherDays": "Os dias do pai",
-        "formulaFatherDaily": "O dia do pai",
-=======
->>>>>>> feat/parental-leave-income
         "methodDailyTerm": "O dia",
         "methodDaily": "A remuneração de referência a dividir por 30 dá o dia a que se aplica a percentagem (Decreto-Lei n.º 91/2009, artigo 28.º: os 6 meses mais antigos dos 8 anteriores, sobre 180 dias).",
         "methodRateTerm": "A percentagem",
         "methodRate": "Vem da modalidade (artigo 30.º): 120 dias a 100%, 150 a 80%, 150 partilhados a 100%, 180 partilhados com 30 dias de cada um a 83%, e 180 com 60 dias do pai a 90%. Os 28 + 7 dias exclusivos dele pagam sempre 100% (artigo 31.º).",
         "methodDaysTerm": "Quem goza o quê",
-<<<<<<< HEAD
-        "methodDays": "A mãe goza os 42 dias depois do parto; o pai os 28 dias obrigatórios, 7 deles seguidos logo a seguir ao nascimento, mais 7 facultativos, todos dentro dos primeiros 42 dias dela. O resto, e os 30 dias que a partilha acrescenta, ficam com quem os goza, e a tabela segue a divisão que cada modalidade exige.",
-        "methodHouseholdTerm": "O subsídio da família",
-        "methodHousehold": "Os dias de cada progenitor ao valor diário que lhe corresponde, somados. Cada criança além da primeira acrescenta 30 dias a 100% e 2 dias a cada um dos períodos do pai.",
-        "methodChangeTerm": "A variação",
-        "methodChange": "O subsídio do mês mais o salário de quem já está a trabalhar (ou metade dele na janela de tempo parcial), comparados com o que a família recebe num mês normal. Uma variação positiva quer dizer que o subsídio paga mais do que o salário líquido que substitui.",
-        "methodCeilingTerm": "O limite máximo",
-        "methodCeiling": "A base de incidência contributiva não passa de 12 vezes o indexante (Lei n.º 110/2009, artigo 66.º), {{ceiling}} por mês em 2026, por isso um salário acima disso não aumenta a remuneração de referência.",
-        "methodFloorTerm": "O mínimo",
-        "methodFloor": "Nenhum dia do regime geral paga menos de 80% de um trinta avos do indexante (artigo 38.º), {{minimum}} em 2026.",
-        "methodSocialTerm": "O outro escalão",
-        "methodSocial": "Quem não tem direito contributivo e passa a condição de recursos recebe o subsídio social parental, uma parte de um trinta avos do indexante em vez do salário (artigo 57.º): 80% nos 120 dias, 64% nos 150, 80% na partilha e 66% nos 180.",
-        "methodPartTimeTerm": "Tempo parcial depois do 120.º dia",
-        "methodPartTime": "Os dias depois do 120.º podem ser gozados com trabalho a tempo parcial: 30 dias de licença passam a 60 meios-dias, cada um pago a metade (artigo 30.º, n.º 2), e a licença dura mais 30 dias, com o salário da metade trabalhada pago como sempre.",
-        "scopeTitle": "O que isto cobre",
-        "scopeSupportedTerm": "Coberto",
-        "scopeSupportedBody": "A licença inicial de 120, 150 e 180 dias e a partilha que cada uma exige; os 42 dias da mãe e os 28 + 7 do pai; os 30 dias que cada criança além da primeira acrescenta; as percentagens e o limite máximo do regime geral e os valores do subsídio social; a janela de tempo parcial depois do 120.º dia. Regras de 2026, confirmadas a {{reviewed}}.",
-        "scopeUnsupportedTerm": "Não coberto",
-        "scopeUnsupportedBody": "O complemento da entidade empregadora (alguns contratos coletivos pagam a diferença até ao salário completo), os impostos, o acréscimo de 2% para quem vive nas regiões autónomas, os dias extra por nascimento prematuro ou internamento, as licenças complementar e alargada, a adoção, o subsídio quando um progenitor não pode gozar a licença, a condição de recursos do subsídio social, e a alteração de 2026 para 180 dias a 100%, que se aplica às licenças que comecem a partir de 1 de janeiro de 2027.",
-=======
         "methodDays": "A mãe goza os 42 dias depois do parto e o pai os 28 dias obrigatórios, 7 deles seguidos logo a seguir ao nascimento, mais 7 facultativos, todos dentro dos primeiros 42 dias dela: por isso os dias pagos dos dois, somados, valem mais do que a licença. O resto, e os 30 dias que a partilha acrescenta, ficam com quem os goza. Os 2 dias úteis que cada criança além da primeira acrescenta a cada período do pai contam-se aqui como dias seguidos, e os 30 dias dessa criança ficam com a mãe.",
         "methodHouseholdTerm": "O subsídio da família",
         "methodHousehold": "É a soma das linhas do quadro: o subsídio de cada mês, que já junta os dias de cada progenitor às taxas que lhes correspondem.",
@@ -7467,28 +7361,21 @@ self.__WM_TRANSLATIONS__.pt = {
         "scopeSupportedBody": "A licença inicial de 120, 150 e 180 dias e a partilha que cada uma exige; os 42 dias da mãe e os 28 + 7 do pai; os 30 dias que cada criança além da primeira acrescenta; as percentagens do regime geral e os valores do subsídio social; a janela de tempo parcial depois do 120.º dia. A tabela conta meses de 30 dias da própria licença, do 1.º ao 30.º dia e por aí, sem data de início, e uma licença que atravesse 31 de dezembro de 2026 é calculada com as regras de 2026 até ao fim. Regras de 2026, confirmadas a {{reviewed}}.",
         "scopeUnsupportedTerm": "Não coberto",
         "scopeUnsupportedBody": "O complemento da entidade empregadora (alguns contratos coletivos pagam a diferença até ao salário completo), os impostos, o acréscimo de 2% para quem vive nas regiões autónomas, os dias extra por nascimento prematuro ou internamento, as licenças complementar e alargada, a adoção, o subsídio quando um progenitor não pode gozar a licença, e a condição de recursos do subsídio social. Ficam de fora duas alterações: a licença de 150 dias a 100% sem partilha, 180 dias com partilha e 210 dias para quem cria sozinho, aprovada em 2026 para as licenças que comecem a partir de 1 de janeiro de 2027, e a prestação social única do Decreto-Lei n.º 166/2026, que substitui o subsídio social parental a partir de 31 de dezembro de 2026.",
->>>>>>> feat/parental-leave-income
         "sourcesTitle": "Fontes",
         "sourceGuide": "Segurança Social: Guia Prático – Subsídio Parental Inicial (ISS 3010, v1.43, 20 de maio de 2026)",
         "sourceCitizen": "gov.pt: Ter uma criança — licença e subsídio parental (atualizado a 4 de setembro de 2026)",
         "sourceLaw": "Decreto-Lei n.º 91/2009, versão consolidada no Diário da República: artigos 12.º, 13.º, 15.º, 28.º, 30.º a 32.º, 38.º e 57.º a 59.º",
         "sourceAmendment": "Decreto-Lei n.º 53/2023: a modalidade de 90% do artigo 30.º, alínea e)",
-<<<<<<< HEAD
-        "sourceContribution": "Lei n.º 110/2009 (Código dos Regimes Contributivos), artigo 66.º: a base contributiva não passa de 12 vezes o indexante",
-        "reviewed": "Regras e valores de 2026 confirmados a {{reviewed}} no guia da Segurança Social, no gov.pt e no Decreto-Lei n.º 91/2009 consolidado."
-=======
         "reviewed": "Regras e valores de 2026 confirmados a {{reviewed}} no guia da Segurança Social, no gov.pt e no Decreto-Lei n.º 91/2009 consolidado.",
         "formulaMonth": "Mês",
         "formulaMonthRow": "Subsídio do mês",
         "methodMonthlyTerm": "O subsídio do mês",
         "methodMonthly": "O subsídio de um mês do quadro soma os dias de cada progenitor nesses 30 dias, cada um à taxa que lhe corresponde: a percentagem da modalidade nos dias de licença dela e nos dias partilhados dele, 100% nos 28 + 7 dias exclusivos do pai e nos dias do nascimento múltiplo, e metade nos meios-dias do tempo parcial. O subsídio da família é a soma das linhas, e é essa soma que a fórmula mostra.",
         "sourceReplacement": "Decreto-Lei n.º 166/2026: a prestação social única substitui o subsídio social parental a partir de 31 de dezembro de 2026"
->>>>>>> feat/parental-leave-income
       },
       "nextStepHeadline": "Põe os meses da licença no orçamento",
       "nextStepDescription": "O WonderMoney mostra o que gastas, o que poupas e durante quanto tempo as tuas poupanças cobrem um mês com menos rendimento.",
       "nextStepCta": "Planear a licença no orçamento"
-<<<<<<< HEAD
     },
     "porta65": {
       "title": "Simulador do Porta 65 Jovem",
@@ -7675,10 +7562,6 @@ self.__WM_TRANSLATIONS__.pt = {
       "nextStepHeadline": "Do apoio ao orçamento do mês",
       "nextStepDescription": "Leva a renda que ficas a pagar ao orçamento familiar da WonderMoney e vê o que sobra depois de tudo.",
       "nextStepCta": "Abrir o orçamento familiar"
-=======
->>>>>>> feat/parental-leave-income
-=======
->>>>>>> feat/childcare-costs
     }
   },
   "resources": {

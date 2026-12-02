@@ -92,7 +92,6 @@ describe("localized parental leave tool page", () => {
     const { guide } = localeCopy(lang, "src");
     expect(guide.reviewed).toContain("{{reviewed}}");
     expect(guide.sourceGuide).toContain("3010");
-    for (const key of ["sourceCitizen", "sourceLaw", "sourceAmendment", "sourceContribution"]) {
     for (const key of ["sourceCitizen", "sourceLaw", "sourceAmendment", "sourceReplacement"]) {
       expect(guide[key], `${lang} guide.${key}`).toBeTruthy();
     }
@@ -110,15 +109,6 @@ describe("localized parental leave tool page", () => {
     }
   });
 
-  it("explains the ceiling of the general regime and the social tier in every locale", () => {
-    for (const lang of SUPPORTED_LANGS) {
-      const copy = localeCopy(lang, "src");
-      expect(copy.result.capped, lang).toContain("{{ceiling}}");
-      expect(copy.result.floor, lang).toContain("{{minimum}}");
-      expect(copy.result.social, lang).toContain("{{amount}}");
-      expect(copy.result.multiple, lang).toContain("{{days}}");
-      expect(copy.regimeOptions.social, lang).toMatch(/\S/);
-      expect(copy.result.partTime, lang).toMatch(/\S/);
   it("names the rate of every kind of day, and says what its months are, in every locale", () => {
     for (const lang of SUPPORTED_LANGS) {
       const copy = localeCopy(lang, "src");

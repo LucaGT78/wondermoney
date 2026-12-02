@@ -55,7 +55,6 @@ it("changes the household total with the arrangement, and only offers part-time 
   render(<ParentalLeaveCalculatorComp locale="en" />);
   const arrangement = screen.getByRole("combobox", { name: "Leave and sharing arrangement" });
   // The 150-day arrangement has days after day 120, so the part-time question is offered.
-  expect(screen.getByRole("combobox", { name: "The 30 days after day 120" })).toBeTruthy();
   expect(screen.getByRole("combobox", { name: "The days after day 120" })).toBeTruthy();
 
   fireEvent.change(arrangement, { target: { value: "days150" } });
@@ -64,7 +63,6 @@ it("changes the household total with the arrangement, and only offers part-time 
   fireEvent.change(arrangement, { target: { value: "days120" } });
   expect(headline()).toBe(euros(unshared.result.householdBenefitCents));
   // The 120-day arrangement ends on day 120: nothing to take with part-time work.
-  expect(screen.queryByRole("combobox", { name: "The 30 days after day 120" })).toBeNull();
   expect(screen.queryByRole("combobox", { name: "The days after day 120" })).toBeNull();
 });
 
@@ -92,13 +90,6 @@ it("adds the days of a multiple birth and says so", () => {
   expect(screen.getByText(/30 days per child beyond the first, paid at 100%/)).toBeTruthy();
 });
 
-it("flags a reference remuneration above the ceiling of the contribution base", () => {
-  render(<ParentalLeaveCalculatorComp locale="en" />);
-  const father = screen.getAllByRole("spinbutton", { name: "Reference remuneration a month" })[1];
-  fireEvent.change(father, { target: { value: "9000" } });
-
-  expect(father.getAttribute("aria-invalid")).toBeNull();
-  expect(screen.getByText(/not registered for Social Security, so the reference remuneration is capped/)).toBeTruthy();
 it("names the rate of each kind of day, the multiple birth's 100% days included", () => {
   const twins = computeParentalLeave({ ...PARENTAL_LEAVE_EXAMPLE, arrangement: "shared180", children: 2 });
   if (!twins.ok) throw new Error("input must be valid");

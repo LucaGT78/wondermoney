@@ -18,7 +18,6 @@ import {
 } from "@/lib/calculators/childcare";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
-import { formatMoney, formatMonth, formatMonthYear } from "@/lib/numberFormat";
 import { formatMoney, formatMonthYear } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
 
@@ -104,8 +103,6 @@ function ChildcareCalculator() {
   }, [input, valid]);
 
   const money = (cents: number) => formatMoney(locale, cents / 100, { decimals: 2 });
-  const monthName = (month: number) =>
-    formatMonth(locale, new Date(Date.UTC(result?.year ?? CHILDCARE_2026.year, month - 1, 1)));
   const monthYear = (year: number, month: number) =>
     formatMonthYear(locale, new Date(Date.UTC(year, month - 1, 1)));
   const update = <K extends keyof ChildcareInput>(key: K, value: ChildcareInput[K]) =>
@@ -220,8 +217,6 @@ function ChildcareCalculator() {
               items={[
                 { label: t(k("result.monthly")), value: money(result.monthlyCents), highlight: true, id: "childcare-monthly" },
                 { label: t(k("result.support")), value: money(result.supportCents) },
-                { label: t(k("result.yearTotal"), values), value: money(result.totalCents), id: "childcare-total" },
-                { label: t(k("result.yearAverage"), values), value: money(result.averageCents) },
                 { label: t(k("result.yearTotal"), resultValues), value: money(result.totalCents), id: "childcare-total" },
                 { label: t(k("result.yearAverage"), resultValues), value: money(result.averageCents) },
                 {
@@ -252,11 +247,6 @@ function ChildcareCalculator() {
               )}
             </div>
             <div className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
-              <p className="font-medium text-foreground">{t(k("result.monthsTitle"), values)}</p>
-              <ul className="mt-1 space-y-0.5">
-                {result.months.map((month) => (
-                  <li key={month.month} id={`childcare-month-${month.month}`} className="flex flex-wrap justify-between gap-x-4">
-                    <span>{monthName(month.month)}</span>
               <p className="font-medium text-foreground">{t(k("result.monthsTitle"), resultValues)}</p>
               <ul className="mt-1 space-y-0.5">
                 {result.months.map((month) => (
@@ -281,7 +271,6 @@ function ChildcareCalculator() {
             </div>
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
               {t(k("result.assumptions"), {
-                ...values,
                 ...resultValues,
                 rc: money(result.rcCents),
                 income: money(result.incomeCents),

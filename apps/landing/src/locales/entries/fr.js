@@ -507,7 +507,7 @@ self.__WM_TRANSLATIONS__.fr = {
     "microcopy": "Gratuit et open source"
   },
   "tools": {
-    "familyAllowance":     {
+    "familyAllowance": {
       "title": "Calculateur d'allocations familiales",
       "shortName": "Allocations familiales",
       "subtitle": "Calculez la tranche de l'allocation familiale portugaise à partir des revenus et de la composition de votre foyer, et voyez ce que chaque enfant apporte par mois et par an.",
@@ -7121,16 +7121,13 @@ self.__WM_TRANSLATIONS__.fr = {
         "sourceArt83a": "CIRS, article 83-A : pension alimentaire",
         "sourceArt84": "CIRS, article 84 : maisons de retraite",
         "sourceIas": "Portaria n.º 480-A/2025/1 : IAS de 2026 (537,13 €)",
-        "reviewed": "Règles et montants vérifiés le 1er décembre 2026 sur le Portal das Finanças et au Diário da República."
+        "reviewed": "Règles et montants vérifiés le 1er décembre 2026 sur le Portal das Finanças et au Diário da República.",
+        "unsupportedJoint": "L'imposition conjointe du couple et le quotient familial : l'estimation porte sur un contribuable qui déclare seul."
       },
       "nextStepHeadline": "De l'IRS à votre budget",
       "nextStepDescription": "Remboursement ou impôt à payer, WonderMoney montre ce que cela vaut par mois et vous aide à planifier le reste de l'année.",
       "nextStepCta": "Intégrez l'IRS dans votre budget"
     },
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> feat/childcare-costs
     "childcare": {
       "title": "Calculateur du coût de la crèche",
       "shortName": "Coût de la crèche",
@@ -7152,19 +7149,11 @@ self.__WM_TRANSLATIONS__.fr = {
         "quote": "La mensualité annoncée par la crèche, avant toute aide. Laissez de côté les couches, le transport et les activités facultatives.",
         "coverage": "Une crèche couverte est une crèche de la rede solidária avec un accord de coopération, ou une crèche privée de la bolsa de creches aderentes.",
         "birthDate": "Elle décide et de la limite d'âge et du test de revenus : un enfant né à partir du 1er septembre 2021 est couvert, quel que soit le revenu du foyer.",
-<<<<<<< HEAD
-        "startDate": "Le premier jour de fréquentation, en {{year}}. Un début en milieu de mois est facturé au nombre de jours fréquentés.",
-        "partMonth": "La loi ne fixe aucune règle pour un mois incomplet : la crèche facture les jours fréquentés ou le mois entier.",
-        "income": "Le revenu du foyer par mois, déjà net des impôts qui le forment, jusqu'à {{incomeLimit}}.",
-        "householdSize": "Les personnes qui partagent le revenu, jusqu'à {{people}} : le test de revenus le divise par elles.",
-        "housing": "Le loyer ou la mensualité du logement par mois, que le test de revenus déduit jusqu'au salaire minimum ({{rmmg}})."
-=======
         "startDate": "Le premier jour de fréquentation, en {{year}}. Un début en milieu de mois est facturé au nombre de jours fréquentés, et les douze mois se comptent à partir du mois où la crèche commence.",
         "partMonth": "La loi ne fixe aucune règle pour un mois incomplet : la crèche facture les jours fréquentés ou le mois entier.",
         "income": "Le revenu du foyer par mois, déjà net des impôts qui le forment, jusqu'à {{incomeLimit}}.",
         "householdSize": "Les personnes qui partagent le revenu, jusqu'à {{people}} : le test de revenus le divise par elles.",
         "housing": "Le loyer ou la mensualité du logement par mois. L'estimation le déduit jusqu'au salaire minimum ({{rmmg}}), et jamais plus que le revenu que vous indiquez."
->>>>>>> feat/childcare-costs
       },
       "coverageOptions": {
         "programme": "Oui, elle fait partie du programme",
@@ -7187,15 +7176,9 @@ self.__WM_TRANSLATIONS__.fr = {
       },
       "result": {
         "monthly": "Vous payez par mois",
-<<<<<<< HEAD
-        "support": "Ce que l'aide vous fait économiser par mois",
-        "yearTotal": "La première année, {{year}}",
-        "yearAverage": "Moyenne par mois en {{year}}",
-=======
         "support": "Ce que vous économisez par mois",
         "yearTotal": "La première année de crèche, de {{from}} à {{to}}",
         "yearAverage": "Moyenne par mois sur cette première année",
->>>>>>> feat/childcare-costs
         "escalao": "Tranche de revenu",
         "escaloes": {
           "1": "Tranche 1",
@@ -7208,35 +7191,19 @@ self.__WM_TRANSLATIONS__.fr = {
         "familyShare": "Comparticipação familiar de votre tranche",
         "eligibilityTitle": "Y avez-vous droit ?",
         "eligibility": {
-<<<<<<< HEAD
-          "bornFrom2021": "Votre enfant est né à partir du 1er septembre 2021 : le programme de gratuité couvre toute la mensualité, quel que soit le revenu du foyer (Portaria n.º 198/2022, article 2.º).",
-          "incomeBand": "Votre enfant est né avant le 1er septembre 2021 et le foyer se situe dans l'une des deux premières tranches de revenu : le programme couvre toute la mensualité.",
-          "incomeTooHigh": "Votre enfant est né avant le 1er septembre 2021 et le foyer est dans la {{escalao}} : vous payez la comparticipação familiar de {{cf}} par mois et non toute la mensualité.",
-=======
           "bornFrom2021": "Votre enfant est né à partir du 1er septembre 2021 : le programme de gratuité couvre toute la mensualité, quel que soit le revenu du foyer (Portaria n.º 198/2022, article 2.º). Une crèche accueille les enfants jusqu'à {{ageLimit}} ans : tout enfant en crèche aujourd'hui est donc né après cette date et le test de revenus ne décide plus rien.",
->>>>>>> feat/childcare-costs
           "noAgreement": "Cette crèche ne fait pas partie du programme : vous payez ce qu'elle demande, l'aide ne suit pas l'enfant dans une crèche hors du programme."
         },
         "inCoveredCreche": "Dans une crèche couverte, ce foyer paierait {{covered}} par mois au lieu de {{quoted}}.",
         "coveredMonthly": "Dans une crèche couverte",
-<<<<<<< HEAD
-        "monthsTitle": "Les douze mois de {{year}}",
-        "monthPartial": "Facturé pour {{days}} de ses {{total}} jours",
-        "assumptions": "L'estimation prend {{income}} par mois, en déduit {{deductible}} de logement et divise par {{people}} personnes : {{rc}} par personne. Elle applique le pourcentage de la tranche et arrête la crèche en {{ageLimitMonth}}, l'âge jusqu'auquel la réponse accueille des enfants, en arrondissant chaque mois au centime.",
-=======
         "monthsTitle": "Les douze mois de la crèche",
         "monthPartial": "Facturé pour {{days}} des {{total}} jours du mois",
         "assumptions": "L'estimation part de {{income}} par mois, en déduit {{deductible}} de loyer ou de mensualité — jamais plus que le revenu ni que le salaire minimum — et divise le reste par {{people}} personnes : {{rc}} par personne. Elle applique ensuite le pourcentage de la tranche et arrête la crèche en {{ageLimitMonth}}, le mois des {{ageLimit}} ans de l'enfant. Chaque mois est arrondi au centime.",
->>>>>>> feat/childcare-costs
         "coverage": "Estimation de la mensualité de la crèche, avec les tables de la comparticipação familiar de 2026 et les {{stateValue}} par mois que l'État paie pour une place gratuite. Ni conseil fiscal ni conseil juridique."
       },
       "guide": {
         "exampleTitle": "Exemple concret",
-<<<<<<< HEAD
-        "example": "La crèche demande {{quoted}} par mois et l'enfant commence en {{startMonth}} : {{firstMonthCost}} pour les {{firstMonthDays}} de ses {{firstMonthDaysInMonth}} jours. Dès le mois suivant, la mensualité est de {{monthly}} et s'arrête en {{ageLimitMonth}}, le mois du troisième anniversaire. Sur {{year}}, la mensualité totalise {{total}} — une moyenne de {{average}} par mois — et l'aide vous fait économiser {{support}} par mois.",
-=======
         "example": "La crèche demande {{quoted}} par mois et l'enfant commence en {{startMonth}} : {{firstMonthCost}} pour les {{firstMonthDays}} des {{firstMonthDaysInMonth}} jours de ce mois. Dès le mois suivant, la mensualité est de {{monthly}} et s'arrête en {{ageLimitMonth}}, le mois du troisième anniversaire. Sur la première année de crèche, de {{from}} à {{to}}, la mensualité totalise {{total}} — une moyenne de {{average}} par mois — et l'aide vous fait économiser {{support}} par mois.",
->>>>>>> feat/childcare-costs
         "breakdownCaption": "Ce que vous payez, ce que l'aide vous fait économiser, la comparticipação familiar de votre tranche et ce qu'une crèche couverte vous facturerait.",
         "methodTitle": "Comment c'est calculé",
         "formulasLabel": "Formules",
@@ -7249,21 +7216,12 @@ self.__WM_TRANSLATIONS__.fr = {
           "ageLimit": "Limite d'âge"
         },
         "method": {
-<<<<<<< HEAD
-          "perCapita": "Le revenu du foyer moins ses dépenses fixes, divisé par les personnes qui le partagent : {{income}} moins {{deductible}}, divisé par {{people}}, donne {{rc}} par personne. Les dépenses que la règle déduit sont les impôts qui forment le revenu net, le loyer ou la mensualité du logement, le transport et la santé ; l'estimation part du revenu déjà net, déduit le loyer que vous indiquez et plafonne cette déduction au salaire minimum ({{rmmg}}).",
-          "band": "Le plafond de chaque tranche est une part du salaire minimum : jusqu'à 30 %, 50 %, 70 %, 100 % et 150 % de celui-ci, et une sixième tranche ouverte au-dessus. Avec {{rc}} par personne, ce foyer se situe dans la {{escalao}}.",
-          "familyShare": "Le pourcentage de la crèche s'applique au revenu par personne : {{cf}} par mois dans votre tranche. Les pourcentages de la table, que le règlement de chaque crèche peut fixer autrement, sont 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % et 35 %, et la comparticipação ne dépasse jamais la mensualité de la crèche (n.os 11.1.1 et 11.1.2 du Regulamento annexé à la Portaria n.º 196-A/2015).",
-          "free": "Depuis le 1er septembre 2021, le programme couvre tous les enfants nés à partir de cette date, quel que soit le revenu du foyer, dans les crèches de la rede solidária et dans les privées qui ont rejoint la bolsa de creches aderentes ; un enfant né avant n'est couvert que dans les deux premières tranches. L'État paie à la crèche {{stateValue}} par mois pour une place gratuite, et la famille ne paie rien de la mensualité : seulement les activités facultatives, les couches, les uniformes, le transport et une caution de 25 euros au plus.",
-          "months": "La première année, ce sont les douze mois de l'année civile où la crèche commence : rien avant le premier jour, les jours fréquentés d'un mois incomplet quand la crèche les facture, puis la mensualité entière. Le total de l'année additionne ces mois et la moyenne le divise par douze.",
-          "ageLimit": "La crèche accueille les enfants jusqu'à 3 ans : l'estimation arrête donc la fréquentation en {{ageLimitMonth}} et compte ce mois jusqu'à la veille de l'anniversaire. Une crèche qui garde l'enfant jusqu'à la fin de cette année scolaire facture la même mensualité pour les mois en plus."
-=======
           "perCapita": "Le revenu du foyer moins ses dépenses fixes, divisé par les personnes qui le partagent : {{income}} moins {{deductible}}, divisé par {{people}}, donne {{rc}} par personne. Les dépenses que la règle déduit sont les impôts qui forment le revenu net, le loyer ou la mensualité du logement, le transport et la santé ; l'estimation part du revenu déjà net, déduit le loyer que vous indiquez et ne déduit jamais plus que le revenu ni que le salaire minimum ({{rmmg}}).",
           "band": "Le plafond de chaque tranche est une part du salaire minimum : jusqu'à 30 %, 50 %, 70 %, 100 % et 150 % de celui-ci, et une sixième tranche ouverte au-dessus. Avec {{rc}} par personne, ce foyer se situe dans la {{escalao}}.",
           "familyShare": "Le pourcentage de la crèche s'applique au revenu par personne : {{cf}} par mois dans votre tranche. Les pourcentages de la table, que le règlement de chaque crèche peut fixer autrement, sont 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % et 35 %. L'estimation ne facture jamais plus que la mensualité de la crèche elle-même.",
           "free": "Depuis le 1er septembre 2021, le programme couvre tous les enfants nés à partir de cette date, quel que soit le revenu du foyer, dans les crèches de la rede solidária et dans les privées qui ont rejoint la bolsa de creches aderentes ; un enfant né avant n'est couvert que dans les deux premières tranches. L'État paie à la crèche {{stateValue}} par mois pour une place gratuite et la famille ne paie rien de la mensualité. Dans la rede solidária, la Portaria n.º 198/2022 ne laisse de côté que les activités facultatives et les uniformes ; dans les crèches privées adhérentes, la Portaria n.º 305/2022 laisse aussi de côté les couches, le transport et une caution de 25 euros au plus.",
           "months": "La première année, ce sont les douze mois comptés à partir du mois où la crèche commence, et non l'année civile : rien avant le premier jour, les jours fréquentés d'un mois incomplet quand la crèche les facture, puis la mensualité entière. Un mois incomplet divise la mensualité par les jours du calendrier du mois. Le total additionne ces douze mois et la moyenne le divise par douze.",
           "ageLimit": "La crèche accueille les enfants jusqu'à 3 ans : l'estimation arrête donc la fréquentation en {{ageLimitMonth}} et compte ce mois jusqu'à la veille de l'anniversaire."
->>>>>>> feat/childcare-costs
         },
         "scopeTitle": "Ce que l'estimation couvre",
         "scopeSupportedTerm": "Couvert",
@@ -7271,11 +7229,7 @@ self.__WM_TRANSLATIONS__.fr = {
         "scopeUnsupportedTerm": "Hors de l'estimation",
         "scopeUnsupportedBody": "La déduction fiscale des frais d'éducation, la réduction pour un deuxième enfant dans la même crèche, les pourcentages du règlement de chaque crèche, les repas et les extras qu'elle facture, la caution, le transport, les couches, les régimes régionaux des Açores et de Madère et la liste d'attente. Ni conseil fiscal ni conseil juridique.",
         "incomeTestTitle": "Le test de revenus",
-<<<<<<< HEAD
-        "incomeTest": "Il ne décide de rien pour un enfant né avant le 1er septembre 2021. La crèche accueille les enfants jusqu'à 3 ans : tout enfant qui y est aujourd'hui est né après cette date et ne paie rien dans une crèche couverte. Les tranches disent toujours ce qu'une crèche couverte facture à un foyer que le test couvrait, et l'estimation place le prix d'une crèche privée à côté.",
-=======
         "incomeTest": "Il ne décide quelque chose que pour un enfant né avant le 1er septembre 2021. La crèche accueille les enfants jusqu'à 3 ans : tout enfant qui y est aujourd'hui est né après cette date et ne paie rien dans une crèche couverte. La tranche est tout de même calculée, car c'est elle qui fixe la comparticipação familiar qu'une crèche hors du programme facturerait, et l'estimation la place à côté du prix de la crèche.",
->>>>>>> feat/childcare-costs
         "sourcesTitle": "Sources",
         "sourceGratuitude": "Portaria n.º 198/2022 : la gratuité et ce qu'elle couvre",
         "sourceAdherent": "Portaria n.º 305/2022 : les crèches privées et la bolsa de creches aderentes",
@@ -7291,10 +7245,7 @@ self.__WM_TRANSLATIONS__.fr = {
       "nextStepHeadline": "De la crèche au budget du mois",
       "nextStepDescription": "Portez le coût net dans le budget familial de WonderMoney et voyez ce qui reste après toutes les dépenses.",
       "nextStepCta": "Ouvrir le budget familial"
-<<<<<<< HEAD
     },
-=======
->>>>>>> feat/parental-leave-income
     "parentalLeave": {
       "title": "Calculateur de congé parental Portugal 2026 (licença parental)",
       "shortName": "Congé parental",
@@ -7305,24 +7256,15 @@ self.__WM_TRANSLATIONS__.fr = {
       "fields": {
         "arrangement": "Formule de congé et de partage",
         "children": "Enfants nés en même temps",
-<<<<<<< HEAD
-        "flexibility": "Les 30 jours après le jour 120",
-=======
         "flexibility": "Les jours après le jour 120",
->>>>>>> feat/parental-leave-income
         "regime": "Protection sociale",
         "reference": "Rémunération de référence mensuelle",
         "net": "Revenu net habituel par mois"
       },
       "help": {
         "arrangement": "Les 120 jours paient 100 % de la rémunération de référence, les 150 jours 80 %, et le partage ajoute 30 jours : 150 jours à 100 % avec 30 jours chacun, 180 jours à 83 %, ou 180 jours à 90 % quand le père prend 60 jours.",
-<<<<<<< HEAD
-        "children": "Jumeaux, triplés et plus : chaque enfant au-delà du premier ajoute 30 jours payés à 100 % et 2 jours à chacune des périodes du père.",
-        "flexibility": "À partir du jour 121, les jours restants peuvent être pris avec un travail à temps partiel : 30 jours de congé deviennent 60 demi-journées payées la moitié du montant journalier, et vous travaillez l'autre moitié de la journée.",
-=======
         "children": "Jumeaux, triplés et plus : chaque enfant au-delà du premier ajoute 30 jours payés à 100 % et 2 jours ouvrables à chacune des périodes du père, que cette estimation compte comme des jours consécutifs.",
         "flexibility": "À partir du jour 121, chaque jour restant peut être pris avec un travail à temps partiel : chaque jour de congé devient deux demi-journées payées la moitié du montant journalier, l'autre moitié de la journée étant travaillée, et le congé dure un jour de plus pour chacune d'elles.",
->>>>>>> feat/parental-leave-income
         "regime": "Le régime général paie un pourcentage de la rémunération de référence. L'allocation sociale parentale s'adresse à qui n'a pas de droit contributif et passe le test de ressources, et paie une part de l'index d'aides sociales.",
         "reference": "La rémunération enregistrée pour la Sécurité Sociale sur les 6 mois les plus anciens des 8 mois avant le congé, sans les primes de vacances et de Noël. Avec un salaire stable, un mois en représente un trentième par jour.",
         "net": "Ce que vous touchez un mois normal, auquel le tableau compare chaque mois. La fiscalité n'est pas modélisée ici."
@@ -7358,13 +7300,8 @@ self.__WM_TRANSLATIONS__.fr = {
       },
       "result": {
         "household": "Le foyer reçoit de la Sécurité Sociale",
-<<<<<<< HEAD
-        "mother": "La mère, sur {{days}} jours",
-        "father": "Le père, sur {{days}} jours",
-=======
         "mother": "La mère, {{days}} jours payés",
         "father": "Le père, {{days}} jours payés",
->>>>>>> feat/parental-leave-income
         "days": "Jours de congé",
         "daysValue": "{{days}} jours",
         "lowestChange": "Plus faible écart, mois {{month}}",
@@ -7376,22 +7313,6 @@ self.__WM_TRANSLATIONS__.fr = {
         "monthLabel": "Mois {{month}}",
         "daysLabel": "jours {{from}}–{{to}}",
         "payLine": "+ {{amount}} de salaire",
-<<<<<<< HEAD
-        "tableNote": "La colonne de chaque parent est ce que la Sécurité Sociale lui verse ce mois-là, plus le salaire des jours où il ou elle a repris le travail. La colonne du foyer additionne les deux, et la dernière compare ce total au revenu mensuel habituel du foyer. Montants en euros entiers.",
-        "benefitNote": "Le jour vaut {{motherDaily}} pour la mère et {{fatherDaily}} pour le père : le pourcentage de la formule appliqué à la rémunération de référence, et 100 % pendant la période exclusive du père.",
-        "capped": "La rémunération au-delà de 12 fois l'index d'aides sociales ({{ceiling}} par mois) n'est pas enregistrée pour la Sécurité Sociale, la rémunération de référence est donc plafonnée à ce montant.",
-        "floor": "Aucun jour ne paie moins de 80 % d'un trentième de l'index, {{minimum}} : le minimum a été appliqué.",
-        "social": "Avec l'allocation sociale parentale, le jour est une part de l'index d'aides sociales, {{amount}} pour cette formule, quel que soit le salaire.",
-        "partTime": "Les 30 jours après le jour 120 sont pris à temps partiel : 60 demi-journées à la moitié du montant journalier, l'autre moitié de chaque journée étant travaillée et payée comme d'habitude.",
-        "multiple": "{{days}} jours du congé viennent de la naissance multiple : 30 jours par enfant au-delà du premier, payés à 100 %.",
-        "estimate": "Une estimation pour planifier. La Sécurité Sociale calcule le montant réel à partir des rémunérations enregistrées de chaque parent."
-      },
-      "guide": {
-        "exampleTitle": "Exemple chiffré",
-        "example": "Un foyer choisit la formule {{arrangement}} : {{days}} jours de congé. La mère gagne {{motherDaily}} par jour et prend {{motherDays}} jours, {{motherTotal}} au total ; le père prend ses {{fatherDays}} jours pour {{fatherTotal}}. Le foyer reçoit {{household}} de la Sécurité Sociale, contre {{normal}} un mois normal, et le plus faible écart est {{lowestChange}} au mois {{lowestMonth}}.",
-        "gridCaption": "Les deux parents, le foyer et le mois qui change le moins",
-        "figureDays": "Les jours de la mère",
-=======
         "tableNote": "Chaque mois du tableau correspond à 30 jours du congé lui-même — du 1er au 30e, du 31e au 60e, et ainsi de suite —, pas à un mois de calendrier : l'estimation n'a pas de date de début. La colonne de chaque parent est l'allocation de ces jours plus le salaire des jours où il ou elle a repris le travail ; la colonne du foyer additionne les deux, et la dernière compare ce total au revenu mensuel habituel du foyer. Un congé qui traverse le 31 décembre 2026 est calculé avec les règles de 2026 jusqu'au bout. Montants en euros entiers.",
         "benefitNote": "Le jour de la mère vaut {{motherDaily}} : le pourcentage de la formule appliqué à sa rémunération de référence. Le père est payé à 100 % sur ses 28 + 7 jours exclusifs, {{fatherDaily}} par jour, et les jours partagés paient le pourcentage de la formule sur sa rémunération de référence. Les jours ajoutés par chaque enfant au-delà du premier paient 100 %, {{motherFullDaily}} par jour pour la mère, qui les prend dans cette estimation. Un jour à temps partiel paie la moitié.",
         "floor": "Aucun jour ne paie moins de 80 % d'un trentième de l'index, {{minimum}} : le minimum a été appliqué.",
@@ -7406,7 +7327,6 @@ self.__WM_TRANSLATIONS__.fr = {
         "example": "Un foyer choisit la formule {{arrangement}} : {{days}} jours de congé. La mère reçoit {{motherDaily}} par jour sur {{motherDays}} jours payés, {{motherTotal}} au total ; le père {{fatherDays}} jours payés pour {{fatherTotal}}. Le foyer reçoit {{household}} de la Sécurité Sociale, contre {{normal}} un mois normal, et le plus faible écart est {{lowestChange}} au mois {{lowestMonth}}.",
         "gridCaption": "Les deux parents, le foyer et le mois qui change le moins",
         "figureDays": "Les jours payés de la mère",
->>>>>>> feat/parental-leave-income
         "figureRate": "Le pourcentage de sa journée",
         "figureMotherTotal": "Son allocation",
         "figureFatherTotal": "L'allocation du père",
@@ -7420,37 +7340,11 @@ self.__WM_TRANSLATIONS__.fr = {
         "formulaReference": "Rémunération de référence mensuelle",
         "formulaRate": "Pourcentage de la formule",
         "formulaHousehold": "Allocation du foyer",
-<<<<<<< HEAD
-        "formulaMotherDays": "Les jours de la mère",
-        "formulaFatherDays": "Les jours du père",
-        "formulaFatherDaily": "La journée du père",
-=======
->>>>>>> feat/parental-leave-income
         "methodDailyTerm": "La journée",
         "methodDaily": "La rémunération de référence divisée par 30 donne la journée à laquelle s'applique le pourcentage (décret-loi 91/2009, article 28 : les 6 mois les plus anciens des 8 mois précédents, sur 180 jours).",
         "methodRateTerm": "Le pourcentage",
         "methodRate": "Il vient de la formule (article 30) : 120 jours à 100 %, 150 à 80 %, 150 partagés à 100 %, 180 partagés à 30 jours chacun à 83 %, et 180 avec 60 jours du père à 90 %. Ses 28 + 7 jours exclusifs paient toujours 100 % (article 31).",
         "methodDaysTerm": "Qui prend quels jours",
-<<<<<<< HEAD
-        "methodDays": "La mère prend ses 42 jours après la naissance ; le père ses 28 jours obligatoires, dont 7 juste après la naissance, plus 7 jours facultatifs, tous dans les 42 premiers jours de la mère. Le reste, et les 30 jours ajoutés par le partage, reviennent à qui les prend, et le tableau suit la répartition qu'exige chaque formule.",
-        "methodHouseholdTerm": "L'allocation du foyer",
-        "methodHousehold": "Les jours de chaque parent à sa journée, additionnés. Chaque enfant au-delà du premier ajoute 30 jours à 100 % et 2 jours à chacune des périodes du père.",
-        "methodChangeTerm": "L'écart",
-        "methodChange": "L'allocation du mois plus le salaire de qui a repris le travail (ou la moitié dans la fenêtre à temps partiel), comparés à ce que le foyer touche un mois normal. Un écart positif signifie que l'allocation paie plus que le salaire net qu'elle remplace.",
-        "methodCeilingTerm": "Le plafond",
-        "methodCeiling": "La base de cotisation ne dépasse pas 12 fois l'index (loi 110/2009, article 66), {{ceiling}} par mois en 2026 : un salaire plus élevé n'augmente donc pas la rémunération de référence.",
-        "methodFloorTerm": "Le minimum",
-        "methodFloor": "Aucun jour du régime général ne paie moins de 80 % d'un trentième de l'index (article 38), {{minimum}} en 2026.",
-        "methodSocialTerm": "L'autre étage",
-        "methodSocial": "Qui n'a pas de droit contributif et passe le test de ressources reçoit l'allocation sociale parentale, une part d'un trentième de l'index au lieu du salaire (article 57) : 80 % pour les 120 jours, 64 % pour les 150, 80 % partagés et 66 % pour les 180.",
-        "methodPartTimeTerm": "Temps partiel après le jour 120",
-        "methodPartTime": "Les jours après le jour 120 peuvent être pris avec un travail à temps partiel : 30 jours de congé deviennent 60 demi-journées, payées la moitié (article 30, n.º 2), le congé dure donc 30 jours de plus et la moitié travaillée est payée comme d'habitude.",
-        "scopeTitle": "Ce que ce calculateur couvre",
-        "scopeSupportedTerm": "Couvert",
-        "scopeSupportedBody": "Le congé initial de 120, 150 et 180 jours et le partage que chacun exige ; les 42 jours de la mère et les 28 + 7 du père ; les 30 jours ajoutés par chaque enfant au-delà du premier ; les pourcentages et le plafond du régime général et les montants de l'allocation sociale ; la fenêtre à temps partiel après le jour 120. Les règles de 2026, vérifiées le {{reviewed}}.",
-        "scopeUnsupportedTerm": "Non couvert",
-        "scopeUnsupportedBody": "Le complément de l'employeur (certaines conventions collectives paient la différence jusqu'au salaire complet), la fiscalité, la majoration de 2 % pour les résidents des régions autonomes, les jours supplémentaires pour une naissance prématurée ou une hospitalisation, les congés complémentaire et prolongé, l'adoption, l'allocation quand un parent ne peut pas prendre le congé, le test de ressources de l'allocation sociale, et la réforme de 2026 à 180 jours payés à 100 %, qui s'applique aux congés commençant le 1er janvier 2027 ou après.",
-=======
         "methodDays": "La mère prend ses 42 jours après la naissance et le père ses 28 jours obligatoires, dont 7 juste après la naissance, plus 7 jours facultatifs, tous dans les 42 premiers jours de la mère : c'est pourquoi les jours payés des deux parents dépassent la durée du congé. Le reste, et les 30 jours ajoutés par le partage, reviennent à qui les prend. Les 2 jours ouvrables que chaque enfant au-delà du premier ajoute à chacune des périodes du père sont comptés ici comme des jours consécutifs, et les 30 jours de cet enfant restent à la mère.",
         "methodHouseholdTerm": "L'allocation du foyer",
         "methodHousehold": "C'est la somme des lignes du tableau : l'allocation de chaque mois, qui réunit déjà les jours de chaque parent aux taux qui les concernent.",
@@ -7467,28 +7361,21 @@ self.__WM_TRANSLATIONS__.fr = {
         "scopeSupportedBody": "Le congé initial de 120, 150 et 180 jours et le partage que chacun exige ; les 42 jours de la mère et les 28 + 7 du père ; les 30 jours ajoutés par chaque enfant au-delà du premier ; les pourcentages du régime général et les montants de l'allocation sociale ; la fenêtre à temps partiel après le jour 120. Le tableau compte des mois de 30 jours du congé lui-même, du 1er au 30e jour et ainsi de suite, sans date de début, et un congé qui traverse le 31 décembre 2026 est calculé avec les règles de 2026 jusqu'au bout. Les règles de 2026, vérifiées le {{reviewed}}.",
         "scopeUnsupportedTerm": "Non couvert",
         "scopeUnsupportedBody": "Le complément de l'employeur (certaines conventions collectives paient la différence jusqu'au salaire complet), la fiscalité, la majoration de 2 % pour les résidents des régions autonomes, les jours supplémentaires pour une naissance prématurée ou une hospitalisation, les congés complémentaire et prolongé, l'adoption, l'allocation quand un parent ne peut pas prendre le congé, et le test de ressources de l'allocation sociale. Deux changements restent hors de portée : le congé de 150 jours à 100 % sans partage, 180 jours avec partage et 210 jours pour qui élève seul, approuvé en 2026 pour les congés commençant le 1er janvier 2027 ou après, et la prestation sociale unique du Decreto-Lei n.º 166/2026, qui remplace l'allocation sociale parentale à partir du 31 décembre 2026.",
->>>>>>> feat/parental-leave-income
         "sourcesTitle": "Sources",
         "sourceGuide": "Segurança Social : Guia Prático – Subsídio Parental Inicial (ISS 3010, v1.43, 20 mai 2026)",
         "sourceCitizen": "gov.pt : Ter uma criança — congé et allocation parentale (mis à jour le 4 septembre 2026)",
         "sourceLaw": "Décret-loi 91/2009, version consolidée au Diário da República : articles 12, 13, 15, 28, 30 à 32, 38 et 57 à 59",
         "sourceAmendment": "Décret-loi 53/2023 : la formule à 90 % de l'article 30, alinéa e)",
-<<<<<<< HEAD
-        "sourceContribution": "Loi 110/2009 (Código dos Regimes Contributivos), article 66 : la base de cotisation ne dépasse pas 12 fois l'index",
-        "reviewed": "Règles et valeurs 2026 vérifiées le {{reviewed}} dans le guide de la Sécurité Sociale, sur gov.pt et dans le décret-loi 91/2009 consolidé."
-=======
         "reviewed": "Règles et valeurs 2026 vérifiées le {{reviewed}} dans le guide de la Sécurité Sociale, sur gov.pt et dans le décret-loi 91/2009 consolidé.",
         "formulaMonth": "Mois",
         "formulaMonthRow": "L'allocation du mois",
         "methodMonthlyTerm": "L'allocation du mois",
         "methodMonthly": "L'allocation d'un mois du tableau additionne les jours de chaque parent dans ces 30 jours, chacun au taux qui le concerne : le pourcentage de la formule sur les jours de congé de la mère et sur les jours partagés du père, 100 % sur les 28 + 7 jours exclusifs du père et sur les jours de la naissance multiple, et la moitié sur les demi-journées du temps partiel. L'allocation du foyer est la somme des lignes, et c'est cette somme que montre la formule.",
         "sourceReplacement": "Decreto-Lei n.º 166/2026 : la prestation sociale unique remplace l'allocation sociale parentale à partir du 31 décembre 2026"
->>>>>>> feat/parental-leave-income
       },
       "nextStepHeadline": "Placez les mois de congé dans votre budget",
       "nextStepDescription": "WonderMoney montre ce que vous dépensez, ce que vous épargnez et combien de temps votre épargne couvre un mois au revenu plus faible.",
       "nextStepCta": "Planifier le congé dans le budget"
-<<<<<<< HEAD
     },
     "porta65": {
       "title": "Simulateur Porta 65 Jovem",
@@ -7675,10 +7562,6 @@ self.__WM_TRANSLATIONS__.fr = {
       "nextStepHeadline": "De l’aide au budget du mois",
       "nextStepDescription": "Portez le loyer qui vous reste au budget familial de WonderMoney et voyez ce qu’il reste après tout le reste.",
       "nextStepCta": "Ouvrir le budget familial"
-=======
->>>>>>> feat/parental-leave-income
-=======
->>>>>>> feat/childcare-costs
     }
   },
   "resources": {
