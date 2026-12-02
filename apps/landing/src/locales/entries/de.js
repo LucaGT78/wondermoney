@@ -3341,10 +3341,10 @@ self.__WM_TRANSLATIONS__.de = {
     "personalLoan": {
       "title": "Privatkredit-Rechner",
       "shortName": "Privatkredit",
-      "description": "Berechnen Sie die Monatsrate, die Gesamtkosten und einen geschätzten effektiven Jahreszins eines Privatkredits mit Gebühren, samt Tilgungsplan Monat für Monat.",
-      "pageTitle": "Privatkredit-Rechner: Rate, Gesamtkosten und Effektivzins",
-      "pageDescription": "Privatkredit-Rechner. Geben Sie Betrag, Laufzeit, Zins und Gebühren ein und sehen Sie Monatsrate, Gesamtkosten, geschätzten Effektivzins und den Tilgungsplan.",
-      "subtitle": "Zwei Kredite mit demselben Zinssatz können sehr unterschiedlich viel kosten, sobald die Gebühren dazukommen. Geben Sie Ihr Angebot mit den Gebühren ein und sehen Sie, was es im Monat und insgesamt kostet. Keine Anmeldung nötig.",
+      "description": "Berechnen Sie Monatsrate, Gesamtkosten und einen geschätzten Effektivzins eines Privatkredits, Gebühren eingeschlossen, mit Tilgungsplan und Angebotsvergleich.",
+      "pageTitle": "Privatkredit-Rechner: Rate, Effektivzins und Angebote",
+      "pageDescription": "Privatkredit-Rechner. Sehen Sie Rate, Kosten und geschätzten Effektivzins und vergleichen Sie bis zu vier Angebote zu denselben Gebühren.",
+      "subtitle": "Zwei Kredite mit demselben Zinssatz können sehr unterschiedlich viel kosten, sobald die Gebühren dazukommen. Geben Sie Ihr Angebot mit den Gebühren ein, sehen Sie, was es im Monat und insgesamt kostet, und vergleichen Sie bis zu vier Angebote zu denselben Gebühren. Keine Anmeldung nötig.",
       "amount": "Kreditbetrag",
       "amountHelp": "Was der Kreditgeber Ihnen leiht, bevor Gebühren abgezogen werden.",
       "termMonths": "Laufzeit",
@@ -3454,7 +3454,49 @@ self.__WM_TRANSLATIONS__.de = {
         "assumptionLimitsTerm": "Grenzen",
         "methodRoundingTerm": "Rundung",
         "methodPrivacyTerm": "Datenschutz",
-        "methodFormulasLabel": "Formeln"
+        "methodFormulasLabel": "Formeln",
+        "compareTitle": "Angebote vergleichen, ohne Verschiedenes zu vergleichen",
+        "compareBody1": "Ein Angebot ist nur dann günstiger als ein anderes, wenn beide gleich gerechnet werden: derselbe Betrag und dieselben gezählten Kosten. Deshalb geht der Vergleich oben von demselben Betrag, denselben einmaligen Gebühren und denselben monatlichen Gebühren und derselben Versicherung aus und fragt nur nach dem, worin sich Kreditgeber wirklich unterscheiden: Zins und Laufzeit.",
+        "compareBody2": "Meist trennt die Laufzeit die beiden: Eine längere Laufzeit senkt die Rate und erhöht die Gesamtkosten. Bei den beiden Angeboten oben kostet {{paymentName}} {{difference}} weniger im Monat und {{extra}} mehr insgesamt als {{cheapestName}}.",
+        "compareBody3": "Der Effektivzins entscheidet. Zwei Angebote über denselben Betrag, mit derselben Laufzeit und denselben Gebühren lassen sich am Effektivzins vergleichen: Das niedrigere kostet weniger. Bei unterschiedlichen Laufzeiten oder Gebühren lesen Sie Effektivzins und Gesamtsumme zusammen: Die Gesamtsumme ist, was Sie zahlen.",
+        "compareLabels": {
+          "cheapest": "Niedrigste Gesamtkosten",
+          "payment": "Rate",
+          "apr": "Effektivzins"
+        }
+      },
+      "compare": {
+        "title": "Angebote im Vergleich",
+        "description": "Geben Sie zwei bis vier Angebote für denselben Betrag ein. Alle werden mit denselben Gebühren und derselben Versicherung gerechnet, sodass zwischen ihnen nur bleibt, was Zins und Laufzeit kosten.",
+        "sharedNote": "Der Betrag, die einmaligen Gebühren und die monatlichen Gebühren und Versicherung sind die von oben, für jedes Angebot. Ein Angebot mit anderen Gebühren kann seine eigenen angeben.",
+        "offer": "Angebot {{number}}",
+        "label": "Kreditgeber oder Angebot",
+        "labelPlaceholder": "Geben Sie ihm einen Namen (optional)",
+        "ownFees": "Dieses Angebot hat andere Gebühren",
+        "ownFeesHelp": "Seine eigenen einmaligen und monatlichen Gebühren statt der von oben.",
+        "add": "Angebot hinzufügen",
+        "max": "Bis zu {{max}} Angebote.",
+        "remove": "{{name}} entfernen",
+        "headerDetail": "{{rate}} · {{months}} Monate",
+        "rows": {
+          "figure": "Kennzahl",
+          "monthlyPayment": "Monatsrate",
+          "apr": "Geschätzter Effektivzins",
+          "totalInterest": "Zinsen insgesamt",
+          "totalFees": "Gebühren insgesamt",
+          "totalRepaid": "Insgesamt gezahlt"
+        },
+        "badgeCheapest": "Günstigstes insgesamt",
+        "badgeLowestPayment": "Niedrigste Rate",
+        "summaryCheapest": "{{name}} kostet insgesamt am wenigsten: {{total}}.",
+        "summaryPayment": "{{name}} hat die niedrigste Rate, {{payment}} im Monat, und kostet insgesamt {{extra}} mehr.",
+        "summaryBoth": "{{name}} hat die niedrigste Rate und die niedrigsten Gesamtkosten: {{payment}} im Monat, {{total}} insgesamt.",
+        "note": "Jedes Angebot läuft durch dieselbe Rechnung wie der Rechner oben, Gebühren eingeschlossen, und der Effektivzins ist eine Schätzung. Angebote über einen anderen Betrag oder mit variablem Zins lassen sich so nicht vergleichen: Lesen Sie vor der Unterschrift das schriftliche Angebot jedes Kreditgebers.",
+        "rate": "Zins des Angebots",
+        "term": "Laufzeit des Angebots",
+        "errors": {
+          "incomplete": "Der Vergleich erscheint, sobald der Betrag und jedes Angebot einen gültigen Wert haben."
+        }
       }
     },
     "savingsCertificates": {

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import CalculatorLayout from "./CalculatorLayout";
+import PersonalLoanComparison from "./PersonalLoanComparison";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorResult from "./CalculatorResult";
 import {
@@ -140,6 +141,8 @@ function PersonalLoanCalculatorContent() {
       </CalculatorLayout>
 
       {result && <Schedule result={result} exact={exact} />}
+
+      <PersonalLoanComparison loan={input} onEdit={() => setEdited(true)} />
     </>
   );
 }
@@ -158,12 +161,29 @@ function ResultPanel({ result, exact }: { result: PersonalLoanResult; exact: For
       <div>
         <CalculatorResult
           items={[
-            { label: t(k("result.monthlyPayment")), value: exact(result.monthlyPayment), highlight: true },
-            { label: t(k("result.apr")), value: apr },
-            { label: t(k("result.totalInterest")), value: exact(result.totalInterest) },
-            { label: t(k("result.totalFees")), value: exact(result.totalFees) },
-            { label: t(k("result.totalCostOfCredit")), value: exact(result.totalCostOfCredit) },
-            { label: t(k("result.totalRepaid")), value: exact(result.totalRepaid) },
+            {
+              label: t(k("result.monthlyPayment")),
+              value: exact(result.monthlyPayment),
+              highlight: true,
+              id: "personalLoan-monthlyPayment",
+            },
+            { label: t(k("result.apr")), value: apr, id: "personalLoan-apr" },
+            {
+              label: t(k("result.totalInterest")),
+              value: exact(result.totalInterest),
+              id: "personalLoan-totalInterest",
+            },
+            { label: t(k("result.totalFees")), value: exact(result.totalFees), id: "personalLoan-totalFees" },
+            {
+              label: t(k("result.totalCostOfCredit")),
+              value: exact(result.totalCostOfCredit),
+              id: "personalLoan-totalCostOfCredit",
+            },
+            {
+              label: t(k("result.totalRepaid")),
+              value: exact(result.totalRepaid),
+              id: "personalLoan-totalRepaid",
+            },
           ]}
         />
         {hasMonthlyFees && (

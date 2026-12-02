@@ -3339,10 +3339,10 @@
     "personalLoan": {
       "title": "Calcolo prestito personale",
       "shortName": "Prestito personale",
-      "description": "Calcola la rata, il costo totale e una stima del TAEG di un prestito personale, commissioni comprese, con il piano mese per mese.",
-      "pageTitle": "Calcolo prestito personale: rata, costo totale e TAEG",
-      "pageDescription": "Calcolatore di prestito personale. Inserisci importo, durata, tasso e commissioni e vedi la rata, il costo totale, il TAEG stimato e il piano mese per mese.",
-      "subtitle": "Due prestiti allo stesso tasso di interesse possono costare cifre molto diverse quando si aggiungono le commissioni. Inserisci l'offerta che hai, commissioni comprese, e guarda quanto costa al mese e in totale. Senza registrazione.",
+      "description": "Calcola la rata, il costo totale e un TAEG stimato di un prestito personale, commissioni comprese, con il piano mensile e il confronto delle offerte.",
+      "pageTitle": "Calcolo prestito personale: rata, TAEG e offerte",
+      "pageDescription": "Calcolatore di prestito personale. Vedi rata, costo totale e un TAEG stimato di un'offerta e confronta fino a quattro offerte con le stesse commissioni.",
+      "subtitle": "Due prestiti allo stesso tasso di interesse possono costare cifre molto diverse quando si aggiungono le commissioni. Inserisci l'offerta che hai, commissioni comprese, guarda quanto costa al mese e in totale e confronta fino a quattro offerte con le stesse commissioni. Senza registrazione.",
       "amount": "Importo del prestito",
       "amountHelp": "Quanto ti presta il finanziatore, prima di togliere qualsiasi commissione.",
       "termMonths": "Durata",
@@ -3452,7 +3452,49 @@
         "assumptionLimitsTerm": "Limiti",
         "methodRoundingTerm": "Arrotondamento",
         "methodPrivacyTerm": "Privacy",
-        "methodFormulasLabel": "Formule"
+        "methodFormulasLabel": "Formule",
+        "compareTitle": "Confrontare offerte senza confrontare cose diverse",
+        "compareBody1": "Un'offerta è più conveniente di un'altra solo se entrambe sono calcolate allo stesso modo: lo stesso importo e gli stessi costi contati. Per questo il confronto qui sopra parte dallo stesso importo, dalle stesse commissioni iniziali e dalle stesse commissioni e assicurazione mensili, e chiede solo ciò in cui i finanziatori differiscono davvero: il tasso e la durata.",
+        "compareBody2": "Di solito è la durata a separarle: una durata più lunga abbassa la rata e alza il totale. Nelle due offerte qui sopra, {{paymentName}} costa {{difference}} in meno al mese e {{extra}} in più in totale rispetto a {{cheapestName}}.",
+        "compareBody3": "Il TAEG decide. Due offerte per lo stesso importo, la stessa durata e le stesse commissioni si confrontano con il TAEG: quella più bassa costa meno. Con durate o commissioni diverse, leggi TAEG e totale insieme: il totale è quello che paghi.",
+        "compareLabels": {
+          "cheapest": "Totale più basso",
+          "payment": "Rata",
+          "apr": "TAEG"
+        }
+      },
+      "compare": {
+        "title": "Confronta le offerte fianco a fianco",
+        "description": "Inserisci da due a quattro offerte per lo stesso importo. Sono tutte calcolate con le stesse commissioni e la stessa assicurazione, quindi tra una e l'altra resta quello che costano il tasso e la durata.",
+        "sharedNote": "L'importo, le commissioni iniziali e le commissioni e l'assicurazione mensili sono quelli qui sopra, per ogni offerta. Un'offerta con commissioni diverse può indicare le sue.",
+        "offer": "Offerta {{number}}",
+        "label": "Finanziatore o offerta",
+        "labelPlaceholder": "Dalle un nome (facoltativo)",
+        "ownFees": "Questa offerta ha commissioni diverse",
+        "ownFeesHelp": "Le sue commissioni iniziali e mensili, invece di quelle qui sopra.",
+        "add": "Aggiungi offerta",
+        "max": "Fino a {{max}} offerte.",
+        "remove": "Rimuovi {{name}}",
+        "headerDetail": "{{rate}} · {{months}} mesi",
+        "rows": {
+          "figure": "Indicatore",
+          "monthlyPayment": "Rata mensile",
+          "apr": "TAEG stimato",
+          "totalInterest": "Interessi totali",
+          "totalFees": "Commissioni totali",
+          "totalRepaid": "Totale pagato"
+        },
+        "badgeCheapest": "La più conveniente in totale",
+        "badgeLowestPayment": "Rata più bassa",
+        "summaryCheapest": "{{name}} costa meno in totale: {{total}}.",
+        "summaryPayment": "{{name}} ha la rata più bassa, {{payment}} al mese, e costa {{extra}} in più in totale.",
+        "summaryBoth": "{{name}} ha la rata più bassa e il totale più basso: {{payment}} al mese, {{total}} in totale.",
+        "note": "Ogni offerta passa per lo stesso calcolo del simulatore qui sopra, commissioni comprese, e il TAEG è una stima. Le offerte per un altro importo o con tasso variabile non si confrontano così: leggi l'offerta scritta di ogni finanziatore prima di firmare.",
+        "rate": "Tasso dell'offerta",
+        "term": "Durata dell'offerta",
+        "errors": {
+          "incomplete": "Il confronto compare quando l'importo e ogni offerta hanno un valore valido."
+        }
       }
     },
     "savingsCertificates": {
