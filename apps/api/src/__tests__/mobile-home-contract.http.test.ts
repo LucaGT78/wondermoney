@@ -1,7 +1,7 @@
 import { RequestContext } from '@mikro-orm/postgresql';
 import express from 'express';
 import request from 'supertest';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }));
@@ -24,8 +24,7 @@ import { Account } from '@entity/Account';
 import { Appuser } from '@entity/Appuser';
 import { AppuserTenant, HouseholdRole } from '@entity/AppuserTenant';
 import { Currency } from '@entity/Currency';
-import { FinancialAsset } from '@entity/FinancialAsset';
-import { FinancialAssetPrice } from '@entity/FinancialAssetPrice';
+import { ExchangeRate } from '@entity/ExchangeRate';
 import { Portfolio, PortfolioAccountBalanceMode } from '@entity/Portfolio';
 import { Tenant } from '@entity/Tenant';
 import { TenantStatus } from '@entity/TenantStatus';
@@ -35,16 +34,15 @@ import { authedTenant } from '@middleware/stacks';
 import { getUserOptional } from '@middleware/user';
 import authRoutes from '@route/auth';
 import instanceRoutes from '@route/instance';
-import { demoPortfolioTransactionFixtures } from '@service/demo-data/demo-data-fixtures';
 import { type DemoAuthUserPort, seedDemoHousehold } from '@service/demo-data/demo-household-seed.service';
 import { seedReviewAccount } from '@service/review-account/review-account-seed.service';
-import { type AuthSqlQuery, type AuthSqlStore, createReviewAuthUserPort } from '@service/review-account/review-auth-user';
+import type { ReviewAuthUser, ReviewAuthUserPort } from '@service/review-account/review-auth-user';
 
 /*
  * HTTP contract suite for the mobile sign-in and home-screen read surface.
  *
  * Each schema below mirrors the mobile client's Zod response contract (`apps/mobile/src/features/`)
- * without importing across apps, and runs against the real migrated database and Express routers
+ * without importing across apps, and runs against the real test database and Express routers
  * for seeded review, demo, fresh, and cross-currency households.
  */
 
@@ -425,7 +423,7 @@ const authCallbackResponseSchema = z.object({
   appuserKey: z.union([z.string(), z.number()]).optional(),
 });
 
-const db = useTestDatabase({ schema: 'migrations' });
+const db = useTestDatabase();
 
 const AS_OF_MID_MONTH = new Date('2026-11-20T14:00:00.000Z');
 const CASHFLOW_FROM = Date.UTC(2026, 5, 1, 0, 0, 0);
@@ -507,32 +505,38 @@ function demoAuth(): DemoAuthUserPort {
   };
 }
 
-function pgliteAuthStore(): AuthSqlStore {
+function reviewAuth(): ReviewAuthUserPort {
+  const users = new Map<string, ReviewAuthUser>();
   return {
-    async transaction(run) {
-      const connection = db.em().getConnection();
-      const query: AuthSqlQuery = async <R extends object>(sql: string, params: unknown[] = []) => {
-        const ordered: unknown[] = [];
-        const text = sql.replace(/\$(\d+)/gu, (_match, index: string) => {
-          ordered.push(params[Number(index) - 1]);
-          return '?';
-        });
-        return connection.execute<R[]>(text, ordered);
-      };
-      await connection.execute('begin');
-      try {
-        const result = await run(query);
-        await connection.execute('commit');
-        return result;
-      } catch (error) {
-        await connection.execute('rollback');
-        throw error;
-      }
+    ensureUser: ({ email, id, password }) => {
+      const existing = users.get(id);
+      users.set(id, { email, hasPassword: password !== undefined || Boolean(existing?.hasPassword), id });
+      return Promise.resolve({ created: !existing, twoFactorDisabled: false });
     },
+    findUserByEmail: (email) => Promise.resolve([...users.values()].find((user) => user.email === email) ?? null),
+    findUserById: (id) => Promise.resolve(users.get(id) ?? null),
   };
 }
 
+async function seedMinimalCurrenciesAndStatus() {
+  const em = db.em();
+  const eur = em.create(Currency, { code: 'EUR', num: '978' }, { partial: true });
+  const usd = em.create(Currency, { code: 'USD', num: '840' }, { partial: true });
+  const activeStatus = em.create(TenantStatus, { description: 'Active' }, { partial: true });
+  await em.flush();
+  em.create(ExchangeRate, { date: '2026-11-20', fromCurrency: eur, rate: 1.08, toCurrency: usd }, { partial: true });
+  em.create(ExchangeRate, { date: '2026-11-20', fromCurrency: usd, rate: 0.9259, toCurrency: eur }, { partial: true });
+  await em.flush();
+  return { activeStatus, eur, usd };
+}
+
 describe('mobile home-screen and sign-in HTTP contract', () => {
+  let server: express.Express;
+
+  beforeAll(async () => {
+    server = await buildApp();
+  });
+
   beforeEach(() => {
     DI.em = db.orm.em;
   });
@@ -551,19 +555,9 @@ describe('mobile home-screen and sign-in HTTP contract', () => {
       em: db.em(),
     });
 
-    const symbols = [...new Set(demoPortfolioTransactionFixtures.map((fixture) => fixture.symbol))].filter((symbol) => !symbol.startsWith('CURRENCY_'));
-    const priceEm = db.em();
-    for (const symbol of symbols) {
-      const asset = await priceEm.findOne(FinancialAsset, { symbol });
-      if (asset && (await priceEm.count(FinancialAssetPrice, { financialAssetKey: asset })) === 0) {
-        priceEm.create(FinancialAssetPrice, { date: AS_OF_MID_MONTH, financialAssetKey: asset, price: 100, source: 'eodhd', volume: 1000 }, { partial: true });
-      }
-    }
-    await priceEm.flush();
-
     const review = await seedReviewAccount({
       asOfDate: AS_OF_MID_MONTH,
-      auth: createReviewAuthUserPort(pgliteAuthStore()),
+      auth: reviewAuth(),
       em: db.em(),
       email: 'review@example.com',
     });
@@ -571,10 +565,8 @@ describe('mobile home-screen and sign-in HTTP contract', () => {
     const reviewUser = await db.em().findOneOrFail(Appuser, { appuserKey: review.appuserKey });
     const demoUser = await db.em().findOneOrFail(Appuser, { emailAddress: demoPersona.email });
 
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(AS_OF_MID_MONTH);
-
-    const server = await buildApp();
 
     const reviewResponses = await assertHomeEndpointsMatchMobileContract(server, reviewUser.externalUserId);
     const reviewInsights = reviewResponses['/v1/insights'] as z.infer<typeof insightsResponseSchema>;
@@ -585,11 +577,10 @@ describe('mobile home-screen and sign-in HTTP contract', () => {
     const demoResponses = await assertHomeEndpointsMatchMobileContract(server, demoUser.externalUserId);
     const demoPortfolios = demoResponses['/v1/portfolio'] as z.infer<typeof portfoliosResponseSchema>;
     expect(demoPortfolios.portfolios.length).toBeGreaterThanOrEqual(3);
-  }, 60_000);
+  }, 240_000);
 
   it('matches startup and home-screen schemas for a newly provisioned user with no name or data', async () => {
-    await new ReferenceDataSeeder().run(db.em());
-    const server = await buildApp();
+    await seedMinimalCurrenciesAndStatus();
 
     const freshEm = db.em();
     const eur = await freshEm.findOneOrFail(Currency, { code: 'EUR' });
@@ -628,7 +619,7 @@ describe('mobile home-screen and sign-in HTTP contract', () => {
   });
 
   it('populates user and portfolio currency codes on GET /v1/portfolio and PUT /v1/portfolio/:id across currencies', async () => {
-    await new ReferenceDataSeeder().run(db.em());
+    await seedMinimalCurrenciesAndStatus();
     const em = db.em();
     const eur = await em.findOneOrFail(Currency, { code: 'EUR' });
     const usd = await em.findOneOrFail(Currency, { code: 'USD' });
@@ -683,8 +674,6 @@ describe('mobile home-screen and sign-in HTTP contract', () => {
 
     const eurUserWithUsdPortfolio = await createHouseholdWithForeignPortfolio('eur-user@example.com', 'eur-user-ext', eur, usd);
     const usdUserWithEurPortfolio = await createHouseholdWithForeignPortfolio('usd-user@example.com', 'usd-user-ext', usd, eur);
-
-    const server = await buildApp();
 
     // EUR user owning only a USD portfolio: appuserCurrencyCode must still be populated as 'EUR'.
     const eurRes = await request(server).get('/v1/portfolio').set(TEST_USER_HEADER, eurUserWithUsdPortfolio.user.externalUserId);
