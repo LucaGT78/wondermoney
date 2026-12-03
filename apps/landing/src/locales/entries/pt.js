@@ -402,6 +402,7 @@ self.__WM_TRANSLATIONS__.pt = {
       "subgroups": {
         "planAndSave": "Planear e poupar",
         "salaryAndBenefits": "Salário e subsídios",
+        "selfEmployed": "Trabalho independente",
         "pricesAndInflation": "Preços e inflação",
         "homeLoan": "Crédito habitação",
         "buyingAndTaxes": "Compra de casa e impostos",
@@ -8052,7 +8053,10 @@ self.__WM_TRANSLATIONS__.pt = {
         "debtPayoffGuide": "Lê o guia: plano prático para pagar dívidas",
         "electricityToBudget": "Leva a tua fatura de eletricidade atualizada para o orçamento familiar",
         "electricityToIndex": "Compara com a evolução dos preços da eletricidade em Portugal",
-        "electricityToEmergencyFund": "Vê como faturas mais baixas reduzem o teu fundo de emergência"
+        "electricityToEmergencyFund": "Vê como faturas mais baixas reduzem o teu fundo de emergência",
+        "vatExemptionToIrs": "Estima o IRS anual dos teus rendimentos de trabalho independente",
+        "vatExemptionToBudget": "Reserva o IVA e os impostos no teu orçamento familiar",
+        "vatExemptionToRecibosVerdes": "Estima as contribuições dos recibos verdes e uma reserva mensal"
       }
     },
     "irsJovem": {
@@ -8177,6 +8181,229 @@ self.__WM_TRANSLATIONS__.pt = {
       },
       "description": "Estima o IRS de 2026 de vendas por dinheiro, com despesas e exclusão aos 365 dias.",
       "shortName": "IRS de criptoativos"
+    },
+    "vatExemption": {
+      "title": "Simulador de isenção de IVA para independentes",
+      "shortName": "Isenção de IVA (art. 53.º)",
+      "description": "Vê se tens direito à isenção de IVA do artigo 53.º e quando o teu volume de negócios obriga a liquidar IVA.",
+      "subtitle": "Indica o volume de negócios em Portugal do ano passado e deste ano. Vê se faturas sem IVA, quanta margem te resta e as datas para entregar a declaração.",
+      "pageTitle": "Simulador de isenção de IVA (artigo 53.º) 2026",
+      "pageDescription": "Vê se tens direito à isenção de IVA do artigo 53.º: limite de 15 000 € no ano anterior, 18 750 € no ano em curso, exportações, reinícios e prazos.",
+      "nextStepHeadline": "Prepara o IVA e os impostos no teu orçamento",
+      "nextStepDescription": "Usa o resultado para planear uma reserva para impostos no WonderMoney, junto das outras despesas da casa.",
+      "nextStepCta": "Planear o orçamento na app",
+      "fields": {
+        "status": "A tua situação hoje",
+        "year": "Ano a verificar",
+        "previousTurnover": "Volume de negócios em {{previous}}",
+        "currentTurnover": {
+          "exempt": "Volume de negócios em {{year}}, faturado ou previsto",
+          "normal": "Volume de negócios previsto em {{year}}",
+          "starting": "Volume de negócios previsto do início até 31 de dezembro de {{year}}"
+        }
+      },
+      "statuses": {
+        "exempt": "Isento (art. 53.º)",
+        "normal": "Liquido IVA",
+        "starting": "Vou iniciar"
+      },
+      "circumstances": {
+        "title": "A tua situação",
+        "domiciledInPortugal": "Tenho domicílio ou sede em Portugal",
+        "exports": "Faço exportações ou atividades conexas",
+        "optedWithinFiveYears": "Optei por liquidar IVA há menos de {{optionYears}} anos",
+        "restartedWithin12Months": "Cessei uma atividade nos últimos {{months}} meses quando liquidava IVA",
+        "ceasedLastYearOverThreshold": "Cessei uma atividade em {{previous}} depois de faturar mais de {{threshold}} nesse ano"
+      },
+      "errors": {
+        "amount": "Indica um valor de 0 € ou mais.",
+        "year": "Escolhe um dos anos abrangidos.",
+        "summary": "Corrige os campos assinalados para veres o resultado."
+      },
+      "verdicts": {
+        "exempt": {
+          "title": "Isento em {{year}}",
+          "body": "O teu volume de negócios fica dentro dos {{threshold}}: faturas sem IVA este ano e, a este nível, também no próximo."
+        },
+        "exemptUntilYearEnd": {
+          "title": "Isento em {{year}}, IVA a partir de {{next}}",
+          "body": "{{year}} passa os {{threshold}} mas não os {{ceiling}}: continuas isento até 31 de dezembro e liquidas IVA a partir de 1 de janeiro de {{next}}."
+        },
+        "lostDuringYear": {
+          "title": "A isenção termina durante {{year}}",
+          "body": "A fatura que leva o total do ano acima de {{ceiling}} já tem IVA, tal como todas as seguintes."
+        },
+        "lostFromJanuary": {
+          "title": "Sem isenção em {{year}}",
+          "body": "{{previous}} passou os {{threshold}}, por isso o IVA é devido nas operações desde 1 de janeiro de {{year}}."
+        },
+        "exportExcluded": {
+          "title": "As exportações acabam com a isenção",
+          "body": "Exportações e atividades conexas excluem-te do regime a partir do dia em que as fazes."
+        },
+        "canSwitch": {
+          "title": "Podes ficar isento a partir de {{next}}",
+          "body": "Com {{year}} até {{threshold}}, podes voltar à isenção entregando uma declaração de alterações em janeiro de {{next}}."
+        },
+        "staysNormal": {
+          "title": "Continuas a liquidar IVA",
+          "body": "A isenção exige um ano até {{threshold}} e nenhuma exportação, por isso ficas no regime normal."
+        },
+        "optionLocked": {
+          "title": "Continuas a liquidar IVA, por agora",
+          "body": "Depois de optares pelo regime normal ficas nele pelo menos {{optionYears}} anos; depois podes voltar num mês de janeiro."
+        },
+        "startExempt": {
+          "title": "Isento desde o início",
+          "body": "Uma estimativa até {{threshold}} para o resto de {{year}} permite começar sem liquidar IVA. A estimativa já não é convertida num ano completo."
+        },
+        "startNormal": {
+          "title": "Liquidas IVA desde o início",
+          "body": "Com uma estimativa acima de {{threshold}}, ou com exportações, começas no regime normal."
+        },
+        "restartBlocked": {
+          "title": "Liquidas IVA depois do reinício",
+          "body": "Reiniciar pouco depois de cessar uma atividade mantém-te no regime normal, por agora. Depois de um ano que cumpra as condições podes mudar em janeiro."
+        },
+        "outOfScope": {
+          "title": "Fora desta simulação",
+          "body": "A isenção nacional só abrange quem tem domicílio ou sede em Portugal. Quem está estabelecido noutro Estado-Membro usa o regime transfronteiriço, que esta simulação não cobre."
+        }
+      },
+      "result": {
+        "thisYear": "Em {{year}}",
+        "nextYear": "Em {{next}}",
+        "thisYearValues": {
+          "exempt": "Sem IVA (isento)",
+          "normal": "Liquidas IVA",
+          "partial": "Isento, depois IVA",
+          "unknown": "Não avaliado"
+        },
+        "nextYearValues": {
+          "exempt": "Sem IVA (isento)",
+          "normal": "Liquidas IVA",
+          "canSwitch": "Isento se entregares em janeiro",
+          "unknown": "Não avaliado"
+        },
+        "headroomThreshold": "Margem até {{threshold}}",
+        "headroomCeiling": "Margem até {{ceiling}}",
+        "stepsTitle": "Datas a guardar",
+        "conditionsTitle": "Condições",
+        "scope": "Estimativa segundo os artigos 53.º a 58.º do CIVA para o volume de negócios em Portugal, sem IVA, na redação em vigor na data indicada no guia. Não substitui o enquadramento feito pela AT nem o conselho de um contabilista."
+      },
+      "steps": {
+        "reviewYearEnd": "Soma {{year}}: acima de {{threshold}} liquidas IVA a partir de 1 de janeiro de {{next}}; acima de {{ceiling}} durante o ano, a partir dessa fatura.",
+        "chargeFromJanuary": "Começa a liquidar IVA nas faturas.",
+        "declareByDeadline": "Último dia para entregar a declaração de alterações ({{days}} dias úteis depois de 31 de dezembro).",
+        "chargeSinceJanuary": "O IVA é devido nas operações a partir desta data.",
+        "declareSinceJanuary": "Prazo da declaração de alterações ({{days}} dias úteis depois de 31 de dezembro de {{previous}}). Se já passou, entrega-a agora.",
+        "chargeFromInvoice": "A fatura que leva {{year}} acima de {{ceiling}} já tem IVA.",
+        "declareAfterInvoice": "Entrega a declaração de alterações até {{days}} dias úteis depois dessa fatura.",
+        "chargeFromExport": "A partir da primeira exportação, liquidas IVA nas faturas tributáveis. A exportação em si continua sem IVA.",
+        "declareAfterExport": "Entrega a declaração de alterações até {{days}} dias úteis depois da exportação.",
+        "switchWindowOpens": "Abre a janela de janeiro: entrega a declaração de alterações para ficares isento a partir de 1 de janeiro de {{next}}.",
+        "switchWindowCloses": "Último dia da janela. Fora de janeiro a mudança não é possível.",
+        "optionEnds": "Cumpridos {{optionYears}} anos no regime normal, entrega a declaração num mês de janeiro seguinte. Se a atividade mudou de forma essencial, podes pedir antes ao serviço de finanças.",
+        "chargeFromStart": "Liquidas IVA nas faturas desde a data de início."
+      },
+      "conditions": {
+        "domicile": {
+          "met": "Domicílio ou sede em Portugal",
+          "unmet": "Sem domicílio nem sede em Portugal"
+        },
+        "exports": {
+          "met": "Sem exportações nem atividades conexas",
+          "unmet": "Exportações ou atividades conexas"
+        },
+        "previousYear": {
+          "met": "{{previous}} até {{threshold}}",
+          "unmet": "{{previous}} acima de {{threshold}}"
+        },
+        "currentYear": {
+          "met": "{{year}} até {{threshold}}",
+          "warning": "{{year}} acima de {{threshold}}, até {{ceiling}}",
+          "unmet": "{{year}} acima de {{ceiling}}"
+        },
+        "switchYear": {
+          "met": "{{year}} até {{threshold}}",
+          "unmet": "{{year}} acima de {{threshold}}"
+        },
+        "estimate": {
+          "met": "Estimativa até {{threshold}}",
+          "unmet": "Estimativa acima de {{threshold}}"
+        },
+        "option": {
+          "met": "Sem o prazo de {{optionYears}} anos da opção",
+          "unmet": "Ainda dentro dos {{optionYears}} anos após optares pelo IVA"
+        },
+        "restart": {
+          "met": "Sem impedimento por reinício",
+          "unmet": "Há um impedimento por reinício"
+        }
+      },
+      "guide": {
+        "exampleTitle": "Exemplo prático",
+        "example": "Uma designer independente no regime de isenção faturou {{previousTurnover}} em {{previous}} e prevê {{currentTurnover}} em {{year}}. {{previous}} ficou abaixo de {{threshold}}, por isso {{year}} começa isento. {{year}} passa os {{threshold}} mas fica {{headroom}} abaixo de {{ceiling}}, por isso todas as faturas de {{year}} saem sem IVA. A partir de 1 de janeiro de {{next}} as faturas levam IVA e a declaração de alterações tem de ser entregue até {{deadline}}.",
+        "figureHeadroom": "Margem até {{ceiling}}",
+        "figureDeadline": "Prazo da declaração de alterações",
+        "rulesTitle": "Limites e datas de revisão",
+        "rulesRule": "Regra",
+        "rulesFigure": "Valor",
+        "rulesWhen": "O que acontece e quando rever",
+        "rules": {
+          "threshold": {
+            "rule": "Volume de negócios do ano anterior (art. 53.º, n.º 1, e 58.º, n.º 2, a))",
+            "figure": "{{threshold}}",
+            "when": "Até este valor, ficas isento este ano. Acima, IVA a partir de 1 de janeiro do ano seguinte, com declaração até {{days}} dias úteis depois de 31 de dezembro."
+          },
+          "ceiling": {
+            "rule": "Total acumulado do ano em curso (art. 58.º, n.º 2, b))",
+            "figure": "{{ceiling}}",
+            "when": "{{threshold}} mais {{tolerance}}. Confirma antes de cada fatura: a que ultrapassa este valor já tem IVA, com declaração até {{days}} dias úteis."
+          },
+          "switch": {
+            "rule": "Voltar do regime normal (art. 54.º)",
+            "figure": "Janeiro",
+            "when": "Depois de um ano até {{threshold}}, entrega a declaração de alterações durante janeiro. Produz efeitos a 1 de janeiro."
+          },
+          "option": {
+            "rule": "Depois de optar por liquidar IVA (art. 55.º)",
+            "figure": "{{optionYears}} anos",
+            "when": "Permanência mínima no regime normal antes de voltar num mês de janeiro."
+          },
+          "restart": {
+            "rule": "Reiniciar depois de cessar (art. 56.º)",
+            "figure": "{{months}} meses",
+            "when": "Reiniciar até {{months}} meses depois de cessar quando liquidavas IVA, ou no ano seguinte a cessar num ano acima de {{threshold}}, começa no regime normal."
+          }
+        },
+        "deadlinesIntro": "Depois de um ano acima de {{threshold}}, a declaração de alterações tem de ser entregue até {{days}} dias úteis depois de 31 de dezembro:",
+        "deadlineRow": "depois de {{year}}: até {{date}}",
+        "methodTitle": "Como funciona a simulação",
+        "terms": {
+          "turnover": "O que conta como volume de negócios",
+          "turnoverText": "Vendas e serviços em Portugal, sem IVA, que seriam tributados fora da isenção, mais as operações isentas indicadas no artigo 52.º-B, como operações financeiras e imobiliárias que não sejam acessórias. A venda do teu próprio equipamento de trabalho não conta.",
+          "excluded": "Atividade isenta pelo artigo 9.º",
+          "excludedText": "Se parte do teu trabalho é isenta pelo artigo 9.º, como os cuidados de saúde, conta só a parte tributável. O exemplo da AT: um médico com 50 000 € de consultas e 7500 € de formação mantém a isenção na formação.",
+          "starting": "Início de atividade a meio do ano",
+          "startingText": "Indica o volume de negócios previsto desde a data de início até 31 de dezembro. Desde a reforma de 2025 já não é convertido num ano completo.",
+          "transition": "Desde quando se aplicam estas regras",
+          "transitionText": "O Decreto-Lei 35/2025 reescreveu os artigos 53.º a 59.º. O novo regime aplica-se desde {{regimeFrom}}. Abriu a isenção a quem tem contabilidade organizada, a quem importa e às atividades do anexo E, e acrescentou o limite de {{ceiling}} dentro do ano.",
+          "workingDays": "Dias úteis",
+          "workingDaysText": "Os prazos não contam fins de semana nem feriados nacionais. Os feriados municipais não estão incluídos, por isso entrega mais cedo se houver um no período.",
+          "invoices": "Faturar com isenção",
+          "invoicesText": "As faturas isentas têm de indicar “IVA - regime de isenção” e não podes deduzir o IVA das tuas compras."
+        },
+        "limitsTitle": "O que a simulação não cobre",
+        "limitsText": "A isenção noutros Estados-Membros, ou empresas de outro Estado-Membro a usá-la em Portugal; atos isolados; meios de transporte novos enviados para outros Estados-Membros; volume de negócios fixado pela AT por métodos indiretos; e a regularização do IVA deduzido em equipamento e existências ao voltar à isenção. Os resultados seguem a lei em vigor em {{reviewed}}; um Orçamento do Estado posterior pode mudar o limite.",
+        "sourcesTitle": "Fontes oficiais",
+        "sourceCode": "Código do IVA (CIVA), texto consolidado, artigos 52.º-A a 59.º",
+        "sourceCessation": "Artigo 58.º do CIVA: quando termina a isenção",
+        "sourceEntry": "Artigo 54.º do CIVA: voltar à isenção",
+        "sourceDecree": "Decreto-Lei n.º 35/2025, de 24 de março",
+        "sourceCircular": "Ofício-Circulado n.º 25062/2025 da AT, com exemplos",
+        "reviewed": "Regras confirmadas em {{reviewed}}."
+      }
     },
     "treasuryBonds": {
       "title": "Rentabilidade de obrigações do Tesouro",

@@ -402,6 +402,7 @@ self.__WM_TRANSLATIONS__.fr = {
       "subgroups": {
         "planAndSave": "Planifier et épargner",
         "salaryAndBenefits": "Salaire et prestations",
+        "selfEmployed": "Travail indépendant",
         "pricesAndInflation": "Prix et inflation",
         "homeLoan": "Crédit immobilier",
         "buyingAndTaxes": "Achat immobilier et impôts",
@@ -8052,7 +8053,10 @@ self.__WM_TRANSLATIONS__.fr = {
         "debtPayoffGuide": "Lisez le guide : un plan simple pour rembourser vos dettes",
         "electricityToBudget": "Intégrez votre nouvelle facture d’électricité dans le budget familial",
         "electricityToIndex": "Comparez avec l’évolution des prix de l’électricité au Portugal",
-        "electricityToEmergencyFund": "Vérifiez comment des factures plus basses réduisent votre fonds d’urgence"
+        "electricityToEmergencyFund": "Vérifiez comment des factures plus basses réduisent votre fonds d’urgence",
+        "vatExemptionToIrs": "Estimez l'IRS annuel sur vos revenus d'indépendant",
+        "vatExemptionToBudget": "Mettez de côté la TVA et les impôts dans votre budget",
+        "vatExemptionToRecibosVerdes": "Estimez les cotisations des recibos verdes et une réserve mensuelle"
       }
     },
     "irsJovem": {
@@ -8177,6 +8181,229 @@ self.__WM_TRANSLATIONS__.fr = {
       },
       "description": "Estimez l’IRS 2026 sur les ventes contre des euros, avec frais et exclusion à 365 jours.",
       "shortName": "Impôt sur les cryptoactifs"
+    },
+    "vatExemption": {
+      "title": "Simulateur de franchise de TVA pour indépendants",
+      "shortName": "Franchise de TVA (art. 53)",
+      "description": "Vérifiez si vous bénéficiez de la franchise de TVA de l'article 53 au Portugal et quand votre chiffre d'affaires impose de facturer la TVA.",
+      "subtitle": "Saisissez le chiffre d'affaires au Portugal de l'an dernier et de cette année. Voyez si vous facturez sans TVA, la marge qu'il vous reste et les dates de déclaration.",
+      "pageTitle": "Simulateur de franchise de TVA au Portugal (article 53) 2026",
+      "pageDescription": "Vérifiez la franchise de TVA de l'article 53 au Portugal : 15 000 € l'an dernier, 18 750 € cette année, exportations, reprises et délais.",
+      "nextStepHeadline": "Prévoyez la TVA et les impôts dans votre budget",
+      "nextStepDescription": "Utilisez le résultat pour prévoir une réserve d'impôts dans WonderMoney avec les autres dépenses du foyer.",
+      "nextStepCta": "Planifier mon budget dans l'app",
+      "fields": {
+        "status": "Votre situation aujourd'hui",
+        "year": "Année à vérifier",
+        "previousTurnover": "Chiffre d'affaires en {{previous}}",
+        "currentTurnover": {
+          "exempt": "Chiffre d'affaires en {{year}}, facturé ou prévu",
+          "normal": "Chiffre d'affaires prévu en {{year}}",
+          "starting": "Chiffre d'affaires prévu du début au 31 décembre {{year}}"
+        }
+      },
+      "statuses": {
+        "exempt": "En franchise (art. 53)",
+        "normal": "Je facture la TVA",
+        "starting": "Je démarre"
+      },
+      "circumstances": {
+        "title": "Votre situation",
+        "domiciledInPortugal": "Mon domicile ou siège est au Portugal",
+        "exports": "J'exporte des biens ou j'exerce des activités liées",
+        "optedWithinFiveYears": "J'ai choisi de facturer la TVA il y a moins de {{optionYears}} ans",
+        "restartedWithin12Months": "J'ai cessé une activité ces {{months}} derniers mois en facturant la TVA",
+        "ceasedLastYearOverThreshold": "J'ai cessé une activité en {{previous}} après avoir facturé plus de {{threshold}} cette année-là"
+      },
+      "errors": {
+        "amount": "Saisissez un montant de 0 € ou plus.",
+        "year": "Choisissez une année couverte par la simulation.",
+        "summary": "Corrigez les champs signalés pour voir le résultat."
+      },
+      "verdicts": {
+        "exempt": {
+          "title": "En franchise en {{year}}",
+          "body": "Votre chiffre d'affaires reste dans les {{threshold}} : vous facturez sans TVA cette année et, à ce niveau, l'an prochain aussi."
+        },
+        "exemptUntilYearEnd": {
+          "title": "En franchise en {{year}}, TVA dès {{next}}",
+          "body": "{{year}} dépasse {{threshold}} mais pas {{ceiling}} : vous restez en franchise jusqu'au 31 décembre et facturez la TVA dès le 1er janvier {{next}}."
+        },
+        "lostDuringYear": {
+          "title": "La franchise prend fin en {{year}}",
+          "body": "La facture qui porte le total de l'année au-delà de {{ceiling}} inclut déjà la TVA, comme toutes les suivantes."
+        },
+        "lostFromJanuary": {
+          "title": "Pas de franchise en {{year}}",
+          "body": "{{previous}} a dépassé {{threshold}} : la TVA est due sur vos opérations depuis le 1er janvier {{year}}."
+        },
+        "exportExcluded": {
+          "title": "Les exportations mettent fin à la franchise",
+          "body": "Les exportations et activités liées vous excluent du régime dès le jour où vous les réalisez."
+        },
+        "canSwitch": {
+          "title": "Franchise possible dès {{next}}",
+          "body": "Avec {{year}} jusqu'à {{threshold}}, vous pouvez revenir à la franchise en déposant une déclaration de modification en janvier {{next}}."
+        },
+        "staysNormal": {
+          "title": "Vous continuez à facturer la TVA",
+          "body": "La franchise exige une année jusqu'à {{threshold}} et aucune exportation : vous restez au régime normal."
+        },
+        "optionLocked": {
+          "title": "Vous facturez encore la TVA pour l'instant",
+          "body": "Après avoir choisi le régime normal, vous y restez au moins {{optionYears}} ans, puis vous pouvez revenir un mois de janvier."
+        },
+        "startExempt": {
+          "title": "En franchise dès le début",
+          "body": "Une estimation jusqu'à {{threshold}} pour le reste de {{year}} vous permet de démarrer sans TVA. L'estimation n'est plus ramenée à une année entière."
+        },
+        "startNormal": {
+          "title": "TVA dès le début",
+          "body": "Avec une estimation au-delà de {{threshold}}, ou avec des exportations, vous démarrez au régime normal."
+        },
+        "restartBlocked": {
+          "title": "TVA après la reprise",
+          "body": "Reprendre peu après avoir cessé une activité vous maintient pour l'instant au régime normal. Après une année qui remplit les conditions, vous pouvez changer en janvier."
+        },
+        "outOfScope": {
+          "title": "Hors de cette simulation",
+          "body": "La franchise nationale ne couvre que les personnes domiciliées ou ayant leur siège au Portugal. Les entreprises établies ailleurs dans l'UE relèvent du régime transfrontalier, que cette simulation ne couvre pas."
+        }
+      },
+      "result": {
+        "thisYear": "En {{year}}",
+        "nextYear": "En {{next}}",
+        "thisYearValues": {
+          "exempt": "Sans TVA (franchise)",
+          "normal": "TVA facturée",
+          "partial": "Franchise, puis TVA",
+          "unknown": "Non évalué"
+        },
+        "nextYearValues": {
+          "exempt": "Sans TVA (franchise)",
+          "normal": "TVA facturée",
+          "canSwitch": "Franchise si vous déclarez en janvier",
+          "unknown": "Non évalué"
+        },
+        "headroomThreshold": "Marge avant {{threshold}}",
+        "headroomCeiling": "Marge avant {{ceiling}}",
+        "stepsTitle": "Dates à retenir",
+        "conditionsTitle": "Conditions",
+        "scope": "Estimation selon les articles 53 à 58 du CIVA pour le chiffre d'affaires au Portugal hors TVA, dans la version en vigueur à la date indiquée dans le guide. Elle ne remplace pas le classement fait par l'AT ni l'avis d'un comptable."
+      },
+      "steps": {
+        "reviewYearEnd": "Faites le total de {{year}} : au-delà de {{threshold}}, TVA dès le 1er janvier {{next}} ; au-delà de {{ceiling}} en cours d'année, TVA dès cette facture.",
+        "chargeFromJanuary": "Commencez à facturer la TVA.",
+        "declareByDeadline": "Dernier jour pour déposer la déclaration de modification ({{days}} jours ouvrés après le 31 décembre).",
+        "chargeSinceJanuary": "La TVA est due sur vos opérations à partir de cette date.",
+        "declareSinceJanuary": "Délai de la déclaration de modification ({{days}} jours ouvrés après le 31 décembre {{previous}}). S'il est dépassé, déposez-la maintenant.",
+        "chargeFromInvoice": "La facture qui porte {{year}} au-delà de {{ceiling}} inclut déjà la TVA.",
+        "declareAfterInvoice": "Déposez la déclaration de modification dans les {{days}} jours ouvrés suivant cette facture.",
+        "chargeFromExport": "Dès la première exportation, facturez la TVA sur vos opérations taxables. L'exportation elle-même reste sans TVA.",
+        "declareAfterExport": "Déposez la déclaration de modification dans les {{days}} jours ouvrés suivant l'exportation.",
+        "switchWindowOpens": "La fenêtre de janvier s'ouvre : déposez la déclaration de modification pour être en franchise dès le 1er janvier {{next}}.",
+        "switchWindowCloses": "Dernier jour de la fenêtre. En dehors de janvier, le changement n'est pas possible.",
+        "optionEnds": "Une fois {{optionYears}} ans au régime normal accomplis, déposez la déclaration un mois de janvier suivant. Si votre activité a profondément changé, vous pouvez le demander plus tôt au bureau des impôts.",
+        "chargeFromStart": "Facturez la TVA dès votre date de début."
+      },
+      "conditions": {
+        "domicile": {
+          "met": "Domicile ou siège au Portugal",
+          "unmet": "Ni domicile ni siège au Portugal"
+        },
+        "exports": {
+          "met": "Ni exportations ni activités liées",
+          "unmet": "Exportations ou activités liées"
+        },
+        "previousYear": {
+          "met": "{{previous}} jusqu'à {{threshold}}",
+          "unmet": "{{previous}} au-delà de {{threshold}}"
+        },
+        "currentYear": {
+          "met": "{{year}} jusqu'à {{threshold}}",
+          "warning": "{{year}} au-delà de {{threshold}}, jusqu'à {{ceiling}}",
+          "unmet": "{{year}} au-delà de {{ceiling}}"
+        },
+        "switchYear": {
+          "met": "{{year}} jusqu'à {{threshold}}",
+          "unmet": "{{year}} au-delà de {{threshold}}"
+        },
+        "estimate": {
+          "met": "Estimation jusqu'à {{threshold}}",
+          "unmet": "Estimation au-delà de {{threshold}}"
+        },
+        "option": {
+          "met": "Pas lié par l'option de {{optionYears}} ans",
+          "unmet": "Moins de {{optionYears}} ans après avoir choisi la TVA"
+        },
+        "restart": {
+          "met": "Pas d'empêchement lié à une reprise",
+          "unmet": "Un empêchement lié à la reprise s'applique"
+        }
+      },
+      "guide": {
+        "exampleTitle": "Exemple chiffré",
+        "example": "Une designer indépendante en franchise a facturé {{previousTurnover}} en {{previous}} et prévoit {{currentTurnover}} en {{year}}. {{previous}} est resté sous {{threshold}}, donc {{year}} commence en franchise. {{year}} dépasse {{threshold}} mais reste {{headroom}} sous {{ceiling}} : toutes les factures de {{year}} partent sans TVA. Dès le 1er janvier {{next}}, les factures incluent la TVA et la déclaration de modification est due au plus tard le {{deadline}}.",
+        "figureHeadroom": "Marge avant {{ceiling}}",
+        "figureDeadline": "Échéance de la déclaration de modification",
+        "rulesTitle": "Seuils et dates de vérification",
+        "rulesRule": "Règle",
+        "rulesFigure": "Valeur",
+        "rulesWhen": "Ce qui se passe et quand vérifier",
+        "rules": {
+          "threshold": {
+            "rule": "Chiffre d'affaires de l'an dernier (art. 53(1) et 58(2)(a))",
+            "figure": "{{threshold}}",
+            "when": "Jusqu'à ce montant, franchise cette année. Au-delà, TVA dès le 1er janvier de l'année suivante, avec une déclaration dans les {{days}} jours ouvrés après le 31 décembre."
+          },
+          "ceiling": {
+            "rule": "Cumul de l'année en cours (art. 58(2)(b))",
+            "figure": "{{ceiling}}",
+            "when": "{{threshold}} plus {{tolerance}}. Vérifiez-le avant chaque facture : celle qui le dépasse inclut déjà la TVA, avec une déclaration dans les {{days}} jours ouvrés."
+          },
+          "switch": {
+            "rule": "Revenir du régime normal (art. 54)",
+            "figure": "Janvier",
+            "when": "Après une année jusqu'à {{threshold}}, déposez la déclaration de modification en janvier. Elle prend effet le 1er janvier."
+          },
+          "option": {
+            "rule": "Après avoir choisi la TVA (art. 55)",
+            "figure": "{{optionYears}} ans",
+            "when": "Durée minimale au régime normal avant de revenir un mois de janvier."
+          },
+          "restart": {
+            "rule": "Reprendre après une cessation (art. 56)",
+            "figure": "{{months}} mois",
+            "when": "Reprendre dans les {{months}} mois suivant une cessation en facturant la TVA, ou l'année suivant une cessation lors d'une année au-delà de {{threshold}}, fait démarrer au régime normal."
+          }
+        },
+        "deadlinesIntro": "Après une année au-delà de {{threshold}}, la déclaration de modification est due {{days}} jours ouvrés après le 31 décembre :",
+        "deadlineRow": "après {{year}} : au plus tard le {{date}}",
+        "methodTitle": "Comment fonctionne la simulation",
+        "terms": {
+          "turnover": "Ce qui compte comme chiffre d'affaires",
+          "turnoverText": "Les ventes et services au Portugal, hors TVA, qui seraient taxés hors franchise, plus les opérations exonérées listées à l'article 52-B, comme les opérations financières et immobilières non accessoires. La vente de votre propre matériel professionnel ne compte pas.",
+          "excluded": "Activité exonérée par l'article 9",
+          "excludedText": "Si une partie de votre travail est exonérée par l'article 9, comme les soins de santé, ne comptez que la partie taxable. L'exemple de l'AT : un médecin avec 50 000 € de consultations et 7 500 € de formation reste en franchise pour la formation.",
+          "starting": "Démarrer en cours d'année",
+          "startingText": "Saisissez le chiffre d'affaires prévu de votre date de début au 31 décembre. Depuis la réforme de 2025, il n'est plus ramené à une année entière.",
+          "transition": "Depuis quand ces règles s'appliquent",
+          "transitionText": "Le Decreto-Lei 35/2025 a réécrit les articles 53 à 59. Le nouveau régime s'applique depuis le {{regimeFrom}}. Il a ouvert la franchise aux personnes tenant une comptabilité organisée, aux importateurs et aux activités de l'annexe E, et ajouté la limite de {{ceiling}} en cours d'année.",
+          "workingDays": "Jours ouvrés",
+          "workingDaysText": "Les délais excluent les week-ends et les jours fériés nationaux. Les jours fériés municipaux ne sont pas comptés : déposez plus tôt si l'un tombe dans la période.",
+          "invoices": "Facturer en franchise",
+          "invoicesText": "Les factures en franchise doivent porter la mention « IVA - regime de isenção », et vous ne pouvez pas déduire la TVA sur vos achats."
+        },
+        "limitsTitle": "Ce que la simulation ne couvre pas",
+        "limitsText": "La franchise dans d'autres pays de l'UE, ou une entreprise d'un autre pays de l'UE qui l'utilise au Portugal ; les opérations isolées (ato isolado) ; les moyens de transport neufs expédiés vers d'autres pays de l'UE ; le chiffre d'affaires fixé par l'AT par méthodes indirectes ; et la régularisation de la TVA déduite sur le matériel et les stocks lors du retour à la franchise. Les résultats suivent la loi en vigueur le {{reviewed}} ; une loi de finances ultérieure peut modifier le seuil.",
+        "sourcesTitle": "Sources officielles",
+        "sourceCode": "Code de la TVA (CIVA), texte consolidé, articles 52-A à 59",
+        "sourceCessation": "Article 58 du CIVA : fin de la franchise",
+        "sourceEntry": "Article 54 du CIVA : revenir à la franchise",
+        "sourceDecree": "Decreto-Lei 35/2025 du 24 mars",
+        "sourceCircular": "Ofício-Circulado 25062/2025 de l'AT, avec exemples",
+        "reviewed": "Règles vérifiées le {{reviewed}}."
+      }
     },
     "treasuryBonds": {
       "title": "Rendement des obligations du Trésor portugais",

@@ -168,6 +168,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolCryptoTax",
   },
   {
+    sources: ["toolIrsAnnual", "toolNetSalary"],
+    destination: "toolVatExemption",
+  },
+  {
     sources: ["toolHouseholdBudget", "toolNetSalary", "toolSavingsGoal"],
     destination: "toolChildcare",
   },

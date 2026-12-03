@@ -402,6 +402,7 @@ self.__WM_TRANSLATIONS__.de = {
       "subgroups": {
         "planAndSave": "Planen und sparen",
         "salaryAndBenefits": "Gehalt und Sozialleistungen",
+        "selfEmployed": "Selbstständige Arbeit",
         "pricesAndInflation": "Preise und Inflation",
         "homeLoan": "Baufinanzierung",
         "buyingAndTaxes": "Hauskauf und Steuern",
@@ -8052,7 +8053,10 @@ self.__WM_TRANSLATIONS__.de = {
         "debtPayoffGuide": "Leitfaden lesen: Ein strukturierter Plan zum Schuldenabbau",
         "electricityToBudget": "Aktualisierte Stromkosten in das Haushaltsbudget übernehmen",
         "electricityToIndex": "Mit den aktuellen Strompreisen in Portugal vergleichen",
-        "electricityToEmergencyFund": "Prüfen Sie, wie niedrigere Nebenkosten Ihr Notgroschen-Ziel verändern"
+        "electricityToEmergencyFund": "Prüfen Sie, wie niedrigere Nebenkosten Ihr Notgroschen-Ziel verändern",
+        "vatExemptionToIrs": "Die jährliche IRS auf Ihr Einkommen als Selbstständige schätzen",
+        "vatExemptionToBudget": "Mehrwertsteuer und Steuern im Haushaltsbudget zurücklegen",
+        "vatExemptionToRecibosVerdes": "Beiträge für Recibos Verdes und eine monatliche Rücklage schätzen"
       }
     },
     "irsJovem": {
@@ -8177,6 +8181,229 @@ self.__WM_TRANSLATIONS__.de = {
       },
       "description": "Schätzen Sie die IRS 2026 auf Verkäufe gegen Euro mit Gebühren und der 365-Tage-Ausnahme.",
       "shortName": "Kryptogewinnsteuer"
+    },
+    "vatExemption": {
+      "title": "Mehrwertsteuerbefreiung für Selbstständige prüfen",
+      "shortName": "MwSt.-Befreiung (Art. 53)",
+      "description": "Prüfen Sie, ob Sie die Mehrwertsteuerbefreiung nach Artikel 53 in Portugal nutzen können und ab wann Ihr Umsatz Mehrwertsteuer verlangt.",
+      "subtitle": "Geben Sie den Umsatz in Portugal im Vorjahr und im laufenden Jahr ein. Sie sehen, ob Sie ohne Mehrwertsteuer abrechnen, wie viel Spielraum bleibt und welche Fristen gelten.",
+      "pageTitle": "Mehrwertsteuerbefreiung Portugal (Artikel 53) prüfen 2026",
+      "pageDescription": "Mehrwertsteuerbefreiung nach Artikel 53 in Portugal prüfen: 15.000 € im Vorjahr, 18.750 € im laufenden Jahr, Ausfuhren und Fristen.",
+      "nextStepHeadline": "Mehrwertsteuer und Steuern im Budget einplanen",
+      "nextStepDescription": "Nutzen Sie das Ergebnis, um in WonderMoney eine Steuerrücklage neben Ihren übrigen Haushaltsausgaben zu planen.",
+      "nextStepCta": "Budget in der App planen",
+      "fields": {
+        "status": "Ihre Situation heute",
+        "year": "Zu prüfendes Jahr",
+        "previousTurnover": "Umsatz {{previous}}",
+        "currentTurnover": {
+          "exempt": "Umsatz {{year}}, abgerechnet oder erwartet",
+          "normal": "Erwarteter Umsatz {{year}}",
+          "starting": "Erwarteter Umsatz vom Beginn bis 31. Dezember {{year}}"
+        }
+      },
+      "statuses": {
+        "exempt": "Befreit (Art. 53)",
+        "normal": "Mit MwSt.",
+        "starting": "Ich starte"
+      },
+      "circumstances": {
+        "title": "Ihre Umstände",
+        "domiciledInPortugal": "Mein Wohnsitz oder Sitz ist in Portugal",
+        "exports": "Ich führe Waren aus oder übe damit verbundene Tätigkeiten aus",
+        "optedWithinFiveYears": "Ich habe mich vor weniger als {{optionYears}} Jahren für die Mehrwertsteuer entschieden",
+        "restartedWithin12Months": "Ich habe in den letzten {{months}} Monaten eine Tätigkeit mit Mehrwertsteuer beendet",
+        "ceasedLastYearOverThreshold": "Ich habe {{previous}} eine Tätigkeit beendet, nachdem ich in dem Jahr über {{threshold}} abgerechnet hatte"
+      },
+      "errors": {
+        "amount": "Geben Sie einen Betrag ab 0 € ein.",
+        "year": "Wählen Sie ein Jahr, das die Prüfung abdeckt.",
+        "summary": "Korrigieren Sie die markierten Felder, um das Ergebnis zu sehen."
+      },
+      "verdicts": {
+        "exempt": {
+          "title": "{{year}} befreit",
+          "body": "Ihr Umsatz bleibt innerhalb von {{threshold}}: Sie rechnen dieses Jahr ohne Mehrwertsteuer ab und, auf diesem Niveau, auch im nächsten."
+        },
+        "exemptUntilYearEnd": {
+          "title": "{{year}} befreit, ab {{next}} Mehrwertsteuer",
+          "body": "{{year}} liegt über {{threshold}}, aber nicht über {{ceiling}}: Sie bleiben bis 31. Dezember befreit und berechnen ab 1. Januar {{next}} Mehrwertsteuer."
+        },
+        "lostDuringYear": {
+          "title": "Die Befreiung endet {{year}}",
+          "body": "Die Rechnung, mit der die Jahressumme {{ceiling}} übersteigt, enthält bereits Mehrwertsteuer, ebenso jede weitere."
+        },
+        "lostFromJanuary": {
+          "title": "{{year}} nicht befreit",
+          "body": "{{previous}} lag über {{threshold}}, daher ist die Mehrwertsteuer seit 1. Januar {{year}} auf Ihre Umsätze fällig."
+        },
+        "exportExcluded": {
+          "title": "Ausfuhren beenden die Befreiung",
+          "body": "Ausfuhren und damit verbundene Tätigkeiten schließen Sie ab dem Tag, an dem Sie sie ausführen, von der Regelung aus."
+        },
+        "canSwitch": {
+          "title": "Befreiung ab {{next}} möglich",
+          "body": "Liegt {{year}} bei höchstens {{threshold}}, können Sie mit einer Änderungserklärung im Januar {{next}} zur Befreiung zurückkehren."
+        },
+        "staysNormal": {
+          "title": "Sie berechnen weiter Mehrwertsteuer",
+          "body": "Die Befreiung verlangt ein Jahr bis {{threshold}} und keine Ausfuhren, daher bleiben Sie in der Regelbesteuerung."
+        },
+        "optionLocked": {
+          "title": "Vorerst weiter mit Mehrwertsteuer",
+          "body": "Nach der Wahl der Regelbesteuerung bleiben Sie mindestens {{optionYears}} Jahre darin und können dann in einem Januar zurückkehren."
+        },
+        "startExempt": {
+          "title": "Von Beginn an befreit",
+          "body": "Eine Schätzung bis {{threshold}} für den Rest von {{year}} erlaubt den Start ohne Mehrwertsteuer. Die Schätzung wird nicht mehr auf ein volles Jahr hochgerechnet."
+        },
+        "startNormal": {
+          "title": "Von Beginn an mit Mehrwertsteuer",
+          "body": "Mit einer Schätzung über {{threshold}} oder mit Ausfuhren starten Sie in der Regelbesteuerung."
+        },
+        "restartBlocked": {
+          "title": "Mit Mehrwertsteuer nach der Wiederaufnahme",
+          "body": "Wer kurz nach der Beendigung einer Tätigkeit wieder beginnt, bleibt vorerst in der Regelbesteuerung. Nach einem Jahr, das die Bedingungen erfüllt, ist der Wechsel im Januar möglich."
+        },
+        "outOfScope": {
+          "title": "Außerhalb dieser Prüfung",
+          "body": "Die nationale Befreiung gilt nur bei Wohnsitz oder Sitz in Portugal. Unternehmen aus anderen EU-Ländern nutzen die grenzüberschreitende Regelung, die diese Prüfung nicht abdeckt."
+        }
+      },
+      "result": {
+        "thisYear": "{{year}}",
+        "nextYear": "{{next}}",
+        "thisYearValues": {
+          "exempt": "Ohne MwSt. (befreit)",
+          "normal": "Mit MwSt.",
+          "partial": "Befreit, dann MwSt.",
+          "unknown": "Nicht geprüft"
+        },
+        "nextYearValues": {
+          "exempt": "Ohne MwSt. (befreit)",
+          "normal": "Mit MwSt.",
+          "canSwitch": "Befreit bei Erklärung im Januar",
+          "unknown": "Nicht geprüft"
+        },
+        "headroomThreshold": "Spielraum bis {{threshold}}",
+        "headroomCeiling": "Spielraum bis {{ceiling}}",
+        "stepsTitle": "Wichtige Termine",
+        "conditionsTitle": "Bedingungen",
+        "scope": "Schätzung nach den Artikeln 53 bis 58 des CIVA für den Umsatz in Portugal ohne Mehrwertsteuer, in der Fassung, die am im Leitfaden genannten Datum gilt. Sie ersetzt weder die Einstufung durch die AT noch die Beratung durch eine Steuerberatung."
+      },
+      "steps": {
+        "reviewYearEnd": "Summieren Sie {{year}}: über {{threshold}} heißt Mehrwertsteuer ab 1. Januar {{next}}; über {{ceiling}} im Jahresverlauf heißt Mehrwertsteuer ab dieser Rechnung.",
+        "chargeFromJanuary": "Ab jetzt Mehrwertsteuer auf Rechnungen ausweisen.",
+        "declareByDeadline": "Letzter Tag für die Änderungserklärung ({{days}} Arbeitstage nach dem 31. Dezember).",
+        "chargeSinceJanuary": "Ab diesem Datum ist Mehrwertsteuer auf Ihre Umsätze fällig.",
+        "declareSinceJanuary": "Frist der Änderungserklärung ({{days}} Arbeitstage nach dem 31. Dezember {{previous}}). Ist sie verstrichen, reichen Sie sie jetzt ein.",
+        "chargeFromInvoice": "Die Rechnung, mit der {{year}} {{ceiling}} übersteigt, enthält bereits Mehrwertsteuer.",
+        "declareAfterInvoice": "Reichen Sie die Änderungserklärung binnen {{days}} Arbeitstagen nach dieser Rechnung ein.",
+        "chargeFromExport": "Ab der ersten Ausfuhr berechnen Sie Mehrwertsteuer auf steuerpflichtige Rechnungen. Die Ausfuhr selbst bleibt ohne Mehrwertsteuer.",
+        "declareAfterExport": "Reichen Sie die Änderungserklärung binnen {{days}} Arbeitstagen nach der Ausfuhr ein.",
+        "switchWindowOpens": "Das Januarfenster öffnet: Reichen Sie die Änderungserklärung ein, um ab 1. Januar {{next}} befreit zu sein.",
+        "switchWindowCloses": "Letzter Tag des Fensters. Außerhalb des Januars ist der Wechsel nicht möglich.",
+        "optionEnds": "Nach {{optionYears}} Jahren in der Regelbesteuerung reichen Sie die Erklärung in einem folgenden Januar ein. Hat sich Ihre Tätigkeit wesentlich geändert, können Sie es früher beim Finanzamt beantragen.",
+        "chargeFromStart": "Berechnen Sie ab Ihrem Startdatum Mehrwertsteuer auf Rechnungen."
+      },
+      "conditions": {
+        "domicile": {
+          "met": "Wohnsitz oder Sitz in Portugal",
+          "unmet": "Kein Wohnsitz oder Sitz in Portugal"
+        },
+        "exports": {
+          "met": "Keine Ausfuhren oder damit verbundene Tätigkeiten",
+          "unmet": "Ausfuhren oder damit verbundene Tätigkeiten"
+        },
+        "previousYear": {
+          "met": "{{previous}} bis {{threshold}}",
+          "unmet": "{{previous}} über {{threshold}}"
+        },
+        "currentYear": {
+          "met": "{{year}} bis {{threshold}}",
+          "warning": "{{year}} über {{threshold}}, bis {{ceiling}}",
+          "unmet": "{{year}} über {{ceiling}}"
+        },
+        "switchYear": {
+          "met": "{{year}} bis {{threshold}}",
+          "unmet": "{{year}} über {{threshold}}"
+        },
+        "estimate": {
+          "met": "Schätzung bis {{threshold}}",
+          "unmet": "Schätzung über {{threshold}}"
+        },
+        "option": {
+          "met": "Nicht an die {{optionYears}}-Jahres-Option gebunden",
+          "unmet": "Weniger als {{optionYears}} Jahre nach der Wahl der Mehrwertsteuer"
+        },
+        "restart": {
+          "met": "Kein Hindernis durch Wiederaufnahme",
+          "unmet": "Ein Hindernis durch Wiederaufnahme gilt"
+        }
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Eine selbstständige Designerin in der Befreiung hat {{previous}} {{previousTurnover}} abgerechnet und erwartet {{year}} {{currentTurnover}}. {{previous}} blieb unter {{threshold}}, also beginnt {{year}} befreit. {{year}} übersteigt {{threshold}}, bleibt aber {{headroom}} unter {{ceiling}}, daher gehen alle Rechnungen von {{year}} ohne Mehrwertsteuer hinaus. Ab 1. Januar {{next}} enthalten die Rechnungen Mehrwertsteuer, und die Änderungserklärung ist bis {{deadline}} fällig.",
+        "figureHeadroom": "Spielraum bis {{ceiling}}",
+        "figureDeadline": "Frist der Änderungserklärung",
+        "rulesTitle": "Grenzen und Prüftermine",
+        "rulesRule": "Regel",
+        "rulesFigure": "Wert",
+        "rulesWhen": "Was passiert und wann prüfen",
+        "rules": {
+          "threshold": {
+            "rule": "Umsatz des Vorjahres (Art. 53 Abs. 1 und 58 Abs. 2 a)",
+            "figure": "{{threshold}}",
+            "when": "Bis zu diesem Betrag in diesem Jahr befreit. Darüber Mehrwertsteuer ab 1. Januar des Folgejahres, Erklärung binnen {{days}} Arbeitstagen nach dem 31. Dezember."
+          },
+          "ceiling": {
+            "rule": "Laufende Summe des Jahres (Art. 58 Abs. 2 b)",
+            "figure": "{{ceiling}}",
+            "when": "{{threshold}} plus {{tolerance}}. Vor jeder Rechnung prüfen: Die Rechnung, die die Grenze überschreitet, enthält bereits Mehrwertsteuer, Erklärung binnen {{days}} Arbeitstagen."
+          },
+          "switch": {
+            "rule": "Rückkehr aus der Regelbesteuerung (Art. 54)",
+            "figure": "Januar",
+            "when": "Nach einem Jahr bis {{threshold}} die Änderungserklärung im Januar einreichen. Sie wirkt ab 1. Januar."
+          },
+          "option": {
+            "rule": "Nach der Wahl der Mehrwertsteuer (Art. 55)",
+            "figure": "{{optionYears}} Jahre",
+            "when": "Mindestdauer in der Regelbesteuerung vor der Rückkehr in einem Januar."
+          },
+          "restart": {
+            "rule": "Wiederaufnahme nach Beendigung (Art. 56)",
+            "figure": "{{months}} Monate",
+            "when": "Wer binnen {{months}} Monaten nach einer Beendigung mit Mehrwertsteuer oder im Jahr nach einer Beendigung in einem Jahr über {{threshold}} wieder beginnt, startet in der Regelbesteuerung."
+          }
+        },
+        "deadlinesIntro": "Nach einem Jahr über {{threshold}} ist die Änderungserklärung {{days}} Arbeitstage nach dem 31. Dezember fällig:",
+        "deadlineRow": "nach {{year}}: bis {{date}}",
+        "methodTitle": "So funktioniert die Prüfung",
+        "terms": {
+          "turnover": "Was als Umsatz zählt",
+          "turnoverText": "Lieferungen und Leistungen in Portugal ohne Mehrwertsteuer, die außerhalb der Befreiung besteuert würden, sowie die in Artikel 52-B genannten befreiten Umsätze, etwa nicht nebensächliche Finanz- und Immobilienumsätze. Der Verkauf Ihrer eigenen Arbeitsmittel zählt nicht.",
+          "excluded": "Nach Artikel 9 befreite Tätigkeit",
+          "excludedText": "Ist ein Teil Ihrer Arbeit nach Artikel 9 befreit, etwa Gesundheitsleistungen, zählt nur der steuerpflichtige Teil. Beispiel der AT: Ein Arzt mit 50.000 € Sprechstunden und 7.500 € Schulungen bleibt für die Schulungen befreit.",
+          "starting": "Start im laufenden Jahr",
+          "startingText": "Geben Sie den erwarteten Umsatz vom Startdatum bis 31. Dezember ein. Seit der Reform 2025 wird er nicht mehr auf ein volles Jahr hochgerechnet.",
+          "transition": "Seit wann diese Regeln gelten",
+          "transitionText": "Das Decreto-Lei 35/2025 hat die Artikel 53 bis 59 neu gefasst. Die neue Regelung gilt seit {{regimeFrom}}. Sie öffnete die Befreiung für Personen mit doppelter Buchführung, für Importe und für Tätigkeiten aus Anhang E und führte die Grenze von {{ceiling}} im laufenden Jahr ein.",
+          "workingDays": "Arbeitstage",
+          "workingDaysText": "Die Fristen zählen Wochenenden und nationale Feiertage nicht mit. Kommunale Feiertage sind nicht berücksichtigt, reichen Sie also früher ein, wenn einer in den Zeitraum fällt.",
+          "invoices": "Rechnungen während der Befreiung",
+          "invoicesText": "Befreite Rechnungen müssen den Vermerk „IVA - regime de isenção“ tragen, und Sie können die Mehrwertsteuer auf Ihre Einkäufe nicht abziehen."
+        },
+        "limitsTitle": "Was die Prüfung nicht abdeckt",
+        "limitsText": "Die Befreiung in anderen EU-Ländern oder Unternehmen aus anderen EU-Ländern, die sie in Portugal nutzen; einmalige Umsätze (ato isolado); neue Fahrzeuge, die in andere EU-Länder geliefert werden; von der AT im Schätzungsweg festgesetzte Umsätze; und die Berichtigung der abgezogenen Mehrwertsteuer auf Ausrüstung und Vorräte bei der Rückkehr zur Befreiung. Die Ergebnisse folgen dem am {{reviewed}} geltenden Recht; ein späteres Haushaltsgesetz kann die Grenze ändern.",
+        "sourcesTitle": "Amtliche Quellen",
+        "sourceCode": "Mehrwertsteuergesetz (CIVA), konsolidierte Fassung, Artikel 52-A bis 59",
+        "sourceCessation": "CIVA Artikel 58: Ende der Befreiung",
+        "sourceEntry": "CIVA Artikel 54: Rückkehr zur Befreiung",
+        "sourceDecree": "Decreto-Lei 35/2025 vom 24. März",
+        "sourceCircular": "Ofício-Circulado 25062/2025 der AT, mit Beispielen",
+        "reviewed": "Regeln geprüft am {{reviewed}}."
+      }
     },
     "treasuryBonds": {
       "title": "Rendite portugiesischer Staatsanleihen",

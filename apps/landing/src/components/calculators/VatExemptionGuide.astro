@@ -1,0 +1,105 @@
+---
+// Prerendered worked example, thresholds and review dates, method and sources for the VAT
+// exemption check. The example's figures and dates come from the calculator's own function.
+import ToolGuide from "./ToolGuide.astro";
+import GuideFigures from "./GuideFigures.astro";
+import GuideTermList from "./GuideTermList.astro";
+import { VAT_EXEMPTION, VAT_EXEMPTION_EXAMPLE, addWorkingDays, computeVatExemption } from "@/lib/calculators/vatExemption";
+import { formatMoney, toIntlLocale } from "@/lib/numberFormat";
+import type { Lang } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
+
+interface Props { locale: Lang }
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const k = (key: string) => `tools.vatExemption.guide.${key}`;
+const example = computeVatExemption(VAT_EXEMPTION_EXAMPLE);
+if (!example.ok) throw new Error("Invalid worked example");
+const money = (cents: number) => formatMoney(locale, cents / 100, { decimals: 0 });
+const date = (iso: string) => new Intl.DateTimeFormat(toIntlLocale(locale), { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+const year = VAT_EXEMPTION_EXAMPLE.year;
+const deadline = example.result.steps.find((step) => step.id === "declareByDeadline")?.date;
+if (!deadline) throw new Error("The worked example has no declaration deadline");
+const values = {
+  year: String(year),
+  previous: String(year - 1),
+  next: String(year + 1),
+  previousTurnover: money(example.result.previousCents),
+  currentTurnover: money(example.result.currentCents),
+  headroom: money(example.result.headroomCeilingCents),
+  threshold: money(VAT_EXEMPTION.thresholdCents),
+  ceiling: money(VAT_EXEMPTION.ceilingCents),
+  tolerance: "25%",
+  days: String(VAT_EXEMPTION.declarationWorkingDays),
+  optionYears: String(VAT_EXEMPTION.optionYears),
+  months: String(VAT_EXEMPTION.restartMonths),
+  deadline: date(deadline),
+  regimeFrom: date(VAT_EXEMPTION.regimeFrom),
+  reviewed: date(VAT_EXEMPTION.reviewed),
+};
+// The January deadline after each year the check covers, so the table shows real dates.
+const yearEndDeadlines = [year - 1, ...VAT_EXEMPTION.years].map((covered) => ({
+  year: String(covered),
+  date: date(addWorkingDays(`${covered}-12-31`, VAT_EXEMPTION.declarationWorkingDays)),
+}));
+const rules = ["threshold", "ceiling", "switch", "option", "restart"] as const;
+const terms = (["turnover", "excluded", "starting", "transition", "workingDays", "invoices"] as const)
+  .map((key) => ({ term: t(k(`terms.${key}`)), body: t(k(`terms.${key}Text`), values) }));
+const sources = [
+  ["sourceCode", VAT_EXEMPTION.sources.code],
+  ["sourceCessation", VAT_EXEMPTION.sources.cessation],
+  ["sourceEntry", VAT_EXEMPTION.sources.entry],
+  ["sourceDecree", VAT_EXEMPTION.sources.decree],
+  ["sourceCircular", VAT_EXEMPTION.sources.circular],
+] as const;
+---
+<ToolGuide>
+  <section>
+    <h2>{t(k("exampleTitle"))}</h2>
+    <p>{t(k("example"), values)}</p>
+    <GuideFigures variant="grid" items={[
+      { label: t(k("figureHeadroom"), values), value: values.headroom },
+      { label: t(k("figureDeadline")), value: values.deadline },
+    ]} />
+  </section>
+
+  <section>
+    <h2>{t(k("rulesTitle"))}</h2>
+    <div class="overflow-x-auto rounded-card border border-border">
+      <table class="w-full text-sm">
+        <thead class="bg-paper-2 text-muted-foreground">
+          <tr>
+            <th scope="col" class="px-3 py-2.5 text-left font-medium">{t(k("rulesRule"))}</th>
+            <th scope="col" class="px-3 py-2.5 text-left font-medium">{t(k("rulesFigure"))}</th>
+            <th scope="col" class="px-3 py-2.5 text-left font-medium">{t(k("rulesWhen"))}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rules.map((rule) => (
+            <tr class="border-t border-border align-top">
+              <th scope="row" class="px-3 py-2.5 text-left font-normal text-foreground">{t(k(`rules.${rule}.rule`), values)}</th>
+              <td class="px-3 py-2.5 font-mono whitespace-nowrap text-foreground">{t(k(`rules.${rule}.figure`), values)}</td>
+              <td class="px-3 py-2.5 text-foreground">{t(k(`rules.${rule}.when`), values)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>{t(k("deadlinesIntro"), values)}</p>
+    <ul class="list-disc space-y-1 pl-6">
+      {yearEndDeadlines.map((row) => <li>{t(k("deadlineRow"), row)}</li>)}
+    </ul>
+  </section>
+
+  <section>
+    <h2>{t(k("methodTitle"))}</h2>
+    <GuideTermList items={terms} />
+    <h3 class="font-semibold text-foreground">{t(k("limitsTitle"))}</h3>
+    <p>{t(k("limitsText"), values)}</p>
+    <h3 class="font-semibold text-foreground">{t(k("sourcesTitle"))}</h3>
+    <ul class="list-disc space-y-2 pl-6">
+      {sources.map(([key, href]) => <li><a href={href} rel="noopener">{t(k(key))}</a></li>)}
+    </ul>
+    <p class="text-sm">{t(k("reviewed"), values)}</p>
+  </section>
+</ToolGuide>

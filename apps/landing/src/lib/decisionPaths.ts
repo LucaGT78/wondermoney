@@ -62,6 +62,11 @@ export const TOOL_DECISION_NEXT_STEPS: Readonly<Partial<Record<ToolRouteId, read
     { kind: "tool", routeId: "toolIrsAnnual", labelKey: "tools.nextSteps.items.allowanceToIrs" },
     { kind: "tool", routeId: "toolHouseholdBudget", labelKey: "tools.nextSteps.items.allowanceToBudget" },
   ],
+  toolVatExemption: [
+    { kind: "tool", routeId: "toolIrsAnnual", labelKey: "tools.nextSteps.items.vatExemptionToIrs" },
+    { kind: "tool", routeId: "toolHouseholdBudget", labelKey: "tools.nextSteps.items.vatExemptionToBudget" },
+    { kind: "tool", routeId: "toolRecibosVerdes", labelKey: "tools.nextSteps.items.vatExemptionToRecibosVerdes" },
+  ],
   toolHouseholdBudget: [
     { kind: "tool", routeId: "toolEmergencyFund", labelKey: "tools.nextSteps.items.budgetToEmergencyFund" },
     { kind: "tool", routeId: "toolSavingsGoal", labelKey: "tools.nextSteps.items.budgetToSavingsGoal" },

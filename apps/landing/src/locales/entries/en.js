@@ -402,6 +402,7 @@ self.__WM_TRANSLATIONS__.en = {
       "subgroups": {
         "planAndSave": "Plan and save",
         "salaryAndBenefits": "Salary and benefits",
+        "selfEmployed": "Freelance work",
         "pricesAndInflation": "Prices and inflation",
         "homeLoan": "Home loans",
         "buyingAndTaxes": "Buying and property taxes",
@@ -8052,7 +8053,10 @@ self.__WM_TRANSLATIONS__.en = {
         "debtPayoffGuide": "Read the guide: a simple system to pay off debt",
         "electricityToBudget": "Bring your updated electricity bill into the household budget",
         "electricityToIndex": "Compare with recent Portuguese household electricity prices",
-        "electricityToEmergencyFund": "Check how lower monthly bills affect your emergency fund target"
+        "electricityToEmergencyFund": "Check how lower monthly bills affect your emergency fund target",
+        "vatExemptionToIrs": "Estimate the annual IRS on your freelance income",
+        "vatExemptionToBudget": "Set aside VAT and tax in your household budget",
+        "vatExemptionToRecibosVerdes": "Estimate your Recibos Verdes contributions and a monthly reserve"
       }
     },
     "irsJovem": {
@@ -8177,6 +8181,229 @@ self.__WM_TRANSLATIONS__.en = {
       },
       "description": "Estimate 2026 IRS on supported cash sales, with fees and the 365-day exclusion.",
       "shortName": "Crypto gains tax"
+    },
+    "vatExemption": {
+      "title": "VAT exemption check for freelancers",
+      "shortName": "VAT exemption (art. 53)",
+      "description": "Check whether you qualify for Portugal's article 53 VAT exemption and when your turnover means charging VAT.",
+      "subtitle": "Enter last year's and this year's turnover in Portugal. See whether you invoice without VAT, how much room is left and the dates to file.",
+      "pageTitle": "Portugal VAT exemption checker (article 53) 2026",
+      "pageDescription": "Check Portugal's article 53 VAT exemption: €15,000 last year, the €18,750 limit this year, exports, restarts and the dates to file.",
+      "nextStepHeadline": "Plan for VAT and tax in your budget",
+      "nextStepDescription": "Use the result to plan a tax reserve in WonderMoney alongside your other household expenses.",
+      "nextStepCta": "Plan my budget in the app",
+      "fields": {
+        "status": "Your situation today",
+        "year": "Year to check",
+        "previousTurnover": "Turnover in {{previous}}",
+        "currentTurnover": {
+          "exempt": "Turnover in {{year}}, billed or expected",
+          "normal": "Expected turnover in {{year}}",
+          "starting": "Expected turnover from your start to 31 December {{year}}"
+        }
+      },
+      "statuses": {
+        "exempt": "Exempt (art. 53)",
+        "normal": "Charging VAT",
+        "starting": "Starting now"
+      },
+      "circumstances": {
+        "title": "Your circumstances",
+        "domiciledInPortugal": "My domicile or registered seat is in Portugal",
+        "exports": "I export goods or carry out related activities",
+        "optedWithinFiveYears": "I chose to charge VAT less than {{optionYears}} years ago",
+        "restartedWithin12Months": "I closed an activity in the last {{months}} months while charging VAT",
+        "ceasedLastYearOverThreshold": "I closed an activity in {{previous}} after billing over {{threshold}} that year"
+      },
+      "errors": {
+        "amount": "Enter an amount of €0 or more.",
+        "year": "Choose a year the check covers.",
+        "summary": "Check the marked fields to see the result."
+      },
+      "verdicts": {
+        "exempt": {
+          "title": "Exempt in {{year}}",
+          "body": "Your turnover stays within {{threshold}}, so you invoice without VAT this year and, at this level, next year too."
+        },
+        "exemptUntilYearEnd": {
+          "title": "Exempt in {{year}}, VAT from {{next}}",
+          "body": "{{year}} goes above {{threshold}} but not above {{ceiling}}: you stay exempt until 31 December and charge VAT from 1 January {{next}}."
+        },
+        "lostDuringYear": {
+          "title": "The exemption ends during {{year}}",
+          "body": "The invoice that takes the year's total above {{ceiling}} already carries VAT, and so does every invoice after it."
+        },
+        "lostFromJanuary": {
+          "title": "Not exempt in {{year}}",
+          "body": "{{previous}} went above {{threshold}}, so VAT is due on your operations since 1 January {{year}}."
+        },
+        "exportExcluded": {
+          "title": "Exports end the exemption",
+          "body": "Exports and related activities exclude you from the regime from the day you carry them out."
+        },
+        "canSwitch": {
+          "title": "You can be exempt from {{next}}",
+          "body": "At or under {{threshold}} in {{year}}, you can return to the exemption by filing a change declaration in January {{next}}."
+        },
+        "staysNormal": {
+          "title": "You keep charging VAT",
+          "body": "The exemption needs a year at or under {{threshold}} and no exports, so you stay in the normal regime."
+        },
+        "optionLocked": {
+          "title": "You keep charging VAT for now",
+          "body": "After choosing the normal regime you stay in it for at least {{optionYears}} years, then you can return in a January."
+        },
+        "startExempt": {
+          "title": "Exempt from the start",
+          "body": "An estimate up to {{threshold}} for the rest of {{year}} lets you start without charging VAT. The estimate is not converted to a full year."
+        },
+        "startNormal": {
+          "title": "Charge VAT from the start",
+          "body": "With an estimate above {{threshold}}, or with exports, you start in the normal regime."
+        },
+        "restartBlocked": {
+          "title": "Charge VAT after the restart",
+          "body": "Restarting soon after closing an activity keeps you in the normal regime for now. After a qualifying year you can switch in January."
+        },
+        "outOfScope": {
+          "title": "Outside this check",
+          "body": "The national exemption only covers people with their domicile or seat in Portugal. Businesses established elsewhere in the EU use the cross-border scheme, which this check does not cover."
+        }
+      },
+      "result": {
+        "thisYear": "In {{year}}",
+        "nextYear": "In {{next}}",
+        "thisYearValues": {
+          "exempt": "No VAT (exempt)",
+          "normal": "Charge VAT",
+          "partial": "Exempt, then VAT",
+          "unknown": "Not assessed"
+        },
+        "nextYearValues": {
+          "exempt": "No VAT (exempt)",
+          "normal": "Charge VAT",
+          "canSwitch": "Exempt if you file in January",
+          "unknown": "Not assessed"
+        },
+        "headroomThreshold": "Left before {{threshold}}",
+        "headroomCeiling": "Left before {{ceiling}}",
+        "stepsTitle": "Dates to keep",
+        "conditionsTitle": "Conditions",
+        "scope": "Estimate under CIVA articles 53 to 58 for turnover in Portugal net of VAT, as in force on the date in the guide. It does not replace your registration with AT or an accountant's advice."
+      },
+      "steps": {
+        "reviewYearEnd": "Add up {{year}}: above {{threshold}} means VAT from 1 January {{next}}; above {{ceiling}} during the year means VAT from that invoice.",
+        "chargeFromJanuary": "Start charging VAT on your invoices.",
+        "declareByDeadline": "Last day to file the change declaration ({{days}} working days after 31 December).",
+        "chargeSinceJanuary": "VAT is due on your operations from this date.",
+        "declareSinceJanuary": "Deadline for the change declaration ({{days}} working days after 31 December {{previous}}). If it has passed, file it now.",
+        "chargeFromInvoice": "The invoice that takes {{year}} above {{ceiling}} already carries VAT.",
+        "declareAfterInvoice": "File the change declaration within {{days}} working days of that invoice.",
+        "chargeFromExport": "From the first export, charge VAT on your taxable invoices. The export itself stays VAT-free.",
+        "declareAfterExport": "File the change declaration within {{days}} working days of the export.",
+        "switchWindowOpens": "The January window opens: file the change declaration to be exempt from 1 January {{next}}.",
+        "switchWindowCloses": "Last day of the window. Outside January the switch is not possible.",
+        "optionEnds": "Once {{optionYears}} years in the normal regime are complete, file in a following January. If your activity changed substantially, you can ask the tax office earlier.",
+        "chargeFromStart": "Charge VAT on your invoices from your start date."
+      },
+      "conditions": {
+        "domicile": {
+          "met": "Domicile or seat in Portugal",
+          "unmet": "No domicile or seat in Portugal"
+        },
+        "exports": {
+          "met": "No exports or related activities",
+          "unmet": "Exports or related activities"
+        },
+        "previousYear": {
+          "met": "{{previous}} at or under {{threshold}}",
+          "unmet": "{{previous}} above {{threshold}}"
+        },
+        "currentYear": {
+          "met": "{{year}} at or under {{threshold}}",
+          "warning": "{{year}} above {{threshold}}, at or under {{ceiling}}",
+          "unmet": "{{year}} above {{ceiling}}"
+        },
+        "switchYear": {
+          "met": "{{year}} at or under {{threshold}}",
+          "unmet": "{{year}} above {{threshold}}"
+        },
+        "estimate": {
+          "met": "Estimate at or under {{threshold}}",
+          "unmet": "Estimate above {{threshold}}"
+        },
+        "option": {
+          "met": "Not bound by the {{optionYears}}-year option",
+          "unmet": "Within {{optionYears}} years of choosing to charge VAT"
+        },
+        "restart": {
+          "met": "No restart impediment",
+          "unmet": "A restart impediment applies"
+        }
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "A freelance designer in the exemption billed {{previousTurnover}} in {{previous}} and expects {{currentTurnover}} in {{year}}. {{previous}} stayed under {{threshold}}, so {{year}} starts exempt. {{year}} passes {{threshold}} but stays {{headroom}} under {{ceiling}}, so every {{year}} invoice goes out without VAT. From 1 January {{next}} the invoices carry VAT, and the change declaration is due by {{deadline}}.",
+        "figureHeadroom": "Room left before {{ceiling}}",
+        "figureDeadline": "Change declaration due",
+        "rulesTitle": "Thresholds and review dates",
+        "rulesRule": "Rule",
+        "rulesFigure": "Figure",
+        "rulesWhen": "What happens and when to check",
+        "rules": {
+          "threshold": {
+            "rule": "Last year's turnover (art. 53(1) and 58(2)(a))",
+            "figure": "{{threshold}}",
+            "when": "At or under it, exempt this year. Above it, VAT from 1 January of the following year, declared within {{days}} working days after 31 December."
+          },
+          "ceiling": {
+            "rule": "This year's running total (art. 58(2)(b))",
+            "figure": "{{ceiling}}",
+            "when": "{{threshold}} plus {{tolerance}}. Check it before each invoice: the one that crosses it already carries VAT, declared within {{days}} working days."
+          },
+          "switch": {
+            "rule": "Returning from the normal regime (art. 54)",
+            "figure": "January",
+            "when": "After a year at or under {{threshold}}, file the change declaration during January. It applies from 1 January."
+          },
+          "option": {
+            "rule": "After choosing to charge VAT (art. 55)",
+            "figure": "{{optionYears}} years",
+            "when": "Minimum stay in the normal regime before returning in a January."
+          },
+          "restart": {
+            "rule": "Restarting after closing (art. 56)",
+            "figure": "{{months}} months",
+            "when": "Restarting within {{months}} months of closing while charging VAT, or in the year after closing a year above {{threshold}}, starts in the normal regime."
+          }
+        },
+        "deadlinesIntro": "After a year above {{threshold}}, the change declaration is due {{days}} working days after 31 December:",
+        "deadlineRow": "after {{year}}: by {{date}}",
+        "methodTitle": "How the check works",
+        "terms": {
+          "turnover": "What counts as turnover",
+          "turnoverText": "Sales and services in Portugal, net of VAT, that would be taxed outside the exemption, plus the exempt operations listed in article 52-B, such as financial and property operations that are not incidental. Sales of your own business equipment do not count.",
+          "excluded": "Work exempt under article 9",
+          "excludedText": "If part of your work is exempt under article 9, such as health care, count only the taxable part. AT's example: a doctor with €50,000 of consultations and €7,500 of training stays exempt on the training.",
+          "starting": "Starting during the year",
+          "startingText": "Enter the turnover you expect from your start date to 31 December. Since the 2025 reform it is no longer converted to a full year.",
+          "transition": "When these rules apply",
+          "transitionText": "Decreto-Lei 35/2025 rewrote articles 53 to 59. The new regime applies from {{regimeFrom}}. It opened the exemption to people with organised accounts, importers and Annex E activities, and added the {{ceiling}} limit within the year.",
+          "workingDays": "Working days",
+          "workingDaysText": "Deadlines skip weekends and national public holidays. Municipal holidays are not counted, so file earlier if one falls in the period.",
+          "invoices": "Invoicing while exempt",
+          "invoicesText": "Exempt invoices must say “IVA - regime de isenção”, and you cannot deduct the VAT on your purchases."
+        },
+        "limitsTitle": "What the check leaves out",
+        "limitsText": "Using the exemption in other EU countries, or a business from another EU country using it in Portugal; one-off transactions (ato isolado); new means of transport sent to other EU countries; turnover set by AT through indirect methods; and the adjustment of VAT deducted on equipment and stock when you return to the exemption. Results reflect the law in force on {{reviewed}}; a later budget law can change the threshold.",
+        "sourcesTitle": "Official sources",
+        "sourceCode": "VAT Code (CIVA), consolidated text, articles 52-A to 59",
+        "sourceCessation": "CIVA article 58: when the exemption ends",
+        "sourceEntry": "CIVA article 54: returning to the exemption",
+        "sourceDecree": "Decreto-Lei 35/2025, of 24 March",
+        "sourceCircular": "AT Ofício-Circulado 25062/2025, with worked examples",
+        "reviewed": "Rules checked on {{reviewed}}."
+      }
     },
     "treasuryBonds": {
       "title": "Portuguese Treasury bond yield",

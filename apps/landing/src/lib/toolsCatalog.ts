@@ -76,6 +76,7 @@ export type ToolGroupId = (typeof TOOL_GROUPS)[number]["id"]
 export const TOOL_SUBGROUPS = [
 	{ id: "planAndSave", group: "budgetAndSave" },
 	{ id: "salaryAndBenefits", group: "budgetAndSave" },
+	{ id: "selfEmployed", group: "budgetAndSave" },
 	{ id: "pricesAndInflation", group: "budgetAndSave" },
 	{ id: "homeLoan", group: "borrowAndBuyHome" },
 	{ id: "buyingAndTaxes", group: "borrowAndBuyHome" },
@@ -227,6 +228,14 @@ export const TOOLS_CATALOG = [
 		related: ["toolHouseholdBudget", "toolSavingsGoal", "toolNetSalary", "toolWithholdingTables", "toolPprComparison"],
 	},
 	{
+		key: "vatExemption",
+		routeId: "toolVatExemption",
+		group: "budgetAndSave",
+		icon: BadgePercent,
+		subgroup: "selfEmployed",
+		related: ["toolRecibosVerdes", "toolIrsAnnual", "toolHouseholdBudget", "toolEmergencyFund"],
+	},
+	{
 		key: "unemploymentBenefit",
 		routeId: "toolUnemploymentBenefit",
 		group: "budgetAndSave",
@@ -315,9 +324,8 @@ export const TOOLS_CATALOG = [
 		routeId: "toolRecibosVerdes",
 		group: "budgetAndSave",
 		icon: Receipt,
-		// The reserve belongs with household planning; salaryAndBenefits already has eight links.
-		subgroup: "planAndSave",
-		related: ["toolHouseholdBudget", "toolIrsAnnual", "toolEmergencyFund"],
+		subgroup: "selfEmployed",
+		related: ["toolHouseholdBudget", "toolIrsAnnual", "toolEmergencyFund", "toolVatExemption"],
 	},
 	// Borrow and buy a home
 	{
