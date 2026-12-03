@@ -656,7 +656,7 @@ self.__WM_TRANSLATIONS__.de = {
       },
       "nextStepHeadline": "Das Kindergeld ins Haushaltsbudget holen",
       "nextStepDescription": "WonderMoney ergänzt das Kindergeld zum Gehalt und zu den Ausgaben des Monats, damit Sie sehen, was am Ende übrig bleibt.",
-      "nextStepCta": "Haushaltsbudget öffnen"
+      "nextStepCta": "Haushaltsbudget planen"
     },
     "investmentTax": {
       "title": "Steuerrechner für Aktien und ETFs",
@@ -7919,7 +7919,7 @@ self.__WM_TRANSLATIONS__.de = {
       },
       "nextStepHeadline": "Von der neuen Miete zum Budget des Monats",
       "nextStepDescription": "Übernehmen Sie die angepasste Miete in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allen Ausgaben übrig bleibt.",
-      "nextStepCta": "Das Haushaltsbudget öffnen"
+      "nextStepCta": "Haushaltsbudget planen"
     },
     "irsAnnual": {
       "title": "IRS-Jahresausgleich Portugal 2026",
@@ -8213,7 +8213,7 @@ self.__WM_TRANSLATIONS__.de = {
       },
       "nextStepHeadline": "Von der Kita ins Monatsbudget",
       "nextStepDescription": "Übertragen Sie die Nettokosten in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allen Ausgaben bleibt.",
-      "nextStepCta": "Haushaltsbudget öffnen"
+      "nextStepCta": "Haushaltsbudget planen"
     },
     "parentalLeave": {
       "title": "Elternzeit-Rechner Portugal 2026 (licença parental)",
@@ -8530,7 +8530,7 @@ self.__WM_TRANSLATIONS__.de = {
       },
       "nextStepHeadline": "Von der Unterstützung zum Monatsbudget",
       "nextStepDescription": "Übertragen Sie die Miete, die für Sie bleibt, in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allem anderen übrig bleibt.",
-      "nextStepCta": "Haushaltsbudget öffnen"
+      "nextStepCta": "Haushaltsbudget planen"
     },
     "nextSteps": {
       "title": "Nächste Schritte",

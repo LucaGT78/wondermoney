@@ -11,7 +11,14 @@ section "PostHog") and `apps/docs/content/docs/{en,pt,es}/settings-security-priv
 A tool or list page's **route id** (`toolMortgage`, `resourcePodcasts`; `ROUTE_SLUGS` in
 `apps/landing/src/lib/routes.ts`) is its source, the same in every locale. `ToolDetailPage.astro`
 and `CuratedListPage.astro` pass it to the layout as `landingSource`, which puts it on
-`<body data-landing-source>`.
+`<body data-landing-source>`. The FIRE calculator is a top-level page, not under `/tools`, and
+is credited the same way as `pageFireCalculator`: `TopLevelPage.astro` passes
+`topLevelLandingSource(routeId)` (`landingSource.ts`), which is undefined for every other
+top-level page.
+
+A tool page's closing card (`nextStepCtaByRouteId` in `ToolDetailPage.astro`) links the app's
+signup, or another tool page, never a signed-in app route such as `/portfolio` or `/budgets`: a
+signed-out visitor would land on the login with no attribution (`toolEndCards.test.ts`).
 
 ## Where the visit came from
 
@@ -163,7 +170,8 @@ counts jump at that date.
 
 ## Changing it
 
-- A new tool or list needs nothing: its route id flows from the page archetype.
+- A new tool or list needs nothing: its route id flows from the page archetype. A calculator
+  outside `/tools`, like the FIRE calculator, is added to `TOP_LEVEL_LANDING_SOURCES`.
 - A new signup path in the app (another sign-in provider, a page other than `/auth/signup`)
   forwards `getConsentedLandingSource(searchParams)` the same way `SignupForm.tsx` does.
 - Keep the route id, the referrer class and the visitor's PostHog id the only things the link

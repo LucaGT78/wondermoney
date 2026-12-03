@@ -1,13 +1,13 @@
 import { isAppSignupUrl } from "./appLinks";
 import { readConsentDecision } from "./consent";
 import { REFERRER_CLASS_PARAM, consentedReferrerClass, type ReferrerClass } from "./referrerClass";
-import type { CuratedListRouteId, ToolRouteId } from "./routes";
+import type { CuratedListRouteId, RouteId, ToolRouteId } from "./routes";
 
 /**
  * Landing attribution: which free tool or curated list a signup came from.
  *
- * A tool or list page marks its `<body>` with its route id (`data-landing-source`, set by
- * `Layout.astro`). While analytics is on on this site (the default, until the visitor turns it
+ * A tool or list page, and the FIRE calculator, marks its `<body>` with its route id
+ * (`data-landing-source`, set by `Layout.astro`). While analytics is on on this site (the default, until the visitor turns it
  * off in the analytics settings), every link to the app's signup on that page gets
  * `?landing_source=<route id>` when it is followed, and the app sends it with the signup only
  * while analytics is on in the app too
@@ -20,7 +20,22 @@ import type { CuratedListRouteId, ToolRouteId } from "./routes";
  * `?landing_visitor=<id>`, this browser's random PostHog id (`posthog.ts`), which the API links
  * to the new account so the visit and the account are one person in PostHog.
  */
-export type LandingSource = ToolRouteId | CuratedListRouteId;
+export type LandingSource = ToolRouteId | CuratedListRouteId | TopLevelLandingSource;
+
+/**
+ * Top-level pages that are calculators all the same: the FIRE calculator, at
+ * `/{locale}/fire-calculator` rather than under `/tools`. It credits its visits, uses and signups
+ * by its route id like a tool page, and stays a top-level page for everything else (its address,
+ * sitemap entry, canonical, breadcrumb and place in the tools hub).
+ */
+const TOP_LEVEL_LANDING_SOURCES = ["pageFireCalculator"] as const satisfies ReadonlyArray<RouteId>;
+
+type TopLevelLandingSource = (typeof TOP_LEVEL_LANDING_SOURCES)[number];
+
+/** The landing source of a top-level page (`TopLevelPage.astro`), or undefined for one that has none. */
+export function topLevelLandingSource(routeId: string): LandingSource | undefined {
+  return TOP_LEVEL_LANDING_SOURCES.find((source) => source === routeId);
+}
 
 export const LANDING_SOURCE_PARAM = "landing_source";
 

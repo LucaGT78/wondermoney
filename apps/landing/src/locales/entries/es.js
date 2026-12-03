@@ -656,7 +656,7 @@ self.__WM_TRANSLATIONS__.es = {
       },
       "nextStepHeadline": "Lleva el abono al presupuesto familiar",
       "nextStepDescription": "WonderMoney suma el abono al sueldo y a los gastos del mes para que veas lo que queda al final.",
-      "nextStepCta": "Abrir el presupuesto familiar"
+      "nextStepCta": "Planificar el presupuesto del hogar"
     },
     "investmentTax": {
       "title": "Calculadora de impuesto sobre plusvalías de acciones y ETF",
@@ -7919,7 +7919,7 @@ self.__WM_TRANSLATIONS__.es = {
       },
       "nextStepHeadline": "De la renta nueva al presupuesto del mes",
       "nextStepDescription": "Lleva la renta actualizada al presupuesto familiar de WonderMoney y mira qué queda después de todos los gastos.",
-      "nextStepCta": "Abrir el presupuesto familiar"
+      "nextStepCta": "Planificar el presupuesto del hogar"
     },
     "irsAnnual": {
       "title": "Simulador del IRS anual 2026",
@@ -8213,7 +8213,7 @@ self.__WM_TRANSLATIONS__.es = {
       },
       "nextStepHeadline": "De la guardería al presupuesto del mes",
       "nextStepDescription": "Lleva el coste neto al presupuesto familiar de WonderMoney y mira lo que queda después de todos los gastos.",
-      "nextStepCta": "Abrir el presupuesto familiar"
+      "nextStepCta": "Planificar el presupuesto del hogar"
     },
     "parentalLeave": {
       "title": "Calculadora de permiso parental Portugal 2026 (licença parental)",
@@ -8530,7 +8530,7 @@ self.__WM_TRANSLATIONS__.es = {
       },
       "nextStepHeadline": "De la ayuda al presupuesto del mes",
       "nextStepDescription": "Lleva el alquiler que te queda al presupuesto familiar de WonderMoney y mira lo que sobra después de todo.",
-      "nextStepCta": "Abrir el presupuesto familiar"
+      "nextStepCta": "Planificar el presupuesto del hogar"
     },
     "nextSteps": {
       "title": "Siguientes pasos",
