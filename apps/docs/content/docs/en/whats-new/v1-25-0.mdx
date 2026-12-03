@@ -1,0 +1,31 @@
+---
+title: WonderMoney 1.25.0
+description: Portuguese tax and household calculators on wonder.money, deleting portfolios, and editable transaction dates.
+---
+
+[Release notes on GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.25.0)
+
+## Upgrading
+
+Nothing to do. There are no database migrations and no new settings. The mobile app gains over-the-air updates from this release: only builds from 1.0.13 onwards can receive them, so install the new store build once.
+
+## New
+
+- **A full shelf of Portuguese money calculators** on wonder.money, from childcare and parental leave to Porta 65, IRS Jovem, crypto gains, recibos verdes, PPR growth, Treasury bonds, car ownership and the first year of a baby. [Open the tools](https://wonder.money/en/tools).
+- **Delete a portfolio** from the web or the app when you no longer need it.
+- **Change the date of a manual transaction** after you add it.
+
+## Fixed
+
+- Account and budget edit sheets keep their actions reachable.
+- Portfolio totals no longer disagree between the app and the server.
+- Two people signing up at the same moment can no longer both become the first user.
+
+## Security
+
+- Deleting your account asks you to sign in again and, with two-factor authentication on, for your authenticator code.
+- Imported OFX files and bank descriptions are parsed more safely, and CSV exports can no longer be turned into spreadsheet formulas.
+
+## Thanks to
+
+- @nip10
