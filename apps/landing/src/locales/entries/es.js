@@ -7043,7 +7043,7 @@ self.__WM_TRANSLATIONS__.es = {
         },
         "redemption": {
           "title": "Cuándo puedes rescatar y cuánto cuesta un rescate anticipado",
-          "intro": "El Decreto-Lei n.º 158/2002, artículo 4, fija los casos en que puedes rescatar un PPR sin penalización:",
+          "intro": "El Decreto-Lei n.º 158/2002, artículo 4, define los motivos legales para rescatar un PPR:",
           "cases": {
             "retirement": "jubilación por edad;",
             "unemployment": "desempleo de larga duración del partícipe o de un miembro del hogar;",
@@ -7072,7 +7072,7 @@ self.__WM_TRANSLATIONS__.es = {
           "items": {
             "closed": "Los PPR que ya no se comercializan, que pueden seguir teniendo ahorros de partícipes, y los productos paneuropeos de pensiones individuales (PEPP).",
             "fees": "Las comisiones de suscripción y reembolso de los fondos (en cada IFI) y los impuestos, que las rentabilidades no incluyen.",
-            "future": "Cualquier previsión. Las rentabilidades pasadas, las clases de riesgo y los costes pueden cambiar, y los supervisores no responden de las cifras que les comunican las entidades.",
+            "future": "Rentabilidades futuras: la proyección personal utiliza tus hipótesis constantes, no una predicción. Las reglas fiscales actuales se mantienen durante el plazo elegido.",
             "personal": "Tu situación: cuánto falta para tu jubilación, tus otros ahorros y cuánto riesgo puedes asumir. El test de perfil de inversor ayuda con lo último."
           }
         },
@@ -7085,7 +7085,8 @@ self.__WM_TRANSLATIONS__.es = {
             "asfRule": "ASF, Norma Regulamentar n.º 11/2024-R: cómo se calculan las cifras de la ASF",
             "ebf": "Portal das Finanças: Estatuto dos Benefícios Fiscais, artículo 21 (texto consolidado)",
             "cirs": "Portal das Finanças: Código do IRS, artículos 5 y 78 (texto consolidado)",
-            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, régimen jurídico de los PPR (consolidado)"
+            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, régimen jurídico de los PPR (consolidado)",
+            "at": "AT: información vinculante 25012, resolución de 13 de diciembre de 2024 (rescate, regla del 35% y devolución)"
           }
         },
         "related": {
@@ -7099,6 +7100,54 @@ self.__WM_TRANSLATIONS__.es = {
           "brokersLink": "Comparador de brókers",
           "brokersBody": "Los costes de invertir para la jubilación fuera de un PPR, con ETF."
         }
+      },
+      "projection": {
+        "title": "Proyectar tu PPR y comparar rescates",
+        "intro": "Define las aportaciones, la rentabilidad supuesta, las comisiones y el plazo de un nuevo PPR. Compara el mismo saldo proyectado bajo distintas condiciones de rescate. Son hipótesis, no una previsión de rentabilidad.",
+        "fields": {
+          "initial": "Aportación inicial",
+          "monthly": "Aportación mensual",
+          "years": "Plazo en años completos",
+          "age": "Edad a 1 de enero al abrir el plan",
+          "returnPct": "Rentabilidad anual bruta supuesta",
+          "yearlyFeePct": "Comisión anual y gastos corrientes",
+          "entryFeePct": "Comisión de entrada sobre aportaciones",
+          "exitFeePct": "Comisión de salida sobre el capital",
+          "deductionUsedPct": "Parte de la deducción de IRS disponible utilizada"
+        },
+        "returnHelp": "Introduce una rentabilidad antes de gastos anuales. Las rentabilidades históricas del comparador ya los incluyen; evita restarlos dos veces.",
+        "feesAndDeductions": "Entrada, salida e hipótesis de IRS",
+        "retired": "Ya estaba jubilado antes de abrir el plan",
+        "deductionHelp": "0% significa que no utilizas deducciones. 100% supone la deducción completa por edad cada año, con suficiente cuota de IRS y margen en el límite global. Una proporción intermedia se aplica igual cada año. El ahorro fiscal anterior queda fuera del PPR.",
+        "error": "Introduce un valor entre {{min}} y {{max}}.",
+        "integerError": "Introduce un número entero entre {{min}} y {{max}}.",
+        "invalid": "Corrige los campos e introduce al menos una aportación positiva para ver la proyección.",
+        "capital": "Capital antes de comisión de salida e impuestos",
+        "contributions": "Aportaciones totales",
+        "fees": "Comisiones totales cobradas",
+        "deductions": "Deducciones de IRS utilizadas, aparte",
+        "scenarioCaption": "Rescate total al final de la proyección",
+        "scenario": "Escenario",
+        "tax": "Impuesto sobre la ganancia",
+        "reversal": "Devolución de deducciones",
+        "net": "Importe neto",
+        "scenarios": {
+          "age60": "A partir de los 60 años",
+          "retirement": "Jubilación por vejez al rescatar",
+          "death": "Fallecimiento del titular",
+          "outside": "Fuera de las condiciones legales"
+        },
+        "ineligible": "No se cumplen las condiciones para un rescate total legal.",
+        "netHelp": "Importe neto = capital − comisión de salida − impuesto sobre la ganancia positiva − devolución de deducciones. La devolución incluye la deducción original y un incremento simple del {{clawback}} anual desde el año de cada aportación; se paga mediante IRS, no necesariamente por retención del gestor. El ahorro fiscal anterior no se suma al rescate.",
+        "holding": "Al final: {{age}} años de edad; {{share}} de aportaciones en la primera mitad del plan. El plazo es de {{years}} años; con aportación inicial cero el plan comienza con la primera mensualidad.",
+        "annual": "Evolución anual y aportaciones",
+        "year": "Año",
+        "conditions": "Los 60 años y la jubilación por vejez requieren {{years}} años por aportación, o al menos {{years}} años desde la primera con el {{firstHalf}} de las aportaciones en la primera mitad del plan. La jubilación exige estar efectivamente jubilado por vejez entonces. El fallecimiento no exige plazo mínimo. Los rescates legales en capital tributan al {{legalEffective}} sobre ganancias positivas. Fuera de las condiciones legales, la tasa es del {{otherRate}}, reducida al {{reducedRate}} pasados {{reducedAfter}} años y al {{lowestRate}} pasados {{lowestAfter}} años solo con la regla del {{firstHalf}}; las deducciones utilizadas se siguen devolviendo. La regla del {{firstHalf}} permite el rescate total, pero no exime del artículo 21.4 del EBF: las deducciones utilizadas en aportaciones con menos de {{years}} años se devuelven, con el incremento anual. El fallecimiento exime de devolver las deducciones.",
+        "method": "Nuevo plan abierto el 1 de enero; aportación inicial al abrirlo y aportaciones mensuales fijas al final de cada mes, incluido el último. La rentabilidad bruta y la comisión sobre activos se capitalizan mensualmente con sus factores anuales efectivos. La entrada reduce cada aportación; la salida reduce el pago y la ganancia gravable. Las deducciones usan las aportaciones brutas y la edad cada 1 de enero; los resultados se redondean a céntimos. Euros nominales, sin inflación ni reinversión del ahorro fiscal.",
+        "scope": "Residente fiscal en Portugal continental, solo rescate total en capital, con reglas verificadas el {{date}} y constantes en esta ilustración. Los planes existentes y traspasos requieren su historial original. No se calculan rescates parciales, cuotas hipotecarias, desempleo, incapacidad, enfermedad, pensiones, regímenes excepcionales temporales ni impuestos sucesorios. El siguiente artículo enlaza la legislación oficial.",
+        "appLink": "Seguir tu PPR en tu cartera",
+        "exampleTitle": "Ejemplo de proyección personal",
+        "example": "A los {{age}} años, aportas {{initial}} al abrir el plan y {{monthly}} al final de cada mes durante {{years}} años, suponiendo {{gross}} de rentabilidad bruta y {{fee}} de gastos anuales, sin comisiones de entrada ni salida. Utilizas toda la deducción de IRS disponible cada año. Las aportaciones suman {{contributions}} y el capital alcanza {{capital}}. Fuera de las condiciones legales, el impuesto es {{tax}} y las deducciones a devolver, con incrementos, {{reversal}}, dejando {{net}} netos. Un rescate legal a partir de los 60 exige devolver {{legalReversal}} de deducciones sobre aportaciones recientes y deja {{legalNet}}. El ahorro de IRS anterior de {{deductions}} queda aparte."
       }
     },
     "rentUpdate": {

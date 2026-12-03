@@ -6868,7 +6868,7 @@
         },
         "redemption": {
           "title": "Quand racheter, et ce que coûte un rachat anticipé",
-          "intro": "Le Decreto-Lei n.º 158/2002, article 4, fixe les cas où vous pouvez racheter un PPR sans pénalité :",
+          "intro": "Le Decreto-Lei n.º 158/2002, article 4, définit les motifs légaux de retrait d’un PPR :",
           "cases": {
             "retirement": "la retraite pour âge ;",
             "unemployment": "le chômage de longue durée de l'épargnant ou d'un membre du foyer ;",
@@ -6897,7 +6897,7 @@
           "items": {
             "closed": "Les PPR qui ne sont plus commercialisés, qui peuvent encore détenir l'épargne de leurs souscripteurs, et les produits paneuropéens d'épargne-retraite individuelle (PEPP).",
             "fees": "Les commissions de souscription et de rachat des fonds (dans chaque IFI) et les impôts, que les rendements n'incluent pas.",
-            "future": "Toute prévision. Les rendements passés, les classes de risque et les frais peuvent changer, et les superviseurs ne répondent pas des chiffres que les sociétés leur déclarent.",
+            "future": "Rendements futurs : la projection personnelle utilise vos hypothèses constantes, pas une prévision. Les règles fiscales actuelles sont maintenues sur la durée choisie.",
             "personal": "Votre situation : le temps qui vous sépare de la retraite, votre autre épargne et le risque que vous pouvez prendre. Le questionnaire de profil d'investisseur aide pour ce dernier point."
           }
         },
@@ -6910,7 +6910,8 @@
             "asfRule": "ASF, Norma Regulamentar n.º 11/2024-R : comment les chiffres de l'ASF sont calculés",
             "ebf": "Portal das Finanças : Estatuto dos Benefícios Fiscais, article 21 (texte consolidé)",
             "cirs": "Portal das Finanças : Código do IRS, articles 5 et 78 (texte consolidé)",
-            "dl158": "Diário da República : Decreto-Lei n.º 158/2002, régime juridique des PPR (consolidé)"
+            "dl158": "Diário da República : Decreto-Lei n.º 158/2002, régime juridique des PPR (consolidé)",
+            "at": "AT : information contraignante 25012, décision du 13 décembre 2024 (retrait, règle des 35 % et restitution)"
           }
         },
         "related": {
@@ -6924,6 +6925,54 @@
           "brokersLink": "Comparateur de courtiers",
           "brokersBody": "Les frais pour investir en vue de la retraite hors PPR, avec des ETF."
         }
+      },
+      "projection": {
+        "title": "Projeter votre PPR et comparer les retraits",
+        "intro": "Définissez les versements, le rendement supposé, les frais et la durée d’un nouveau PPR. Comparez le même solde projeté selon les conditions de retrait. Ce sont des hypothèses, pas une prévision de rendement.",
+        "fields": {
+          "initial": "Versement initial",
+          "monthly": "Versement mensuel",
+          "years": "Durée en années entières",
+          "age": "Âge au 1er janvier à l’ouverture",
+          "returnPct": "Rendement annuel brut supposé",
+          "yearlyFeePct": "Frais courants annuels",
+          "entryFeePct": "Frais d’entrée sur les versements",
+          "exitFeePct": "Frais de sortie sur le capital",
+          "deductionUsedPct": "Part de la déduction d’IRS disponible utilisée"
+        },
+        "returnHelp": "Saisissez un rendement avant frais annuels. Les rendements historiques du comparateur les incluent déjà ; ne les déduisez pas deux fois.",
+        "feesAndDeductions": "Entrée, sortie et hypothèses d’IRS",
+        "retired": "Déjà à la retraite avant l’ouverture",
+        "deductionHelp": "0 % signifie aucune déduction utilisée. 100 % suppose la déduction complète liée à l’âge chaque année, avec un IRS suffisant et une marge sous le plafond global. Une part intermédiaire s’applique chaque année. L’économie fiscale antérieure reste hors du PPR.",
+        "error": "Saisissez une valeur entre {{min}} et {{max}}.",
+        "integerError": "Saisissez un nombre entier entre {{min}} et {{max}}.",
+        "invalid": "Corrigez les champs et indiquez au moins un versement positif pour voir la projection.",
+        "capital": "Capital avant frais de sortie et impôt",
+        "contributions": "Total des versements",
+        "fees": "Total des frais prélevés",
+        "deductions": "Déductions d’IRS utilisées, à part",
+        "scenarioCaption": "Retrait total à la fin de la projection",
+        "scenario": "Scénario",
+        "tax": "Impôt sur le gain",
+        "reversal": "Restitution des déductions",
+        "net": "Montant net",
+        "scenarios": {
+          "age60": "À partir de 60 ans",
+          "retirement": "Retraite de vieillesse au retrait",
+          "death": "Décès de l’épargnant",
+          "outside": "Hors conditions légales"
+        },
+        "ineligible": "Les conditions d’un retrait total légal ne sont pas réunies.",
+        "netHelp": "Montant net = capital − frais de sortie − impôt sur le gain positif − restitution des déductions. La restitution comprend la déduction initiale et une majoration simple de {{clawback}} par an depuis l’année de chaque versement ; elle est due via l’IRS, sans être nécessairement retenue par le gestionnaire. Les économies fiscales antérieures ne sont pas ajoutées au retrait.",
+        "holding": "À la fin : {{age}} ans ; {{share}} des versements dans la première moitié du plan. La durée est de {{years}} ans ; sans versement initial, le plan commence au premier versement mensuel.",
+        "annual": "Évolution annuelle et versements",
+        "year": "Année",
+        "conditions": "Les 60 ans et la retraite de vieillesse exigent {{years}} ans par versement, ou au moins {{years}} ans depuis le premier avec {{firstHalf}} des versements dans la première moitié du plan. La retraite suppose une retraite de vieillesse effective à cette date. Aucun délai minimal en cas de décès. Les retraits légaux en capital sont imposés à {{legalEffective}} du gain positif. Hors conditions légales, le taux est de {{otherRate}}, réduit à {{reducedRate}} après {{reducedAfter}} ans et {{lowestRate}} après {{lowestAfter}} ans uniquement avec la règle des {{firstHalf}} ; les déductions utilisées restent à restituer. La règle des {{firstHalf}} permet le retrait total, mais ne dispense pas de l’article 21, paragraphe 4, de l’EBF : les déductions utilisées sur les versements de moins de {{years}} ans restent à restituer, avec la majoration annuelle. Le décès dispense de restituer les déductions.",
+        "method": "Nouveau plan ouvert le 1er janvier ; versement initial à l’ouverture et versements mensuels fixes en fin de mois, dernier mois inclus. Le rendement brut et les frais sur actifs sont capitalisés mensuellement selon leurs facteurs annuels effectifs. L’entrée réduit chaque versement ; la sortie réduit le paiement et le gain imposable. Les déductions utilisent les versements bruts et l’âge chaque 1er janvier ; les résultats sont arrondis au centime. Euros nominaux, sans inflation ni réinvestissement des économies fiscales.",
+        "scope": "Résident fiscal au Portugal continental, retrait total en capital uniquement, selon les règles vérifiées le {{date}} et maintenues constantes dans cette illustration. Les plans existants et transferts nécessitent leur historique d’origine. Retraits partiels, échéances hypothécaires, chômage, incapacité, maladie, pensions, régimes exceptionnels temporaires et droits de succession ne sont pas calculés. Le guide ci-dessous renvoie aux textes officiels.",
+        "appLink": "Suivre votre PPR dans votre portefeuille",
+        "exampleTitle": "Exemple de projection personnelle",
+        "example": "À {{age}} ans, versez {{initial}} à l’ouverture et {{monthly}} en fin de mois pendant {{years}} ans, avec {{gross}} de rendement brut et {{fee}} de frais annuels, sans frais d’entrée ni de sortie. Vous utilisez la totalité de la déduction d’IRS disponible chaque année. Les versements totalisent {{contributions}} et le capital atteint {{capital}}. Hors conditions légales, l’impôt est de {{tax}} et les déductions à restituer, majorations comprises, de {{reversal}}, soit {{net}} nets. Un retrait légal à partir de 60 ans exige la restitution de {{legalReversal}} de déductions sur les versements récents et laisse {{legalNet}}. Les économies d’IRS antérieures de {{deductions}} restent séparées."
       }
     },
     "goldPrice": {

@@ -2,6 +2,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { PPR_FUNDS_SOURCE, PPR_PRODUCTS, filterProducts, sortProducts } from "@/lib/calculators/pprComparison";
+import { getTranslations } from "@/lib/translations";
+import { SUPPORTED_LANGS } from "@/lib/i18nLocale";
 
 const pushGtmEvent = vi.fn();
 vi.mock("@/lib/gtm", () => ({
@@ -88,4 +90,43 @@ it("renders in Portuguese without the English copy", () => {
   act(() => {});
   expect(document.body.textContent).not.toContain("PPR match");
   expect(document.body.textContent).toContain("Compara os PPR em comercialização");
+});
+
+it("updates the personal projection, hides invalid money and reports no personal inputs", () => {
+  render(<PprComparisonComp locale="en" />);
+  expect(screen.getByRole("table", { name: "Full withdrawal at the end of the projection" })).toBeTruthy();
+  const field = screen.getByLabelText("Initial contribution");
+  fireEvent.change(field, { target: { value: "" } });
+  expect(field.getAttribute("aria-invalid")).toBe("true");
+  expect(screen.queryByRole("table", { name: "Full withdrawal at the end of the projection" })).toBeNull();
+  fireEvent.change(field, { target: { value: "2000" } });
+  expect(screen.getByRole("table", { name: "Full withdrawal at the end of the projection" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Track your PPR in your portfolio" }).getAttribute("href")).toBe("https://app.wonder.money/en/portfolio");
+  expect(pushGtmEvent).toHaveBeenCalledTimes(1);
+  expect(pushGtmEvent).toHaveBeenCalledWith({ event: "tool_used", tool: "ppr_comparison", page_type: "tools/x" });
+});
+
+it.each(SUPPORTED_LANGS)("shows the projection controls and results in %s", (locale) => {
+  const t = getTranslations(locale);
+  render(<PprComparisonComp locale={locale} />);
+  expect(screen.getByRole("heading", { name: t("tools.pprComparison.projection.title") })).toBeTruthy();
+  expect(screen.getByLabelText(t("tools.pprComparison.projection.fields.monthly"))).toBeTruthy();
+  expect(screen.getByRole("table", { name: t("tools.pprComparison.projection.scenarioCaption") })).toBeTruthy();
+  expect(document.body.textContent).not.toContain("tools.pprComparison.projection.");
+  expect(document.body.textContent).not.toContain("{{");
+});
+
+it("updates deduction reversal across withdrawal scenarios and suppresses it after retirement", () => {
+  render(<PprComparisonComp locale="en" />);
+  fireEvent.change(screen.getByLabelText("Share of available IRS deduction used"), { target: { value: "100" } });
+  const rows = screen.getByRole("table", { name: "Full withdrawal at the end of the projection" }).querySelectorAll("tbody tr");
+  expect(rows[0].textContent).toContain("1,560");
+  expect(rows[0].textContent).toContain("33,760.72");
+  expect(rows[3].textContent).toContain("10,170");
+  fireEvent.click(screen.getByRole("checkbox", { name: "Already retired before opening the plan" }));
+  expect(rows[0].textContent).toContain("35,320.72");
+  expect(rows[3].textContent).not.toContain("10,170");
+  fireEvent.change(screen.getByLabelText("Horizon in whole years"), { target: { value: "1" } });
+  expect(rows[0].textContent).toContain("Conditions for a full legal withdrawal are not met.");
+  expect(rows[2].textContent).not.toContain("Conditions for a full legal withdrawal are not met.");
 });

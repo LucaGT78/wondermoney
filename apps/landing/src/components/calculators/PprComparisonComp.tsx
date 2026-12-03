@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import PprProjectionComp from "./PprProjectionComp";
 import {
   DEDUCTION_INPUT_LIMITS,
   PPR_FUNDS_SOURCE,
@@ -106,6 +107,7 @@ function PprComparison() {
         </div>
       )}
 
+      <PprProjectionComp onUse={reportUse} />
       <Comparison onUse={reportUse} />
       <Deduction onUse={reportUse} />
       <Notices />

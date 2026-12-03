@@ -6870,7 +6870,7 @@ self.__WM_TRANSLATIONS__.de = {
         },
         "redemption": {
           "title": "Wann Sie auszahlen lassen können und was eine vorzeitige Auszahlung kostet",
-          "intro": "Das Decreto-Lei n.º 158/2002, Artikel 4, legt die Fälle fest, in denen Sie einen PPR ohne Nachteil auszahlen lassen können:",
+          "intro": "Decreto-Lei n.º 158/2002, Artikel 4, legt die zulässigen Gründe für eine PPR-Auszahlung fest:",
           "cases": {
             "retirement": "Altersrente;",
             "unemployment": "Langzeitarbeitslosigkeit der sparenden Person oder eines Haushaltsmitglieds;",
@@ -6899,7 +6899,7 @@ self.__WM_TRANSLATIONS__.de = {
           "items": {
             "closed": "PPR, die nicht mehr vertrieben werden, aber noch Sparguthaben halten können, und das Paneuropäische Private Pensionsprodukt (PEPP).",
             "fees": "Ausgabe- und Rücknahmegebühren der Fonds (im jeweiligen IFI) und Steuern, die die Renditen nicht enthalten.",
-            "future": "Jede Prognose. Vergangene Renditen, Risikoklassen und Kosten können sich ändern, und die Aufsichtsbehörden haften nicht für die Zahlen, die die Anbieter melden.",
+            "future": "Künftige Renditen: Die persönliche Hochrechnung nutzt Ihre konstanten Annahmen, keine Prognose. Heutige Steuerregeln bleiben für die gewählte Laufzeit unverändert.",
             "personal": "Ihre Lage: wie lange es bis zur Rente ist, Ihre übrigen Ersparnisse und wie viel Risiko Sie tragen können. Beim letzten Punkt hilft der Fragebogen zum Anlegerprofil."
           }
         },
@@ -6912,7 +6912,8 @@ self.__WM_TRANSLATIONS__.de = {
             "asfRule": "ASF, Norma Regulamentar n.º 11/2024-R: wie die ASF-Zahlen berechnet werden",
             "ebf": "Portal das Finanças: Estatuto dos Benefícios Fiscais, Artikel 21 (konsolidierte Fassung)",
             "cirs": "Portal das Finanças: Código do IRS, Artikel 5 und 78 (konsolidierte Fassung)",
-            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, Rechtsrahmen der PPR (konsolidiert)"
+            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, Rechtsrahmen der PPR (konsolidiert)",
+            "at": "AT: verbindliche Auskunft 25012, Entscheidung vom 13. Dezember 2024 (Auszahlung, 35-%-Regel und Rückzahlung)"
           }
         },
         "related": {
@@ -6926,6 +6927,54 @@ self.__WM_TRANSLATIONS__.de = {
           "brokersLink": "Broker-Vergleich",
           "brokersBody": "Die Kosten, außerhalb eines PPR mit ETFs für die Rente anzulegen."
         }
+      },
+      "projection": {
+        "title": "Ihren PPR hochrechnen und Auszahlungen vergleichen",
+        "intro": "Legen Sie Beiträge, angenommene Rendite, Gebühren und Laufzeit für einen neuen PPR fest. Vergleichen Sie denselben hochgerechneten Kontostand bei verschiedenen Auszahlungsbedingungen. Dies sind Annahmen, keine Renditeprognose.",
+        "fields": {
+          "initial": "Einmaliger Anfangsbeitrag",
+          "monthly": "Monatlicher Beitrag",
+          "years": "Laufzeit in ganzen Jahren",
+          "age": "Alter am 1. Januar bei Eröffnung",
+          "returnPct": "Angenommene jährliche Bruttorendite",
+          "yearlyFeePct": "Jährliche laufende Gebühren",
+          "entryFeePct": "Einstiegsgebühr auf Beiträge",
+          "exitFeePct": "Auszahlungsgebühr auf Kapital",
+          "deductionUsedPct": "Genutzter Anteil des verfügbaren IRS-Abzugs"
+        },
+        "returnHelp": "Geben Sie eine Rendite vor laufenden Gebühren ein. Die historischen Renditen im Vergleich enthalten diese bereits; ziehen Sie sie nicht zweimal ab.",
+        "feesAndDeductions": "Einzahlung, Auszahlung und IRS-Annahmen",
+        "retired": "Bereits vor Eröffnung im Ruhestand",
+        "deductionHelp": "0 % bedeutet keine genutzten Abzüge. 100 % setzt jedes Jahr den vollen altersabhängigen Abzug voraus, mit ausreichender IRS-Steuer und Spielraum unter der Gesamtgrenze. Ein Zwischenwert gilt jedes Jahr gleichermaßen. Frühere Steuerersparnisse bleiben außerhalb des PPR.",
+        "error": "Geben Sie einen Wert zwischen {{min}} und {{max}} ein.",
+        "integerError": "Geben Sie eine ganze Zahl zwischen {{min}} und {{max}} ein.",
+        "invalid": "Korrigieren Sie die Felder und geben Sie mindestens einen positiven Beitrag ein, um die Hochrechnung zu sehen.",
+        "capital": "Kapital vor Auszahlungsgebühr und Steuer",
+        "contributions": "Beiträge insgesamt",
+        "fees": "Erhobene Gebühren insgesamt",
+        "deductions": "Genutzte IRS-Abzüge, separat",
+        "scenarioCaption": "Vollständige Auszahlung am Ende der Hochrechnung",
+        "scenario": "Szenario",
+        "tax": "Steuer auf Gewinn",
+        "reversal": "Rückzahlung der Abzüge",
+        "net": "Nettoauszahlung",
+        "scenarios": {
+          "age60": "Ab 60 Jahren",
+          "retirement": "Altersrente bei Auszahlung",
+          "death": "Tod des Sparers",
+          "outside": "Außerhalb gesetzlicher Bedingungen"
+        },
+        "ineligible": "Die Bedingungen für eine vollständige gesetzliche Auszahlung sind nicht erfüllt.",
+        "netHelp": "Nettoauszahlung = Kapital − Auszahlungsgebühr − Steuer auf positiven Gewinn − Rückzahlung der Abzüge. Die Rückzahlung enthält den ursprünglichen Abzug und einen einfachen Aufschlag von {{clawback}} pro Jahr seit dem jeweiligen Beitragsjahr; sie erfolgt über die IRS, nicht unbedingt durch Einbehalt beim Anbieter. Frühere Steuerersparnisse werden nicht hinzugezählt.",
+        "holding": "Am Ende: {{age}} Jahre alt; {{share}} der Beiträge in der ersten Hälfte des Plans. Die Laufzeit beträgt {{years}} Jahre; ohne Anfangsbeitrag beginnt der Plan mit dem ersten Monatsbeitrag.",
+        "annual": "Jährliche Entwicklung und Beiträge",
+        "year": "Jahr",
+        "conditions": "Alter 60 und Altersrente erfordern {{years}} Jahre je Beitrag oder mindestens {{years}} Jahre seit dem ersten Beitrag mit {{firstHalf}} der Beiträge in der ersten Planhälfte. Die Altersrente setzt tatsächlichen Rentenbezug zu diesem Zeitpunkt voraus. Bei Tod gibt es keine Mindestfrist. Gesetzlich zulässige Kapitalauszahlungen werden mit {{legalEffective}} des positiven Gewinns besteuert. Außerhalb dieser Bedingungen gelten {{otherRate}}, nur bei erfüllter {{firstHalf}}-Regel nach {{reducedAfter}} Jahren {{reducedRate}} und nach {{lowestAfter}} Jahren {{lowestRate}}; genutzte Abzüge bleiben zurückzuzahlen. Die {{firstHalf}}-Regel erlaubt die vollständige Auszahlung, hebt aber Artikel 21 Absatz 4 des EBF nicht auf: Genutzte Abzüge für Beiträge unter {{years}} Jahren werden mit dem jährlichen Aufschlag zurückgezahlt. Bei Tod entfällt die Rückzahlung der Abzüge.",
+        "method": "Neuer Plan ab 1. Januar; Anfangsbeitrag bei Eröffnung und feste Monatsbeiträge am Monatsende einschließlich des letzten Monats. Bruttorendite und Gebühr auf das Vermögen werden mit ihren effektiven Jahresfaktoren monatlich verzinst. Einstiegsgebühren verringern jeden Beitrag; Auszahlungsgebühren verringern Auszahlung und steuerpflichtigen Gewinn. Abzüge nutzen Bruttobeiträge und das Alter an jedem 1. Januar; Ergebnisse werden auf Cent gerundet. Nominale Euro, ohne Inflation oder Wiederanlage der Steuerersparnis.",
+        "scope": "Auf dem portugiesischen Festland steuerlich ansässige Person, nur vollständige Kapitalauszahlung, nach den am {{date}} geprüften und hier konstant gehaltenen Regeln. Bestehende Pläne und Übertragungen benötigen ihre ursprüngliche Historie. Teilentnahmen, Hypothekenraten, Arbeitslosigkeit, Erwerbsunfähigkeit, Krankheit, Rentenzahlungen, vorübergehende Sonderregelungen und Erbschaftsteuern werden nicht berechnet. Der folgende Leitfaden verlinkt amtliche Gesetzestexte.",
+        "appLink": "Ihren PPR im Portfolio verfolgen",
+        "exampleTitle": "Beispiel einer persönlichen Hochrechnung",
+        "example": "Mit {{age}} Jahren zahlen Sie {{initial}} bei Eröffnung und {{monthly}} am Monatsende über {{years}} Jahre ein, bei {{gross}} Bruttorendite und {{fee}} laufenden Gebühren, ohne Ein- und Auszahlungsgebühren. Jedes Jahr nutzen Sie den vollen verfügbaren IRS-Abzug. Die Beiträge summieren sich auf {{contributions}}, das Kapital erreicht {{capital}}. Außerhalb gesetzlicher Bedingungen betragen die Steuer {{tax}} und zurückzuzahlende Abzüge samt Aufschlägen {{reversal}}; netto bleiben {{net}}. Eine zulässige Auszahlung ab 60 erfordert {{legalReversal}} Rückzahlung von Abzügen für jüngere Beiträge und lässt {{legalNet}}. Frühere IRS-Ersparnisse von {{deductions}} bleiben separat."
       }
     },
     "goldPrice": {

@@ -7041,7 +7041,7 @@
         },
         "redemption": {
           "title": "Quando podes pedir o reembolso e quanto custa um reembolso antecipado",
-          "intro": "O Decreto-Lei n.º 158/2002, artigo 4.º, prevê os casos em que podes pedir o reembolso de um PPR sem penalização:",
+          "intro": "O Decreto-Lei n.º 158/2002, artigo 4.º, define os motivos legais para pedires o reembolso de um PPR:",
           "cases": {
             "retirement": "reforma por velhice;",
             "unemployment": "desemprego de longa duração do participante ou de um membro do agregado familiar;",
@@ -7070,7 +7070,7 @@
           "items": {
             "closed": "PPR que já não estão em comercialização, que podem ainda ter poupanças de participantes, e os produtos individuais de reforma pan-europeus (PEPP).",
             "fees": "As comissões de subscrição e de resgate dos fundos (em cada IFI) e os impostos, que as rendibilidades não incluem.",
-            "future": "Qualquer previsão. As rendibilidades passadas, as classes de risco e os custos podem mudar, e os supervisores não respondem pelos valores que as entidades lhes reportam.",
+            "future": "Rentabilidades futuras dos mercados: a projeção pessoal usa as tuas hipóteses constantes, não uma previsão. Mantém as regras fiscais atuais durante o prazo escolhido.",
             "personal": "A tua situação: quanto falta para a reforma, as tuas outras poupanças e quanto risco podes correr. O questionário de perfil de investidor ajuda com o último ponto."
           }
         },
@@ -7083,7 +7083,8 @@
             "asfRule": "ASF, Norma Regulamentar n.º 11/2024-R: como são calculados os valores da ASF",
             "ebf": "Portal das Finanças: Estatuto dos Benefícios Fiscais, artigo 21.º (texto consolidado)",
             "cirs": "Portal das Finanças: Código do IRS, artigos 5.º e 78.º (texto consolidado)",
-            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, regime jurídico dos PPR (consolidado)"
+            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, regime jurídico dos PPR (consolidado)",
+            "at": "AT: informação vinculativa 25012, despacho de 13 de dezembro de 2024 (resgate, regra dos 35% e devolução)"
           }
         },
         "related": {
@@ -7097,6 +7098,54 @@
           "brokersLink": "Comparador de corretoras",
           "brokersBody": "Os custos de investir para a reforma fora de um PPR, com ETF."
         }
+      },
+      "projection": {
+        "title": "Projetar o teu PPR e comparar resgates",
+        "intro": "Define as entregas, a rentabilidade assumida, as comissões e o prazo de um novo PPR. Compara o mesmo saldo projetado em diferentes condições de resgate. São hipóteses, não uma previsão de rentabilidade.",
+        "fields": {
+          "initial": "Entrega inicial",
+          "monthly": "Entrega mensal",
+          "years": "Prazo em anos completos",
+          "age": "Idade a 1 de janeiro na abertura",
+          "returnPct": "Rentabilidade anual bruta assumida",
+          "yearlyFeePct": "Comissão anual de gestão e outros custos",
+          "entryFeePct": "Comissão de subscrição sobre entregas",
+          "exitFeePct": "Comissão de resgate sobre o capital",
+          "deductionUsedPct": "Parte da dedução de IRS disponível utilizada"
+        },
+        "returnHelp": "Introduz uma rentabilidade antes dos custos anuais. As rentabilidades históricas do comparador já incluem esses custos; evita descontá-los duas vezes.",
+        "feesAndDeductions": "Subscrição, resgate e hipóteses de IRS",
+        "retired": "Já estava reformado antes de abrir o plano",
+        "deductionHelp": "0% significa que não utilizas deduções. 100% pressupõe a dedução máxima para a idade em cada ano, com coleta de IRS suficiente e margem no limite global. Uma percentagem intermédia aplica a mesma proporção todos os anos. A poupança fiscal anterior fica fora do PPR.",
+        "error": "Introduz um valor entre {{min}} e {{max}}.",
+        "integerError": "Introduz um número inteiro entre {{min}} e {{max}}.",
+        "invalid": "Corrige os campos e introduz pelo menos uma entrega positiva para veres a projeção.",
+        "capital": "Capital antes da comissão de resgate e imposto",
+        "contributions": "Total de entregas",
+        "fees": "Total de comissões cobradas",
+        "deductions": "Deduções de IRS utilizadas, à parte",
+        "scenarioCaption": "Resgate total no fim da projeção",
+        "scenario": "Cenário",
+        "tax": "Imposto sobre o ganho",
+        "reversal": "Devolução de deduções",
+        "net": "Valor líquido",
+        "scenarios": {
+          "age60": "A partir dos 60 anos",
+          "retirement": "Reforma por velhice no resgate",
+          "death": "Morte do participante",
+          "outside": "Fora das condições legais"
+        },
+        "ineligible": "Não se cumprem as condições para resgatar a totalidade ao abrigo da lei.",
+        "netHelp": "Valor líquido = capital − comissão de resgate − imposto sobre o ganho positivo − devolução de deduções. A devolução inclui a dedução original e uma majoração simples de {{clawback}} por ano desde o ano de cada entrega; é paga através do IRS, não necessariamente retida pela entidade gestora. A poupança fiscal anterior não é somada ao resgate.",
+        "holding": "No fim: {{age}} anos de idade; {{share}} das entregas na primeira metade do plano. O prazo é de {{years}} anos; se a entrega inicial for zero, o plano começa na primeira entrega mensal.",
+        "annual": "Evolução anual e entregas",
+        "year": "Ano",
+        "conditions": "Os 60 anos e a reforma por velhice exigem {{years}} anos por entrega, ou pelo menos {{years}} anos desde a primeira entrega com {{firstHalf}} das entregas na primeira metade do plano. A reforma pressupõe que estejas efetivamente reformado por velhice nessa data. A morte não exige prazo mínimo. O resgate em capital nas condições legais paga {{legalEffective}} sobre o ganho positivo. Fora dessas condições, a taxa é de {{otherRate}}, reduzida para {{reducedRate}} após {{reducedAfter}} anos e {{lowestRate}} após {{lowestAfter}} anos apenas com a regra dos {{firstHalf}}; as deduções utilizadas continuam a ser devolvidas. A regra dos {{firstHalf}} permite o resgate total, mas não dispensa o artigo 21.º, n.º 4, do EBF: devolvem-se as deduções utilizadas em entregas com menos de {{years}} anos, com a majoração anual. A morte dispensa a devolução das deduções.",
+        "method": "Novo plano aberto a 1 de janeiro; entrega inicial na abertura e entregas mensais fixas no fim de cada mês, incluindo o último. A rentabilidade bruta e a comissão sobre o património capitalizam mensalmente com os respetivos fatores anuais efetivos. A subscrição reduz cada entrega; o resgate reduz o valor recebido e o ganho tributável. As deduções usam as entregas brutas e a idade a cada 1 de janeiro; os resultados são arredondados aos cêntimos. Euros nominais, sem inflação nem reinvestimento da poupança fiscal.",
+        "scope": "Residente fiscal em Portugal continental, apenas resgate total em capital, segundo as regras verificadas em {{date}} e mantidas constantes nesta ilustração. Planos existentes e transferências exigem o histórico original. Não se calculam resgates parciais, prestações de crédito à habitação, desemprego, incapacidade, doença, pensões, regimes excecionais temporários nem impostos sucessórios. O guia abaixo liga à legislação oficial.",
+        "appLink": "Acompanhar o teu PPR na carteira",
+        "exampleTitle": "Exemplo de projeção pessoal",
+        "example": "Aos {{age}} anos, entregas {{initial}} na abertura e {{monthly}} no fim de cada mês durante {{years}} anos, assumindo {{gross}} de rentabilidade bruta e {{fee}} de custos anuais, sem comissões de subscrição ou resgate. Utilizas a dedução de IRS disponível por inteiro em cada ano. As entregas somam {{contributions}} e o capital atinge {{capital}}. Fora das condições legais, o imposto é de {{tax}} e as deduções a devolver, com majorações, de {{reversal}}, ficando {{net}} líquidos. Um resgate elegível a partir dos 60 anos exige devolver {{legalReversal}} de deduções em entregas recentes e deixa {{legalNet}}. A poupança de IRS anterior de {{deductions}} fica à parte."
       }
     },
     "rentUpdate": {
