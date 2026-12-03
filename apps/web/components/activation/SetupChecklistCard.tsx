@@ -32,7 +32,7 @@ interface SetupChecklistCardProps {
 
 const steps = [
   { key: "account", href: "/accounts" },
-  // Bank sync, a statement or by hand: the transactions page's empty state offers the last two.
+  // Bank sync, a statement or by hand: the transactions page's toolbar imports and adds.
   { key: "transactions", href: "/accounts/transactions" },
   { key: "budget", href: "/budgets" },
   { key: "portfolio", href: "/portfolio" },

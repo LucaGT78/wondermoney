@@ -9,7 +9,10 @@ import type { ReactNode } from "react";
 import { afterEach, beforeAll, beforeEach, test, vi } from "vitest";
 
 import { queryClientWithInstance } from "@/lib/api/instance/instance-fixture";
-import { getFirstRunState } from "@/lib/onboarding/firstRunOnboarding";
+import {
+  getFirstRunState,
+  patchFirstRunState,
+} from "@/lib/onboarding/firstRunOnboarding";
 
 import commonMessages from "../../../messages/en/common.json";
 import onboardingMessages from "../../../messages/en/onboarding.json";
@@ -256,4 +259,26 @@ test("an account added by hand is kept, so the completion can open it on its fir
   assert.equal(state.accountStep, "manual_added");
   assert.equal(state.manualAccountKey, 9);
   assert.deepEqual(h.push.mock.calls, [["/onboarding/sync"]]);
+});
+
+test("an import after an account added by hand keeps no account to open: completion has none to show empty", async () => {
+  await skipTheBank();
+  // A manual account added earlier, then Back to the choice and a statement imported.
+  patchFirstRunState({ accountStep: "manual_added", manualAccountKey: 9 }, "user-1");
+  await userEvent.click(screen.getByRole("button", { name: new RegExp(copy.noBank.import) }));
+  h.accounts = [{ accountKey: 9, myAccess: "owner" }, { accountKey: 10, myAccess: "owner" }];
+  act(() => h.importFlow!.onImported());
+
+  assert.equal(getFirstRunState("user-1").manualAccountKey, undefined);
+});
+
+test("going on from the choice with an account keeps no stale account to open", async () => {
+  h.accounts = [{ accountKey: 9, myAccess: "owner" }];
+  await skipTheBank();
+  patchFirstRunState({ accountStep: "manual_added", manualAccountKey: 9 }, "user-1");
+  await pressFooter(copy.noBank.skip);
+
+  const state = getFirstRunState("user-1");
+  assert.equal(state.accountStep, "manual_added");
+  assert.equal(state.manualAccountKey, undefined);
 });

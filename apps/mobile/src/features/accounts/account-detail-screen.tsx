@@ -260,7 +260,7 @@ function AccountDetailContent({ state, recentTransactions, onBack, onRetry, onRe
             title={t('accountsOverview.lastTransactions')}
             variant="open"
           >
-            <RecentRows accountMark={mark} locale={locale} onCreateTransaction={onCreateTransaction} onImportTransactions={onImportTransactions} onRetry={onRetryRecent} state={recentTransactions} />
+            <RecentRows accountMark={mark} locale={locale} manual={data.source === 'manual'} onCreateTransaction={onCreateTransaction} onImportTransactions={onImportTransactions} onRetry={onRetryRecent} state={recentTransactions} />
           </Section>
         </View>
       </ScrollView>
@@ -302,9 +302,11 @@ function RecalculationNotice({ state, locale, onDismiss }: { state: Exclude<Acco
 
 /**
  * The account's latest rows. With none, or only a manual account's opening balance, the section
- * offers the first transactions: one to add, or a statement to import (web's account page).
+ * offers the first transactions: one to add, or a statement to import (web's account page). A
+ * bank-linked account shows the same opening row before its first sync, which would bring rows
+ * typed by hand in again: there the offer stays out.
  */
-function RecentRows({ state, locale, onRetry, onCreateTransaction, onImportTransactions, accountMark: openingMark }: { state: RecentTransactionsSectionState; locale: string; onRetry: () => void | Promise<void>; onCreateTransaction?: () => void; onImportTransactions?: () => void; accountMark: EntityMarkSource }) {
+function RecentRows({ state, locale, manual, onRetry, onCreateTransaction, onImportTransactions, accountMark: openingMark }: { state: RecentTransactionsSectionState; locale: string; manual: boolean; onRetry: () => void | Promise<void>; onCreateTransaction?: () => void; onImportTransactions?: () => void; accountMark: EntityMarkSource }) {
   const { t } = useTranslation()
   if (state.status === 'loading') return <SectionMessage loading />
   if (state.status === 'error' || state.status === 'invalid-response') {
@@ -330,7 +332,7 @@ function RecentRows({ state, locale, onRetry, onCreateTransaction, onImportTrans
       <List>
         {state.rows.slice(0, LAST_TRANSACTIONS).map((row, index) => <RecentRow accountMark={openingMark} index={index} key={index} locale={locale} row={row} />)}
       </List>
-      {openingBalanceOnly && (onCreateTransaction || onImportTransactions) ? (
+      {openingBalanceOnly && manual && (onCreateTransaction || onImportTransactions) ? (
         <View style={styles.empty} testID="account-first-transactions">
           <Text style={styles.center} tone="muted" variant="meta">{t(onImportTransactions ? 'accountsOverview.firstTransactions' : 'accountsOverview.firstTransactionsNoImport')}</Text>
           <FirstTransactionsActions onAdd={onCreateTransaction} onImport={onImportTransactions} />

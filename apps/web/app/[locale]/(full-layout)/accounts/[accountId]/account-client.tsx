@@ -114,7 +114,8 @@ export default function AccountClient({
 
   const isLoading = isLoadingTransactionsData || isLoadingConfigs;
   // A manual account's list opens with its synthetic opening balance (a negative key): until a
-  // real transaction is there, the section still offers the first ones.
+  // real transaction is there, the section still offers the first ones. A bank-linked account
+  // shows the same row before its first sync, which would bring rows typed by hand in again.
   const hasRealTransactions = hasRealTransaction(
     transactionsData?.transactions,
   );
@@ -318,7 +319,9 @@ export default function AccountClient({
                   setTransactionDateRange(dataRange)
                 }
               />
-              {!hasRealTransactions && canEdit && transactionAccount ? (
+              {!hasRealTransactions &&
+              canEdit &&
+              transactionAccount?.source === "manual" ? (
                 <div className="flex flex-col items-center gap-3 px-5 py-4 text-center">
                   <p className="text-muted-foreground text-sm">
                     {t(

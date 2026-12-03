@@ -176,6 +176,13 @@ describe('AccountsScreen', () => {
     expect(onCreateTransaction).toHaveBeenCalledTimes(1)
   })
 
+  it('offers a view-only member no first transactions to add or import', async () => {
+    const viewOnly: AccountsData = { accounts: complete.accounts.map((account) => ({ ...account, myAccess: 'read' as const })) }
+    const { view } = await renderScreen({ status: 'loaded', data: { ...viewOnly, insights } }, { onCreateTransaction: jest.fn(), onImportTransactions: jest.fn() })
+    expect(view.queryByTestId('first-transactions-add')).not.toBeOnTheScreen()
+    expect(view.queryByRole('button', { name: 'Import a statement' })).not.toBeOnTheScreen()
+  })
+
   it('has no overflow menu when there is nothing secondary to offer', async () => {
     const { view } = await renderScreen({ status: 'loaded', data })
     expect(view.queryByRole('button', { name: 'More actions' })).not.toBeOnTheScreen()

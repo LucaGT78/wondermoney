@@ -19,6 +19,7 @@ const h = vi.hoisted(() => ({
   transactions: [] as { transactionKey: number }[],
   importAvailable: true,
   myAccess: "owner" as "owner" | "read" | "write",
+  source: "manual" as "manual" | "open_banking",
   importOpen: false,
   addOpen: false,
 }));
@@ -27,6 +28,7 @@ const account = () => ({
   accountKey: 7,
   accountName: "Cash",
   myAccess: h.myAccess,
+  source: h.source,
   isPrivate: false,
   isOwnedByViewer: true,
   balance: 100,
@@ -124,6 +126,7 @@ afterEach(() => {
   h.transactions = [];
   h.importAvailable = true;
   h.myAccess = "owner";
+  h.source = "manual";
   h.importOpen = false;
   h.addOpen = false;
 });
@@ -206,4 +209,15 @@ test("an account shared to view only offers neither", () => {
     null,
   );
   assert.equal(screen.queryByRole("button", { name: "Add transaction" }), null);
+});
+
+test("a bank-linked account before its first sync is not asked for rows the sync will bring", () => {
+  h.source = "open_banking";
+  // The API lists the opening balance for any account with no transactions yet, linked or not.
+  h.transactions = [{ transactionKey: -7 }];
+  renderPage();
+
+  screen.getByTestId("ledger");
+  assert.equal(screen.queryByText(commonMessages["first-transactions-prompt"]), null);
+  assert.equal(screen.queryByRole("button", { name: "Import a statement" }), null);
 });

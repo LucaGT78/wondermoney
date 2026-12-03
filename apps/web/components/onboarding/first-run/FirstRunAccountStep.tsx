@@ -579,16 +579,26 @@ function NoBankChoice({
   useEffect(() => {
     const goOn = () => {
       if (hasAccount) {
+        // An account the import added, or one kept from an earlier visit: no single account to
+        // open on its first transactions, so none is kept.
         if (userId)
           patchFirstRunState(
-            { accountStep: "manual_added", currentStep: "sync_value" },
+            {
+              accountStep: "manual_added",
+              currentStep: "sync_value",
+              manualAccountKey: undefined,
+            },
             userId,
           );
       } else {
         track("onboarding_step_skipped", { step: "account" });
         if (userId)
           patchFirstRunState(
-            { accountStep: "skipped", currentStep: "sync_value" },
+            {
+              accountStep: "skipped",
+              currentStep: "sync_value",
+              manualAccountKey: undefined,
+            },
             userId,
           );
       }
@@ -609,9 +619,14 @@ function NoBankChoice({
 
   const onImported = () => {
     setImportOpen(false);
+    // The import brought transactions in: nothing for the completion to open on its first ones.
     if (user?.id)
       patchFirstRunState(
-        { accountStep: "manual_added", currentStep: "sync_value" },
+        {
+          accountStep: "manual_added",
+          currentStep: "sync_value",
+          manualAccountKey: undefined,
+        },
         user.id,
       );
     router.push(getFirstRunStepRoute("sync_value"));

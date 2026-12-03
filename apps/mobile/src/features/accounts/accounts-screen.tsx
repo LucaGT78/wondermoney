@@ -159,6 +159,8 @@ export function AccountsScreen({
 
   const { accounts, insights } = state.data
   const hasAccounts = accounts.length > 0
+  // Transactions go only into accounts the person may change (web's `hasEditableAccounts`).
+  const hasWritableAccounts = accounts.some(canWriteAccount)
   const currency = accounts[0]?.primaryCurrencyCode ?? 'EUR'
   const timeframe = insights?.timeframe ?? 'YTD'
   // Reorder mode: the saved order, then any account created since it was opened.
@@ -419,7 +421,7 @@ export function AccountsScreen({
                 render={(rows) => rows.length === 0 ? (
                   <View style={styles.emptyBlock}>
                     <Text style={styles.center} tone="muted" variant="meta">{t('accountsOverview.emptyTransactions')}</Text>
-                    <FirstTransactionsActions onAdd={onCreateTransaction} onImport={hasAccounts ? onImportTransactions : undefined} />
+                    <FirstTransactionsActions onAdd={hasWritableAccounts ? onCreateTransaction : undefined} onImport={hasWritableAccounts ? onImportTransactions : undefined} />
                   </View>
                 ) : (
                   <List>

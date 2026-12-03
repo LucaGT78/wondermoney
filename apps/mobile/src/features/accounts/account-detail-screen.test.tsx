@@ -175,6 +175,13 @@ describe('AccountDetailScreen', () => {
     expect(handlers.onImportTransactions).toHaveBeenCalledTimes(1)
   })
 
+  it('a bank-linked account before its first sync is not asked for rows the sync will bring', async () => {
+    const opening = { kind: 'synthetic-initial-balance' as const, occurredAt: '2026-07-17T10:00:00.000Z', amount: 100, currencyCode: 'EUR' }
+    const { view } = await renderScreen({ status: 'loaded', data: openBanking }, { onCreateTransaction: jest.fn(), onImportTransactions: jest.fn(), recentTransactions: { status: 'loaded', rows: [opening], stale: false } })
+    expect(view.queryByTestId('account-first-transactions')).not.toBeOnTheScreen()
+    expect(view.queryByRole('button', { name: 'Import a statement' })).not.toBeOnTheScreen()
+  })
+
   it('a real transaction ends the offer of first transactions', async () => {
     const opening = { kind: 'synthetic-initial-balance' as const, occurredAt: '2026-07-17T10:00:00.000Z', amount: 100, currencyCode: 'EUR' }
     const handlers = { onCreateTransaction: jest.fn(), onImportTransactions: jest.fn() }
