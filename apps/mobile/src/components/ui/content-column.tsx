@@ -57,7 +57,9 @@ export function useContentGutter(): number {
 /**
  * A bottom sheet's panel: no wider than the column and centred under the
  * screens it opens over, so beside the tab rail it lines up with the tab's
- * column rather than the window. Full width at phone width, as before.
+ * column rather than the window. Unchanged on phones in portrait. A large
+ * iPhone in landscape is wide enough to show the rail, so a sheet opened from
+ * a tab screen there starts right of it.
  */
 export function useSheetPanelStyle(): ViewStyle {
   const { width } = useWindowDimensions()

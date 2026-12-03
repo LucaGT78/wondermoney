@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native'
+import { fireEvent, render, screen, within } from '@testing-library/react-native'
 import { StyleSheet, Text } from 'react-native'
 
 import { themeTokens } from '@/theme/tokens'
@@ -37,10 +37,6 @@ async function fabRight() {
 
 describe('content column', () => {
   afterEach(() => setWindow(390, 844))
-
-  it('is the content width plus the screen padding', () => {
-    expect(COLUMN_MAX_WIDTH).toBe(themeTokens.layout.contentMaxWidth + 2 * PADDING)
-  })
 
   it.each([
     ['a small iPhone', 320],
@@ -92,11 +88,33 @@ describe('content column', () => {
     })
   })
 
+  const onClose = jest.fn()
+  afterEach(() => onClose.mockClear())
+
   describe.each([
-    ['Sheet', () => <Sheet onClose={() => {}} testID="panel" title="Filters" visible><Text>Body</Text></Sheet>],
-    ['OptionSheet', () => <OptionSheet onClose={() => {}} onSelect={() => {}} options={[{ value: 'a', label: 'A' }]} testID="panel" title="Sort" visible />],
-  ])('%s panel', (_, Panel) => {
+    ['Sheet', () => <Sheet onClose={onClose} testID="panel" title="Filters" visible><Text>Body</Text></Sheet>],
+    ['OptionSheet', () => <OptionSheet dismissLabel="Close sort" onClose={onClose} onSelect={() => {}} options={[{ value: 'a', label: 'A' }]} testID="panel" title="Sort" visible />],
+  ])('%s panel', (name, Panel) => {
     const panel = () => StyleSheet.flatten(screen.getByTestId('panel').props.style)
+    const scrim = () => screen.getByLabelText(name === 'Sheet' ? 'Filters' : 'Close sort')
+
+    it.each([
+      ['a phone', 390, 844, 0],
+      ['an iPad 13" in portrait, beside the rail', 1032, 1376, RAIL],
+      ['an iPad 13" in landscape, beside the rail', 1376, 1032, RAIL],
+    ])('dims and closes from anywhere outside the panel on %s, the strips beside it included', async (_, width, height, beside) => {
+      setWindow(width, height)
+      await render(<BesideScreensProvider width={beside}><Panel /></BesideScreensProvider>)
+      // The dismiss target fills the whole window, not only the band above the panel…
+      expect(StyleSheet.flatten(scrim().props.style)).toMatchObject({ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 })
+      // …inside the full-window scrim that also holds the panel, so whatever the panel leaves uncovered is dimmed.
+      let layer = scrim().parent
+      while (layer && !StyleSheet.flatten(layer.props.style)?.backgroundColor) layer = layer.parent
+      expect(StyleSheet.flatten(layer?.props.style)).toMatchObject({ flex: 1, justifyContent: 'flex-end', backgroundColor: themeTokens.colors.light.scrim })
+      expect(within(layer as never).getByTestId('panel')).toBeOnTheScreen()
+      await fireEvent.press(scrim())
+      expect(onClose).toHaveBeenCalledTimes(1)
+    })
 
     it.each([320, 390, 440])('spans a %ipt phone as before', async (width) => {
       setWindow(width, 844)

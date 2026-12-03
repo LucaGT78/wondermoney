@@ -370,7 +370,23 @@ Nothing renders without a valid time. The words come from `formatRelativeTime` i
 `Sheet({ visible, title, closeLabel?, onClose, footer?, children })`: a bottom sheet with title,
 close and scrolling content. `OptionSheet({ visible, title, options | groups, value?, mode?,
 dismissLabel?, onSelect, onClose })`: `choice` (radio rows, current value violet with a check) or
-`menu` (menu items). Choosing closes the sheet, then calls `onSelect`.
+`menu` (menu items). Choosing closes the sheet, then calls `onSelect`. On a wide screen the panel
+is no wider than the content column and sits under it, right of the tab rail on a tab screen
+(`useSheetPanelStyle`); the scrim still covers the whole window, and a tap anywhere outside the
+panel closes it. A hand-built sheet uses `SheetModal` for the scrim and `useSheetPanelStyle` for
+its panel.
+
+#### `pageColumn`, `paddedPageColumn`, `useContentGutter`, `useSheetPanelStyle` (`content-column`): web's capped content column
+The one content width, `layout.contentMaxWidth` (760pt inside the 16pt screen padding;
+`COLUMN_MAX_WIDTH` with it). Phones in portrait are narrower, so these change nothing there.
+- `pageColumn`: the page view inside padded scroll content, `page: { ...pageColumn, gap: … }`.
+- `paddedPageColumn`: a block that carries the screen padding itself (a scroll view's
+  `contentContainerStyle`, a loading block).
+- `useContentGutter()`: the space beside the column for something floating over a screen
+  (`FloatingActionButton` uses it); `BesideScreensProvider` (mounted by `ProductNavigation`)
+  tells it about the tab rail.
+- `useSheetPanelStyle()`: a bottom sheet's panel width and position.
+Never write a page width as a number; a centred state message (480–520pt) may be narrower.
 
 #### `Notice` (`notice`): web's quiet Alert
 `Notice({ title?, message?, tone?: default | destructive | warning, action? })`: hairline in the
