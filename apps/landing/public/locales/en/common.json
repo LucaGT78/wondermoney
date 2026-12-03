@@ -1712,16 +1712,24 @@
           "other": "Other services (0.35)"
         },
         "exempt": "First 12 months of activity (no Social Security)",
+        "withholding": "IRS withheld by clients",
+        "withholdings": {
+          "none": "None",
+          "full": "23%",
+          "reduced": "11.5%"
+        },
         "setAside": "Set aside each month",
         "socialSecurityYear": "Social Security in {{year}}",
-        "irsYear": "IRS reserve for {{year}}",
+        "irsYear": "Estimated IRS for {{year}}",
+        "refund": "Expected IRS refund in {{year}}",
+        "toPay": "IRS left to pay in {{year}}",
         "openingBuffer": "Buffer for lean months",
         "yearBalance": "Left over in {{year}}",
         "tableCaption": "{{year}}, month by month",
         "monthLabel": "Month",
         "receipts": "Receipts",
         "socialSecurity": "Social Security",
-        "irs": "IRS reserve",
+        "irs": "IRS",
         "expensesColumn": "Expenses",
         "balance": "Balance",
         "cumulative": "Cumulative",
@@ -1733,6 +1741,7 @@
           "receipts": "Freelance receipts",
           "baseline": "Baseline expenses",
           "socialSecurity": "Social Security",
+          "irsWithheld": "IRS withheld",
           "irsReserve": "IRS reserve"
         },
         "estimate": "An estimate on the {{year}} rules, not your IRS assessment.",
@@ -1741,6 +1750,7 @@
         "socialSecuritySource": "Segurança Social guide 1009",
         "coefficientsSource": "CIRS art. 31",
         "bracketsSource": "CIRS art. 68",
+        "withholdingSource": "CIRS art. 101",
         "recibosLink": "Check one quarter's Social Security"
       }
     },

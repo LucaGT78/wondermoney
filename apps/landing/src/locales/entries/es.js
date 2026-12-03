@@ -1714,16 +1714,24 @@ self.__WM_TRANSLATIONS__.es = {
           "other": "Otros servicios (0,35)"
         },
         "exempt": "Primeros 12 meses de actividad (sin Seguridad Social)",
+        "withholding": "Retención de IRS de los clientes",
+        "withholdings": {
+          "none": "Ninguna",
+          "full": "23 %",
+          "reduced": "11,5 %"
+        },
         "setAside": "Apartar cada mes",
         "socialSecurityYear": "Seguridad Social en {{year}}",
-        "irsYear": "Reserva de IRS para {{year}}",
+        "irsYear": "IRS estimado de {{year}}",
+        "refund": "Devolución de IRS prevista en {{year}}",
+        "toPay": "IRS a pagar en {{year}}",
         "openingBuffer": "Colchón para los meses flojos",
         "yearBalance": "Sobrante en {{year}}",
         "tableCaption": "{{year}}, mes a mes",
         "monthLabel": "Mes",
         "receipts": "Cobros",
         "socialSecurity": "Seguridad Social",
-        "irs": "Reserva de IRS",
+        "irs": "IRS",
         "expensesColumn": "Gastos",
         "balance": "Saldo",
         "cumulative": "Acumulado",
@@ -1735,6 +1743,7 @@ self.__WM_TRANSLATIONS__.es = {
           "receipts": "Cobros como autónomo",
           "baseline": "Gastos básicos",
           "socialSecurity": "Seguridad Social",
+          "irsWithheld": "IRS retenido",
           "irsReserve": "Reserva de IRS"
         },
         "estimate": "Una estimación con las reglas portuguesas de {{year}}, no la liquidación del IRS.",
@@ -1743,6 +1752,7 @@ self.__WM_TRANSLATIONS__.es = {
         "socialSecuritySource": "Guía 1009 de la Segurança Social",
         "coefficientsSource": "CIRS, art. 31",
         "bracketsSource": "CIRS, art. 68",
+        "withholdingSource": "CIRS, art. 101",
         "recibosLink": "Simular la Seguridad Social de un trimestre"
       }
     },

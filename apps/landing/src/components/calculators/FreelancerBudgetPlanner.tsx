@@ -11,6 +11,7 @@ import {
   FREELANCER_BUDGET_SOURCES,
   FREELANCER_BUDGET_YEAR,
   FREELANCER_MAX_MONTHLY,
+  FREELANCER_WITHHOLDINGS,
   spreadQuarterly,
   type FreelancerBudgetParams,
 } from "@/lib/calculators/freelancerBudget";
@@ -90,6 +91,12 @@ function FreelancerBudgetPlanner({ onUseMonth, onEdit }: Props) {
             { label: t(k("setAside")), value: money(result.setAside), highlight: true, id: "freelancer-setAside" },
             { label: t(k("socialSecurityYear"), { year }), value: money(result.socialSecurity), id: "freelancer-socialSecurity" },
             { label: t(k("irsYear"), { year }), value: money(result.irs), id: "freelancer-irs" },
+            // One line on the next year's assessment, once clients withhold: the refund, or what is left.
+            ...(result.withholding === "none" ? [] : [{
+              label: t(k(result.settlement >= 0 ? "refund" : "toPay"), { year: year + 1 }),
+              value: money(Math.abs(result.settlement)),
+              id: "freelancer-settlement",
+            }]),
             { label: t(k("openingBuffer")), value: money(result.openingBuffer), id: "freelancer-openingBuffer" },
             { label: t(k("yearBalance"), { year }), value: money(result.balance), id: "freelancer-balance" },
           ]} />
@@ -126,6 +133,9 @@ function FreelancerBudgetPlanner({ onUseMonth, onEdit }: Props) {
           <RadioGroup name="freelancer-activity" legend={t(k("activity"))} variant="segmented" value={params.activity}
             options={FREELANCER_ACTIVITIES.map((value) => ({ value, label: t(k(`activities.${value}`)) }))}
             onChange={(activity) => change({ activity })} />
+          <RadioGroup name="freelancer-withholding" legend={t(k("withholding"))} variant="segmented" value={result.withholding}
+            options={FREELANCER_WITHHOLDINGS.map((value) => ({ value, label: t(k(`withholdings.${value}`)) }))}
+            onChange={(withholding) => change({ withholding })} />
           <CheckboxField id="freelancer-exempt" label={t(k("exempt"))} checked={params.exempt}
             onChange={(exempt) => change({ exempt })} />
         </div>
@@ -142,7 +152,8 @@ function FreelancerBudgetPlanner({ onUseMonth, onEdit }: Props) {
         <p>{t(k("sources"))}{" "}
           <a className="text-primary underline" href={FREELANCER_BUDGET_SOURCES.socialSecurity}>{t(k("socialSecuritySource"))}</a>{" · "}
           <a className="text-primary underline" href={FREELANCER_BUDGET_SOURCES.coefficients}>{t(k("coefficientsSource"))}</a>{" · "}
-          <a className="text-primary underline" href={FREELANCER_BUDGET_SOURCES.brackets}>{t(k("bracketsSource"))}</a>
+          <a className="text-primary underline" href={FREELANCER_BUDGET_SOURCES.brackets}>{t(k("bracketsSource"))}</a>{" · "}
+          <a className="text-primary underline" href={FREELANCER_BUDGET_SOURCES.withholding}>{t(k("withholdingSource"))}</a>
         </p>
         <p><a className="font-medium text-primary underline" href={toLocalizedPath("toolRecibosVerdes", locale)}>{t(k("recibosLink"))}</a></p>
       </div>
