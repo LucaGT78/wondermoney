@@ -6138,20 +6138,24 @@
       "TransactionReviewSummary": {
         "type": "object",
         "properties": {
-          "reviewed": {
-            "type": "integer"
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Transactions awaiting review: the `total` of `GET /v1/account/transaction` with `unreviewedOnly=true`. Transfers are left out."
           },
-          "total": {
-            "type": "integer"
+          "currency": {
+            "type": "string",
+            "description": "The reader’s base currency code, such as `EUR`."
           },
-          "unreviewed": {
-            "type": "integer"
+          "totalAbs": {
+            "type": "number",
+            "description": "The sum of their absolute amounts in `currency`: a refund awaiting review adds to it like a payment. A transaction with no exchange rate is counted in `count` and left out of the sum."
           }
         },
         "required": [
-          "reviewed",
-          "total",
-          "unreviewed"
+          "count",
+          "currency",
+          "totalAbs"
         ],
         "additionalProperties": {}
       },
@@ -7002,7 +7006,7 @@
     },
     "/v1/account/offline": {
       "post": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers 201 with no JSON body. Read the new account from `GET /v1/account`.",
         "security": [
           {
             "bearerAuth": []
@@ -7068,14 +7072,7 @@
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AccountResponse"
-                }
-              }
-            }
+            "description": "Success. The response has no body."
           },
           "401": {
             "description": "The token is missing, malformed or revoked.",
