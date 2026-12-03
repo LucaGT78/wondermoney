@@ -6,6 +6,10 @@ import { configDefaults, defineConfig, type TestProjectInlineConfiguration } fro
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// CI runs in UTC. Pin local runs to it too, so a machine in another timezone reads dates the
+// same way (the test workers inherit this process's environment).
+process.env.TZ = 'UTC';
+
 const TEST_FILES = 'src/**/*.{test,spec}.{ts,tsx}';
 // Timing assertions (`*.perf.test.ts`) only mean something on a quiet machine, so they are not part
 // of `vitest run`: `pnpm test:perf` (VITEST_PERF=1) runs them, against TEST_POSTGRES_URL.
