@@ -322,9 +322,9 @@ export const transactionHistoryEntrySchema = open('TransactionHistoryEntry', {
 });
 
 export const transactionReviewSummarySchema = open('TransactionReviewSummary', {
-  reviewed: z.number().int(),
-  total: z.number().int(),
-  unreviewed: z.number().int(),
+  count: z.number().int().nonnegative().openapi({ description: 'Transactions awaiting review: the `total` of `GET /v1/account/transaction` with `unreviewedOnly=true`. Transfers are left out.' }),
+  currency: z.string().openapi({ description: 'The reader’s base currency code, such as `EUR`.' }),
+  totalAbs: z.number().openapi({ description: 'The sum of their absolute amounts in `currency`: a refund awaiting review adds to it like a payment. A transaction with no exchange rate is counted in `count` and left out of the sum.' }),
 });
 
 export const attachmentSchema = open('Attachment', {

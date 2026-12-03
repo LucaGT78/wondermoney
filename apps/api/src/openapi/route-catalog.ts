@@ -469,9 +469,10 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'POST /v1/account/offline': {
     tag: 'Accounts',
     summary: 'Create a manual account',
+    description: 'Answers 201 with no JSON body. Read the new account from `GET /v1/account`.',
     request: createOfflineAccountRequestSchema,
     status: 201,
-    response: itemResponse('AccountResponse', 'account', accountSchema),
+    noContent: true,
   },
   'POST /v1/account/transaction/:transactionId/reimbursements': {
     tag: 'Transactions',
