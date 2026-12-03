@@ -1,3 +1,4 @@
+import type { EntityManager } from '@mikro-orm/postgresql';
 import type { Big } from 'big.js';
 import { type Expression, type Kysely, sql, type SqlBool } from 'kysely';
 
@@ -173,11 +174,11 @@ function inPortfolios(column: string, selection: PortfolioSelection): Expression
  * running average of the open position, as in Brazil. Both run through `replayHoldingTimeline`.
  */
 class PortfolioHoldingsService {
-  private async getPortfolioTransactionRows(appuserKey: number, portfolios?: PortfolioSelection, tenantKey?: number): Promise<{
+  private async getPortfolioTransactionRows(appuserKey: number, portfolios?: PortfolioSelection, tenantKey?: number, em: EntityManager = DI.em): Promise<{
     splitRows: Record<string, unknown>[];
     transactionRows: Record<string, unknown>[];
   }> {
-    const db = sqlQuery(DI.em);
+    const db = sqlQuery(em);
     const rawTransactionRows: Record<string, unknown>[] = await db
       .selectFrom('financial_transaction as ft')
       .innerJoin('financial_asset as fa', 'ft.financial_asset_key', 'fa.financial_asset_key')
@@ -444,12 +445,12 @@ class PortfolioHoldingsService {
   /**
    * Add current prices and calculate gains/allocation for holdings
    */
-  private async enrichHoldingsWithPrices(portfolioAssets: PortfolioAsset[], currency = 'USD', tenantKey?: number): Promise<PortfolioHolding[]> {
-    const assetsCurrentPrice = await assetPriceService.getCurrentAssetPrices(tenantKey);
+  private async enrichHoldingsWithPrices(portfolioAssets: PortfolioAsset[], currency = 'USD', tenantKey?: number, em: EntityManager = DI.em): Promise<PortfolioHolding[]> {
+    const assetsCurrentPrice = await assetPriceService.getCurrentAssetPrices(tenantKey, em);
 
     const assetCurrencyCodes = [...new Set(portfolioAssets.map((p) => p.financialAssetCurrencyCode).filter(Boolean))] as string[];
     const exchangeRateRows = assetCurrencyCodes.length > 0
-      ? await sqlQuery(DI.em)
+      ? await sqlQuery(em)
           .selectFrom('exchange_rate as er')
           .innerJoin('currency as from_c', 'er.from_currency_key', 'from_c.currency_key')
           .innerJoin('currency as to_c', 'er.to_currency_key', 'to_c.currency_key')
@@ -523,6 +524,7 @@ class PortfolioHoldingsService {
     invalidKeys: Set<string>,
     currency: string,
     tenantKey?: number,
+    em: EntityManager = DI.em,
   ): Promise<PortfolioHolding[]> {
     const openBatches = batches.filter((batch) => !invalidKeys.has(getPortfolioAssetInvalidKey(batch.portfolio_key, batch.financial_asset_key)));
     const savingsCertificateBatches = openBatches.filter(isSavingsCertificateBatch);
@@ -530,8 +532,8 @@ class PortfolioHoldingsService {
 
     const portfolioAssets = aggregateBatchesIntoAssets(otherBatches);
     const [enrichedOther, enrichedSavingsCertificates] = await Promise.all([
-      this.enrichHoldingsWithPrices(portfolioAssets, currency, tenantKey),
-      enrichSavingsCertificateHoldings(savingsCertificateBatches, currency),
+      this.enrichHoldingsWithPrices(portfolioAssets, currency, tenantKey, em),
+      enrichSavingsCertificateHoldings(savingsCertificateBatches, currency, undefined, em),
     ]);
     const combined = recomputeAllocation([...enrichedOther, ...enrichedSavingsCertificates]);
     return [...combined, ...invalidHoldings];
@@ -540,11 +542,13 @@ class PortfolioHoldingsService {
   /**
    * Get holdings for a specific portfolio. `tenantKey` scopes the trades to the household (else
    * the appuser's own) and prices them with the household's price overrides; `priceTenantKey`
-   * applies a household's overrides without changing the trade scope (the snapshot worker).
+   * applies a household's overrides without changing the trade scope (the snapshot worker). `em`
+   * defaults to the request's; the snapshot worker passes the transaction that holds the
+   * portfolio's snapshot lock.
    */
-  async getPortfolioHoldings(appuser: Appuser, portfolioId: number, tenantKey?: number, priceTenantKey = tenantKey): Promise<PortfolioHolding[]> {
-    if (!appuser.currencyKey.code) await DI.em.populate(appuser, ['currencyKey']);
-    const { splitRows, transactionRows } = await this.getPortfolioTransactionRows(appuser.appuserKey, portfolioId, tenantKey);
+  async getPortfolioHoldings(appuser: Appuser, portfolioId: number, tenantKey?: number, priceTenantKey = tenantKey, em: EntityManager = DI.em): Promise<PortfolioHolding[]> {
+    if (!appuser.currencyKey.code) await em.populate(appuser, ['currencyKey']);
+    const { splitRows, transactionRows } = await this.getPortfolioTransactionRows(appuser.appuserKey, portfolioId, tenantKey, em);
     const currency = appuser.currencyKey.code || 'EUR';
     const costBasisMethod = this.costBasisMethodFromRows(transactionRows);
     const replay = this.replayRows(transactionRows, splitRows, costBasisMethod);
@@ -552,7 +556,7 @@ class PortfolioHoldingsService {
     const invalidKeys = new Set(
       invalidHoldings.map((holding) => getPortfolioAssetInvalidKey(holding.portfolioKey!, holding.financialAssetKey)),
     );
-    const holdings = await this.buildHoldingsFromOpenBatches(replay.openBatches, invalidHoldings, invalidKeys, currency, priceTenantKey);
+    const holdings = await this.buildHoldingsFromOpenBatches(replay.openBatches, invalidHoldings, invalidKeys, currency, priceTenantKey, em);
     return flagIncompleteFeeConversions(attachRealizedGains(holdings, replay.disposals, invalidKeys), transactionRows);
   }
 

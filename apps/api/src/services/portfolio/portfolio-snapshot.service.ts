@@ -20,6 +20,15 @@ import logger from '@utils/logger';
 import { big, roundDisplay } from '@utils/money';
 
 /**
+ * How long the nightly update waits for a portfolio's snapshot lock. A rebuild left holding it in
+ * a transaction nobody closes would otherwise stall the job's whole page until the job expires.
+ */
+const NIGHTLY_SNAPSHOT_LOCK_TIMEOUT_MS = 30_000;
+
+/** Postgres's `lock_not_available`: a lock wait ran past `lock_timeout`. */
+const LOCK_NOT_AVAILABLE = '55P03';
+
+/**
  * Service for managing portfolio snapshots (daily value records)
  */
 class PortfolioSnapshotService {
@@ -42,12 +51,7 @@ class PortfolioSnapshotService {
     // `clear: true`: the fork reads the trades again instead of reusing copies the caller's
     // EntityManager loaded before another change committed.
     await em.transactional(async (tx) => {
-      await tx.getConnection().execute(
-        'select pg_advisory_xact_lock(?, ?)',
-        [ADVISORY_LOCK_NAMESPACE.PORTFOLIO_SNAPSHOTS, portfolioId],
-        'run',
-        tx.getTransactionContext(),
-      );
+      await this.takeSnapshotTurn(tx, portfolioId);
       const plan = await this.computeSnapshotsForPortfolio(portfolioId, fromDate, toDate, tx);
       if (!plan) return;
       const { endDate, snapshots, startDate } = plan;
@@ -375,6 +379,19 @@ class PortfolioSnapshotService {
   }
 
   /**
+   * Waits for the portfolio's snapshot lock and holds it until `tx`'s transaction ends. Every
+   * write of a portfolio's snapshots takes it before reading the trades it values.
+   */
+  private async takeSnapshotTurn(tx: EntityManager, portfolioId: number): Promise<void> {
+    await tx.getConnection().execute(
+      'select pg_advisory_xact_lock(?, ?)',
+      [ADVISORY_LOCK_NAMESPACE.PORTFOLIO_SNAPSHOTS, portfolioId],
+      'run',
+      tx.getTransactionContext(),
+    );
+  }
+
+  /**
    * Ensure all assets in a portfolio have fresh prices
    */
   private async ensureFreshPricesForPortfolio(portfolioId: number): Promise<void> {
@@ -407,10 +424,11 @@ class PortfolioSnapshotService {
     appuser: Appuser,
     portfolioId: number,
     tenantKey: number,
+    em: EntityManager,
   ): Promise<{ costBasis: number; totalValue: number }> {
     const { default: portfolioHoldingsService } = await import('./portfolio-holdings.service');
     // Priced with the household's own overrides, like the backfilled days before it.
-    const holdings = await portfolioHoldingsService.getPortfolioHoldings(appuser, portfolioId, undefined, tenantKey);
+    const holdings = await portfolioHoldingsService.getPortfolioHoldings(appuser, portfolioId, undefined, tenantKey, em);
 
     const totalValue = holdings.reduce((sum, h) => sum + (h.currentValue || 0), 0);
     const costBasis = holdings.reduce((sum, h) => sum + h.averageBuyPrice * h.quantity, 0);
@@ -419,70 +437,91 @@ class PortfolioSnapshotService {
   }
 
   /**
-   * Update or create snapshot for a portfolio for today's date
+   * Writes today's snapshot of a portfolio from its current holdings: the nightly job's update.
+   *
+   * Stale market prices are fetched first, outside any lock, so a slow provider never holds up
+   * the portfolio's rebuilds. Then, like `backfillSnapshotsForPortfolio`, it takes the
+   * portfolio's snapshot lock and reads the trades, values them and writes the row in one
+   * transaction. A rebuild that holds the lock finishes first, and this update reads its trade
+   * change; a rebuild that starts meanwhile waits, then rewrites today's row. Without the lock
+   * both could write today's row at once: a duplicate-key failure, or a row valued from trades
+   * read before a change committed.
+   *
+   * It waits at most `lockTimeoutMs` for the lock (rebuilds wait as long as it takes), then fails
+   * this portfolio alone with an error that says so; the job goes on to the next one.
+   *
+   * Every read inside goes through the transaction. The cleared fork's reads are merged back into
+   * `DI.em` when it commits, as for a rebuild.
    */
-  async updateSnapshotForToday(portfolioId: number): Promise<PortfolioSnapshot> {
-    const today = startOfUtcDay(new Date());
-
-    // Get portfolio with owner and currency
-    const portfolio = await DI.em.findOne(
-      Portfolio,
-      { portfolioKey: portfolioId },
-      { populate: ['portfolioOwnerAppuserKey.currencyKey', 'currencyKey', 'tenantKey'] },
-    );
-
-    if (!portfolio) {
-      throw new Error(`Portfolio ${portfolioId} not found`);
-    }
-
-    // Ensure fresh prices
+  async updateSnapshotForToday(portfolioId: number, lockTimeoutMs = NIGHTLY_SNAPSHOT_LOCK_TIMEOUT_MS): Promise<PortfolioSnapshot> {
     await this.ensureFreshPricesForPortfolio(portfolioId);
 
-    // Calculate metrics from holdings under the portfolio's cost basis method. Holdings are
-    // valued in the owner's currency, so these are the user-currency figures; the
-    // portfolio-currency ones are converted from them.
-    // Converting them again, portfolio to owner, counted a foreign-currency portfolio twice, and
-    // an exact-date rate lookup valued it at nothing on days without a rate.
-    const { costBasis: appuserCurrencyCostBasis, totalValue: appuserCurrencyTotalValue } = await this.calculatePortfolioMetrics(
-      portfolio.portfolioOwnerAppuserKey,
-      portfolioId,
-      portfolio.tenantKey.tenantKey,
-    );
+    return DI.em.transactional(async (tx) => {
+      // For this transaction only: it also bounds the wait for today's row, which only a writer
+      // that skipped the lock could hold.
+      await tx.getConnection().execute(
+        'select set_config(\'lock_timeout\', ?, true)',
+        [`${Math.max(1, Math.trunc(lockTimeoutMs))}ms`],
+        'run',
+        tx.getTransactionContext(),
+      );
+      try {
+        await this.takeSnapshotTurn(tx, portfolioId);
+      } catch (error) {
+        if ((error as { code?: unknown }).code !== LOCK_NOT_AVAILABLE) throw error;
+        throw new Error(
+          `Portfolio ${portfolioId}'s snapshot lock was still taken after ${lockTimeoutMs} ms: a rebuild of it is running or stuck, so today's snapshot was left for the next run`,
+          { cause: error },
+        );
+      }
+      const today = startOfUtcDay(new Date());
+      const portfolio = await this.getPortfolio(tx, portfolioId);
 
-    const appuserCurrency = portfolio.portfolioOwnerAppuserKey.currencyKey;
-    const portfolioCurrency = portfolio.currencyKey;
-    const totalValue = await convertAtLatestRate(DI.em, appuserCurrencyTotalValue, appuserCurrency, portfolioCurrency, today, FEED_RATES_ONLY);
-    const costBasis = await convertAtLatestRate(DI.em, appuserCurrencyCostBasis, appuserCurrency, portfolioCurrency, today, FEED_RATES_ONLY);
+      // Calculate metrics from holdings under the portfolio's cost basis method. Holdings are
+      // valued in the owner's currency, so these are the user-currency figures; the
+      // portfolio-currency ones are converted from them.
+      // Converting them again, portfolio to owner, counted a foreign-currency portfolio twice, and
+      // an exact-date rate lookup valued it at nothing on days without a rate.
+      const { costBasis: appuserCurrencyCostBasis, totalValue: appuserCurrencyTotalValue } = await this.calculatePortfolioMetrics(
+        portfolio.portfolioOwnerAppuserKey,
+        portfolioId,
+        portfolio.tenantKey.tenantKey,
+        tx,
+      );
 
-    // Find existing snapshot for today or create new one
-    let snapshot = await DI.em.findOne(PortfolioSnapshot, {
-      portfolioKey: { portfolioKey: portfolioId },
-      snapshotDate: today,
-    });
+      const appuserCurrency = portfolio.portfolioOwnerAppuserKey.currencyKey;
+      const portfolioCurrency = portfolio.currencyKey;
+      const totalValue = await convertAtLatestRate(tx, appuserCurrencyTotalValue, appuserCurrency, portfolioCurrency, today, FEED_RATES_ONLY);
+      const costBasis = await convertAtLatestRate(tx, appuserCurrencyCostBasis, appuserCurrency, portfolioCurrency, today, FEED_RATES_ONLY);
 
-    if (snapshot) {
-      // Update existing snapshot
-      snapshot.totalValue = totalValue ?? undefined;
-      snapshot.costBasis = costBasis ?? undefined;
-      snapshot.appuserCurrencyTotalValue = appuserCurrencyTotalValue;
-      snapshot.appuserCurrencyCostBasis = appuserCurrencyCostBasis;
-      snapshot.appuserCurrencyKey = appuserCurrency;
-    } else {
-      // Create new snapshot
-      snapshot = new PortfolioSnapshot();
-      snapshot.portfolioKey = portfolio;
-      snapshot.snapshotDate = today;
-      snapshot.totalValue = totalValue ?? undefined;
-      snapshot.costBasis = costBasis ?? undefined;
-      snapshot.currencyKey = portfolio.currencyKey;
-      snapshot.appuserCurrencyTotalValue = appuserCurrencyTotalValue;
-      snapshot.appuserCurrencyCostBasis = appuserCurrencyCostBasis;
-      snapshot.appuserCurrencyKey = appuserCurrency;
-      DI.em.persist(snapshot);
-    }
+      // Read under the lock: a rebuild that went first may have replaced today's row.
+      let snapshot = await tx.findOne(PortfolioSnapshot, {
+        portfolioKey: { portfolioKey: portfolioId },
+        snapshotDate: today,
+      });
 
-    await DI.em.flush();
-    return snapshot;
+      if (snapshot) {
+        snapshot.totalValue = totalValue ?? undefined;
+        snapshot.costBasis = costBasis ?? undefined;
+        snapshot.appuserCurrencyTotalValue = appuserCurrencyTotalValue;
+        snapshot.appuserCurrencyCostBasis = appuserCurrencyCostBasis;
+        snapshot.appuserCurrencyKey = appuserCurrency;
+      } else {
+        snapshot = new PortfolioSnapshot();
+        snapshot.portfolioKey = portfolio;
+        snapshot.snapshotDate = today;
+        snapshot.totalValue = totalValue ?? undefined;
+        snapshot.costBasis = costBasis ?? undefined;
+        snapshot.currencyKey = portfolio.currencyKey;
+        snapshot.appuserCurrencyTotalValue = appuserCurrencyTotalValue;
+        snapshot.appuserCurrencyCostBasis = appuserCurrencyCostBasis;
+        snapshot.appuserCurrencyKey = appuserCurrency;
+        tx.persist(snapshot);
+      }
+
+      await tx.flush();
+      return snapshot;
+    }, { clear: true });
   }
 
   /**

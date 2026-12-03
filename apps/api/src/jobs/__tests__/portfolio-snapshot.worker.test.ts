@@ -153,6 +153,36 @@ describe('portfolio snapshot auto job', () => {
     expect(operations.heartbeatJob).toHaveBeenCalledTimes(2);
   });
 
+  it('snapshots the rest of the page and chains the next one when one portfolio fails, then fails the page', async () => {
+    // The queue never retries (`retryLimit: 0`), so a portfolio that threw used to cost every
+    // portfolio after it, on this page and every later one, that night's row.
+    findMock.mockResolvedValue(portfolios([1, 2, 3]));
+    const send = vi.fn().mockResolvedValue('next-job');
+    const operations = bg();
+    const broken = new Error('Missing exchange rate for USD to EUR');
+    const snapshots = {
+      backfillSnapshotsForPortfolio: vi.fn(),
+      updateSnapshotForToday: vi.fn((portfolioKey: number) => (portfolioKey === 2 ? Promise.reject(broken) : Promise.resolve())),
+    };
+
+    const run = handlePortfolioSnapshotAutoJob({ data: {}, id: 'job-1' } as Job<{ cursor?: number }>, {
+      backgroundOperationService: operations,
+      boss: { send },
+      pageSize: 3,
+      portfolioSnapshotService: snapshots as unknown as SnapshotService,
+    });
+
+    await expect(run).rejects.toThrow('1 of 3 portfolios');
+    await expect(run).rejects.toMatchObject({ cause: broken });
+    expect(snapshots.updateSnapshotForToday.mock.calls.map(([key]) => key)).toEqual([1, 2, 3]);
+    expect(send).toHaveBeenCalledWith(PORTFOLIO_SNAPSHOT_AUTO_QUEUE, expect.objectContaining({ cursor: 3 }), expect.anything());
+    expect(operations.heartbeatJob).toHaveBeenLastCalledWith('portfolio.snapshot.auto:job-1', 'job-1', {
+      progress: { continued: true, cursor: 3, failed: 1, processed: 3 },
+      stage: 'portfolio.snapshot:auto:page-complete',
+    });
+    expect(operations.finishJob).toHaveBeenCalledWith('portfolio.snapshot.auto:job-1', 'job-1', expect.objectContaining({ status: BackgroundOperationStatus.FAILED }));
+  });
+
   it('ignores a malformed cursor rather than skipping the whole sweep', async () => {
     findMock.mockResolvedValue([]);
     await handlePortfolioSnapshotAutoJob({ data: { cursor: -5 }, id: 'job-1' } as unknown as Job<{ cursor?: number }>, {
