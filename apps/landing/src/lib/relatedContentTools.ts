@@ -96,6 +96,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolVehicleTax",
   },
   {
+    sources: ["toolVehicleTax", "toolCarLoan", "toolElectricVsFuel"],
+    destination: "toolIsv",
+  },
+  {
     sources: ["toolPurchaseTaxes", "toolPropertyTax", "toolMortgage"],
     destination: "toolPropertyCapitalGains",
   },

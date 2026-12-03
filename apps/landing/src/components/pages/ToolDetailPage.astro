@@ -74,6 +74,8 @@ import StatePensionCalculatorComp from "@/components/calculators/StatePensionCal
 import StatePensionGuide from "@/components/calculators/StatePensionGuide.astro";
 import RetirementDateCalculatorComp from "@/components/calculators/RetirementDateCalculatorComp";
 import RetirementDateGuide from "@/components/calculators/RetirementDateGuide.astro";
+import IsvCalculatorComp from "@/components/calculators/IsvCalculatorComp";
+import IsvGuide from "@/components/calculators/IsvGuide.astro";
 import Sp500HistoryCalculatorComp from "@/components/calculators/Sp500HistoryCalculatorComp";
 import Sp500HistoryGuide from "@/components/calculators/Sp500HistoryGuide.astro";
 import EuriborCalculatorComp from "@/components/calculators/EuriborCalculatorComp";
@@ -269,6 +271,11 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.vehicleTax.nextStepHeadline"),
     description: t("tools.vehicleTax.nextStepDescription"),
     ctaText: t("tools.vehicleTax.nextStepCta"),
+  },
+  toolIsv: {
+    headline: t("tools.isv.nextStepHeadline"),
+    description: t("tools.isv.nextStepDescription"),
+    ctaText: t("tools.isv.nextStepCta"),
   },
   toolPropertyCapitalGains: {
     headline: t("tools.propertyCapitalGains.nextStepHeadline"),
@@ -551,6 +558,7 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolPersonalLoan" && <PersonalLoanCalculatorComp locale={locale} client:load />}
         {routeId === "toolPropertyTax" && <PropertyTaxCalculatorComp locale={locale} client:load />}
         {routeId === "toolVehicleTax" && <VehicleTaxCalculatorComp locale={locale} client:load />}
+        {routeId === "toolIsv" && <IsvCalculatorComp locale={locale} client:load />}
         {routeId === "toolPropertyCapitalGains" && <PropertyCapitalGainsCalculatorComp locale={locale} client:load />}
         {routeId === "toolStatePension" && <StatePensionCalculatorComp locale={locale} client:load />}
         {routeId === "toolRetirementDate" && <RetirementDateCalculatorComp locale={locale} client:load />}
@@ -612,6 +620,7 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolPersonalLoan" && <PersonalLoanGuide locale={locale} />}
           {routeId === "toolPropertyTax" && <PropertyTaxGuide locale={locale} />}
           {routeId === "toolVehicleTax" && <VehicleTaxGuide locale={locale} />}
+          {routeId === "toolIsv" && <IsvGuide locale={locale} />}
           {routeId === "toolPropertyCapitalGains" && <PropertyCapitalGainsGuide locale={locale} />}
           {routeId === "toolStatePension" && <StatePensionGuide locale={locale} />}
           {routeId === "toolRetirementDate" && <RetirementDateGuide locale={locale} />}
