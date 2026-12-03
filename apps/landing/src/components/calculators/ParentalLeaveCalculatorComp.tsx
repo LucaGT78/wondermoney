@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import { SelectField } from "@/components/ui/selectField";
 import {
   PARENTAL_LEAVE_ARRANGEMENTS,
@@ -267,6 +268,7 @@ function ParentalLeaveCalculator() {
               )}
               <p>{t(k("result.estimate"))}</p>
             </div>
+            <ResultSignupLink topic="budget" />
           </>
         )}
       </div>

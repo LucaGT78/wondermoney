@@ -97,9 +97,10 @@ it("lists mainland Portugal's cheapest stations with the snapshot date, then a d
   expect(pushGtmEvent).toHaveBeenCalledTimes(1);
 
   const cta = screen.getByRole("link", { name: "Save the monthly difference toward a goal" });
-  expect(cta.getAttribute("href")).toMatch(/^\/en\//);
+  expect(cta.getAttribute("href")).toBe("https://app.wonder.money/en/auth/signup");
+  cta.addEventListener("click", (event) => event.preventDefault());
   fireEvent.click(cta);
-  expect(pushGtmEvent).toHaveBeenLastCalledWith({ event: "cta_click", cta_position: "tool_result", page_type: "tools/fuel-prices-portugal" });
+  expect(pushGtmEvent).toHaveBeenLastCalledWith({ event: "cta_click", cta_position: "result", page_type: "tools/fuel-prices-portugal", landing_source: undefined });
 });
 
 it("says so when a municipality has no station for a fuel", async () => {

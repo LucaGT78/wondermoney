@@ -71,6 +71,24 @@ export function withSignupAttribution(href: string, attribution: SignupAttributi
 }
 
 /**
+ * The attribution a signup link followed now would carry: the page's landing source, the visit's
+ * referrer class and the visitor's PostHog id, or nothing while the visitor has analytics off.
+ * The calculator handoff form (`CalculatorHandoffCard.tsx`) sends it beside its payload, so a
+ * signup that starts there is credited like one from a signup link.
+ */
+export function consentedSignupAttribution(
+  doc: Document = document,
+  options: Readonly<{ visitorId?: () => string | undefined }> = {},
+): SignupAttribution {
+  if (!readConsentDecision(window.localStorage).purposes.analytics) return {};
+  return {
+    landingSource: getLandingSource(doc),
+    referrerClass: consentedReferrerClass(doc, window),
+    visitorId: options.visitorId?.(),
+  };
+}
+
+/**
  * Sets the landing source (on a tool or list page) and the referrer class (on every page) on a
  * signup link as it is followed (click, middle click, or the context menu's "open in new tab"),
  * reading the analytics choice at that moment, so a choice changed after the page loaded is
@@ -82,24 +100,15 @@ export function installLandingSourceLinks(
   doc: Document = document,
   options: Readonly<{ visitorId?: () => string | undefined }> = {},
 ): void {
-  const source = getLandingSource(doc);
-
   const decorate = (event: Event) => {
     const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
     if (!link) return;
-    const analyticsOn = readConsentDecision(window.localStorage).purposes.analytics;
     // The browser's id rides only a link being followed: a link copied from the context menu can
     // be opened by someone else, whose signup must not be linked to this browser's visits.
     const followed = event.type !== "contextmenu";
     const next = withSignupAttribution(
       link.href,
-      analyticsOn
-        ? {
-            landingSource: source,
-            referrerClass: consentedReferrerClass(doc, window),
-            visitorId: followed ? options.visitorId?.() : undefined,
-          }
-        : {},
+      consentedSignupAttribution(doc, { visitorId: followed ? options.visitorId : undefined }),
     );
     if (next !== link.href) link.href = next;
   };

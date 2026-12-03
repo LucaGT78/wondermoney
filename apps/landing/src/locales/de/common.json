@@ -518,6 +518,16 @@
       "carryToGoal": "Als Ziel übernehmen",
       "privacyNote": "Ihre Zahlen werden beim Fortfahren privat übermittelt und erscheinen niemals in URLs oder in der Analytik."
     },
+    "resultSignup": {
+      "default": "In WonderMoney verfolgen",
+      "budget": "In einem WonderMoney-Budget planen",
+      "dividends": "Ihre Dividenden in WonderMoney verfolgen",
+      "electricity": "Ihre Stromrechnungen in WonderMoney verfolgen",
+      "investments": "Ihre Anlagen in WonderMoney verfolgen",
+      "loans": "Ihre Kredite in WonderMoney verfolgen",
+      "netWorth": "Ihr Vermögen in WonderMoney verfolgen",
+      "savings": "Ihre Ersparnisse in WonderMoney verfolgen"
+    },
     "familyAllowance": {
       "title": "Rechner für das portugiesische Kindergeld",
       "shortName": "Kindergeld Portugal",

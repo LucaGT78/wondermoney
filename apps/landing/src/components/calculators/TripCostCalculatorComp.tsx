@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import { ToggleGroup } from "@/components/ui/toggleGroup";
 import {
   TRIP_CONSUMPTION_PRESETS,
@@ -242,6 +243,7 @@ function TripCostCalculator() {
             {t(k("result.fuelPricesLink"))}
           </a>
         </p>
+        {result && <ResultSignupLink topic="budget" />}
       </div>
     </CalculatorLayout>
   );

@@ -14,6 +14,7 @@ import {
 import { useTranslations } from "@/lib/reactTranslations";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import ResultSignupLink from "./ResultSignupLink";
 import { Disclosure } from "@/components/ui/disclosure";
 import {
   FIRE_MAX_YEARS,
@@ -251,6 +252,7 @@ function FireCalculatorContent() {
                     })}
                   </p>
                 )}
+                <ResultSignupLink topic="savings" />
               </>
             )}
           </div>

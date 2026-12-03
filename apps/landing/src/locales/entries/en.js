@@ -520,6 +520,16 @@ self.__WM_TRANSLATIONS__.en = {
       "carryToGoal": "Carry into goal",
       "privacyNote": "Your figures are sent privately when you continue and never appear in URLs or analytics."
     },
+    "resultSignup": {
+      "default": "Track this in WonderMoney",
+      "budget": "Plan it in a WonderMoney budget",
+      "dividends": "Track your dividends in WonderMoney",
+      "electricity": "Track your electricity bills in WonderMoney",
+      "investments": "Track your investments in WonderMoney",
+      "loans": "Track your loans in WonderMoney",
+      "netWorth": "Track your net worth in WonderMoney",
+      "savings": "Track your savings in WonderMoney"
+    },
     "familyAllowance": {
       "title": "Family allowance calculator",
       "shortName": "Family allowance",

@@ -22,14 +22,15 @@ import {
   type StationAreaData,
 } from "@/lib/calculators/fuelStations";
 import { snapshotAgeDays } from "@/lib/calculators/snapshotAge";
+import { appSignupUrl } from "@/lib/appLinks";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import { formatMoney, formatNumber } from "@/lib/numberFormat";
 import { useTranslations } from "@/lib/reactTranslations";
-import { toLocalizedPath } from "@/lib/routes";
 import { Select } from "@/components/ui/select";
 import BrandLogo from "@/components/shared/BrandLogo";
 import TrademarkDisclaimer from "@/components/shared/TrademarkDisclaimer";
 import { FUEL_COLOR_CLASSES } from "./fuelColors";
+import { trackResultSignupClick } from "./ResultSignupLink";
 
 // MapLibre and its tiles load only when the visitor opens the map.
 const StationsMap = lazy(() => import("./StationsMap"));
@@ -363,8 +364,8 @@ export default function CheapestStations() {
                   : t(k("noSaving"))}
               </p>
               <a
-                href={toLocalizedPath("featureGoals", locale)}
-                onClick={() => pushGtmEvent({ event: "cta_click", cta_position: "tool_result", page_type: getPageType() })}
+                href={appSignupUrl(locale)}
+                onClick={trackResultSignupClick}
                 className={linkClass}
               >
                 {t(k("nextStepCta"))}

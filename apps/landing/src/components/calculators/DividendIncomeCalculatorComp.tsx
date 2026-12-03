@@ -14,6 +14,7 @@ import type { Lang } from "@/lib/routes";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 
 export default function DividendIncomeCalculatorComp({ locale }: { locale: Lang }) {
   return (
@@ -132,6 +133,7 @@ function DividendIncomeContent() {
           </section>
         </> : <p className="text-sm text-muted-foreground">{copy("errors.summary")}</p>}
         <p className="border-t border-border pt-4 text-sm leading-6 text-muted-foreground">{copy("assumptions")}</p>
+        {result && <ResultSignupLink topic="dividends" />}
       </div>
     </CalculatorLayout>
   );

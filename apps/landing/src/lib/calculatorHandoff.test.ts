@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { appCalculatorHandoffUrl } from "./appLinks";
 import {
+  buildAllowanceGoalHandoff,
   buildHandoffAnalyticsPayload,
   buildIrsAnnualHandoffs,
+  buildNetSalaryBudgetHandoff,
+  buildSavingsGoalHandoff,
   buildMortgageBudgetHandoff,
   buildPropertyTaxHandoffs,
   buildPurchaseTaxesGoalHandoff,
@@ -175,6 +178,90 @@ describe("calculatorHandoff builders", () => {
       annualEducation: 0,
     });
     expect(settled).toEqual({ budget: null, goal: null });
+  });
+
+  it("builds a net salary budget handoff with the monthly net and, paid on their own, both allowances", () => {
+    const fourteen = buildNetSalaryBudgetHandoff("pt", {
+      monthly: { netCents: 123456 },
+      allowancePayment: { netCents: 110001 },
+    });
+    expect(fourteen).toEqual({
+      version: 1,
+      source: "toolNetSalary",
+      locale: "pt",
+      target: "budget",
+      currency: "EUR",
+      items: [],
+      incomes: [
+        { id: "net_salary", amount: 1234.56, recurrency: "MONTHLY" },
+        { id: "salary_allowances", amount: 2200.02, recurrency: "ANNUALLY" },
+      ],
+    });
+
+    // In twelfths the allowances are already in the monthly pay.
+    const twelfths = buildNetSalaryBudgetHandoff("de", { monthly: { netCents: 150000 }, allowancePayment: null });
+    expect(twelfths?.locale).toBe("en");
+    expect(twelfths?.incomes).toEqual([{ id: "net_salary", amount: 1500, recurrency: "MONTHLY" }]);
+
+    expect(buildNetSalaryBudgetHandoff("pt", { monthly: { netCents: 0 }, allowancePayment: null })).toBeNull();
+  });
+
+  it("builds a goal from the Christmas or holiday allowance's net amount", () => {
+    expect(buildAllowanceGoalHandoff("en", "christmas", { total: { netCents: 98765 } })).toEqual({
+      version: 1,
+      source: "toolChristmasAllowance",
+      locale: "en",
+      target: "goal",
+      currency: "EUR",
+      goal: { presetKey: "christmas_allowance", targetAmount: 987.65 },
+    });
+    const holiday = buildAllowanceGoalHandoff("it", "holiday", { total: { netCents: 50000 } });
+    expect(holiday?.source).toBe("toolHolidayAllowance");
+    expect(holiday?.goal.presetKey).toBe("holiday_allowance");
+    expect(buildAllowanceGoalHandoff("pt", "holiday", { total: { netCents: 0 } })).toBeNull();
+  });
+
+  it("builds a savings goal handoff only once the calculator reached an answer", () => {
+    const solved = {
+      status: "solved",
+      solveFor: "contribution",
+      goalAmount: 10000,
+      finalBalance: 10000.4,
+      monthlyContribution: 151.234,
+      months: 60,
+      balanceTooLarge: false,
+    };
+    expect(buildSavingsGoalHandoff("es", solved)).toEqual({
+      version: 1,
+      source: "toolSavingsGoal",
+      locale: "es",
+      target: "goal",
+      currency: "EUR",
+      goal: { presetKey: "savings_goal", targetAmount: 10000, monthlyContributionTarget: 151.23, targetMonths: 60 },
+    });
+
+    // Solving for the final amount, the goal is the balance reached.
+    expect(buildSavingsGoalHandoff("pt", { ...solved, solveFor: "finalAmount", finalBalance: 12345.678 })?.goal)
+      .toEqual({ presetKey: "savings_goal", targetAmount: 12345.68, monthlyContributionTarget: 151.23, targetMonths: 60 });
+
+    // Growth alone: no contribution to carry.
+    expect(buildSavingsGoalHandoff("pt", { ...solved, status: "growthAlone", monthlyContribution: 0 })?.goal)
+      .toEqual({ presetKey: "savings_goal", targetAmount: 10000, targetMonths: 60 });
+
+    expect(buildSavingsGoalHandoff("pt", { ...solved, status: "never", months: null })).toBeNull();
+    expect(buildSavingsGoalHandoff("pt", { ...solved, status: "beyondHorizon", months: null })).toBeNull();
+    expect(buildSavingsGoalHandoff("pt", { ...solved, solveFor: "finalAmount", balanceTooLarge: true })).toBeNull();
+  });
+
+  it("adds the page's landing source to the handoff event when it has one", () => {
+    const goal = buildAllowanceGoalHandoff("pt", "christmas", { total: { netCents: 98765 } })!;
+    expect(buildHandoffAnalyticsPayload(goal, "tools/subsidio-de-natal", "toolChristmasAllowance")).toEqual({
+      event: "calculator_handoff_started",
+      tool: "christmas_allowance",
+      target: "goal",
+      page_type: "tools/subsidio-de-natal",
+      landing_source: "toolChristmasAllowance",
+    });
   });
 
   it("keeps personal amounts out of handoff URLs and analytics payloads", () => {

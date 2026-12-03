@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   CAR_LOAN_EXAMPLE,
   CAR_LOAN_LIMITS,
@@ -170,6 +171,7 @@ function CarLoanCalculator() {
                 { label: t(k("result.resaleValue"), { horizon }), value: deducted(result.resaleValue) },
               ]}
             />
+            <ResultSignupLink topic="loans" />
           </>
         )}
         {/* The answer is the ledger's headline; this line only announces it to screen readers. */}

@@ -11,6 +11,7 @@ import {
 } from "@/components/shared/charts";
 import { RadioGroup } from "@/components/ui/radioGroup";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
@@ -26,6 +27,7 @@ import {
   type SavingsGoalYear,
   type SolveFor,
 } from "@/lib/calculators/savingsGoal";
+import { buildSavingsGoalHandoff } from "@/lib/calculatorHandoff";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney, formatNumber, formatPercent } from "@/lib/numberFormat";
@@ -246,6 +248,7 @@ function SavingsGoalCalculatorContent() {
             <p>{t(k("assumptionsReturn"))}</p>
             <p>{t(k("assumptionsCosts"))}</p>
           </div>
+          {result && <CalculatorHandoffCard goal={buildSavingsGoalHandoff(locale, result)} />}
           {result && <CalculatorNextSteps routeId="toolSavingsGoal" />}
         </div>
       </CalculatorLayout>

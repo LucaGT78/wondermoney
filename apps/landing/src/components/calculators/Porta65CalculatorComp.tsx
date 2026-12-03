@@ -4,6 +4,7 @@ import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import { FieldMessage } from "@/components/ui/fieldMessage";
 import { SelectField } from "@/components/ui/selectField";
 import {
@@ -324,6 +325,7 @@ function Porta65Calculator() {
 							<p className="text-sm text-muted-foreground">{t(k("result.coverage"), values)}</p>
 						</div>
 
+						<ResultSignupLink topic="budget" />
 						<CalculatorNextSteps routeId="toolPorta65" />
 					</>
 				) : (

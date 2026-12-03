@@ -518,6 +518,16 @@
       "carryToGoal": "Transférer vers un objectif",
       "privacyNote": "Vos chiffres sont transmis de manière privée lorsque vous continuez et n’apparaissent jamais dans les URL ni dans les statistiques."
     },
+    "resultSignup": {
+      "default": "Suivez-le dans WonderMoney",
+      "budget": "Planifiez-le dans un budget WonderMoney",
+      "dividends": "Suivez vos dividendes dans WonderMoney",
+      "electricity": "Suivez vos factures d’électricité dans WonderMoney",
+      "investments": "Suivez vos investissements dans WonderMoney",
+      "loans": "Suivez vos prêts dans WonderMoney",
+      "netWorth": "Suivez votre patrimoine dans WonderMoney",
+      "savings": "Suivez votre épargne dans WonderMoney"
+    },
     "familyAllowance": {
       "title": "Calculateur d'allocations familiales",
       "shortName": "Allocations familiales",

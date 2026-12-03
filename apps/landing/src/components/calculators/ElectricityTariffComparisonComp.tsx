@@ -13,6 +13,7 @@ import { RadioGroup, RadioInput } from "@/components/ui/radioGroup";
 import { ToggleGroup } from "@/components/ui/toggleGroup";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorNextSteps from "./CalculatorNextSteps";
+import ResultSignupLink from "./ResultSignupLink";
 import ElectricityInvoiceUpload from "./ElectricityInvoiceUpload";
 import ElectricityTariffResults, { k, monthRange, PERIOD_KEYS } from "./ElectricityTariffResults";
 import {
@@ -964,6 +965,7 @@ function ElectricityTariffComparison({
               toolbar={toolbar}
               actions={shareButton}
             />
+            {outcome?.ok && <ResultSignupLink topic="electricity" className="mt-6" />}
             <CalculatorNextSteps
               routeId="toolElectricityTariffComparison"
               shareUrl={

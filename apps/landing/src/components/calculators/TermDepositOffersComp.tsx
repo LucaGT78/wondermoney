@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import CalculatorInput from "./CalculatorInput";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   DEFAULT_OFFER_FILTERS,
   TERM_DEPOSIT_OFFERS,
@@ -151,6 +152,7 @@ function TermDepositOffers() {
         <>
           <OfferCards offers={visible} amount={amountValid ? filters.amount : null} eur={eur} percent={percent} />
           <OfferTable offers={visible} amount={amountValid ? filters.amount : null} eur={eur} percent={percent} />
+          {amountValid && <ResultSignupLink topic="savings" />}
         </>
       )}
 

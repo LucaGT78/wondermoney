@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import ResultSignupLink from "./ResultSignupLink";
 import { RadioGroup } from "@/components/ui/radioGroup";
 import { ToggleGroup } from "@/components/ui/toggleGroup";
 import {
@@ -293,6 +294,7 @@ function ApplianceCostCalculator() {
             {t(k("result.tariffLink"))}
           </a>
         </p>
+        {result && <ResultSignupLink topic="electricity" />}
       </div>
     </CalculatorLayout>
   );

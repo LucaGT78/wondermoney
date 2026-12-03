@@ -520,6 +520,16 @@ self.__WM_TRANSLATIONS__.pt = {
       "carryToGoal": "Levar para um objetivo",
       "privacyNote": "Os teus valores são enviados de forma privada quando continuas e nunca aparecem em URLs nem em analítica."
     },
+    "resultSignup": {
+      "default": "Acompanha isto no WonderMoney",
+      "budget": "Planeia isto num orçamento no WonderMoney",
+      "dividends": "Acompanha os teus dividendos no WonderMoney",
+      "electricity": "Acompanha as tuas faturas de eletricidade no WonderMoney",
+      "investments": "Acompanha os teus investimentos no WonderMoney",
+      "loans": "Acompanha os teus créditos no WonderMoney",
+      "netWorth": "Acompanha o teu património no WonderMoney",
+      "savings": "Acompanha as tuas poupanças no WonderMoney"
+    },
     "familyAllowance": {
       "title": "Simulador do abono de família",
       "shortName": "Abono de família",

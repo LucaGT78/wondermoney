@@ -3,6 +3,7 @@ import { useTranslations } from "@/lib/reactTranslations";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatPercent, toIntlLocale } from "@/lib/numberFormat";
 import { ReactTranslationsProvider } from "@/lib/reactTranslations";
@@ -111,6 +112,7 @@ function InvestmentReturnCalculatorContent() {
             },
           ]}
         />
+        {complete && <ResultSignupLink topic="investments" />}
       </div>
     </CalculatorLayout>
   );
