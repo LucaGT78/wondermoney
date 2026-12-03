@@ -43,9 +43,10 @@ vi.mock('@service/auth/better-auth', async () => {
  * Enable Banking checks it. `applications` is what the person registered in the Control Panel:
  * `accountsLinked` false is a Restricted Production application not activated yet, which Enable
  * Banking answers with `NO_ACCOUNTS_ADDED`, and `applicationEndpoint` false an application
- * `GET /application` is not offered to.
+ * `GET /application` is not offered to. `refusal` is how Enable Banking refuses the bank list for
+ * any other reason: its status, and its error code when it sends one.
  */
-interface RegisteredApplication { accountsLinked: boolean; applicationEndpoint: boolean; certificatePem: string; environment?: string }
+interface RegisteredApplication { accountsLinked: boolean; applicationEndpoint: boolean; certificatePem: string; environment?: string; refusal?: { error?: string; status: number } }
 const enableBanking = vi.hoisted(() => ({
   applications: new Map<string, RegisteredApplication>(),
   calls: [] as { kid: string; path: string }[],
@@ -53,8 +54,8 @@ const enableBanking = vi.hoisted(() => ({
 vi.mock('axios', async (importOriginal) => {
   const actual = await importOriginal<typeof import('axios')>();
   const jose = await import('jose');
-  const refuse = (status: number, error: string) => {
-    const response = { config: { headers: new actual.AxiosHeaders() }, data: { error, message: 'refused' }, headers: {}, status, statusText: '' };
+  const refuse = (status: number, error?: string) => {
+    const response = { config: { headers: new actual.AxiosHeaders() }, data: { ...(error ? { error } : {}), message: 'refused' }, headers: {}, status, statusText: '' };
     return Promise.reject(new actual.AxiosError('refused', 'ERR_BAD_REQUEST', undefined, undefined, response));
   };
   const handle = async (path: string, headers: Record<string, string> | undefined) => {
@@ -73,6 +74,7 @@ vi.mock('axios', async (importOriginal) => {
       return { data: { environment: application.environment, kid, name: 'WonderMoney' } };
     }
     if (!application.accountsLinked) return refuse(403, 'NO_ACCOUNTS_ADDED');
+    if (application.refusal) return refuse(application.refusal.status, application.refusal.error);
     if (path === '/aspsps') return { data: { aspsps: [{ country: 'PT', logo: '', maximum_consent_validity: 7_776_000, name: 'Banco Exemplo' }] } };
     if (path === '/auth') return { data: { authorization_id: 'auth-1', psu_id_hash: 'hash', url: 'https://bank.example/consent' } };
     if (path === '/sessions') return { data: { access: { valid_until: '2027-06-01T00:00:00.000Z' }, accounts: [], session_id: `session-${kid}` } };
@@ -130,7 +132,7 @@ describe('a server-generated Enable Banking key', () => {
 
   const createCertificate = (household: Household) => user.as(household.appuser).post(CERTIFICATE_PATH);
   const activate = (household: Household, applicationId: string) => user.as(household.appuser).post(ACTIVATE_PATH).send({ applicationId });
-  const statusOf = async (household: Household) => (await user.as(household.appuser).get('/v1/user/enable-banking-credential')).body as null | { applicationId: null | string; pending: null | { expiresAt: string }; status: string };
+  const statusOf = async (household: Household) => (await user.as(household.appuser).get('/v1/user/enable-banking-credential')).body as null | { applicationId: null | string; pending: null | { certificatePem: null | string; expiresAt: string }; status: string };
   /** The person registers the certificate in Enable Banking's Control Panel and gets an ID back. */
   const register = (certificatePem: string, application: Partial<Omit<RegisteredApplication, 'certificatePem'>> = {}) => {
     const applicationId = randomUUID();
@@ -177,7 +179,7 @@ describe('a server-generated Enable Banking key', () => {
     const { certificatePem, expiresAt } = created.body as { certificatePem: string; expiresAt: string };
     expect(certificatePem).toMatch(/^-----BEGIN CERTIFICATE-----/u);
     expect(new Date(expiresAt).getTime() - Date.now()).toBeGreaterThan(6.9 * DAY_MS);
-    expect(await statusOf(household)).toMatchObject({ applicationId: null, pending: { expiresAt }, status: 'pending' });
+    expect(await statusOf(household)).toMatchObject({ applicationId: null, pending: { certificatePem, expiresAt }, status: 'pending' });
 
     // Until it is activated, the pending key links nothing.
     expect((await banking.as(household.appuser).get('/v1/banking/bank?country=PT')).status).not.toBe(200);
@@ -286,6 +288,46 @@ describe('a server-generated Enable Banking key', () => {
     await db.em().fork().nativeUpdate(EnableBankingCredential, { appuserKey: household.appuser }, { createdAt: new Date(Date.now() - 7 * DAY_MS + 60_000) });
 
     expect((await activate(household, register(certificatePem))).body).toMatchObject({ status: 'active' });
+  });
+
+  it('hands out the waiting certificate again, the same one, until it is activated', async () => {
+    const household = await seedHousehold(db.em());
+    const created = (await createCertificate(household)).body as { certificatePem: string; expiresAt: string };
+
+    // Coming back later (a reload, another device): the status carries the certificate to upload.
+    const later = await statusOf(household);
+    expect(later?.pending).toEqual({ certificatePem: created.certificatePem, expiresAt: created.expiresAt });
+
+    // Registered from that copy, it activates the key created first.
+    const activated = await activate(household, register(later?.pending?.certificatePem ?? ''));
+    expect(activated.body).toMatchObject({ pending: null, status: 'active' });
+    expect((await statusOf(household))?.pending).toBeNull();
+  });
+
+  it('hands out only the replacement certificate once a new one is created', async () => {
+    const household = await seedHousehold(db.em());
+    const first = await certificateFor(household);
+    const second = await certificateFor(household);
+
+    expect((await statusOf(household))?.pending?.certificatePem).toBe(second);
+    expect(second).not.toBe(first);
+  });
+
+  it("hands out no certificate for someone else's waiting key", async () => {
+    const household = await seedHousehold(db.em());
+    const partner = await addPartner(db.em(), household);
+    await certificateFor(household);
+
+    expect((await user.as(partner).get('/v1/user/enable-banking-credential')).body).toBeNull();
+  });
+
+  it('activates an application ID pasted with the text around it', async () => {
+    const household = await seedHousehold(db.em());
+    const applicationId = register(await certificateFor(household));
+
+    const activated = await activate(household, `Application ID\n${applicationId}  Copy`);
+    expect(activated.status).toBe(200);
+    expect(activated.body).toMatchObject({ applicationId, status: 'active' });
   });
 
   it('replaces the pending key when asked again, so only the latest certificate activates', async () => {
@@ -600,17 +642,26 @@ describe('a server-generated Enable Banking key', () => {
       const { certificatePem } = (await createCertificate(household)).body as { certificatePem: string };
       const notActivated = register(certificatePem, { accountsLinked: false });
       const sandbox = register(certificatePem, { environment: 'SANDBOX' });
+      const refusedWithCode = register(certificatePem, { refusal: { error: 'ACCESS_DENIED', status: 403 } });
+      const refusedWithoutCode = register(certificatePem, { refusal: { status: 422 } });
 
       await activate(household, randomUUID());
       await activate(household, notActivated);
       await activate(household, sandbox);
+      await activate(household, refusedWithCode);
+      await activate(household, refusedWithoutCode);
+      await activate(household, 'not an application id');
       expect((await activate(household, register(certificatePem))).status).toBe(200);
 
       expect((await keySetupEvents()).map(({ distinctId, eventName, properties }) => ({ distinctId, eventName, properties }))).toEqual([
         { distinctId: person, eventName: 'bank_key_certificate_created', properties: { $insert_id: expect.any(String) as unknown, platform: 'web' } },
-        { distinctId: person, eventName: 'bank_key_activation_failed', properties: { $insert_id: expect.any(String) as unknown, platform: 'web', reason: 'application_not_found' } },
-        { distinctId: person, eventName: 'bank_key_activation_failed', properties: { $insert_id: expect.any(String) as unknown, platform: 'web', reason: 'application_not_activated' } },
+        // What Enable Banking answered, when it was Enable Banking that refused: its code, or its status.
+        { distinctId: person, eventName: 'bank_key_activation_failed', properties: { $insert_id: expect.any(String) as unknown, platform: 'web', provider_code: 'UNAUTHORIZED_ACCESS', reason: 'application_not_found' } },
+        { distinctId: person, eventName: 'bank_key_activation_failed', properties: { $insert_id: expect.any(String) as unknown, platform: 'web', provider_code: 'NO_ACCOUNTS_ADDED', reason: 'application_not_activated' } },
         { distinctId: person, eventName: 'bank_key_activation_failed', properties: { $insert_id: expect.any(String) as unknown, platform: 'web', reason: 'application_sandbox' } },
+        { distinctId: person, eventName: 'bank_key_activation_failed', properties: { $insert_id: expect.any(String) as unknown, platform: 'web', provider_code: 'ACCESS_DENIED', reason: 'credential_refused' } },
+        { distinctId: person, eventName: 'bank_key_activation_failed', properties: { $insert_id: expect.any(String) as unknown, platform: 'web', provider_code: '422', reason: 'credential_refused' } },
+        { distinctId: person, eventName: 'bank_key_activation_failed', properties: { $insert_id: expect.any(String) as unknown, platform: 'web', reason: 'application_not_found' } },
         { distinctId: person, eventName: 'bank_key_activated', properties: { $insert_id: expect.any(String) as unknown, platform: 'web' } },
       ]);
     });
@@ -666,8 +717,8 @@ describe('a server-generated Enable Banking key', () => {
         'bank_key_setup_abandoned',
       ]);
       for (const event of events) {
-        // Only the catalogue's fixed values: the reason and the client, never anything the person typed.
-        expect(Object.keys(event.properties).filter((key) => !['$insert_id', 'platform', 'reason'].includes(key))).toEqual([]);
+        // Only the catalogue's fixed values: the reason, Enable Banking's code and the client, never anything the person typed.
+        expect(Object.keys(event.properties).filter((key) => !['$insert_id', 'platform', 'provider_code', 'reason'].includes(key))).toEqual([]);
         expect(event.eventId).toMatch(/^bank_key_[a-z_]+\.v1:[0-9a-f]{64}$|^bank_key_[a-z_]+\.v1:[0-9a-f-]{36}$/u);
       }
       const sent = JSON.stringify(events);

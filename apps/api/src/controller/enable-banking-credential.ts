@@ -3,7 +3,7 @@ import type { Request, Response } from 'express';
 import { DI } from '@app/database/di';
 import { zParse } from '@app/validators/parser';
 import { authedUser } from '@middleware/authed-context';
-import { bankKeyActivationFailureReason, bankKeyEventId } from '@service/analytics/bank-key-setup-events';
+import { bankKeyActivationFailureReason, bankKeyActivationProviderCode, bankKeyEventId } from '@service/analytics/bank-key-setup-events';
 import { recordServiceEvent, requestPlatform } from '@service/analytics/service-events.service';
 import { checkEnableBankingCredential } from '@service/enable-banking/enable-banking-application-check';
 import { type DecryptedEnableBankingCredential, enableBankingCredentialService } from '@service/enable-banking/enable-banking-credential.service';
@@ -12,7 +12,8 @@ import { activateEnableBankingCredentialRequestSchema, saveEnableBankingCredenti
 
 /**
  * @description Activate the current user's pending, server-generated Enable Banking key under the
- * application ID Enable Banking assigned its certificate. The pair must pass the signed test call
+ * application ID Enable Banking assigned its certificate. The ID may arrive with the text pasted
+ * around it: the first UUID in it is the ID. The pair must pass the signed test call
  * first; an unknown ID, a Sandbox application and a not yet activated one each answer 400 with
  * their own code. 409 `enable_banking_pending_credential_missing` when there is no pending key,
  * or it lapsed.
@@ -23,11 +24,17 @@ export async function activateEnableBankingCredential(req: Request, res: Respons
     body: { applicationId },
   } = await zParse(activateEnableBankingCredentialRequestSchema, req);
 
-  // Every attempt ends in one service event: activated, or failed with its classified reason. Each
-  // names the client that sent it, so the setup's funnel splits web from mobile.
+  // Every attempt ends in one service event: activated, or failed with its classified reason and,
+  // when Enable Banking refused, its error code (or status). Each names the client that sent it, so
+  // the setup's funnel splits web from mobile.
   const platform = requestPlatform(req);
   const activated = await activatePendingCredential(user.appuserKey, applicationId).catch(async (error: unknown) => {
-    await recordServiceEvent(DI.em, user, 'bank_key_activation_failed', { platform, reason: bankKeyActivationFailureReason(error) });
+    const providerCode = bankKeyActivationProviderCode(error);
+    await recordServiceEvent(DI.em, user, 'bank_key_activation_failed', {
+      platform,
+      reason: bankKeyActivationFailureReason(error),
+      ...(providerCode === undefined ? {} : { provider_code: providerCode }),
+    });
     throw error;
   });
   await recordServiceEvent(DI.em, user, 'bank_key_activated', { platform }, { eventId: bankKeyEventId('bank_key_activated', activated.credentialKey) });
@@ -61,7 +68,9 @@ export async function deleteEnableBankingCredential(req: Request, res: Response)
 
 /**
  * @description Get the current user's Enable Banking credential status. Never
- * returns key material — only the non-secret `applicationId` and validation state.
+ * returns key material — only the non-secret `applicationId` and validation state, and, while a
+ * generated key waits for its application ID, that key's certificate (public: the one to upload
+ * to Enable Banking), so it can be downloaded again.
  */
 export async function getEnableBankingCredential(req: Request, res: Response) {
   const user = authedUser(req);

@@ -522,6 +522,13 @@ export const ANALYTICS_EVENTS = {
         description:
           "Why, as the API's error code without its `enable_banking_` prefix: an ID Enable Banking does not know with this certificate, a Sandbox application, an application not activated by linking an account, another refusal, no pending key (lapsed or replaced), or Enable Banking rate-limited, unreachable or answering something else. Never the provider's message.",
       },
+      provider_code: {
+        type: 'code',
+        pattern: /^(?:[A-Z][A-Z0-9_]{0,63}|[1-5][0-9]{2})$/u,
+        description:
+          "What Enable Banking answered, when it was Enable Banking that refused: its error code (`UNAUTHORIZED_ACCESS`, `NO_ACCOUNTS_ADDED`, ...), or the HTTP status when it sent no code. Absent when the API refused before asking it (an ID that is not one, a Sandbox application, no pending key) or got no answer. Never its message or an ID.",
+        optional: true,
+      },
       platform,
     },
   },

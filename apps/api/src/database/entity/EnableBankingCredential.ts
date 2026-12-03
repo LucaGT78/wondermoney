@@ -48,6 +48,14 @@ export class EnableBankingCredential extends Base {
   @ManyToOne({ cascade: [], entity: () => Appuser, fieldName: 'appuser_key', nullable: false })
   appuserKey!: Rel<Appuser>;
 
+  /**
+   * The self-signed certificate of a key this server generated, PEM: public, the one the person
+   * uploads to Enable Banking, kept so a pending key's certificate can be downloaded again. Null on
+   * a pasted key, and on a key generated before it was kept.
+   */
+  @Property({ columnType: 'text', nullable: true })
+  certificatePem?: null | string;
+
   @PrimaryKey()
   enableBankingCredentialKey!: number;
 

@@ -30,10 +30,12 @@ export interface EnableBankingCredentialStatusDto {
   lastValidatedAt: null | string;
   lastValidationError: null | string;
   /**
-   * A generated key waiting for its application ID, and when it lapses. Beside an active
-   * credential it is the replacement being set up; the active one stays in use until then.
+   * A generated key waiting for its application ID, when it lapses, and its certificate (public:
+   * the one to upload to Enable Banking; null for a key generated before certificates were kept).
+   * Beside an active credential it is the replacement being set up; the active one stays in use
+   * until then.
    */
-  pending: null | { expiresAt: string };
+  pending: null | { certificatePem: null | string; expiresAt: string };
   status: EnableBankingCredentialStatus;
 }
 
@@ -74,7 +76,7 @@ function toStatusDto(credential: EnableBankingCredential, pending: EnableBanking
     applicationId: credential.applicationId ?? null,
     lastValidatedAt: credential.lastValidatedAt?.toISOString() ?? null,
     lastValidationError: credential.lastValidationError ?? null,
-    pending: pending ? { expiresAt: pendingExpiresAt(pending).toISOString() } : null,
+    pending: pending ? { certificatePem: pending.certificatePem ?? null, expiresAt: pendingExpiresAt(pending).toISOString() } : null,
     status: credential.status,
   };
 }
@@ -126,9 +128,11 @@ export class EnableBankingCredentialService {
 
   /**
    * Generates a key pair for the person and stores it as their pending credential, private key
-   * encrypted. Any pending credential they had is deleted outright: it was never activated, so no
-   * connection points at it. Their active credential is not touched. Returns the certificate to
-   * upload to Enable Banking; the private key is never returned.
+   * encrypted, certificate as it is (public, so the status can hand it out again). Any pending
+   * credential they had is deleted outright: it was never activated, so no connection points at
+   * it, and the certificate uploaded for it no longer activates anything. Their active credential
+   * is not touched. Returns the certificate to upload to Enable Banking; the private key is never
+   * returned.
    */
   async createPendingCredential({ appuser, tenant }: { appuser: Appuser; tenant?: Tenant }): Promise<PendingEnableBankingCertificateDto> {
     const { certificatePem, privateKeyPem } = await generateEnableBankingKeyPair();
@@ -137,6 +141,7 @@ export class EnableBankingCredentialService {
     const credential = new EnableBankingCredential();
     credential.appuserKey = appuser;
     credential.applicationId = null;
+    credential.certificatePem = certificatePem;
     credential.privateKeyCiphertext = encrypted.ciphertext;
     credential.privateKeyIv = encrypted.iv;
     credential.privateKeyAuthTag = encrypted.authTag;
