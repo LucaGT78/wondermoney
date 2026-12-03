@@ -2,6 +2,7 @@ import { TransactionPropagation, UniqueConstraintViolationException } from '@mik
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FINANCIAL_TRANSACTION_TYPES } from '@app/constants/financial-transaction-types';
+import { ADVISORY_LOCK_NAMESPACE } from '@app/database/advisory-locks';
 
 const assetPriceServiceMock = vi.hoisted(() => ({ ensureRecentAssetPrice: vi.fn() }));
 const historicalBackfillClientMock = vi.hoisted(() => ({ trigger: vi.fn() }));
@@ -1723,5 +1724,25 @@ describe('portfolio transaction service', () => {
       portfolio.portfolioKey,
       deletedDate,
     );
+  });
+
+  it('refreshes snapshots after a delete from the trade as read under the portfolio lock', async () => {
+    // Asked for at 07-20; an edit that held the lock first moved it to 07-01.
+    const beforeLock = transaction({ transactionDate: new Date('2026-07-20T00:00:00Z'), transactionKey: 2 });
+    const underLock = transaction({ transactionDate: new Date('2026-07-01T00:00:00Z'), transactionKey: 2 });
+    const { executeMock, flushMock, transactionalMock } = setupEntityManager({ findRows: [underLock], transactionForUpdate: beforeLock });
+    const outerFindOne = DI.em.findOne.bind(DI.em);
+    const lockedFindOne = vi.fn((entity: unknown, ...rest: unknown[]) => {
+      if (entity === FinancialTransaction) return Promise.resolve(executeMock.mock.calls.length > 0 ? underLock : beforeLock);
+      return (outerFindOne as (...args: unknown[]) => unknown)(entity, ...rest);
+    });
+    transactionalMock.mockImplementation(async (callback) => callback(Object.assign(Object.create(DI.em) as typeof DI.em, { findOne: lockedFindOne })));
+
+    await portfolioTransactionService.deletePortfolioTransaction(appuser, portfolio.portfolioKey, 2);
+
+    expect(portfolioSnapshotServiceMock.backfillSnapshotsForPortfolio.mock.calls).toEqual([[portfolio.portfolioKey, underLock.transactionDate]]);
+    expect(executeMock).toHaveBeenCalledWith('SELECT pg_advisory_xact_lock(?, ?)', [ADVISORY_LOCK_NAMESPACE.PORTFOLIO_TRADES, portfolio.portfolioKey], 'run', undefined);
+    expect(underLock.deletedAt).toBeInstanceOf(Date);
+    expect(flushMock).toHaveBeenCalled();
   });
 });
