@@ -53,6 +53,8 @@ import { afterAll, beforeAll, beforeEach, inject } from 'vitest';
 
 import { cloneTemplate, dropTestDatabaseInBackground, fileDatabaseName, templateDatabaseName, type TestRun } from '@app/__tests__/__helpers__/pg-test-run';
 import { DI } from '@app/database/di';
+import { createMikroOrmOptions } from '@app/mikro-orm.config';
+import { loadConfiguration } from '@config/configuration';
 
 const API_ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 const CACHE_DIR = join(API_ROOT, 'node_modules/.cache/wm-test-db');
@@ -320,15 +322,31 @@ function migrationOptions() {
   return { extensions: [Migrator], migrations: { migrationsList, snapshot: false } };
 }
 
+/**
+ * Where a server database's MikroORM connects, opened with the API's own pool options, so a
+ * concurrency test runs its sessions as the API would.
+ */
 function serverConnection(postgresUrl: string, dbName: string) {
   const server = new URL(postgresUrl);
   return {
     dbName,
+    driverOptions: apiPoolOptions(),
     host: server.hostname,
     password: decodeURIComponent(server.password),
     port: Number(server.port || 5432),
     user: decodeURIComponent(server.username),
   };
+}
+
+/**
+ * The `pg` options besides the target that the API's MikroORM opens its pool with
+ * (`createMikroOrmOptions`): among them, transactions at READ COMMITTED whatever the database's
+ * default (`database/read-committed.ts`). Read from the real configuration rather than copied, so
+ * a concurrency test cannot pass on options the API does not use.
+ */
+function apiPoolOptions(): Options['driverOptions'] {
+  const placeholderTarget = { DB_DATABASE: 'wm', DB_HOST: 'localhost', DB_PASSWORD: 'unused', DB_PORT: '5432', DB_USERNAME: 'wm', NODE_ENV: 'test' };
+  return createMikroOrmOptions(loadConfiguration('orm-cli', placeholderTarget)).driverOptions;
 }
 
 /**

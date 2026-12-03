@@ -23,6 +23,7 @@ MikroORM persistence boundary: entities, custom repositories, schema-only migrat
 - Custom repositories hold reusable persistence queries. Keep orchestration/business policy in the calling service.
 - Migration files describe schema changes only. Put inserts, updates, deletes, and bootstrap records in seeders.
 - Tests remain close to repositories/services and use the same MikroORM shapes rather than weakening types.
+- Every connection runs its transactions at READ COMMITTED whatever the database's default: a new `pg` pool or client that runs transactions passes `readCommittedStartupOptions()` (`read-committed.ts`) as its `options`, and gets a case in `__tests__/read-committed.test.ts`. Lock-then-check code relies on it. The explicit READ COMMITTED pins on the first-user sign-up (`TrackedTransactionKysely` in `better-auth.ts`, `recordSignup`) are now belt and braces: the tests cover the connection option, and the pins stay.
 
 ## ANTI-PATTERNS
 
