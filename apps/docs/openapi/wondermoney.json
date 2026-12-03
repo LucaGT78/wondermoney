@@ -1068,35 +1068,16 @@
         ],
         "additionalProperties": {}
       },
-      "BudgetCategory": {
+      "BudgetCreated": {
         "type": "object",
         "properties": {
-          "amount": {
-            "type": "number"
-          },
-          "budgetTemplateCategoryKey": {
-            "type": "integer"
-          },
-          "categoryKey": {
-            "type": "integer"
+          "budgetKey": {
+            "type": "integer",
+            "description": "The new budget. Read it with `GET /v1/budget/{budgetKey}`."
           }
         },
         "required": [
-          "amount",
-          "budgetTemplateCategoryKey",
-          "categoryKey"
-        ],
-        "additionalProperties": {}
-      },
-      "BudgetCategoryResponse": {
-        "type": "object",
-        "properties": {
-          "budgetTemplateCategory": {
-            "$ref": "#/components/schemas/BudgetCategory"
-          }
-        },
-        "required": [
-          "budgetTemplateCategory"
+          "budgetKey"
         ],
         "additionalProperties": {}
       },
@@ -4492,6 +4473,19 @@
           "operationId",
           "progress",
           "status"
+        ],
+        "additionalProperties": {}
+      },
+      "OperationStarted": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "description": "Follow it on `GET /v1/operations/{operationId}`."
+          }
+        },
+        "required": [
+          "operationId"
         ],
         "additionalProperties": {}
       },
@@ -9569,7 +9563,7 @@
         }
       },
       "patch": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers 200 with no body. A new `openingBalance` or `openingBalanceDate` (a manual account only) also rebuilds the account's running balances in the background, and the 200 then carries the operation to follow on `GET /v1/operations/{operationId}`. Read the account from `GET /v1/account/{accountId}`.",
         "security": [
           {
             "bearerAuth": []
@@ -9650,11 +9644,11 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Successful response. It has this body only when the request changes the opening balance or its date, and no body otherwise.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountResponse"
+                  "$ref": "#/components/schemas/OperationStarted"
                 }
               }
             }
@@ -11240,7 +11234,7 @@
         }
       },
       "post": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers 201 with the new budget's key. Read the budget from `GET /v1/budget/{budgetKey}`.",
         "security": [
           {
             "bearerAuth": []
@@ -11329,7 +11323,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BudgetResponse"
+                  "$ref": "#/components/schemas/BudgetCreated"
                 }
               }
             }
@@ -11528,7 +11522,7 @@
         }
       },
       "patch": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers 200 with no body. Read the budget from `GET /v1/budget/{budgetKey}`.",
         "security": [
           {
             "bearerAuth": []
@@ -11583,14 +11577,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BudgetResponse"
-                }
-              }
-            }
+            "description": "Success. The response has no body."
           },
           "401": {
             "description": "The token is missing, malformed or revoked.",
@@ -11716,7 +11703,7 @@
         }
       },
       "patch": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers 200 with no body. Read the linked accounts from `GET /v1/budget/{budgetKey}/accounts`.",
         "security": [
           {
             "bearerAuth": []
@@ -11763,14 +11750,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BudgetResponse"
-                }
-              }
-            }
+            "description": "Success. The response has no body."
           },
           "401": {
             "description": "The token is missing, malformed or revoked.",
@@ -11817,7 +11797,7 @@
     },
     "/v1/budget/{budgetKey}/category": {
       "post": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers 201 with no body. Read the budget's categories from `GET /v1/budget/{budgetKey}/{year}/{month}`.",
         "security": [
           {
             "bearerAuth": []
@@ -11878,14 +11858,7 @@
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BudgetCategoryResponse"
-                }
-              }
-            }
+            "description": "Success. The response has no body."
           },
           "401": {
             "description": "The token is missing, malformed or revoked.",
@@ -12278,7 +12251,7 @@
     },
     "/v1/budget/{budgetKey}/{budgetTemplateCategoryKey}": {
       "patch": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nReplaces the accounts linked to one category row of the budget. Answers 200 with no body.",
         "security": [
           {
             "bearerAuth": []
@@ -12334,14 +12307,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BudgetCategoryResponse"
-                }
-              }
-            }
+            "description": "Success. The response has no body."
           },
           "401": {
             "description": "The token is missing, malformed or revoked.",
@@ -12676,7 +12642,7 @@
     },
     "/v1/budget/{budgetKey}/{year}/{month}/{categoryKey}": {
       "patch": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers 200 with no body. Read the month from `GET /v1/budget/{budgetKey}/{year}/{month}`.",
         "security": [
           {
             "bearerAuth": []
@@ -12763,14 +12729,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BudgetCategoryResponse"
-                }
-              }
-            }
+            "description": "Success. The response has no body."
           },
           "401": {
             "description": "The token is missing, malformed or revoked.",

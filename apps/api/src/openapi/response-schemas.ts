@@ -408,12 +408,6 @@ export const budgetTemplateSchema = open('BudgetTemplate', {
   year: z.number().int(),
 });
 
-export const budgetCategorySchema = open('BudgetCategory', {
-  amount: money,
-  budgetTemplateCategoryKey: id,
-  categoryKey: id,
-});
-
 export const budgetIncomeSchema = open('BudgetIncome', {
   amount: money.describe('The income\'s monthly equivalent, which the budget adds up as its monthly income.'),
   budgetTemplateIncomeKey: id,
@@ -425,6 +419,10 @@ export const budgetSuggestionSchema = open('BudgetSuggestion', {
   categoryKey: id,
   reason: z.string().optional(),
   suggestedAmount: money,
+});
+
+export const budgetCreatedSchema = open('BudgetCreated', {
+  budgetKey: id.describe('The new budget. Read it with `GET /v1/budget/{budgetKey}`.'),
 });
 
 export const goalSchema = open('Goal', {
@@ -790,6 +788,11 @@ export const operationSchema = open('Operation', {
   result: z.record(z.string(), z.unknown()).nullable().optional(),
   status: z.string(),
   type: z.string().optional(),
+});
+
+/** A write that started a background operation answers its id, to follow on `GET /v1/operations/{operationId}`. */
+export const operationStartedSchema = open('OperationStarted', {
+  operationId: z.string().describe('Follow it on `GET /v1/operations/{operationId}`.'),
 });
 
 export const assistantConsentSchema = open('AssistantConsent', {
