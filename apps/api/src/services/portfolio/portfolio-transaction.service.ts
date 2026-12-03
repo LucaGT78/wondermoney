@@ -50,6 +50,11 @@ interface CreateTransactionParams {
   quantity: number;
   settlementCurrencyId: number;
   skipMaintenance?: boolean;
+  /**
+   * The caller fetched the asset's stock splits already. Import finalize sets it: it fetches them
+   * for every asset before its transaction opens, so no market-data request runs inside it.
+   */
+  skipStockSplitSync?: boolean;
   taxExempt?: boolean;
   tenantId?: number;
   transactionDate: Date;
@@ -510,6 +515,21 @@ class PortfolioTransactionService {
   }
 
   /**
+   * Fetches an asset's stock splits from the market-data provider before a trade on it is
+   * recorded. Best effort: a failed fetch is logged and the trade is recorded without it.
+   * Certificados de Aforro never have stock splits, so the (real, rate-limited) request is
+   * skipped for them. The caller populates `financialAssetTypeKey`.
+   */
+  async syncStockSplitsForTradeAsset(financialAsset: FinancialAsset): Promise<void> {
+    if (financialAsset.financialAssetTypeKey?.name === SAVINGS_CERTIFICATE_TYPE_NAME) return;
+    try {
+      await syncStockSplitsForAsset(financialAsset);
+    } catch (err) {
+      logger.warn({ err, symbol: financialAsset.symbol }, 'Failed to sync stock splits for transaction asset');
+    }
+  }
+
+  /**
    * Create a new portfolio transaction
    */
   async createPortfolioTransaction(
@@ -597,14 +617,8 @@ class PortfolioTransactionService {
       );
     }
 
-    // Certificados de Aforro never have stock splits — skip the (real, rate-limited) EODHD
-    // sync call entirely for this asset type rather than firing it pointlessly.
-    if (!isSavingsCertificate) {
-      try {
-        await syncStockSplitsForAsset(financialAsset);
-      } catch (err) {
-        logger.warn({ err, symbol: assetSymbol }, 'Failed to sync stock splits for transaction asset');
-      }
+    if (params.skipStockSplitSync !== true) {
+      await this.syncStockSplitsForTradeAsset(financialAsset);
     }
 
     // Validate and fetch transaction type

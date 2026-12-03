@@ -47,6 +47,7 @@ interface FinalizeDeps {
     quantity: number;
     settlementCurrencyId: number;
     skipMaintenance?: boolean;
+    skipStockSplitSync?: boolean;
     tenantId?: number;
     transactionDate: Date;
     unitPrice: number;
@@ -58,6 +59,10 @@ interface FinalizeDeps {
 
 class PortfolioImportFinalizeService {
   async finalizeImportSession(input: FinalizePortfolioImportSessionInput, deps: FinalizeDeps = {}): Promise<FinalizePortfolioImportSessionResult> {
+    // Stock splits come from the market-data provider over HTTP. A sell row takes the portfolio's
+    // trade lock until the transaction below commits, so they are fetched here, once per asset,
+    // and the transaction does database work only.
+    await syncImportAssetStockSplits(input.importSessionId);
     let committed: undefined | { importer: PortfolioImportSession['appuserKey']; importId: string; partial: boolean };
     let maintenance: undefined | { earliestTransactionDate?: Date; portfolioId: number; session: PortfolioImportSession };
     const result = await DI.em.transactional(async (em) => {
@@ -152,6 +157,7 @@ class PortfolioImportFinalizeService {
           quantity,
           settlementCurrencyId: currency.currencyKey,
           skipMaintenance: true,
+          skipStockSplitSync: true,
           tenantId: session.tenantKey.tenantKey,
           transactionDate,
           unitPrice,
@@ -374,6 +380,27 @@ function summarizeRows(rows: PortfolioImportRow[]) {
     skippedRows,
     totalRows: rows.length,
   };
+}
+
+/**
+ * Fetches the stock splits of every asset an importing session's ready rows trade, once each and
+ * outside any transaction. A failed fetch is logged and the rows import without it, as a trade
+ * recorded by hand does.
+ */
+async function syncImportAssetStockSplits(importSessionId: number): Promise<void> {
+  const rows = await DI.em.fork().find(PortfolioImportRow, {
+    deletedAt: undefined,
+    financialAssetKey: { $ne: null },
+    portfolioImportSessionKey: { deletedAt: undefined, portfolioImportSessionKey: importSessionId, status: PortfolioImportSessionStatus.IMPORTING },
+    status: PortfolioImportRowStatus.READY,
+  }, { orderBy: { rowNumber: 'asc' }, populate: ['financialAssetKey.financialAssetTypeKey'] });
+  const assets = new Map<number, FinancialAsset>();
+  for (const row of rows) {
+    if (row.financialAssetKey) assets.set(row.financialAssetKey.financialAssetKey, row.financialAssetKey);
+  }
+  for (const asset of assets.values()) {
+    await portfolioTransactionService.syncStockSplitsForTradeAsset(asset);
+  }
 }
 
 function toDate(value: unknown): Date | undefined {
