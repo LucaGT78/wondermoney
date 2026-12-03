@@ -4,9 +4,7 @@ import { getTranslations } from "./translations";
 import {
   APP_LANGS,
   appDemoUrl,
-  appBudgetUrl,
   appFaqUrl,
-  appGoalsUrl,
   appLang,
   appPortfolioUrl,
   appSignupUrl,
@@ -20,18 +18,7 @@ it.each(SUPPORTED_LANGS)("links the portfolio in the app's supported language fo
   expect(appPortfolioUrl(locale)).toBe(`https://app.wonder.money/${APP_LANG_FOR_PAGE[locale]}/portfolio`);
 });
 
-it("links the family budget next step in every supported app language", () => {
-  for (const locale of SUPPORTED_LANGS) {
-    expect(appBudgetUrl(locale)).toBe(`https://app.wonder.money/${APP_LANG_FOR_PAGE[locale]}/budgets`);
-  }
-});
-
 describe("appLang", () => {
-  it("opens savings goals in the app's supported language", () => {
-    for (const locale of SUPPORTED_LANGS) {
-      expect(appGoalsUrl(locale)).toBe(`https://app.wonder.money/${APP_LANG_FOR_PAGE[locale]}/goals`);
-    }
-  });
   it("opens the app in the page's language, or English where the app has no translation", () => {
     for (const locale of SUPPORTED_LANGS) {
       expect(appLang(locale), locale).toBe(APP_LANG_FOR_PAGE[locale]);

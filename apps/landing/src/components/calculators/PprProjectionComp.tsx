@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CheckboxField } from "@/components/ui/checkbox";
 import { Disclosure } from "@/components/ui/disclosure";
-import { appPortfolioUrl } from "@/lib/appLinks";
+import { appSignupUrl } from "@/lib/appLinks";
 import {
   PPR_PROJECTION_BOUNDS, PPR_PROJECTION_EXAMPLE, PPR_SCENARIOS,
   projectPpr, validatePprProjection, type ProjectionField,
@@ -116,7 +116,7 @@ export default function PprProjectionComp({ onUse }: { onUse: () => void }) {
         <p>{t(k("conditions"), ruleValues)}</p>
         <p>{t(k("method"))}</p>
         <p>{t(k("scope"), { date: date(PPR_TAX_RULES_REVIEWED) })}</p>
-        <a href={appPortfolioUrl(locale)} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">{t(k("appLink"))}</a>
+        <a href={appSignupUrl(locale)} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">{t(k("appLink"))}</a>
       </div>
     </section>
   );
