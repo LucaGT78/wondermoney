@@ -150,6 +150,39 @@ describe('AccountDetailScreen', () => {
     expect(edit).toHaveBeenCalledTimes(1)
   })
 
+  it('an account with no transactions offers the first ones: one to add, or a statement to import', async () => {
+    const onCreateTransaction = jest.fn()
+    const onImportTransactions = jest.fn()
+    const { view } = await renderScreen({ status: 'loaded', data: { ...openBanking, source: 'manual' } }, { onCreateTransaction, onImportTransactions })
+    await fireEvent.press(view.getByRole('button', { name: 'Import a statement' }))
+    expect(onImportTransactions).toHaveBeenCalledTimes(1)
+    await fireEvent.press(view.getByTestId('first-transactions-add'))
+    expect(onCreateTransaction).toHaveBeenCalledTimes(1)
+  })
+
+  it('without a statement import, the empty section offers only adding one', async () => {
+    const { view } = await renderScreen({ status: 'loaded', data: openBanking }, { onCreateTransaction: jest.fn() })
+    expect(view.getByTestId('first-transactions-add')).toBeOnTheScreen()
+    expect(view.queryByRole('button', { name: 'Import a statement' })).not.toBeOnTheScreen()
+  })
+
+  it('a manual account with only its opening balance still offers its first transactions', async () => {
+    const opening = { kind: 'synthetic-initial-balance' as const, occurredAt: '2026-07-17T10:00:00.000Z', amount: 100, currencyCode: 'EUR' }
+    const handlers = { onCreateTransaction: jest.fn(), onImportTransactions: jest.fn() }
+    const { view } = await renderScreen({ status: 'loaded', data: { ...openBanking, source: 'manual' } }, { ...handlers, recentTransactions: { status: 'loaded', rows: [opening], stale: false } })
+    expect(view.getByTestId('account-first-transactions')).toHaveTextContent(/import a statement from your bank/)
+    await fireEvent.press(view.getByRole('button', { name: 'Import a statement' }))
+    expect(handlers.onImportTransactions).toHaveBeenCalledTimes(1)
+  })
+
+  it('a real transaction ends the offer of first transactions', async () => {
+    const opening = { kind: 'synthetic-initial-balance' as const, occurredAt: '2026-07-17T10:00:00.000Z', amount: 100, currencyCode: 'EUR' }
+    const handlers = { onCreateTransaction: jest.fn(), onImportTransactions: jest.fn() }
+    const persisted = { kind: 'persisted' as const, displayName: 'Coffee', occurredAt: '2026-07-18T10:00:00.000Z', amount: -3, currencyCode: 'EUR', direction: 'debit' as const }
+    const withReal = await renderScreen({ status: 'loaded', data: { ...openBanking, source: 'manual' } }, { ...handlers, recentTransactions: { status: 'loaded', rows: [persisted, opening], stale: false } })
+    expect(withReal.view.queryByTestId('account-first-transactions')).not.toBeOnTheScreen()
+  })
+
   it('on an account the caller can only view, offers no change: only its sharing, marked View only', async () => {
     const handlers = {
       onCreateTransaction: jest.fn(), onImportTransactions: jest.fn(), onRecalculate: jest.fn(),

@@ -430,7 +430,7 @@
       "incomplete": "Incompleto",
       "steps": {
         "account": "Liga ou adiciona as tuas contas",
-        "transactions": "Revê as tuas transações",
+        "transactions": "Adiciona as tuas transações",
         "budget": "Cria o teu primeiro orçamento",
         "portfolio": "Acompanha os teus investimentos"
       }
@@ -5120,6 +5120,7 @@
     "emptyCategorySpending": "Os gastos por categoria aparecem aqui assim que tiveres despesas categorizadas neste período.",
     "balanceGrowth": "Evolução do saldo",
     "emptyTransactions": "O teu fluxo de caixa aparecerá aqui assim que houver transações disponíveis. Liga uma conta bancária, adiciona transações manualmente ou importa um extrato bancário para começar a acompanhar entradas e saídas de dinheiro.",
+    "emptyChart": "Isto fica preenchido assim que houver transações.",
     "accounts": "Contas",
     "reorder": "Reordenar",
     "done": "Concluído",
@@ -5143,6 +5144,9 @@
     "linkedDescription": "Importa todas as transações automaticamente.",
     "unlinkedDescription": "Começa com o teu saldo atual e introduz as tuas transações.",
     "importTransactions": "Importar transações",
+    "importStatement": "Importar um extrato",
+    "firstTransactions": "Adiciona as transações desta conta à mão, ou importa um extrato do teu banco.",
+    "firstTransactionsNoImport": "Adiciona as transações desta conta para acompanhares as entradas e saídas.",
     "actionsFor": "Ações para {{name}}",
     "justNow": "agora mesmo",
     "editAccount": "Editar conta",

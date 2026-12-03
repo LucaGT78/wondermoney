@@ -430,7 +430,7 @@
       "incomplete": "Da completare",
       "steps": {
         "account": "Collega o aggiungi i tuoi conti",
-        "transactions": "Rivedi le tue transazioni",
+        "transactions": "Aggiungi le tue transazioni",
         "budget": "Crea il tuo primo budget",
         "portfolio": "Segui i tuoi investimenti"
       }
@@ -5120,6 +5120,7 @@
     "emptyCategorySpending": "Le spese per categoria compariranno qui quando avrai spese categorizzate in questo periodo.",
     "balanceGrowth": "Crescita del saldo",
     "emptyTransactions": "Il tuo flusso di cassa comparirà qui quando ci saranno transazioni. Collega un conto bancario, aggiungi transazioni a mano o importa un estratto conto per iniziare a seguire entrate e uscite.",
+    "emptyChart": "Si riempirà quando ci saranno delle transazioni.",
     "accounts": "Conti",
     "reorder": "Riordina",
     "done": "Fatto",
@@ -5143,6 +5144,9 @@
     "linkedDescription": "Importa automaticamente le transazioni contabilizzate per una riconciliazione semplice.",
     "unlinkedDescription": "Parti dal saldo attuale e prendi il controllo inserendo tu le transazioni.",
     "importTransactions": "Importa transazioni",
+    "importStatement": "Importa un estratto conto",
+    "firstTransactions": "Aggiungi a mano le transazioni di questo conto o importa un estratto conto della tua banca.",
+    "firstTransactionsNoImport": "Aggiungi le transazioni di questo conto per seguire entrate e uscite.",
     "actionsFor": "Azioni per {{name}}",
     "justNow": "proprio ora",
     "editAccount": "Modifica conto",

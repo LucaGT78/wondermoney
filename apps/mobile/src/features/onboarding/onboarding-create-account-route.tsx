@@ -7,6 +7,7 @@ import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { afterAccountCreated } from '@/features/accounts/after-account-created'
 import { OfflineAccountCreateScreen } from '@/features/accounts/offline-account-create-screen'
 import { classifyOfflineAccountCreateFailure, useCreateOfflineAccount } from '@/features/accounts/use-create-offline-account'
+import { useCreatedAccount } from '@/features/accounts/use-created-account'
 import { useOfflineAccountOptions } from '@/features/accounts/use-offline-account-options'
 import { ApiError } from '@/lib/api/errors'
 import { themeTokens } from '@/theme/tokens'
@@ -29,7 +30,8 @@ import { useCompleteOnboarding } from './use-complete-onboarding'
  * than losing their work.
  *
  * `then=import` is onboarding's "Import a statement": a statement goes into an account, so this
- * screen comes first and the import opens on the new account instead of Home.
+ * screen comes first and the import opens on the new account instead of Home. Otherwise the new
+ * account opens on its own page, which offers its first transactions (`afterAccountCreated`).
  */
 function parseVersion(raw: string | string[] | undefined): number | null {
   const value = Array.isArray(raw) ? raw[0] : raw
@@ -50,6 +52,8 @@ export function OnboardingCreateAccountRoute() {
   // still required, so a successful creation here is a first account by
   // construction rather than by guessing at a cached list.
   const create = useCreateOfflineAccount()
+  // The new account opens on its first transactions when the list shows which one it is.
+  const created = useCreatedAccount()
   const completion = useCompleteOnboarding()
   const router = useRouter()
   const [navigationUnlocked, setNavigationUnlocked] = useState(false)
@@ -73,18 +77,20 @@ export function OnboardingCreateAccountRoute() {
     unknownGuard={create.unknownGuard}
     onBack={() => router.replace(backTo)}
     onConfirm={async (payload) => {
+      const before = created.snapshot()
       try {
         await create.mutateAsync(payload)
       } catch (error) {
         return classifyOfflineAccountCreateFailure(error)
       }
+      const accountKey = await created.find(before)
       try {
         await completion.mutateAsync({ version })
       } catch {
         // See file header: the account was created, so we still proceed.
       }
       unlockNavigation()
-      router.replace(destination)
+      router.replace(afterAccountCreated(params.then, '/', accountKey))
       return null
     }}
     onCheckAccounts={async () => {

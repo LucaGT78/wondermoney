@@ -166,6 +166,16 @@ describe('AccountsScreen', () => {
     expect(onImportTransactions).toHaveBeenCalledTimes(1)
   })
 
+  it('with no transactions yet, Last transactions offers adding one or importing a statement', async () => {
+    const onCreateTransaction = jest.fn()
+    const onImportTransactions = jest.fn()
+    const { view } = await renderScreen({ status: 'loaded', data: { ...complete, insights } }, { onCreateTransaction, onImportTransactions })
+    await fireEvent.press(view.getByRole('button', { name: 'Import a statement' }))
+    expect(onImportTransactions).toHaveBeenCalledTimes(1)
+    await fireEvent.press(view.getByTestId('first-transactions-add'))
+    expect(onCreateTransaction).toHaveBeenCalledTimes(1)
+  })
+
   it('has no overflow menu when there is nothing secondary to offer', async () => {
     const { view } = await renderScreen({ status: 'loaded', data })
     expect(view.queryByRole('button', { name: 'More actions' })).not.toBeOnTheScreen()

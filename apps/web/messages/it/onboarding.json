@@ -150,6 +150,7 @@
         "connectedCelebrationDescription": "La tua dashboard diventerà sempre più chiara man mano che saldi e transazioni recenti si sincronizzano.",
         "skippedCelebrationDescription": "Puoi già dare un'occhiata. Aggiungi un conto quando vuoi per sbloccare saldi reali, transazioni, analisi delle spese e patrimonio netto.",
         "connectInstead": "Collega invece un conto",
+        "addTransactions": "Aggiungi le tue transazioni",
         "cta": "Vai alla dashboard",
         "summary": {
           "goalsSelected": "Obiettivo selezionato",

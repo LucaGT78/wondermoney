@@ -17,7 +17,14 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/Form";
-import { completeOfflineAccountCreation } from "@/lib/account/offline-account-success";
+import {
+  completeOfflineAccountCreation,
+  findCreatedAccount,
+} from "@/lib/account/offline-account-success";
+import type {
+  Account,
+  GetAccountsResponse,
+} from "@/lib/api/account/useAccounts";
 import useAccountTypes, {
   accountTypeTranslationKey,
 } from "@/lib/api/account/useAccountTypes";
@@ -49,7 +56,11 @@ interface AccountAddOfflineModalProps {
   isOpen: boolean;
   closeModal: () => void;
   onCancel?: () => void;
-  onSuccess?: () => void | Promise<void>;
+  /**
+   * Runs once the account exists and the list holds it. `account` is the one just created, read
+   * from the refreshed account list; null when the list cannot tell which one it is.
+   */
+  onSuccess?: (account: Account | null) => void | Promise<void>;
 }
 
 const createFormSchema = (t: (key: string) => string, locale: string) =>
@@ -118,6 +129,10 @@ const AccountAddOfflineModal = ({
 
   const onSubmit: SubmitHandler<FormSchema> = async (data) => {
     clearErrors("root");
+    // The create answers no body: the new account is the one the list did not have before.
+    const accountsBefore = queryClient.getQueryData<GetAccountsResponse>([
+      "accounts",
+    ])?.accounts;
     const accountData = {
       ...data,
       financialInstitutionId: data.financialInstitutionId,
@@ -130,7 +145,14 @@ const AccountAddOfflineModal = ({
             closeModal,
             resetForm: reset,
             notifySuccess: () => toast.success(t("toast-create-account-success")),
-            onSuccess,
+            onSuccess: () =>
+              onSuccess?.(
+                findCreatedAccount(
+                  accountsBefore,
+                  queryClient.getQueryData<GetAccountsResponse>(["accounts"])
+                    ?.accounts,
+                ),
+              ),
           });
         },
         onError: (error) => {

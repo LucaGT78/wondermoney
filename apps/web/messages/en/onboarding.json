@@ -150,6 +150,7 @@
         "connectedCelebrationDescription": "Your dashboard will keep getting clearer as balances and recent transactions sync.",
         "skippedCelebrationDescription": "You can explore now. Add one account when you're ready to unlock real balances, transactions, spending insights, and net worth.",
         "connectInstead": "Connect an account instead",
+        "addTransactions": "Add your transactions",
         "cta": "Go to dashboard",
         "summary": {
           "goalsSelected": "Goal selected",

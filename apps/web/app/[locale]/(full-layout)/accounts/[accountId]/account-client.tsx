@@ -16,11 +16,12 @@ import AccountTransactionsTable from "@/components/account/AccountTransactionsTa
 import { BalanceAsOf } from "@/components/account/BalanceAsOf";
 import CreditCardStatements from "@/components/account/CreditCardStatements";
 import CreditCardStatementSummary from "@/components/account/CreditCardStatementSummary";
+import { FirstTransactionsActions } from "@/components/account/FirstTransactionsActions";
 import MetricsCards from "@/components/account/MetricsCards";
 import ProjectedTransactions from "@/components/account/ProjectedTransactions";
+import { useStatementImportAvailable } from "@/components/account/StatementImportFlow";
 import { clampSyncedAt } from "@/components/account/sync-time";
 import CardInstallments from "@/components/installments/CardInstallments";
-import { Button } from "@/components/ui/button";
 import { DataProvenance } from "@/components/ui/DataProvenance";
 import { FxStatusBadge } from "@/components/ui/FxStatusBadge";
 import { Link } from "@/components/ui/Link";
@@ -33,6 +34,7 @@ import {
   canEditAccount,
   readOnlyAccountKeys,
 } from "@/lib/account/account-access";
+import { hasRealTransaction } from "@/lib/account/real-transactions";
 import type { GetAccountResponse } from "@/lib/api/account/useAccount";
 import useAccount from "@/lib/api/account/useAccount";
 import type { GetAccountForecastResponse } from "@/lib/api/account/useAccountForecast";
@@ -111,6 +113,12 @@ export default function AccountClient({
   );
 
   const isLoading = isLoadingTransactionsData || isLoadingConfigs;
+  // A manual account's list opens with its synthetic opening balance (a negative key): until a
+  // real transaction is there, the section still offers the first ones.
+  const hasRealTransactions = hasRealTransaction(
+    transactionsData?.transactions,
+  );
+  const importAvailable = useStatementImportAvailable();
 
   const {
     data: accountMetricsData,
@@ -264,7 +272,7 @@ export default function AccountClient({
           ) : (
             <div className="flex h-50 flex-col items-center justify-center gap-3 px-5 text-center">
               <p className="text-muted-foreground text-sm">
-                {t("empty-transactions-description")}
+                {t("empty-chart-description")}
               </p>
             </div>
           )}
@@ -310,17 +318,32 @@ export default function AccountClient({
                   setTransactionDateRange(dataRange)
                 }
               />
+              {!hasRealTransactions && canEdit && transactionAccount ? (
+                <div className="flex flex-col items-center gap-3 px-5 py-4 text-center">
+                  <p className="text-muted-foreground text-sm">
+                    {t(
+                      importAvailable
+                        ? "first-transactions-prompt"
+                        : "first-transactions-prompt-no-import",
+                    )}
+                  </p>
+                  <FirstTransactionsActions
+                    onAdd={openAddManualTransactionModal}
+                    onImport={openImportTransactionModal}
+                  />
+                </div>
+              ) : null}
             </div>
           ) : (
             <div className="flex h-50 flex-col items-center justify-center gap-3 px-5 text-center">
               <p className="text-muted-foreground text-sm">
                 {t("empty-transactions-description")}
               </p>
-              {canEdit ? (
-                <Button onClick={openAddManualTransactionModal}>
-                  <Plus className="size-4" />
-                  {t("add-transaction")}
-                </Button>
+              {canEdit && transactionAccount ? (
+                <FirstTransactionsActions
+                  onAdd={openAddManualTransactionModal}
+                  onImport={openImportTransactionModal}
+                />
               ) : null}
             </div>
           )}

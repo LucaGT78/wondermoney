@@ -19,7 +19,11 @@ import { useDismissibleActivation } from "@/lib/utils/useDismissibleActivation";
 
 interface SetupChecklistCardProps {
   hasAccount: boolean;
-  hasReviewedTransactions: boolean;
+  /**
+   * Whether the household has a transaction of its own: a manual account's opening balance is
+   * not one. "Add your transactions" stays open until there is one.
+   */
+  hasTransactions: boolean;
   hasBudget: boolean;
   hasPortfolio: boolean;
   /** Left out while Home's no-accounts card offers the ways to add one. */
@@ -28,7 +32,8 @@ interface SetupChecklistCardProps {
 
 const steps = [
   { key: "account", href: "/accounts" },
-  { key: "transactions", href: "/accounts/transactions/review" },
+  // Bank sync, a statement or by hand: the transactions page's empty state offers the last two.
+  { key: "transactions", href: "/accounts/transactions" },
   { key: "budget", href: "/budgets" },
   { key: "portfolio", href: "/portfolio" },
 ] as const;
@@ -37,7 +42,7 @@ const stepsListId = "activation-setup-steps";
 
 export function SetupChecklistCard({
   hasAccount,
-  hasReviewedTransactions,
+  hasTransactions,
   hasBudget,
   hasPortfolio,
   hideAccountStep = false,
@@ -52,7 +57,7 @@ export function SetupChecklistCard({
 
   const completed = {
     account: hasAccount,
-    transactions: hasReviewedTransactions,
+    transactions: hasTransactions,
     budget: hasBudget,
     portfolio: hasPortfolio,
   } as const;

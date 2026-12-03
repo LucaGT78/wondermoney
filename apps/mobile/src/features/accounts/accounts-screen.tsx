@@ -39,6 +39,7 @@ import type { TransactionViewModel } from '@/features/transactions/transactions-
 
 import { canWriteAccount } from './account-access'
 import { aggregateFreshness } from './account-freshness'
+import { FirstTransactionsActions } from './first-transactions-actions'
 import { freshnessStatus } from './balances-provenance'
 import type { AccountSummaryViewModel } from './accounts-view-model'
 import { FailureState, LoadingState, SectionMessage } from './screen-states'
@@ -418,7 +419,7 @@ export function AccountsScreen({
                 render={(rows) => rows.length === 0 ? (
                   <View style={styles.emptyBlock}>
                     <Text style={styles.center} tone="muted" variant="meta">{t('accountsOverview.emptyTransactions')}</Text>
-                    {onCreateTransaction ? <Button icon="plus" label={t('accountsOverview.addTransaction')} onPress={onCreateTransaction} /> : null}
+                    <FirstTransactionsActions onAdd={onCreateTransaction} onImport={hasAccounts ? onImportTransactions : undefined} />
                   </View>
                 ) : (
                   <List>

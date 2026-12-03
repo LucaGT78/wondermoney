@@ -150,6 +150,7 @@
         "connectedCelebrationDescription": "O teu painel continuará a ficar mais claro à medida que os saldos e as transações recentes forem sincronizados.",
         "skippedCelebrationDescription": "Podes explorar agora. Adiciona uma conta quando estiveres pronto para desbloquear saldos reais, transações, análises de despesa e património líquido.",
         "connectInstead": "Ligar uma conta em vez disso",
+        "addTransactions": "Adicionar as tuas transações",
         "cta": "Ir para o painel",
         "summary": {
           "goalsSelected": "Objetivo selecionado",

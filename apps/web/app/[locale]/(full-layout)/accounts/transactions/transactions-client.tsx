@@ -311,6 +311,10 @@ export default function AccountsTransactionsClient({
         <AccountsTransactionsEmptyState
           onAddAccount={() => setAccountAddModalIsOpen(true)}
           onAddTransaction={openAddManualTransactionModal}
+          // The import picks the account from those the person may write to.
+          onImport={
+            editableAccounts.length > 0 ? openImportTransactionModal : undefined
+          }
         />
         {editableAccounts.length > 0 ? (
           <>

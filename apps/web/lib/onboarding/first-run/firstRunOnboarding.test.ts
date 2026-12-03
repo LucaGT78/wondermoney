@@ -12,6 +12,7 @@ import {
   getStepIndex,
   markFirstRunCompleted,
   patchFirstRunState,
+  saveFirstRunCompletion,
   setFirstRunState,
   shouldShowFirstRunOnboarding,
 } from ".";
@@ -211,6 +212,53 @@ test("stale in-progress completion state is treated as completed for scoped user
 
     assert.equal(state.status, "completed");
     assert.equal(shouldShowFirstRunOnboarding("user-123"), false);
+  } finally {
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: originalWindow,
+    });
+  }
+});
+
+test("saving the completion says whether it is the first save, arriving on the step included", () => {
+  const originalWindow = globalThis.window;
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { localStorage: createStorage(), sessionStorage: createStorage() },
+  });
+
+  try {
+    // Reaching the completion step already reads as completed, with no completion saved yet.
+    patchFirstRunState({ status: "in_progress", currentStep: "completion" }, "user-9");
+    assert.equal(getFirstRunState("user-9").status, "completed");
+
+    assert.equal(saveFirstRunCompletion("user-9"), true);
+    assert.ok(getFirstRunState("user-9").completedAt);
+    assert.equal(saveFirstRunCompletion("user-9"), false);
+  } finally {
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: originalWindow,
+    });
+  }
+});
+
+test("the manual account's key survives a reload, and a malformed one is dropped", () => {
+  const originalWindow = globalThis.window;
+  const localStorage = createStorage();
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { localStorage, sessionStorage: createStorage() },
+  });
+
+  try {
+    patchFirstRunState({ accountStep: "manual_added", manualAccountKey: 31 }, "user-9");
+    assert.equal(getFirstRunState("user-9").manualAccountKey, 31);
+
+    const key = `${FIRST_RUN_ONBOARDING_STORAGE_KEY}:user-9`;
+    const saved = JSON.parse(localStorage.getItem(key)!) as Record<string, unknown>;
+    localStorage.setItem(key, JSON.stringify({ ...saved, manualAccountKey: "31" }));
+    assert.equal(getFirstRunState("user-9").manualAccountKey, undefined);
   } finally {
     Object.defineProperty(globalThis, "window", {
       configurable: true,

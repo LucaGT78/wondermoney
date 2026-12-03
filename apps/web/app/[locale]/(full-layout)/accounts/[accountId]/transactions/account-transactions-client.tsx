@@ -8,8 +8,8 @@ import { DateRange } from "react-day-picker";
 import AccountTransactionAddModal from "@/components/account/AccountTransactionAddModal";
 import AccountTransactionImportModal from "@/components/account/AccountTransactionImportModal";
 import TransactionsTable from "@/components/account/AccountTransactionsTable";
+import { FirstTransactionsActions } from "@/components/account/FirstTransactionsActions";
 import ProjectedTransactions from "@/components/account/ProjectedTransactions";
-import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/Spinner";
 import { ToolbarAction } from "@/components/ui/ToolbarAction";
 import {
@@ -272,14 +272,12 @@ export default function AccountTransactionsClient({
           <p className="text-muted-foreground mx-auto mt-1.5 max-w-sm text-sm">
             {t("empty-transactions-description")}
           </p>
-          {canEdit ? (
-            <Button
-              className="mt-4 gap-1.5"
-              onClick={openAddManualTransactionModal}
-            >
-              <Plus className="size-3.5" />
-              {t("add-transaction")}
-            </Button>
+          {canEdit && transactionAccount ? (
+            <FirstTransactionsActions
+              className="mt-4"
+              onAdd={openAddManualTransactionModal}
+              onImport={openImportTransactionModal}
+            />
           ) : null}
         </div>
       </div>

@@ -251,6 +251,26 @@ describe('TransactionsScreen', () => {
     })
   })
 
+  it('with nothing recorded yet, offers the first transactions: one to add, or a statement to import', async () => {
+    const i18n = await initMobileI18n('en')
+    const onCreate = jest.fn()
+    const onImport = jest.fn()
+    const view = await render(<I18nextProvider i18n={i18n}><TransactionsScreen state={{ status: 'loaded', transactions: [], refreshing: false }} accountCount={1} filters={{}} onBack={jest.fn()} onCreate={onCreate} onImport={onImport} onFiltersChange={jest.fn()} onRefresh={jest.fn()} onMarkReviewed={jest.fn()} /></I18nextProvider>)
+    expect(view.getByText('No transactions yet')).toBeOnTheScreen()
+    await fireEvent.press(view.getByRole('button', { name: 'Import a statement' }))
+    expect(onImport).toHaveBeenCalledTimes(1)
+    await fireEvent.press(view.getByTestId('first-transactions-add'))
+    expect(onCreate).toHaveBeenCalledTimes(1)
+  })
+
+  it('with nothing recorded yet and no statement import on the server, offers only adding one', async () => {
+    const i18n = await initMobileI18n('en')
+    const onCreate = jest.fn()
+    const noImport = await render(<I18nextProvider i18n={i18n}><TransactionsScreen state={{ status: 'loaded', transactions: [], refreshing: false }} accountCount={1} filters={{}} onBack={jest.fn()} onCreate={onCreate} onFiltersChange={jest.fn()} onRefresh={jest.fn()} onMarkReviewed={jest.fn()} /></I18nextProvider>)
+    expect(noImport.queryByRole('button', { name: 'Import a statement' })).not.toBeOnTheScreen()
+    expect(noImport.getByTestId('first-transactions-add')).toBeOnTheScreen()
+  })
+
   it('offers create, import, and scan-receipt actions when handlers are provided, and omits them when not', async () => {
     const i18n = await initMobileI18n('en')
     const onCreate = jest.fn()

@@ -27,7 +27,11 @@ const h = vi.hoisted(() => ({
   instanceKnown: true,
   wizard: null as null | { entry?: string; onChooseBank: () => void },
   search: "",
+  manualModal: null as null | { onSuccess?: (account: { accountKey: number } | null) => void },
+  pushed: [] as string[],
 }));
+
+vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ push: (href: string) => h.pushed.push(href) }) }));
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(h.search) }));
 
@@ -43,7 +47,10 @@ vi.mock("@/components/account/AccountCreateSyncModal", () => ({
   default: (props: Open) => (props.isOpen ? <div data-testid="connect-bank" /> : null),
 }));
 vi.mock("@/components/account/AccountCreateOfflineModal", () => ({
-  default: (props: Open) => (props.isOpen ? <div data-testid="manual-account" /> : null),
+  default: (props: Open & { onSuccess?: (account: { accountKey: number } | null) => void }) => {
+    h.manualModal = props;
+    return props.isOpen ? <div data-testid="manual-account" /> : null;
+  },
 }));
 vi.mock("@/lib/api/user/useBankLinkCredential", () => ({
   default: ({ enabled }: { enabled?: boolean } = {}) => {
@@ -76,6 +83,8 @@ afterEach(() => {
   h.instanceKnown = true;
   h.wizard = null;
   h.search = "";
+  h.manualModal = null;
+  h.pushed = [];
 });
 
 function renderCard() {
@@ -228,4 +237,16 @@ test("a link opens nothing for a household that already has an account, or an im
   renderCard();
   assert.equal(screen.queryByTestId("statement-import"), null);
   screen.getByRole("heading", { name: copy.title });
+});
+
+test("an account added by hand opens on its own page, where its first transactions go in", async () => {
+  renderCard();
+  await userEvent.click(option(copy.manual));
+
+  act(() => h.manualModal!.onSuccess!({ accountKey: 12 }));
+  assert.deepEqual(h.pushed, ["/accounts/12"]);
+
+  // Should the list not show it, the person stays where they are.
+  act(() => h.manualModal!.onSuccess!(null));
+  assert.deepEqual(h.pushed, ["/accounts/12"]);
 });
