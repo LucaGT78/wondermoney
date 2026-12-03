@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import assert from "node:assert/strict";
 
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { useState } from "react";
@@ -37,6 +37,11 @@ const PENDING: EnableBankingCredentialResponse = {
   lastValidationError: null,
   pending: { expiresAt: "2026-12-03T00:00:00.000Z" },
   status: "pending",
+};
+/** A key waiting for its ID whose certificate the server hands out again. */
+const PENDING_WITH_CERTIFICATE: EnableBankingCredentialResponse = {
+  ...PENDING,
+  pending: { certificatePem: CERTIFICATE.certificatePem, expiresAt: CERTIFICATE.expiresAt },
 };
 
 const h = vi.hoisted(() => ({
@@ -147,6 +152,8 @@ test("step 1 opens Enable Banking's sign-in page in a new tab and links the guid
   await openWizard();
 
   heading("Sign in to Enable Banking");
+  // One line of why the person signs up with a third party at all.
+  assert.ok(screen.getByText(/Banks only share data with registered apps/));
   assert.ok(screen.getByText("Step 1 of 4"));
   const signIn = screen.getByRole("link", { name: "Open Enable Banking" });
   assert.equal(signIn.getAttribute("href"), ENABLE_BANKING_SIGN_IN_URL);
@@ -248,10 +255,8 @@ test("a typed application ID is checked with Activate", async () => {
 });
 
 test.each([
-  ["enable_banking_application_not_found", /doesn't recognise this application ID/, "Go to step 2: Create the application", "Create the application"],
   ["enable_banking_application_sandbox", /Sandbox application/, "Go to step 2: Create the application", "Create the application"],
   ["enable_banking_pending_credential_missing", /expired or was replaced/, "Go to step 2: Create the application", "Create the application"],
-  ["enable_banking_credential_refused", /refused this key/, "Go to step 2: Create the application", "Create the application"],
   ["enable_banking_application_not_activated", /isn't activated yet/, "Go to step 3: Activate the application", "Activate the application"],
 ])("%s is explained and points to the step to revisit", async (code, message, revisit, revisitHeading) => {
   h.credential = PENDING;
@@ -268,6 +273,137 @@ test.each([
   await user.click(screen.getByRole("button", { name: revisit }));
   heading(revisitHeading);
   assert.equal(screen.queryByRole("alert"), null);
+});
+
+test("an unknown application stays on the application-ID step, keeps the ID, and lists what to check", async () => {
+  h.credential = PENDING_WITH_CERTIFICATE;
+  h.activate.mockImplementation((_input, { onError }) => onError?.(apiError("enable_banking_application_not_found")));
+  window.localStorage.setItem(STORAGE_KEY, "application_id");
+  const { user } = await openWizard();
+  const writeText = vi.spyOn(navigator.clipboard, "writeText");
+
+  await user.type(screen.getByLabelText("Application ID"), APPLICATION_ID);
+  await user.click(screen.getByRole("button", { name: "Activate" }));
+
+  heading("Paste the application ID");
+  assert.match(screen.getByRole("alert").textContent ?? "", /doesn't recognise this application ID/);
+  assert.equal((screen.getByLabelText("Application ID") as HTMLInputElement).value, APPLICATION_ID);
+  assert.ok(screen.getByText(/copied from the right application/));
+  assert.ok(screen.getByText(/the one from this setup/));
+  assert.ok(screen.getByText(/Production application/));
+  // The certificate to check against is right there, the same one, and nothing leads to a new one.
+  assert.ok(screen.getByRole("button", { name: "Download the certificate again" }));
+  await user.click(screen.getByRole("button", { name: "Copy certificate" }));
+  assert.deepEqual(writeText.mock.calls.at(-1), [CERTIFICATE.certificatePem]);
+  assert.equal(screen.queryByRole("button", { name: /^Go to step/ }), null);
+  assert.equal(screen.queryByRole("button", { name: /new certificate/ }), null);
+});
+
+test("a refusal moves to the activate step with its usual causes, and the ID is kept for the retry", async () => {
+  h.credential = PENDING_WITH_CERTIFICATE;
+  h.activate.mockImplementation((_input, { onError }) => onError?.(apiError("enable_banking_credential_refused")));
+  window.localStorage.setItem(STORAGE_KEY, "application_id");
+  const { user } = await openWizard();
+
+  await user.type(screen.getByLabelText("Application ID"), APPLICATION_ID);
+  await user.click(screen.getByRole("button", { name: "Activate" }));
+
+  heading("Activate the application");
+  const alert = screen.getByRole("alert");
+  assert.match(alert.textContent ?? "", /refused this application/);
+  assert.match(alert.textContent ?? "", /isn't finished/);
+  assert.match(alert.textContent ?? "", /"Request activation" was chosen/);
+  assert.match(alert.textContent ?? "", /still in progress at the bank/);
+  assert.equal(screen.queryByText("English server text"), null);
+  assert.equal(screen.queryByRole("button", { name: /^Go to step/ }), null);
+  assert.equal(window.localStorage.getItem(STORAGE_KEY), "activate");
+
+  await user.click(next());
+  heading("Paste the application ID");
+  assert.equal((screen.getByLabelText("Application ID") as HTMLInputElement).value, APPLICATION_ID);
+  assert.equal(screen.queryByRole("alert"), null);
+});
+
+test("an application ID pasted with the text around it is taken out of it and checked", async () => {
+  h.credential = PENDING;
+  window.localStorage.setItem(STORAGE_KEY, "application_id");
+  const { user } = await openWizard();
+
+  await user.click(screen.getByLabelText("Application ID"));
+  await user.paste(`Application ID\n${APPLICATION_ID}  Copy`);
+
+  await waitFor(() => assert.equal(h.activate.mock.calls.length, 1));
+  assert.deepEqual(h.activate.mock.calls[0]?.[0], { applicationId: APPLICATION_ID });
+  assert.equal((screen.getByLabelText("Application ID") as HTMLInputElement).value, APPLICATION_ID);
+});
+
+test("a value with no application ID in it is refused here, without asking the server", async () => {
+  h.credential = PENDING;
+  window.localStorage.setItem(STORAGE_KEY, "application_id");
+  const { user } = await openWizard();
+
+  await user.click(screen.getByLabelText("Application ID"));
+  await user.paste("My WonderMoney app");
+  assert.match(screen.getByRole("alert").textContent ?? "", /doesn't look like an application ID/);
+
+  await user.clear(screen.getByLabelText("Application ID"));
+  await user.type(screen.getByLabelText("Application ID"), "3fa85f64-5717");
+  await user.click(screen.getByRole("button", { name: "Activate" }));
+  assert.match(screen.getByRole("alert").textContent ?? "", /doesn't look like an application ID/);
+  assert.equal(h.activate.mock.calls.length, 0);
+});
+
+test("reopened with a key waiting, step 2 downloads the same certificate again instead of making one", async () => {
+  h.credential = PENDING_WITH_CERTIFICATE;
+  const { user } = await openWizard();
+  const writeText = vi.spyOn(navigator.clipboard, "writeText");
+  const created: Blob[] = [];
+  const createObjectURL = vi.fn((blob: Blob) => {
+    created.push(blob);
+    return "blob:certificate";
+  });
+  Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+
+  heading("Create the application");
+  await user.click(screen.getByRole("button", { name: "Download the certificate again" }));
+  assert.equal(await created[0]?.text(), CERTIFICATE.certificatePem);
+  await user.click(screen.getByRole("button", { name: "Copy certificate" }));
+  assert.deepEqual(writeText.mock.calls.at(-1), [CERTIFICATE.certificatePem]);
+  assert.ok(screen.getByText(/waits for its application ID until Dec 3, 2026/));
+  assert.equal(screen.queryByRole("button", { name: "Create certificate" }), null);
+  assert.equal((next() as HTMLButtonElement).disabled, false);
+  assert.equal(h.create.mock.calls.length, 0);
+});
+
+test("a new certificate, with one waiting, is created only once the person confirms what it breaks", async () => {
+  h.credential = PENDING_WITH_CERTIFICATE;
+  h.create.mockImplementation(createsTheCertificate);
+  const { user } = await openWizard();
+
+  await user.click(screen.getByRole("button", { name: "Create a new certificate" }));
+  const confirm = screen.getByRole("alertdialog");
+  assert.match(confirm.textContent ?? "", /already uploaded to Enable Banking will stop working/);
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  assert.equal(h.create.mock.calls.length, 0);
+  assert.equal(screen.queryByRole("alertdialog"), null);
+
+  await user.click(screen.getByRole("button", { name: "Create a new certificate" }));
+  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Create a new certificate" }));
+  assert.equal(h.create.mock.calls.length, 1);
+  await waitFor(() => assert.equal(screen.queryByRole("alertdialog"), null));
+  assert.ok(screen.getByRole("button", { name: "Download certificate" }));
+});
+
+test("the confirmation asks for the authenticator code when two-factor is on, and sends it", async () => {
+  h.credential = PENDING_WITH_CERTIFICATE;
+  h.session = { user: { id: "user-1", twoFactorEnabled: true } };
+  const { user } = await openWizard();
+
+  await user.click(screen.getByRole("button", { name: "Create a new certificate" }));
+  const confirm = within(screen.getByRole("alertdialog"));
+  await user.type(confirm.getByLabelText("Authenticator code"), "123456");
+  await user.click(confirm.getByRole("button", { name: "Create a new certificate" }));
+  assert.deepEqual(h.create.mock.calls[0]?.[0], { totpCode: "123456" });
 });
 
 test.each([

@@ -2732,6 +2732,7 @@
       "create": "Crea certificato",
       "recreate": "Crea un nuovo certificato",
       "download": "Scarica certificato",
+      "downloadAgain": "Scarica di nuovo il certificato",
       "copyCertificate": "Copia certificato",
       "fieldName": "Nome dell'applicazione",
       "fieldDescription": "Descrizione",
@@ -2745,7 +2746,7 @@
       "copied": "Copiato.",
       "copyFailed": "Impossibile copiare. Seleziona il testo e copialo.",
       "errorApplicationNotFound": "Enable Banking non riconosce questo ID dell'applicazione con questa chiave. Controlla l'ID, che l'applicazione sia stata registrata con questo certificato e che l'orologio di questo server sia corretto.",
-      "errorRefused": "Enable Banking ha rifiutato questa chiave. Riprova più tardi o registra di nuovo l'applicazione.",
+      "errorRefused": "Enable Banking ha rifiutato questa chiave. Controlla che l'applicazione sia attivata con \"Activate by linking accounts\", poi riprova.",
       "errorSandbox": "Questa è un'applicazione Sandbox, che non raggiunge nessuna banca reale. Registra una nuova applicazione con l'ambiente Production.",
       "errorNotActivated": "Questa applicazione non è ancora attiva. Nel Control Panel, scegli \"Activate by linking accounts\", collega uno dei tuoi conti bancari e riprova.",
       "errorPendingMissing": "Questo certificato è scaduto o è stato sostituito. Crea un nuovo certificato e registralo di nuovo.",
@@ -2762,7 +2763,8 @@
       "next": "Avanti",
       "signIn": {
         "title": "Accedi a Enable Banking",
-        "body": "Enable Banking è gratuito. Inserisci la tua email nella pagina di accesso e apri il link che ti invia. Non serve una password.",
+        "why": "Le banche condividono i dati solo con le app registrate. Enable Banking registra la tua gratuitamente, per uso personale.",
+        "body": "Inserisci la tua email nella pagina di accesso e apri il link che ti invia. Non serve una password.",
         "open": "Apri Enable Banking"
       },
       "create": {
@@ -2773,8 +2775,15 @@
         "urlsRequired": "In Production servono entrambi gli URL, anche se il modulo non li segna come obbligatori.",
         "certificate": "Certificato pubblico",
         "certificateHint": "Scegli \"Generate outside the browser and import public certificate\" e incolla questo certificato.",
-        "waiting": "Un certificato è in attesa fino al {date}. Se non l'hai ancora registrato, creane uno nuovo.",
-        "haveKey": "Ho già una chiave"
+        "waiting": "Un certificato è in attesa fino al {date}, ma questo server non può mostrarlo di nuovo. Se non l'hai registrato su Enable Banking, creane uno nuovo.",
+        "waitingSame": "Questo certificato attende l'ID dell'applicazione fino al {date}. Se l'hai già registrato su Enable Banking, continua.",
+        "haveKey": "Ho già una chiave",
+        "replace": {
+          "title": "Creare un nuovo certificato?",
+          "body": "Il certificato che hai già registrato su Enable Banking smetterà di funzionare. Dovrai registrare anche quello nuovo nella tua applicazione lì.",
+          "confirm": "Crea un nuovo certificato",
+          "cancel": "Annulla"
+        }
       },
       "activate": {
         "title": "Attiva l'applicazione",
@@ -2782,12 +2791,26 @@
         "link": "Activate by linking accounts",
         "linkHint": "Scegli questo e collega uno dei tuoi conti bancari.",
         "request": "Request activation",
-        "requestHint": "Saltalo: è per le aziende e richiede la verifica aziendale."
+        "requestHint": "Saltalo: è per le aziende e richiede la verifica aziendale.",
+        "refused": {
+          "title": "Enable Banking ha rifiutato questa applicazione. Di solito significa che:",
+          "unfinished": "L'attivazione non è ancora completata.",
+          "requested": "È stato scelto \"Request activation\" invece di \"Activate by linking accounts\".",
+          "linking": "Il collegamento del tuo conto bancario è ancora in corso presso la banca.",
+          "then": "Quando l'applicazione è attiva su Enable Banking, continua e incolla di nuovo l'ID."
+        }
       },
       "applicationId": {
         "title": "Incolla l'ID dell'applicazione",
         "label": "ID dell'applicazione",
         "hint": "Si trova in alto nella pagina dell'applicazione.",
+        "invalid": "Non sembra un ID dell'applicazione. Copialo dalla pagina dell'applicazione su Enable Banking.",
+        "notFound": {
+          "title": "Enable Banking non riconosce questo ID dell'applicazione con questo certificato. Controlla che:",
+          "id": "L'ID sia stato copiato dall'applicazione giusta.",
+          "certificate": "Il certificato registrato in quell'applicazione sia quello di questa configurazione. Puoi scaricarlo di nuovo qui sotto.",
+          "production": "Sia l'applicazione Production che hai attivato collegando i conti."
+        },
         "checking": "Verifica con Enable Banking in corso…",
         "revisit": "Vai al passaggio {step}: {title}"
       },

@@ -95,6 +95,14 @@ export function pendingCertificateExpiry(credential: EnableBankingCredential | u
   return credential?.pending?.expiresAt ?? null
 }
 
+/**
+ * The waiting key's certificate as the server keeps it, to copy or share again on coming back;
+ * null when none is waiting, or for a key made before the server kept its certificate.
+ */
+export function pendingCertificatePem(credential: EnableBankingCredential | undefined): string | null {
+  return credential?.pending?.certificatePem ?? null
+}
+
 export type EnableBankingControlPanelField = 'name' | 'description' | 'redirectUrl' | 'privacyUrl' | 'termsUrl'
 
 export type EnableBankingControlPanelValue = Readonly<{ field: EnableBankingControlPanelField; value: string }>
@@ -114,9 +122,15 @@ export function enableBankingControlPanelValues(setup: EnableBankingSetupValues 
   ]
 }
 
-/** Strips what a paste brings along (spaces, line breaks) from an application ID. */
-export function normalizeApplicationId(raw: string): string {
-  return raw.replace(/\s+/g, '')
+/** Enable Banking's application IDs are UUIDs; its Control Panel shows one beside a label. */
+const UUID_IN_TEXT = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
+
+/**
+ * The application ID in what the person pasted or typed: its first UUID, so what a paste brings
+ * along (a label, spaces, line breaks) is dropped. Null when there is none, and nothing is sent.
+ */
+export function extractApplicationId(raw: string): string | null {
+  return UUID_IN_TEXT.exec(raw)?.[0] ?? null
 }
 
 export type EnableBankingSetupFailureReason =
@@ -141,13 +155,18 @@ export type EnableBankingSetupFailure = Readonly<{
   revisit: EnableBankingSetupScreenStepId | null
 }>
 
-/** The API's codes (#695), each with its own reason and the step where the person fixes it. */
+/**
+ * The API's codes (#695), each with its own reason and the step where the person fixes it. An
+ * unknown application and a refusal are explained where they are fixed instead
+ * (`enableBankingSetupFailureLanding`); neither leads to creating another certificate, which
+ * would stop the one already uploaded from working.
+ */
 const BY_SERVER_CODE: Readonly<Record<string, EnableBankingSetupFailure>> = {
-  // A mistyped ID is fixed here; an application registered with another certificate, in step 2.
-  enable_banking_application_not_found: { reason: 'application-not-found', revisit: ENABLE_BANKING_SETUP_STEP.createApplication },
+  enable_banking_application_not_found: { reason: 'application-not-found', revisit: null },
+  // A Sandbox application: register a Production one (the same certificate does).
   enable_banking_application_sandbox: { reason: 'sandbox', revisit: ENABLE_BANKING_SETUP_STEP.createApplication },
   enable_banking_application_not_activated: { reason: 'not-activated', revisit: ENABLE_BANKING_SETUP_STEP.activate },
-  enable_banking_credential_refused: { reason: 'refused', revisit: ENABLE_BANKING_SETUP_STEP.createApplication },
+  enable_banking_credential_refused: { reason: 'refused', revisit: null },
   enable_banking_pending_credential_missing: { reason: 'pending-missing', revisit: ENABLE_BANKING_SETUP_STEP.createApplication },
   totp_required: { reason: 'totp-required', revisit: null },
   invalid_totp: { reason: 'invalid-totp', revisit: null },
@@ -169,6 +188,17 @@ export function classifyEnableBankingSetupFailure(error: unknown): EnableBanking
   if (error.status === 429) return failure('rate-limited')
   if ((error.status ?? 0) >= 500) return failure('unavailable')
   return failure('general')
+}
+
+/**
+ * The step the setup moves to by itself for a failure, with its explanation there: an unknown
+ * application stays on the application-ID step with what to check, the ID kept; a refusal goes
+ * to the activate step with its usual causes. Null for the others.
+ */
+export function enableBankingSetupFailureLanding(reason: EnableBankingSetupFailureReason): EnableBankingSetupScreenStepId | null {
+  if (reason === 'application-not-found') return ENABLE_BANKING_SETUP_STEP.applicationId
+  if (reason === 'refused') return ENABLE_BANKING_SETUP_STEP.activate
+  return null
 }
 
 /** The failure's own message, under `banking.keySetup.errors`. */

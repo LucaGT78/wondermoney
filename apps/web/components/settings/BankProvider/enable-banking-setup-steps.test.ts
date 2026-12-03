@@ -9,7 +9,9 @@ import type { EnableBankingCredentialResponse } from "@/lib/api/user/useEnableBa
 import {
   ENABLE_BANKING_SETUP_STEP as STEP,
   ENABLE_BANKING_SETUP_STEPS,
+  extractApplicationId,
   forgetRememberedStep,
+  landingStepForError,
   readRememberedStep,
   rememberStep,
   resolveResumeStep,
@@ -100,17 +102,38 @@ test("the remembered step is per person, ignores junk, and survives blocked stor
 });
 
 test.each([
-  ["enable_banking_application_not_activated", STEP.activate],
-  ["enable_banking_application_not_found", STEP.createApplication],
-  ["enable_banking_application_sandbox", STEP.createApplication],
-  ["enable_banking_pending_credential_missing", STEP.createApplication],
-  ["enable_banking_credential_refused", STEP.createApplication],
-  ["totp_required", null],
-  ["invalid_totp", null],
-  ["session_not_fresh", null],
-  ["something_else", null],
-])("%s points to step %s", (code, step) => {
-  assert.equal(revisitStepForError({ response: { data: { code } } }), step);
+  ["enable_banking_application_not_activated", STEP.activate, null],
+  ["enable_banking_application_not_found", null, null],
+  ["enable_banking_application_sandbox", STEP.createApplication, null],
+  ["enable_banking_pending_credential_missing", STEP.createApplication, null],
+  ["enable_banking_credential_refused", null, STEP.activate],
+  ["totp_required", null, null],
+  ["invalid_totp", null, null],
+  ["session_not_fresh", null, null],
+  ["something_else", null, null],
+])("%s points to step %s, and moves to step %s", (code, revisit, landing) => {
+  const error = { response: { data: { code } } };
+  assert.equal(revisitStepForError(error), revisit);
+  assert.equal(landingStepForError(error), landing);
+});
+
+test("neither an unknown application nor a refusal leads to creating a certificate", () => {
+  for (const code of ["enable_banking_application_not_found", "enable_banking_credential_refused"]) {
+    const error = { response: { data: { code } } };
+    assert.notEqual(revisitStepForError(error), STEP.createApplication);
+    assert.notEqual(landingStepForError(error), STEP.createApplication);
+  }
+});
+
+test.each([
+  ["the ID alone", "3fa85f64-5717-4562-b3fc-2c963f66afa6", "3fa85f64-5717-4562-b3fc-2c963f66afa6"],
+  ["the ID with its label and spaces", "Application ID\n  3FA85F64-5717-4562-B3FC-2C963F66AFA6  Copy", "3FA85F64-5717-4562-B3FC-2C963F66AFA6"],
+  ["the first of two IDs", "3fa85f64-5717-4562-b3fc-2c963f66afa6 6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab", "3fa85f64-5717-4562-b3fc-2c963f66afa6"],
+  ["no ID", "my bank app", null],
+  ["half an ID", "3fa85f64-5717-4562", null],
+  ["nothing", "", null],
+])("reads the application ID from %s", (_case, value, expected) => {
+  assert.equal(extractApplicationId(value), expected);
 });
 
 test("the steps are the ones analytics names, in the same order", () => {

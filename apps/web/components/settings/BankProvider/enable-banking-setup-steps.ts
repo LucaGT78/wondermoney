@@ -101,8 +101,10 @@ export function forgetRememberedStep(userId: string | undefined): void {
 
 /**
  * The step to go back to for an error from activating the application ID, or null when the fix
- * is on the application-ID step itself (a mistyped ID, the authenticator code) or nowhere in
- * the wizard (signing in again, trying later).
+ * is on the application-ID step itself (a mistyped ID, an application registered with another
+ * certificate, the authenticator code) or nowhere in the wizard (signing in again, trying later).
+ * A refusal is fixed by finishing the activation (`landingStepForError` goes there at once); no
+ * error that the certificate already uploaded can fix leads to creating another one.
  */
 export function revisitStepForError(
   error: unknown,
@@ -110,15 +112,40 @@ export function revisitStepForError(
   switch (getApiErrorCode(error)) {
     case API_ERROR_CODE.ENABLE_BANKING_APPLICATION_NOT_ACTIVATED:
       return ENABLE_BANKING_SETUP_STEP.activate;
-    // Registered with another certificate (or mistyped: the message says to check the ID).
-    case API_ERROR_CODE.ENABLE_BANKING_APPLICATION_NOT_FOUND:
+    // A Sandbox application: register a Production one (the same certificate does).
     case API_ERROR_CODE.ENABLE_BANKING_APPLICATION_SANDBOX:
+    // No pending key any more (lapsed or removed): only a new certificate helps.
     case API_ERROR_CODE.ENABLE_BANKING_PENDING_CREDENTIAL_MISSING:
-    case API_ERROR_CODE.ENABLE_BANKING_CREDENTIAL_REFUSED:
       return ENABLE_BANKING_SETUP_STEP.createApplication;
     default:
       return null;
   }
+}
+
+/**
+ * The step the wizard moves to by itself for an error from activating, with the error shown
+ * there: a refusal is explained on the activate step, where its usual causes are fixed. Null
+ * when it stays on the application-ID step.
+ */
+export function landingStepForError(
+  error: unknown,
+): EnableBankingSetupStep | null {
+  return getApiErrorCode(error) ===
+    API_ERROR_CODE.ENABLE_BANKING_CREDENTIAL_REFUSED
+    ? ENABLE_BANKING_SETUP_STEP.activate
+    : null;
+}
+
+/** Enable Banking's application IDs are UUIDs; its Control Panel shows one beside a label. */
+const UUID_IN_TEXT =
+  /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+/**
+ * The application ID in what the person pasted or typed: its first UUID, so the text a paste
+ * brings along is dropped. Null when there is none, and nothing is sent to the server.
+ */
+export function extractApplicationId(value: string): string | null {
+  return UUID_IN_TEXT.exec(value)?.[0] ?? null;
 }
 
 /** Whether the error asks for the authenticator code, so the wizard shows its field. */

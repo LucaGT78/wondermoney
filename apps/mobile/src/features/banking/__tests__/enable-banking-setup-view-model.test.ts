@@ -10,15 +10,17 @@ import {
   ENABLE_BANKING_SETUP_STEP,
   ENABLE_BANKING_SETUP_STEPS,
   enableBankingControlPanelValues,
+  enableBankingSetupFailureLanding,
   enableBankingSetupFailureMessageKey,
   enableBankingSetupStepNumber,
   type EnableBankingSetupFailureReason,
   failureAsksForCode,
   failureNeedsNewCertificate,
+  extractApplicationId,
   initialEnableBankingSetupStep,
   nextEnableBankingSetupStep,
-  normalizeApplicationId,
   pendingCertificateExpiry,
+  pendingCertificatePem,
   previousEnableBankingSetupStep,
   sessionTooOldForSetup,
 } from '../enable-banking-setup-view-model'
@@ -100,17 +102,32 @@ describe('Enable Banking setup steps', () => {
     ])
   })
 
-  it('drops what a paste brings along from an application ID', () => {
-    expect(normalizeApplicationId('  6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab\n')).toBe('6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab')
+  it.each([
+    ['the ID alone', '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab', '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab'],
+    ['the ID with spaces and a line break', '  6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab\n', '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab'],
+    ['the ID beside its label', 'Application ID: 6B1B3C2A-4E9D-4F2A-9C1B-1234567890AB (copy)', '6B1B3C2A-4E9D-4F2A-9C1B-1234567890AB'],
+    ['the first of two IDs', '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab 3fa85f64-5717-4562-b3fc-2c963f66afa6', '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab'],
+    ['no ID', 'My WonderMoney app', null],
+    ['half an ID', '6b1b3c2a-4e9d', null],
+  ])('reads the application ID from %s', (_case, raw, expected) => {
+    expect(extractApplicationId(raw)).toBe(expected)
+  })
+
+  it('hands out the waiting certificate the server keeps, and none without one', () => {
+    const certificatePem = '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n'
+    expect(pendingCertificatePem({ status: 'pending', pending: { certificatePem, expiresAt: '2026-12-03T10:00:00.000Z' } })).toBe(certificatePem)
+    expect(pendingCertificatePem({ status: 'pending', pending: { certificatePem: null, expiresAt: '2026-12-03T10:00:00.000Z' } })).toBeNull()
+    expect(pendingCertificatePem({ status: 'pending', pending: { expiresAt: '2026-12-03T10:00:00.000Z' } })).toBeNull()
+    expect(pendingCertificatePem(undefined)).toBeNull()
   })
 })
 
 describe('classifyEnableBankingSetupFailure', () => {
   it.each([
-    ['enable_banking_application_not_found', 400, 'application-not-found', 'create_application'],
+    ['enable_banking_application_not_found', 400, 'application-not-found', null],
     ['enable_banking_application_sandbox', 400, 'sandbox', 'create_application'],
     ['enable_banking_application_not_activated', 400, 'not-activated', 'activate'],
-    ['enable_banking_credential_refused', 400, 'refused', 'create_application'],
+    ['enable_banking_credential_refused', 400, 'refused', null],
     ['enable_banking_pending_credential_missing', 409, 'pending-missing', 'create_application'],
     ['totp_required', 403, 'totp-required', null],
     ['invalid_totp', 403, 'invalid-totp', null],
@@ -128,6 +145,18 @@ describe('classifyEnableBankingSetupFailure', () => {
     expect(classifyEnableBankingSetupFailure(new ApiError('network'))).toEqual({ reason: 'network', revisit: null })
     expect(classifyEnableBankingSetupFailure(new ApiError('auth-session', 401))).toEqual({ reason: 'general', revisit: null })
     expect(classifyEnableBankingSetupFailure(new Error('boom'))).toEqual({ reason: 'general', revisit: null })
+  })
+
+  it('explains an unknown application on the application-ID step and a refusal on the activate step, never at creating a certificate', () => {
+    expect(enableBankingSetupFailureLanding('application-not-found')).toBe('application_id')
+    expect(enableBankingSetupFailureLanding('refused')).toBe('activate')
+    expect(enableBankingSetupFailureLanding('sandbox')).toBeNull()
+    for (const code of ['enable_banking_application_not_found', 'enable_banking_credential_refused']) {
+      const failure = classifyEnableBankingSetupFailure(httpError(400, code))
+      expect(failure.revisit).not.toBe('create_application')
+      expect(enableBankingSetupFailureLanding(failure.reason)).not.toBe('create_application')
+      expect(failureNeedsNewCertificate(failure.reason)).toBe(false)
+    }
   })
 
   it('asks for the authenticator code only when the server did, and a new certificate only when the old one is gone', () => {
