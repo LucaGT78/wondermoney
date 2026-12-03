@@ -5,6 +5,7 @@ import { Budget } from '@entity/Budget';
 import { BudgetTemplateIncome } from '@entity/BudgetTemplateIncome';
 import type { Tenant } from '@entity/Tenant';
 import { Recurrency } from '@utils/budget';
+import { BadRequestError } from '@utils/errors';
 
 /**
  * An income as a client sends it, on a new budget or an existing one. `amount` is already the
@@ -34,22 +35,27 @@ export function newBudgetIncome(budget: Budget, input: BudgetIncomeInput): Budge
   return income;
 }
 
-/** Names compare without case or surrounding spaces: "Net Salary " is the same income as "net salary". */
-export const budgetIncomeNameKey = (name: string) => name.trim().toLocaleLowerCase();
+/** An income sent to an existing budget: added, or replacing the budget's income it names. */
+export interface AddedBudgetIncomeInput extends BudgetIncomeInput {
+  /** The budget's income this one replaces (`budgetTemplateIncomeKey`); without it, it is added. */
+  replaceIncomeKey?: number;
+}
 
 /**
  * Adds incomes to an existing budget the caller can see, and answers with all of the budget's
  * incomes afterwards, or null when there is no such budget (another household's, another
  * member's personal one, or a deleted one: the tenant filter hides them).
  *
- * An income named like one the budget already has replaces that income's amount and frequency
- * instead of adding a second one, so sending a recalculated salary again does not count it twice.
- * The budget keeps its own spelling of the name. The budget row is locked for the change, so two
- * requests adding the same name cannot both insert it.
+ * An income that names one of the budget's incomes (`replaceIncomeKey`) replaces that income's
+ * amount and frequency, and the budget keeps its name for it; any other is added as a new income,
+ * whatever its name, since a name says nothing across languages ("Salary", "Salário"). A key that
+ * is not one of this budget's incomes is refused (400), the same for another household's income as
+ * for one that does not exist, and nothing is changed. The budget row is locked for the change, so
+ * a save that waits for a deletion of the budget finds no budget.
  */
 export async function addIncomesToBudget(
   em: EntityManager,
-  input: { budgetKey: number; incomes: BudgetIncomeInput[]; tenant: Tenant },
+  input: { budgetKey: number; incomes: AddedBudgetIncomeInput[]; tenant: Tenant },
 ): Promise<BudgetTemplateIncome[] | null> {
   return em.transactional(async (tx) => {
     const budget = await tx.findOne(
@@ -60,22 +66,16 @@ export async function addIncomesToBudget(
     if (!budget) return null;
 
     const existing = await tx.find(BudgetTemplateIncome, { budgetKey: budget }, { orderBy: { budgetTemplateIncomeKey: 'asc' } });
-    const byName = new Map<string, BudgetTemplateIncome>();
-    for (const income of existing) {
-      const key = budgetIncomeNameKey(income.name);
-      if (!byName.has(key)) byName.set(key, income);
-    }
+    const byKey = new Map(existing.map((income) => [income.budgetTemplateIncomeKey, income]));
 
     for (const income of input.incomes) {
-      const key = budgetIncomeNameKey(income.name);
-      const match = byName.get(key);
-      if (match) {
-        setIncomeAmount(match, income);
-      } else {
-        const created = newBudgetIncome(budget, income);
-        tx.persist(created);
-        byName.set(key, created);
+      if (income.replaceIncomeKey === undefined) {
+        tx.persist(newBudgetIncome(budget, income));
+        continue;
       }
+      const replaced = byKey.get(income.replaceIncomeKey);
+      if (!replaced) throw new BadRequestError('replaceIncomeKey names no income of this budget');
+      setIncomeAmount(replaced, income);
     }
     await tx.flush();
 

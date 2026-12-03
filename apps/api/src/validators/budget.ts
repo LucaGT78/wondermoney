@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { budgetIncomeNameKey } from '@service/budget/budget-incomes';
 import { BUDGET_PERIOD_START_DAY_MAX, BUDGET_PERIOD_START_DAY_MIN } from '@service/budget/budget-period';
 import { BUDGET_VISIBILITIES } from '@service/budget/budget-visibility';
 import { parseMemberFilter } from '@service/household/member-attribution';
@@ -65,11 +64,16 @@ const budgetIncomeFields = z.object({
 
 const budgetIncomeSchema = budgetIncomeFields.refine(recurringIncomeNeedsRecurrency, recurringIncomeNeedsRecurrencyError);
 
-/** An income added to an existing budget: a positive amount in cents at most, in the budget's currency. */
+/**
+ * An income sent to an existing budget: a positive amount in cents at most, in the budget's
+ * currency, and the budget's income it replaces, if any.
+ */
 const addedBudgetIncomeSchema = budgetIncomeFields
   .extend({
     amount: z.number().positive().max(MAX_BUDGET_CATEGORY_AMOUNT, { error: budgetCategoryAmountErrorMessage }).multipleOf(0.01, { error: 'Amount must have at most 2 decimals' })
       .describe('The income\'s monthly equivalent in the budget\'s currency, positive and with at most 2 decimals: 2200 paid once a year is sent as 183.33. The budget adds these up as its monthly income.'),
+    replaceIncomeKey: z.number().int().positive().optional()
+      .describe('The `budgetTemplateIncomeKey` of the budget\'s income this one replaces: its amount and frequency change and it keeps its name. Without it, the income is added as a new one, whatever its name.'),
   })
   .refine(recurringIncomeNeedsRecurrency, recurringIncomeNeedsRecurrencyError);
 
@@ -197,9 +201,8 @@ export const removeCategoryFromBudgetRequestSchema = z.object({
 });
 
 /**
- * `POST /v1/budget/:budgetKey/incomes`: incomes to add to an existing budget. An income named like
- * one the budget has replaces it, so the names sent must differ from each other (case and
- * surrounding spaces aside).
+ * `POST /v1/budget/:budgetKey/incomes`: incomes to add to an existing budget, each added or
+ * replacing the budget's income it names. Two cannot replace the same income.
  */
 export const addBudgetIncomesRequestSchema = z.object({
   body: z.object({
@@ -207,7 +210,10 @@ export const addBudgetIncomesRequestSchema = z.object({
       .array(addedBudgetIncomeSchema)
       .min(1)
       .max(20)
-      .refine((incomes) => new Set(incomes.map((income) => budgetIncomeNameKey(income.name))).size === incomes.length, { error: 'Each income needs its own name' }),
+      .refine((incomes) => {
+        const replaced = incomes.flatMap((income) => (income.replaceIncomeKey === undefined ? [] : [income.replaceIncomeKey]));
+        return new Set(replaced).size === replaced.length;
+      }, { error: 'Two incomes cannot replace the same income' }),
   }),
   params: z.object({
     budgetKey: z.coerce.number().int().positive(),

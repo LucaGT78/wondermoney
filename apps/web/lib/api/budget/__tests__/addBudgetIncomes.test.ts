@@ -5,10 +5,9 @@ import { test } from "vitest";
 import {
   addBudgetIncomes,
   type BudgetAddIncomesClient,
-  budgetIncomeNameKey,
 } from "../useAddBudgetIncomes";
 
-test("incomes are added to the budget they name", async () => {
+test("incomes are sent to the budget they name, each with the income it replaces if any", async () => {
   const calls: { url: string; body: unknown }[] = [];
   const client = {
     post: async (url: string, body: unknown) => {
@@ -17,6 +16,13 @@ test("incomes are added to the budget they name", async () => {
     },
   } as unknown as BudgetAddIncomesClient;
   const incomes = [
+    {
+      amount: 1234.56,
+      isRecurrent: true,
+      name: "Net salary",
+      recurrency: "MONTHLY",
+      replaceIncomeKey: 3,
+    },
     {
       amount: 183.34,
       isRecurrent: true,
@@ -28,15 +34,4 @@ test("incomes are added to the budget they name", async () => {
   await addBudgetIncomes({ budgetKey: 7, incomes }, client);
 
   assert.deepEqual(calls, [{ url: "/v1/budget/7/incomes", body: { incomes } }]);
-});
-
-test("incomes are the same when their names differ only in case and surrounding spaces", () => {
-  assert.equal(
-    budgetIncomeNameKey(" Net Salary "),
-    budgetIncomeNameKey("net salary"),
-  );
-  assert.notEqual(
-    budgetIncomeNameKey("Net salary"),
-    budgetIncomeNameKey("Net salary 2"),
-  );
 });

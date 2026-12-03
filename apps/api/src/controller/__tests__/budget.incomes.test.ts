@@ -24,9 +24,9 @@ interface IncomesBody {
 /*
  * `POST /v1/budget/:budgetKey/incomes` adds incomes to a budget that already exists. Each income
  * is stored as the budget wizard stores it: its monthly equivalent, beside the frequency it is paid
- * at. An income named like one the budget already has replaces that one, so sending a recalculated
- * salary again does not count it twice. A budget the caller cannot see reads as missing, and a
- * viewer cannot change one.
+ * at. An income that names one of the budget's incomes (`replaceIncomeKey`) replaces that one, so a
+ * recalculated salary does not count twice; one that names none is added, whatever its name. A
+ * budget the caller cannot see reads as missing, and a viewer cannot change one.
  */
 describe('adding incomes to an existing budget', () => {
   const db = useTestDatabase();
@@ -110,21 +110,92 @@ describe('adding incomes to an existing budget', () => {
     expect(months.map((month) => month.income)).toEqual([2033.84, 2033.84, 2033.84]);
   });
 
-  it('replaces the amount and frequency of an income with the same name instead of adding a second one', async () => {
+  it('replaces the amount and frequency of the income it names, which keeps its name and key', async () => {
     const home = await seedHousehold(db.em());
     const budget = await budgetOf(home);
-    const existing = await addIncome(budget, { amount: 1500, name: 'Net Salary ', recurrency: Recurrency.MONTHLY_14 });
+    // The budget wizard's default income: a salary paid 14 times a year, stored as its monthly equivalent.
+    const wizardSalary = await addIncome(budget, { amount: 1750, name: 'Salary', recurrency: Recurrency.MONTHLY_14 });
     await addIncome(budget, { amount: 300, name: 'Rent from the flat' });
+
+    const response = await http.as(home.appuser).post(`/v1/budget/${budget.budgetKey}/incomes`).send({
+      incomes: [{ ...salary, replaceIncomeKey: wizardSalary.budgetTemplateIncomeKey }],
+    });
+
+    expect(response.status).toBe(200);
+    await expect(storedIncomes(budget.budgetKey)).resolves.toEqual([
+      { amount: 1850.5, name: 'Salary', recurrency: Recurrency.MONTHLY },
+      { amount: 300, name: 'Rent from the flat', recurrency: Recurrency.MONTHLY },
+    ]);
+    expect((response.body as IncomesBody).incomes[0]?.budgetTemplateIncomeKey).toBe(wizardSalary.budgetTemplateIncomeKey);
+  });
+
+  it('replaces one income and adds another in one request', async () => {
+    const home = await seedHousehold(db.em());
+    const budget = await budgetOf(home);
+    const wizardSalary = await addIncome(budget, { amount: 1750, name: 'Salário', recurrency: Recurrency.MONTHLY_14 });
+
+    const response = await http.as(home.appuser).post(`/v1/budget/${budget.budgetKey}/incomes`).send({
+      incomes: [
+        { ...salary, replaceIncomeKey: wizardSalary.budgetTemplateIncomeKey },
+        { amount: 183.34, isRecurrent: true, name: 'Holiday and Christmas allowances', recurrency: 'ANNUALLY' },
+      ],
+    });
+
+    expect(response.status).toBe(200);
+    await expect(storedIncomes(budget.budgetKey)).resolves.toEqual([
+      { amount: 1850.5, name: 'Salário', recurrency: Recurrency.MONTHLY },
+      { amount: 183.34, name: 'Holiday and Christmas allowances', recurrency: Recurrency.ANNUALLY },
+    ]);
+  });
+
+  it('adds an income that names none to replace, even beside one of the same name', async () => {
+    const home = await seedHousehold(db.em());
+    const budget = await budgetOf(home);
+    await addIncome(budget, { amount: 1500, name: 'Net salary' });
 
     const response = await http.as(home.appuser).post(`/v1/budget/${budget.budgetKey}/incomes`).send({ incomes: [salary] });
 
     expect(response.status).toBe(200);
     await expect(storedIncomes(budget.budgetKey)).resolves.toEqual([
-      // The budget keeps its own name for the income.
-      { amount: 1850.5, name: 'Net Salary ', recurrency: Recurrency.MONTHLY },
-      { amount: 300, name: 'Rent from the flat', recurrency: Recurrency.MONTHLY },
+      { amount: 1500, name: 'Net salary', recurrency: Recurrency.MONTHLY },
+      { amount: 1850.5, name: 'Net salary', recurrency: Recurrency.MONTHLY },
     ]);
-    expect((response.body as IncomesBody).incomes[0]?.budgetTemplateIncomeKey).toBe(existing.budgetTemplateIncomeKey);
+  });
+
+  it('answers 400 for an income of another of the household\'s budgets and changes neither budget', async () => {
+    const home = await seedHousehold(db.em());
+    const budget = await budgetOf(home);
+    const other = await budgetOf(home, 'Holidays');
+    const otherSalary = await addIncome(other, { amount: 1500, name: 'Salary' });
+
+    const response = await http.as(home.appuser).post(`/v1/budget/${budget.budgetKey}/incomes`).send({
+      incomes: [{ amount: 10, isRecurrent: false, name: 'Bonus' }, { ...salary, replaceIncomeKey: otherSalary.budgetTemplateIncomeKey }],
+    });
+
+    expect(response.status).toBe(400);
+    await expect(storedIncomes(budget.budgetKey)).resolves.toEqual([]);
+    await expect(storedIncomes(other.budgetKey)).resolves.toEqual([{ amount: 1500, name: 'Salary', recurrency: Recurrency.MONTHLY }]);
+  });
+
+  it('answers 400 for an income of another household\'s budget, as for one that does not exist, and leaves it as it was', async () => {
+    const ours = await seedHousehold(db.em());
+    const theirs = await seedHousehold(db.em());
+    const budget = await budgetOf(ours);
+    const theirSalary = await addIncome(await budgetOf(theirs, 'Theirs'), { amount: 900, name: 'Their salary' });
+
+    const named = await http.as(ours.appuser).post(`/v1/budget/${budget.budgetKey}/incomes`).send({
+      incomes: [{ ...salary, replaceIncomeKey: theirSalary.budgetTemplateIncomeKey }],
+    });
+    const missing = await http.as(ours.appuser).post(`/v1/budget/${budget.budgetKey}/incomes`).send({
+      incomes: [{ ...salary, replaceIncomeKey: theirSalary.budgetTemplateIncomeKey + 1000 }],
+    });
+
+    expect(named.status).toBe(400);
+    expect(named.body).toEqual(missing.body);
+    expect(JSON.stringify(named.body)).not.toContain('Their salary');
+    await expect(storedIncomes(budget.budgetKey)).resolves.toEqual([]);
+    const stored = await db.em().fork().findOneOrFail(BudgetTemplateIncome, { budgetTemplateIncomeKey: theirSalary.budgetTemplateIncomeKey }, { filters: false });
+    expect({ amount: stored.amount, name: stored.name }).toEqual({ amount: 900, name: 'Their salary' });
   });
 
   it('lets a member add incomes to a household budget', async () => {
@@ -201,7 +272,8 @@ describe('adding incomes to an existing budget', () => {
     ['a name over 100 characters', { incomes: [{ ...salary, name: 'x'.repeat(101) }] }],
     ['a recurring income without a frequency', { incomes: [{ amount: 10, isRecurrent: true, name: 'Net salary' }] }],
     ['an unknown frequency', { incomes: [{ ...salary, recurrency: 'WEEKLY' }] }],
-    ['two incomes with the same name', { incomes: [salary, { ...salary, name: ' net SALARY' }] }],
+    ['two incomes replacing the same one', { incomes: [{ ...salary, replaceIncomeKey: 1 }, { ...salary, name: 'Allowances', replaceIncomeKey: 1 }] }],
+    ['an income key that is not a positive whole number', { incomes: [{ ...salary, replaceIncomeKey: 1.5 }] }],
   ])('answers 400 for %s and stores nothing', async (_case, body) => {
     const home = await seedHousehold(db.em());
     const budget = await budgetOf(home);
@@ -222,11 +294,11 @@ describe('adding incomes to an existing budget', () => {
     await expect(storedIncomes(budget.budgetKey)).resolves.toEqual([{ amount, name: 'Net salary', recurrency: Recurrency.MONTHLY }]);
   });
 
-  it('lists a budget\'s incomes oldest first, so the first of two with one name is the one an added income replaces', async () => {
+  it('lists a budget\'s incomes oldest first, the order the calculator review offers them to replace', async () => {
     const home = await seedHousehold(db.em());
     const budget = await budgetOf(home);
     const first = await addIncome(budget, { amount: 1500, name: 'Net salary' });
-    const second = await addIncome(budget, { amount: 1600, name: 'net salary' });
+    const second = await addIncome(budget, { amount: 1600, name: 'Bonus' });
     // A changed row moves to the end of the table, where an unordered read would find it last.
     const em = db.em();
     const stored = await em.findOneOrFail(BudgetTemplateIncome, { budgetTemplateIncomeKey: first.budgetTemplateIncomeKey }, { filters: false });
@@ -234,16 +306,11 @@ describe('adding incomes to an existing budget', () => {
     await em.flush();
 
     const full = await http.as(home.appuser).get('/v1/budget/full');
-    const added = await http.as(home.appuser).post(`/v1/budget/${budget.budgetKey}/incomes`).send({ incomes: [salary] });
 
     expect(full.status).toBe(200);
     const listed = (full.body as { budgets: { budgetKey: number; incomes: { amount: number; budgetTemplateIncomeKey: number }[] }[] }).budgets
       .find((entry) => entry.budgetKey === budget.budgetKey)?.incomes;
     expect(listed?.map((income) => income.budgetTemplateIncomeKey)).toEqual([first.budgetTemplateIncomeKey, second.budgetTemplateIncomeKey]);
-    expect((added.body as IncomesBody).incomes.map(({ amount, budgetTemplateIncomeKey }) => [budgetTemplateIncomeKey, amount])).toEqual([
-      [first.budgetTemplateIncomeKey, 1850.5],
-      [second.budgetTemplateIncomeKey, 1600],
-    ]);
   });
 
   it('answers 400 for a budget key that is not a number', async () => {
@@ -256,23 +323,22 @@ describe('adding incomes to an existing budget', () => {
 });
 
 /*
- * Two saves of the same income at once (a double-clicked save, two tabs) leave one income, not
- * two: the budget row is locked while its incomes are matched by name, so the second save waits
- * for the first and then finds the income it added.
+ * A save that waits for the budget while it is being deleted adds nothing to it: the budget row is
+ * locked while its incomes change, so the save waits for the deletion and then finds no budget.
  */
-describe.runIf(process.env['TEST_POSTGRES_URL'])('adding an income while another save of it is under way', () => {
+describe.runIf(process.env['TEST_POSTGRES_URL'])('adding an income while the budget is being deleted', () => {
   const db = useTestDatabase({ postgresUrl: process.env['TEST_POSTGRES_URL'] });
 
-  it('waits for the other save and replaces its income instead of adding a second', async () => {
+  it('waits for the deletion and adds nothing to the deleted budget', async () => {
     const home = await seedHousehold(db.em());
     const { budget } = await addBudget(db.em(), home, { lines: [{ amount: 100, name: 'Groceries', year: new Date().getFullYear() }] });
 
-    // The other save holds the budget and has added its income, not yet committed.
-    const other = db.em();
-    await other.begin();
-    await other.findOneOrFail(Budget, { budgetKey: budget.budgetKey }, { filters: false, lockMode: LockMode.PESSIMISTIC_WRITE });
-    other.create(BudgetTemplateIncome, { amount: 1500, budgetKey: budget, name: 'Net salary', recurrency: Recurrency.MONTHLY }, { partial: true });
-    await other.flush();
+    // The deletion holds the budget row and has marked it deleted, not yet committed.
+    const deleting = db.em();
+    await deleting.begin();
+    const held = await deleting.findOneOrFail(Budget, { budgetKey: budget.budgetKey }, { filters: false, lockMode: LockMode.PESSIMISTIC_WRITE });
+    held.deletedAt = new Date();
+    await deleting.flush();
 
     const adding = addIncomesToBudget(db.em(), {
       budgetKey: budget.budgetKey,
@@ -280,10 +346,10 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('adding an income while another
       tenant: home.tenant,
     });
     await sleep(300);
-    await other.commit();
-    await adding;
+    await deleting.commit();
 
+    await expect(adding).resolves.toBeNull();
     const rows = await db.em().find(BudgetTemplateIncome, { budgetKey: { budgetKey: budget.budgetKey } }, { filters: false });
-    expect(rows.map((row) => ({ amount: row.amount, name: row.name }))).toEqual([{ amount: 1850.5, name: 'Net salary' }]);
+    expect(rows).toEqual([]);
   });
 });
