@@ -47,17 +47,62 @@ const open = <T extends z.ZodRawShape>(name: string, shape: T) =>
 const nullableString = z.string().nullable();
 const nullableNumber = z.number().nullable();
 
+/**
+ * An object with at least these fields. For a stored row a response passes through as the
+ * database holds it, whose other columns are not part of the contract.
+ */
+const atLeast = <T extends z.ZodRawShape>(shape: T) => z.intersection(z.object(shape), z.record(z.string(), z.unknown()));
+
+/**
+ * A reference inside a stored row: the referenced row's key, or that row itself (at least its key)
+ * when the request had loaded it. Read the referenced row from its own route instead.
+ */
+const rowReference = (key: string) =>
+  z.union([id, atLeast({ [key]: id })]).openapi({ description: `The referenced row's \`${key}\`, or the row itself when the server had loaded it; only its key is stable.` });
+
 export const tagSchema = open('Tag', {
+  color: z.string(),
   name: z.string(),
   tagKey: id,
 });
 
+/** A category as `GET /v1/category` lists it: built-in (system) or the household's own. */
 export const categorySchema = open('Category', {
+  bgColor: z.string(),
   categoryKey: id,
-  color: nullableString,
-  isIncome: z.boolean().optional(),
+  countsAsSpending: z.boolean().openapi({ description: 'The household\u2019s value: whether money out in this category counts as spending.' }),
+  icon: nullableString,
+  isSystemCategory: z.boolean(),
   name: z.string(),
-  parentCategoryKey: nullableNumber,
+  textColor: z.string(),
+});
+
+/** A top-level category with its children, as `GET /v1/category` answers it. */
+export const categoryWithChildrenSchema = categorySchema.extend({
+  childCategory: z.array(categorySchema),
+}).openapi('CategoryWithChildren');
+
+/** The category a create or an update answers. */
+export const savedCategorySchema = open('SavedCategory', {
+  bgColor: z.string(),
+  categoryKey: id,
+  countsAsSpending: z.boolean(),
+  icon: nullableString.optional().openapi({ description: 'Absent when a category is created without one.' }),
+  name: z.string(),
+});
+
+/** A category as `GET /v1/configs` lists it, without the household's "counts as spending". */
+const configCategoryShape = {
+  bgColor: z.string(),
+  categoryKey: id,
+  icon: nullableString,
+  isSystemCategory: z.boolean(),
+  name: z.string(),
+  textColor: z.string(),
+};
+export const configCategorySchema = open('ConfigCategory', {
+  ...configCategoryShape,
+  childCategory: z.array(open('ConfigChildCategory', configCategoryShape)),
 });
 
 /** Whose money a row is, for reporting and the member filter: a member's key and name, both null for Shared. */
@@ -151,12 +196,26 @@ export const financialInstitutionSchema = open('FinancialInstitution', {
   name: z.string(),
 });
 
+/** A category as a split line, and the transaction it belongs to, carry it. */
+export const splitLineCategorySchema = open('SplitLineCategory', {
+  bgColor: z.string(),
+  categoryKey: id,
+  icon: nullableString,
+  isSystemCategory: z.boolean(),
+  name: z.string(),
+  parentCategory: atLeast({ categoryKey: id }).nullable().openapi({ description: 'The parent category, null for a top-level one. Only its `categoryKey` is stable: the whole category row comes along when the server had it loaded.' }),
+  textColor: z.string(),
+});
+
+/** One line of a split transaction. */
 export const transactionSplitSchema = open('TransactionSplit', {
-  amount: money,
-  categoryKey: nullableNumber,
-  expenseGroupMember: z.object({ expenseGroupKey: id, expenseGroupMemberKey: id, isHouseholdMember: z.boolean(), name: z.string() }).nullable().optional().openapi({ description: 'The person whose share this line is, for a transaction shared in an expense group.' }),
-  description: nullableString,
-  splitKey: id,
+  amount: money.openapi({ description: 'Signed, in the transaction\u2019s settlement currency.' }),
+  appuserAmount: nullableNumber.openapi({ description: 'The line\u2019s share of the transaction\u2019s amount in its owner\u2019s currency; null when that has none.' }),
+  category: splitLineCategorySchema.nullable(),
+  expenseGroupMember: z.object({ expenseGroupKey: id, expenseGroupMemberKey: id, isHouseholdMember: z.boolean(), name: z.string() }).nullable().openapi({ description: 'The person whose share this line is, for a transaction shared in an expense group.' }),
+  notes: nullableString,
+  position: z.number().int(),
+  transactionSplitKey: id,
 });
 
 export const expenseGroupMemberSchema = open('ExpenseGroupMember', {
@@ -278,32 +337,104 @@ export const reimbursementSuggestionSchema = linkedTransactionSchema.extend({
   remainingAmount: money,
 }).openapi('ReimbursementSuggestion');
 
+const currencyCodeSchema = z.object({ code: z.string() });
+
+/** A transaction's category as a list row carries it. */
+export const transactionCategorySchema = open('TransactionCategory', {
+  bgColor: z.string(),
+  categoryKey: id,
+  countsAsSpending: z.boolean().openapi({ description: 'The household\u2019s value, the parent\u2019s included.' }),
+  icon: nullableString,
+  isSystemCategory: z.boolean(),
+  name: z.string(),
+  parentCategory: id.optional().openapi({ description: 'The parent category\u2019s key; absent for a top-level category.' }),
+  textColor: z.string(),
+});
+
+const transactionAttributionSchema = z
+  .object({ ...attributionFields, overridden: z.boolean().openapi({ description: 'True when the transaction sets its own attribution ("Spent by"); false when it follows its account.' }) })
+  .openapi('TransactionAttribution');
+
+const transferDestinationSchema = z
+  .object({ key: id, name: z.string(), type: z.enum(['account', 'portfolio', 'goal']) })
+  .nullable()
+  .openapi('TransferDestination', { description: 'Where an outgoing transfer went, when the person said so; null otherwise.' });
+
+/** The `fxStatus` of a stored conversion into the owner's currency. */
+const fxStatusSchema = z.enum(['exact', 'missing', 'provisional']);
+
+/**
+ * One row of the transaction list (`GET /v1/account/transaction`, `GET /v1/account/{accountId}/transaction`).
+ *
+ * A manual account with no transaction yet shows as one opening-balance row: its `transactionKey`
+ * is the account's key negated, it has no `transactionTypeKey`, merchant or categorization, and
+ * its `accountKey.accountFinancialInstitutionKey` is null rather than absent.
+ */
 export const transactionSchema = open('Transaction', {
-  accountKey: z.union([id, z.object({ accountKey: id })]).optional(),
-  amount: money,
-  attribution: z
-    .object({ ...attributionFields, overridden: z.boolean().openapi({ description: 'True when the transaction sets its own attribution ("Spent by"); false when it follows its account.' }) })
-    .optional(),
-  categoryKey: nullableNumber,
-  currencyKey: z.object({ code: z.string() }).optional(),
+  accountKey: z.object({
+    accountFinancialInstitutionKey: z.object({ logoUrl: nullableString }).nullable().optional().openapi({ description: 'The bank\u2019s logo; absent for an account with no bank, null on an opening-balance row.' }),
+    accountKey: id,
+    accountName: nullableString,
+    currencyKey: currencyCodeSchema,
+  }),
+  appuserCurrencyBalance: nullableNumber.openapi({ description: 'The running balance after this row, in its owner\u2019s currency.' }),
+  appuserCurrencyKey: currencyCodeSchema.optional().openapi({ description: 'The owner\u2019s currency.' }),
+  appuserSettlementAmount: nullableNumber.openapi({ description: 'The amount in its owner\u2019s currency; null when no rate converted it.' }),
+  appuserTransactionCategories: z.array(transactionCategorySchema).openapi({ description: 'The category, as a list of at most one. A split row carries its largest line\u2019s; show `splits` instead.' }),
+  attachmentCount: z.number().int(),
+  attribution: transactionAttributionSchema,
+  balance: nullableNumber.openapi({ description: 'The running balance after this row, in the account\u2019s currency.' }),
+  bankSynced: z.boolean().openapi({ description: 'The bank sent it, so it cannot be deleted.' }),
+  categorizationConfidence: z.enum(['high', 'low', 'medium', 'none']).nullable().optional(),
+  categorizationReason: nullableString.optional(),
+  dateEditable: z.boolean(),
   description: nullableString,
+  descriptionDirty: nullableString.openapi({ description: 'The description as the bank sent it.' }),
+  editedSettlementAmount: nullableNumber.optional().openapi({ description: 'The person\u2019s edit of the amount, null when unedited.' }),
+  fxRateDate: nullableString.openapi({ description: 'For a `provisional` conversion, the day (`YYYY-MM-DD`) of the old rate it used; null otherwise.' }),
+  fxStatus: fxStatusSchema.nullable().openapi({ description: 'How `appuserSettlementAmount` was converted: `missing` has no converted amount (show the original), `provisional` used an old rate. Null for a legacy row.' }),
+  hidden: z.boolean(),
   /** The installment a posted transaction pays: `installmentNumber` of `installmentCount`, shown as "3/12". */
-  installment: z.looseObject({ installmentCount: z.number().int(), installmentNumber: z.number().int(), installmentPlanKey: id }).nullable().optional(),
-  notes: nullableString,
-  settlementAmount: nullableNumber,
-  reimbursements: z.array(reimbursementLinkSchema).optional(),
-  splits: z.array(transactionSplitSchema).optional(),
-  status: z.string().optional(),
-  tags: z.array(tagSchema).optional(),
-  transactionDate: date,
-  transactionKey: id,
-  transactionMerchantKey: transactionMerchantSchema.optional(),
-  transactionType: z.string().optional(),
-  transferDestination: z.record(z.string(), z.unknown()).nullable().optional(),
+  installment: z.object({ installmentCount: z.number().int(), installmentNumber: z.number().int(), installmentPlanKey: id }).nullable(),
+  loanRepayment: z.object({
+    feeAmount: money,
+    interestAmount: money,
+    loanKey: id,
+    loanKeys: z.array(id),
+    loanName: z.string(),
+    principalAmount: money,
+    spendingAmount: money.openapi({ description: 'Interest plus fees: the part that counts as spending.' }),
+  }).optional().openapi({ description: 'How the payment splits between the loans it repays; absent when it repays none.' }),
+  recurringSeries: z.object({
+    amountType: z.enum(['fixed', 'variable']),
+    displayName: z.string(),
+    recurringSeriesKey: id,
+    status: z.enum(['candidate', 'confirmed', 'dismissed', 'ended', 'paused']),
+    type: z.enum(['bill', 'subscription']),
+  }).nullable(),
+  reimbursements: z.array(reimbursementLinkSchema),
+  reviewed: z.boolean(),
+  settlementAmount: nullableNumber.openapi({ description: 'Signed, in the settlement currency; the person\u2019s edit when there is one.' }),
+  settlementCurrencyKey: currencyCodeSchema.optional(),
+  splits: z.array(transactionSplitSchema).openapi({ description: 'The lines of a split transaction; empty when it is not split.' }),
+  tags: z.array(tagSchema),
+  transactionDate: dateTime.nullable(),
+  transactionKey: id.openapi({ description: 'Negative on an opening-balance row: the account\u2019s key, negated.' }),
+  transactionMerchantKey: transactionMerchantSchema.optional().openapi({ description: 'The merchant; absent without one.' }),
+  transactionTypeKey: z.object({ name: z.string() }).optional().openapi({ description: 'The transaction type; absent on an opening-balance row.' }),
+  transferDestination: transferDestinationSchema,
+});
+
+/** How complete a total in the reader's currency is: rows no rate converted are left out and counted. */
+export const reportCompletenessSchema = open('ReportCompleteness', {
+  currencyCode: z.string(),
+  isComplete: z.boolean(),
+  unconvertedCurrencies: z.array(z.string()).optional(),
+  unconvertedTransactions: z.number().int(),
 });
 
 export const transactionPageSchema = open('TransactionPage', {
-  completeness: z.record(z.string(), z.unknown()).nullable(),
+  completeness: reportCompletenessSchema.nullable().openapi({ description: 'The first page\u2019s; null on later pages.' }),
   hasMore: z.boolean(),
   limit: z.number().int(),
   moneyIn: nullableNumber,
@@ -314,12 +445,94 @@ export const transactionPageSchema = open('TransactionPage', {
   transactions: z.array(transactionSchema),
 });
 
+/**
+ * The transaction `PATCH /v1/account/transaction/{transactionId}` answers. It is not a list row:
+ * read the row from `GET /v1/account/transaction` for its splits, tags and the rest.
+ */
+export const updatedTransactionSchema = open('UpdatedTransaction', {
+  accountKey: z.object({ accountKey: id, accountName: nullableString }).optional(),
+  appuserCurrencyBalance: nullableNumber,
+  appuserCurrencyKey: currencyCodeSchema.optional(),
+  appuserSettlementAmount: nullableNumber,
+  appuserTransactionCategories: z.array(open('TransactionCategoryAssignment', {
+    appuserKey: rowReference('appuserKey'),
+    appuserTransactionCategoryKey: id,
+    categoryKey: rowReference('categoryKey'),
+    createdAt: dateTime,
+    deletedAt: dateTime.nullable(),
+    source: z.string(),
+    transactionKey: rowReference('transactionKey'),
+    updatedAt: dateTime,
+  })).openapi({ description: 'The stored category assignment, at most one. Only `categoryKey`\u2019s key is stable: read the category from `GET /v1/category`.' }),
+  attribution: transactionAttributionSchema,
+  balance: nullableNumber,
+  description: nullableString,
+  descriptionDirty: nullableString,
+  hidden: z.boolean(),
+  notes: nullableString,
+  reviewed: z.boolean(),
+  settlementAmount: nullableNumber,
+  settlementCurrencyKey: currencyCodeSchema.optional(),
+  statementDateOverride: dateTime.nullable(),
+  transactionDate: dateTime.nullable(),
+  transactionKey: id,
+  transactionMerchantKey: transactionMerchantSchema.optional(),
+  transactionTypeKey: z.object({ name: z.string() }).optional(),
+  transferDestination: transferDestinationSchema,
+});
+
+/** The transaction `PUT /v1/account/transaction/{transactionId}/splits` answers: its amounts, category and lines. */
+export const splitTransactionSchema = open('SplitTransaction', {
+  appuserSettlementAmount: nullableNumber,
+  appuserTransactionCategories: z.array(splitLineCategorySchema).openapi({ description: 'The largest line\u2019s category, as a list of at most one.' }),
+  fxStatus: fxStatusSchema.nullable(),
+  reviewed: z.boolean(),
+  settlementAmount: nullableNumber.openapi({ description: 'The amount the lines add up to: the person\u2019s edit when there is one.' }),
+  splits: z.array(transactionSplitSchema),
+  transactionKey: id,
+});
+
+/** One of the newest rows `GET /v1/account/{accountId}/recent-transactions` answers, with no keys. */
+export const recentTransactionSchema = open('RecentTransaction', {
+  amount: nullableNumber.openapi({ description: 'Signed, in `currencyCode`; the person\u2019s edit when there is one.' }),
+  category: z.object({ bgColor: nullableString, icon: nullableString, textColor: nullableString }).nullable().optional().openapi({ description: 'The category\u2019s icon and colours; null when uncategorized, absent on an opening-balance row.' }),
+  currencyCode: nullableString,
+  displayName: nullableString.openapi({ description: 'The merchant, else the cleaned description.' }),
+  entryType: z.enum(['persisted_transaction', 'synthetic_initial_balance']).openapi({ description: '`synthetic_initial_balance` is the one row of a manual account with no transaction yet, carrying its balance.' }),
+  occurredAt: dateTime.nullable(),
+  transfer: z.boolean().optional().openapi({ description: 'One side of a transfer between two accounts; absent on an opening-balance row.' }),
+});
+
+const categorySpendingFields = {
+  amount: money.openapi({ description: 'Money out, positive, in `currency`.' }),
+  bgColor: z.string(),
+  categoryKey: id.openapi({ description: '-1 for uncategorized spending.' }),
+  currency: z.string().optional().openapi({ description: 'The reader\u2019s currency code.' }),
+  icon: nullableString.optional(),
+  isSystemCategory: z.boolean(),
+  name: z.string(),
+  numTransactions: z.number().int(),
+  textColor: z.string(),
+};
+
+/** Spending per top-level category, each with its children's share. */
+export const categorySpendingSchema = open('CategorySpending', {
+  categorySpending: z.array(open('CategorySpendingEntry', {
+    ...categorySpendingFields,
+    childCategories: z.array(open('CategorySpendingChild', categorySpendingFields)),
+  })).openapi({ description: 'Largest first, at most `limit`.' }),
+  completeness: reportCompletenessSchema,
+});
+
 export const transactionHistoryEntrySchema = open('TransactionHistoryEntry', {
+  actorAppuserKey: z.object({ appuserKey: id }).optional().openapi({ description: 'The member who made the change; absent for a system change.' }),
   actorType: z.string(),
-  changes: z.record(z.string(), z.unknown()),
+  changes: z.record(z.string(), z.unknown()).nullable().openapi({ description: 'Each changed field as `{ from, to }`.' }),
   createdAt: dateTime,
   eventType: z.string(),
+  rules: z.array(z.object({ name: z.string(), ruleKey: id })).optional().openapi({ description: 'The rules that made the change, when a rule did and still exists by that key.' }),
   source: z.string(),
+  transactionAuditLogKey: id,
 });
 
 export const transactionReviewSummarySchema = open('TransactionReviewSummary', {
@@ -329,11 +542,12 @@ export const transactionReviewSummarySchema = open('TransactionReviewSummary', {
 });
 
 export const attachmentSchema = open('Attachment', {
-  attachmentId: id,
   contentType: z.string(),
   createdAt: dateTime,
   fileName: z.string(),
-  size: z.number().int(),
+  sizeBytes: z.number().int(),
+  transactionAttachmentKey: id,
+  url: z.string().openapi({ description: 'A short-lived link to view the file.' }),
 });
 
 export const metricsSchema = open('Metrics', {
@@ -425,18 +639,167 @@ export const budgetCreatedSchema = open('BudgetCreated', {
   budgetKey: id.describe('The new budget. Read it with `GET /v1/budget/{budgetKey}`.'),
 });
 
+const goalStatusSchema = z.enum(['active', 'archived', 'completed', 'paused']);
+const goalTypeSchema = z.enum(['debt_paydown', 'save_up']);
+
+/** A goal as `GET /v1/goals` and `GET /v1/goals/{goalKey}` answer it. */
 export const goalSchema = open('Goal', {
-  accounts: z.array(z.record(z.string(), z.unknown())).optional(),
-  currentAmount: nullableNumber,
+  accountLinks: z.array(z.object({ accountKey: z.object({ accountKey: id, accountName: nullableString }), goalAccountLinkKey: id })).openapi({ description: 'The accounts linked to the goal, for display: a link reserves no balance.' }),
+  annualInterestRateBps: nullableNumber.openapi({ description: 'A debt\u2019s annual interest rate in basis points (19.99% is 1999).' }),
+  currencyCode: z.string(),
+  currentBalance: nullableNumber.openapi({ description: 'A debt\u2019s outstanding balance, as the person last entered it.' }),
+  description: nullableString,
+  extraPayment: nullableNumber.openapi({ description: 'A debt\u2019s extra monthly payment on top of the minimum.' }),
   goalKey: id,
+  loanKey: nullableNumber.openapi({ description: 'The loan a debt goal follows, if any.' }),
+  minimumPayment: nullableNumber,
+  monthlyContributionTarget: nullableNumber,
   name: z.string(),
-  status: z.string().optional(),
-  targetAmount: nullableNumber,
-  targetDate: nullableString,
+  priority: z.number().int().openapi({ description: '0 (low) to 2 (high).' }),
+  status: goalStatusSchema,
+  targetAmount: money.openapi({ description: 'For a debt, the balance to pay off.' }),
+  targetDate: dateTime.nullable(),
+  type: goalTypeSchema,
+});
+
+/** Where a goal stands: its money, its progress, and for a debt its payoff projection. */
+export const goalSummarySchema = open('GoalSummary', {
+  assignedThisMonth: money,
+  availableAmount: money.openapi({ description: 'The money the goal holds now.' }),
+  debtProjection: z.object({
+    currentBalance: money,
+    monthlyPayment: money,
+    months: nullableNumber.openapi({ description: 'Months to pay it off; null when the payment never does.' }),
+    originalBalance: money,
+    paidOffAmount: money,
+    payoffDate: date.nullable(),
+    paysOff: z.boolean(),
+    progressPercentage: z.number(),
+    totalInterest: money,
+  }).optional().openapi({ description: 'A debt goal\u2019s payoff projection; absent for a savings goal.' }),
+  fundedHistorically: money,
+  monthlyShortfall: nullableNumber,
+  progressPercentage: z.number(),
+  remainingToTarget: money,
+  requiredMonthlyContribution: nullableNumber.openapi({ description: 'The monthly target, else what reaching the target by its date takes; null with neither.' }),
+  spentAmount: money,
+  status: z.enum(['behind', 'funded', 'on_track', 'paused']),
+});
+
+/** A goal in `GET /v1/goals`, with its summary. */
+export const goalWithSummarySchema = goalSchema.extend({ summary: goalSummarySchema }).openapi('GoalWithSummary');
+
+/**
+ * The stored goal row the goal writes answer (create, update, restore, assign, move out). It is
+ * not the goal `GET /v1/goals/{goalKey}` answers: its references may be keys or whole rows,
+ * fields the request left unset may be absent, and the related rows it happens to carry are not
+ * part of the contract. Read the goal from `GET /v1/goals/{goalKey}`.
+ */
+export const goalRecordSchema = open('GoalRecord', {
+  accountLinks: z.array(z.record(z.string(), z.unknown())).optional(),
+  activities: z.array(z.record(z.string(), z.unknown())).optional(),
+  annualInterestRateBps: nullableNumber.optional(),
+  appuserKey: rowReference('appuserKey'),
+  archivedAt: dateTime.nullable().optional(),
+  completedAt: dateTime.nullable().optional(),
+  createdAt: dateTime,
+  currencyKey: rowReference('currencyKey'),
+  currentBalance: nullableNumber.optional(),
+  deletedAt: dateTime.nullable().optional(),
+  description: nullableString.optional(),
+  extraPayment: nullableNumber.optional(),
+  goalKey: id,
+  icon: nullableString.optional(),
+  loanKey: rowReference('loanKey').nullable().optional(),
+  minimumPayment: nullableNumber.optional(),
+  monthlyContributionTarget: nullableNumber.optional(),
+  name: z.string(),
+  priority: z.number().int(),
+  status: goalStatusSchema,
+  targetAmount: money,
+  targetDate: dateTime.nullable().optional(),
+  tenantKey: rowReference('tenantKey'),
+  transactionFundings: z.array(z.record(z.string(), z.unknown())).optional(),
+  type: goalTypeSchema,
+  updatedAt: dateTime,
+});
+
+/** The stored row of money a goal paid toward a transaction. */
+export const goalFundingRecordSchema = open('GoalFundingRecord', {
+  amount: money,
+  createdAt: dateTime,
+  currencyKey: rowReference('currencyKey'),
+  deletedAt: dateTime.nullable().optional(),
+  fundingType: z.enum(['funded_expense']),
+  goalKey: rowReference('goalKey'),
+  goalTransactionFundingKey: id,
+  reversedAt: dateTime.nullable().optional(),
+  tenantKey: rowReference('tenantKey'),
+  transactionKey: rowReference('transactionKey'),
+  updatedAt: dateTime,
+});
+
+/** The stored row linking an account to a goal. */
+export const goalAccountLinkRecordSchema = open('GoalAccountLinkRecord', {
+  accountKey: rowReference('accountKey'),
+  createdAt: dateTime,
+  deletedAt: dateTime.nullable().optional(),
+  goalAccountLinkKey: id,
+  goalKey: rowReference('goalKey'),
+  tenantKey: rowReference('tenantKey'),
+  updatedAt: dateTime,
+});
+
+/** One stored entry of a goal's activity. */
+export const goalActivityEntrySchema = open('GoalActivityEntry', {
+  amount: nullableNumber.openapi({ description: 'Positive; null for an entry that moves no money.' }),
+  appuserKey: rowReference('appuserKey'),
+  categoryKey: rowReference('categoryKey').nullable(),
+  createdAt: dateTime,
+  createdByAppuserKey: rowReference('appuserKey').nullable(),
+  currencyKey: rowReference('currencyKey').nullable(),
+  deletedAt: dateTime.nullable(),
+  destinationKey: nullableNumber,
+  destinationType: nullableString,
+  goalActivityKey: id,
+  goalKey: rowReference('goalKey'),
+  note: nullableString,
+  occurredAt: dateTime,
+  sourceKey: nullableNumber,
+  sourceType: nullableString,
+  tenantKey: rowReference('tenantKey'),
+  transactionExpired: z.boolean().openapi({ description: 'On a `spent_from_goal` entry: the transaction has since expired (the bank retracted it) while the goal still pays for it.' }),
+  transactionKey: rowReference('transactionKey').nullable(),
+  type: z.enum(['archived', 'assigned', 'completed', 'goal_created', 'goal_updated', 'manual_adjustment', 'moved_in', 'moved_out', 'paused', 'resumed', 'spent_from_goal', 'transaction_funding_reversed']),
+  updatedAt: dateTime,
 });
 
 export const goalActivitySchema = open('GoalActivity', {
-  activity: z.array(z.record(z.string(), z.unknown())),
+  activities: z.array(goalActivityEntrySchema).openapi({ description: 'Newest first.' }),
+  limit: z.number().int(),
+  offset: z.number().int(),
+  total: z.number().int(),
+});
+
+/** What assigning money to a goal, or moving it out, answers. */
+export const goalMoneyMovedSchema = open('GoalMoneyMoved', {
+  goal: goalRecordSchema,
+  summary: goalSummarySchema,
+});
+
+const debtStrategyResultSchema = z.object({
+  months: z.number().int(),
+  order: z.array(id).openapi({ description: 'Goal keys, in the order the strategy pays them off.' }),
+  perDebt: z.array(z.object({ id, months: nullableNumber, totalInterest: money })),
+  totalInterest: money,
+}).nullable().openapi('DebtStrategyResult');
+
+/** Avalanche (highest rate first) against snowball (lowest balance first), over the active debt goals. */
+export const debtStrategySchema = open('DebtStrategy', {
+  avalanche: debtStrategyResultSchema,
+  debts: z.array(z.object({ annualInterestRateBps: z.number().int(), balance: money, id: id.openapi({ description: 'The goal\u2019s key.' }), minimumPayment: money, name: z.string() })).openapi({ description: 'The active debt goals with a balance and a minimum payment; both results are null without any.' }),
+  extraBudget: money.openapi({ description: 'The debt goals\u2019 extra payments, added up and shared between them.' }),
+  snowball: debtStrategyResultSchema,
 });
 
 export const ruleSchema = open('Rule', {
@@ -761,7 +1124,7 @@ export const spendingVsNormalCompletenessSchema = open('SpendingVsNormalComplete
 
 export const configSchema = open('Config', {
   brokers: z.array(z.record(z.string(), z.unknown())),
-  categories: z.array(categorySchema),
+  categories: z.array(configCategorySchema),
   currencies: z.array(currencySchema),
   fileStorage: z.boolean(),
   financialInstitutions: z.array(financialInstitutionSchema),
@@ -945,6 +1308,32 @@ export const installmentSuggestionSchema = open('InstallmentSuggestion', {
     transactionKey: id,
   })),
 });
+/** A transaction that could be a loan's repayment, scored, with how it would split. */
+export const loanRepaymentCandidateSchema = open('LoanRepaymentCandidate', {
+  amount: money.openapi({ description: 'The payment, positive.' }),
+  candidateScore: z.number(),
+  confidence: z.enum(['HIGH', 'LOW', 'MEDIUM']),
+  outstandingPrincipal: money,
+  reasons: z.array(z.string()),
+  suggestedAllocation: z.object({
+    feeAmount: money,
+    interestAmount: money,
+    needsReview: z.boolean(),
+    negativeAmortization: z.boolean(),
+    principalAmount: money,
+    totalPaymentAmount: money,
+  }),
+  transaction: z.object({
+    accountName: nullableString,
+    currencyCode: nullableString,
+    description: nullableString,
+    merchantName: z.string().optional().openapi({ description: 'Absent without a merchant.' }),
+    settlementAmount: nullableNumber,
+    transactionDate: dateTime.nullable(),
+    transactionKey: id,
+  }),
+});
+
 export const imageFileSchema = z.string().openapi('ImageFile', { description: 'An image file', format: 'binary' });
 
 /** Response for a list endpoint: `{ [key]: Item[] }` plus any other fields. */
