@@ -108,3 +108,15 @@ export function cavNet({ days, annualKwh, reduced }: { days: number; annualKwh: 
 
 /** Imposto Especial de Consumo, before its 23% VAT; social-tariff customers are exempt. */
 export const iecNet = (kwh: number, exempt = false) => (exempt ? 0 : kwh * ERSE_TARIFFS.iecPerKwh);
+
+/**
+ * ERSE's regulated simple-rate energy price (data/erseTariffs.ts), plus the IEC, with the standard
+ * 23% VAT: the rate a kWh pays above the 200 kWh per 30 days that get 6%, as an electric car's
+ * charging or an appliance adds to a household's use. Euro per kWh, to four decimals, as ERSE
+ * publishes its prices; in force from `ERSE_TARIFFS.effectiveFrom`. The trip cost and appliance
+ * cost tools start their price per kWh from it.
+ */
+export function regulatedElectricityPrice(): number {
+  const net = ERSE_TARIFFS.energyPerKwh.simple + iecNet(1);
+  return Math.round(net * (1 + vat.standard) * 10_000) / 10_000;
+}

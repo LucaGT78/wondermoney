@@ -1,0 +1,109 @@
+---
+// Prerendered worked examples, formulas, label table, scope and sources for the appliance cost
+// tool, on the guide building blocks (guideBlocks.ts). Every figure comes from the same
+// calculation, label data and dated price the calculator uses (applianceCostGuide.ts).
+import ToolGuide from "./ToolGuide.astro";
+import GuideFigures from "./GuideFigures.astro";
+import GuideFormula from "./GuideFormula.astro";
+import GuideTermList from "./GuideTermList.astro";
+import { APPLIANCE_COST_GUIDE_IDS, APPLIANCE_GUIDE_OPERATORS, buildApplianceCostGuide } from "./applianceCostGuide";
+import { ECODESIGN_REPORT } from "@/lib/calculators/data/applianceLabels";
+import { ERSE_TARIFFS } from "@/lib/calculators/data/erseTariffs";
+import { toLocalizedPath, type Lang } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
+
+interface Props {
+  locale: Lang;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const k = (key: string) => `tools.applianceCost.guide.${key}`;
+const guide = buildApplianceCostGuide(locale);
+const { values } = guide;
+
+const erseSources = [
+  ["sourceErse", ERSE_TARIFFS.sources.tariffs.url],
+  ["sourceErseCharges", ERSE_TARIFFS.sources.charges.url],
+  ["sourceErseVat", ERSE_TARIFFS.sources.vat.url],
+] as const;
+const head = "px-3 py-2.5 text-left font-medium";
+const cell = "px-3 py-2.5 text-left";
+const figure = "px-3 py-2.5 text-right font-mono whitespace-nowrap";
+---
+
+<ToolGuide>
+  <section>
+    <h2>{t(k("exampleTitle"))}</h2>
+    <p>{t(k("examplePower"), values)}</p>
+    <GuideFigures items={guide.powerFlow} operators={APPLIANCE_GUIDE_OPERATORS} />
+    <p>{t(k("exampleLabel"), values)}</p>
+    <GuideFigures items={guide.labelFlow} operators={APPLIANCE_GUIDE_OPERATORS} />
+  </section>
+
+  <section>
+    <h2>{t(k("methodTitle"))}</h2>
+    <GuideFormula lines={guide.formulas} label={t(k("formulasLabel"))} />
+    <GuideTermList items={guide.notes} />
+  </section>
+
+  <section>
+    <h2 id={APPLIANCE_COST_GUIDE_IDS.labels} class="scroll-mt-24">{t(k("labelsTitle"))}</h2>
+    <p>{t(k("labelsIntro"), values)}</p>
+    <div class="overflow-x-auto rounded-card border border-border">
+      <table class="w-full text-sm">
+        <thead class="bg-paper-2 text-muted-foreground">
+          <tr>
+            <th scope="col" class={head}>{t(k("tableAppliance"))}</th>
+            <th scope="col" class={head}>{t(k("tableUnit"))}</th>
+            <th scope="col" class={head}>{t(k("tableRegulation"))}</th>
+            <th scope="col" class="px-3 py-2.5 text-right font-medium">{t(k("tableTypical"), values)}</th>
+            <th scope="col" class={head}>{t(k("tableUse"))}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {guide.labels.map((row) => (
+            <tr class="border-t border-border">
+              <th scope="row" class={`${cell} font-normal text-foreground`}>{row.name}</th>
+              <td class={`${cell} whitespace-nowrap`}>{row.unit}</td>
+              <td class={`${cell} whitespace-nowrap`}><a href={row.regulationUrl} rel="noopener">{row.regulation}</a></td>
+              <td class={figure}>
+                <a href={row.sourceUrl} rel="noopener">{row.typical}</a>{row.derived && <sup>*</sup>}
+              </td>
+              <td class={cell}>{row.use}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="text-base text-muted-foreground">{t(k("labelsDerived"), values)}</p>
+  </section>
+
+  <section>
+    <h2>{t(k("scopeTitle"))}</h2>
+    <GuideTermList items={guide.scope} />
+    <p>
+      <a href={toLocalizedPath("toolElectricityTariffComparison", locale)}>{t(k("tariffLink"))}</a>
+    </p>
+  </section>
+
+  <section>
+    <h2>{t(k("sourcesTitle"))}</h2>
+    <ul class="list-disc space-y-2 pl-6">
+      {erseSources.map(([key, href]) => (
+        <li>
+          <a href={href} rel="noopener">{t(k(key), values)}</a>
+        </li>
+      ))}
+      {guide.labels.map((row) => (
+        <li>
+          {t(k("sourceLabel"), { appliance: row.name })}{" "}
+          <a href={row.regulationUrl} rel="noopener">{row.regulation}</a>
+          {" · "}
+          <a href={row.sourceUrl} rel="noopener">{t(k("sourceCommission"), { report: ECODESIGN_REPORT })}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="text-base text-muted-foreground">{t(k("reviewed"), values)}</p>
+  </section>
+</ToolGuide>

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ERSE_TARIFFS } from "./data/erseTariffs";
 import { FUEL_PRICES_SOURCE, type FuelPriceRow } from "./data/fuelPrices";
+import { regulatedElectricityPrice } from "./electricityTaxes";
 import {
   TRIP_CONSUMPTION_PRESETS,
   TRIP_COST_LIMITS,
   TRIP_ENERGIES,
   computeTripCost,
   latestFuelPrice,
-  regulatedElectricityPrice,
   splitEvenly,
   tripCostExample,
   tripDefaultPrice,

@@ -255,6 +255,17 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			it: ["benzina", "diesel", "gasolio", "distributori più economici"],
 		},
 	},
+	applianceCost: {
+		shared: ["kWh", "W"],
+		byLocale: {
+			pt: ["consumo de eletrodomésticos", "custo de eletricidade", "etiqueta energética", "quanto gasta um aquecedor", "gasto de luz"],
+			en: ["appliance energy cost", "electricity cost", "energy label", "running cost", "how much does a heater cost to run"],
+			es: ["consumo de electrodomésticos", "coste de la luz", "etiqueta energética"],
+			fr: ["consommation électroménager", "coût de l'électricité", "étiquette énergie"],
+			de: ["Stromverbrauch Haushaltsgeräte", "Stromkosten", "Energielabel"],
+			it: ["consumo elettrodomestici", "costo dell'elettricità", "etichetta energetica"],
+		},
+	},
 	tripCost: {
 		shared: ["Via Verde", "km"],
 		byLocale: {

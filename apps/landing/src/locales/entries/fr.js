@@ -6714,6 +6714,138 @@ self.__WM_TRANSLATIONS__.fr = {
         "reviewed": "Prix des carburants : valeur de la DGEG du {{asOf}}. Prix de l'électricité en vigueur depuis le {{erseFrom}}, vérifiés le {{erseChecked}}. Liens vers les calculateurs de péages vérifiés le {{tollsChecked}}."
       }
     },
+    "applianceCost": {
+      "title": "Calculateur du coût des appareils électroménagers",
+      "shortName": "Coût de l'électroménager",
+      "description": "Ce que coûte un appareil chaque mois, d'après sa puissance ou son étiquette énergie de l'UE.",
+      "pageTitle": "Coût d'un appareil électroménager : € et kWh par mois",
+      "pageDescription": "Ce que coûte par mois un radiateur, un réfrigérateur, un lave-linge ou un téléviseur au Portugal, selon ses watts ou son étiquette énergie, au prix ERSE.",
+      "subtitle": "Saisissez la puissance et les heures, ou la valeur de l'étiquette énergie, pour voir ce que l'appareil coûte par mois.",
+      "nextStepHeadline": "Voyez où part votre argent d'électricité",
+      "nextStepDescription": "Suivez la facture d'électricité dans un budget WonderMoney avec vos autres dépenses du foyer, et voyez ce qui reste chaque mois.",
+      "nextStepCta": "Budgétiser les factures du foyer",
+      "modes": {
+        "power": "Puissance (W)",
+        "label": "Étiquette énergie"
+      },
+      "fields": {
+        "mode": "Calculer à partir de",
+        "powerPresets": "Exemples",
+        "labelCategories": "Appareil",
+        "watts": "Puissance",
+        "hoursPerDay": "Heures par jour",
+        "daysPerWeek": "Jours par semaine",
+        "figure": "Consommation sur l'étiquette",
+        "cyclesPerWeek": "Cycles par semaine",
+        "price": "Prix du kWh",
+        "resetPrice": "Utiliser le prix réglementé de l'ERSE ({{price}})"
+      },
+      "units": {
+        "perYear": "kWh/an",
+        "per100Cycles": "kWh/100 cycles",
+        "per1000Hours": "kWh/1000 h"
+      },
+      "powerPresets": {
+        "kettle": "Bouilloire",
+        "oven": "Four",
+        "heater": "Radiateur",
+        "airConditioner": "Climatiseur",
+        "computer": "Ordinateur"
+      },
+      "labelCategories": {
+        "fridge": "Réfrigérateur",
+        "washingMachine": "Lave-linge",
+        "dishwasher": "Lave-vaisselle",
+        "tumbleDryer": "Sèche-linge",
+        "tv": "Téléviseur"
+      },
+      "errors": {
+        "required": "Saisissez un nombre valide.",
+        "negative": "Cette valeur ne peut pas être négative.",
+        "tooLarge": "Saisissez {{max}} ou moins.",
+        "zero": "Saisissez une valeur supérieure à zéro.",
+        "summary": "Vérifiez les champs signalés pour voir le coût."
+      },
+      "result": {
+        "month": "Par mois",
+        "perUse": {
+          "session": "Par utilisation, {{hours}}",
+          "cycle": "Par cycle",
+          "day": "Par jour"
+        },
+        "year": "Par an",
+        "tariffLink": "Comparez les offres d'électricité pour payer moins le kWh"
+      },
+      "notes": {
+        "price": "Prix : tarif réglementé simple de l'ERSE depuis le {{date}}, IEC et TVA à {{vat}} compris.",
+        "ownPrice": "Prix : celui que vous avez saisi."
+      },
+      "guide": {
+        "exampleTitle": "Exemples",
+        "examplePower": "Un radiateur de {{watts}} allumé {{hours}} par jour, {{days}} jours par semaine, consomme {{perUse}} chaque jour où il fonctionne, soit {{perUseCost}} : {{yearKwh}} par an, {{monthKwh}} par mois. Au prix réglementé de l'ERSE, {{price}}, cela fait {{month}} par mois et {{year}} par an.",
+        "exampleLabel": "Un lave-linge dont l'étiquette indique {{figure}} consomme {{perCycle}} par cycle, soit {{perCycleCost}}. À {{cycles}} cycles par semaine, cela fait {{labelMonthKwh}} par mois : {{labelMonth}} par mois et {{labelYear}} par an au même prix.",
+        "flowMonthKwh": "kWh par mois",
+        "methodTitle": "Comment le coût est calculé",
+        "formulasLabel": "Formules",
+        "formula": {
+          "yearPower": "kWh par an, d'après la puissance",
+          "power": "puissance en W",
+          "hoursPerDay": "heures par jour",
+          "daysPerWeek": "jours par semaine",
+          "yearCycles": "kWh par an, pour 100 cycles",
+          "labelCycles": "étiquette en kWh/100 cycles",
+          "cyclesPerWeek": "cycles par semaine",
+          "yearHours": "kWh par an, pour 1000 h",
+          "labelHours": "étiquette en kWh/1000 h",
+          "monthCost": "coût par mois",
+          "yearKwh": "kWh par an",
+          "price": "prix du kWh"
+        },
+        "powerTerm": "Puissance",
+        "powerBody": "Les watts de la plaque signalétique de l'appareil ou de sa notice : le maximum qu'il consomme. Un appareil à thermostat, comme un four, un radiateur ou un climatiseur, s'allume et s'éteint, donc à pleine puissance le résultat est le plus qu'il puisse coûter. Les exemples de puissance sont des chiffres ronds pour commencer, pas des moyennes : remplacez-les par ceux de votre appareil.",
+        "labelTerm": "Étiquette énergie",
+        "labelBody": "Chaque étiquette énergie de l'UE indique la consommation dans sa propre unité, mesurée lors d'un essai normalisé : un réfrigérateur ou un congélateur en kWh par an, qui compte déjà tous les jours ; un lave-linge, un lave-linge séchant, un lave-vaisselle ou un sèche-linge en kWh pour 100 cycles du programme éco ; un téléviseur en kWh pour 1000 heures de contenu SDR. Choisissez l'appareil et saisissez la valeur de son étiquette, ou de sa fiche EPREL derrière le code QR de l'étiquette. L'étiquette d'un lave-linge séchant a deux valeurs : prenez celle du lavage et séchage quand vous séchez, celle du lavage quand vous lavez seulement. La valeur HDR d'un téléviseur est plus élevée que la valeur SDR.",
+        "typicalTerm": "Valeurs types",
+        "typicalBody": "Chaque appareil part de la moyenne de la Commission européenne pour les appareils vendus dans l'UE en {{labelsYear}}, tirée de son bilan d'impact de l'écoconception (Ecodesign Impact Accounting) ; le tableau ci-dessous les reprend avec leurs sources. L'étiquette de votre appareil est plus proche. Un sèche-linge à résistance plutôt qu'à pompe à chaleur consomme bien plus. Les cycles par semaine et les heures par jour du téléviseur sont des chiffres ronds pour commencer.",
+        "priceTerm": "Prix du kWh",
+        "priceBody": "Le prix part du prix de l'énergie du tarif réglementé simple de l'ERSE depuis le {{erseFrom}}, {{energy}}, plus la taxe spéciale sur la consommation d'électricité (IEC) de {{iec}}, avec une TVA de {{vat}} : {{price}}. Le prix du kWh de votre offre figure sur la facture : saisissez-le TVA comprise. Une offre du marché libre ou indexée coûte autre chose.",
+        "periodTerm": "Par utilisation, par mois et par an",
+        "periodBody": "Une année compte 365 jours, soit 365/7 semaines, et un mois est un douzième de l'année. Une utilisation correspond aux heures d'une journée pour un appareil calculé d'après sa puissance, à un cycle pour un lave-linge, un lave-vaisselle ou un sèche-linge, et à une journée pour un réfrigérateur ou un téléviseur. Les coûts sont arrondis au centime, ou au dixième de centime en dessous de 10 centimes.",
+        "labelsTitle": "Ce qu'indique l'étiquette",
+        "labelsIntro": "L'unité de chaque étiquette et le règlement qui la fixe, avec la valeur dont part chaque appareil : la moyenne de l'UE pour les appareils vendus en {{labelsYear}}.",
+        "tableAppliance": "Appareil",
+        "tableUnit": "Unité de l'étiquette",
+        "tableRegulation": "Règlement",
+        "tableTypical": "Type ({{labelsYear}})",
+        "tableUse": "Utilisation de départ",
+        "regulation": "Règlement (UE) {{number}}",
+        "use": {
+          "cyclesPerWeek": "{{count}} cycles par semaine",
+          "hoursPerDay": "{{count}} h par jour",
+          "always": "Toute l'année"
+        },
+        "labelsDerived": "* Calculé à partir des chiffres de la Commission : pour le lave-linge, {{wmKwh}} kWh par an sur {{wmCycles}} cycles ; pour le téléviseur, {{tvWatts}} W par dm² d'écran sur un écran 16:9 de {{tvInches}} pouces, {{tvArea}} dm².",
+        "scopeTitle": "Ce que le calculateur laisse de côté",
+        "scope": {
+          "periodsTerm": "Périodes tarifaires",
+          "periodsBody": "Les tarifs bihoraires et trihoraires fixent le prix du kWh selon l'heure ; le calculateur utilise un seul prix pour tous les kWh. Saisissez votre prix des heures creuses pour voir ce que coûte un appareil utilisé la nuit.",
+          "standbyTerm": "Veille",
+          "standbyBody": "Ce qu'un appareil consomme éteint ou en veille est laissé de côté, sauf quand l'étiquette le compte déjà : la valeur d'un réfrigérateur couvre toute la journée.",
+          "powerChargeTerm": "Part fixe de puissance",
+          "powerChargeBody": "Le montant journalier de la puissance souscrite ne change pas avec un appareil, il est donc laissé de côté. Le comparateur d'offres d'électricité le compte avec le reste de la facture.",
+          "vatTerm": "TVA à 6 %",
+          "vatBody": "Jusqu'à 6,9 kVA, les {{reducedKwh}} premiers kWh par période de {{reducedDays}} jours paient une TVA de {{reducedVat}} et le reste {{vat}}. Le calculateur applique {{vat}} à tous les kWh, car ceux d'un appareil s'ajoutent en général au-delà de cette tranche ; dans un foyer qui consomme peu, les premiers kWh coûtent moins."
+        },
+        "tariffLink": "Comparez les offres d'électricité pour toute votre consommation",
+        "sourcesTitle": "Sources",
+        "sourceErse": "ERSE, Diretiva n.º 4/2026 : prix réglementés de l'électricité depuis le {{erseFrom}}",
+        "sourceErseCharges": "ERSE : manuel du simulateur de prix, avec l'IEC",
+        "sourceErseVat": "ERSE : application de la TVA sur la facture d'électricité",
+        "sourceLabel": "{{appliance}} :",
+        "sourceCommission": "Commission européenne, page du produit ({{report}})",
+        "reviewed": "Prix de l'électricité en vigueur depuis le {{erseFrom}}, vérifiés le {{erseChecked}}. Unités des étiquettes et valeurs types vérifiées le {{labelsChecked}}."
+      }
+    },
     "bankAccountsShared": {
       "noticesTitle": "Avant de vous fier à cette liste",
       "educationalTitle": "À titre éducatif uniquement",

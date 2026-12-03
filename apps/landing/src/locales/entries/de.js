@@ -6714,6 +6714,138 @@ self.__WM_TRANSLATIONS__.de = {
         "reviewed": "Kraftstoffpreise: DGEG-Wert vom {{asOf}}. Strompreise gültig seit dem {{erseFrom}}, geprüft am {{erseChecked}}. Links zu den Mautrechnern geprüft am {{tollsChecked}}."
       }
     },
+    "applianceCost": {
+      "title": "Stromkostenrechner für Haushaltsgeräte",
+      "shortName": "Stromkosten von Geräten",
+      "description": "Was ein Gerät im Monat an Strom kostet, nach seiner Leistung oder seinem EU-Energielabel.",
+      "pageTitle": "Stromkosten von Haushaltsgeräten: € und kWh pro Monat",
+      "pageDescription": "Was ein Heizlüfter, Kühlschrank, eine Waschmaschine oder ein Fernseher in Portugal im Monat kostet, nach Watt oder EU-Energielabel, zum ERSE-Preis pro kWh.",
+      "subtitle": "Geben Sie Leistung und Stunden oder den Wert des Energielabels ein und sehen Sie, was das Gerät im Monat kostet.",
+      "nextStepHeadline": "Sehen Sie, wohin Ihr Stromgeld geht",
+      "nextStepDescription": "Verfolgen Sie die Stromrechnung in einem WonderMoney-Budget mit Ihren anderen Haushaltskosten und sehen Sie, was jeden Monat übrig bleibt.",
+      "nextStepCta": "Haushaltsrechnungen budgetieren",
+      "modes": {
+        "power": "Leistung (W)",
+        "label": "Energielabel"
+      },
+      "fields": {
+        "mode": "Berechnen nach",
+        "powerPresets": "Beispiele",
+        "labelCategories": "Gerät",
+        "watts": "Leistung",
+        "hoursPerDay": "Stunden pro Tag",
+        "daysPerWeek": "Tage pro Woche",
+        "figure": "Verbrauch auf dem Label",
+        "cyclesPerWeek": "Zyklen pro Woche",
+        "price": "Preis pro kWh",
+        "resetPrice": "Regulierten ERSE-Preis verwenden ({{price}})"
+      },
+      "units": {
+        "perYear": "kWh/Jahr",
+        "per100Cycles": "kWh/100 Zyklen",
+        "per1000Hours": "kWh/1000 h"
+      },
+      "powerPresets": {
+        "kettle": "Wasserkocher",
+        "oven": "Backofen",
+        "heater": "Heizlüfter",
+        "airConditioner": "Klimagerät",
+        "computer": "Computer"
+      },
+      "labelCategories": {
+        "fridge": "Kühlschrank",
+        "washingMachine": "Waschmaschine",
+        "dishwasher": "Geschirrspüler",
+        "tumbleDryer": "Wäschetrockner",
+        "tv": "Fernseher"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "negative": "Das darf nicht negativ sein.",
+        "tooLarge": "Geben Sie {{max}} oder weniger ein.",
+        "zero": "Geben Sie einen Wert über null ein.",
+        "summary": "Prüfen Sie die markierten Felder, um die Kosten zu sehen."
+      },
+      "result": {
+        "month": "Pro Monat",
+        "perUse": {
+          "session": "Pro Nutzung, {{hours}}",
+          "cycle": "Pro Zyklus",
+          "day": "Pro Tag"
+        },
+        "year": "Pro Jahr",
+        "tariffLink": "Stromtarife vergleichen und weniger pro kWh zahlen"
+      },
+      "notes": {
+        "price": "Preis: regulierter ERSE-Einheitstarif seit dem {{date}}, mit IEC und {{vat}} Mehrwertsteuer.",
+        "ownPrice": "Preis: Ihr eingegebener Wert."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiele",
+        "examplePower": "Ein Heizlüfter mit {{watts}}, der {{hours}} am Tag an {{days}} Tagen pro Woche läuft, verbraucht an jedem Betriebstag {{perUse}}, also {{perUseCost}}: {{yearKwh}} im Jahr, {{monthKwh}} im Monat. Zum regulierten ERSE-Preis von {{price}} sind das {{month}} im Monat und {{year}} im Jahr.",
+        "exampleLabel": "Eine Waschmaschine mit {{figure}} auf dem Label verbraucht {{perCycle}} pro Zyklus, also {{perCycleCost}}. Bei {{cycles}} Zyklen pro Woche sind das {{labelMonthKwh}} im Monat: {{labelMonth}} im Monat und {{labelYear}} im Jahr zum selben Preis.",
+        "flowMonthKwh": "kWh pro Monat",
+        "methodTitle": "So werden die Kosten berechnet",
+        "formulasLabel": "Formeln",
+        "formula": {
+          "yearPower": "kWh pro Jahr, nach Leistung",
+          "power": "Leistung in W",
+          "hoursPerDay": "Stunden pro Tag",
+          "daysPerWeek": "Tage pro Woche",
+          "yearCycles": "kWh pro Jahr, je 100 Zyklen",
+          "labelCycles": "Label in kWh/100 Zyklen",
+          "cyclesPerWeek": "Zyklen pro Woche",
+          "yearHours": "kWh pro Jahr, je 1000 h",
+          "labelHours": "Label in kWh/1000 h",
+          "monthCost": "Kosten pro Monat",
+          "yearKwh": "kWh pro Jahr",
+          "price": "Preis pro kWh"
+        },
+        "powerTerm": "Leistung",
+        "powerBody": "Die Watt auf dem Typenschild des Geräts oder in der Anleitung: das Höchste, was es aufnimmt. Ein Gerät mit Thermostat wie ein Backofen, ein Heizlüfter oder ein Klimagerät schaltet sich ein und aus, mit der vollen Leistung ist das Ergebnis also das Höchste, was es kosten kann. Die Leistungsbeispiele sind runde Werte zum Einstieg, keine Durchschnitte: Ersetzen Sie sie durch die Ihres Geräts.",
+        "labelTerm": "Energielabel",
+        "labelBody": "Jedes EU-Energielabel nennt den Verbrauch in seiner eigenen Einheit, gemessen in einer Normprüfung: ein Kühl- oder Gefriergerät in kWh pro Jahr, was schon jeden Tag zählt; eine Waschmaschine, ein Waschtrockner, ein Geschirrspüler oder ein Wäschetrockner in kWh je 100 Zyklen des Eco-Programms; ein Fernseher in kWh je 1000 Stunden SDR-Inhalt. Wählen Sie das Gerät und geben Sie den Wert vom Label ein, oder aus seinem EPREL-Eintrag hinter dem QR-Code des Labels. Das Label eines Waschtrockners hat zwei Werte: Nehmen Sie den für Waschen und Trocknen, wenn Sie trocknen, und den für Waschen, wenn Sie nur waschen. Der HDR-Wert eines Fernsehers liegt über dem SDR-Wert.",
+        "typicalTerm": "Typische Werte",
+        "typicalBody": "Jedes Gerät beginnt beim Durchschnitt der Europäischen Kommission für die {{labelsYear}} in der EU verkauften Geräte, aus ihrer Ökodesign-Wirkungsbilanz (Ecodesign Impact Accounting); die Tabelle unten nennt sie mit ihren Quellen. Das Label Ihres Geräts liegt näher. Ein Wäschetrockner mit Heizstab statt Wärmepumpe verbraucht deutlich mehr. Die Zyklen pro Woche und die Stunden pro Tag des Fernsehers sind runde Werte zum Einstieg.",
+        "priceTerm": "Preis pro kWh",
+        "priceBody": "Der Preis beginnt beim Energiepreis des regulierten ERSE-Einheitstarifs seit dem {{erseFrom}}, {{energy}}, plus der Stromverbrauchsteuer (IEC) von {{iec}}, mit {{vat}} Mehrwertsteuer: {{price}}. Den kWh-Preis Ihres Tarifs finden Sie auf der Rechnung: Geben Sie ihn mit Mehrwertsteuer ein. Ein Tarif des freien Markts oder ein indexierter Tarif kostet etwas anderes.",
+        "periodTerm": "Pro Nutzung, Monat und Jahr",
+        "periodBody": "Ein Jahr hat 365 Tage, also 365/7 Wochen, und ein Monat ist ein Zwölftel des Jahres. Eine Nutzung sind die Stunden eines Tages bei einem Gerät, das nach Leistung berechnet wird, ein Zyklus bei einer Waschmaschine, einem Geschirrspüler oder Trockner und ein Tag bei einem Kühlschrank oder Fernseher. Die Kosten werden auf den Cent gerundet, unter 10 Cent auf den Zehntelcent.",
+        "labelsTitle": "Was das Label angibt",
+        "labelsIntro": "Die Einheit jedes Labels und die Verordnung, die sie festlegt, mit dem Wert, bei dem jedes Gerät beginnt: dem EU-Durchschnitt für die {{labelsYear}} verkauften Geräte.",
+        "tableAppliance": "Gerät",
+        "tableUnit": "Einheit auf dem Label",
+        "tableRegulation": "Verordnung",
+        "tableTypical": "Typisch ({{labelsYear}})",
+        "tableUse": "Startnutzung",
+        "regulation": "Verordnung (EU) {{number}}",
+        "use": {
+          "cyclesPerWeek": "{{count}} Zyklen pro Woche",
+          "hoursPerDay": "{{count}} h pro Tag",
+          "always": "Ganzjährig"
+        },
+        "labelsDerived": "* Aus den Zahlen der Kommission berechnet: bei der Waschmaschine {{wmKwh}} kWh pro Jahr bei {{wmCycles}} Zyklen; beim Fernseher {{tvWatts}} W je dm² Bildschirm bei einem 16:9-Bildschirm mit {{tvInches}} Zoll, {{tvArea}} dm².",
+        "scopeTitle": "Was der Rechner nicht berücksichtigt",
+        "scope": {
+          "periodsTerm": "Tarifzeiten",
+          "periodsBody": "Zwei- und Dreizeittarife berechnen eine kWh je nach Tageszeit unterschiedlich; der Rechner nimmt einen Preis für jede kWh. Geben Sie Ihren Nachtpreis ein, um zu sehen, was ein Gerät nachts kostet.",
+          "standbyTerm": "Bereitschaft",
+          "standbyBody": "Was ein Gerät ausgeschaltet oder in Bereitschaft aufnimmt, bleibt außen vor, außer das Label zählt es schon: Der Wert eines Kühlschranks deckt den ganzen Tag ab.",
+          "powerChargeTerm": "Fester Leistungspreis",
+          "powerChargeBody": "Der Tagesbetrag für die vertragliche Leistung ändert sich durch ein Gerät nicht und bleibt daher außen vor. Der Stromtarifvergleich zählt ihn mit dem Rest der Rechnung.",
+          "vatTerm": "6 % Mehrwertsteuer",
+          "vatBody": "Bis 6,9 kVA zahlen die ersten {{reducedKwh}} kWh je {{reducedDays}} Tage {{reducedVat}} Mehrwertsteuer und der Rest {{vat}}. Der Rechner setzt {{vat}} für jede kWh an, weil die kWh eines Geräts meist über diese Stufe hinaus hinzukommen; in einem Haushalt mit wenig Verbrauch kosten die ersten kWh weniger."
+        },
+        "tariffLink": "Stromtarife für Ihren gesamten Verbrauch vergleichen",
+        "sourcesTitle": "Quellen",
+        "sourceErse": "ERSE, Diretiva n.º 4/2026: regulierte Strompreise seit dem {{erseFrom}}",
+        "sourceErseCharges": "ERSE: Handbuch des Preissimulators, mit der IEC",
+        "sourceErseVat": "ERSE: Mehrwertsteuer auf der Stromrechnung",
+        "sourceLabel": "{{appliance}}:",
+        "sourceCommission": "Europäische Kommission, Produktseite ({{report}})",
+        "reviewed": "Strompreise gültig seit dem {{erseFrom}}, geprüft am {{erseChecked}}. Label-Einheiten und typische Werte geprüft am {{labelsChecked}}."
+      }
+    },
     "bankAccountsShared": {
       "noticesTitle": "Bevor Sie sich auf diese Liste verlassen",
       "educationalTitle": "Nur zur Information",

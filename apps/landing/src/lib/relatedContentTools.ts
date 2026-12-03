@@ -152,6 +152,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolElectricityTariffComparison",
   },
   {
+    sources: ["toolElectricityTariffComparison", "toolElectricityIndex", "toolHouseholdBudget"],
+    destination: "toolApplianceCost",
+  },
+  {
     sources: ["toolCarLoan", "toolVehicleTax", "toolHouseholdBudget"],
     destination: "toolFuelPrices",
   },

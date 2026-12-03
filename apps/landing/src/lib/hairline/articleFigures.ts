@@ -162,6 +162,7 @@ const TOOL_FIGURES: Readonly<Record<string, FigureName>> = {
   toolDepositRateIndex: "easelchart",
   toolElectricityIndex: "meter",
   toolElectricityTariffComparison: "meter",
+  toolApplianceCost: "meter",
   toolFuelPrices: "pump",
   toolTripCost: "car",
   toolGoldPrice: "safe",

@@ -5,6 +5,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as gtm from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
+import ApplianceCostCalculatorComp from "./ApplianceCostCalculatorComp";
 import BorrowingCapacityCalculatorComp from "./BorrowingCapacityCalculatorComp";
 import BuyVsRentCalculatorComp from "./BuyVsRentCalculatorComp";
 import CategoryBRegimeCalculatorComp from "./CategoryBRegimeCalculatorComp";
@@ -48,6 +49,7 @@ type FieldFilter = (field: HTMLInputElement) => boolean;
 const notInYearPlanner: FieldFilter = (field) => !field.closest("#baby-budget, #freelancer-budget");
 
 const CALCULATORS: Array<[string, ComponentType<{ locale: Lang }>, FieldFilter?]> = [
+  ["appliance cost", ApplianceCostCalculatorComp],
   ["buy versus rent", BuyVsRentCalculatorComp],
   ["borrowing capacity", BorrowingCapacityCalculatorComp],
   ["simplified regime or organised accounting", CategoryBRegimeCalculatorComp],
@@ -621,4 +623,33 @@ describe("simplified regime or organised accounting calculator", () => {
     expect(screen.getByText("Enter your annual revenue to compare the two regimes.")).toBeTruthy();
     expectNoBrokenFigures();
   });
+});
+
+describe("appliance cost calculator", () => {
+  it.each(["Power", "Hours a day", "Days a week", "Price per kWh"])(
+    "keeps %s empty once cleared and asks for a value instead of a result",
+    async (label) => {
+      const user = userEvent.setup();
+      render(<ApplianceCostCalculatorComp locale="en" />);
+      await user.clear(screen.getByLabelText(label));
+      expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe("");
+      expect(document.getElementById("appliance-month-cost")).toBeNull();
+      expect(screen.getByText("Check the highlighted fields to see the cost.")).toBeTruthy();
+      expectNoBrokenFigures();
+    },
+  );
+
+  it.each(["Consumption on the label", "Cycles a week"])(
+    "keeps the label mode's %s empty once cleared, without a broken figure",
+    async (label) => {
+      const user = userEvent.setup();
+      render(<ApplianceCostCalculatorComp locale="en" />);
+      await user.click(screen.getByRole("radio", { name: "Energy label" }));
+      await user.click(screen.getByRole("button", { name: "Washing machine" }));
+      await user.clear(screen.getByLabelText(label));
+      expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe("");
+      expect(document.getElementById("appliance-month-cost")).toBeNull();
+      expectNoBrokenFigures();
+    },
+  );
 });
