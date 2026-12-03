@@ -8583,6 +8583,28 @@ self.__WM_TRANSLATIONS__.fr = {
         "vatExemptionToRecibosVerdes": "Estimez les cotisations des recibos verdes et une réserve mensuelle"
       }
     },
+    "printSummary": {
+      "generatedOn": "Généré le {{date}}",
+      "reviewedOn": "Données vérifiées le {{dates}}",
+      "reviewedItem": "{{date}} ({{label}})",
+      "pageUrl": "Calculateur : {{url}}",
+      "assumptionsTitle": "Vos hypothèses",
+      "resultTitle": "Résultat",
+      "sourcesTitle": "Sources",
+      "disclaimer": "Une estimation pédagogique calculée dans votre navigateur à partir des chiffres ci-dessus. Ce n’est pas un conseil fiscal, juridique ou financier : vérifiez les règles auprès des sources officielles avant de décider.",
+      "yes": "Oui",
+      "no": "Non",
+      "irsAnnual": {
+        "irsJovem": "IRS Jovem",
+        "irsJovemValue": "Année de revenus {{year}}, {{age}} ans",
+        "reviewedRules": "règles de l’IRS",
+        "reviewedJovem": "IRS Jovem"
+      },
+      "purchaseTaxes": {
+        "reviewedTaxes": "impôts",
+        "reviewedCharges": "enregistrement et frais bancaires"
+      }
+    },
     "irsJovem": {
       "enabled": "Comparer IRS Jovem",
       "age": "Âge au 31 décembre",

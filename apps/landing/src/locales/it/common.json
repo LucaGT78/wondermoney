@@ -8581,6 +8581,28 @@
         "vatExemptionToRecibosVerdes": "Stima i contributi dei recibos verdes e una riserva mensile"
       }
     },
+    "printSummary": {
+      "generatedOn": "Generato il {{date}}",
+      "reviewedOn": "Dati verificati il {{dates}}",
+      "reviewedItem": "{{date}} ({{label}})",
+      "pageUrl": "Calcolatore: {{url}}",
+      "assumptionsTitle": "Le tue ipotesi",
+      "resultTitle": "Risultato",
+      "sourcesTitle": "Fonti",
+      "disclaimer": "Una stima a scopo educativo calcolata nel tuo browser con le cifre qui sopra. Non è una consulenza fiscale, legale o finanziaria: verifica le regole sulle fonti ufficiali prima di decidere.",
+      "yes": "Sì",
+      "no": "No",
+      "irsAnnual": {
+        "irsJovem": "IRS Jovem",
+        "irsJovemValue": "Anno di reddito {{year}}, {{age}} anni",
+        "reviewedRules": "regole dell’IRS",
+        "reviewedJovem": "IRS Jovem"
+      },
+      "purchaseTaxes": {
+        "reviewedTaxes": "imposte",
+        "reviewedCharges": "registrazione e commissioni bancarie"
+      }
+    },
     "irsJovem": {
       "enabled": "Confrontare IRS Jovem",
       "age": "Età al 31 dicembre",

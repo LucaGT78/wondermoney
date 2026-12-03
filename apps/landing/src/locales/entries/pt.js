@@ -8583,6 +8583,28 @@ self.__WM_TRANSLATIONS__.pt = {
         "vatExemptionToRecibosVerdes": "Estima as contribuições dos recibos verdes e uma reserva mensal"
       }
     },
+    "printSummary": {
+      "generatedOn": "Gerado a {{date}}",
+      "reviewedOn": "Dados revistos a {{dates}}",
+      "reviewedItem": "{{date}} ({{label}})",
+      "pageUrl": "Calculadora: {{url}}",
+      "assumptionsTitle": "Os teus pressupostos",
+      "resultTitle": "Resultado",
+      "sourcesTitle": "Fontes",
+      "disclaimer": "Estimativa educativa feita no teu navegador a partir dos valores acima. Não é aconselhamento fiscal, jurídico nem financeiro: confirma as regras nas fontes oficiais antes de decidires.",
+      "yes": "Sim",
+      "no": "Não",
+      "irsAnnual": {
+        "irsJovem": "IRS Jovem",
+        "irsJovemValue": "{{year}}.º ano de rendimentos, {{age}} anos",
+        "reviewedRules": "regras do IRS",
+        "reviewedJovem": "IRS Jovem"
+      },
+      "purchaseTaxes": {
+        "reviewedTaxes": "impostos",
+        "reviewedCharges": "registo e encargos do banco"
+      }
+    },
     "irsJovem": {
       "enabled": "Comparar IRS Jovem",
       "age": "Idade a 31 de dezembro",
