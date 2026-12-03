@@ -4,6 +4,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Lang } from "@/lib/i18nLocale";
+import { FIXTURE_OFFERS } from "@/lib/calculators/electricityTariffComparison.fixtures";
+import type { OffersLoader } from "./ElectricityTariffComparisonComp";
 import ApplianceCostCalculatorComp from "./ApplianceCostCalculatorComp";
 import BorrowingCapacityCalculatorComp from "./BorrowingCapacityCalculatorComp";
 import BrokerFeesComp from "./BrokerFeesComp";
@@ -81,7 +83,6 @@ const TOOLS: Array<[string, ComponentType<{ locale: Lang }>]> = [
   ["EarlyRepaymentCalculatorComp", EarlyRepaymentCalculatorComp],
   ["ElectricVsFuelCalculatorComp", ElectricVsFuelCalculatorComp],
   ["ElectricityIndexComp", ElectricityIndexComp],
-  ["ElectricityTariffComparisonComp", ElectricityTariffComparisonComp],
   ["EmergencyFundCalculatorComp", EmergencyFundCalculatorComp],
   ["EuriborCalculatorComp", EuriborCalculatorComp],
   ["FamilyAllowanceCalculatorComp", FamilyAllowanceCalculatorComp],
@@ -136,6 +137,35 @@ describe.each(TOOLS)("%s", (_name, Tool) => {
     render(<Tool locale="pt" />);
     await waitFor(() => expect(signupLinks()).toHaveLength(1));
     expect(signupLinks()[0]?.getAttribute("href")).toBe("https://app.wonder.money/pt/auth/signup");
+  });
+});
+
+/**
+ * The comparator loads ERSE's whole offer list (a large module, imported on demand) and ranks it,
+ * which can take seconds on a busy CI runner. Its case uses the comparator tests' small fixture
+ * list instead, and waits for the ranked list itself rather than a fixed delay.
+ */
+const loadFixtureOffers: OffersLoader = async () => ({
+  ELECTRICITY_OFFERS: FIXTURE_OFFERS,
+  ELECTRICITY_OFFERS_SOURCE: {
+    name: "ERSE",
+    url: "https://simuladorprecos.erse.pt/",
+    exportFile: "fixture.zip",
+    exportedOn: "2026-11-17",
+    fetchedOn: "2026-11-20",
+    offerCount: FIXTURE_OFFERS.length,
+    supplierCount: new Set(FIXTURE_OFFERS.map((offer) => offer.supplier)).size,
+    version: 1,
+  },
+});
+
+describe("ElectricityTariffComparisonComp", () => {
+  it("shows one signup line under the ranked offers once they are loaded", async () => {
+    render(<ElectricityTariffComparisonComp locale="en" loadOffers={loadFixtureOffers} />);
+    expect(signupLinks()).toHaveLength(0);
+    await screen.findByRole("list", { name: "Offers, cheapest first" });
+    expect(signupLinks()).toHaveLength(1);
+    expect(signupLinks()[0]?.getAttribute("href")).toBe("https://app.wonder.money/en/auth/signup");
   });
 });
 
