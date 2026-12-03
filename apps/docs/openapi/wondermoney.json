@@ -1100,6 +1100,54 @@
         ],
         "additionalProperties": {}
       },
+      "BudgetIncome": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "The income's monthly equivalent, which the budget adds up as its monthly income."
+          },
+          "budgetTemplateIncomeKey": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "recurrency": {
+            "type": "string",
+            "enum": [
+              "ANNUALLY",
+              "BI_ANNUALLY",
+              "MONTHLY",
+              "MONTHLY_14",
+              "QUARTERLY"
+            ],
+            "description": "The frequency the income is paid at, kept beside its monthly equivalent."
+          }
+        },
+        "required": [
+          "amount",
+          "budgetTemplateIncomeKey",
+          "name",
+          "recurrency"
+        ],
+        "additionalProperties": {}
+      },
+      "BudgetIncomeList": {
+        "type": "object",
+        "properties": {
+          "incomes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetIncome"
+            }
+          }
+        },
+        "required": [
+          "incomes"
+        ],
+        "additionalProperties": {}
+      },
       "BudgetList": {
         "type": "object",
         "properties": {
@@ -11232,7 +11280,8 @@
                         "amount": {
                           "type": "number",
                           "minimum": 0,
-                          "maximum": 999999999
+                          "maximum": 999999999,
+                          "description": "The income's monthly equivalent: 2200 paid once a year is sent as 183.33. The budget adds these up as its monthly income."
                         },
                         "isRecurrent": {
                           "type": "boolean"
@@ -11250,7 +11299,8 @@
                             "MONTHLY",
                             "MONTHLY_14",
                             "QUARTERLY"
-                          ]
+                          ],
+                          "description": "The frequency the income is paid at, kept beside its monthly equivalent. Required when `isRecurrent` is true."
                         }
                       },
                       "required": [
@@ -11935,6 +11985,141 @@
                     "forecast"
                   ],
                   "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, malformed or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not carry a scope this operation accepts, or, on a write, the token belongs to a household viewer, who has read-only access (`household_read_only`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request did not match the endpoint’s validator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A rate limit was exceeded. Honour the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/budget/{budgetKey}/incomes": {
+      "post": {
+        "description": "**Required scope:** `write`.\n\nAdds incomes to an existing budget. Send each income's monthly equivalent as `amount`, in the budget's currency, positive and with at most 2 decimals, beside the frequency it is paid at, as when creating a budget. An income named like one the budget already has (ignoring case and surrounding spaces) replaces that income's amount and frequency instead of adding a second one. Answers with all of the budget's incomes.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add incomes to a budget",
+        "tags": [
+          "Budgets"
+        ],
+        "x-required-scopes": [
+          "write"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "required": true,
+            "name": "budgetKey",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "incomes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 999999999,
+                          "description": "The income's monthly equivalent in the budget's currency, positive and with at most 2 decimals: 2200 paid once a year is sent as 183.33. The budget adds these up as its monthly income."
+                        },
+                        "isRecurrent": {
+                          "type": "boolean"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "recurrency": {
+                          "type": "string",
+                          "enum": [
+                            "ANNUALLY",
+                            "BI_ANNUALLY",
+                            "MONTHLY",
+                            "MONTHLY_14",
+                            "QUARTERLY"
+                          ],
+                          "description": "The frequency the income is paid at, kept beside its monthly equivalent. Required when `isRecurrent` is true."
+                        }
+                      },
+                      "required": [
+                        "amount",
+                        "isRecurrent",
+                        "name"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 20
+                  }
+                },
+                "required": [
+                  "incomes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetIncomeList"
                 }
               }
             }

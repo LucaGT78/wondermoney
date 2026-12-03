@@ -95,6 +95,7 @@ describe('personal budgets', () => {
         'PATCH /:budgetKey/:year/:month/:categoryKey': await as.patch(`/v1/budget/${key}/${year}/${month}/${category.categoryKey}`).send({ amount: 999 }),
         'PATCH /:budgetKey/accounts': await as.patch(`/v1/budget/${key}/accounts`).send({ accountKeys: [setup.home.account.accountKey] }),
         'POST /:budgetKey/category': await as.post(`/v1/budget/${key}/category`).send({ amountBudgeted: 10, categoryKey: anotherCategory.categoryKey }),
+        'POST /:budgetKey/incomes': await as.post(`/v1/budget/${key}/incomes`).send({ incomes: [{ amount: 10, isRecurrent: true, name: 'Net salary', recurrency: 'MONTHLY' }] }),
       };
 
       expect(Object.fromEntries(Object.entries(responses).map(([route, response]) => [route, response.status])))

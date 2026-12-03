@@ -28,6 +28,7 @@ import { assistantAuditLogQuerySchema, assistantProposalListQuerySchema } from '
 import { listAttachmentsRequestSchema } from '@validators/attachment';
 import {
   addBudgetCategoryRequestSchema,
+  addBudgetIncomesRequestSchema,
   createBudgetRequestSchema,
   getBudgetForecastRequestSchema,
   getBudgetRequestSchema,
@@ -111,6 +112,7 @@ import {
   assistantProposalSchema,
   attachmentSchema,
   budgetCategorySchema,
+  budgetIncomeSchema,
   budgetSchema,
   budgetSuggestionSchema,
   budgetTemplateSchema,
@@ -563,6 +565,13 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
     request: addBudgetCategoryRequestSchema,
     status: 201,
     response: itemResponse('BudgetCategoryResponse', 'budgetTemplateCategory', budgetCategorySchema),
+  },
+  'POST /v1/budget/:budgetKey/incomes': {
+    tag: 'Budgets',
+    summary: 'Add incomes to a budget',
+    description: 'Adds incomes to an existing budget. Send each income\'s monthly equivalent as `amount`, in the budget\'s currency, positive and with at most 2 decimals, beside the frequency it is paid at, as when creating a budget. An income named like one the budget already has (ignoring case and surrounding spaces) replaces that income\'s amount and frequency instead of adding a second one. Answers with all of the budget\'s incomes.',
+    request: addBudgetIncomesRequestSchema,
+    response: listResponse('BudgetIncomeList', 'incomes', budgetIncomeSchema),
   },
   'PATCH /v1/budget/:budgetKey': {
     tag: 'Budgets',

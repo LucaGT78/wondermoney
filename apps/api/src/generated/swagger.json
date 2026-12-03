@@ -1661,6 +1661,26 @@
         }
       }
     },
+    "/v1/budget/{budgetKey}/incomes": {
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "budgetKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/v1/budget/{budgetKey}/category/{categoryKey}": {
       "delete": {
         "description": "",

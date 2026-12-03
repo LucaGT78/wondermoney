@@ -46,6 +46,8 @@ export interface BudgetCategory {
 }
 
 export type BudgetIncome = {
+  /** Sent by current servers; the oldest income has the lowest key. */
+  budgetTemplateIncomeKey?: number;
   name: string;
   amount: number;
   recurrency: string;

@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import { MARKET_DATA_PROVIDER_IDS } from '@config/market-data-providers';
 import { BUDGET_VISIBILITIES } from '@service/budget/budget-visibility';
+import { Recurrency } from '@utils/budget';
 import {
   companyInformationResponseSchema,
   earningsResponseSchema,
@@ -411,6 +412,13 @@ export const budgetCategorySchema = open('BudgetCategory', {
   amount: money,
   budgetTemplateCategoryKey: id,
   categoryKey: id,
+});
+
+export const budgetIncomeSchema = open('BudgetIncome', {
+  amount: money.describe('The income\'s monthly equivalent, which the budget adds up as its monthly income.'),
+  budgetTemplateIncomeKey: id,
+  name: z.string(),
+  recurrency: z.enum(Recurrency).describe('The frequency the income is paid at, kept beside its monthly equivalent.'),
 });
 
 export const budgetSuggestionSchema = open('BudgetSuggestion', {

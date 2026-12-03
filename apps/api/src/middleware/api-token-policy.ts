@@ -105,6 +105,7 @@ export const API_TOKEN_WRITE_ROUTES: readonly WriteRoute[] = [
   { method: 'POST', mount: '/v1/budget', path: '/' },
   { method: 'PATCH', mount: '/v1/budget', path: '/:budgetKey' },
   { method: 'POST', mount: '/v1/budget', path: '/:budgetKey/category' },
+  { method: 'POST', mount: '/v1/budget', path: '/:budgetKey/incomes' },
   { method: 'PATCH', mount: '/v1/budget', path: '/:budgetKey/accounts' },
   { method: 'PATCH', mount: '/v1/budget', path: '/:budgetKey/:budgetTemplateCategoryKey' },
   { method: 'PATCH', mount: '/v1/budget', path: '/:budgetKey/:year/:month/:categoryKey' },

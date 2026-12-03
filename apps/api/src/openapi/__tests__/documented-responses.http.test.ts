@@ -5,10 +5,12 @@ vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }))
 vi.mock('../../app.js', async () => ({ DI: (await import('@app/database/di')).DI }));
 vi.mock('@service/auth/better-auth', async () => (await import('@app/__tests__/__helpers__/auth-session-double')).mockAuthSession());
 
+import { addBudget } from '@app/__tests__/__helpers__/budget-fixtures';
 import { addTransaction, type Household, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { tenantHttp, useRequestContextEm } from '@app/__tests__/__helpers__/tenant-http';
 import accountRoutes from '@route/account';
+import budgetRoutes from '@route/budget';
 
 import { OPERATIONS } from '../route-catalog';
 
@@ -23,6 +25,7 @@ describe('documented responses match the API', () => {
   const db = useTestDatabase();
   useRequestContextEm(db);
   const accounts = tenantHttp('/v1/account', accountRoutes);
+  const budgets = tenantHttp('/v1/budget', budgetRoutes);
 
   const cases: { call: (household: Household) => Promise<{ body: unknown; headers: Record<string, string>; status: number }>; route: string }[] = [
     {
@@ -33,6 +36,13 @@ describe('documented responses match the API', () => {
       call: (household) =>
         accounts.as(household.appuser).post('/v1/account/offline').send({ currencyId: household.currency.currencyKey, currentBalance: 250, name: 'Savings' }),
       route: 'POST /v1/account/offline',
+    },
+    {
+      call: async (household) => {
+        const { budget } = await addBudget(db.em(), household, { lines: [{ amount: 100, name: 'Groceries', year: new Date().getFullYear() }] });
+        return budgets.as(household.appuser).post(`/v1/budget/${budget.budgetKey}/incomes`).send({ incomes: [{ amount: 1850.5, isRecurrent: true, name: 'Net salary', recurrency: 'MONTHLY' }] });
+      },
+      route: 'POST /v1/budget/:budgetKey/incomes',
     },
   ];
 

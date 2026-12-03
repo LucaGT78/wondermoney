@@ -15,6 +15,7 @@ import { authedContext } from '@middleware/authed-context';
 import { visibleAccountWhere } from '@service/account/account-access';
 import { recordBudgetCreated, requestPlatform } from '@service/analytics/service-events.service';
 import { getBudgetForecast as forecastBudget } from '@service/budget/budget-forecast.service';
+import { addIncomesToBudget, newBudgetIncome } from '@service/budget/budget-incomes';
 import { budgetMonthOf, budgetPeriodDays, budgetPeriodRange, shiftBudgetMonth } from '@service/budget/budget-period';
 import { getMonthRollover, rolloverRowsOf, withRollover } from '@service/budget/budget-rollover.service';
 import { suggestBudgetAmounts } from '@service/budget/budget-suggestions.service';
@@ -25,6 +26,7 @@ import { calculateAmountBudgeted } from '@utils/budget';
 import { BadRequestError, NotFoundError } from '@utils/errors';
 import {
   addBudgetCategoryRequestSchema,
+  addBudgetIncomesRequestSchema,
   createBudgetRequestSchema,
   deleteBudgetCategoryRequestSchema,
   deleteBudgetRequestSchema,
@@ -103,6 +105,28 @@ export async function addBudgetCategory(req: Request, res: Response, next: NextF
   return res.sendStatus(StatusCodes.CREATED);
 }
 
+/**
+ * Adds incomes to an existing budget; an income named like one it has replaces that one
+ * (`budget-incomes.ts`). Answers the budget's incomes, each `amount` its monthly equivalent.
+ */
+export async function addBudgetIncomes(req: Request, res: Response) {
+  const { tenant } = authedContext(req);
+  const {
+    body: { incomes },
+    params: { budgetKey },
+  } = await zParse(addBudgetIncomesRequestSchema, req);
+  const stored = await addIncomesToBudget(DI.em, { budgetKey, incomes, tenant });
+  if (!stored) throw new NotFoundError('Budget not found');
+  return res.json({
+    incomes: stored.map((income) => ({
+      amount: income.amount,
+      budgetTemplateIncomeKey: income.budgetTemplateIncomeKey,
+      name: income.name,
+      recurrency: income.recurrency,
+    })),
+  });
+}
+
 export async function createBudget(req: Request, res: Response, next: NextFunction) {
   const { user } = authedContext(req);
   const {
@@ -125,18 +149,8 @@ export async function createBudget(req: Request, res: Response, next: NextFuncti
   budget.numDependents = dependentsNum;
   await DI.em.persist(budget).flush();
 
-  // Create budget template INCOMES
-  const budgetTemplateIncome = (incomes ?? []).map((income) => {
-    const budgetTemplateIncome = new BudgetTemplateIncome();
-    budgetTemplateIncome.budgetKey = budget;
-    budgetTemplateIncome.name = income.name;
-    budgetTemplateIncome.amount = income.amount;
-    if (income.isRecurrent) {
-      budgetTemplateIncome.recurrency = income.recurrency!;
-    }
-    return budgetTemplateIncome;
-  });
-  await DI.em.persist(budgetTemplateIncome).flush();
+  // Create budget template INCOMES, each its monthly equivalent beside its frequency.
+  await DI.em.persist((incomes ?? []).map((income) => newBudgetIncome(budget, income))).flush();
 
   // Create budget template categories
   // Get default categories
@@ -419,9 +433,12 @@ export async function getBudgetsFull(req: Request, res: Response) {
   }
 
   // Fetch incomes for all budgets in a single query to avoid N+1 lookups inside the loop below.
-  const allBudgetIncomes = await DI.em.find(BudgetTemplateIncome, {
-    budgetKey: { budgetKey: { $in: budgets.map((b) => b.budgetKey) } },
-  });
+  // Oldest first: of two incomes with one name, the first is the one adding an income replaces.
+  const allBudgetIncomes = await DI.em.find(
+    BudgetTemplateIncome,
+    { budgetKey: { budgetKey: { $in: budgets.map((b) => b.budgetKey) } } },
+    { orderBy: { budgetTemplateIncomeKey: 'asc' } },
+  );
   const budgetIncomesByBudgetKey = new Map<number, BudgetTemplateIncome[]>();
   for (const income of allBudgetIncomes) {
     const key = income.budgetKey.budgetKey;
