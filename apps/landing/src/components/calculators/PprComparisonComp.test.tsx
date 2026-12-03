@@ -101,7 +101,7 @@ it("updates the personal projection, hides invalid money and reports no personal
   expect(screen.queryByRole("table", { name: "Full withdrawal at the end of the projection" })).toBeNull();
   fireEvent.change(field, { target: { value: "2000" } });
   expect(screen.getByRole("table", { name: "Full withdrawal at the end of the projection" })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Track your PPR in your portfolio" }).getAttribute("href")).toBe("https://app.wonder.money/en/portfolio");
+  expect(screen.getByRole("link", { name: "Track your PPR in your portfolio" }).getAttribute("href")).toBe("https://app.wonder.money/en/auth/signup");
   expect(pushGtmEvent).toHaveBeenCalledTimes(1);
   expect(pushGtmEvent).toHaveBeenCalledWith({ event: "tool_used", tool: "ppr_comparison", page_type: "tools/x" });
 });

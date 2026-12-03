@@ -2,7 +2,7 @@ import { memo, useState } from "react";
 import { useTranslations } from "@/lib/reactTranslations";
 import { formatMoney } from "@/lib/numberFormat";
 import { toLocalizedPath } from "@/lib/routes";
-import { appBudgetUrl } from "@/lib/appLinks";
+import { appSignupUrl } from "@/lib/appLinks";
 import { BABY_BUDGET_EXAMPLE, BABY_BUDGET_REVIEWED, computeBabyBudget, type BabyBudgetParams } from "@/lib/calculators/babyBudget";
 import { BUDGET_MAX_AMOUNT, type HouseholdBudgetParams } from "@/lib/calculators/householdBudget";
 import { PARENTAL_LEAVE_SOURCES } from "@/lib/calculators/parentalLeave";
@@ -132,7 +132,7 @@ function BabyBudgetPlanner({ onUseMonth, onEdit }: Props) {
           <a className="text-primary underline" href={toLocalizedPath("toolFamilyAllowance", locale)}>{t(k("allowanceLink"))}</a>
           <a className="text-primary underline" href={toLocalizedPath("toolChildcare", locale)}>{t(k("childcareLink"))}</a>
         </nav>
-        <p>{t(k("nextBody"))}{" "}<a className="font-medium text-primary underline" href={appBudgetUrl(locale)}>{t(k("nextLink"))}</a></p>
+        <p>{t(k("nextBody"))}{" "}<a className="font-medium text-primary underline" href={appSignupUrl(locale)}>{t(k("nextLink"))}</a></p>
       </div>
     </section>
   );

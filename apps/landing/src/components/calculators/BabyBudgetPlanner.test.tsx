@@ -5,7 +5,7 @@ import { ReactTranslationsProvider } from "@/lib/reactTranslations";
 import { SUPPORTED_LANGS, toLocalizedPath } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
 import { formatMoney } from "@/lib/numberFormat";
-import { appBudgetUrl } from "@/lib/appLinks";
+import { appSignupUrl } from "@/lib/appLinks";
 import { BABY_BUDGET_EXAMPLE, computeBabyBudget } from "@/lib/calculators/babyBudget";
 import BabyBudgetPlanner from "./BabyBudgetPlanner";
 
@@ -34,7 +34,7 @@ it.each(SUPPORTED_LANGS)("shows the worked example, scope and localized routes i
   for (const [key, route] of [["leaveLink", "toolParentalLeave"], ["allowanceLink", "toolFamilyAllowance"], ["childcareLink", "toolChildcare"]] as const) {
     expect(screen.getByRole("link", { name: label(key) }).getAttribute("href")).toBe(toLocalizedPath(route, locale));
   }
-  expect(screen.getByRole("link", { name: label("nextLink") }).getAttribute("href")).toBe(appBudgetUrl(locale));
+  expect(screen.getByRole("link", { name: label("nextLink") }).getAttribute("href")).toBe(appSignupUrl(locale));
   expect(screen.getByText(label("scope"))).toBeTruthy();
   expect(screen.getByRole("button", { name: t("tools.householdBudget.baby.useMonth", { month: 12 }) })).toBeTruthy();
   expect(document.querySelector("#baby-budget")?.textContent).not.toContain("tools.householdBudget.baby.");

@@ -7,7 +7,7 @@ import GuideFigures from "./GuideFigures.astro";
 import { buildRemuneratedAccountsGuide } from "./remuneratedAccountsGuide";
 import { toLocalizedPath, type Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
-import { appGoalsUrl } from "@/lib/appLinks";
+import { appSignupUrl } from "@/lib/appLinks";
 
 interface Props {
   locale: Lang;
@@ -77,6 +77,6 @@ const related = [
         ))
       }
     </ul>
-    <p><a href={appGoalsUrl(locale)}>{t("tools.remuneratedAccounts.nextStepCta")}</a></p>
+    <p><a href={appSignupUrl(locale)}>{t("tools.remuneratedAccounts.nextStepCta")}</a></p>
   </section>
 </ToolGuide>
