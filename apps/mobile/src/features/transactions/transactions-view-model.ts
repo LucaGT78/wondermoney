@@ -53,6 +53,7 @@ export type TransactionViewModel = Readonly<{
   hidden: boolean
   /** The bank sent it: it can be hidden, never deleted. */
   bankSynced: boolean
+  dateEditable?: boolean
   recurring: TransactionDto['recurringSeries']
   repayment: TransactionDto['loanRepayment']
   synthetic: boolean
@@ -130,6 +131,7 @@ export function mapTransactions(input: { transactions: readonly TransactionDto[]
       reviewed: transaction.reviewed,
       hidden: transaction.hidden ?? false,
       bankSynced: transaction.bankSynced === true,
+      ...(transaction.dateEditable === true ? { dateEditable: true } : {}),
       recurring: transaction.recurringSeries,
       repayment: transaction.loanRepayment,
       synthetic: transaction.transactionKey < 0,

@@ -99,6 +99,7 @@ export interface Transaction extends FxFields {
    * does not send it; read it as `transaction.bankSynced === true`.
    */
   bankSynced?: boolean;
+  dateEditable?: boolean;
   categorizationConfidence?: "high" | "medium" | "low" | "none" | null;
   categorizationReason?: string | null;
   /**
