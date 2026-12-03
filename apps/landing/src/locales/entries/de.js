@@ -6345,14 +6345,19 @@ self.__WM_TRANSLATIONS__.de = {
       "pageTitle": "Verzinste Konten und Sparkonten in Portugal: Nettozinsen",
       "pageDescription": "Datierte Tabelle verzinster Konten, Sparkonten, Zertifikate und Sparversicherungen in Portugal: Bruttozins, Grenzen, IBAN und Nettozinsen nach 28 % IRS.",
       "calculator": {
-        "title": "Nettozinsen über 12 Monate",
-        "intro": "Geben Sie einen Betrag ein, um zu sehen, welche Zinsen jedes Konto über 12 Monate nach {{tax}} % IRS zahlen würde, wobei nur bis zur Höchstgrenze des Kontos verzinst wird. Zeilen mit mehreren Tarifen zeigen jeden Tarif."
+        "title": "Sparen mit regelmäßigen Einzahlungen",
+        "intro": "Vergleichen Sie Nettozinsen und Endguthaben für Anfangsguthaben, Einzahlungen und gewählten Zeitraum nach {{tax}} % IRS. Tarife enthalten ihre reguläre Monatsgebühr."
       },
       "fields": {
-        "amount": "Gespartes Guthaben"
+        "amount": "Gespartes Guthaben",
+        "contribution": "Regelmäßige Einzahlung",
+        "period": "Zeitraum (Monate)",
+        "frequency": "Einzahlungsrhythmus",
+        "timing": "Einzahlungszeitpunkt",
+        "startMonth": "Eröffnungsmonat"
       },
       "help": {
-        "amount": "Für 12 Monate angelegt, zum Zinssatz der Tabelle."
+        "amount": "Anfangsguthaben vor der ersten geplanten Einzahlung."
       },
       "errors": {
         "amount": {
@@ -6394,7 +6399,7 @@ self.__WM_TRANSLATIONS__.de = {
         "netDesc": "Nettozinsen, höchste zuerst"
       },
       "count": "{{shown}} von {{total}} Konten",
-      "assumptions": "Die Nettozinsen sind einfache Zinsen über 12 Monate zum Bruttozins (TANB) der Tabelle, abzüglich {{tax}} % IRS und einer in den Hinweisen genannten Monatsgebühr. Aktionsrabatte und spätere Zinsänderungen aus den Hinweisen werden nicht angerechnet.",
+      "assumptions": "Schätzung mit gleich langen Monaten (TANB ÷ 12), nach {{tax}} % Steuer im portugiesischen Festland und regulären Monatsgebühren. Zinsen und Gebühren bleiben separat: kein Zinseszins. Höchstbeträge gelten jeden Monat; überschüssiges Guthaben wird nicht verzinst. Künftige variable Zinsen bleiben abgesehen von den unten dokumentierten Änderungen konstant. Zugangsvoraussetzungen gelten als erfüllt. Vorübergehende Gebührenrabatte sind ausgeschlossen.",
       "empty": "Kein Konto entspricht diesen Filtern.",
       "caption": "Verzinste Konten und Sparkonten mit Zinssatz, Grenzen und Nettozinsen",
       "columns": {
@@ -6407,7 +6412,7 @@ self.__WM_TRANSLATIONS__.de = {
         "instant": "Schnellüberweisung",
         "holders": "2 Inhaber",
         "tax": "IRS",
-        "net": "Nettozinsen in 12 Monaten nach {{tax}} % IRS",
+        "net": "Nettozinsen nach {{tax}} % IRS und Gebühren",
         "notes": "Hinweise (auf Portugiesisch)"
       },
       "rateRange": "{{from}} bis {{to}}",
@@ -6416,14 +6421,14 @@ self.__WM_TRANSLATIONS__.de = {
       "noLimit": "keine",
       "holdersPaidPlan": "Mit bezahltem Tarif",
       "result": {
-        "belowMinimum": "Unter dem Minimum von {{min}}: keine Zinsen.",
+        "belowMinimum": "In Monaten unter dem Mindestbetrag von {{min}} fallen keine Zinsen an.",
         "capped": "Zinsen gibt es nur bis {{max}}.",
-        "shortTerm": "Der Zinssatz gilt {{count}} Monate; die Berechnung unterstellt ihn für 12 Monate. Siehe Hinweise.",
+        "shortTerm": "Die Projektion berücksichtigt eine dokumentierte Zins- oder Schwellenänderung.",
         "termNotes": "Die Laufzeit wird in den Hinweisen erklärt."
       },
       "plans": {
         "title": "Je Tarif, mit seiner Monatsgebühr",
-        "line": "{{plan}}: {{rate}}, {{fee}}, netto {{net}} pro Jahr",
+        "line": "{{plan}}: {{rate}}, {{fee}}, netto {{net}} im Zeitraum",
         "fee": "Gebühr {{fee}} pro Monat",
         "noFee": "gebührenfrei"
       },
@@ -6453,16 +6458,16 @@ self.__WM_TRANSLATIONS__.de = {
           "intro": "Der Rechner arbeitet für jede Zeile gleich:",
           "steps": {
             "a": "Nur der Teil des Betrags bis zur Höchstgrenze des Kontos wird verzinst. Nennen die Hinweise Zinssätze je Guthabenstufe, bringt jede Stufe ihren eigenen Zins.",
-            "b": "Die Bruttozinsen sind dieser Teil mal TANB über 12 Monate, ohne Zinseszins.",
+            "b": "Jeden Monat gehen die Einzahlungen zum gewählten Zeitpunkt ein. Das berechtigte Guthaben wird mit einem Zwölftel des nominalen Jahreszinses verzinst. Zinsen bleiben separat.",
             "c": "Von den Zinsen werden 28 % IRS abgezogen. Bei ausländischen Banken erklären Sie diese Steuer selbst; der Rechner zeigt dieselben 28 %, damit die Zeilen vergleichbar sind.",
-            "d": "Nennen die Hinweise eine monatliche Tarifgebühr, werden zwölf Monate davon abgezogen. Andere Kosten, Aktionen und spätere Zinsänderungen werden nicht angerechnet."
+            "d": "Reguläre Monatsgebühren werden für den gewählten Zeitraum abgezogen. Dokumentierte Aktionsabläufe und Kalenderschwellen werden berücksichtigt; vorübergehende Gebührenrabatte sind ausgeschlossen."
           }
         },
         "limits": {
           "title": "Was die Tabelle nicht enthält",
           "items": {
             "a": "Zinsen, Grenzen und Bedingungen ändern sich; die Tabelle ist eine Momentaufnahme.",
-            "b": "Manche Zinsen sinken nach einer Anfangsphase oder wenn Bedingungen wie ein Gehaltseingang nicht mehr erfüllt sind.",
+            "b": "Nach den dokumentierten Änderungen bleiben künftige variable Zinsen konstant; Marktzinsen werden nicht prognostiziert.",
             "c": "Zinseszins, Einbehalt bei vorzeitiger Entnahme und die Möglichkeit, Zinsen im IRS zu den übrigen Einkünften hinzuzurechnen.",
             "d": "Die Einlagensicherung ist nur grundsätzlich in jeder Zeile gleich: Prüfen Sie das Sicherungssystem der jeweiligen Bank."
           }
@@ -6478,6 +6483,28 @@ self.__WM_TRANSLATIONS__.de = {
           "budgetLink": "Haushaltsbudget",
           "budgetBody": "Ermitteln Sie, wie viel Sie sparen können."
         }
+      },
+      "projection": {
+        "ending": "Endguthaben: {{amount}}",
+        "sources": "Projektionsbedingungen geprüft am {{date}}",
+        "effective": "Dokument vom {{date}}",
+        "undated": "Undatiertes Angebot; am obigen Datum geprüft",
+        "rules": "Bankinter: 5 % für 12 Monate, 2 % für weitere 12, danach 0 %. Openbank Willkommensangebot: 2,5 % für 6 Monate, danach 1 %, ohne qualifizierende Gehaltsüberweisungen anzunehmen. Advanzia: erste berechtigte Einzahlung von 5.000 € bis zum 31. Dezember 2026 zu 3,60 % nominal für 3 Monate, danach 1,50 %; bei später erreichtem Mindestbetrag gelten 1,50 %. bunq beginnt mit Schwelle null und setzt diese im Januar/Juli auf das höchste Guthaben des vorherigen Halbjahrs: 1,61 % für die ersten 10.000 € darunter, 1,51 % für den Rest darunter und 3,11 % darüber, bis 100.000 €. MeMax begrenzt Einzahlungen auf 4.000 €/Monat und das Guthaben auf 100.000 €.",
+        "rateChanged": "Die Projektion berücksichtigt eine dokumentierte Zins- oder Schwellenänderung.",
+        "depositLimit": "Dieser Plan überschreitet das MeMax-Limit von 4.000 € monatlichen Einzahlungen oder 100.000 € Guthaben. Passen Sie Anfangsguthaben oder Einzahlungen an; es wird keine Projektion angezeigt.",
+        "errors": {
+          "contribution": "Geben Sie eine Einzahlung zwischen null und {{max}} ein.",
+          "period": "Geben Sie eine ganze Monatszahl von 1 bis 120 ein."
+        },
+        "example": "Beispiel mit Einzahlungen: {{initial}} in Conta Mais Ordenado und {{deposit}} am Monatsende über 24 Monate. Insgesamt eingezahlt: {{deposited}}. Mit Höchstbetrag und Zinssatz im zweiten Jahr ergeben sich {{interest}} Nettozinsen und {{ending}} Endguthaben.",
+        "scope": "Gezeigt werden aufgelaufene Nettozinsen, die später ausgezahlt werden können. Zertifikate und Versicherungen bleiben Beispiele mit konstantem Zins; ihre Kapitalisierung, Sperrfristen und Steuervergünstigungen sind ausgeschlossen. Nutzen Sie das Zertifikat-Tool für dessen Produktregeln.",
+        "frequency": {
+          "1": "Monatlich",
+          "3": "Vierteljährlich",
+          "12": "Jährlich"
+        },
+        "start": "Zu Beginn jedes Zeitraums",
+        "end": "Am Ende jedes Zeitraums"
       }
     },
     "brokerFees": {

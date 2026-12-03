@@ -10,6 +10,7 @@
  * show is never invented, and a page whose date is not printed keeps none.
  */
 import { BANK_ACCOUNTS_SOURCE } from "./calculators/data/bankAccountsSource"
+import { ACCOUNT_CONTRIBUTION_REVIEWED } from "./calculators/data/accountContributionTerms"
 import { BROKER_FEES_REVIEWED } from "./calculators/data/brokerFees"
 import { DEPOSIT_RATES_SOURCE } from "./calculators/data/depositRates"
 import { ELECTRICITY_PRICES_SOURCE } from "./calculators/data/electricityPrices"
@@ -184,8 +185,8 @@ async function buildToolDatasets(): Promise<Record<DatasetToolRouteId, DatasetSo
 			creator: WONDERMONEY,
 		},
 		toolRemuneratedAccounts: {
-			// The banner under the table: "Condições a {date}".
-			dateModified: BANK_ACCOUNTS_SOURCE.asOf,
+			// The supplemental projection terms print their own review date.
+			dateModified: ACCOUNT_CONTRIBUTION_REVIEWED,
 			creator: WONDERMONEY,
 		},
 		toolSp500History: {

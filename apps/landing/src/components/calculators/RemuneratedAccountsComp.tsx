@@ -8,12 +8,10 @@ import {
   DEFAULT_REMUNERATED_FILTERS,
   filterRemuneratedAccounts,
   isRateRange,
-  projectRow,
   sortRemuneratedAccounts,
   type IbanFilter,
   type NetInterest,
   type RemuneratedFilters,
-  type RowProjection,
   type SortKey,
   type TaxFilter,
 } from "@/lib/calculators/bankAccounts";
@@ -29,6 +27,9 @@ import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslati
 import { toLocalizedPath } from "@/lib/routes";
 import { AsOfBanner, BankNotices, OriginalNotes, YesMark } from "./BankAccountsCommon";
 import { Select } from "@/components/ui/select";
+import { Field } from "@/components/ui/field";
+import { DEFAULT_CONTRIBUTION_SCHEDULE, projectContributions, validateContributionSchedule, type ContributionProjection as RowProjection, type ContributionSchedule } from "@/lib/calculators/accountContributions";
+import { ACCOUNT_CONTRIBUTION_REVIEWED, ACCOUNT_CONTRIBUTION_SOURCES } from "@/lib/calculators/data/accountContributionTerms";
 
 const k = (key: string) => `tools.remuneratedAccounts.${key}`;
 const TYPES: readonly RemuneratedAccountType[] = ["ordem", "poupancaComIban", "poupancaSemIban", "dividaPublica", "seguro"];
@@ -47,6 +48,7 @@ export default function RemuneratedAccountsComp({ locale }: { locale: Lang }) {
 function RemuneratedAccounts() {
   const { t, locale } = useTranslations();
   const [amount, setAmount] = useState<number>(BANK_INTEREST_EXAMPLE_AMOUNT);
+  const [schedule, setSchedule] = useState<ContributionSchedule>({ ...DEFAULT_CONTRIBUTION_SCHEDULE });
   const [filters, setFilters] = useState<RemuneratedFilters>({ ...DEFAULT_REMUNERATED_FILTERS });
   const [sort, setSort] = useState<SortKey>("tanbDesc");
   const [touched, setTouched] = useState(false);
@@ -67,18 +69,24 @@ function RemuneratedAccounts() {
         ? "tooLarge"
         : null;
 
+  const scheduleError = validateContributionSchedule(schedule);
+  const invalid = !!amountError || !!scheduleError;
   const rows = useMemo(() => {
     const filtered = filterRemuneratedAccounts(REMUNERATED_ACCOUNTS, filters);
     const projections: RowProjection[] = [];
     for (const account of filtered) {
-      const projection = amountError ? { account, single: null, plans: [], netLow: null, netHigh: null } : projectRow(account, amount);
+      const projection = invalid ? { account, single: null, plans: [], netLow: null, netHigh: null } : projectContributions(account, amount, schedule);
       if (projection) projections.push(projection);
     }
     // Without a valid amount there is no net figure to sort by; fall back to the rate.
-    return sortRemuneratedAccounts(projections, amountError && sort === "netDesc" ? "tanbDesc" : sort);
-  }, [amount, amountError, filters, sort]);
+    return sortRemuneratedAccounts(projections, invalid && sort === "netDesc" ? "tanbDesc" : sort);
+  }, [amount, invalid, schedule, filters, sort]);
 
   const touch = () => setTouched(true);
+  const setScheduleField = <K extends keyof ContributionSchedule>(key: K, value: ContributionSchedule[K]) => {
+    touch();
+    setSchedule((current) => ({ ...current, [key]: value }));
+  };
   const setFilter = <K extends keyof RemuneratedFilters>(key: K, value: RemuneratedFilters[K]) => {
     touch();
     setFilters((current) => ({ ...current, [key]: value }));
@@ -110,6 +118,31 @@ function RemuneratedAccounts() {
             error={amountError ? t(k(`errors.amount.${amountError}`), { max: eur(BANK_INTEREST_MAX_AMOUNT) }) : undefined}
           />
         </div>
+        <CalculatorInput id="remunerated-contribution" label={t(k("fields.contribution"))} value={schedule.contribution}
+          onChange={(value) => setScheduleField("contribution", value)} prefix="€" min={0} max={BANK_INTEREST_MAX_AMOUNT}
+          error={scheduleError === "contribution" ? t(k("projection.errors.contribution"), { max: eur(BANK_INTEREST_MAX_AMOUNT) }) : undefined} />
+        <CalculatorInput id="remunerated-period" label={t(k("fields.period"))} value={schedule.months}
+          onChange={(value) => setScheduleField("months", value)} min={1} max={120}
+          error={scheduleError === "period" ? t(k("projection.errors.period")) : undefined} />
+        <Field id="remunerated-frequency" label={t(k("fields.frequency"))}>
+          <Select id="remunerated-frequency" value={schedule.everyMonths} onChange={(event) => setScheduleField("everyMonths", Number(event.currentTarget.value) as ContributionSchedule["everyMonths"])}>
+            {[1, 3, 12].map((months) => <option key={months} value={months}>{t(k(`projection.frequency.${months}`))}</option>)}
+          </Select>
+        </Field>
+        <Field id="remunerated-timing" label={t(k("fields.timing"))}>
+          <Select id="remunerated-timing" value={schedule.timing} onChange={(event) => setScheduleField("timing", event.currentTarget.value as ContributionSchedule["timing"])}>
+            <option value="start">{t(k("projection.start"))}</option><option value="end">{t(k("projection.end"))}</option>
+          </Select>
+        </Field>
+        <Field id="remunerated-start" label={t(k("fields.startMonth"))}>
+          <Select id="remunerated-start" value={schedule.startMonth} onChange={(event) => setScheduleField("startMonth", event.currentTarget.value)}>
+            {Array.from({ length: 13 }, (_, index) => {
+              const date = new Date(Date.UTC(2026, 11 + index));
+              const value = date.toISOString().slice(0, 7);
+              return <option key={value} value={value}>{new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(date)}</option>;
+            })}
+          </Select>
+        </Field>
         <Field id="remunerated-type" label={t(k("filters.type"))}>
           <Select
             id="remunerated-type"
@@ -183,7 +216,7 @@ function RemuneratedAccounts() {
       <ul className="mt-4 divide-y divide-border rounded-card border border-border bg-background lg:hidden">
         {rows.map((row) => (
           <li key={row.account.id} className={`p-4 ${row.account.highlighted ? "bg-paper-2" : ""}`}>
-            <RowCard row={row} showNet={!amountError} />
+            <RowCard row={row} showNet={!invalid} />
           </li>
         ))}
       </ul>
@@ -204,25 +237,24 @@ function RemuneratedAccounts() {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <RowTable key={row.account.id} row={row} showNet={!amountError} />
+              <RowTable key={row.account.id} row={row} showNet={!invalid} />
             ))}
           </tbody>
         </table>
       </div>
+      <section className="mt-8 text-sm text-muted-foreground">
+        <h3 className="font-semibold text-foreground">{t(k("projection.sources"), { date: ACCOUNT_CONTRIBUTION_REVIEWED })}</h3>
+        <ul className="mt-2 space-y-1">
+          {ACCOUNT_CONTRIBUTION_SOURCES.map((source) => <li key={source.name}>
+            <a className="text-primary underline underline-offset-4" href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a>
+            {source.effective ? ` · ${t(k("projection.effective"), { date: source.effective })}` : ` · ${t(k("projection.undated"))}`}
+          </li>)}
+        </ul>
+        <p className="mt-2">{t(k("projection.rules"))}</p>
+      </section>
       <AsOfBanner className="mt-12" />
       <BankNotices />
     </>
-  );
-}
-
-function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">
-        {label}
-      </label>
-      {children}
-    </div>
   );
 }
 
@@ -284,8 +316,8 @@ function Caveats({ row }: { row: RowProjection }) {
     items.push(t(k("result.belowMinimum"), { min: eur(account.minimum ?? 0) }));
   if (results.some((result) => result.capped))
     items.push(t(k("result.capped"), { max: eur(account.maximum ?? 0) }));
-  if (account.termMonths !== null && !account.termSeeNotes && account.termMonths < 12)
-    items.push(t(k("result.shortTerm"), { count: String(account.termMonths) }));
+  if ((row.single ? [row.single] : row.plans.map(({ result }) => result)).some((result) => result.rateChanged))
+    items.push(t(k("projection.rateChanged")));
   if (account.termSeeNotes) items.push(t(k("result.termNotes")));
   if (items.length === 0) return null;
   return (
@@ -312,11 +344,22 @@ function Plans({ row }: { row: RowProjection }) {
               fee: plan.monthlyFee === 0 ? t(k("plans.noFee")) : t(k("plans.fee"), { fee: eur(plan.monthlyFee, 2) }),
               net: eur(result.net, 2),
             })}
+            {` · ${t(k("projection.ending"), { amount: eur(result.endingBalance, 2) })}`}
           </li>
         ))}
       </ul>
     </div>
   );
+}
+
+function EndingBalance({ row }: { row: RowProjection }) {
+  const { t, eur } = useLabels();
+  if (row.unavailable) return <p className="text-xs text-muted-foreground">{t(k("projection.depositLimit"))}</p>;
+  const outcomes = row.single ? [row.single] : row.plans.map(({ result }) => result);
+  if (!outcomes.length) return null;
+  const balances = outcomes.map((result) => result.endingBalance);
+  const amount = balances.length === 1 ? eur(balances[0], 2) : t(k("rateRange"), { from: eur(Math.min(...balances), 2), to: eur(Math.max(...balances), 2) });
+  return <p className="mt-1 text-xs text-muted-foreground">{t(k("projection.ending"), { amount })}</p>;
 }
 
 function ProductLink({ account }: { account: RemuneratedAccount }) {
@@ -375,10 +418,11 @@ function RowCard({ row, showNet }: { row: RowProjection; showNet: boolean }) {
         <div className="mt-3 border-t border-border-2 pt-3">
           <p className="text-sm text-muted-foreground">{t(k("columns.net"), { tax: String(BANK_INTEREST_TAX_RATE) })}</p>
           <p className="font-mono text-lg font-semibold text-foreground">{net(row)}</p>
+          <EndingBalance row={row} />
           <Caveats row={row} />
         </div>
       )}
-      <Plans row={row} />
+      {showNet && <Plans row={row} />}
       <ProductLink account={account} />
       <OriginalNotes notes={account.notes} className="mt-3" />
     </>
@@ -414,6 +458,7 @@ function RowTable({ row, showNet }: { row: RowProjection; showNet: boolean }) {
         {showNet ? (
           <>
             <span className="whitespace-nowrap font-mono font-semibold text-foreground">{net(row)}</span>
+            <EndingBalance row={row} />
             <Caveats row={row} />
           </>
         ) : (

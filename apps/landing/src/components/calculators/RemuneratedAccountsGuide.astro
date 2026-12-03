@@ -7,6 +7,7 @@ import GuideFigures from "./GuideFigures.astro";
 import { buildRemuneratedAccountsGuide } from "./remuneratedAccountsGuide";
 import { toLocalizedPath, type Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
+import { appGoalsUrl } from "@/lib/appLinks";
 
 interface Props {
   locale: Lang;
@@ -45,6 +46,7 @@ const related = [
     <p>{t(k("example.capped"), values)}</p>
     <p>{t(k("example.plans"), values)}</p>
     <GuideFigures variant="grid" items={guide.plans} />
+    <p>{t("tools.remuneratedAccounts.projection.example", values)}</p>
   </section>
 
   <section>
@@ -60,6 +62,7 @@ const related = [
     <ul class="list-disc space-y-2 pl-6">
       {limits.map((item) => <li>{item}</li>)}
     </ul>
+    <p>{t("tools.remuneratedAccounts.projection.scope")}</p>
   </section>
 
   <section>
@@ -74,5 +77,6 @@ const related = [
         ))
       }
     </ul>
+    <p><a href={appGoalsUrl(locale)}>{t("tools.remuneratedAccounts.nextStepCta")}</a></p>
   </section>
 </ToolGuide>

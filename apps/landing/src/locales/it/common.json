@@ -6343,14 +6343,19 @@
       "pageTitle": "Conti remunerati in Portogallo: tassi e interessi netti",
       "pageDescription": "Tabella datata di conti remunerati e di risparmio, certificati e polizze di risparmio in Portogallo: tasso lordo, limiti, IBAN e interessi netti dopo l'IRS.",
       "calculator": {
-        "title": "Interessi netti in 12 mesi",
-        "intro": "Inserisci un importo per vedere gli interessi che ogni conto pagherebbe in 12 mesi dopo il {{tax}}% di IRS, contando gli interessi solo fino al massimo del conto. Le righe con più piani mostrano ogni piano."
+        "title": "Risparmio con versamenti regolari",
+        "intro": "Confronta gli interessi netti e il risparmio finale per il saldo iniziale, i versamenti e il periodo scelto, dopo il {{tax}}% di IRS. I piani includono il canone mensile ordinario."
       },
       "fields": {
-        "amount": "Importo risparmiato"
+        "amount": "Importo risparmiato",
+        "contribution": "Versamento regolare",
+        "period": "Periodo (mesi)",
+        "frequency": "Frequenza dei versamenti",
+        "timing": "Momento del versamento",
+        "startMonth": "Mese di apertura"
       },
       "help": {
-        "amount": "Mantenuto per 12 mesi, al tasso della tabella."
+        "amount": "Saldo iniziale, prima del primo versamento programmato."
       },
       "errors": {
         "amount": {
@@ -6392,7 +6397,7 @@
         "netDesc": "Interessi netti, dal più alto"
       },
       "count": "{{shown}} conti su {{total}}",
-      "assumptions": "Gli interessi netti sono interessi semplici in 12 mesi al tasso lordo (TANB) della tabella, meno il {{tax}}% di IRS e qualsiasi canone mensile indicato nelle note. Gli sconti promozionali e le successive variazioni di tasso citate nelle note non sono applicati.",
+      "assumptions": "Stima con mesi uguali (TANB ÷ 12), dopo il {{tax}}% di imposta nel Portogallo continentale e i canoni mensili ordinari. Interessi e costi restano separati: senza capitalizzazione. I limiti si applicano ogni mese; l’eccedenza non rende. I tassi variabili futuri restano costanti salvo i cambiamenti documentati sotto. Si presume che le condizioni di accesso siano soddisfatte. Gli sconti temporanei sui canoni sono esclusi.",
       "empty": "Nessun conto corrisponde a questi filtri.",
       "caption": "Conti remunerati e di risparmio con tasso, limiti e interessi netti",
       "columns": {
@@ -6405,7 +6410,7 @@
         "instant": "Bonifico istantaneo",
         "holders": "2 titolari",
         "tax": "IRS",
-        "net": "Interessi netti in 12 mesi dopo il {{tax}}% di IRS",
+        "net": "Interessi netti dopo il {{tax}}% di IRS e costi",
         "notes": "Note (in portoghese)"
       },
       "rateRange": "da {{from}} a {{to}}",
@@ -6414,14 +6419,14 @@
       "noLimit": "nessuno",
       "holdersPaidPlan": "Con piano a pagamento",
       "result": {
-        "belowMinimum": "Sotto il minimo di {{min}}: nessun interesse.",
+        "belowMinimum": "I mesi sotto il minimo di {{min}} non generano interessi.",
         "capped": "Gli interessi sono pagati solo fino a {{max}}.",
-        "shortTerm": "Il tasso vale per {{count}} mesi; il calcolo lo applica a tutti i 12. Controlla le note.",
+        "shortTerm": "La proiezione applica un cambiamento documentato di tasso o soglia.",
         "termNotes": "La durata è spiegata nelle note."
       },
       "plans": {
         "title": "Per piano, con il suo canone mensile",
-        "line": "{{plan}}: {{rate}}, {{fee}}, netto {{net}} all'anno",
+        "line": "{{plan}}: {{rate}}, {{fee}}, netto {{net}} nel periodo",
         "fee": "costo {{fee}} al mese",
         "noFee": "senza costi"
       },
@@ -6451,16 +6456,16 @@
           "intro": "Il calcolatore funziona allo stesso modo per ogni riga:",
           "steps": {
             "a": "Solo la parte dell'importo fino al massimo del conto produce interessi. Quando le note danno tassi per scaglione di saldo, ogni scaglione rende il proprio tasso.",
-            "b": "Gli interessi lordi sono quella parte per il TANB, in 12 mesi, senza capitalizzazione.",
+            "b": "Ogni mese, i versamenti entrano nel momento scelto e il saldo idoneo rende un dodicesimo del tasso nominale annuo. Gli interessi restano separati.",
             "c": "Dagli interessi si toglie il 28% di IRS. Per le banche estere quell'imposta la dichiari tu; il calcolatore mostra lo stesso 28% perché le righe siano confrontabili.",
-            "d": "Quando le note indicano un canone mensile del piano, si sottraggono dodici mensilità. Altri costi, promozioni e successive variazioni di tasso non sono applicati."
+            "d": "I canoni mensili ordinari si detraggono per il periodo scelto. Si applicano scadenze promozionali e soglie di calendario documentate; gli sconti temporanei sui canoni sono esclusi."
           }
         },
         "limits": {
           "title": "Cosa non include la tabella",
           "items": {
             "a": "Tassi, limiti e condizioni cambiano; la tabella è una fotografia di una data.",
-            "b": "Alcuni tassi scendono dopo un periodo iniziale o quando smettono di essere rispettate condizioni come l'accredito dello stipendio.",
+            "b": "Dopo i cambiamenti documentati, i tassi variabili futuri restano costanti; non si prevedono i tassi di mercato.",
             "c": "La capitalizzazione, la ritenuta sui prelievi anticipati e la possibilità di sommare gli interessi agli altri redditi nell'IRS.",
             "d": "La protezione dei depositi è di norma la stessa per tutte le righe: verifica il sistema di ciascuna banca."
           }
@@ -6476,6 +6481,28 @@
           "budgetLink": "Budget familiare",
           "budgetBody": "Calcola quanto puoi lasciare nel risparmio."
         }
+      },
+      "projection": {
+        "ending": "Risparmio finale: {{amount}}",
+        "sources": "Condizioni della proiezione verificate il {{date}}",
+        "effective": "Documento del {{date}}",
+        "undated": "Offerta senza data; verificata alla data sopra",
+        "rules": "Bankinter: 5% per 12 mesi, 2% per i 12 successivi e poi 0%. Openbank benvenuto: 2,5% per 6 mesi, poi 1%, senza presumere bonifici di stipendio idonei. Advanzia: primo deposito idoneo di 5.000 € entro il 31 dicembre 2026 al 3,60% nominale per 3 mesi, poi 1,50%; se il minimo viene raggiunto dopo, si applica l’1,50%. bunq parte da soglia zero, aggiornata a gennaio/luglio al saldo massimo del semestre precedente: 1,61% sui primi 10.000 € sotto soglia, 1,51% sul resto inferiore e 3,11% sopra, fino a 100.000 €. MeMax limita i versamenti a 4.000 €/mese e il saldo a 100.000 €.",
+        "rateChanged": "La proiezione applica un cambiamento documentato di tasso o soglia.",
+        "depositLimit": "Il piano supera il limite MeMax di 4.000 € di depositi mensili o 100.000 € di saldo. Modifica il saldo iniziale o i versamenti; non viene mostrata una proiezione.",
+        "errors": {
+          "contribution": "Inserisci un versamento tra zero e {{max}}.",
+          "period": "Inserisci un numero intero di mesi tra 1 e 120."
+        },
+        "example": "Esempio periodico: {{initial}} in Conta Mais Ordenado e {{deposit}} alla fine di ogni mese per 24 mesi. Totale versato: {{deposited}}. Con il limite e il tasso del secondo anno, gli interessi netti sono {{interest}} e il risparmio finale è {{ending}}.",
+        "scope": "Sono interessi netti maturati, che possono essere pagati più tardi. Certificati e assicurazioni restano esempi a tasso costante; capitalizzazione, vincoli e agevolazioni fiscali specifiche sono esclusi. Usa lo strumento dei certificati per le relative regole.",
+        "frequency": {
+          "1": "Mensile",
+          "3": "Trimestrale",
+          "12": "Annuale"
+        },
+        "start": "Inizio di ogni periodo",
+        "end": "Fine di ogni periodo"
       }
     },
     "brokerFees": {

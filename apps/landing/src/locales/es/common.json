@@ -6516,14 +6516,19 @@
       "pageTitle": "Cuentas remuneradas en Portugal: tipos e intereses netos",
       "pageDescription": "Tabla fechada de cuentas remuneradas y de ahorro, certificados y seguros de ahorro en Portugal: tipo bruto, límites, IBAN e intereses netos tras el 28% de IRS.",
       "calculator": {
-        "title": "Intereses netos en 12 meses",
-        "intro": "Introduce un importe para ver los intereses que pagaría cada cuenta en 12 meses tras el {{tax}}% de IRS, contando intereses solo hasta el máximo de la cuenta. Las filas con varios planes muestran cada plan."
+        "title": "Ahorro con aportaciones periódicas",
+        "intro": "Compara los intereses netos y el ahorro final para el saldo inicial, las aportaciones y el período elegido, tras el {{tax}}% de IRS. Los planes incluyen su comisión mensual habitual."
       },
       "fields": {
-        "amount": "Importe ahorrado"
+        "amount": "Importe ahorrado",
+        "contribution": "Aportación periódica",
+        "period": "Período (meses)",
+        "frequency": "Frecuencia de aportación",
+        "timing": "Momento de aportación",
+        "startMonth": "Mes de apertura"
       },
       "help": {
-        "amount": "Mantenido durante 12 meses, al tipo de la tabla."
+        "amount": "Saldo inicial, antes de la primera aportación programada."
       },
       "errors": {
         "amount": {
@@ -6565,7 +6570,7 @@
         "netDesc": "Intereses netos, de mayor a menor"
       },
       "count": "Mostrando {{shown}} de {{total}} cuentas",
-      "assumptions": "Los intereses netos son interés simple en 12 meses al tipo bruto (TANB) de la tabla, menos el {{tax}}% de IRS y cualquier cuota mensual que indiquen las notas. No se aplican descuentos promocionales ni cambios posteriores de tipo indicados en las notas.",
+      "assumptions": "Estimación con meses iguales (TANB ÷ 12), tras el {{tax}}% de impuesto en Portugal continental y las comisiones mensuales habituales. Intereses y comisiones se mantienen aparte: sin capitalización. Los límites se aplican cada mes; el excedente no genera intereses. Las tasas variables futuras se mantienen salvo los cambios documentados abajo. Se supone que cumples las condiciones de acceso. Se excluyen descuentos temporales en comisiones.",
       "empty": "Ninguna cuenta coincide con estos filtros.",
       "caption": "Cuentas remuneradas y de ahorro con tipo, límites e intereses netos",
       "columns": {
@@ -6578,7 +6583,7 @@
         "instant": "Transferencia inmediata",
         "holders": "2 titulares",
         "tax": "IRS",
-        "net": "Intereses netos en 12 meses tras el {{tax}}% de IRS",
+        "net": "Intereses netos tras el {{tax}}% de IRS y comisiones",
         "notes": "Notas (en portugués)"
       },
       "rateRange": "{{from}} a {{to}}",
@@ -6587,14 +6592,14 @@
       "noLimit": "sin límite",
       "holdersPaidPlan": "En plan de pago",
       "result": {
-        "belowMinimum": "Por debajo del mínimo de {{min}}: sin intereses.",
+        "belowMinimum": "Los meses por debajo del mínimo de {{min}} no generan intereses.",
         "capped": "Solo paga intereses hasta {{max}}.",
-        "shortTerm": "El tipo dura {{count}} meses; la cifra lo supone durante 12. Revisa las notas.",
+        "shortTerm": "La proyección aplica un cambio documentado de tasa o umbral.",
         "termNotes": "El plazo se explica en las notas."
       },
       "plans": {
         "title": "Por plan, con su cuota mensual",
-        "line": "{{plan}}: {{rate}}, {{fee}}, neto {{net}} al año",
+        "line": "{{plan}}: {{rate}}, {{fee}}, neto {{net}} en el período",
         "fee": "coste {{fee}} al mes",
         "noFee": "sin coste"
       },
@@ -6624,16 +6629,16 @@
           "intro": "La calculadora funciona igual para todas las filas:",
           "steps": {
             "a": "Solo la parte del importe hasta el máximo de la cuenta genera intereses. Cuando las notas dan tipos por tramos de saldo, cada tramo gana su tipo.",
-            "b": "Los intereses brutos son esa parte por la TANB, en 12 meses, sin capitalización.",
+            "b": "Cada mes, las aportaciones entran en el momento elegido y el saldo elegible genera una doceava parte de la tasa nominal anual. Los intereses se mantienen aparte.",
             "c": "Se resta el 28% de IRS a los intereses. En los bancos extranjeros ese impuesto lo declaras tú; la calculadora muestra el mismo 28% para que las filas sean comparables.",
-            "d": "Cuando las notas indican una cuota mensual del plan, se restan doce meses de ella. No se aplican otros costes, promociones ni cambios posteriores de tipo."
+            "d": "Se deducen las comisiones mensuales habituales durante el período elegido. Se aplican los vencimientos promocionales y umbrales de calendario documentados; se excluyen descuentos temporales en comisiones."
           }
         },
         "limits": {
           "title": "Lo que la tabla no incluye",
           "items": {
             "a": "Los tipos, límites y condiciones cambian; la tabla es una fotografía de una fecha.",
-            "b": "Algunos tipos bajan tras un periodo inicial o cuando dejan de cumplirse condiciones como la nómina domiciliada.",
+            "b": "Tras los cambios documentados, las tasas variables futuras se mantienen constantes; no se predicen las tasas de mercado.",
             "c": "La capitalización, la retención en retiradas anticipadas y la opción de sumar los intereses a tus otros ingresos en el IRS.",
             "d": "La protección de depósitos solo es igual en todas las filas como regla: comprueba el sistema de cada banco."
           }
@@ -6649,6 +6654,28 @@
           "budgetLink": "Presupuesto familiar",
           "budgetBody": "Calcula cuánto puedes dejar en ahorro."
         }
+      },
+      "projection": {
+        "ending": "Ahorro final: {{amount}}",
+        "sources": "Condiciones de proyección verificadas el {{date}}",
+        "effective": "Documento del {{date}}",
+        "undated": "Oferta sin fecha; verificada en la fecha anterior",
+        "rules": "Bankinter: 5% durante 12 meses, 2% los 12 siguientes y después 0%. Openbank bienvenida: 2,5% durante 6 meses y después 1%, sin suponer transferencias salariales elegibles. Advanzia: el primer depósito elegible de 5.000 € hasta el 31 de diciembre de 2026 genera un 3,60% nominal durante 3 meses y después un 1,50%; si alcanza el mínimo después, se usa el 1,50%. bunq parte de un umbral cero, actualizado en enero/julio con el saldo máximo del semestre anterior: 1,61% en los primeros 10.000 € bajo el umbral, 1,51% en el resto inferior y 3,11% por encima, hasta 100.000 €. MeMax admite hasta 4.000 €/mes y 100.000 € de saldo.",
+        "rateChanged": "La proyección aplica un cambio documentado de tasa o umbral.",
+        "depositLimit": "El plan supera el límite de MeMax de 4.000 € en depósitos mensuales o 100.000 € de saldo. Ajusta el saldo inicial o las aportaciones; no se muestra una proyección.",
+        "errors": {
+          "contribution": "Introduce una aportación entre cero y {{max}}.",
+          "period": "Introduce un número entero de meses entre 1 y 120."
+        },
+        "example": "Ejemplo periódico: {{initial}} en Conta Mais Ordenado y {{deposit}} al final de cada mes durante 24 meses. Total aportado: {{deposited}}. Con su límite y la tasa del segundo año, los intereses netos son {{interest}} y el ahorro final es {{ending}}.",
+        "scope": "Son intereses netos devengados, que pueden pagarse más tarde. Los certificados y seguros siguen siendo ejemplos a tasa constante; su capitalización, plazos de inmovilización y ventajas fiscales específicas quedan fuera. Usa la herramienta de certificados para sus reglas.",
+        "frequency": {
+          "1": "Mensual",
+          "3": "Trimestral",
+          "12": "Anual"
+        },
+        "start": "Inicio de cada período",
+        "end": "Final de cada período"
       }
     },
     "brokerFees": {
