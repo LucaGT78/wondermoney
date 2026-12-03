@@ -7,7 +7,8 @@ import GuideFigures from "./GuideFigures.astro";
 import GuideFormula from "./GuideFormula.astro";
 import GuideTermList from "./GuideTermList.astro";
 import { buildSavingsCertificatesGuide } from "./savingsCertificatesGuide";
-import { PERMANENCE_PREMIUM_STEPS, SAVINGS_CERTIFICATES_RULES } from "@/lib/calculators/savingsCertificates";
+import { savingsCertificatesSources } from "./calculatorSources";
+import { PERMANENCE_PREMIUM_STEPS } from "@/lib/calculators/savingsCertificates";
 import { formatNumber } from "@/lib/numberFormat";
 import type { Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
@@ -23,8 +24,7 @@ const k = (key: string) => `tools.savingsCertificates.guide.${key}`;
 const guide = buildSavingsCertificatesGuide(locale);
 const { values } = guide;
 
-const sheetSource = SAVINGS_CERTIFICATES_RULES.rulesSource;
-const igcpSource = SAVINGS_CERTIFICATES_RULES.referenceBaseRate.source;
+const sources = savingsCertificatesSources(t, locale);
 ---
 <ToolGuide>
   <section>
@@ -55,9 +55,12 @@ const igcpSource = SAVINGS_CERTIFICATES_RULES.referenceBaseRate.source;
       </table>
     </div>
     <p>
-      <a href={sheetSource} rel="noopener">{t(k("sourceSheet"))}</a>
-      {" · "}
-      <a href={igcpSource} rel="noopener">{t(k("sourceIgcp"), values)}</a>
+      {sources.map(({ label, url }, index) => (
+        <>
+          {index > 0 && " · "}
+          <a href={url} rel="noopener">{label}</a>
+        </>
+      ))}
     </p>
   </section>
 

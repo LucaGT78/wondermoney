@@ -37,11 +37,12 @@ export interface PrintSummaryReviewed {
 /** What a tool hands the summary: everything is already formatted for the page's locale. */
 export interface PrintSummaryContent {
   readonly title: string;
+  /** Empty for a tool that reads no dated data (the mortgage's arithmetic): the line is left out. */
   readonly reviewed: readonly PrintSummaryReviewed[];
   /** The visitor's inputs, printed as the assumptions the result rests on. */
   readonly inputs: readonly PrintSummarySection[];
   readonly results: readonly PrintSummarySection[];
-  /** The tool's own source constants: each printed with its URL. */
+  /** The tool's own source constants: each printed with its URL. Empty leaves the list out. */
   readonly sources: readonly PrintSummarySource[];
 }
 
@@ -58,6 +59,15 @@ export function formatSummaryDate(lang: Lang, date: string | Date): string {
     dateStyle: "long",
     timeZone: typeof date === "string" ? "UTC" : undefined,
   }).format(value);
+}
+
+/** A rate as the visitor typed it, in percent (3.125 → "3.125%"): two decimals at least, three at most. */
+export function formatSummaryRate(lang: Lang, percent: number): string {
+  return new Intl.NumberFormat(toIntlLocale(lang), {
+    style: "percent",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 3,
+  }).format(percent / 100);
 }
 
 /**
@@ -96,8 +106,13 @@ export default function CalculatorPrintSummary({ routeId, title, reviewed, input
         <p className="text-[9pt]">WonderMoney · wonder.money</p>
         <h2 className="mt-1 text-[16pt] font-semibold leading-tight">{title}</h2>
         <p className="mt-1 text-[9pt]">
-          {generated && <span data-print-summary-generated>{t(k("generatedOn"), { date: formatSummaryDate(locale, generated) })} · </span>}
-          <span data-print-summary-reviewed>{t(k("reviewedOn"), { dates: reviewedDates })}</span>
+          {generated && (
+            <span data-print-summary-generated>
+              {t(k("generatedOn"), { date: formatSummaryDate(locale, generated) })}
+              {reviewed.length > 0 && " · "}
+            </span>
+          )}
+          {reviewed.length > 0 && <span data-print-summary-reviewed>{t(k("reviewedOn"), { dates: reviewedDates })}</span>}
         </p>
         <p data-print-summary-url className="mt-0.5 break-all text-[9pt]">
           {t(k("pageUrl"), { url: pageUrl })}
@@ -107,25 +122,27 @@ export default function CalculatorPrintSummary({ routeId, title, reviewed, input
       <SummaryBlock heading={t(k("assumptionsTitle"))} sections={inputs} />
       <SummaryBlock heading={t(k("resultTitle"))} sections={results} />
 
-      <div className="mt-4">
-        <h3 className="print-summary-heading text-[11pt] font-semibold">{t(k("sourcesTitle"))}</h3>
-        <table data-print-summary-sources className="mt-1 w-full table-fixed border-collapse text-[8pt]">
-          <colgroup>
-            <col style={{ width: "34%" }} />
-            <col />
-          </colgroup>
-          <tbody>
-            {uniqueSources.map((source) => (
-              <tr key={source.url} className="print-summary-row border-t border-foreground/30">
-                <th scope="row" className="py-0.5 pr-2 text-left align-top font-normal">
-                  {source.label}
-                </th>
-                <td className="break-all py-0.5 align-top">{source.url}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {uniqueSources.length > 0 && (
+        <div className="mt-4">
+          <h3 className="print-summary-heading text-[11pt] font-semibold">{t(k("sourcesTitle"))}</h3>
+          <table data-print-summary-sources className="mt-1 w-full table-fixed border-collapse text-[8pt]">
+            <colgroup>
+              <col style={{ width: "34%" }} />
+              <col />
+            </colgroup>
+            <tbody>
+              {uniqueSources.map((source) => (
+                <tr key={source.url} className="print-summary-row border-t border-foreground/30">
+                  <th scope="row" className="py-0.5 pr-2 text-left align-top font-normal">
+                    {source.label}
+                  </th>
+                  <td className="break-all py-0.5 align-top">{source.url}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <p className="print-summary-block mt-4 border-t border-foreground pt-2 text-[8pt]">{t(k("disclaimer"))}</p>
     </section>
@@ -159,13 +176,15 @@ function SummaryTable({ section }: { section: PrintSummarySection }) {
   }
   return (
     <div className="mt-2">
-      <table className="w-full table-fixed border-collapse text-[9pt]">
+      {/* A table of four or more value columns (a yearly schedule) is set a point smaller. */}
+      <table className={`w-full table-fixed border-collapse ${valueCount >= 4 ? "text-[8pt]" : "text-[9pt]"}`}>
         {section.title && <caption className="pb-1 text-left text-[10pt] font-semibold">{section.title}</caption>}
         <colgroup>
           <col />
           {Array.from({ length: valueCount }, (_, column) => (
-            // The labels take what the values leave: a quarter of the width per value column.
-            <col key={column} style={{ width: valueCount > 1 ? "25%" : "38%" }} />
+            // The labels take what the values leave: a quarter of the width per value column, and
+            // a fifth of the width at least once four or more columns share four fifths of it.
+            <col key={column} style={{ width: valueColumnWidth(valueCount) }} />
           ))}
         </colgroup>
         {columns.length > 0 && (
@@ -212,6 +231,12 @@ function SummaryTable({ section }: { section: PrintSummarySection }) {
       <SummaryNotes notes={section.notes} />
     </div>
   );
+}
+
+function valueColumnWidth(count: number): string {
+  if (count === 1) return "38%";
+  if (count <= 3) return "25%";
+  return `${Math.floor(80 / count)}%`;
 }
 
 function SummaryNotes({ notes }: { notes?: readonly string[] }) {

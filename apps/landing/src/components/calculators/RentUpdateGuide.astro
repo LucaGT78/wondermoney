@@ -7,7 +7,7 @@ import GuideFigures from "./GuideFigures.astro";
 import GuideFormula from "./GuideFormula.astro";
 import GuideTermList from "./GuideTermList.astro";
 import { buildRentUpdateGuide } from "./rentUpdateGuide";
-import { RENT_UPDATE_LIMITS_2026 } from "@/lib/calculators/rentUpdate";
+import { rentUpdateSources } from "./calculatorSources";
 import type { Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
 
@@ -20,15 +20,7 @@ const t = getTranslations(locale);
 const k = (key: string) => `tools.rentUpdate.guide.${key}`;
 const guide = buildRentUpdateGuide(locale);
 const { values } = guide;
-const sources = [
-  ["sourceCoefficients", RENT_UPDATE_LIMITS_2026.coefficientsSourceUrl],
-  ["sourceNrau", "https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?nid=691&tabela=leis&ficha=1&pagina=1&so_miolo="],
-  ["sourceCivilCode", "https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?nid=775&tabela=leis"],
-  ["sourceWithholding", RENT_UPDATE_LIMITS_2026.withholdingSourceUrl],
-  ["sourceModerate", RENT_UPDATE_LIMITS_2026.moderateRateSourceUrl],
-  ["sourceDispensation", RENT_UPDATE_LIMITS_2026.dispensationSourceUrl],
-  ["sourceCompensation", RENT_UPDATE_LIMITS_2026.compensationSourceUrl],
-] as const;
+const sources = rentUpdateSources(t);
 ---
 
 <ToolGuide>
@@ -51,9 +43,9 @@ const sources = [
     <p>{t(k("nextCoefficient"), values)}</p>
     <h3 class="font-semibold text-foreground">{t(k("sourcesTitle"))}</h3>
     <ul class="list-disc space-y-2 pl-6">
-      {sources.map(([key, href]) => (
+      {sources.map(({ label, url }) => (
         <li>
-          <a href={href} rel="noopener">{t(k(key))}</a>
+          <a href={url} rel="noopener">{label}</a>
         </li>
       ))}
     </ul>

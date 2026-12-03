@@ -962,7 +962,7 @@
         "sourceRates": "Código do IMI, articolo 112: aliquote (consultato il 19 novembre 2026)",
         "sourcePayment": "Código do IMI, articolo 120: pagamento rateale (consultato il 19 novembre 2026)",
         "sourceExemption": "Código do IMI, articolo 11-A: esenzione per redditi bassi (consultato il 20 novembre 2026)",
-        "reviewed": "Regole verificate il 20 novembre 2026 per l'IMI dovuta nel 2026 e nel 2027. Gli importi dell'IMI Familiar provengono dall'articolo 112-A del Código do IMI (Portal das Finanças).",
+        "reviewed": "Regole verificate il {{reviewed}} per l'IMI dovuta nel 2026 e nel 2027. Gli importi dell'IMI Familiar provengono dall'articolo 112-A del Código do IMI (Portal das Finanças).",
         "methodMinimum": "Se l'imposta da riscuotere, dopo l'eventuale riduzione dell'IMI Familiar, è inferiore a 10 €, non viene liquidata alcuna IMI e il calcolatore mostra 0 € con una nota (articolo 113, n.º 6, del Código do IMI).",
         "sourceMinimum": "Código do IMI, articolo 113: liquidazione, nessuna IMI sotto i 10 € (consultato il 19 novembre 2026)",
         "sourceEbf": "Statuto dei benefici fiscali (EBF), articolo 46: esenzione per l'abitazione principale, nel testo della Lei n.º 82/2023, uguale al testo consolidato del Diário da República (consultato il 20 novembre 2026)",
@@ -8601,6 +8601,18 @@
       "purchaseTaxes": {
         "reviewedTaxes": "imposte",
         "reviewedCharges": "registrazione e commissioni bancarie"
+      },
+      "mortgage": {
+        "scheduleTitle": "Anno per anno"
+      },
+      "netSalary": {
+        "irsJovem": "IRS Jovem",
+        "irsJovemValue": "Anno di reddito {{year}}, {{age}} anni",
+        "reviewedTables": "tabelle di ritenuta",
+        "reviewedJovem": "IRS Jovem"
+      },
+      "savingsCertificates": {
+        "reviewedRate": "tasso base della Série F di {{month}}"
       }
     },
     "irsJovem": {

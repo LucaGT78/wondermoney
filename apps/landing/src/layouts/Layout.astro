@@ -134,7 +134,7 @@ const enableReactDevTools =
     {/* The page's own catalogue, registered before anything that reads translations can run. */}
     <script is:inline src={translationEntryUrls[locale]}></script>
     <PivotAnnouncementBanner locale={locale} client:idle />
-    <div class="pb-16 md:pb-0">
+    <div data-page-body class="pb-16 md:pb-0">
       <slot />
     </div>
     <AnalyticsSettings locale={locale} client:idle />

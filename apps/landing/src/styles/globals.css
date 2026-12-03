@@ -614,8 +614,15 @@ a.guide-formula__variable:hover {
   body:has(.tool-calculator) [data-result-cta],
   body:has(.tool-calculator) [data-cta-banner],
   body:has(.tool-calculator) [data-related-content],
-  body:has(.tool-calculator) [data-analytics-panel] {
+  body:has(.tool-calculator) [data-analytics-panel],
+  body:has(.tool-calculator) [data-tool-after] {
     display: none !important;
+  }
+  /* The room the page keeps under its content for the sticky mobile bar, and
+   * the padding of the hidden block after the calculator, would otherwise
+   * push a full first page onto a blank second one. */
+  [data-page-body] {
+    padding-bottom: 0 !important;
   }
 
   /* The hero's title heads the printed calculator, without the hero's rule,
@@ -637,11 +644,13 @@ a.guide-formula__variable:hover {
   /* A calculator with a printable summary (CalculatorPrintSummary.tsx) prints
    * the summary alone, which carries the title: the hero, its inputs, result
    * panel and the page's disclaimer give way to the summary's own lists and
-   * short disclaimer. */
+   * short disclaimer, and so does anything the calculator renders after its
+   * panels (the mortgage's yearly schedule, which the summary condenses). */
   .calculator-layout:has(> .print-summary) {
     display: block !important;
   }
   .calculator-layout:has(> .print-summary) > :not(.print-summary),
+  .calculator-layout:has(> .print-summary) ~ *,
   body:has(.print-summary) [data-article-hero],
   body:has(.print-summary) [data-tool-disclaimer] {
     display: none !important;
