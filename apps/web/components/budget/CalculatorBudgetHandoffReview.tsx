@@ -35,6 +35,8 @@ import { isDemoReadOnlyError } from "@/lib/api/errors";
 import {
   BUDGET_VISIBILITIES,
   type BudgetVisibility,
+  budgetVisibilityOf,
+  isPersonalBudget,
 } from "@/lib/budget/visibility";
 import { clearCalculatorHandoffCookie } from "@/lib/calculator-handoff/client";
 import {
@@ -52,9 +54,19 @@ import {
   getSelectableCategories,
 } from "@/lib/utils/categories";
 import { formatLocaleNumberInput, parseLocaleNumber } from "@/lib/utils/number";
+import { invalidateBudgets } from "@/lib/utils/queryInvalidation";
 import { useFormatCurrency } from "@/lib/utils/useFormatCurrency";
 
 const NEW_BUDGET_VALUE = "__new__";
+
+/** The label of each frequency a budget stores (`recurrency_*` in common.json). */
+const RECURRENCY_LABEL_KEYS: Record<string, string> = {
+  ANNUALLY: "recurrency_annually",
+  BI_ANNUALLY: "recurrency_biannually",
+  MONTHLY: "recurrency_monthly",
+  MONTHLY_14: "recurrency_monthly_14",
+  QUARTERLY: "recurrency_quarterly",
+};
 const MAX_BUDGET_AMOUNT = 999_999_999;
 
 /** A typed amount rounded to cents, or null unless it is positive and within the budget's cap. */
@@ -117,11 +129,19 @@ export function CalculatorBudgetHandoffReview({
   );
 
   const hasIncomes = (handoff.incomes?.length ?? 0) > 0;
-  // Proposes the first existing budget, for incomes as for spending items, so someone who has a
-  // budget does not end up with a second one.
-  const [targetBudgetValue, setTargetBudgetValue] = useState<string>(() =>
-    budgets[0] ? String(budgets[0].budgetKey) : NEW_BUDGET_VALUE,
-  );
+  // Spending items go to the first budget. A salary is personal: it goes to the person's own
+  // personal budget in the calculator's currency, never to a budget the household shares, and
+  // without one to a new personal budget. They can still pick any budget themselves.
+  const [targetBudgetValue, setTargetBudgetValue] = useState<string>(() => {
+    const proposed = hasIncomes
+      ? budgets.find(
+          (budget) =>
+            isPersonalBudget(budget) &&
+            budget.currencyCode === handoff.currency,
+        )
+      : budgets[0];
+    return proposed ? String(proposed.budgetKey) : NEW_BUDGET_VALUE;
+  });
   const [rows, setRows] = useState<EditableBudgetHandoffRow[]>(() =>
     handoff.items.map((item) => ({
       amountText: formatLocaleNumberInput(item.amount, locale),
@@ -190,12 +210,22 @@ export function CalculatorBudgetHandoffReview({
 
   // The chosen budget's incomes by the API's rule for "the same income": a selected income with a
   // matching name replaces that one's amount and frequency instead of adding a second.
+  // Of two with one name, the API replaces the oldest (lowest key), so that is the one shown.
   const existingIncomeByName = useMemo(() => {
-    const map = new Map<string, number>();
+    const map = new Map<string, { amount: number; recurrency: string }>();
     if (!selectedBudget) return map;
-    for (const income of selectedBudget.incomes ?? []) {
+    const oldestFirst = [...(selectedBudget.incomes ?? [])].sort(
+      (a, b) =>
+        (a.budgetTemplateIncomeKey ?? 0) - (b.budgetTemplateIncomeKey ?? 0),
+    );
+    for (const income of oldestFirst) {
       const key = budgetIncomeNameKey(income.name);
-      if (!map.has(key)) map.set(key, Number(income.amount));
+      if (!map.has(key)) {
+        map.set(key, {
+          amount: Number(income.amount),
+          recurrency: income.recurrency,
+        });
+      }
     }
     return map;
   }, [selectedBudget]);
@@ -410,20 +440,7 @@ export function CalculatorBudgetHandoffReview({
         }
       }
 
-      void Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["budgets-full"] }),
-        queryClient.invalidateQueries({
-          queryKey: ["budget", targetBudgetKey],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: [
-            "budget-template-year-month",
-            targetBudgetKey,
-            month,
-            year,
-          ],
-        }),
-      ]).catch(() => undefined);
+      void invalidateBudgets(queryClient).catch(() => undefined);
 
       await clearCalculatorHandoffCookie();
       toast.success(t("calculatorHandoff.budgetSaved"));
@@ -443,6 +460,24 @@ export function CalculatorBudgetHandoffReview({
   };
 
   const sourceLabel = t(`calculatorHandoff.sources.${handoff.source}`);
+
+  /** What saving does to an income of the chosen budget: adds it, or replaces the one of its name. */
+  const incomeHint = (
+    existing: { amount: number; recurrency: string } | undefined,
+    recurrency: CalculatorHandoffRecurrency,
+  ) => {
+    if (existing === undefined) return t("calculatorHandoff.addsIncome");
+    const amount = formatCurrency(existing.amount, currencyCode);
+    const fromKey = RECURRENCY_LABEL_KEYS[existing.recurrency];
+    const toKey = RECURRENCY_LABEL_KEYS[recurrency];
+    return existing.recurrency === recurrency || !fromKey || !toKey
+      ? t("calculatorHandoff.replacesExistingIncome", { amount })
+      : t("calculatorHandoff.replacesExistingIncomeFrequency", {
+          amount,
+          from: t(fromKey),
+          to: t(toKey),
+        });
+  };
 
   return (
     <PageShell>
@@ -478,7 +513,13 @@ export function CalculatorBudgetHandoffReview({
                           key={budget.budgetKey}
                           value={String(budget.budgetKey)}
                         >
-                          {budget.name}
+                          {[
+                            budget.name,
+                            t(`budgetVisibility.${budgetVisibilityOf(budget)}`),
+                            ...(budget.currencyCode === handoff.currency
+                              ? []
+                              : [budget.currencyCode]),
+                          ].join(" · ")}
                         </SelectItem>
                       ))}
                       <SelectItem value={NEW_BUDGET_VALUE}>
@@ -530,7 +571,7 @@ export function CalculatorBudgetHandoffReview({
 
             {incomeRows.map((row, index) => {
               const amount = incomeAmounts[index];
-              const existingIncomeAmount = selectedBudget
+              const existingIncome = selectedBudget
                 ? existingIncomeByName.get(
                     budgetIncomeNameKey(
                       t(`calculatorHandoff.incomes.${row.id}`),
@@ -615,14 +656,7 @@ export function CalculatorBudgetHandoffReview({
                   </div>
                   {row.selected && selectedBudget ? (
                     <p className="text-muted-foreground text-xs">
-                      {existingIncomeAmount !== undefined
-                        ? t("calculatorHandoff.replacesExistingIncome", {
-                            amount: formatCurrency(
-                              existingIncomeAmount,
-                              currencyCode,
-                            ),
-                          })
-                        : t("calculatorHandoff.addsIncome")}
+                      {incomeHint(existingIncome, row.recurrency)}
                     </p>
                   ) : null}
                 </div>

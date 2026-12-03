@@ -194,6 +194,8 @@ describe('adding incomes to an existing budget', () => {
     ['no incomes', { incomes: [] }],
     ['a missing incomes list', {}],
     ['a negative amount', { incomes: [{ ...salary, amount: -1 }] }],
+    ['a zero amount', { incomes: [{ ...salary, amount: 0 }] }],
+    ['an amount with more than 2 decimals', { incomes: [{ ...salary, amount: 1850.505 }] }],
     ['an amount over the budget cap', { incomes: [{ ...salary, amount: 1_000_000_000 }] }],
     ['an empty name', { incomes: [{ ...salary, name: '   ' }] }],
     ['a name over 100 characters', { incomes: [{ ...salary, name: 'x'.repeat(101) }] }],
@@ -208,6 +210,40 @@ describe('adding incomes to an existing budget', () => {
 
     expect(response.status).toBe(400);
     await expect(storedIncomes(budget.budgetKey)).resolves.toEqual([]);
+  });
+
+  it.each([0.01, 0.07, 183.34, 1850.5, 999_999_999])('accepts %s, a positive amount with at most 2 decimals', async (amount) => {
+    const home = await seedHousehold(db.em());
+    const budget = await budgetOf(home);
+
+    const response = await http.as(home.appuser).post(`/v1/budget/${budget.budgetKey}/incomes`).send({ incomes: [{ ...salary, amount }] });
+
+    expect(response.status).toBe(200);
+    await expect(storedIncomes(budget.budgetKey)).resolves.toEqual([{ amount, name: 'Net salary', recurrency: Recurrency.MONTHLY }]);
+  });
+
+  it('lists a budget\'s incomes oldest first, so the first of two with one name is the one an added income replaces', async () => {
+    const home = await seedHousehold(db.em());
+    const budget = await budgetOf(home);
+    const first = await addIncome(budget, { amount: 1500, name: 'Net salary' });
+    const second = await addIncome(budget, { amount: 1600, name: 'net salary' });
+    // A changed row moves to the end of the table, where an unordered read would find it last.
+    const em = db.em();
+    const stored = await em.findOneOrFail(BudgetTemplateIncome, { budgetTemplateIncomeKey: first.budgetTemplateIncomeKey }, { filters: false });
+    stored.amount = 1550;
+    await em.flush();
+
+    const full = await http.as(home.appuser).get('/v1/budget/full');
+    const added = await http.as(home.appuser).post(`/v1/budget/${budget.budgetKey}/incomes`).send({ incomes: [salary] });
+
+    expect(full.status).toBe(200);
+    const listed = (full.body as { budgets: { budgetKey: number; incomes: { amount: number; budgetTemplateIncomeKey: number }[] }[] }).budgets
+      .find((entry) => entry.budgetKey === budget.budgetKey)?.incomes;
+    expect(listed?.map((income) => income.budgetTemplateIncomeKey)).toEqual([first.budgetTemplateIncomeKey, second.budgetTemplateIncomeKey]);
+    expect((added.body as IncomesBody).incomes.map(({ amount, budgetTemplateIncomeKey }) => [budgetTemplateIncomeKey, amount])).toEqual([
+      [first.budgetTemplateIncomeKey, 1850.5],
+      [second.budgetTemplateIncomeKey, 1600],
+    ]);
   });
 
   it('answers 400 for a budget key that is not a number', async () => {

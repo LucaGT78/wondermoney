@@ -174,12 +174,20 @@ const EXISTING_BUDGET: BudgetFull = {
   year: 2026,
 };
 
+const PERSONAL_BUDGET: BudgetFull = {
+  ...EXISTING_BUDGET,
+  budgetKey: 8,
+  name: "My budget",
+  visibility: "personal",
+};
+
 function renderReview(
   budgets: BudgetFull[] = [EXISTING_BUDGET],
   handoff: CalculatorBudgetHandoffPayload = HANDOFF,
+  queryClient = new QueryClient(),
 ) {
   return render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <NextIntlClientProvider locale="en" messages={MESSAGES}>
         <CalculatorBudgetHandoffReview handoff={handoff} budgets={budgets} />
       </NextIntlClientProvider>
@@ -271,20 +279,32 @@ const NET_SALARY_HANDOFF: CalculatorBudgetHandoffPayload = {
   version: 1,
 };
 
-test("adds a net salary to the existing budget it proposes, replacing the income of the same name", async () => {
+test("adds a net salary to the person's own personal budget in its currency, replacing the income of the same name", async () => {
   const user = userEvent.setup();
+  const queryClient = new QueryClient();
+  const invalidated = vi.spyOn(queryClient, "invalidateQueries");
   renderReview(
     [
+      EXISTING_BUDGET,
+      { ...PERSONAL_BUDGET, budgetKey: 9, currencyCode: "USD" },
       {
-        ...EXISTING_BUDGET,
-        incomes: [{ amount: 1200, name: "net salary ", recurrency: "MONTHLY" }],
+        ...PERSONAL_BUDGET,
+        incomes: [
+          {
+            amount: 1200,
+            budgetTemplateIncomeKey: 4,
+            name: "net salary ",
+            recurrency: "MONTHLY",
+          },
+        ],
       },
     ],
     NET_SALARY_HANDOFF,
+    queryClient,
   );
 
-  // The existing budget is proposed, not a second one.
-  screen.getByLabelText("Budget to update");
+  // The personal budget in euros is proposed: not the shared one, not a second budget.
+  screen.getByText("My budget · Personal");
   assert.equal(screen.queryByText(/Saving creates a new budget/), null);
   screen.getByText("Replaces this budget's current €1,200.00 a month");
   screen.getByText("Adds this income to the selected budget");
@@ -301,7 +321,7 @@ test("adds a net salary to the existing budget it proposes, replacing the income
   assert.equal(mocks.createBudget.mock.calls.length, 0);
   assert.equal(mocks.addIncomes.mock.calls.length, 1);
   assert.deepEqual(mocks.addIncomes.mock.calls[0]?.[0], {
-    budgetKey: 7,
+    budgetKey: 8,
     incomes: [
       {
         amount: 1300,
@@ -321,12 +341,79 @@ test("adds a net salary to the existing budget it proposes, replacing the income
   assert.equal(mocks.editCategory.mock.calls.length, 0);
   assert.equal(mocks.addCategory.mock.calls.length, 0);
   assert.equal(mocks.clearCookie.mock.calls.length, 1);
-  assert.deepEqual(mocks.replace.mock.calls[0], ["/budgets/7/2026/5"]);
+  assert.deepEqual(mocks.replace.mock.calls[0], ["/budgets/8/2026/5"]);
+  // Every budget view refreshes, the year views included.
+  const invalidatedKeys = invalidated.mock.calls.map(([filters]) =>
+    JSON.stringify(filters?.queryKey),
+  );
+  for (const key of [["budgets-full"], ["budget"], ["budget-template-year"]]) {
+    assert.ok(invalidatedKeys.includes(JSON.stringify(key)), String(key));
+  }
 });
 
-test("creates a new budget with the incomes when the person chooses one over the existing budget", async () => {
+test("proposes a new personal budget for a salary when the person has only shared budgets or budgets in another currency", async () => {
   const user = userEvent.setup();
-  renderReview([EXISTING_BUDGET], NET_SALARY_HANDOFF);
+  renderReview(
+    [EXISTING_BUDGET, { ...PERSONAL_BUDGET, currencyCode: "USD" }],
+    NET_SALARY_HANDOFF,
+  );
+
+  screen.getByText(/Saving creates a new budget with these incomes/);
+  screen.getByRole("radio", { name: "Personal", checked: true });
+  // The picker says whose each budget is, and its currency when it is not the calculator's.
+  await user.click(screen.getByLabelText("Budget to update"));
+  assert.deepEqual(
+    screen.getAllByRole("option").map((option) => option.textContent),
+    [
+      "Household budget · Household",
+      "My budget · Personal · USD",
+      "Create a new budget",
+    ],
+  );
+  await user.keyboard("{Escape}");
+  await user.click(screen.getByRole("button", { name: "Create budget" }));
+
+  assert.equal(mocks.addIncomes.mock.calls.length, 0);
+  assert.equal(mocks.createBudget.mock.calls.length, 1);
+  assert.equal(
+    (mocks.createBudget.mock.calls[0]?.[0] as { visibility: string })
+      .visibility,
+    "personal",
+  );
+});
+
+test("names the income the budget replaces, the oldest of its name, and the change of frequency", () => {
+  renderReview(
+    [
+      {
+        ...PERSONAL_BUDGET,
+        incomes: [
+          {
+            amount: 1500,
+            budgetTemplateIncomeKey: 9,
+            name: "Net salary",
+            recurrency: "MONTHLY",
+          },
+          {
+            amount: 1400,
+            budgetTemplateIncomeKey: 2,
+            name: "Net salary",
+            recurrency: "MONTHLY_14",
+          },
+        ],
+      },
+    ],
+    NET_SALARY_HANDOFF,
+  );
+
+  screen.getByText(
+    "Replaces this budget's current €1,400.00 a month, and changes its frequency from Monthly 14x to Monthly 12x",
+  );
+});
+
+test("creates a new budget with the incomes when the person chooses one over their personal budget", async () => {
+  const user = userEvent.setup();
+  renderReview([PERSONAL_BUDGET], NET_SALARY_HANDOFF);
 
   await user.click(screen.getByLabelText("Budget to update"));
   await user.click(screen.getByRole("option", { name: "Create a new budget" }));

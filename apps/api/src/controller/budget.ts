@@ -433,9 +433,12 @@ export async function getBudgetsFull(req: Request, res: Response) {
   }
 
   // Fetch incomes for all budgets in a single query to avoid N+1 lookups inside the loop below.
-  const allBudgetIncomes = await DI.em.find(BudgetTemplateIncome, {
-    budgetKey: { budgetKey: { $in: budgets.map((b) => b.budgetKey) } },
-  });
+  // Oldest first: of two incomes with one name, the first is the one adding an income replaces.
+  const allBudgetIncomes = await DI.em.find(
+    BudgetTemplateIncome,
+    { budgetKey: { budgetKey: { $in: budgets.map((b) => b.budgetKey) } } },
+    { orderBy: { budgetTemplateIncomeKey: 'asc' } },
+  );
   const budgetIncomesByBudgetKey = new Map<number, BudgetTemplateIncome[]>();
   for (const income of allBudgetIncomes) {
     const key = income.budgetKey.budgetKey;

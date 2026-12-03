@@ -21,6 +21,7 @@
     "addsCategory": "Adds this category to the selected budget",
     "addsIncome": "Adds this income to the selected budget",
     "replacesExistingIncome": "Replaces this budget's current {amount} a month",
+    "replacesExistingIncomeFrequency": "Replaces this budget's current {amount} a month, and changes its frequency from {from} to {to}",
     "selectedSummary": "{count, plural, =0 {No items selected} one {1 item selected} other {# items selected}}",
     "monthlyTotal": "Monthly impact: {amount}",
     "monthlyIncomeTotal": "Monthly income: {amount}",

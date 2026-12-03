@@ -12034,7 +12034,7 @@
     },
     "/v1/budget/{budgetKey}/incomes": {
       "post": {
-        "description": "**Required scope:** `write`.\n\nAdds incomes to an existing budget. Send each income's monthly equivalent as `amount`, beside the frequency it is paid at, as when creating a budget. An income named like one the budget already has (ignoring case and surrounding spaces) replaces that income's amount and frequency instead of adding a second one. Answers with all of the budget's incomes.",
+        "description": "**Required scope:** `write`.\n\nAdds incomes to an existing budget. Send each income's monthly equivalent as `amount`, in the budget's currency, positive and with at most 2 decimals, beside the frequency it is paid at, as when creating a budget. An income named like one the budget already has (ignoring case and surrounding spaces) replaces that income's amount and frequency instead of adding a second one. Answers with all of the budget's incomes.",
         "security": [
           {
             "bearerAuth": []
@@ -12072,9 +12072,9 @@
                       "properties": {
                         "amount": {
                           "type": "number",
-                          "minimum": 0,
+                          "exclusiveMinimum": 0,
                           "maximum": 999999999,
-                          "description": "The income's monthly equivalent: 2200 paid once a year is sent as 183.33. The budget adds these up as its monthly income."
+                          "description": "The income's monthly equivalent in the budget's currency, positive and with at most 2 decimals: 2200 paid once a year is sent as 183.33. The budget adds these up as its monthly income."
                         },
                         "isRecurrent": {
                           "type": "boolean"

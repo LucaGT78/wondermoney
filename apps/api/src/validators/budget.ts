@@ -48,19 +48,30 @@ export const deleteBudgetRequestSchema = z.object({
   }),
 });
 
+const recurringIncomeNeedsRecurrency = (data: { isRecurrent: boolean; recurrency?: Recurrency }) => !data.isRecurrent || data.recurrency !== undefined;
+const recurringIncomeNeedsRecurrencyError = { error: 'A recurring income needs its recurrency', path: ['recurrency'] };
+
 /**
  * One income of a budget, on a new budget or an existing one (`budget-incomes.ts`): `amount` is its
  * monthly equivalent, `recurrency` the frequency it is paid at, required when it recurs.
  */
-const budgetIncomeSchema = z
-  .object({
-    amount: z.number().nonnegative().max(MAX_BUDGET_CATEGORY_AMOUNT, { message: budgetCategoryAmountErrorMessage })
-      .describe('The income\'s monthly equivalent: 2200 paid once a year is sent as 183.33. The budget adds these up as its monthly income.'),
-    isRecurrent: z.boolean(),
-    name: z.string().trim().min(1).max(100),
-    recurrency: z.enum(Recurrency).optional().describe('The frequency the income is paid at, kept beside its monthly equivalent. Required when `isRecurrent` is true.'),
+const budgetIncomeFields = z.object({
+  amount: z.number().nonnegative().max(MAX_BUDGET_CATEGORY_AMOUNT, { message: budgetCategoryAmountErrorMessage })
+    .describe('The income\'s monthly equivalent: 2200 paid once a year is sent as 183.33. The budget adds these up as its monthly income.'),
+  isRecurrent: z.boolean(),
+  name: z.string().trim().min(1).max(100),
+  recurrency: z.enum(Recurrency).optional().describe('The frequency the income is paid at, kept beside its monthly equivalent. Required when `isRecurrent` is true.'),
+});
+
+const budgetIncomeSchema = budgetIncomeFields.refine(recurringIncomeNeedsRecurrency, recurringIncomeNeedsRecurrencyError);
+
+/** An income added to an existing budget: a positive amount in cents at most, in the budget's currency. */
+const addedBudgetIncomeSchema = budgetIncomeFields
+  .extend({
+    amount: z.number().positive().max(MAX_BUDGET_CATEGORY_AMOUNT, { error: budgetCategoryAmountErrorMessage }).multipleOf(0.01, { error: 'Amount must have at most 2 decimals' })
+      .describe('The income\'s monthly equivalent in the budget\'s currency, positive and with at most 2 decimals: 2200 paid once a year is sent as 183.33. The budget adds these up as its monthly income.'),
   })
-  .refine((data) => !data.isRecurrent || data.recurrency !== undefined, { error: 'A recurring income needs its recurrency', path: ['recurrency'] });
+  .refine(recurringIncomeNeedsRecurrency, recurringIncomeNeedsRecurrencyError);
 
 export const createBudgetRequestSchema = z.object({
   body: z.object({
@@ -193,7 +204,7 @@ export const removeCategoryFromBudgetRequestSchema = z.object({
 export const addBudgetIncomesRequestSchema = z.object({
   body: z.object({
     incomes: z
-      .array(budgetIncomeSchema)
+      .array(addedBudgetIncomeSchema)
       .min(1)
       .max(20)
       .refine((incomes) => new Set(incomes.map((income) => budgetIncomeNameKey(income.name))).size === incomes.length, { error: 'Each income needs its own name' }),

@@ -50,7 +50,9 @@ test("saving the income dialog does not submit the form that renders it", async 
 
   const name = screen.getByPlaceholderText(enMessages.name);
   await user.type(name, "Freelance");
-  await user.click(screen.getByRole("button", { name: enMessages["add-income"] }));
+  await user.click(
+    screen.getByRole("button", { name: enMessages["add-income"] }),
+  );
 
   await vi.waitFor(() => assert.equal(onNewIncomeCreated.mock.calls.length, 1));
   assert.equal(onNewIncomeCreated.mock.calls[0][0].name, "Freelance");
@@ -91,7 +93,9 @@ test.each([
     const amount = screen.getByLabelText(messages.amount, { exact: false });
     await user.clear(amount);
     await user.type(amount, typed);
-    await user.click(screen.getByRole("button", { name: messages["add-income"] }));
+    await user.click(
+      screen.getByRole("button", { name: messages["add-income"] }),
+    );
 
     await vi.waitFor(() =>
       assert.equal(onNewIncomeCreated.mock.calls.length, 1),
@@ -109,8 +113,33 @@ test("an amount it cannot read is a form error, not a saved income", async () =>
   const amount = screen.getByLabelText(ptMessages.amount, { exact: false });
   await user.clear(amount);
   await user.type(amount, "1.2.3");
-  await user.click(screen.getByRole("button", { name: ptMessages["add-income"] }));
+  await user.click(
+    screen.getByRole("button", { name: ptMessages["add-income"] }),
+  );
 
   await screen.findByText(ptMessages["invalid-amount"]);
   assert.equal(onNewIncomeCreated.mock.calls.length, 0);
+});
+
+test("a name of only spaces is not saved, and a name is saved without its surrounding spaces", async () => {
+  const onNewIncomeCreated = vi.fn();
+  const user = userEvent.setup();
+  renderDialog("en", onNewIncomeCreated);
+
+  const name = screen.getByPlaceholderText(enMessages.name);
+  await user.type(name, "   ");
+  await user.click(
+    screen.getByRole("button", { name: enMessages["add-income"] }),
+  );
+  await vi.waitFor(() =>
+    assert.equal(name.getAttribute("aria-invalid"), "true"),
+  );
+  assert.equal(onNewIncomeCreated.mock.calls.length, 0);
+
+  await user.type(name, "Freelance  ");
+  await user.click(
+    screen.getByRole("button", { name: enMessages["add-income"] }),
+  );
+  await vi.waitFor(() => assert.equal(onNewIncomeCreated.mock.calls.length, 1));
+  assert.equal(onNewIncomeCreated.mock.calls[0][0].name, "Freelance");
 });
