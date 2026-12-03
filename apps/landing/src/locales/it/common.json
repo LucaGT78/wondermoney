@@ -8020,6 +8020,76 @@
       },
       "description": "Stima l’IRS 2026 sulle vendite in euro, con spese ed esclusione a 365 giorni.",
       "shortName": "Imposte sulle crypto"
+    },
+    "treasuryBonds": {
+      "title": "Rendimento dei titoli di Stato portoghesi",
+      "shortName": "Titoli di Stato",
+      "description": "Confronta acquisto, cedole e rendimento netto di due OT portoghesi mantenute fino a scadenza.",
+      "pageTitle": "Calcolatore rendimento netto OT portoghesi | WonderMoney",
+      "pageDescription": "Stima cedole datate, rateo, commissioni e rendimento netto annualizzato delle OT in scadenza a giugno 2029 o 2035.",
+      "subtitle": "Scopri quanto paghi oggi, quanto rende ogni cedola e cosa ricevi a scadenza.",
+      "nextStepHeadline": "Integra l’investimento nel tuo piano",
+      "nextStepDescription": "Usa WonderMoney per esaminare il portafoglio e registrare i movimenti dei conti. Questa stima non importa un’operazione.",
+      "nextStepCta": "Iniziare a pianificare il portafoglio",
+      "assumption": "Mantenimento fino a scadenza con rimborso integrale alla pari. Prezzi e costi sono tue ipotesi, non offerte di mercato.",
+      "taxScope": "Al netto di ritenute sulle cedole, costi inseriti e riserva fiscale al rimborso. Una riserva zero non implica esenzione.",
+      "unavailable": "Fuori dall’intervallo visualizzabile",
+      "fields": {
+        "issue": "Emissione OT",
+        "settlement": "Data di regolamento",
+        "nominal": "Valore nominale",
+        "price": "Prezzo secco per 100 €",
+        "purchaseFee": "Commissione di acquisto",
+        "couponFee": "Costo per cedola",
+        "redemptionFee": "Commissione di rimborso",
+        "couponTaxRate": "Ritenuta sulla cedola (%)",
+        "redemptionTax": "Riserva fiscale al rimborso",
+        "couponFeeHelp": "Costo totale a ogni data di cedola. Includi la custodia solo se addebitata in tali date; altri calendari sono esclusi.",
+        "redemptionTaxHelp": "Inserisci l’imposta aggiuntiva prevista al rimborso, confermata con intermediario o consulente fiscale. Zero è solo un’ipotesi."
+      },
+      "result": {
+        "yield": "Rendimento annualizzato netto dei flussi",
+        "purchase": "Costo di acquisto senza rateo",
+        "accrued": "Rateo pagato",
+        "initialOutlay": "Esborso iniziale con commissione",
+        "grossCoupons": "Cedole lorde totali",
+        "totalTax": "Imposta cedole + riserva",
+        "totalFees": "Commissioni totali",
+        "maturityCash": "Importo netto a scadenza",
+        "profit": "Utile netto del periodo"
+      },
+      "table": {
+        "title": "Flussi datati (EUR)",
+        "date": "Data di pagamento",
+        "grossCoupon": "Cedola lorda",
+        "tax": "Imposta / riserva",
+        "fees": "Costi",
+        "principal": "Capitale",
+        "net": "Importo netto"
+      },
+      "errors": {
+        "amount": "Inserisci un importo finito tra 0 e 1.000.000; nominale e prezzo devono essere positivi.",
+        "rate": "Inserisci un’aliquota tra 0% e 100%.",
+        "date": "Usa una data valida dal 2026-06-15 e prima della scadenza, fuori dall’intervallo tra diritto alla cedola rinviata e pagamento.",
+        "issue": "Scegli un’emissione supportata.",
+        "fee": "Costi e riserva devono lasciare cedole non negative e un pagamento finale positivo.",
+        "summary": "Correggi i campi evidenziati per vedere la stima."
+      },
+      "guide": {
+        "scopeTitle": "Quali titoli sono inclusi?",
+        "scope": "Queste due Obrigações do Tesouro (OT) in euro a tasso fisso pagano una cedola annuale il 15 giugno e rimborsano il nominale a scadenza. L’IGCP ha pubblicato le condizioni seguenti; il modello parte dal 15 giugno 2026 dopo le prime cedole irregolari.",
+        "effective": "Condizioni pubblicate il {{date}}",
+        "excluded": "Sono escluse altre OT, OTRV, buoni del Tesoro (BT), certificati di risparmio e del Tesoro, titoli separati e vendite anticipate. Si presume acquisto dopo il diritto a eventuali cedole del giorno di regolamento. Le cedole nel fine settimana sono pagate il lunedì successivo senza interessi aggiuntivi; i regolamenti in tale intervallo sono esclusi.",
+        "reviewed": "Fonti verificate il {{date}}. Regole e ipotesi fiscali future restano costanti.",
+        "exampleTitle": "Esempio: OT 1,95%, giugno 2029",
+        "example": "Ipotizza 10.000 € nominali acquistati a 100 il 2026-06-15, con 20 € di acquisto, 2 € per cedola, 5 € di rimborso, ritenuta del 28% e nessuna riserva fiscale aggiuntiva. Esborso iniziale: {{outlay}}. Ricevi {{coupon}} il 2027-06-15 e il 2028-06-15, poi {{maturity}} il 2029-06-15 incluso il capitale. Utile totale: {{profit}}, rendimento annualizzato datato: {{yield}}. Scenario storico illustrativo, non una quotazione.",
+        "methodTitle": "Come funziona la stima",
+        "pricing": "Costo secco = nominale × prezzo / 100. Si aggiungono rateo e commissione di acquisto. Il rateo usa i giorni effettivi trascorsi divisi per i giorni effettivi tra date contrattuali delle cedole (Actual/Actual), arrotondato ai centesimi. La cedola successiva rimane annuale intera.",
+        "method": "Il rendimento annualizzato è il tasso interno r che uguaglia l’esborso iniziale alla somma dei pagamenti netti scontati con (1 + r) elevato a giorni effettivi dal regolamento / 365. Usa date di cedole e scadenza inclusi i giorni bisestili. Non somma le cedole al pagamento finale né promette un tasso di reinvestimento.",
+        "fees": "L’acquisto è addebitato al regolamento, il costo per cedola a ogni cedola e il rimborso a scadenza. Inserisci importi totali in euro con IVA o imposta di bollo applicabili. Cedole, ritenute e costi sono arrotondati ai centesimi per pagamento. Utile = tutti gli incassi netti meno l’esborso iniziale, non solo il pagamento finale.",
+        "tax": "Il 28% predefinito presume una persona fisica residente in Portogallo senza cumulo dei redditi né esenzioni, su ogni cedola lorda intera. Non si presume credito per il rateo acquistato. La riserva fiscale al rimborso è inserita da te e dedotta a scadenza anche se l’imposta viene pagata dopo. Non si calcolano plusvalenze, riduzioni per durata, perdite, cumulo, aliquote regionali o modifiche fiscali future. Conferma riserva e trattamento della cedola con l’intermediario; zero non dimostra esenzione.",
+        "risk": "Mantenere fino a scadenza presuppone che l’emittente paghi integralmente. Il prezzo può scendere prima; rimangono rischi di liquidità, sovrano e inflazione. I prezzi sono inseriti da te. La simulazione non è una raccomandazione di acquisto."
+      }
     }
   },
   "resources": {

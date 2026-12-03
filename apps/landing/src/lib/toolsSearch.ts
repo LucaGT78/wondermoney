@@ -529,6 +529,17 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			it: ["conto deposito vincolato", "interessi netti", "ritenuta fiscale"],
 		},
 	},
+	treasuryBonds: {
+		shared: ["OT", "IGCP"],
+		byLocale: {
+			pt: ["obrigações do Tesouro", "cupão", "rentabilidade até ao vencimento"],
+			en: ["Portuguese Treasury bonds", "coupon", "yield to maturity"],
+			es: ["bonos del Tesoro portugués", "cupón", "rentabilidad a vencimiento"],
+			fr: ["obligations du Trésor portugais", "coupon", "rendement à échéance"],
+			de: ["portugiesische Staatsanleihen", "Kupon", "Rendite bis Fälligkeit"],
+			it: ["titoli di Stato portoghesi", "cedola", "rendimento a scadenza"],
+		},
+	},
 	savingsCertificates: {
 		shared: ["Certificados de Aforro", "Série F", "IGCP", "Euribor"],
 		byLocale: {

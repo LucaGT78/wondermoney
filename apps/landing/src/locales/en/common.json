@@ -8020,6 +8020,76 @@
       },
       "description": "Estimate 2026 IRS on supported cash sales, with fees and the 365-day exclusion.",
       "shortName": "Crypto gains tax"
+    },
+    "treasuryBonds": {
+      "title": "Portuguese Treasury bond yield",
+      "shortName": "Treasury bonds",
+      "description": "Compare the purchase cost, coupons and net yield of two Portuguese OT issues held to maturity.",
+      "pageTitle": "Portuguese Treasury bond net yield calculator | WonderMoney",
+      "pageDescription": "Estimate dated coupons, accrued interest, fees and net annualized yield for the Portuguese OT maturing in June 2029 or June 2035.",
+      "subtitle": "See what you pay today, what each coupon brings and what reaches you at maturity.",
+      "nextStepHeadline": "Keep the investment in your wider plan",
+      "nextStepDescription": "Use WonderMoney to review your portfolio and record the cash movements in your accounts. This estimate does not import a trade.",
+      "nextStepCta": "Start planning your portfolio",
+      "assumption": "Hold to maturity, with full repayment at par. Prices and fees are your assumptions, not live offers.",
+      "taxScope": "Net of coupon withholding, entered fees and your redemption-tax reserve. A zero reserve does not mean the gain is tax-exempt.",
+      "unavailable": "Outside the display range",
+      "fields": {
+        "issue": "Treasury issue",
+        "settlement": "Settlement date",
+        "nominal": "Nominal amount",
+        "price": "Clean price per €100",
+        "purchaseFee": "Purchase fee",
+        "couponFee": "Fee per coupon",
+        "redemptionFee": "Redemption fee",
+        "couponTaxRate": "Coupon withholding (%)",
+        "redemptionTax": "Redemption-tax reserve",
+        "couponFeeHelp": "All-in fee on each coupon date. Include custody only if charged on those dates; other fee schedules are outside this model.",
+        "redemptionTaxHelp": "Enter any additional tax you expect on redemption, confirmed with your broker or tax adviser. Zero is only an assumption."
+      },
+      "result": {
+        "yield": "Net annualized cash-flow yield",
+        "purchase": "Clean purchase cost",
+        "accrued": "Accrued interest paid",
+        "initialOutlay": "Initial outlay, including purchase fee",
+        "grossCoupons": "Total gross coupons",
+        "totalTax": "Coupon tax + redemption reserve",
+        "totalFees": "Total fees",
+        "maturityCash": "Net cash on maturity date",
+        "profit": "Net profit over the holding period"
+      },
+      "table": {
+        "title": "Dated cash flows (EUR)",
+        "date": "Payment date",
+        "grossCoupon": "Gross coupon",
+        "tax": "Tax / reserve",
+        "fees": "Fees",
+        "principal": "Principal",
+        "net": "Net cash"
+      },
+      "errors": {
+        "amount": "Enter a finite amount within 0–1,000,000; nominal and price must be positive.",
+        "rate": "Enter a rate between 0% and 100%.",
+        "date": "Use a real date from 2026-06-15 and before maturity, outside a delayed coupon’s entitlement/payment gap.",
+        "issue": "Choose a supported Treasury issue.",
+        "fee": "Fees and the tax reserve must leave nonnegative coupons and a positive maturity payment.",
+        "summary": "Correct the highlighted fields to see the estimate."
+      },
+      "guide": {
+        "scopeTitle": "Which Treasury bonds are covered?",
+        "scope": "These two euro-denominated, fixed-rate Obrigações do Tesouro (OT) pay an annual coupon on 15 June and repay nominal capital at maturity. IGCP published the issue terms below; the model starts on 15 June 2026, after their irregular first coupons.",
+        "effective": "Issue terms published {{date}}",
+        "excluded": "Other OT issues, OTRV, Treasury bills (BT), savings certificates, Treasury certificates, strips and early sales are outside this calculator. It assumes you buy after any settlement-day coupon entitlement. A weekend coupon is paid the following Monday without extra interest; settlement within that payment gap is excluded.",
+        "reviewed": "Sources checked {{date}}. Rules and future tax assumptions are held constant throughout the estimate.",
+        "exampleTitle": "Worked example: OT 1.95%, June 2029",
+        "example": "Assume €10,000 nominal bought at 100 on 2026-06-15, with a €20 purchase fee, €2 per coupon, €5 redemption fee, 28% coupon withholding and no extra redemption-tax reserve. Pay {{outlay}} initially. Receive {{coupon}} on 2027-06-15 and 2028-06-15, then {{maturity}} on 2029-06-15, including principal. Total profit is {{profit}} and the dated annualized yield is {{yield}}. This historical scenario is illustrative, not a quoted trade.",
+        "methodTitle": "How the estimate works",
+        "pricing": "Clean cost = nominal × quoted price / 100. Add accrued interest and the purchase fee. Accrued interest uses actual elapsed days divided by the actual days between the previous and next contractual coupon dates (Actual/Actual); it is rounded to cents. The next coupon remains a full annual coupon.",
+        "method": "The annualized yield is the internal rate r that makes initial outlay equal the sum of each net payment discounted by (1 + r) raised to actual days from settlement / 365. It uses coupon payment dates as well as maturity, including leap days. It does not roll coupons into the final payment or promise a reinvestment rate.",
+        "fees": "Purchase fees are paid at settlement, the per-coupon charge on each coupon date, and redemption fees at maturity. Enter all-in euro amounts including any applicable VAT or stamp duty. Coupons, withholding and fees are rounded to cents per payment. Profit is all net receipts less the initial outlay, not the cash received only at maturity.",
+        "tax": "The default 28% withholding assumes a Portuguese-resident individual without aggregation or exemptions, applied to each full gross coupon. No credit for purchased accrued interest is assumed. The separate redemption-tax reserve is your input and is provisioned at maturity even if tax is paid later. Capital-gains rules, holding-period relief, losses, aggregation, regional rates and future tax changes are not calculated. Confirm the reserve and coupon treatment with your intermediary; zero does not establish an exemption.",
+        "risk": "Holding to maturity assumes the issuer pays in full. Market prices can fall before maturity; liquidity, sovereign risk and inflation remain. There is no live price feed and no recommendation to buy."
+      }
     }
   },
   "resources": {

@@ -44,6 +44,8 @@ import InflationCalculatorComp from "@/components/calculators/InflationCalculato
 import InflationGuide from "@/components/calculators/InflationGuide.astro";
 import SavingsCertificatesCalculatorComp from "@/components/calculators/SavingsCertificatesCalculatorComp";
 import SavingsCertificatesGuide from "@/components/calculators/SavingsCertificatesGuide.astro";
+import TreasuryBondsCalculatorComp from "@/components/calculators/TreasuryBondsCalculatorComp";
+import TreasuryBondsGuide from "@/components/calculators/TreasuryBondsGuide.astro";
 import PropertyTaxCalculatorComp from "@/components/calculators/PropertyTaxCalculatorComp";
 import PropertyTaxGuide from "@/components/calculators/PropertyTaxGuide.astro";
 import VehicleTaxCalculatorComp from "@/components/calculators/VehicleTaxCalculatorComp";
@@ -113,6 +115,7 @@ import CTABanner from "@/components/shared/CTABanner";
 import FigureCards from "@/components/shared/FigureCards.astro";
 import FinancialDisclaimer from "@/components/shared/FinancialDisclaimer";
 import type { OutlineEntry } from "@/lib/articleOutline";
+import { appPortfolioUrl } from "@/lib/appLinks";
 import { toolRelatedCards } from "@/lib/figureCards";
 import { figureForTool } from "@/lib/hairline/articleFigures";
 import { buildAlternateLinks, toLocalizedPath, type Lang } from "@/lib/routes";
@@ -238,6 +241,12 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.savingsCertificates.nextStepHeadline"),
     description: t("tools.savingsCertificates.nextStepDescription"),
     ctaText: t("tools.savingsCertificates.nextStepCta"),
+  },
+  toolTreasuryBonds: {
+    headline: t("tools.treasuryBonds.nextStepHeadline"),
+    description: t("tools.treasuryBonds.nextStepDescription"),
+    ctaText: t("tools.treasuryBonds.nextStepCta"),
+    ctaHref: appPortfolioUrl(locale),
   },
   toolPropertyTax: {
     headline: t("tools.propertyTax.nextStepHeadline"),
@@ -506,6 +515,7 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolSavingsCertificates" && (
           <SavingsCertificatesCalculatorComp locale={locale} client:load />
         )}
+        {routeId === "toolTreasuryBonds" && <TreasuryBondsCalculatorComp locale={locale} client:load />}
         {routeId === "toolPurchaseTaxes" && <PurchaseTaxesCalculatorComp locale={locale} client:load />}
         {routeId === "toolYouthMortgage" && <YouthMortgageCalculatorComp locale={locale} client:load />}
         {routeId === "toolNetSalary" && <NetSalaryCalculatorComp locale={locale} client:load />}
@@ -563,6 +573,7 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolElectricVsFuel" && <ElectricVsFuelGuide locale={locale} />}
           {routeId === "toolInflation" && <InflationGuide locale={locale} />}
           {routeId === "toolSavingsCertificates" && <SavingsCertificatesGuide locale={locale} />}
+          {routeId === "toolTreasuryBonds" && <TreasuryBondsGuide locale={locale} />}
           {routeId === "toolPurchaseTaxes" && <PurchaseTaxesGuide locale={locale} />}
           {routeId === "toolYouthMortgage" && <YouthMortgageGuide locale={locale} />}
           {routeId === "toolNetSalary" && <NetSalaryGuide locale={locale} />}

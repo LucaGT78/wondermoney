@@ -8020,6 +8020,76 @@
       },
       "description": "Schätzen Sie die IRS 2026 auf Verkäufe gegen Euro mit Gebühren und der 365-Tage-Ausnahme.",
       "shortName": "Kryptogewinnsteuer"
+    },
+    "treasuryBonds": {
+      "title": "Rendite portugiesischer Staatsanleihen",
+      "shortName": "Staatsanleihen",
+      "description": "Vergleichen Sie Kaufkosten, Kupons und Nettorendite zweier portugiesischer OT bis zur Fälligkeit.",
+      "pageTitle": "Nettorendite portugiesischer OT berechnen | WonderMoney",
+      "pageDescription": "Berechne datierte Kupons, Stückzinsen, Gebühren und annualisierte Nettorendite der OT mit Fälligkeit im Juni 2029 oder 2035.",
+      "subtitle": "Sehen Sie die heutigen Kosten, jeden Kupon und den Betrag bei Fälligkeit.",
+      "nextStepHeadline": "Beziehen Sie die Anlage in Ihren Plan ein",
+      "nextStepDescription": "Prüfen Sie Ihr Portfolio und erfassen Sie Kontobewegungen mit WonderMoney. Diese Schätzung importiert keinen Handel.",
+      "nextStepCta": "Portfolioplanung beginnen",
+      "assumption": "Halten bis Fälligkeit bei vollständiger Rückzahlung zum Nennwert. Preise und Gebühren sind Ihre Annahmen, keine aktuellen Angebote.",
+      "taxScope": "Nach Kuponsteuer, eingegebenen Gebühren und Ihrer Steuerrücklage für die Rückzahlung. Null Rücklage bedeutet keine Steuerbefreiung.",
+      "unavailable": "Außerhalb des Anzeigebereichs",
+      "fields": {
+        "issue": "OT-Emission",
+        "settlement": "Abrechnungstag",
+        "nominal": "Nennbetrag",
+        "price": "Kurs ohne Stückzinsen je 100 €",
+        "purchaseFee": "Kaufgebühr",
+        "couponFee": "Gebühr je Kupon",
+        "redemptionFee": "Rückzahlungsgebühr",
+        "couponTaxRate": "Kuponsteuer (%)",
+        "redemptionTax": "Steuerrücklage bei Rückzahlung",
+        "couponFeeHelp": "Gesamtgebühr an jedem Kupontermin. Depotkosten nur einbeziehen, wenn an diesen Terminen fällig; andere Zeitpläne sind ausgeschlossen.",
+        "redemptionTaxHelp": "Geben Sie die erwartete zusätzliche Steuer bei Rückzahlung nach Rücksprache mit Broker oder Steuerberatung ein. Null ist nur eine Annahme."
+      },
+      "result": {
+        "yield": "Annualisierte Nettorendite der Zahlungen",
+        "purchase": "Kaufkosten ohne Stückzinsen",
+        "accrued": "Gezahlte Stückzinsen",
+        "initialOutlay": "Anfangsausgabe einschließlich Kaufgebühr",
+        "grossCoupons": "Bruttokupons insgesamt",
+        "totalTax": "Kuponsteuer + Rücklage",
+        "totalFees": "Gebühren insgesamt",
+        "maturityCash": "Nettozahlung bei Fälligkeit",
+        "profit": "Nettogewinn im Haltezeitraum"
+      },
+      "table": {
+        "title": "Datierte Zahlungen (EUR)",
+        "date": "Zahlungstag",
+        "grossCoupon": "Bruttokupon",
+        "tax": "Steuer / Rücklage",
+        "fees": "Gebühren",
+        "principal": "Kapital",
+        "net": "Nettozahlung"
+      },
+      "errors": {
+        "amount": "Geben Sie einen endlichen Betrag von 0 bis 1.000.000 ein; Nennwert und Kurs müssen positiv sein.",
+        "rate": "Geben Sie einen Satz von 0 % bis 100 % ein.",
+        "date": "Nutzen Sie ein gültiges Datum ab 2026-06-15 vor Fälligkeit, außerhalb der Lücke zwischen Kuponanspruch und verschobener Zahlung.",
+        "issue": "Wählen Sie eine unterstützte Emission.",
+        "fee": "Gebühren und Rücklage müssen nicht negative Kupons und eine positive Endzahlung erlauben.",
+        "summary": "Korrigieren Sie die markierten Felder für die Schätzung."
+      },
+      "guide": {
+        "scopeTitle": "Welche Staatsanleihen werden erfasst?",
+        "scope": "Diese zwei festverzinslichen Obrigações do Tesouro (OT) in Euro zahlen jährlich am 15. Juni einen Kupon und den Nennwert bei Fälligkeit zurück. IGCP veröffentlichte die folgenden Bedingungen; das Modell beginnt am 15. Juni 2026 nach den unregelmäßigen ersten Kupons.",
+        "effective": "Emissionsbedingungen veröffentlicht am {{date}}",
+        "excluded": "Andere OT, OTRV, Schatzwechsel (BT), Spar- und Schatzamtszertifikate, Strips und vorzeitige Verkäufe sind ausgeschlossen. Der Kauf erfolgt nach dem Anspruch auf einen Kupon am Abrechnungstag. Wochenendkupons werden ohne zusätzliche Zinsen am folgenden Montag gezahlt; Abrechnungen in dieser Lücke sind ausgeschlossen.",
+        "reviewed": "Quellen geprüft am {{date}}. Regeln und künftige Steuerannahmen bleiben für die Schätzung konstant.",
+        "exampleTitle": "Beispiel: OT 1,95 %, Juni 2029",
+        "example": "Angenommen: 10.000 € Nennwert zum Kurs 100 am 2026-06-15, 20 € Kaufgebühr, 2 € je Kupon, 5 € Rückzahlungsgebühr, 28 % Kuponsteuer und keine zusätzliche Steuerrücklage. Anfangsausgabe: {{outlay}}. Sie erhalten {{coupon}} am 2027-06-15 und 2028-06-15 sowie {{maturity}} am 2029-06-15 einschließlich Kapital. Gewinn: {{profit}}, datierte Jahresrendite: {{yield}}. Historisches Rechenbeispiel, kein Kursangebot.",
+        "methodTitle": "So wird gerechnet",
+        "pricing": "Kaufkosten ohne Stückzinsen = Nennwert × Kurs / 100. Dazu kommen Stückzinsen und Kaufgebühr. Stückzinsen nutzen tatsächlich verstrichene Tage geteilt durch tatsächliche Tage zwischen den vertraglichen Kuponterminen (Actual/Actual), auf Cent gerundet. Der nächste Kupon bleibt ein voller Jahreskupon.",
+        "method": "Die annualisierte Rendite ist der interne Satz r, bei dem die Anfangsausgabe der Summe der Nettozahlungen entspricht, abgezinst mit (1 + r) hoch tatsächliche Tage ab Abrechnung / 365. Kupon- und Fälligkeitstermine einschließlich Schalttagen zählen. Kupons werden nicht in die Endzahlung verlagert; eine Wiederanlagerendite wird nicht zugesagt.",
+        "fees": "Kaufgebühren fallen bei Abrechnung an, Kupongebühren an jedem Kupontermin, Rückzahlungsgebühren bei Fälligkeit. Geben Sie Gesamtbeträge in Euro einschließlich anwendbarer Umsatz- oder Stempelsteuer ein. Kupons, Steuer und Gebühren werden je Zahlung auf Cent gerundet. Gewinn ist die Summe aller Nettoeinnahmen abzüglich Anfangsausgabe, nicht nur die Endzahlung.",
+        "tax": "Standardmäßig gelten 28 % auf jeden vollen Bruttokupon für in Portugal ansässige Privatpersonen ohne Zusammenveranlagung der Einkünfte oder Befreiungen. Für gekaufte Stückzinsen wird keine Gutschrift angenommen. Die Rückzahlungssteuerrücklage geben Sie ein; sie wird bei Fälligkeit abgezogen, auch wenn Steuer später fällig wird. Veräußerungsgewinne, Haltedauerermäßigungen, Verluste, Einkommensaggregation, regionale Sätze und künftige Änderungen werden nicht berechnet. Klären Sie Rücklage und Kuponbesteuerung mit dem Vermittler; null belegt keine Befreiung.",
+        "risk": "Halten bis Fälligkeit setzt vollständige Zahlung durch den Emittenten voraus. Der Marktpreis kann vorher fallen; Liquiditäts-, Staats- und Inflationsrisiken bleiben. Keine Echtzeitkurse oder Kaufempfehlung."
+      }
     }
   },
   "resources": {

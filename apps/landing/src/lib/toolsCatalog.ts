@@ -534,6 +534,14 @@ export const TOOLS_CATALOG = [
 		footer: true,
 	},
 	{
+		key: "treasuryBonds",
+		routeId: "toolTreasuryBonds",
+		group: "investAndGrow",
+		icon: Landmark,
+		subgroup: "depositsAndCertificates",
+		related: ["toolSavingsCertificates", "toolTermDeposit", "toolBrokerFees", "toolInvestmentTax"],
+	},
+	{
 		key: "depositRateIndex",
 		routeId: "toolDepositRateIndex",
 		group: "investAndGrow",

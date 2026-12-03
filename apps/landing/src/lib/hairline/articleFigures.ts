@@ -165,6 +165,7 @@ const TOOL_FIGURES: Readonly<Record<string, FigureName>> = {
   toolTermDeposit: "safe",
   toolTermDepositOffers: "safe",
   toolSavingsCertificates: "safe",
+  toolTreasuryBonds: "safe",
   toolBrokerFees: "etfbox",
   toolPprComparison: "jar",
   toolInvestmentTax: "etfbox",
