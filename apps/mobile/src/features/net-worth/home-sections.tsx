@@ -14,6 +14,7 @@ import { Text } from '@/components/ui/text'
 import type { InsightDto, SpendingVsNormalFactsDto } from '@/features/insights/insights-contract'
 import type { LoanDto } from '@/features/loans/loans-contract'
 import { MerchantAvatar } from '@/features/merchants/merchant-avatar'
+import { hasRealTransaction } from '@/features/transactions/real-transactions'
 import { transactionMark, transactionMerchantAvatar } from '@/features/transactions/transaction-mark'
 import type { TransactionDto, TransactionReviewSummaryDto } from '@/features/transactions/transactions-contract'
 import { resolveFxState } from '@/lib/api/fx-status'
@@ -625,7 +626,7 @@ export function LatestTransactionsSection({ state, locale, onNavigate, onRetry }
   }
   // An offline account with only its opening balance has no real transaction (that row's key is
   // negative), so the review status stays out of it, exactly as for an empty account.
-  const hasTransactions = transactions.some((transaction) => transaction.transactionKey > 0)
+  const hasTransactions = hasRealTransaction(transactions)
   return (
     <Section title={title} variant="open" testID="home-latest-transactions">
       <View>

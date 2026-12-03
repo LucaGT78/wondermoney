@@ -13,6 +13,8 @@ import StatementImportFlow, {
 } from "@/components/account/StatementImportFlow";
 import EnableBankingSetupWizard from "@/components/settings/BankProvider/EnableBankingSetupWizard";
 import { useSimplefinAvailable } from "@/components/settings/Connections/SimplefinConnectButton";
+import { useRouter } from "@/i18n/navigation";
+import { createdAccountHref } from "@/lib/account/offline-account-success";
 import useAccounts from "@/lib/api/account/useAccounts";
 import { useFeature, useInstanceKnown } from "@/lib/api/instance/useInstance";
 import useBankLinkCredential from "@/lib/api/user/useBankLinkCredential";
@@ -35,9 +37,13 @@ import { NoAccountOptionList } from "./NoAccountOptions";
  * away, and never to a household viewer, who cannot add one. A dialog already open stays mounted after that, until it is closed: importing a
  * statement creates the account first and then opens the import on it. With accounts and no
  * dialog open, nothing mounts, so the dialogs' own requests are not made for everyone.
+ *
+ * An account added by hand opens on its own page, which offers its first transactions: a
+ * statement to import or one to add.
  */
 export function NoAccountsCard() {
   const t = useTranslations("homeOverview.noAccounts");
+  const router = useRouter();
   const visible = useNoAccountsCardShown();
   const headingId = useId();
   const importAvailable = useStatementImportAvailable();
@@ -158,6 +164,9 @@ export function NoAccountsCard() {
       <AccountAddOfflineModal
         isOpen={manualOpen}
         closeModal={() => setManualOpen(false)}
+        onSuccess={(account) => {
+          if (account) router.push(createdAccountHref(account));
+        }}
       />
       {importAvailable ? (
         <StatementImportFlow

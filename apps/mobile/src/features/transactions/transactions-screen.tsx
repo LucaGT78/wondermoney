@@ -21,6 +21,7 @@ import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { Divider } from '@/components/ui/section'
 import { OptionSheet, Sheet } from '@/components/ui/sheet'
 import { Text } from '@/components/ui/text'
+import { FirstTransactionsActions } from '@/features/accounts/first-transactions-actions'
 import type { CategoryViewModel } from '@/features/categories/categories-view-model'
 import { displayCategoryName } from '@/features/categories/categories-view-model'
 import {
@@ -1097,6 +1098,8 @@ function TransactionsContent({
           <View style={styles.empty}>
             <Text accessibilityRole="header" variant="bodyStrong">{t(`transactions.empty.${emptyKind}.title`)}</Text>
             <Text tone="muted" variant="meta">{t(`transactions.empty.${emptyKind}.message`)}</Text>
+            {/* Nothing recorded yet: the first transactions, added or from a statement. */}
+            {emptyKind === 'domain' ? <FirstTransactionsActions onAdd={onCreate} onImport={onImport} /> : null}
             {emptyKind === 'filtered' ? <UiButton label={t('transactions.clearFilters')} onPress={() => { setAccountFilter(null); setCategoryFilter(null); setTypeFilter(null); setMerchantFilter(''); onFiltersChange({ fromDate: filters.fromDate, toDate: filters.toDate, limit: filters.limit }) }} size="sm" variant="outline" /> : null}
           </View>
         ) : undefined}

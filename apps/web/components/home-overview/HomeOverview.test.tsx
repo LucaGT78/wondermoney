@@ -13,6 +13,8 @@ const state = vi.hoisted(() => ({
   noAccounts: true,
   heroHidesEmptyAction: undefined as boolean | undefined,
   checklistHidesAccount: undefined as boolean | undefined,
+  checklistHasTransactions: undefined as boolean | undefined,
+  transactions: [] as { transactionKey: number }[],
 }));
 
 vi.mock("@/lib/api/user-preferences/useUserPreferences", () => ({
@@ -32,8 +34,15 @@ vi.mock("@/components/household/MemberFilterSelect", () => ({
 vi.mock("./BankAlertsBanner", () => ({ BankAlertsBanner: () => null }));
 vi.mock("./CustomizeHomeSheet", () => ({ CustomizeHomeSheet: () => null }));
 vi.mock("@/components/activation/SetupChecklistCard", () => ({
-  SetupChecklistCard: ({ hideAccountStep }: { hideAccountStep?: boolean }) => {
+  SetupChecklistCard: ({
+    hideAccountStep,
+    hasTransactions,
+  }: {
+    hideAccountStep?: boolean;
+    hasTransactions: boolean;
+  }) => {
     state.checklistHidesAccount = hideAccountStep;
+    state.checklistHasTransactions = hasTransactions;
     return null;
   },
 }));
@@ -45,7 +54,7 @@ vi.mock("@/lib/api/account/useAccounts", () => ({
   default: () => ({ data: { accounts: [] }, isSuccess: true }),
 }));
 vi.mock("@/lib/api/account/useTransactions", () => ({
-  default: () => ({ data: { transactions: [] } }),
+  default: () => ({ data: { transactions: state.transactions } }),
 }));
 vi.mock("@/lib/api/budget/useBudgetsFull", () => ({
   default: () => ({ data: { budgets: [] } }),
@@ -99,6 +108,8 @@ afterEach(() => {
   state.noAccounts = true;
   state.heroHidesEmptyAction = undefined;
   state.checklistHidesAccount = undefined;
+  state.checklistHasTransactions = undefined;
+  state.transactions = [];
 });
 
 function renderHome(dashboardLayout?: { id: string; hidden: boolean }[]) {
@@ -173,4 +184,17 @@ test("with an account, net worth keeps its empty-state button", () => {
 
   assert.equal(state.heroHidesEmptyAction, false);
   assert.equal(state.checklistHidesAccount, false);
+});
+
+test("the checklist asks for transactions until a real one exists, not an opening balance", () => {
+  state.noAccounts = false;
+  // A manual account with nothing in it lists only its synthetic opening balance.
+  state.transactions = [{ transactionKey: -3 }];
+  renderHome();
+  assert.equal(state.checklistHasTransactions, false);
+  cleanup();
+
+  state.transactions = [{ transactionKey: -3 }, { transactionKey: 57 }];
+  renderHome();
+  assert.equal(state.checklistHasTransactions, true);
 });

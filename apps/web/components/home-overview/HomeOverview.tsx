@@ -16,6 +16,7 @@ import {
 import { SetupChecklistCard } from "@/components/activation/SetupChecklistCard";
 import { MemberFilterControl } from "@/components/household/MemberFilterSelect";
 import { Button } from "@/components/ui/button";
+import { hasRealTransaction } from "@/lib/account/real-transactions";
 import useAccounts from "@/lib/api/account/useAccounts";
 import useTransactions from "@/lib/api/account/useTransactions";
 import useBudgetsFull from "@/lib/api/budget/useBudgetsFull";
@@ -35,11 +36,6 @@ import { NetWorthHero } from "./NetWorthHero";
 import { ThisMonthSection } from "./ThisMonthSection";
 
 const ANY_TRANSACTION = { includeEmptyAccounts: true, limit: 1 } as const;
-const ANY_UNREVIEWED = {
-  includeEmptyAccounts: true,
-  limit: 1,
-  unreviewedOnly: true,
-} as const;
 
 /**
  * The ways in for a household with no accounts, then the activation checklist. While the card
@@ -51,11 +47,10 @@ function HomeActivation() {
   const { data: portfoliosData } = usePortfolios();
   const { data: budgetsData } = useBudgetsFull();
   const { data: anyTransaction } = useTransactions(ANY_TRANSACTION);
-  const { data: anyUnreviewed } = useTransactions(ANY_UNREVIEWED);
 
   const accountCount = accountsData?.accounts?.length ?? 0;
   const portfolioCount = portfoliosData?.portfolios?.length ?? 0;
-  const hasTransactions = Boolean(anyTransaction?.transactions?.length);
+  const hasTransactions = hasRealTransaction(anyTransaction?.transactions);
 
   return (
     <>
@@ -64,9 +59,7 @@ function HomeActivation() {
         <SetupChecklistCard
           hasAccount={accountCount > 0}
           hideAccountStep={noAccountsCard}
-          hasReviewedTransactions={
-            hasTransactions && !anyUnreviewed?.transactions?.length
-          }
+          hasTransactions={hasTransactions}
           hasBudget={Boolean(budgetsData?.budgets.length)}
           hasPortfolio={portfolioCount > 0}
         />

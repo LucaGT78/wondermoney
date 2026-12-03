@@ -7,16 +7,13 @@ import DataRestore, { currentRestore } from "@/components/settings/DataRestore";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/Typography";
 import { useRouter } from "@/i18n/navigation";
-import useCompleteVersionedOnboarding from "@/lib/api/user/useCompleteVersionedOnboarding";
 import { useDataRestoreOverview } from "@/lib/api/user/useDataRestore";
 import { useUser } from "@/lib/auth/user-context";
-import {
-  getFirstRunStepRoute,
-  markFirstRunCompleted,
-} from "@/lib/onboarding/firstRunOnboarding";
+import { getFirstRunStepRoute } from "@/lib/onboarding/firstRunOnboarding";
 
 import { useFirstRunOnboardingFooter } from "./FirstRunOnboardingRouteShell";
 import { FirstRunCentered, FirstRunStepIntro } from "./FirstRunStepScaffold";
+import { useRecordFirstRunCompletion } from "./useRecordFirstRunCompletion";
 
 /**
  * Onboarding's other start: restore a WonderMoney export into the new, empty household instead of
@@ -29,7 +26,7 @@ export default function FirstRunRestoreStep() {
   const router = useRouter();
   const user = useUser();
   const { data: overview } = useDataRestoreOverview();
-  const completeVersionedOnboarding = useCompleteVersionedOnboarding();
+  const recordCompletion = useRecordFirstRunCompletion();
   const restored = currentRestore(overview)?.status === "restored";
 
   useEffect(() => {
@@ -50,12 +47,12 @@ export default function FirstRunRestoreStep() {
     return () => setFooter(null);
   }, [restored, router, setFooter, tFirstRun]);
 
+  // A restore completes onboarding as the completion step does, and is counted the same way.
+  const userId = user?.id;
   const onRestored = useCallback(() => {
-    if (!user?.id) return;
-    markFirstRunCompleted(user.id);
-    completeVersionedOnboarding.mutate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- mutate identity is stable per mutation instance
-  }, [user?.id]);
+    if (!userId) return;
+    recordCompletion(userId);
+  }, [recordCompletion, userId]);
 
   const reason = overview?.availability.reason;
   const unavailable =

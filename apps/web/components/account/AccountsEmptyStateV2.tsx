@@ -24,6 +24,8 @@ import { Button } from "@/components/ui/button";
 import { HelpHint } from "@/components/ui/help-hint";
 import { PreviewBadge } from "@/components/ui/PreviewBadge";
 import { useRouter } from "@/i18n/navigation";
+import { createdAccountHref } from "@/lib/account/offline-account-success";
+import type { Account } from "@/lib/api/account/useAccounts";
 import { useUser } from "@/lib/auth/user-context";
 import { getDocsLink } from "@/lib/docs-links";
 import {
@@ -70,20 +72,27 @@ export default function AccountsEmptyStateV2({
     setAccountAddOfflineModalIsOpen(true);
   };
 
-  const handleOfflineAccountSuccess = useCallback(async () => {
-    if (
-      completeFirstRunHandoff(
-        "account",
-        {
-          accountStep: "manual_added",
-          currentStep: "sync_value",
-        },
-        user?.id,
-      )
-    ) {
-      router.replace(getFirstRunStepRoute("sync_value"));
-    }
-  }, [router, user?.id]);
+  // Mid onboarding the account step goes on to the next step; otherwise the new account opens
+  // on its own page, which offers its first transactions.
+  const handleOfflineAccountSuccess = useCallback(
+    async (account: Account | null) => {
+      if (
+        completeFirstRunHandoff(
+          "account",
+          {
+            accountStep: "manual_added",
+            currentStep: "sync_value",
+          },
+          user?.id,
+        )
+      ) {
+        router.replace(getFirstRunStepRoute("sync_value"));
+        return;
+      }
+      if (account) router.push(createdAccountHref(account));
+    },
+    [router, user?.id],
+  );
 
   const handleFirstRunAccountCancel = useCallback(() => {
     if (cancelFirstRunHandoff("account", "account", user?.id)) {

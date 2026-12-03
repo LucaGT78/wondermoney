@@ -17,6 +17,7 @@ import { useLoans } from '@/features/loans/use-loans'
 import { classifyPortfolioLinkFailure, useLinkPortfolioAccount } from '@/features/portfolios/use-portfolio-account-link'
 import { useDashboardLayout } from '@/features/preferences/use-dashboard-layout'
 import { useTransactions } from '@/features/transactions/use-transactions'
+import { hasRealTransaction } from '@/features/transactions/real-transactions'
 import { useTransactionReviewSummary } from '@/features/transactions/use-transaction-review-summary'
 import { ApiError } from '@/lib/api/errors'
 import { useConfirmedFeature } from '@/lib/server/use-instance'
@@ -163,7 +164,8 @@ export function NetWorthRoute() {
   const setupReady = accounts.data !== undefined && !setupDismissal.dismissed
   const setup = setupReady ? {
     account: accounts.data!.accounts.length > 0,
-    transactions: Boolean(latest.data?.transactions.length) && reviewSummary.data !== undefined && reviewSummary.data.count === 0,
+    // "Add your transactions": done once a real one exists, an opening balance not counting.
+    transactions: hasRealTransaction(latest.data?.transactions),
     budget: budgetList.length > 0,
     portfolio: (portfolios.data?.portfolios.length ?? 0) > 0,
   } : null

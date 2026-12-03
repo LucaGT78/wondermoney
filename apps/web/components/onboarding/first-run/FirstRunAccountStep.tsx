@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { FileText, KeyRound, Pencil, ShieldCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
@@ -20,9 +21,12 @@ import { Spinner } from "@/components/ui/Spinner";
 import { useRouter } from "@/i18n/navigation";
 import { writableAccounts } from "@/lib/account/account-access";
 import { saveBankAccountSyncReturnMarker } from "@/lib/account/bank-account-sync-return-marker";
+import { findCreatedAccount } from "@/lib/account/offline-account-success";
 import { useBankConnectionResult } from "@/lib/account/useBankConnectionResult";
 import { track } from "@/lib/analytics/track";
-import useAccounts from "@/lib/api/account/useAccounts";
+import useAccounts, {
+  type GetAccountsResponse,
+} from "@/lib/api/account/useAccounts";
 import useCreateOfflineAccount from "@/lib/api/account/useCreateOfflineAccount";
 import useBankList from "@/lib/api/banking/useBankList";
 import useCreateRequisition from "@/lib/api/banking/useCreateRequisition";
@@ -429,6 +433,9 @@ function ManualPanel({
   const tCommon = useTranslations();
   const locale = useLocale();
   const user = useUser();
+  const queryClient = useQueryClient();
+  // Observed here, so the create's refresh refetches the list the new account is read from.
+  useAccounts();
   const createOffline = useCreateOfflineAccount();
   const [name, setName] = useState("");
   const [balance, setBalance] = useState("");
@@ -445,6 +452,10 @@ function ManualPanel({
       setBalanceInvalid(true);
       return;
     }
+    // The create answers no body: the new account is the one the list did not have before.
+    const accountsOf = () =>
+      queryClient.getQueryData<GetAccountsResponse>(["accounts"])?.accounts;
+    const accountsBefore = accountsOf();
     createOffline.mutate(
       {
         name: name || tCommon("my-account"),
@@ -455,9 +466,15 @@ function ManualPanel({
       },
       {
         onSuccess: () => {
+          // Kept so the completion can open the account on its first transactions.
+          const created = findCreatedAccount(accountsBefore, accountsOf());
           if (user?.id)
             patchFirstRunState(
-              { accountStep: "manual_added", currentStep: "sync_value" },
+              {
+                accountStep: "manual_added",
+                currentStep: "sync_value",
+                manualAccountKey: created?.accountKey,
+              },
               user.id,
             );
           onDone();
@@ -562,16 +579,26 @@ function NoBankChoice({
   useEffect(() => {
     const goOn = () => {
       if (hasAccount) {
+        // An account the import added, or one kept from an earlier visit: no single account to
+        // open on its first transactions, so none is kept.
         if (userId)
           patchFirstRunState(
-            { accountStep: "manual_added", currentStep: "sync_value" },
+            {
+              accountStep: "manual_added",
+              currentStep: "sync_value",
+              manualAccountKey: undefined,
+            },
             userId,
           );
       } else {
         track("onboarding_step_skipped", { step: "account" });
         if (userId)
           patchFirstRunState(
-            { accountStep: "skipped", currentStep: "sync_value" },
+            {
+              accountStep: "skipped",
+              currentStep: "sync_value",
+              manualAccountKey: undefined,
+            },
             userId,
           );
       }
@@ -592,9 +619,14 @@ function NoBankChoice({
 
   const onImported = () => {
     setImportOpen(false);
+    // The import brought transactions in: nothing for the completion to open on its first ones.
     if (user?.id)
       patchFirstRunState(
-        { accountStep: "manual_added", currentStep: "sync_value" },
+        {
+          accountStep: "manual_added",
+          currentStep: "sync_value",
+          manualAccountKey: undefined,
+        },
         user.id,
       );
     router.push(getFirstRunStepRoute("sync_value"));
