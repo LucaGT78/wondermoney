@@ -123,6 +123,7 @@ export default function Header({ locale }: Props) {
 
   return (
     <header
+      data-site-header
       className={cn(
         "sticky top-0 border-b border-border bg-background/95 backdrop-blur-md",
         LAYER.header,

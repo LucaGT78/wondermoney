@@ -114,7 +114,7 @@ function CTABannerContent({
   }
 
   return (
-    <section className="rounded-2xl border border-border bg-paper-2 px-6 py-16 text-center sm:px-12 lg:px-16">
+    <section data-cta-banner className="rounded-2xl border border-border bg-paper-2 px-6 py-16 text-center sm:px-12 lg:px-16">
       <h2 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
         {headline || t("global.ctaBanner.headline")}
       </h2>

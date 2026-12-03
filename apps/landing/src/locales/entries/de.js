@@ -8583,6 +8583,28 @@ self.__WM_TRANSLATIONS__.de = {
         "vatExemptionToRecibosVerdes": "Beiträge für Recibos Verdes und eine monatliche Rücklage schätzen"
       }
     },
+    "printSummary": {
+      "generatedOn": "Erstellt am {{date}}",
+      "reviewedOn": "Daten geprüft am {{dates}}",
+      "reviewedItem": "{{date}} ({{label}})",
+      "pageUrl": "Rechner: {{url}}",
+      "assumptionsTitle": "Ihre Annahmen",
+      "resultTitle": "Ergebnis",
+      "sourcesTitle": "Quellen",
+      "disclaimer": "Eine Schätzung zu Lernzwecken, in Ihrem Browser aus den Zahlen oben berechnet. Sie ist keine Steuer-, Rechts- oder Finanzberatung: Prüfen Sie die Regeln in den amtlichen Quellen, bevor Sie entscheiden.",
+      "yes": "Ja",
+      "no": "Nein",
+      "irsAnnual": {
+        "irsJovem": "IRS Jovem",
+        "irsJovemValue": "Einkommensjahr {{year}}, Alter {{age}}",
+        "reviewedRules": "IRS-Regeln",
+        "reviewedJovem": "IRS Jovem"
+      },
+      "purchaseTaxes": {
+        "reviewedTaxes": "Steuern",
+        "reviewedCharges": "Registrierung und Bankgebühren"
+      }
+    },
     "irsJovem": {
       "enabled": "IRS Jovem vergleichen",
       "age": "Alter am 31. Dezember",

@@ -5,7 +5,9 @@ import CalculatorInput from "./CalculatorInput";
 import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
+import CalculatorPrintSummary, { type PrintSummaryContent } from "./CalculatorPrintSummary";
 import CalculatorResult from "./CalculatorResult";
+import { purchaseTaxesSources } from "./calculatorSources";
 import { buildPurchaseTaxesGoalHandoff } from "@/lib/calculatorHandoff";
 import {
   HOME_PURCHASE_COSTS,
@@ -92,6 +94,113 @@ function PurchaseTaxesCalculator() {
     partial: formatMoney(locale, limits.partial, { decimals: 0 }),
   };
 
+  /** The two ledgers, shown in the result panel and printed in the summary. */
+  const financedItems = result
+    ? [
+        { label: t(k("result.total")), value: money(result.totalFinanced), highlight: true, id: "purchaseTaxes-total" },
+        { label: t(k("result.downPayment")), value: money(result.downPayment) },
+        { label: t(k("result.reference")), value: money(result.reference) },
+        { label: t(k("result.imt")), value: money(result.imt) },
+        { label: t(k("result.stampPurchase")), value: money(result.stampPurchase) },
+        ...(result.loan > 0 ? [{ label: t(k("result.stampLoan")), value: money(result.stampLoan) }] : []),
+        { label: t(k("result.taxesTotal")), value: money(result.taxesTotal) },
+        { label: t(k("result.registration")), value: money(result.registration) },
+        ...(result.mortgageRegistration > 0
+          ? [{ label: t(k("result.mortgageRegistration")), value: money(result.mortgageRegistration) }]
+          : []),
+        ...(result.loan > 0
+          ? [
+              { label: t(k("result.dossier")), value: money(result.dossier) },
+              { label: t(k("result.appraisalFee")), value: money(result.appraisalFee) },
+              { label: t(k("result.otherCharges")), value: money(result.otherCharges) },
+              { label: t(k("result.stampOnCommissions")), value: money(result.stampOnCommissions) },
+            ]
+          : []),
+      ]
+    : [];
+  const cashItems = result
+    ? [
+        { label: t(k("result.cashTotal")), value: money(result.totalCash), highlight: true, id: "purchaseTaxes-cash-total" },
+        { label: t(k("result.price")), value: money(input.price) },
+        { label: t(k("result.imt")), value: money(result.imtCash) },
+        { label: t(k("result.stampPurchase")), value: money(result.stampPurchaseCash) },
+        { label: t(k("result.registration")), value: money(result.registration) },
+      ]
+    : [];
+
+  const printSummary = ((): PrintSummaryContent | null => {
+    if (!result) return null;
+    const p = (key: string) => `tools.printSummary.${key}`;
+    const yesNo = (value: boolean) => t(p(value ? "yes" : "no"));
+    const amount = (id: HomePurchaseNumberField) => ({ label: t(k(`fields.${id}`)), value: money(input[id]) });
+    const ledger = (items: ReadonlyArray<{ label: string; value: string; highlight?: boolean }>) =>
+      items.map(({ label, value, highlight }) => ({ label, value, total: highlight }));
+    const exemption =
+      result.exemption !== "none"
+        ? [t(k(result.exemption === "full" ? "result.exemptFull" : "result.exemptPartial"), { saving: money(result.youngSaving) })]
+        : input.young && own
+          ? [t(k("result.exemptNone"), youngValues)]
+          : [];
+    return {
+      title: t(k("title")),
+      reviewed: [
+        { date: PURCHASE_TAXES_TABLE.reviewedOn, label: t(p("purchaseTaxes.reviewedTaxes")) },
+        { date: HOME_PURCHASE_COSTS.reviewedOn, label: t(p("purchaseTaxes.reviewedCharges")) },
+      ],
+      inputs: [
+        {
+          title: t(k("propertyTitle")),
+          rows: [
+            amount("price"),
+            amount("taxValue"),
+            { label: t(k("fields.region")), value: t(k(`regions.${input.region}`)) },
+            { label: t(k("fields.use")), value: t(k(`uses.${input.use}`)) },
+            ...(own ? [{ label: t(k("fields.young")), value: yesNo(input.young) }] : []),
+          ],
+        },
+        {
+          title: t(k("financingTitle")),
+          rows: [
+            { label: t(k("fields.cashPurchase")), value: yesNo(cashPurchase) },
+            ...(cashPurchase ? [] : [amount("downPayment")]),
+            amount("valuation"),
+          ],
+        },
+        {
+          title: t(k("chargesTitle")),
+          rows: [
+            amount("registration"),
+            ...(cashPurchase
+              ? []
+              : (["mortgageRegistration", "dossier", "appraisalFee", "otherCharges"] as const).map(amount)),
+          ],
+        },
+      ],
+      results: [
+        ...(cashPurchase
+          ? []
+          : [
+              {
+                title: t(k("result.financedTitle")),
+                rows: ledger(financedItems),
+                notes: [
+                  t(k("result.beyondFinanced"), { amount: money(result.beyondFinanced) }),
+                  t(k("result.effectiveRate"), { rate: formatPercent(locale, result.taxRate, { decimals: 2 }) }),
+                  ...(result.loan > 0 ? [t(k("result.ltv"), { rate: formatPercent(locale, result.ltv, { decimals: 1 }) })] : []),
+                  ...(result.appraisalBelowPrice ? [t(k("result.appraisalBelow"))] : []),
+                ],
+              },
+            ]),
+        {
+          title: t(k("result.cashTitle")),
+          rows: ledger(cashItems),
+          notes: [t(k("result.beyondCash"), { amount: money(result.beyondCash) }), ...exemption],
+        },
+      ],
+      sources: purchaseTaxesSources(t),
+    };
+  })();
+
   return (
     <CalculatorLayout>
       <div className="space-y-6 rounded-card border border-border bg-background p-6">
@@ -171,29 +280,7 @@ function PurchaseTaxesCalculator() {
             {!cashPurchase && (
             <div>
               <h2 className="mb-3 text-lg font-semibold">{t(k("result.financedTitle"))}</h2>
-              <CalculatorResult
-                items={[
-                  { label: t(k("result.total")), value: money(result.totalFinanced), highlight: true, id: "purchaseTaxes-total" },
-                  { label: t(k("result.downPayment")), value: money(result.downPayment) },
-                  { label: t(k("result.reference")), value: money(result.reference) },
-                  { label: t(k("result.imt")), value: money(result.imt) },
-                  { label: t(k("result.stampPurchase")), value: money(result.stampPurchase) },
-                  ...(result.loan > 0 ? [{ label: t(k("result.stampLoan")), value: money(result.stampLoan) }] : []),
-                  { label: t(k("result.taxesTotal")), value: money(result.taxesTotal) },
-                  { label: t(k("result.registration")), value: money(result.registration) },
-                  ...(result.mortgageRegistration > 0
-                    ? [{ label: t(k("result.mortgageRegistration")), value: money(result.mortgageRegistration) }]
-                    : []),
-                  ...(result.loan > 0
-                    ? [
-                        { label: t(k("result.dossier")), value: money(result.dossier) },
-                        { label: t(k("result.appraisalFee")), value: money(result.appraisalFee) },
-                        { label: t(k("result.otherCharges")), value: money(result.otherCharges) },
-                        { label: t(k("result.stampOnCommissions")), value: money(result.stampOnCommissions) },
-                      ]
-                    : []),
-                ]}
-              />
+              <CalculatorResult items={financedItems} />
               <p className="mt-2 text-sm text-muted-foreground">
                 {t(k("result.beyondFinanced"), { amount: money(result.beyondFinanced) })}
               </p>
@@ -212,15 +299,7 @@ function PurchaseTaxesCalculator() {
             )}
             <div className={cashPurchase ? "" : "border-t border-border pt-5"}>
               <h2 className="mb-3 text-lg font-semibold">{t(k("result.cashTitle"))}</h2>
-              <CalculatorResult
-                items={[
-                  { label: t(k("result.cashTotal")), value: money(result.totalCash), highlight: true, id: "purchaseTaxes-cash-total" },
-                  { label: t(k("result.price")), value: money(input.price) },
-                  { label: t(k("result.imt")), value: money(result.imtCash) },
-                  { label: t(k("result.stampPurchase")), value: money(result.stampPurchaseCash) },
-                  { label: t(k("result.registration")), value: money(result.registration) },
-                ]}
-              />
+              <CalculatorResult items={cashItems} />
               <p className="mt-2 text-sm text-muted-foreground">
                 {t(k("result.beyondCash"), { amount: money(result.beyondCash) })}
               </p>
@@ -256,6 +335,7 @@ function PurchaseTaxesCalculator() {
           {result ? `${t(k("result.total"))}: ${money(result.totalFinanced)}` : ""}
         </p>
       </div>
+      {printSummary && <CalculatorPrintSummary routeId="toolPurchaseTaxes" {...printSummary} />}
     </CalculatorLayout>
   );
 }

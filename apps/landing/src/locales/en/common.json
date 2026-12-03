@@ -8581,6 +8581,28 @@
         "vatExemptionToRecibosVerdes": "Estimate your Recibos Verdes contributions and a monthly reserve"
       }
     },
+    "printSummary": {
+      "generatedOn": "Generated on {{date}}",
+      "reviewedOn": "Data reviewed on {{dates}}",
+      "reviewedItem": "{{date}} ({{label}})",
+      "pageUrl": "Calculator: {{url}}",
+      "assumptionsTitle": "Your assumptions",
+      "resultTitle": "Result",
+      "sourcesTitle": "Sources",
+      "disclaimer": "An educational estimate worked out in your browser from the figures above. It is not tax, legal or financial advice: check the rules against the official sources before you decide.",
+      "yes": "Yes",
+      "no": "No",
+      "irsAnnual": {
+        "irsJovem": "IRS Jovem",
+        "irsJovemValue": "Income year {{year}}, age {{age}}",
+        "reviewedRules": "IRS rules",
+        "reviewedJovem": "IRS Jovem"
+      },
+      "purchaseTaxes": {
+        "reviewedTaxes": "taxes",
+        "reviewedCharges": "registration and bank charges"
+      }
+    },
     "irsJovem": {
       "enabled": "Compare IRS Jovem",
       "age": "Age on 31 December",

@@ -212,6 +212,7 @@ export default function Footer({ className, locale }: Props) {
 
   return (
     <footer
+      data-site-footer
       className={cn("mt-16 border-t border-border bg-background md:mt-24", className)}
       aria-labelledby="footer-heading"
     >

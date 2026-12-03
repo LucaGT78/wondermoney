@@ -143,6 +143,7 @@ export function AnalyticsSettings({ locale }: Readonly<{ locale: Lang }>) {
 
   return (
     <section
+      data-analytics-panel
       role="dialog"
       aria-modal="false"
       aria-labelledby="analytics-settings-title"

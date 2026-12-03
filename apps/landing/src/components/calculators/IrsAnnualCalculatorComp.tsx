@@ -5,13 +5,17 @@ import CalculatorInput from "./CalculatorInput";
 import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
+import CalculatorPrintSummary, { type PrintSummaryContent } from "./CalculatorPrintSummary";
 import CalculatorResult from "./CalculatorResult";
+import { irsAnnualSources, irsJovemSources } from "./calculatorSources";
 import { buildIrsAnnualHandoffs } from "@/lib/calculatorHandoff";
 import {
   IRS_ANNUAL_COUPLE_EXAMPLE,
   IRS_ANNUAL_EXAMPLE,
   IRS_ANNUAL_HOUSEHOLD_STATUSES,
+  IRS_ANNUAL_HOLDER_AMOUNTS,
   IRS_ANNUAL_LIMITS,
+  IRS_ANNUAL_TABLES_2026,
   computeIrsAnnual,
   computeIrsAnnualCouple,
   type IrsAnnualComparison,
@@ -26,7 +30,7 @@ import { formatMoney, formatPercent } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
 import IrsJovemFields from "./IrsJovemFields";
 import IrsJovemComparison from "./IrsJovemComparison";
-import type { IrsJovemInput } from "@/lib/calculators/irsJovem";
+import { IRS_JOVEM_2026, type IrsJovemInput } from "@/lib/calculators/irsJovem";
 
 const k = (key: string) => `tools.irsAnnual.${key}`;
 
@@ -193,6 +197,53 @@ function IrsAnnualCalculator() {
     result.deductions.limitCents !== null &&
     result.deductions.cappedSumCents > result.deductions.limitCents;
 
+  /** The single holder's ledger, shown in the result panel and printed in the summary. */
+  const singleItems = result
+    ? [
+        ...(result.exemptCents > 0 ? [
+          { label: t("tools.irsJovem.exempt"), value: `−${money(result.exemptCents)}`, id: "irsAnnual-exempt" },
+          { label: t("tools.irsJovem.progression"), value: money(result.progressionIncomeCents), id: "irsAnnual-progression" },
+        ] : []),
+        { label: t(k("result.specificDeduction")), value: `−${money(result.specificDeductionCents)}`, id: "irsAnnual-specific" },
+        ...(result.minimumExistenceAbatementCents > 0
+          ? [{ label: t(k("result.minimumExistence")), value: `−${money(result.minimumExistenceAbatementCents)}`, id: "irsAnnual-minimum" }]
+          : []),
+        { label: t(k("result.taxableIncome")), value: money(result.taxableIncomeCents), id: "irsAnnual-taxable" },
+        { label: t(k("result.coleta")), value: money(result.coletaCents), id: "irsAnnual-coleta" },
+        { label: t(k("result.deductionsFromTax")), value: `−${money(result.deductions.appliedCents)}`, id: "irsAnnual-deductions" },
+        { label: t(k("result.tax")), value: money(result.taxAfterDeductionsCents), id: "irsAnnual-tax" },
+        // The solidarity surcharge of art. 68.º-A is not a deduction, so it comes after and is
+        // shown on its own line, with the total that adds it.
+        ...(result.solidarityCents > 0
+          ? [
+              { label: t(k("result.solidarity")), value: `+${money(result.solidarityCents)}`, id: "irsAnnual-solidarity" },
+              { label: t(k("result.totalTax")), value: money(result.taxCents), id: "irsAnnual-totalTax" },
+            ]
+          : []),
+        { label: t(k("result.withheld")), value: `−${money(result.withholdingCents)}`, id: "irsAnnual-withheld" },
+        {
+          label: settled
+            ? t(k("result.settled"))
+            : refunded
+              ? t(k("result.refund"))
+              : t(k("result.payable")),
+          value: absolute(balance),
+          id: "irsAnnual-balance",
+          highlight: true,
+        },
+        {
+          label: refunded ? t(k("result.perMonthRefund")) : t(k("result.perMonthPayable")),
+          value: money(Math.abs(result.monthlyBalanceCents)),
+          id: "irsAnnual-monthly",
+        },
+        {
+          label: t(k("result.effectiveRate")),
+          value: formatPercent(locale, result.effectiveRateBp / 100, { decimals: 1 }),
+          id: "irsAnnual-rate",
+        },
+      ]
+    : [];
+
   const settlement = (cents: number) =>
     cents > 0 ? t(k("couple.toPay")) : cents < 0 ? t(k("couple.toReceive")) : t(k("result.settled"));
 
@@ -261,6 +312,131 @@ function IrsAnnualCalculator() {
         ? t(k("couple.tie"))
         : t(k(`couple.cheaper.${comparison.cheapest}`), { difference: money(Math.abs(comparison.differenceCents ?? 0)) })
     : "";
+
+  /** The couple's two ledgers, shown side by side and printed in the summary. */
+  const separateItems = comparison
+    ? regimeItems(separateTotals(comparison.separate), "irsAnnual-separate", [
+        ...comparison.separate.map((filing, index) => ({
+          label: t(k("couple.holderLine"), {
+            holder: t(k(index === 0 ? "couple.holderA" : "couple.holderB")),
+            settlement: settlement(filing.balanceCents),
+          }),
+          value: absolute(filing.balanceCents),
+          id: `irsAnnual-separate-${index === 0 ? "a" : "b"}`,
+        })),
+      ])
+    : [];
+  const jointItems = comparison?.joint
+    ? regimeItems(
+        {
+          exemptCents: comparison.joint.exemptCents,
+          progressionIncomeCents: comparison.joint.progressionIncomeCents,
+          taxableIncomeCents: comparison.joint.taxableIncomeCents,
+          coletaCents: comparison.joint.coletaCents,
+          deductedCents: comparison.joint.deductions.appliedCents,
+          solidarityCents: comparison.joint.solidarityCents,
+          taxCents: comparison.joint.taxCents,
+          withholdingCents: comparison.joint.withholdingCents,
+          balanceCents: comparison.joint.balanceCents,
+        },
+        "irsAnnual-joint",
+      )
+    : [];
+  const verdictNote = comparison
+    ? comparison.cheapest === null
+      ? t(k("couple.unavailableHelp"))
+      : t(k("couple.differenceNote"), {
+          difference: money(Math.abs(comparison.differenceCents ?? 0)),
+          tax: money(comparison.totals.separate.taxCents),
+          jointTax: money(comparison.totals.joint?.taxCents ?? 0),
+        })
+    : "";
+
+  const printSummary = ((): PrintSummaryContent | null => {
+    const p = (key: string) => `tools.printSummary.${key}`;
+    const amount = (euros: number) => formatMoney(locale, Number.isFinite(euros) ? euros : 0, { decimals: 2 });
+    const yesNo = (value: boolean) => t(p(value ? "yes" : "no"));
+    const jovem = (value: IrsJovemInput | undefined) =>
+      value ? t(p("irsAnnual.irsJovemValue"), { year: String(value.year), age: String(value.age) }) : yesNo(false);
+    const ages = (values: readonly number[]) =>
+      values.map((age) => (Number.isFinite(age) ? String(age) : "—")).join(", ");
+    const dependantRows = (values: readonly number[]) => [
+      { label: t(k("fields.dependants")), value: String(values.length) },
+      ...(values.length > 0 ? [{ label: t(k("fields.dependantAges")), value: ages(values) }] : []),
+    ];
+    const ledger = (items: ReadonlyArray<{ label: string; value: string; highlight?: boolean }>) =>
+      items.map(({ label, value, highlight }) => ({ label, value, total: highlight }));
+    const young = asCouple ? anyYoung : Boolean(input.irsJovem);
+    const common = {
+      title: t(k("title")),
+      reviewed: [
+        { date: IRS_ANNUAL_TABLES_2026.reviewed, label: young ? t(p("irsAnnual.reviewedRules")) : undefined },
+        ...(young ? [{ date: IRS_JOVEM_2026.reviewed, label: t(p("irsAnnual.reviewedJovem")) }] : []),
+      ],
+      sources: [...irsAnnualSources(t), ...(young ? irsJovemSources("annual") : [])],
+    };
+    const householdRow = { label: t(k("household.title")), value: t(k(`household.${household}`)) };
+
+    if (!asCouple && result) {
+      return {
+        ...common,
+        inputs: [
+          {
+            title: t(k("groups.income")),
+            rows: [
+              householdRow,
+              ...AMOUNTS.filter((entry) => entry.group === "income").map(({ field }) => ({
+                label: t(k(`fields.${field}`)),
+                value: amount(input[field]),
+              })),
+              { label: t(p("irsAnnual.irsJovem")), value: jovem(input.irsJovem) },
+              ...dependantRows(input.dependantAges),
+              { label: t(k("fields.singleParent")), value: yesNo(input.singleParent) },
+            ],
+          },
+          {
+            title: t(k("groups.expenses")),
+            rows: AMOUNTS.filter((entry) => entry.group === "expenses").map(({ field }) => ({
+              label: t(k(`fields.${field}`)),
+              value: amount(input[field]),
+            })),
+          },
+        ],
+        results: [{ rows: ledger(singleItems), notes: deductionsCut ? [t(k("result.cappedNote"))] : [] }],
+      };
+    }
+    if (asCouple && comparison) {
+      return {
+        ...common,
+        inputs: [
+          {
+            title: t(k("couple.statusTitle")),
+            rows: [
+              householdRow,
+              { label: t(k("couple.status")), value: t(k(`couple.statuses.${couple.status}`)) },
+              ...dependantRows(couple.dependantAges),
+            ],
+          },
+          {
+            columns: [t(k("couple.holderA")), t(k("couple.holderB"))],
+            rows: [
+              { label: t(p("irsAnnual.irsJovem")), value: couple.holders.map((holder) => jovem(holder.irsJovem)) },
+              ...IRS_ANNUAL_HOLDER_AMOUNTS.map((field) => ({
+                label: t(k(`fields.${field}`)),
+                value: couple.holders.map((holder) => amount(holder[field])),
+              })),
+            ],
+          },
+        ],
+        results: [
+          { title: t(k("couple.verdictTitle")), rows: [], notes: [verdict, verdictNote] },
+          { title: t(k("couple.separateTitle")), rows: ledger(separateItems) },
+          ...(jointItems.length > 0 ? [{ title: t(k("couple.jointTitle")), rows: ledger(jointItems) }] : []),
+        ],
+      };
+    }
+    return null;
+  })();
 
   const irsHandoffs = (() => {
     if (!asCouple && result) {
@@ -422,51 +598,17 @@ function IrsAnnualCalculator() {
                   <p id="irsAnnual-verdict" className="mt-1 font-mono text-xl font-semibold tracking-tight text-primary">
                     {verdict}
                   </p>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {comparison.cheapest === null
-                      ? t(k("couple.unavailableHelp"))
-                      : t(k("couple.differenceNote"), {
-                          difference: money(Math.abs(comparison.differenceCents ?? 0)),
-                          tax: money(comparison.totals.separate.taxCents),
-                          jointTax: money(comparison.totals.joint?.taxCents ?? 0),
-                        })}
-                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">{verdictNote}</p>
                 </div>
                 <div className="grid gap-6 lg:grid-cols-2">
                   <div>
                     <h3 className="mb-2 text-sm font-semibold text-foreground">{t(k("couple.separateTitle"))}</h3>
-                    <CalculatorResult
-                      items={regimeItems(separateTotals(comparison.separate), "irsAnnual-separate", [
-                        ...comparison.separate.map((filing, index) => ({
-                          label: t(k("couple.holderLine"), {
-                            holder: t(k(index === 0 ? "couple.holderA" : "couple.holderB")),
-                            settlement: settlement(filing.balanceCents),
-                          }),
-                          value: absolute(filing.balanceCents),
-                          id: `irsAnnual-separate-${index === 0 ? "a" : "b"}`,
-                        })),
-                      ])}
-                    />
+                    <CalculatorResult items={separateItems} />
                   </div>
                   {comparison.joint && (
                     <div>
                       <h3 className="mb-2 text-sm font-semibold text-foreground">{t(k("couple.jointTitle"))}</h3>
-                      <CalculatorResult
-                        items={regimeItems(
-                          {
-                            exemptCents: comparison.joint.exemptCents,
-                            progressionIncomeCents: comparison.joint.progressionIncomeCents,
-                            taxableIncomeCents: comparison.joint.taxableIncomeCents,
-                            coletaCents: comparison.joint.coletaCents,
-                            deductedCents: comparison.joint.deductions.appliedCents,
-                            solidarityCents: comparison.joint.solidarityCents,
-                            taxCents: comparison.joint.taxCents,
-                            withholdingCents: comparison.joint.withholdingCents,
-                            balanceCents: comparison.joint.balanceCents,
-                          },
-                          "irsAnnual-joint",
-                        )}
-                      />
+                      <CalculatorResult items={jointItems} />
                     </div>
                   )}
                 </div>
@@ -475,51 +617,7 @@ function IrsAnnualCalculator() {
               <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>
             )
           ) : result ? (
-            <CalculatorResult
-              items={[
-                ...(result.exemptCents > 0 ? [
-                  { label: t("tools.irsJovem.exempt"), value: `−${money(result.exemptCents)}`, id: "irsAnnual-exempt" },
-                  { label: t("tools.irsJovem.progression"), value: money(result.progressionIncomeCents), id: "irsAnnual-progression" },
-                ] : []),
-                { label: t(k("result.specificDeduction")), value: `−${money(result.specificDeductionCents)}`, id: "irsAnnual-specific" },
-                ...(result.minimumExistenceAbatementCents > 0
-                  ? [{ label: t(k("result.minimumExistence")), value: `−${money(result.minimumExistenceAbatementCents)}`, id: "irsAnnual-minimum" }]
-                  : []),
-                { label: t(k("result.taxableIncome")), value: money(result.taxableIncomeCents), id: "irsAnnual-taxable" },
-                { label: t(k("result.coleta")), value: money(result.coletaCents), id: "irsAnnual-coleta" },
-                { label: t(k("result.deductionsFromTax")), value: `−${money(result.deductions.appliedCents)}`, id: "irsAnnual-deductions" },
-                { label: t(k("result.tax")), value: money(result.taxAfterDeductionsCents), id: "irsAnnual-tax" },
-                // The solidarity surcharge of art. 68.º-A is not a deduction, so it comes after and is
-                // shown on its own line, with the total that adds it.
-                ...(result.solidarityCents > 0
-                  ? [
-                      { label: t(k("result.solidarity")), value: `+${money(result.solidarityCents)}`, id: "irsAnnual-solidarity" },
-                      { label: t(k("result.totalTax")), value: money(result.taxCents), id: "irsAnnual-totalTax" },
-                    ]
-                  : []),
-                { label: t(k("result.withheld")), value: `−${money(result.withholdingCents)}`, id: "irsAnnual-withheld" },
-                {
-                  label: settled
-                    ? t(k("result.settled"))
-                    : refunded
-                      ? t(k("result.refund"))
-                      : t(k("result.payable")),
-                  value: absolute(balance),
-                  id: "irsAnnual-balance",
-                  highlight: true,
-                },
-                {
-                  label: refunded ? t(k("result.perMonthRefund")) : t(k("result.perMonthPayable")),
-                  value: money(Math.abs(result.monthlyBalanceCents)),
-                  id: "irsAnnual-monthly",
-                },
-                {
-                  label: t(k("result.effectiveRate")),
-                  value: formatPercent(locale, result.effectiveRateBp / 100, { decimals: 1 }),
-                  id: "irsAnnual-rate",
-                },
-              ]}
-            />
+            <CalculatorResult items={singleItems} />
           ) : (
             <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>
           )}
@@ -569,6 +667,7 @@ function IrsAnnualCalculator() {
         )}
         <CalculatorHandoffCard {...irsHandoffs} />
       </div>
+      {printSummary && <CalculatorPrintSummary routeId="toolIrsAnnual" {...printSummary} />}
     </CalculatorLayout>
   );
 }
