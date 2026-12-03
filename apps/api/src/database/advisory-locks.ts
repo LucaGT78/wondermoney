@@ -32,4 +32,10 @@ export const ADVISORY_LOCK_NAMESPACE = {
    * this lock until it commits, and other trade edits on that portfolio wait for it.
    */
   PORTFOLIO_TRADES: 650_070,
+  /**
+   * `portfolio-snapshot.service.ts`: rebuilding one portfolio's daily snapshots, from reading its
+   * trades to writing the rows; key `portfolioKey`. No code holds this lock and then takes another
+   * advisory lock; a rebuild that ever runs while holding PORTFOLIO_TRADES takes that one first.
+   */
+  PORTFOLIO_SNAPSHOTS: 650_071,
 } as const;
