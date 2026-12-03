@@ -52,6 +52,26 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('changing the same holding from
     return Number(row?.count);
   };
 
+  /**
+   * Waits until every started change is waiting for the portfolio's lock. A change that fails
+   * before it gets there (a 404 from the ownership check, say) is thrown at once, rather than
+   * left unhandled behind a 5-second timeout on the waiter count: `vi.waitFor` retries whatever
+   * its callback throws, so the callback stops polling and the error is thrown after it.
+   */
+  const untilQueued = async (portfolioKey: number, started: Promise<unknown>[]) => {
+    const failures: unknown[] = [];
+    for (const change of started) {
+      void change.catch((error: unknown) => {
+        failures.push(error);
+      });
+    }
+    await vi.waitFor(async () => {
+      if (failures.length > 0) return;
+      expect(await waitingOnPortfolio(portfolioKey)).toBe(started.length);
+    }, { interval: 10, timeout: 5_000 });
+    if (failures.length > 0) throw failures[0];
+  };
+
   /** Holds the portfolio's lock until `count` changes are waiting for it, so they overlap for certain. */
   const overlapping = async <T>(portfolioKey: number, start: () => Promise<T>[]): Promise<PromiseSettledResult<T>[]> => {
     const blocker = db.em();
@@ -59,11 +79,11 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('changing the same holding from
     await blocker.getConnection().execute('select pg_advisory_xact_lock(?, ?)', [ADVISORY_LOCK_NAMESPACE.PORTFOLIO_TRADES, portfolioKey], 'all', blocker.getTransactionContext());
     const pending = start();
     try {
-      await vi.waitFor(async () => {
-        expect(await waitingOnPortfolio(portfolioKey)).toBe(pending.length);
-      }, { interval: 10, timeout: 5_000 });
+      await untilQueued(portfolioKey, pending);
     } finally {
       await blocker.commit();
+      // Every started change finishes before the test goes on, also when one failed early.
+      await Promise.allSettled(pending);
     }
     return Promise.allSettled(pending);
   };
@@ -80,12 +100,11 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('changing the same holding from
     try {
       for (const start of starts) {
         pending.push(start());
-        await vi.waitFor(async () => {
-          expect(await waitingOnPortfolio(portfolioKey)).toBe(pending.length);
-        }, { interval: 10, timeout: 5_000 });
+        await untilQueued(portfolioKey, pending);
       }
     } finally {
       await blocker.commit();
+      await Promise.allSettled(pending);
     }
     return Promise.allSettled(pending);
   };
@@ -176,6 +195,11 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('changing the same holding from
    * refreshes snapshots from 07-01 once it commits, which can be before the delete commits: those
    * snapshots still count the buy, so the delete has to refresh from 07-01 too, not from the
    * 07-20 the trade had when the delete was asked for.
+   *
+   * This guards against regressions only: it passes on the code before #1067 too, whose
+   * pre-lock copy of the trade took the edit's date when the oversell check's find merged the
+   * fresh row into it. The unit test 'refreshes snapshots after a delete from the trade as read
+   * under the portfolio lock' in `portfolio-transaction.service.test.ts` pins the read itself.
    */
   it('refreshes snapshots from where an edit that went first moved the deleted trade', async () => {
     const { household, portfolioKey, setup, trade } = await seed();
