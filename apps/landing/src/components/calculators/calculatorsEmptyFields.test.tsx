@@ -7,6 +7,7 @@ import * as gtm from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import BorrowingCapacityCalculatorComp from "./BorrowingCapacityCalculatorComp";
 import BuyVsRentCalculatorComp from "./BuyVsRentCalculatorComp";
+import CategoryBRegimeCalculatorComp from "./CategoryBRegimeCalculatorComp";
 import CompoundInterestCalculatorComp from "./CompoundInterestCalculatorComp";
 import DebtToIncomeCalculatorComp from "./DebtToIncomeCalculatorComp";
 import EarlyRepaymentCalculatorComp from "./EarlyRepaymentCalculatorComp";
@@ -49,6 +50,7 @@ const notInYearPlanner: FieldFilter = (field) => !field.closest("#baby-budget, #
 const CALCULATORS: Array<[string, ComponentType<{ locale: Lang }>, FieldFilter?]> = [
   ["buy versus rent", BuyVsRentCalculatorComp],
   ["borrowing capacity", BorrowingCapacityCalculatorComp],
+  ["simplified regime or organised accounting", CategoryBRegimeCalculatorComp],
   ["compound interest", CompoundInterestCalculatorComp],
   ["debt-to-income", DebtToIncomeCalculatorComp],
   ["early repayment", EarlyRepaymentCalculatorComp],
@@ -104,7 +106,8 @@ describe.each(CALCULATORS)("%s calculator", (_name, Calculator, only: FieldFilte
       await user.clear(field);
       expect(field.value).toBe("");
       expectNoBrokenFigures();
-      await user.type(field, before);
+      // A field that starts empty (an optional fee) has nothing to type back.
+      if (before) await user.type(field, before);
     }
   });
 
@@ -592,4 +595,30 @@ describe("trip cost calculator", () => {
       expectNoBrokenFigures();
     },
   );
+});
+
+describe("simplified regime or organised accounting calculator", () => {
+  it("starts with the accountant's fee empty and says the comparison leaves it out", () => {
+    render(<CategoryBRegimeCalculatorComp locale="en" />);
+    expect((screen.getByLabelText("Accountant's annual fee") as HTMLInputElement).value).toBe("");
+    expect(screen.getByText("No accountant's fee entered: organised accounting is shown without one.")).toBeTruthy();
+    expect(document.getElementById("categoryB-organised-accountant")?.textContent).toBe("€0.00");
+  });
+
+  it("counts empty expenses as none", async () => {
+    const user = userEvent.setup();
+    render(<CategoryBRegimeCalculatorComp locale="en" />);
+    await user.clear(screen.getByLabelText("Business expenses on e-fatura"));
+    expect(document.getElementById("categoryB-organised-taxable")?.textContent).toBe("€30,000.00");
+    expectNoBrokenFigures();
+  });
+
+  it("asks for the revenue instead of a result while it is empty", async () => {
+    const user = userEvent.setup();
+    render(<CategoryBRegimeCalculatorComp locale="en" />);
+    await user.clear(screen.getByLabelText("Annual revenue, without VAT"));
+    expect(document.getElementById("categoryB-verdict")).toBeNull();
+    expect(screen.getByText("Enter your annual revenue to compare the two regimes.")).toBeTruthy();
+    expectNoBrokenFigures();
+  });
 });

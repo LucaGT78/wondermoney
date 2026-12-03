@@ -8785,6 +8785,126 @@
         "reviewed": "Rules checked on {{reviewed}}."
       }
     },
+    "categoryBRegime": {
+      "title": "Simplified regime or organised accounting",
+      "shortName": "Simplified or organised",
+      "description": "Compare a year of IRS and Social Security on recibos verdes under the simplified regime and under organised accounting.",
+      "pageTitle": "Simplified regime vs organised accounting in Portugal",
+      "pageDescription": "Which costs less on Category B income in Portugal: the simplified regime or organised accounting? IRS, Social Security and the break-even expenses.",
+      "subtitle": "Enter your revenue, activity and expenses to see which regime costs less a year, and from what expenses organised accounting pays off.",
+      "nextStepHeadline": "Plan the year around your regime",
+      "nextStepDescription": "Freelance income moves from month to month. Put IRS, Social Security and the accountant in a WonderMoney budget and see what is left each month.",
+      "nextStepCta": "Plan your freelance budget",
+      "fields": {
+        "revenue": "Annual revenue, without VAT",
+        "activity": "Activity",
+        "expenses": "Business expenses on e-fatura",
+        "year": "Year of activity",
+        "otherIncome": "I also have employment or pension income this year",
+        "accountant": "Accountant's annual fee"
+      },
+      "activities": {
+        "professional": "Art. 151 profession · {{coefficient}}",
+        "services": "Other services · {{coefficient}}",
+        "sales": "Sales, restaurants, hotels · {{coefficient}}"
+      },
+      "years": {
+        "first": "1st year",
+        "second": "2nd year",
+        "later": "3rd or later"
+      },
+      "errors": {
+        "required": "Enter a valid amount.",
+        "zero": "Enter an amount above zero.",
+        "negative": "This cannot be negative.",
+        "tooLarge": "Enter {{max}} or less.",
+        "summary": "Enter your annual revenue to compare the two regimes."
+      },
+      "result": {
+        "verdict": {
+          "organised": "Organised accounting costs less",
+          "simplified": "The simplified regime costs less",
+          "same": "Both regimes cost the same"
+        },
+        "perYear": "less a year",
+        "caption": "IRS and Social Security for the year under each regime",
+        "simplified": "Simplified",
+        "organised": "Organised",
+        "none": "—",
+        "rows": {
+          "taxable": "Taxable income",
+          "addBack": "Added by the 15% rule",
+          "irs": "IRS",
+          "socialSecurity": "Social Security",
+          "accountant": "Accountant",
+          "total": "Total a year"
+        },
+        "breakEven": {
+          "from": "Organised accounting costs less from {{amount}} of expenses a year.",
+          "always": "Organised accounting costs less even with no expenses.",
+          "never": "Organised accounting does not cost less even with expenses as high as the revenue."
+        },
+        "notes": {
+          "noAccountant": "No accountant's fee entered: organised accounting is shown without one.",
+          "startCut": "Start of activity: coefficient {{coefficient}} instead of {{base}}.",
+          "firstYear": "First 12 months: no Social Security contributions.",
+          "aboveLimit": "Above {{limit}} a year the simplified regime ends: see the guide."
+        }
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "A professional in the art. 151 table invoices {{revenue}} in {{year}}, with {{expenses}} of business expenses on e-fatura and an accountant at {{accountant}} a year. Under the simplified regime, Social Security comes to {{simplifiedSs}}; the part above 10% of the revenue, {{contributionsDeduction}}, comes off the {{coefficient}} share, leaving {{simplifiedTaxable}} taxable and {{simplifiedIrs}} of IRS. Under organised accounting the profit is {{organisedTaxable}}, with {{organisedIrs}} of IRS and {{organisedSs}} of Social Security.",
+        "exampleBreakEven": "Here the simplified regime costs {{difference}} less. Organised accounting would cost less from {{breakEven}} of expenses a year: each euro of expenses comes off its profit, while the simplified regime's coefficient already allows for them.",
+        "differenceLabel": "Difference",
+        "methodTitle": "How each regime is worked out",
+        "formulasLabel": "Formulas",
+        "formula": {
+          "simplifiedTaxable": "simplified taxable income",
+          "revenue": "revenue",
+          "coefficient": "coefficient",
+          "contributionsDeduction": "contributions above 10%",
+          "addBack": "15% rule",
+          "contributionsKept": "contributions up to 10%",
+          "expenses": "expenses",
+          "organisedTaxable": "taxable profit",
+          "accountant": "accountant",
+          "simplifiedSs": "simplified regime Social Security",
+          "organisedSs": "organised accounting Social Security",
+          "total": "total",
+          "irs": "IRS",
+          "socialSecurity": "Social Security"
+        },
+        "coefficientTerm": "Coefficient",
+        "coefficientBody": "The simplified regime taxes a fixed share of the revenue (CIRS art. 31, n.º 1): {{coefficient}} for the professions in the art. 151 table, {{services}} for other services and {{sales}} for sales of goods and restaurant and hotel services. In the year the activity starts and the next, the {{coefficient}} and {{services}} coefficients are cut by 50% and 25% (n.º 10), unless you also have employment or pension income that year. The cut does not apply after closing an activity less than five years before (n.º 11); the calculator assumes you did not.",
+        "contributionsTerm": "Contributions above 10%",
+        "contributionsBody": "With the {{coefficient}} and {{services}} coefficients, the Social Security contributions above 10% of the revenue come off the taxable income (art. 31, n.º 2). The calculator deducts them, since the simplified regime has you pay them: at {{rate}} of {{serviceShare}} of the revenue they come to almost 15% of it until the cap. The contributions up to 10% count towards the 15% rule instead.",
+        "fifteenTerm": "15% rule",
+        "fifteenBody": "With the {{coefficient}} and {{services}} coefficients, {{justified}} of the revenue must be backed by expenses (art. 31, n.º 13). What is missing is added to the taxable income: {{justified}} of the revenue, less {{specific}} (8.54 × the IAS of {{ias}}, art. 25) or the contributions up to 10% of the revenue when higher, less the expenses. With no contributions, nothing is added below {{threshold}} of revenue. The expenses are the e-fatura invoices you flag for the activity, rent, staff costs, 1.5% of the taxable value of property you own and use for the work, and imports; those only partly for the activity count at 25%. Enter their total.",
+        "organisedTerm": "Organised accounting",
+        "organisedBody": "With organised accounting (CIRS arts. 28 and 32) the taxable profit is the revenue less the documented expenses, here with a simplified treatment: no depreciation and no other adjustment. The accountant's fee is a business expense too, so it comes off the profit. You can opt for it when you open the activity, or by the end of March for that year.",
+        "socialSecurityTerm": "Social Security",
+        "socialSecurityBody": "In the simplified regime an independent worker pays {{rate}} on {{serviceShare}} of the services ({{goodsShare}} for sales, restaurants and hotels), declared every quarter: at least {{minimum}} a month, on a base of at most {{maxBase}} a month (Código Contributivo arts. 162 and 163). The calculator spreads the year's revenue evenly over the quarters. With organised accounting the monthly base is a twelfth of the taxable profit, at least {{minBase}} (1.5 × IAS) and at most {{maxBase}}. The law takes the previous year's profit; the calculator uses the same year's as a proxy. After the yearly notice you can ask to declare quarterly instead (art. 164, n.º 3).",
+        "firstYearTerm": "First year",
+        "firstYearBody": "A first activity owes no Social Security until the first day of the 12th month after it starts (Código Contributivo art. 145): the calculator counts none in the first year and a full year in the second, as when you start in January. Employees and pensioners can be exempt or pay less; the calculator leaves that out.",
+        "irsTerm": "IRS",
+        "irsBody": "Each regime's taxable income goes through the {{year}} brackets (CIRS art. 68), with the solidarity surcharge above {{surchargeFrom}}. For the professions in the art. 151 table, the minimum-existence abatement (art. 70) lowers the tax on small incomes. The Category B income is taxed on its own: other income and the deductions from tax, such as dependants, health and general expenses, are left out, as they are much the same under both regimes.",
+        "limitTerm": "Revenue limit",
+        "limitBody": "The simplified regime applies while the previous year's revenue does not exceed {{limit}} (CIRS art. 28, n.º 2). It ends when that is exceeded two years running, or by more than 25% in one year, and organised accounting applies from the next year (n.º 6).",
+        "scopeTerm": "Not included",
+        "scopeBody": "Joint filing, IRS Jovem, autonomous taxation, depreciation, VAT, Madeira and the Azores, and income other than Category B services. This is an estimate to compare the two regimes, not tax advice: confirm your case with a certified accountant or the Tax Authority.",
+        "sourcesTitle": "Sources",
+        "sourceArt25": "Portal das Finanças: CIRS art. 25 (8.54 × IAS)",
+        "sourceArt28": "Portal das Finanças: CIRS art. 28 (simplified regime and organised accounting)",
+        "sourceArt31": "Portal das Finanças: CIRS art. 31 (coefficients and the 15% rule)",
+        "sourceArt32": "Portal das Finanças: CIRS art. 32 (profit under organised accounting)",
+        "sourceArt68": "Portal das Finanças: CIRS art. 68 (IRS brackets)",
+        "sourceArt70": "Portal das Finanças: CIRS art. 70 (minimum existence)",
+        "sourceContributoryCode": "Diário da República: Código dos Regimes Contributivos (arts. 145, 162 and 163)",
+        "sourceSocialSecurityGuide": "Segurança Social: practical guide for independent workers",
+        "sourceIas": "Diário da República: Portaria n.º 480-A/2025/1 (IAS for 2026)",
+        "reviewed": "Rules for {{year}} income, checked on {{reviewed}}."
+      }
+    },
     "treasuryBonds": {
       "title": "Portuguese Treasury bond yield",
       "shortName": "Treasury bonds",

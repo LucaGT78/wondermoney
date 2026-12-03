@@ -157,6 +157,17 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			it: ["esenzione IVA", "franchigia IVA", "lavoratore autonomo", "soglia di fatturato"],
 		},
 	},
+	categoryBRegime: {
+		shared: ["categoria B", "recibos verdes", "regime simplificado", "contabilidade organizada"],
+		byLocale: {
+			pt: ["regime simplificado ou contabilidade organizada", "coeficiente 0,75", "regra dos 15%", "trabalhador independente", "contabilista certificado"],
+			en: ["simplified regime", "organised accounting", "self-employed tax regime", "freelancer accounting", "15% rule"],
+			es: ["régimen simplificado", "contabilidad organizada", "autónomos", "regla del 15 %"],
+			fr: ["régime simplifié", "comptabilité organisée", "indépendant", "règle des 15 %"],
+			de: ["vereinfachte Regelung", "Buchführung", "Selbstständige", "15-%-Regel"],
+			it: ["regime semplificato", "contabilità organizzata", "lavoratore autonomo", "regola del 15%"],
+		},
+	},
 	unemploymentBenefit: {
 		shared: ["IAS", "Segurança Social"],
 		byLocale: {
