@@ -36,8 +36,9 @@ const UUID_IN_TEXT = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export const activateEnableBankingCredentialRequestSchema = z.object({
   body: z.object({
     // The UUID Enable Banking assigned the uploaded certificate. A paste may bring the text around
-    // it, so the first UUID in the value is the ID. Without one the value goes on as entered, and
-    // the signed test call refuses it before asking Enable Banking, as it does an unknown ID.
-    applicationId: z.string().trim().min(1).max(255).transform((value) => UUID_IN_TEXT.exec(value)?.[0] ?? value),
+    // it, or break it with a line break, so the first UUID in the value without its whitespace is
+    // the ID. Without one the value goes on as entered, and the signed test call refuses it before
+    // asking Enable Banking, as it does an unknown ID.
+    applicationId: z.string().trim().min(1).max(255).transform((value) => UUID_IN_TEXT.exec(value.replace(/\s+/g, ''))?.[0] ?? value),
   }),
 });

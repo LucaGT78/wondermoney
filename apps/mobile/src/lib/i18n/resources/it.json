@@ -4556,7 +4556,8 @@
         "notFound": {
           "title": "Enable Banking non riconosce questo ID dell'applicazione con questo certificato. Controlla che:",
           "id": "L'ID sia stato copiato dall'applicazione giusta.",
-          "certificate": "Il certificato registrato in quell'applicazione sia quello di questa configurazione. Copialo o condividilo di nuovo qui sotto.",
+          "certificate": "Il certificato registrato in quell'applicazione sia quello di questa configurazione.",
+          "certificateAgain": "Copialo o condividilo di nuovo qui sotto.",
           "production": "Sia l'applicazione Production che hai attivato collegando i conti."
         },
         "waiting": "Il certificato attende il suo ID dell'applicazione fino al {{date}}.",

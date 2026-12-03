@@ -463,7 +463,14 @@ export function EnableBankingSetupScreen(props: EnableBankingSetupScreenProps) {
                 {codeField}
                 {failure?.reason === 'application-not-found' ? explainedFailure(
                   t('banking.keySetup.applicationId.notFound.title'),
-                  [t('banking.keySetup.applicationId.notFound.id'), t('banking.keySetup.applicationId.notFound.certificate'), t('banking.keySetup.applicationId.notFound.production')],
+                  [
+                    t('banking.keySetup.applicationId.notFound.id'),
+                    // "Copy or share it again below" only when there is a certificate to copy.
+                    props.certificatePem
+                      ? `${t('banking.keySetup.applicationId.notFound.certificate')} ${t('banking.keySetup.applicationId.notFound.certificateAgain')}`
+                      : t('banking.keySetup.applicationId.notFound.certificate'),
+                    t('banking.keySetup.applicationId.notFound.production'),
+                  ],
                   props.certificatePem ? (
                     <View style={styles.group}>
                       {certificateActions(props.certificatePem)}

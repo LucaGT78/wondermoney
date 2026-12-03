@@ -126,11 +126,12 @@ export function enableBankingControlPanelValues(setup: EnableBankingSetupValues 
 const UUID_IN_TEXT = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
 
 /**
- * The application ID in what the person pasted or typed: its first UUID, so what a paste brings
- * along (a label, spaces, line breaks) is dropped. Null when there is none, and nothing is sent.
+ * The application ID in what the person pasted or typed: the first UUID once whitespace is
+ * removed, so what a paste brings along (a label, spaces) is dropped and a line break inside the
+ * ID is mended. Null when there is none, and nothing is sent.
  */
 export function extractApplicationId(raw: string): string | null {
-  return UUID_IN_TEXT.exec(raw)?.[0] ?? null
+  return UUID_IN_TEXT.exec(raw.replace(/\s+/g, ''))?.[0] ?? null
 }
 
 export type EnableBankingSetupFailureReason =

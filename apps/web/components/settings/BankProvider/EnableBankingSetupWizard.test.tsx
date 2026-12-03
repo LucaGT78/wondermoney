@@ -289,14 +289,29 @@ test("an unknown application stays on the application-ID step, keeps the ID, and
   assert.match(screen.getByRole("alert").textContent ?? "", /doesn't recognise this application ID/);
   assert.equal((screen.getByLabelText("Application ID") as HTMLInputElement).value, APPLICATION_ID);
   assert.ok(screen.getByText(/copied from the right application/));
-  assert.ok(screen.getByText(/the one from this setup/));
+  assert.ok(screen.getByText(/the one from this setup\. You can download it again below/));
   assert.ok(screen.getByText(/Production application/));
+  assert.ok(screen.getByText(/clock is right/));
   // The certificate to check against is right there, the same one, and nothing leads to a new one.
   assert.ok(screen.getByRole("button", { name: "Download the certificate again" }));
   await user.click(screen.getByRole("button", { name: "Copy certificate" }));
   assert.deepEqual(writeText.mock.calls.at(-1), [CERTIFICATE.certificatePem]);
   assert.equal(screen.queryByRole("button", { name: /^Go to step/ }), null);
   assert.equal(screen.queryByRole("button", { name: /new certificate/ }), null);
+});
+
+test("an unknown application with a key the server keeps no certificate for offers no download", async () => {
+  h.credential = PENDING;
+  h.activate.mockImplementation((_input, { onError }) => onError?.(apiError("enable_banking_application_not_found")));
+  window.localStorage.setItem(STORAGE_KEY, "application_id");
+  const { user } = await openWizard();
+
+  await user.type(screen.getByLabelText("Application ID"), APPLICATION_ID);
+  await user.click(screen.getByRole("button", { name: "Activate" }));
+
+  assert.ok(screen.getByText(/the one from this setup/));
+  assert.equal(screen.queryByText(/download it again/i), null);
+  assert.equal(screen.queryByRole("button", { name: /Download/ }), null);
 });
 
 test("a refusal moves to the activate step with its usual causes, and the ID is kept for the retry", async () => {

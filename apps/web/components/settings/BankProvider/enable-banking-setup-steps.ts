@@ -141,11 +141,12 @@ const UUID_IN_TEXT =
   /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 /**
- * The application ID in what the person pasted or typed: its first UUID, so the text a paste
- * brings along is dropped. Null when there is none, and nothing is sent to the server.
+ * The application ID in what the person pasted or typed: the first UUID once whitespace is
+ * removed, so the text a paste brings along is dropped and a line break inside the ID is
+ * mended. Null when there is none, and nothing is sent to the server.
  */
 export function extractApplicationId(value: string): string | null {
-  return UUID_IN_TEXT.exec(value)?.[0] ?? null;
+  return UUID_IN_TEXT.exec(value.replace(/\s+/g, ""))?.[0] ?? null;
 }
 
 /** Whether the error asks for the authenticator code, so the wizard shows its field. */

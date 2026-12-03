@@ -128,6 +128,7 @@ test("neither an unknown application nor a refusal leads to creating a certifica
 test.each([
   ["the ID alone", "3fa85f64-5717-4562-b3fc-2c963f66afa6", "3fa85f64-5717-4562-b3fc-2c963f66afa6"],
   ["the ID with its label and spaces", "Application ID\n  3FA85F64-5717-4562-B3FC-2C963F66AFA6  Copy", "3FA85F64-5717-4562-B3FC-2C963F66AFA6"],
+  ["an ID broken by a line break", "3fa85f64-5717-4562-\nb3fc-2c963f66afa6", "3fa85f64-5717-4562-b3fc-2c963f66afa6"],
   ["the first of two IDs", "3fa85f64-5717-4562-b3fc-2c963f66afa6 6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab", "3fa85f64-5717-4562-b3fc-2c963f66afa6"],
   ["no ID", "my bank app", null],
   ["half an ID", "3fa85f64-5717-4562", null],

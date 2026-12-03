@@ -4554,9 +4554,10 @@
         "pasteEmpty": "A área de transferência não tem texto para colar.",
         "invalid": "Isto não parece um ID de aplicação. Copia-o da página da aplicação na Enable Banking.",
         "notFound": {
-          "title": "A Enable Banking não reconhece este ID de aplicação com este certificado. Verifica que:",
+          "title": "A Enable Banking não reconhece este ID de aplicação com este certificado. Verifica se:",
           "id": "O ID foi copiado da aplicação certa.",
-          "certificate": "O certificado registado nessa aplicação é o desta configuração. Copia-o ou partilha-o novamente abaixo.",
+          "certificate": "O certificado registado nessa aplicação é o desta configuração.",
+          "certificateAgain": "Copia-o ou partilha-o novamente abaixo.",
           "production": "É a aplicação de Production que ativaste ao ligar contas."
         },
         "waiting": "O certificado espera pelo ID da aplicação até {{date}}.",

@@ -2806,10 +2806,12 @@
         "hint": "Aparece no topo da página da aplicação.",
         "invalid": "Isto não parece um ID de aplicação. Copia-o da página da aplicação na Enable Banking.",
         "notFound": {
-          "title": "A Enable Banking não reconhece este ID de aplicação com este certificado. Verifica que:",
+          "title": "A Enable Banking não reconhece este ID de aplicação com este certificado. Verifica se:",
           "id": "O ID foi copiado da aplicação certa.",
-          "certificate": "O certificado registado nessa aplicação é o desta configuração. Podes transferi-lo novamente abaixo.",
-          "production": "É a aplicação de Production que ativaste ao ligar contas."
+          "certificate": "O certificado registado nessa aplicação é o desta configuração.",
+          "certificateAgain": "Podes transferi-lo novamente abaixo.",
+          "production": "É a aplicação de Production que ativaste ao ligar contas.",
+          "clock": "O relógio deste servidor está certo."
         },
         "checking": "A verificar com a Enable Banking…",
         "revisit": "Ir para o passo {step}: {title}"

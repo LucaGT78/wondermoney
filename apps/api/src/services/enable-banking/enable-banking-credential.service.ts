@@ -170,7 +170,8 @@ export class EnableBankingCredentialService {
       const activated = await tx.nativeUpdate(
         EnableBankingCredential,
         { deletedAt: null, enableBankingCredentialKey: pending.enableBankingCredentialKey, status: EnableBankingCredentialStatus.PENDING },
-        { applicationId, lastValidatedAt: now, lastValidationError: null, status: EnableBankingCredentialStatus.ACTIVE, updatedAt: now },
+        // The certificate was kept only to be handed out again while the key waited.
+        { applicationId, certificatePem: null, lastValidatedAt: now, lastValidationError: null, status: EnableBankingCredentialStatus.ACTIVE, updatedAt: now },
       );
       if (activated !== 1) throw pendingCredentialMissing();
       await retireCurrentRows(tx, appuserKey, now, pending.enableBankingCredentialKey);

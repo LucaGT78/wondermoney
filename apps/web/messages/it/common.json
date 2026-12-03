@@ -2808,8 +2808,10 @@
         "notFound": {
           "title": "Enable Banking non riconosce questo ID dell'applicazione con questo certificato. Controlla che:",
           "id": "L'ID sia stato copiato dall'applicazione giusta.",
-          "certificate": "Il certificato registrato in quell'applicazione sia quello di questa configurazione. Puoi scaricarlo di nuovo qui sotto.",
-          "production": "Sia l'applicazione Production che hai attivato collegando i conti."
+          "certificate": "Il certificato registrato in quell'applicazione sia quello di questa configurazione.",
+          "certificateAgain": "Puoi scaricarlo di nuovo qui sotto.",
+          "production": "Sia l'applicazione Production che hai attivato collegando i conti.",
+          "clock": "L'orologio di questo server sia corretto."
         },
         "checking": "Verifica con Enable Banking in corso…",
         "revisit": "Vai al passaggio {step}: {title}"

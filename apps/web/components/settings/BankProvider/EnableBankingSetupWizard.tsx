@@ -743,8 +743,12 @@ export default function EnableBankingSetupWizard({
               <>
                 {checkList([
                   t("applicationId.notFound.id"),
-                  t("applicationId.notFound.certificate"),
+                  // "Download it again below" only when there is a certificate to download.
+                  certificatePem
+                    ? `${t("applicationId.notFound.certificate")} ${t("applicationId.notFound.certificateAgain")}`
+                    : t("applicationId.notFound.certificate"),
                   t("applicationId.notFound.production"),
+                  t("applicationId.notFound.clock"),
                 ])}
                 {certificatePem
                   ? certificateButtons(certificatePem, true)

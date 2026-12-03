@@ -51,7 +51,7 @@ export class EnableBankingCredential extends Base {
   /**
    * The self-signed certificate of a key this server generated, PEM: public, the one the person
    * uploads to Enable Banking, kept so a pending key's certificate can be downloaded again. Null on
-   * a pasted key, and on a key generated before it was kept.
+   * a pasted key, once the key is activated, and on a key generated before it was kept.
    */
   @Property({ columnType: 'text', nullable: true })
   certificatePem?: null | string;

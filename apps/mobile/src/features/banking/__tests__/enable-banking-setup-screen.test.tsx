@@ -351,10 +351,19 @@ describe('EnableBankingSetupScreen', () => {
       expect(view.getByLabelText('Application ID').props.value).toBe('6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab')
       expect(view.getByText(/doesn't recognise this application ID with this certificate/)).toBeOnTheScreen()
       expect(view.getByText(/copied from the right application/)).toBeOnTheScreen()
+      expect(view.getByText(/Copy or share it again below/)).toBeOnTheScreen()
       await press(view, 'Copy certificate')
       expect(props.onCopy).toHaveBeenCalledWith(CERTIFICATE)
       expect(view.queryByRole('button', { name: /^Go to step/ })).not.toBeOnTheScreen()
       expect(view.queryByRole('button', { name: /new certificate/ })).not.toBeOnTheScreen()
+    })
+
+    it('offers no certificate to copy again for an unknown application when the server keeps none', async () => {
+      const { view, update } = await setup({ initialStep: 'application_id' })
+      await update({ failure: { reason: 'application-not-found', revisit: null } })
+      expect(view.getByText(/the one from this setup/)).toBeOnTheScreen()
+      expect(view.queryByText(/again below/)).not.toBeOnTheScreen()
+      expect(view.queryByRole('button', { name: 'Copy certificate' })).not.toBeOnTheScreen()
     })
 
     it('moves a refusal to the activate step with its usual causes, and keeps the ID for the retry', async () => {

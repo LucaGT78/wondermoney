@@ -298,10 +298,11 @@ describe('a server-generated Enable Banking key', () => {
     const later = await statusOf(household);
     expect(later?.pending).toEqual({ certificatePem: created.certificatePem, expiresAt: created.expiresAt });
 
-    // Registered from that copy, it activates the key created first.
+    // Registered from that copy, it activates the key created first, which keeps no certificate.
     const activated = await activate(household, register(later?.pending?.certificatePem ?? ''));
     expect(activated.body).toMatchObject({ pending: null, status: 'active' });
     expect((await statusOf(household))?.pending).toBeNull();
+    expect((await rowsOf(household)).map((row) => row.certificatePem)).toEqual([null]);
   });
 
   it('hands out only the replacement certificate once a new one is created', async () => {
@@ -321,11 +322,11 @@ describe('a server-generated Enable Banking key', () => {
     expect((await user.as(partner).get('/v1/user/enable-banking-credential')).body).toBeNull();
   });
 
-  it('activates an application ID pasted with the text around it', async () => {
+  it('activates an application ID pasted with the text around it, and a line break inside it', async () => {
     const household = await seedHousehold(db.em());
     const applicationId = register(await certificateFor(household));
 
-    const activated = await activate(household, `Application ID\n${applicationId}  Copy`);
+    const activated = await activate(household, `Application ID\n${applicationId.slice(0, 19)}\n${applicationId.slice(19)}  Copy`);
     expect(activated.status).toBe(200);
     expect(activated.body).toMatchObject({ applicationId, status: 'active' });
   });

@@ -106,6 +106,7 @@ describe('Enable Banking setup steps', () => {
     ['the ID alone', '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab', '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab'],
     ['the ID with spaces and a line break', '  6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab\n', '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab'],
     ['the ID beside its label', 'Application ID: 6B1B3C2A-4E9D-4F2A-9C1B-1234567890AB (copy)', '6B1B3C2A-4E9D-4F2A-9C1B-1234567890AB'],
+    ['an ID broken by a line break', '6b1b3c2a-4e9d-4f2a-\n9c1b-1234567890ab', '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab'],
     ['the first of two IDs', '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab 3fa85f64-5717-4562-b3fc-2c963f66afa6', '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab'],
     ['no ID', 'My WonderMoney app', null],
     ['half an ID', '6b1b3c2a-4e9d', null],

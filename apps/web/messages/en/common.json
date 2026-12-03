@@ -2808,8 +2808,10 @@
         "notFound": {
           "title": "Enable Banking doesn't recognise this application ID with this certificate. Check that:",
           "id": "The ID is copied from the right application.",
-          "certificate": "The certificate uploaded to that application is the one from this setup. You can download it again below.",
-          "production": "It's the Production application you activated by linking accounts."
+          "certificate": "The certificate uploaded to that application is the one from this setup.",
+          "certificateAgain": "You can download it again below.",
+          "production": "It's the Production application you activated by linking accounts.",
+          "clock": "This server's clock is right."
         },
         "checking": "Checking with Enable Banking…",
         "revisit": "Go to step {step}: {title}"
