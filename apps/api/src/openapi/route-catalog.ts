@@ -111,7 +111,7 @@ import {
   assistantConsentSchema,
   assistantProposalSchema,
   attachmentSchema,
-  budgetCategorySchema,
+  budgetCreatedSchema,
   budgetIncomeSchema,
   budgetSchema,
   budgetSuggestionSchema,
@@ -154,6 +154,7 @@ import {
   netWorthHistoryPointSchema,
   netWorthSchema,
   operationSchema,
+  operationStartedSchema,
   performanceSchema,
   portfolioCalendarSchema,
   portfolioDashboardSchema,
@@ -198,7 +199,8 @@ import {
  * `request` is the validator envelope the controller parses (`{ body, params, query }`), so
  * the published parameters and body are the ones the server actually accepts. `response`
  * describes the success body; omit it together with `noContent: true` for a handler that
- * answers with an empty 200/204.
+ * answers with an empty 200/204. A handler that answers the same status with that body in one
+ * case and with none otherwise keeps `response` and says when in `bodyOnlyWhen`.
  */
 export interface OperationDefinition {
   description?: string;
@@ -214,6 +216,11 @@ export interface OperationDefinition {
   noContentStatuses?: number[];
   /** The success response has no body. */
   noContent?: boolean;
+  /**
+   * The success response carries `response` only in this case, worded to follow "only", and
+   * has no body otherwise.
+   */
+  bodyOnlyWhen?: string;
 }
 
 const transactionTypeSchema = z.object({ description: z.string(), transactionTypeKey: z.number().int() }).openapi('TransactionType');
@@ -444,8 +451,10 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'PATCH /v1/account/:accountId': {
     tag: 'Accounts',
     summary: 'Update an account',
+    description: 'Answers 200 with no body. A new `openingBalance` or `openingBalanceDate` (a manual account only) also rebuilds the account\'s running balances in the background, and the 200 then carries the operation to follow on `GET /v1/operations/{operationId}`. Read the account from `GET /v1/account/{accountId}`.',
     request: updateAccountRequestSchema,
-    response: itemResponse('AccountResponse', 'account', accountSchema),
+    response: operationStartedSchema,
+    bodyOnlyWhen: 'when the request changes the opening balance or its date',
   },
   'PATCH /v1/account/transaction': {
     tag: 'Transactions',
@@ -555,16 +564,18 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'POST /v1/budget': {
     tag: 'Budgets',
     summary: 'Create a budget',
+    description: 'Answers 201 with the new budget\'s key. Read the budget from `GET /v1/budget/{budgetKey}`.',
     request: createBudgetRequestSchema,
     status: 201,
-    response: itemResponse('BudgetResponse', 'budget', budgetSchema),
+    response: budgetCreatedSchema,
   },
   'POST /v1/budget/:budgetKey/category': {
     tag: 'Budgets',
     summary: 'Add a category to a budget',
+    description: 'Answers 201 with no body. Read the budget\'s categories from `GET /v1/budget/{budgetKey}/{year}/{month}`.',
     request: addBudgetCategoryRequestSchema,
     status: 201,
-    response: itemResponse('BudgetCategoryResponse', 'budgetTemplateCategory', budgetCategorySchema),
+    noContent: true,
   },
   'POST /v1/budget/:budgetKey/incomes': {
     tag: 'Budgets',
@@ -576,26 +587,30 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'PATCH /v1/budget/:budgetKey': {
     tag: 'Budgets',
     summary: 'Update a budget',
+    description: 'Answers 200 with no body. Read the budget from `GET /v1/budget/{budgetKey}`.',
     request: updateBudgetRequestSchema,
-    response: itemResponse('BudgetResponse', 'budget', budgetSchema),
+    noContent: true,
   },
   'PATCH /v1/budget/:budgetKey/accounts': {
     tag: 'Budgets',
     summary: 'Replace the accounts linked to a budget',
+    description: 'Answers 200 with no body. Read the linked accounts from `GET /v1/budget/{budgetKey}/accounts`.',
     request: updateBudgetAccountsRequestSchema,
-    response: itemResponse('BudgetResponse', 'budget', budgetSchema),
+    noContent: true,
   },
   'PATCH /v1/budget/:budgetKey/:budgetTemplateCategoryKey': {
     tag: 'Budgets',
     summary: 'Update a budget template category',
+    description: 'Replaces the accounts linked to one category row of the budget. Answers 200 with no body.',
     request: updateBudgetTemplateRequestSchema,
-    response: itemResponse('BudgetCategoryResponse', 'budgetTemplateCategory', budgetCategorySchema),
+    noContent: true,
   },
   'PATCH /v1/budget/:budgetKey/:year/:month/:categoryKey': {
     tag: 'Budgets',
     summary: 'Update a category amount for a month',
+    description: 'Answers 200 with no body. Read the month from `GET /v1/budget/{budgetKey}/{year}/{month}`.',
     request: updateBudgetCategoryAmountRequestSchema,
-    response: itemResponse('BudgetCategoryResponse', 'budgetTemplateCategory', budgetCategorySchema),
+    noContent: true,
   },
 
   // ---------------------------------------------------------------------------

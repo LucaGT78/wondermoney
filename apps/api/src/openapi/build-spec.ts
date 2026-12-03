@@ -153,7 +153,9 @@ function operationResponses(definition: OperationDefinition): RouteConfig['respo
             schema: definition.response,
           },
         },
-        description: 'Successful response.',
+        description: definition.bodyOnlyWhen
+          ? `Successful response. It has this body only ${definition.bodyOnlyWhen}, and no body otherwise.`
+          : 'Successful response.',
       };
 
   const responses: RouteConfig['responses'] = { [status]: success };
