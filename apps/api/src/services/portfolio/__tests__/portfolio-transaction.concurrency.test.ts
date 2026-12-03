@@ -24,7 +24,8 @@ vi.mock('@app/app', async () => {
   };
 });
 vi.mock('../stock-split-sync.service', async (importOriginal) => ({ ...(await importOriginal<object>()), syncStockSplitsForAsset: vi.fn() }));
-vi.mock('../portfolio-snapshot.service', () => ({ default: { backfillSnapshotsForPortfolio: vi.fn() } }));
+const backfillSnapshotsForPortfolio = vi.hoisted(() => vi.fn());
+vi.mock('../portfolio-snapshot.service', () => ({ default: { backfillSnapshotsForPortfolio } }));
 vi.mock('../asset-price.service', async (importOriginal) => {
   const original = (await importOriginal<{ default: object }>()).default;
   return { default: Object.assign(Object.create(original) as object, { ensureRecentAssetPrice: vi.fn() }) };
@@ -61,6 +62,28 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('changing the same holding from
       await vi.waitFor(async () => {
         expect(await waitingOnPortfolio(portfolioKey)).toBe(pending.length);
       }, { interval: 10, timeout: 5_000 });
+    } finally {
+      await blocker.commit();
+    }
+    return Promise.allSettled(pending);
+  };
+
+  /**
+   * Holds the portfolio's lock while the changes start one at a time, each after the one before
+   * it is waiting for the lock, so they get it in that order once it is released.
+   */
+  const queuedInOrder = async <T>(portfolioKey: number, starts: (() => Promise<T>)[]): Promise<PromiseSettledResult<T>[]> => {
+    const blocker = db.em();
+    await blocker.begin();
+    await blocker.getConnection().execute('select pg_advisory_xact_lock(?, ?)', [ADVISORY_LOCK_NAMESPACE.PORTFOLIO_TRADES, portfolioKey], 'all', blocker.getTransactionContext());
+    const pending: Promise<T>[] = [];
+    try {
+      for (const start of starts) {
+        pending.push(start());
+        await vi.waitFor(async () => {
+          expect(await waitingOnPortfolio(portfolioKey)).toBe(pending.length);
+        }, { interval: 10, timeout: 5_000 });
+      }
     } finally {
       await blocker.commit();
     }
@@ -146,5 +169,43 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('changing the same holding from
       { quantity: 6, transactionDate: new Date('2026-07-10T00:00:00Z') },
       { quantity: 10, transactionDate: new Date('2026-07-20T00:00:00Z') },
     ]).toContainEqual({ quantity: stored.quantity, transactionDate: stored.transactionDate });
+  });
+
+  /*
+   * An edit moves a buy from 07-20 to 07-01 while a delete of it waits behind the edit. The edit
+   * refreshes snapshots from 07-01 once it commits, which can be before the delete commits: those
+   * snapshots still count the buy, so the delete has to refresh from 07-01 too, not from the
+   * 07-20 the trade had when the delete was asked for.
+   */
+  it('refreshes snapshots from where an edit that went first moved the deleted trade', async () => {
+    const { household, portfolioKey, setup, trade } = await seed();
+    await trade(FINANCIAL_TRANSACTION_TYPES.BUY, 10, '2026-07-20')();
+    const buy = await db.em().findOneOrFail(FinancialTransaction, { financialTransactionTypeKey: { financialTransactionTypeKey: FINANCIAL_TRANSACTION_TYPES.BUY } }, { filters: false });
+    const asMember = <T>(run: (appuser: Appuser) => Promise<T>) =>
+      RequestContext.create(db.em(), async () => {
+        const appuser = await db.em().findOneOrFail(Appuser, { appuserKey: setup.appuser.appuserKey }, { filters: false, populate: ['currencyKey'] });
+        return run(appuser);
+      });
+    backfillSnapshotsForPortfolio.mockClear();
+
+    const results = await queuedInOrder(portfolioKey, [
+      () => asMember((appuser) => portfolioTransactionService.updatePortfolioTransaction(
+        appuser,
+        portfolioKey,
+        buy.transactionKey,
+        { transactionDate: new Date('2026-07-01T00:00:00Z') },
+        { enqueue: { send: vi.fn(), sendAfter: vi.fn() } },
+        household.tenant.tenantKey,
+      )),
+      () => asMember((appuser) => portfolioTransactionService.deletePortfolioTransaction(appuser, portfolioKey, buy.transactionKey, household.tenant.tenantKey)),
+    ]);
+
+    expect(results.map((result) => result.status)).toEqual(['fulfilled', 'fulfilled']);
+    const stored = await db.em().findOneOrFail(FinancialTransaction, { transactionKey: buy.transactionKey }, { filters: false });
+    expect(stored.deletedAt).toBeInstanceOf(Date);
+    expect(backfillSnapshotsForPortfolio.mock.calls).toEqual([
+      [portfolioKey, new Date('2026-07-01T00:00:00Z')],
+      [portfolioKey, new Date('2026-07-01T00:00:00Z')],
+    ]);
   });
 });

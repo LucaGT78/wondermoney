@@ -998,36 +998,38 @@ class PortfolioTransactionService {
    * Delete (soft delete) a portfolio transaction, scoped like `updatePortfolioTransaction`.
    */
   async deletePortfolioTransaction(appuser: Appuser, portfolioId: number, transactionId: number, tenantKey?: number): Promise<void> {
-    const transaction = await DI.em.findOne(
-      FinancialTransaction,
-      this.writableTransactionCriteria(appuser, portfolioId, transactionId, tenantKey),
-      { populate: ['financialAssetKey'] },
-    );
-
-    if (!transaction) {
+    const criteria = this.writableTransactionCriteria(appuser, portfolioId, transactionId, tenantKey);
+    if (!(await DI.em.findOne(FinancialTransaction, criteria))) {
       throw new NotFoundError('Transaction not found');
     }
 
-    if (transaction.financialAssetKey) {
-      await DI.em.transactional(async (entityManager) => {
-        await this.lockPortfolioTrades(entityManager, portfolioId);
+    // As in `updatePortfolioTransaction`: read the trade under the portfolio's trade lock, so an
+    // edit that held the lock first has committed. Its date then is the one to refresh snapshots
+    // from: an edit that moved the trade earlier leaves snapshots from that earlier date counting
+    // it, and a date read before the lock would refresh only from where the trade used to be.
+    // `clear: true` makes the read a fresh one, rather than the copy the ownership check loaded.
+    const transactionDate = await DI.em.transactional(async (entityManager) => {
+      await this.lockPortfolioTrades(entityManager, portfolioId);
+      const transaction = await entityManager.findOne(FinancialTransaction, criteria, { populate: ['financialAssetKey'] });
+      if (!transaction) {
+        throw new NotFoundError('Transaction not found');
+      }
+
+      if (transaction.financialAssetKey) {
         await this.validateTransactionTimelineDoesNotOversell(
           entityManager,
           portfolioId,
-          transaction.financialAssetKey!,
+          transaction.financialAssetKey,
           undefined,
           transaction.transactionKey,
         );
-        transaction.deletedAt = new Date();
-        await entityManager.flush();
-      });
-    } else {
+      }
       transaction.deletedAt = new Date();
-      await DI.em.flush();
-    }
+      await entityManager.flush();
+      return transaction.transactionDate;
+    }, { clear: true });
 
-    // Update portfolio snapshots from the earliest transaction
-    await this.refreshSnapshotsFromDate(portfolioId, transaction.transactionDate);
+    await this.refreshSnapshotsFromDate(portfolioId, transactionDate);
   }
 
   /**
