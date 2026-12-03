@@ -1,3 +1,4 @@
+import { IsolationLevel } from '@mikro-orm/core';
 import type { AnalyticsReferrerClass } from '@wondermoney/shared';
 import { z } from 'zod';
 
@@ -68,6 +69,8 @@ export async function recordSignup(input: SignupRecordInput): Promise<SignupReco
   const externalUserId = externalUserIdSchema.parse(input.externalUserId);
 
   try {
+    // At READ COMMITTED whatever the database's default: `claimFirstAccount` looks again after its
+    // lock, and only a fresh snapshot sees the app user a racing sign-up committed meanwhile.
     return await DI.em.transactional(async (em) => {
       const appuserRepository = em.getRepository(Appuser);
       const existingAppuser = await appuserRepository.getUserByExternalId(externalUserId);
@@ -108,7 +111,7 @@ export async function recordSignup(input: SignupRecordInput): Promise<SignupReco
       await em.flush();
 
       return { appuser, created: true, visitorAlias: visitorAliasFor(externalUserId, input.landingVisitorId) };
-    });
+    }, { isolationLevel: IsolationLevel.READ_COMMITTED });
   } catch (error) {
     const uniqueViolation = z.object({ code: z.literal(ERROR.DB.DUPLICATE_RECORD_CODE) }).safeParse(error);
     if (!uniqueViolation.success) throw error;

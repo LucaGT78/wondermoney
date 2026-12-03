@@ -4,6 +4,7 @@ import { pushGtmEvent, getPageType } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { ReactTranslationsProvider } from "@/lib/reactTranslations";
 import { appSignupUrl } from "@/lib/appLinks";
+import { toCanonicalUrl } from "@/lib/decisionPaths";
 
 export type Props = {
   headline?: string;
@@ -62,6 +63,8 @@ function CTABannerContent({
   variant = "banner",
 }: Omit<Props, "locale">) {
   const { t, locale } = useTranslations();
+  const resolvedHref = ctaHref ?? appSignupUrl(locale);
+  const printUrl = toCanonicalUrl(resolvedHref);
   const action = (
     <Button
       asChild
@@ -70,7 +73,7 @@ function CTABannerContent({
       className={variant === "card" ? "h-auto min-h-10 max-w-full whitespace-normal py-2 text-center" : undefined}
     >
       <a
-        href={ctaHref ?? appSignupUrl(locale)}
+        href={resolvedHref}
         onClick={() =>
           pushGtmEvent({
             event: "cta_click",
@@ -86,7 +89,10 @@ function CTABannerContent({
 
   if (variant === "card") {
     return (
-      <section className="flex flex-col gap-6 rounded-card border border-border bg-card p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+      <section
+        data-result-cta
+        className="flex flex-col gap-6 rounded-card border border-border bg-card p-6 sm:p-8 md:flex-row md:items-center md:justify-between"
+      >
         <div className="min-w-0 max-w-xl">
           <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
             {headline || t("global.ctaBanner.headline")}
@@ -97,6 +103,9 @@ function CTABannerContent({
         </div>
         <div className="flex shrink-0 flex-col items-start gap-2 md:items-end">
           {action}
+          <p aria-hidden="true" className="next-step-print-url hidden break-all text-xs text-muted-foreground print:block">
+            {printUrl}
+          </p>
           {ctaNote && <p className="text-sm text-muted-foreground">{ctaNote}</p>}
           <p className="text-sm text-muted-foreground">{t("global.mainCtaMicrocopy")}</p>
         </div>

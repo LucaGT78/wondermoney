@@ -16,6 +16,11 @@ afterEach(() => {
   pushGtmEvent.mockClear();
 });
 
+/** The single-offer result figure with this id (`CalculatorResult` sets it on the value). */
+function figure(id: string): string | null | undefined {
+  return document.getElementById(id)?.textContent;
+}
+
 async function enter(label: string, value: string) {
   const user = userEvent.setup();
   const field = screen.getByRole("spinbutton", { name: label });
@@ -27,9 +32,9 @@ describe("personal loan calculator", () => {
   it("starts from the worked example with no fees", () => {
     render(<PersonalLoanCalculatorComp locale="en" />);
 
-    expect(screen.getByText("€202.76")).toBeTruthy();
+    expect(figure("personalLoan-monthlyPayment")).toBe("€202.76");
     expect(screen.getByText("Estimated APR, fees included")).toBeTruthy();
-    expect(screen.getByText("8.30%")).toBeTruthy();
+    expect(figure("personalLoan-apr")).toBe("8.30%");
     expect(screen.queryByText(/for the loan plus/)).toBeNull();
     expect(screen.getByText(/This is an estimate, not a loan offer/)).toBeTruthy();
   });
@@ -39,11 +44,11 @@ describe("personal loan calculator", () => {
     await enter("Upfront fees", "250");
     await enter("Monthly fees and insurance", "5");
 
-    expect(screen.getByText("€207.76")).toBeTruthy();
+    expect(figure("personalLoan-monthlyPayment")).toBe("€207.76");
     expect(screen.getByText("€202.76 for the loan plus €5.00 in fees.")).toBeTruthy();
     expect(screen.getByText("You receive €9,750.00 once the upfront fees are taken off.")).toBeTruthy();
-    expect(screen.getByText("10.61%")).toBeTruthy();
-    expect(screen.getByText("€550.00")).toBeTruthy();
+    expect(figure("personalLoan-apr")).toBe("10.61%");
+    expect(figure("personalLoan-totalFees")).toBe("€550.00");
   });
 
   it("shows the monthly schedule on demand, with totals that match the result", async () => {
@@ -52,7 +57,8 @@ describe("personal loan calculator", () => {
     await enter("Term", "12");
     await enter("Monthly fees and insurance", "2");
 
-    expect(screen.queryByRole("table")).toBeNull();
+    // The comparison below the calculator has a table of its own.
+    expect(screen.queryByRole("table", { name: "Monthly schedule" })).toBeNull();
     const toggle = screen.getByRole("button", { name: "Show the monthly schedule" });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     await user.click(toggle);
@@ -66,7 +72,7 @@ describe("personal loan calculator", () => {
     expect(total[1]).toBe("€10,000.00");
 
     await user.click(screen.getByRole("button", { name: "Hide the monthly schedule" }));
-    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByRole("table", { name: "Monthly schedule" })).toBeNull();
   });
 
   it("names a cap instead of printing an APR in the thousands", async () => {
@@ -75,7 +81,7 @@ describe("personal loan calculator", () => {
     await enter("Term", "6");
     await enter("Monthly fees and insurance", "500");
 
-    expect(screen.getByText("over 1,000%")).toBeTruthy();
+    expect(figure("personalLoan-apr")).toBe("over 1,000%");
   });
 
   it("explains a term outside 6 to 120 months", async () => {

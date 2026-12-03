@@ -8605,6 +8605,10 @@
                       }
                     ]
                   },
+                  "transactionDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
                   "updatedAmount": {
                     "anyOf": [
                       {
@@ -12720,7 +12724,8 @@
                 "type": "object",
                 "properties": {
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$/i"
                   },
                   "countsAsSpending": {
                     "type": "boolean"
@@ -12837,7 +12842,8 @@
                 "type": "object",
                 "properties": {
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$/i"
                   },
                   "countsAsSpending": {
                     "type": "boolean"

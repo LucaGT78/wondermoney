@@ -19,6 +19,7 @@ import MortgageTransferCalculatorComp from "./MortgageTransferCalculatorComp";
 import NetWorthCalculatorComp from "./NetWorthCalculatorComp";
 import RateRevisionCalculatorComp from "./RateRevisionCalculatorComp";
 import PersonalLoanCalculatorComp from "./PersonalLoanCalculatorComp";
+import Porta65CalculatorComp from "./Porta65CalculatorComp";
 import SavingsGoalCalculatorComp from "./SavingsGoalCalculatorComp";
 import SavingsRateCalculatorComp from "./SavingsRateCalculatorComp";
 import TermDepositCalculatorComp from "./TermDepositCalculatorComp";
@@ -38,6 +39,7 @@ const CALCULATORS: Array<[string, ComponentType<{ locale: Lang }>]> = [
   ["net worth", NetWorthCalculatorComp],
   ["rate revision", RateRevisionCalculatorComp],
   ["personal loan", PersonalLoanCalculatorComp],
+  ["Porta 65 Jovem", Porta65CalculatorComp],
   ["savings goal", SavingsGoalCalculatorComp],
   ["savings rate", SavingsRateCalculatorComp],
   ["term deposit", TermDepositCalculatorComp],
@@ -267,7 +269,18 @@ describe.each([
     await user.clear(screen.getByRole("spinbutton", { name: label }));
     expect(screen.getByText(message)).toBeTruthy();
     expect(screen.getByText("Your result appears once every field has a valid value.")).toBeTruthy();
-    expect(figures()).toEqual([]);
+
+    // The comparison under the calculator borrows the amount and the fees, not the rate or the
+    // term: without the amount it asks for it too, and both its offers show a dash.
+    if (label === "Amount borrowed") {
+      expect(
+        screen.getByText("The comparison appears once the amount and every offer have a valid value."),
+      ).toBeTruthy();
+      expect(figures()).toEqual(Array.from({ length: 10 }, () => "—"));
+    } else {
+      expect(screen.queryByText(/^The comparison appears once/)).toBeNull();
+      expect(figures().filter((figure) => figure !== "—")).toHaveLength(10);
+    }
   });
 });
 

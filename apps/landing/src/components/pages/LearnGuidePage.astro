@@ -10,6 +10,7 @@ import GuideBody from "@/components/learning/GuideBody.astro";
 import { getEntry, render } from "astro:content";
 import { readingMinutes } from "@/lib/articleOutline";
 import { getGuides, type GuideEntry } from "@/lib/contentCollections";
+import { getGuideNextSlugs, getGuideNextStepCta } from "@/lib/decisionPaths";
 import { guideKeepReading } from "@/lib/figureCards";
 import { figureForGuide } from "@/lib/hairline/articleFigures";
 import type { Lang } from "@/lib/routes";
@@ -50,7 +51,9 @@ const keepReading = guideKeepReading({
   relatedCalculators: guide.relatedCalculators,
   category: guide.category,
   siblings,
+  nextGuideSlugs: getGuideNextSlugs(guide.slug),
 });
+const nextStepCta = getGuideNextStepCta(guide.slug, locale, t);
 
 // A guide without its own image gets a generated one (src/pages/og).
 const generatedOgImage = guide.ogImageUrl ? null : ogImageFor(guideOgCard(guide));
@@ -137,10 +140,10 @@ const articleSchema = {
   </article>
 
   <div class="mx-auto max-w-7xl px-6 pb-16 lg:px-8">
-    <CTABanner locale={locale} variant="card" client:idle />
+    <CTABanner locale={locale} variant="card" client:idle {...nextStepCta} />
 
     {keepReading.length > 0 && (
-      <section aria-labelledby="keep-reading" class="mt-16">
+      <section aria-labelledby="keep-reading" data-related-content class="mt-16">
         <h2 id="keep-reading" class="text-base font-semibold text-foreground">{t("article.keepReading")}</h2>
         <FigureCards locale={locale} cards={keepReading} class="mt-4" />
       </section>

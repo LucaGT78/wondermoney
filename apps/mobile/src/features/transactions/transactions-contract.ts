@@ -112,6 +112,7 @@ const transactionBaseShape = {
   hidden: z.boolean().optional(),
   // The bank sent the row, so it can be hidden but not deleted. Optional: an older API omits it.
   bankSynced: z.boolean().optional(),
+  dateEditable: z.boolean().optional(),
   appuserTransactionCategories: z.array(category),
   // Optional: a server from before tags omits the field, and the row reads as untagged.
   tags: z.array(tagSchema).optional(),
@@ -291,10 +292,10 @@ export function createDeleteTransactionEndpoint(transactionId: number) {
   return writeEndpoint({ method: 'DELETE', path: `/v1/account/transaction/${transactionId}`, schema: z.undefined(), successStatuses: [204] })
 }
 
-export type EditTransactionAmountDraft = Readonly<{ transactionId: number; updatedAmount: string; description?: string }>
+export type EditTransactionAmountDraft = Readonly<{ transactionId: number; updatedAmount?: string; description?: string; transactionDate?: string }>
 export type FrozenEditTransactionAmount = Readonly<{
   transactionId: number
-  payload: Readonly<{ updatedAmount: string; description?: string }>
+  payload: Readonly<{ updatedAmount?: string; description?: string; transactionDate?: string }>
 }>
 
 const signedNumericString = z.string().trim().regex(/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/)
@@ -306,12 +307,18 @@ const editableDescription = z.string().trim().max(500)
  * when the caller supplied one, so amount-only callers keep sending the original minimal body. */
 export function freezeEditTransactionAmount(draft: EditTransactionAmountDraft): FrozenEditTransactionAmount {
   const transactionId = positiveId.parse(draft.transactionId)
-  const updatedAmount = signedNumericString.parse(draft.updatedAmount.trim())
-  if (!Number.isFinite(Number(updatedAmount))) throw new Error('Amount must be a real number.')
+  const updatedAmount = draft.updatedAmount === undefined ? undefined : signedNumericString.parse(draft.updatedAmount)
+  if (updatedAmount !== undefined && !Number.isFinite(Number(updatedAmount))) throw new Error('Amount must be a real number.')
+  const transactionDate = draft.transactionDate === undefined ? undefined : z.iso.date().parse(draft.transactionDate)
+  if (transactionDate === undefined && updatedAmount === undefined) throw new Error('A date or amount is required.')
   const description = draft.description === undefined ? undefined : editableDescription.parse(draft.description)
   return Object.freeze({
     transactionId,
-    payload: Object.freeze(description === undefined ? { updatedAmount } : { updatedAmount, description }),
+    payload: Object.freeze({
+      ...(updatedAmount === undefined ? {} : { updatedAmount }),
+      ...(description === undefined ? {} : { description }),
+      ...(transactionDate === undefined ? {} : { transactionDate }),
+    }),
   })
 }
 

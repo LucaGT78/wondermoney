@@ -82,7 +82,12 @@ describe("Euribor today tool page", () => {
 				"toolEuribor",
 			)
 		}
-		expect(getToolCatalogEntry("toolEuribor").related).toEqual(["toolRateRevision", "toolMortgage", "toolDebtToIncome"])
+		expect(getToolCatalogEntry("toolEuribor").related).toEqual([
+			"toolRateRevision",
+			"toolHouseholdBudget",
+			"toolMortgage",
+			"toolDebtToIncome",
+		])
 	})
 
 	it("has the same copy keys in every locale and in the public mirror", () => {

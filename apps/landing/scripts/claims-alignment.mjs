@@ -55,15 +55,50 @@ export function activeFiles() {
   return [...new Set([...localeFiles, ...sourceFiles])].filter((file) => !ignoredFiles.has(file));
 }
 
+// Only this calculator's namespace may describe cryptoassets; app feature copy remains guarded.
+// Tokenize JSON structure so identical words elsewhere, generated entries and compact JSON
+// cannot accidentally inherit the exception. Quoted braces are consumed as string tokens.
+function cryptoTaxCopyRange(file, content) {
+  if (!/^(?:(?:src|public)\/locales\/(?:en|pt|es|fr|de|it)\/common\.json|src\/locales\/entries\/(?:en|pt|es|fr|de|it)\.js)$/.test(file)) return null;
+  const stack = [];
+  let start = null;
+  for (const token of content.matchAll(/"(?:\\.|[^"\\])*"|[{}[\],]/g)) {
+    const value = token[0];
+    const parent = stack.at(-1);
+    if (value === "{" || value === "[") {
+      const path = parent ? [...parent.path, parent.key] : [];
+      stack.push({ path, key: null, expectingKey: value === "{" });
+      if (path.length === 2 && path[0] === "tools" && path[1] === "cryptoTax") start = token.index;
+    } else if (value === "}" || value === "]") {
+      if (start !== null && parent?.path.length === 2 && parent.path[0] === "tools" && parent.path[1] === "cryptoTax") {
+        return [start, token.index + 1];
+      }
+      stack.pop();
+    } else if (value === ",") {
+      if (parent) parent.expectingKey = true;
+    } else if (parent?.expectingKey) {
+      parent.key = JSON.parse(value);
+      parent.expectingKey = false;
+    }
+  }
+  return null;
+}
+
 export function scanContent(file, content) {
   const matches = [];
+  const calculatorRange = cryptoTaxCopyRange(file, content);
   for (const [rule, pattern] of prohibitedPatterns) {
     pattern.lastIndex = 0;
     for (const match of content.matchAll(pattern)) {
       const lineStart = content.lastIndexOf("\n", match.index) + 1;
       const lineEnd = content.indexOf("\n", match.index);
       const context = content.slice(lineStart, lineEnd === -1 ? content.length : lineEnd);
-      matches.push({ file, rule, text: match[0], classification: classifyMatch(file, context) });
+      const calculatorCopy = calculatorRange && match.index >= calculatorRange[0] && match.index < calculatorRange[1];
+      const calculatorRoute = file === "src/lib/routes.ts" && /"(?:portugal-crypto-capital-gains-calculator|krypto-gewinnsteuer-rechner-portugal|calcolatore-imposte-crypto-portogallo|crypto-tax)"/.test(context);
+      const calculatorListing = /^llms-(?:en|pt|es|fr|de|it)\.txt$/.test(file) && /^- \[[^\]\n]+\]\(https:\/\/wonder\.money\/(?:en\/tools\/portugal-crypto-capital-gains-calculator|pt\/tools\/simulador-imposto-criptoativos|es\/tools\/calculadora-impuestos-criptoactivos-portugal|fr\/tools\/calculateur-impot-cryptoactifs-portugal|de\/tools\/krypto-gewinnsteuer-rechner-portugal|it\/tools\/calcolatore-imposte-crypto-portogallo)\): /.test(context);
+      const classification = rule === "crypto positioning" && (calculatorCopy || calculatorRoute || calculatorListing)
+        ? "not-claim" : classifyMatch(file, context);
+      matches.push({ file, rule, text: match[0], classification });
     }
   }
   return matches;

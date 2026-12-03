@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup } from "@/components/ui/radioGroup";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import PortfolioSalesReview from "./PortfolioSalesReview";
 import {
   ASSET_KINDS,
   BROKER_LOCATIONS,
@@ -20,7 +23,6 @@ import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslati
 import { Button } from "@/components/ui/button";
 import { FieldMessage } from "@/components/ui/fieldMessage";
 import { Select } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
 
 const k = (key: string) => `tools.investmentTax.${key}`;
 
@@ -110,6 +112,10 @@ function InvestmentTaxCalculator() {
   return (
     <CalculatorLayout>
       <div className="space-y-6 rounded-card border border-border bg-background p-6">
+        <PortfolioSalesReview onApply={(operations, replace) => setInput((current) => ({
+          ...current,
+          operations: replace ? operations : [...current.operations, ...operations],
+        }))} />
         <fieldset className="space-y-4">
           <legend className="mb-3 text-lg font-semibold">{t(k("sections.sales"))}</legend>
           <FieldMessage>{t(k("help.operations"), values)}</FieldMessage>
@@ -133,7 +139,9 @@ function InvestmentTaxCalculator() {
                 </Select>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                {saleField(index, "days")}
+                {operation.acquiredOn && operation.soldOn ? (
+                  <p className="font-mono text-sm tabular-nums">{operation.acquiredOn} → {operation.soldOn} · {operation.days} {t(k("fields.daysUnit"))}</p>
+                ) : saleField(index, "days")}
                 {saleField(index, "expenses")}
                 {saleField(index, "acquisition")}
                 {saleField(index, "realisation")}
@@ -177,13 +185,12 @@ function InvestmentTaxCalculator() {
             <legend className="mb-3 text-lg font-semibold">{t(k("sections.income"))}</legend>
             {amountField("otherIncome")}
             {amountField("priorLosses")}
-            <label className="flex items-start gap-3 text-sm font-medium text-foreground">
-              <input
-                type="checkbox"
+            <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-foreground">
+              <Checkbox
                 id="investmentTax-joint"
                 checked={input.joint}
                 onChange={(event) => setInput((current) => ({ ...current, joint: event.target.checked }))}
-                className="mt-1 h-4 w-4"
+                className="mt-1"
               />
               <span>{t(k("fields.joint"))}</span>
             </label>
@@ -191,35 +198,18 @@ function InvestmentTaxCalculator() {
           </fieldset>
         </div>
         <div className="border-t border-border pt-5">
-          <fieldset className="space-y-2">
-            <legend className="mb-1.5 block text-sm font-medium text-foreground">{t(k("fields.broker"))}</legend>
-            <div className="flex flex-wrap gap-2">
-              {BROKER_LOCATIONS.map((location: BrokerLocation) => (
-                <label key={location} className="relative">
-                  <input
-                    type="radio"
-                    name="investmentTax-broker"
-                    value={location}
-                    checked={input.broker === location}
-                    onChange={() => setInput((current) => ({ ...current, broker: location }))}
-                    className="peer sr-only"
-                  />
-                  <span
-                    className={cn(
-                      "inline-flex min-h-9 cursor-pointer items-center rounded-md border px-3 py-1 text-sm font-medium transition-colors",
-                      "peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2",
-                      input.broker === location
-                        ? "border-primary/60 bg-primary/10 text-primary"
-                        : "border-input bg-background text-foreground hover:bg-accent",
-                    )}
-                  >
-                    {t(k(`broker.${location}`))}
-                  </span>
-                </label>
-              ))}
-            </div>
-            <FieldMessage>{t(k(`help.broker.${input.broker}`), values)}</FieldMessage>
-          </fieldset>
+          <RadioGroup
+            name="investmentTax-broker"
+            legend={t(k("fields.broker"))}
+            value={input.broker}
+            onChange={(location) => setInput((current) => ({ ...current, broker: location }))}
+            options={BROKER_LOCATIONS.map((location: BrokerLocation) => ({
+              value: location,
+              label: t(k(`broker.${location}`)),
+            }))}
+            help={t(k(`help.broker.${input.broker}`), values)}
+            className="space-y-2"
+          />
         </div>
       </div>
       <div className="space-y-5 rounded-card border border-border bg-background p-6 lg:sticky lg:top-24">

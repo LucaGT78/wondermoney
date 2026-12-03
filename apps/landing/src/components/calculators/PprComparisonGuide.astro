@@ -33,6 +33,7 @@ const sources = [
   { key: "ebf", href: PPR_TAX_SOURCES.ebf },
   { key: "cirs", href: PPR_TAX_SOURCES.cirs },
   { key: "dl158", href: PPR_TAX_SOURCES.dl158 },
+  { key: "at", href: PPR_TAX_SOURCES.at },
 ] as const;
 
 const related = [
@@ -65,6 +66,11 @@ const related = [
     <p>{t(k("example.cost"), values)}</p>
     <GuideFigures variant="grid" items={guide.comparison} />
     <p>{t(k("example.takeaway"), values)}</p>
+  </section>
+
+  <section>
+    <h2>{t("tools.pprComparison.projection.exampleTitle")}</h2>
+    <p>{guide.projectionExample}</p>
   </section>
 
   <section>

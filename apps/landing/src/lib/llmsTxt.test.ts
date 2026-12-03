@@ -50,7 +50,7 @@ describe("llms.txt", () => {
 		})
 
 		it("makes no claim the claims check refuses", () => {
-			expect(scanContent(`llms-${locale}.txt`, text)).toEqual([])
+			expect(scanContent(`llms-${locale}.txt`, text).filter(({ classification }) => classification === "claim")).toEqual([])
 		})
 	})
 

@@ -8,6 +8,7 @@ type LocalizedSlugByLang = Record<Lang, string>
 
 const ROUTE_SLUGS = {
 	pageResources: {
+	
 		pt: "recursos",
 		en: "resources",
 		es: "recursos",
@@ -16,6 +17,7 @@ const ROUTE_SLUGS = {
 		it: "risorse",
 	},
 	pageSavingsGuide: {
+	
 		pt: "onde-guardar-poupancas",
 		en: "where-to-keep-savings-portugal",
 		es: "donde-guardar-ahorros-portugal",
@@ -23,9 +25,8 @@ const ROUTE_SLUGS = {
 		de: "wo-ersparnisse-anlegen-portugal",
 		it: "dove-tenere-risparmi-portogallo",
 	},
-	// Curated lists under the resources hub (`/{lang}/{resources}/{slug}`), see
-	// CURATED_LIST_ROUTE_IDS and src/lib/resources/curatedLists.
 	resourcePodcasts: {
+	
 		pt: "podcasts-financas-pessoais",
 		en: "personal-finance-podcasts",
 		es: "podcasts-finanzas-personales",
@@ -34,6 +35,7 @@ const ROUTE_SLUGS = {
 		it: "podcast-finanza-personale",
 	},
 	resourceNewsletters: {
+	
 		pt: "newsletters-financas-pessoais",
 		en: "personal-finance-newsletters",
 		es: "newsletters-finanzas-personales",
@@ -42,6 +44,7 @@ const ROUTE_SLUGS = {
 		it: "newsletter-finanza-personale",
 	},
 	resourceYoutube: {
+	
 		pt: "canais-youtube-financas-pessoais",
 		en: "personal-finance-youtube-channels",
 		es: "canales-youtube-finanzas-personales",
@@ -50,6 +53,7 @@ const ROUTE_SLUGS = {
 		it: "canali-youtube-finanza-personale",
 	},
 	resourceBooks: {
+	
 		pt: "livros-financas-pessoais",
 		en: "personal-finance-books",
 		es: "libros-finanzas-personales",
@@ -58,6 +62,7 @@ const ROUTE_SLUGS = {
 		it: "libri-finanza-personale",
 	},
 	resourceCourses: {
+	
 		pt: "cursos-literacia-financeira",
 		en: "financial-education-courses",
 		es: "cursos-educacion-financiera",
@@ -66,6 +71,7 @@ const ROUTE_SLUGS = {
 		it: "corsi-educazione-finanziaria",
 	},
 	resourceForums: {
+	
 		pt: "foruns-financas-pessoais",
 		en: "personal-finance-forums",
 		es: "foros-finanzas-personales",
@@ -74,6 +80,7 @@ const ROUTE_SLUGS = {
 		it: "forum-finanza-personale",
 	},
 	resourceEvents: {
+	
 		pt: "eventos-literacia-financeira",
 		en: "financial-education-events",
 		es: "eventos-educacion-financiera",
@@ -82,6 +89,7 @@ const ROUTE_SLUGS = {
 		it: "eventi-educazione-finanziaria",
 	},
 	pagePricing: {
+	
 		pt: "precos",
 		en: "pricing",
 		es: "precios",
@@ -90,6 +98,7 @@ const ROUTE_SLUGS = {
 		it: "prezzi",
 	},
 	pageAbout: {
+	
 		pt: "sobre",
 		en: "about",
 		es: "acerca",
@@ -98,6 +107,7 @@ const ROUTE_SLUGS = {
 		it: "chi-siamo",
 	},
 	pageGuidedStart: {
+	
 		pt: "por-onde-comecar",
 		en: "where-to-start",
 		es: "por-donde-empezar",
@@ -106,6 +116,7 @@ const ROUTE_SLUGS = {
 		it: "da-dove-iniziare",
 	},
 	pageEtfTracker: {
+	
 		pt: "rastreador-etf",
 		en: "etf-tracker",
 		es: "rastreador-etf",
@@ -114,6 +125,7 @@ const ROUTE_SLUGS = {
 		it: "tracker-etf",
 	},
 	pagePortfolioTracker: {
+	
 		pt: "rastreador-carteira",
 		en: "portfolio-tracker",
 		es: "rastreador-cartera",
@@ -122,6 +134,7 @@ const ROUTE_SLUGS = {
 		it: "tracker-portafoglio",
 	},
 	pageNetWorthTracker: {
+	
 		pt: "rastreador-patrimonio-liquido",
 		en: "net-worth-tracker",
 		es: "rastreador-patrimonio-neto",
@@ -130,6 +143,7 @@ const ROUTE_SLUGS = {
 		it: "tracker-patrimonio-netto",
 	},
 	pageYnabAlternative: {
+	
 		pt: "alternativa-ynab",
 		en: "ynab-alternative",
 		es: "alternativa-ynab",
@@ -138,6 +152,7 @@ const ROUTE_SLUGS = {
 		it: "alternativa-ynab",
 	},
 	pageFireCalculator: {
+	
 		pt: "calculadora-fire",
 		en: "fire-calculator",
 		es: "calculadora-fire",
@@ -146,6 +161,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-fire",
 	},
 	pageHowToCalculateNetWorth: {
+	
 		pt: "como-calcular-patrimonio-liquido",
 		en: "how-to-calculate-net-worth",
 		es: "como-calcular-patrimonio-neto",
@@ -154,6 +170,7 @@ const ROUTE_SLUGS = {
 		it: "come-calcolare-patrimonio-netto",
 	},
 	alternativaExcel: {
+	
 		pt: "alternativa-excel",
 		en: "excel-alternative",
 		es: "alternativa-excel",
@@ -162,6 +179,7 @@ const ROUTE_SLUGS = {
 		it: "alternativa-excel",
 	},
 	appFinancasPortugal: {
+	
 		pt: "app-financas-portugal",
 		en: "personal-finance-app-portugal",
 		es: "app-finanzas-personales",
@@ -170,6 +188,7 @@ const ROUTE_SLUGS = {
 		it: "app-finanze-personali",
 	},
 	controloGastos: {
+	
 		pt: "controlo-gastos",
 		en: "expense-tracker",
 		es: "control-gastos",
@@ -178,6 +197,7 @@ const ROUTE_SLUGS = {
 		it: "controllo-spese",
 	},
 	gestaoFinanceira: {
+	
 		pt: "gestao-financeira",
 		en: "personal-financial-management",
 		es: "gestion-financiera",
@@ -185,8 +205,8 @@ const ROUTE_SLUGS = {
 		de: "finanzverwaltung",
 		it: "gestione-finanziaria",
 	},
-	// Lead-magnet guide page, gated behind the email capture form.
 	guideMoneyCheckin: {
+	
 		pt: "guia-verificacao-patrimonio-10-minutos",
 		en: "10-minute-net-worth-check-in-guide",
 		es: "guia-patrimonio-neto-10-minutos",
@@ -195,6 +215,7 @@ const ROUTE_SLUGS = {
 		it: "guida-patrimonio-netto-10-minuti",
 	},
 	featureAccounts: {
+	
 		pt: "contas",
 		en: "accounts",
 		es: "cuentas",
@@ -203,6 +224,7 @@ const ROUTE_SLUGS = {
 		it: "conti",
 	},
 	featureNetWorth: {
+	
 		pt: "patrimonio-liquido",
 		en: "net-worth",
 		es: "patrimonio-neto",
@@ -211,6 +233,7 @@ const ROUTE_SLUGS = {
 		it: "patrimonio-netto",
 	},
 	featureFinancialMarkets: {
+	
 		pt: "mercados-financeiros",
 		en: "financial-markets",
 		es: "mercados-financieros",
@@ -219,6 +242,7 @@ const ROUTE_SLUGS = {
 		it: "mercati-finanziari",
 	},
 	featureGoals: {
+	
 		pt: "metas",
 		en: "goals",
 		es: "metas",
@@ -227,6 +251,7 @@ const ROUTE_SLUGS = {
 		it: "obiettivi",
 	},
 	featureCredits: {
+	
 		pt: "emprestimos",
 		en: "loans",
 		es: "prestamos",
@@ -235,6 +260,7 @@ const ROUTE_SLUGS = {
 		it: "prestiti",
 	},
 	featureBudgeting: {
+	
 		pt: "orcamentos",
 		en: "budgeting",
 		es: "presupuestos",
@@ -243,6 +269,7 @@ const ROUTE_SLUGS = {
 		it: "budgeting",
 	},
 	featureCategorization: {
+	
 		pt: "categorizacao",
 		en: "categorization",
 		es: "categorizacion",
@@ -251,6 +278,7 @@ const ROUTE_SLUGS = {
 		it: "categorizzazione",
 	},
 	featurePrivacy: {
+	
 		pt: "privacidade",
 		en: "privacy",
 		es: "privacidad",
@@ -259,6 +287,7 @@ const ROUTE_SLUGS = {
 		it: "privacy",
 	},
 	featurePortfolio: {
+	
 		pt: "carteira",
 		en: "portfolio",
 		es: "cartera",
@@ -267,6 +296,7 @@ const ROUTE_SLUGS = {
 		it: "portafoglio",
 	},
 	featureReports: {
+	
 		pt: "relatorios",
 		en: "reports",
 		es: "informes",
@@ -275,6 +305,7 @@ const ROUTE_SLUGS = {
 		it: "report",
 	},
 	featureHousehold: {
+	
 		pt: "agregado-familiar",
 		en: "household",
 		es: "hogar",
@@ -283,6 +314,7 @@ const ROUTE_SLUGS = {
 		it: "nucleo-familiare",
 	},
 	featureImports: {
+	
 		pt: "importacao",
 		en: "import",
 		es: "importacion",
@@ -291,6 +323,7 @@ const ROUTE_SLUGS = {
 		it: "importazione",
 	},
 	featureRecurring: {
+	
 		pt: "pagamentos-recorrentes",
 		en: "recurring-payments",
 		es: "pagos-recurrentes",
@@ -299,6 +332,7 @@ const ROUTE_SLUGS = {
 		it: "pagamenti-ricorrenti",
 	},
 	featureAssistant: {
+	
 		pt: "assistente-ia",
 		en: "ai-assistant",
 		es: "asistente-ia",
@@ -307,6 +341,7 @@ const ROUTE_SLUGS = {
 		it: "assistente-ia",
 	},
 	featureMultiCurrency: {
+	
 		pt: "multimoeda",
 		en: "multi-currency",
 		es: "multidivisa",
@@ -315,6 +350,7 @@ const ROUTE_SLUGS = {
 		it: "multivaluta",
 	},
 	featureSelfHosting: {
+	
 		pt: "alojamento-proprio",
 		en: "self-hosting",
 		es: "autoalojamiento",
@@ -323,6 +359,7 @@ const ROUTE_SLUGS = {
 		it: "self-hosting",
 	},
 	toolCompoundInterest: {
+	
 		pt: "juros-compostos",
 		en: "compound-interest-calculator",
 		es: "interes-compuesto",
@@ -331,6 +368,7 @@ const ROUTE_SLUGS = {
 		it: "interesse-composto",
 	},
 	toolNetWorth: {
+	
 		pt: "patrimonio-liquido",
 		en: "net-worth-calculator",
 		es: "patrimonio-neto",
@@ -339,6 +377,7 @@ const ROUTE_SLUGS = {
 		it: "patrimonio-netto",
 	},
 	toolSavingsRate: {
+	
 		pt: "taxa-poupanca",
 		en: "savings-rate-calculator",
 		es: "tasa-ahorro",
@@ -347,6 +386,7 @@ const ROUTE_SLUGS = {
 		it: "tasso-risparmio",
 	},
 	toolInvestmentReturn: {
+	
 		pt: "retorno-investimento",
 		en: "investment-return-calculator",
 		es: "rendimiento-inversion",
@@ -355,6 +395,7 @@ const ROUTE_SLUGS = {
 		it: "rendimento-investimento",
 	},
 	toolInvestorProfile: {
+	
 		pt: "perfil-investidor",
 		en: "investor-profile-quiz",
 		es: "perfil-inversor",
@@ -363,6 +404,7 @@ const ROUTE_SLUGS = {
 		it: "profilo-investitore",
 	},
 	toolDebtToIncome: {
+	
 		pt: "taxa-de-esforco",
 		en: "debt-to-income-calculator",
 		es: "ratio-endeudamiento",
@@ -371,6 +413,7 @@ const ROUTE_SLUGS = {
 		it: "rapporto-rata-reddito",
 	},
 	toolEmergencyFund: {
+	
 		pt: "fundo-de-emergencia",
 		en: "emergency-fund-calculator",
 		es: "fondo-de-emergencia",
@@ -379,6 +422,7 @@ const ROUTE_SLUGS = {
 		it: "fondo-di-emergenza",
 	},
 	toolMortgage: {
+	
 		pt: "credito-habitacao",
 		en: "mortgage-calculator",
 		es: "hipoteca",
@@ -387,6 +431,7 @@ const ROUTE_SLUGS = {
 		it: "mutuo-casa",
 	},
 	toolEarlyRepayment: {
+	
 		pt: "simulador-amortizacao-credito",
 		en: "early-repayment-calculator",
 		es: "amortizacion-anticipada",
@@ -395,6 +440,7 @@ const ROUTE_SLUGS = {
 		it: "estinzione-anticipata",
 	},
 	toolMortgageTransfer: {
+	
 		pt: "simulador-transferencia-credito-habitacao",
 		en: "mortgage-switch-calculator",
 		es: "cambiar-hipoteca-de-banco",
@@ -403,6 +449,7 @@ const ROUTE_SLUGS = {
 		it: "surroga-mutuo",
 	},
 	toolHouseholdBudget: {
+	
 		pt: "orcamento-familiar",
 		en: "household-budget-calculator",
 		es: "presupuesto-familiar",
@@ -411,6 +458,7 @@ const ROUTE_SLUGS = {
 		it: "budget-familiare",
 	},
 	toolSavingsGoal: {
+	
 		pt: "simulador-poupanca",
 		en: "savings-goal-calculator",
 		es: "simulador-ahorro",
@@ -418,7 +466,16 @@ const ROUTE_SLUGS = {
 		de: "sparziel-rechner",
 		it: "simulatore-risparmio",
 	},
+	toolDividendIncome: {
+		pt: "rendimento-dividendos",
+		en: "dividend-income-calculator",
+		es: "calculadora-ingresos-dividendos",
+		fr: "calculateur-revenus-dividendes",
+		de: "dividendeneinkommen-rechner",
+		it: "calcolatore-reddito-dividendi",
+	},
 	toolTermDeposit: {
+	
 		pt: "calculadora-depositos-a-prazo",
 		en: "term-deposit-calculator",
 		es: "calculadora-deposito-a-plazo",
@@ -427,6 +484,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-conto-deposito",
 	},
 	toolBuyVsRent: {
+	
 		pt: "comprar-ou-arrendar-casa",
 		en: "rent-vs-buy-calculator",
 		es: "comprar-o-alquilar-vivienda",
@@ -435,6 +493,7 @@ const ROUTE_SLUGS = {
 		it: "comprare-o-affittare-casa",
 	},
 	toolBorrowingCapacity: {
+	
 		pt: "quanto-posso-pedir-emprestado",
 		en: "how-much-can-i-borrow",
 		es: "cuanto-puedo-pedir-prestado",
@@ -443,6 +502,7 @@ const ROUTE_SLUGS = {
 		it: "quanto-mutuo-posso-chiedere",
 	},
 	toolRateRevision: {
+	
 		pt: "simulador-revisao-taxa-credito",
 		en: "variable-rate-payment-calculator",
 		es: "simulador-revision-tipo-interes",
@@ -450,7 +510,16 @@ const ROUTE_SLUGS = {
 		de: "zinsanpassung-rechner",
 		it: "simulatore-rata-mutuo-variabile",
 	},
+	toolElectricVsFuel: {
+		pt: "carro-eletrico-ou-combustivel",
+		en: "electric-vs-fuel-car-costs",
+		es: "coche-electrico-o-combustible",
+		fr: "voiture-electrique-ou-thermique",
+		de: "elektroauto-oder-verbrenner-kosten",
+		it: "auto-elettrica-o-carburante",
+	},
 	toolCarLoan: {
+	
 		pt: "simulador-credito-automovel",
 		en: "car-loan-calculator",
 		es: "simulador-prestamo-coche",
@@ -458,7 +527,16 @@ const ROUTE_SLUGS = {
 		de: "autokredit-rechner",
 		it: "simulatore-prestito-auto",
 	},
+	toolTreasuryBonds: {
+		pt: "simulador-obrigacoes-tesouro",
+		en: "treasury-bond-yield-calculator",
+		es: "calculadora-bonos-tesoro-portugal",
+		fr: "calculateur-obligations-tresor-portugal",
+		de: "staatsanleihen-portugal-rechner",
+		it: "calcolatore-titoli-stato-portogallo",
+	},
 	toolSavingsCertificates: {
+	
 		pt: "simulador-certificados-de-aforro",
 		en: "savings-certificates-calculator",
 		es: "simulador-certificados-de-ahorro-portugal",
@@ -467,6 +545,7 @@ const ROUTE_SLUGS = {
 		it: "simulatore-certificati-risparmio-portogallo",
 	},
 	toolPersonalLoan: {
+	
 		pt: "simulador-credito-pessoal",
 		en: "personal-loan-calculator",
 		es: "simulador-prestamo-personal",
@@ -475,6 +554,7 @@ const ROUTE_SLUGS = {
 		it: "calcolo-prestito-personale",
 	},
 	toolInflation: {
+	
 		pt: "calculadora-inflacao-portugal",
 		en: "portugal-inflation-calculator",
 		es: "calculadora-inflacion-portugal",
@@ -483,6 +563,7 @@ const ROUTE_SLUGS = {
 		it: "calcolo-inflazione-portogallo",
 	},
 	toolPropertyTax: {
+	
 		pt: "simulador-imi",
 		en: "imi-property-tax-calculator",
 		es: "calculadora-imi-portugal",
@@ -491,6 +572,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-imi-portogallo",
 	},
 	toolVehicleTax: {
+	
 		pt: "simulador-iuc",
 		en: "portugal-vehicle-tax-iuc-calculator",
 		es: "calculadora-iuc-portugal",
@@ -499,6 +581,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-iuc-portogallo",
 	},
 	toolPropertyCapitalGains: {
+	
 		pt: "simulador-mais-valias-venda-casa",
 		en: "portugal-property-capital-gains-calculator",
 		es: "calculadora-plusvalias-venta-vivienda-portugal",
@@ -507,6 +590,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-plusvalenze-immobiliari-portogallo",
 	},
 	toolPurchaseTaxes: {
+	
 		pt: "simulador-imt-imposto-selo",
 		en: "property-purchase-taxes-calculator",
 		es: "calculadora-impuestos-compra-vivienda-portugal",
@@ -515,6 +599,7 @@ const ROUTE_SLUGS = {
 		it: "calcolo-imposte-acquisto-casa-portogallo",
 	},
 	toolYouthMortgage: {
+	
 		pt: "simulador-credito-habitacao-jovem",
 		en: "youth-mortgage-calculator-portugal",
 		es: "calculadora-hipoteca-joven-portugal",
@@ -523,6 +608,7 @@ const ROUTE_SLUGS = {
 		it: "calcolo-mutuo-giovani-portogallo",
 	},
 	toolNetSalary: {
+	
 		pt: "simulador-salario-liquido",
 		en: "portugal-net-salary-calculator",
 		es: "calculadora-salario-neto-portugal",
@@ -531,6 +617,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-stipendio-netto-portogallo",
 	},
 	toolChristmasAllowance: {
+	
 		pt: "simulador-subsidio-de-natal",
 		en: "portugal-christmas-allowance-calculator",
 		es: "calculadora-paga-extra-navidad-portugal",
@@ -539,6 +626,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-tredicesima-portogallo",
 	},
 	toolHolidayAllowance: {
+	
 		pt: "simulador-subsidio-de-ferias",
 		en: "portugal-holiday-allowance-calculator",
 		es: "calculadora-paga-vacaciones-portugal",
@@ -547,6 +635,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-quattordicesima-portogallo",
 	},
 	toolWithholdingTables: {
+	
 		pt: "tabelas-retencao-irs-2026",
 		en: "portugal-irs-withholding-tables",
 		es: "tablas-retencion-irs-portugal",
@@ -555,6 +644,7 @@ const ROUTE_SLUGS = {
 		it: "tabelle-ritenuta-irs-portogallo",
 	},
 	toolIrsAnnual: {
+	
 		pt: "simulador-irs-anual",
 		en: "portugal-annual-irs-calculator",
 		es: "simulador-irs-anual-portugal",
@@ -563,6 +653,7 @@ const ROUTE_SLUGS = {
 		it: "simulatore-irs-annuale-portogallo",
 	},
 	toolUnemploymentBenefit: {
+	
 		pt: "simulador-subsidio-desemprego",
 		en: "portugal-unemployment-benefit-calculator",
 		es: "calculadora-subsidio-desempleo-portugal",
@@ -571,6 +662,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-sussidio-disoccupazione-portogallo",
 	},
 	toolSickPay: {
+	
 		pt: "simulador-subsidio-doenca",
 		en: "portugal-sick-pay-calculator",
 		es: "calculadora-baja-medica-portugal",
@@ -579,6 +671,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-indennita-malattia-portogallo",
 	},
 	toolDismissalCompensation: {
+	
 		pt: "simulador-compensacao-despedimento",
 		en: "portugal-dismissal-compensation-calculator",
 		es: "calculadora-indemnizacion-despido-portugal",
@@ -587,6 +680,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-indennita-licenziamento-portogallo",
 	},
 	toolSp500History: {
+	
 		pt: "rentabilidade-sp500-historica",
 		en: "sp500-historical-returns-calculator",
 		es: "rentabilidad-historica-sp500",
@@ -595,6 +689,7 @@ const ROUTE_SLUGS = {
 		it: "rendimento-storico-sp500",
 	},
 	toolEuribor: {
+	
 		pt: "euribor-hoje",
 		en: "euribor-today-rates",
 		es: "euribor-hoy",
@@ -603,6 +698,7 @@ const ROUTE_SLUGS = {
 		it: "euribor-oggi",
 	},
 	toolDepositRateIndex: {
+	
 		pt: "indice-taxas-depositos-a-prazo",
 		en: "term-deposit-rate-index-portugal",
 		es: "indice-tipos-depositos-plazo-portugal",
@@ -611,6 +707,7 @@ const ROUTE_SLUGS = {
 		it: "indice-tassi-depositi-vincolati-portogallo",
 	},
 	toolTermDepositOffers: {
+	
 		pt: "comparador-depositos-a-prazo",
 		en: "term-deposit-comparison-portugal",
 		es: "comparador-depositos-plazo-portugal",
@@ -619,6 +716,7 @@ const ROUTE_SLUGS = {
 		it: "confronto-depositi-vincolati-portogallo",
 	},
 	toolElectricityIndex: {
+	
 		pt: "indice-da-eletricidade",
 		en: "electricity-price-index-portugal",
 		es: "indice-precio-electricidad-portugal",
@@ -627,6 +725,7 @@ const ROUTE_SLUGS = {
 		it: "indice-prezzo-elettricita-portogallo",
 	},
 	toolElectricityTariffComparison: {
+	
 		pt: "comparador-tarifarios-eletricidade",
 		en: "electricity-tariff-comparison",
 		es: "comparador-tarifas-electricidad-portugal",
@@ -635,6 +734,7 @@ const ROUTE_SLUGS = {
 		it: "confronto-tariffe-elettricita-portogallo",
 	},
 	toolFuelPrices: {
+	
 		pt: "preco-dos-combustiveis",
 		en: "fuel-prices-portugal",
 		es: "precio-combustibles-portugal",
@@ -643,6 +743,7 @@ const ROUTE_SLUGS = {
 		it: "prezzi-carburanti-portogallo",
 	},
 	toolGoldPrice: {
+	
 		pt: "preco-do-ouro",
 		en: "gold-price-per-gram",
 		es: "precio-del-oro-gramo",
@@ -651,6 +752,7 @@ const ROUTE_SLUGS = {
 		it: "prezzo-oro-grammo",
 	},
 	toolFreeBankAccounts: {
+	
 		pt: "contas-bancarias-gratuitas",
 		en: "free-bank-accounts-portugal",
 		es: "cuentas-bancarias-gratuitas-portugal",
@@ -659,6 +761,7 @@ const ROUTE_SLUGS = {
 		it: "conti-bancari-gratuiti-portogallo",
 	},
 	toolRemuneratedAccounts: {
+	
 		pt: "contas-remuneradas",
 		en: "savings-accounts-portugal-comparison",
 		es: "cuentas-remuneradas-portugal",
@@ -667,6 +770,7 @@ const ROUTE_SLUGS = {
 		it: "conti-remunerati-portogallo",
 	},
 	toolBrokerFees: {
+	
 		pt: "comparador-de-corretoras",
 		en: "broker-fees-comparison-portugal",
 		es: "comparador-brokers-portugal",
@@ -675,6 +779,7 @@ const ROUTE_SLUGS = {
 		it: "confronto-broker-portogallo",
 	},
 	toolPprComparison: {
+	
 		pt: "comparador-ppr",
 		en: "ppr-comparison-portugal",
 		es: "comparador-ppr-portugal",
@@ -683,6 +788,7 @@ const ROUTE_SLUGS = {
 		it: "confronto-ppr-portogallo",
 	},
 	toolRentUpdate: {
+	
 		pt: "simulador-atualizacao-rendas",
 		en: "portugal-rent-update-calculator",
 		es: "calculadora-actualizacion-rentas-portugal",
@@ -691,6 +797,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-aggiornamento-affitto-portogallo",
 	},
 	toolStatePension: {
+	
 		pt: "simulador-pensao-reforma",
 		en: "portugal-state-pension-calculator",
 		es: "calculadora-pension-jubilacion-portugal",
@@ -698,7 +805,16 @@ const ROUTE_SLUGS = {
 		de: "rentenrechner-portugal",
 		it: "calcolatore-pensione-vecchiaia-portogallo",
 	},
+	toolCryptoTax: {
+		pt: "simulador-imposto-criptoativos",
+		en: "portugal-crypto-capital-gains-calculator",
+		es: "calculadora-impuestos-criptoactivos-portugal",
+		fr: "calculateur-impot-cryptoactifs-portugal",
+		de: "krypto-gewinnsteuer-rechner-portugal",
+		it: "calcolatore-imposte-crypto-portogallo",
+	},
 	toolInvestmentTax: {
+	
 		pt: "simulador-imposto-mais-valias-acoes-etfs",
 		en: "portugal-shares-etf-capital-gains-calculator",
 		es: "calculadora-plusvalias-acciones-etf-portugal",
@@ -707,6 +823,7 @@ const ROUTE_SLUGS = {
 		it: "calcolatore-plusvalenze-azioni-etf-portogallo",
 	},
 	pagePersonalFinanceApp: {
+	
 		pt: "app-de-financas-pessoais",
 		en: "personal-finance-app",
 		es: "aplicacion-finanzas-personales",
@@ -715,6 +832,7 @@ const ROUTE_SLUGS = {
 		it: "app-per-finanze-personali",
 	},
 	pageOpenBankingApp: {
+	
 		pt: "app-open-banking",
 		en: "open-banking-app",
 		es: "app-open-banking",
@@ -723,6 +841,7 @@ const ROUTE_SLUGS = {
 		it: "app-open-banking",
 	},
 	pageBudgetApp: {
+	
 		pt: "app-de-orcamento",
 		en: "budget-app",
 		es: "app-de-presupuesto",
@@ -731,6 +850,7 @@ const ROUTE_SLUGS = {
 		it: "app-di-budget",
 	},
 	adNetWorth: {
+	
 		pt: "quanto-vales",
 		en: "know-your-worth",
 		es: "cuanto-vales",
@@ -739,6 +859,7 @@ const ROUTE_SLUGS = {
 		it: "quanto-vali",
 	},
 	adFragmentation: {
+	
 		pt: "tudo-num-so-lugar",
 		en: "one-place",
 		es: "todo-en-un-lugar",
@@ -747,6 +868,7 @@ const ROUTE_SLUGS = {
 		it: "tutto-in-un-posto",
 	},
 	adOpenBanking: {
+	
 		pt: "open-banking",
 		en: "open-banking",
 		es: "open-banking",
@@ -754,9 +876,8 @@ const ROUTE_SLUGS = {
 		de: "open-banking",
 		it: "open-banking",
 	},
-	// Competitor comparisons (`/{lang}/compare/{slug}`), see COMPARISON_ROUTE_IDS and
-	// src/lib/comparisons.ts. Product names are not translated, so the slugs match.
 	compareActualBudget: {
+	
 		pt: "wondermoney-vs-actual-budget",
 		en: "wondermoney-vs-actual-budget",
 		es: "wondermoney-vs-actual-budget",
@@ -765,6 +886,7 @@ const ROUTE_SLUGS = {
 		it: "wondermoney-vs-actual-budget",
 	},
 	compareFireflyIii: {
+	
 		pt: "wondermoney-vs-firefly-iii",
 		en: "wondermoney-vs-firefly-iii",
 		es: "wondermoney-vs-firefly-iii",
@@ -773,12 +895,57 @@ const ROUTE_SLUGS = {
 		it: "wondermoney-vs-firefly-iii",
 	},
 	compareMonarch: {
+	
 		pt: "wondermoney-vs-monarch-money",
 		en: "wondermoney-vs-monarch-money",
 		es: "wondermoney-vs-monarch-money",
 		fr: "wondermoney-vs-monarch-money",
 		de: "wondermoney-vs-monarch-money",
 		it: "wondermoney-vs-monarch-money",
+	},
+	toolChildcare: {
+	
+		pt: "simulador-custo-creche",
+		en: "childcare-cost-calculator",
+		es: "calculadora-coste-guarderia-portugal",
+		fr: "calculateur-cout-creche-portugal",
+		de: "kita-kosten-rechner-portugal",
+		it: "calcolatore-costo-asilo-nido-portogallo",
+	},
+	toolParentalLeave: {
+	
+		pt: "simulador-licenca-parental",
+		en: "portugal-parental-leave-calculator",
+		es: "calculadora-permiso-parental-portugal",
+		fr: "calculateur-conge-parental-portugal",
+		de: "elternzeit-rechner-portugal",
+		it: "calcolatore-congedo-parentale-portogallo",
+	},
+	toolPorta65: {
+	
+		pt: "simulador-porta-65-jovem",
+		en: "portugal-porta-65-jovem-calculator",
+		es: "calculadora-porta-65-jovem-portugal",
+		fr: "calculateur-porta-65-jovem-portugal",
+		de: "porta-65-jovem-rechner-portugal",
+		it: "calcolatore-porta-65-jovem-portogallo",
+	},
+	toolRecibosVerdes: {
+		pt: "simulador-seguranca-social-recibos-verdes",
+		en: "portugal-recibos-verdes-calculator",
+		es: "calculadora-recibos-verdes-portugal",
+		fr: "calculateur-recibos-verdes-portugal",
+		de: "recibos-verdes-rechner-portugal",
+		it: "calcolatore-recibos-verdes-portogallo",
+	},
+	toolFamilyAllowance: {
+	
+		pt: "simulador-abono-de-familia",
+		en: "portugal-family-allowance-calculator",
+		es: "calculadora-abono-de-familia-portugal",
+		fr: "calculateur-allocation-familiale-portugal",
+		de: "kindergeld-portugal-rechner",
+		it: "calcolatore-assegno-familiare-portogallo",
 	},
 } as const satisfies Record<string, LocalizedSlugByLang>
 
@@ -864,6 +1031,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolMortgage",
 	"toolHouseholdBudget",
 	"toolSavingsGoal",
+	"toolDividendIncome",
 	"toolTermDeposit",
 	"toolEarlyRepayment",
 	"toolBuyVsRent",
@@ -871,9 +1039,11 @@ export const TOOL_ROUTE_IDS = [
 	"toolMortgageTransfer",
 	"toolRateRevision",
 	"toolCarLoan",
+	"toolElectricVsFuel",
 	"toolPersonalLoan",
 	"toolInflation",
 	"toolSavingsCertificates",
+	"toolTreasuryBonds",
 	"toolPropertyTax",
 	"toolPurchaseTaxes",
 	"toolYouthMortgage",
@@ -902,6 +1072,12 @@ export const TOOL_ROUTE_IDS = [
 	"toolPprComparison",
 	"toolRentUpdate",
 	"toolInvestmentTax",
+	"toolCryptoTax",
+	"toolChildcare",
+	"toolParentalLeave",
+	"toolPorta65",
+	"toolFamilyAllowance",
+	"toolRecibosVerdes",
 ] as const satisfies ReadonlyArray<RouteId>
 
 export type ToolRouteId = (typeof TOOL_ROUTE_IDS)[number]
@@ -1134,195 +1310,220 @@ export function resolveAdLandingRouteId(lang: Lang, slug: string): RouteId {
 }
 
 const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
-	toolcompoundinterest: "toolCompoundInterest",
-	compoundinterestcalculator: "toolCompoundInterest",
+	"toolcompoundinterest": "toolCompoundInterest",
+	"compoundinterestcalculator": "toolCompoundInterest",
 	"compound-interest-calculator": "toolCompoundInterest",
 	"juros-compostos": "toolCompoundInterest",
-	toolnetworth: "toolNetWorth",
-	networthcalculator: "toolNetWorth",
+	"toolnetworth": "toolNetWorth",
+	"networthcalculator": "toolNetWorth",
 	"net-worth-calculator": "toolNetWorth",
 	"patrimonio-liquido": "toolNetWorth",
-	toolsavingsrate: "toolSavingsRate",
-	savingsratecalculator: "toolSavingsRate",
+	"toolsavingsrate": "toolSavingsRate",
+	"savingsratecalculator": "toolSavingsRate",
 	"savings-rate-calculator": "toolSavingsRate",
 	"taxa-poupanca": "toolSavingsRate",
-	toolinvestmentreturn: "toolInvestmentReturn",
-	investmentreturncalculator: "toolInvestmentReturn",
+	"toolinvestmentreturn": "toolInvestmentReturn",
+	"investmentreturncalculator": "toolInvestmentReturn",
 	"investment-return-calculator": "toolInvestmentReturn",
 	"retorno-investimento": "toolInvestmentReturn",
-	toolinvestorprofile: "toolInvestorProfile",
+	"toolinvestorprofile": "toolInvestorProfile",
 	"investor-profile-quiz": "toolInvestorProfile",
 	"investor-profile": "toolInvestorProfile",
 	"perfil-investidor": "toolInvestorProfile",
-	tooldebttoincome: "toolDebtToIncome",
-	debttoincomecalculator: "toolDebtToIncome",
+	"tooldebttoincome": "toolDebtToIncome",
+	"debttoincomecalculator": "toolDebtToIncome",
 	"debt-to-income-calculator": "toolDebtToIncome",
 	"taxa-de-esforco": "toolDebtToIncome",
-	toolemergencyfund: "toolEmergencyFund",
-	emergencyfundcalculator: "toolEmergencyFund",
+	"toolemergencyfund": "toolEmergencyFund",
+	"emergencyfundcalculator": "toolEmergencyFund",
 	"emergency-fund-calculator": "toolEmergencyFund",
 	"emergency-fund": "toolEmergencyFund",
 	"fundo-de-emergencia": "toolEmergencyFund",
-	toolmortgage: "toolMortgage",
-	mortgagecalculator: "toolMortgage",
+	"toolmortgage": "toolMortgage",
+	"mortgagecalculator": "toolMortgage",
 	"mortgage-calculator": "toolMortgage",
 	"loan-calculator": "toolMortgage",
 	"credito-habitacao": "toolMortgage",
-	toolhouseholdbudget: "toolHouseholdBudget",
-	householdbudgetcalculator: "toolHouseholdBudget",
+	"toolhouseholdbudget": "toolHouseholdBudget",
+	"householdbudgetcalculator": "toolHouseholdBudget",
 	"household-budget-calculator": "toolHouseholdBudget",
 	"orcamento-familiar": "toolHouseholdBudget",
-	toolsavingsgoal: "toolSavingsGoal",
-	savingsgoalcalculator: "toolSavingsGoal",
+	"toolsavingsgoal": "toolSavingsGoal",
+	"savingsgoalcalculator": "toolSavingsGoal",
 	"savings-goal-calculator": "toolSavingsGoal",
 	"savings-goal": "toolSavingsGoal",
 	"simulador-poupanca": "toolSavingsGoal",
-	tooltermdeposit: "toolTermDeposit",
-	termdepositcalculator: "toolTermDeposit",
+	"tooltermdeposit": "toolTermDeposit",
+	"termdepositcalculator": "toolTermDeposit",
 	"term-deposit-calculator": "toolTermDeposit",
 	"term-deposit": "toolTermDeposit",
 	"calculadora-depositos-a-prazo": "toolTermDeposit",
 	"depositos-a-prazo": "toolTermDeposit",
 	"deposito-a-prazo": "toolTermDeposit",
-	toolearlyrepayment: "toolEarlyRepayment",
-	earlyrepaymentcalculator: "toolEarlyRepayment",
+	"toolearlyrepayment": "toolEarlyRepayment",
+	"earlyrepaymentcalculator": "toolEarlyRepayment",
 	"early-repayment-calculator": "toolEarlyRepayment",
 	"simulador-amortizacao-credito": "toolEarlyRepayment",
-	toolbuyvsrent: "toolBuyVsRent",
+	"toolbuyvsrent": "toolBuyVsRent",
 	"buy-vs-rent": "toolBuyVsRent",
 	"rent-vs-buy-calculator": "toolBuyVsRent",
 	"comprar-ou-arrendar-casa": "toolBuyVsRent",
-	toolborrowingcapacity: "toolBorrowingCapacity",
-	borrowingcapacitycalculator: "toolBorrowingCapacity",
+	"toolborrowingcapacity": "toolBorrowingCapacity",
+	"borrowingcapacitycalculator": "toolBorrowingCapacity",
 	"borrowing-capacity-calculator": "toolBorrowingCapacity",
 	"borrowing-capacity": "toolBorrowingCapacity",
 	"how-much-can-i-borrow": "toolBorrowingCapacity",
 	"quanto-posso-pedir-emprestado": "toolBorrowingCapacity",
-	toolmortgagetransfer: "toolMortgageTransfer",
-	mortgagetransfercalculator: "toolMortgageTransfer",
+	"toolmortgagetransfer": "toolMortgageTransfer",
+	"mortgagetransfercalculator": "toolMortgageTransfer",
 	"mortgage-transfer-calculator": "toolMortgageTransfer",
 	"mortgage-switch-calculator": "toolMortgageTransfer",
 	"mortgage-transfer": "toolMortgageTransfer",
 	"simulador-transferencia-credito-habitacao": "toolMortgageTransfer",
-	toolraterevision: "toolRateRevision",
-	raterevisioncalculator: "toolRateRevision",
+	"toolraterevision": "toolRateRevision",
+	"raterevisioncalculator": "toolRateRevision",
 	"rate-revision-calculator": "toolRateRevision",
 	"rate-revision": "toolRateRevision",
 	"variable-rate-payment-calculator": "toolRateRevision",
 	"simulador-revisao-taxa-credito": "toolRateRevision",
-	toolcarloan: "toolCarLoan",
-	carloancalculator: "toolCarLoan",
+	"toolcarloan": "toolCarLoan",
+	"carloancalculator": "toolCarLoan",
 	"car-loan": "toolCarLoan",
 	"credito-automovel": "toolCarLoan",
-	toolinflation: "toolInflation",
+	"toolinflation": "toolInflation",
 	"inflation-calculator": "toolInflation",
-	toolsavingscertificates: "toolSavingsCertificates",
+	"toolsavingscertificates": "toolSavingsCertificates",
 	"certificados-de-aforro": "toolSavingsCertificates",
 	"certificados-de-aforro-serie-f": "toolSavingsCertificates",
 	"savings-certificates": "toolSavingsCertificates",
-	toolpurchasetaxes: "toolPurchaseTaxes",
+	"treasury-bonds": "toolTreasuryBonds",
+	"toolpurchasetaxes": "toolPurchaseTaxes",
 	"imt-calculator": "toolPurchaseTaxes",
 	"simulador-imt": "toolPurchaseTaxes",
-	toolyouthmortgage: "toolYouthMortgage",
+	"toolyouthmortgage": "toolYouthMortgage",
 	"credito-habitacao-jovem": "toolYouthMortgage",
-	toolpersonalloan: "toolPersonalLoan",
-	personalloancalculator: "toolPersonalLoan",
+	"toolpersonalloan": "toolPersonalLoan",
+	"personalloancalculator": "toolPersonalLoan",
 	"personal-loan-calculator": "toolPersonalLoan",
 	"personal-loan": "toolPersonalLoan",
 	"simulador-credito-pessoal": "toolPersonalLoan",
 	"credito-pessoal": "toolPersonalLoan",
-	toolpropertytax: "toolPropertyTax",
+	"toolpropertytax": "toolPropertyTax",
 	"imi-calculator": "toolPropertyTax",
 	"imi-property-tax": "toolPropertyTax",
-	imi: "toolPropertyTax",
-	toolnetsalary: "toolNetSalary",
+	"imi": "toolPropertyTax",
+	"toolnetsalary": "toolNetSalary",
 	"net-salary-calculator": "toolNetSalary",
 	"net-salary": "toolNetSalary",
 	"salario-liquido": "toolNetSalary",
-	toolchristmasallowance: "toolChristmasAllowance",
+	"toolchristmasallowance": "toolChristmasAllowance",
 	"christmas-allowance": "toolChristmasAllowance",
 	"subsidio-de-natal": "toolChristmasAllowance",
-	toolholidayallowance: "toolHolidayAllowance",
+	"toolholidayallowance": "toolHolidayAllowance",
 	"holiday-allowance": "toolHolidayAllowance",
 	"subsidio-de-ferias": "toolHolidayAllowance",
-	toolwithholdingtables: "toolWithholdingTables",
+	"toolwithholdingtables": "toolWithholdingTables",
 	"irs-withholding-tables": "toolWithholdingTables",
 	"tabelas-de-irs": "toolWithholdingTables",
 	"tabelas-irs": "toolWithholdingTables",
-	toolirsannual: "toolIrsAnnual",
+	"toolirsannual": "toolIrsAnnual",
 	"irs-annual-calculator": "toolIrsAnnual",
 	"irs-refund-calculator": "toolIrsAnnual",
 	"irs-anual": "toolIrsAnnual",
 	"reembolso-de-irs": "toolIrsAnnual",
-	toolunemploymentbenefit: "toolUnemploymentBenefit",
+	"toolunemploymentbenefit": "toolUnemploymentBenefit",
 	"unemployment-benefit-calculator": "toolUnemploymentBenefit",
 	"unemployment-benefit": "toolUnemploymentBenefit",
 	"subsidio-de-desemprego": "toolUnemploymentBenefit",
-	toolsickpay: "toolSickPay",
+	"toolsickpay": "toolSickPay",
 	"sick-pay-calculator": "toolSickPay",
 	"sick-pay": "toolSickPay",
 	"subsidio-de-doenca": "toolSickPay",
 	"baixa-medica": "toolSickPay",
-	tooldismissalcompensation: "toolDismissalCompensation",
+	"tooldismissalcompensation": "toolDismissalCompensation",
 	"dismissal-compensation": "toolDismissalCompensation",
 	"compensacao-por-despedimento": "toolDismissalCompensation",
-	toolvehicletax: "toolVehicleTax",
+	"toolvehicletax": "toolVehicleTax",
 	"iuc-calculator": "toolVehicleTax",
 	"vehicle-tax": "toolVehicleTax",
-	iuc: "toolVehicleTax",
-	toolpropertycapitalgains: "toolPropertyCapitalGains",
+	"iuc": "toolVehicleTax",
+	"toolpropertycapitalgains": "toolPropertyCapitalGains",
 	"capital-gains-calculator": "toolPropertyCapitalGains",
 	"mais-valias": "toolPropertyCapitalGains",
-	toolstatepension: "toolStatePension",
+	"toolstatepension": "toolStatePension",
 	"state-pension-calculator": "toolStatePension",
 	"state-pension": "toolStatePension",
 	"pensao-de-reforma": "toolStatePension",
-	toolsp500history: "toolSp500History",
+	"toolsp500history": "toolSp500History",
 	"sp500-historical-returns": "toolSp500History",
-	tooleuribor: "toolEuribor",
-	euribor: "toolEuribor",
+	"tooleuribor": "toolEuribor",
+	"euribor": "toolEuribor",
 	"euribor-today": "toolEuribor",
 	"euribor-hoje": "toolEuribor",
-	tooldepositrateindex: "toolDepositRateIndex",
+	"tooldepositrateindex": "toolDepositRateIndex",
 	"deposit-rate-index": "toolDepositRateIndex",
 	"indice-depositos-a-prazo": "toolDepositRateIndex",
-	tooltermdepositoffers: "toolTermDepositOffers",
+	"tooltermdepositoffers": "toolTermDepositOffers",
 	"term-deposit-offers": "toolTermDepositOffers",
 	"comparador-depositos-a-prazo": "toolTermDepositOffers",
-	toolfreebankaccounts: "toolFreeBankAccounts",
+	"toolfreebankaccounts": "toolFreeBankAccounts",
 	"free-bank-accounts": "toolFreeBankAccounts",
 	"contas-gratuitas": "toolFreeBankAccounts",
-	toolremuneratedaccounts: "toolRemuneratedAccounts",
+	"toolremuneratedaccounts": "toolRemuneratedAccounts",
 	"savings-accounts": "toolRemuneratedAccounts",
 	"contas-poupanca": "toolRemuneratedAccounts",
-	toolbrokerfees: "toolBrokerFees",
+	"toolbrokerfees": "toolBrokerFees",
 	"broker-fees": "toolBrokerFees",
 	"comparador-corretoras": "toolBrokerFees",
-	toolpprcomparison: "toolPprComparison",
+	"toolpprcomparison": "toolPprComparison",
 	"ppr-comparison": "toolPprComparison",
 	"comparador-de-ppr": "toolPprComparison",
-	toolelectricityindex: "toolElectricityIndex",
+	"toolelectricityindex": "toolElectricityIndex",
 	"electricity-price-index": "toolElectricityIndex",
 	"indice-da-eletricidade": "toolElectricityIndex",
-	toolelectricitytariffcomparison: "toolElectricityTariffComparison",
+	"toolelectricitytariffcomparison": "toolElectricityTariffComparison",
 	"electricity-tariff-comparison": "toolElectricityTariffComparison",
 	"comparador-tarifarios-eletricidade": "toolElectricityTariffComparison",
-	toolfuelprices: "toolFuelPrices",
+	"toolfuelprices": "toolFuelPrices",
 	"fuel-prices": "toolFuelPrices",
 	"preco-dos-combustiveis": "toolFuelPrices",
-	toolgoldprice: "toolGoldPrice",
+	"toolgoldprice": "toolGoldPrice",
 	"gold-price": "toolGoldPrice",
 	"preco-do-ouro": "toolGoldPrice",
-	toolrentupdate: "toolRentUpdate",
+	"toolrentupdate": "toolRentUpdate",
 	"rent-update-calculator": "toolRentUpdate",
 	"rent-increase-calculator": "toolRentUpdate",
 	"atualizacao-de-rendas": "toolRentUpdate",
 	"aumento-da-renda": "toolRentUpdate",
-	toolinvestmenttax: "toolInvestmentTax",
+	"toolinvestmenttax": "toolInvestmentTax",
+	"toolcryptotax": "toolCryptoTax",
+	"crypto-tax": "toolCryptoTax",
+	"imposto-criptoativos": "toolCryptoTax",
 	"shares-etf-tax": "toolInvestmentTax",
 	"investment-tax": "toolInvestmentTax",
 	"imposto-acoes-etfs": "toolInvestmentTax",
 	"mais-valias-acoes-etfs": "toolInvestmentTax",
+	"toolchildcare": "toolChildcare",
+	"childcare-costs": "toolChildcare",
+	"custo-da-creche": "toolChildcare",
+	"creche-gratuita": "toolChildcare",
+	"toolparentalleave": "toolParentalLeave",
+	"parental-leave-calculator": "toolParentalLeave",
+	"parental-leave": "toolParentalLeave",
+	"licenca-parental": "toolParentalLeave",
+	"subsidio-parental": "toolParentalLeave",
+	"toolporta65": "toolPorta65",
+	"porta-65": "toolPorta65",
+	"porta-65-jovem": "toolPorta65",
+	"simulador-porta-65": "toolPorta65",
+	"renda-jovem": "toolPorta65",
+	"toolfamilyallowance": "toolFamilyAllowance",
+	"toolrecibosverdes": "toolRecibosVerdes",
+	"recibos-verdes": "toolRecibosVerdes",
+	"portugal-recibos-verdes-calculator": "toolRecibosVerdes",
+	"family-allowance-calculator": "toolFamilyAllowance",
+	"abono-de-familia": "toolFamilyAllowance",
+	"abono-familia": "toolFamilyAllowance",
 }
 
 function normalizeRouteLookupKey(value: string): string {

@@ -1,5 +1,5 @@
 import type { HttpRequest } from './client'
-import { createFetchTransport } from './fetch-transport'
+import { createFetchTransport, isPrivateHttpHostname } from './fetch-transport'
 
 const signal = new AbortController().signal
 const request = (overrides: Partial<HttpRequest> = {}): HttpRequest => ({
@@ -30,6 +30,20 @@ describe('createFetchTransport', () => {
     expect(() => createFetchTransport({ baseUrl: 'https://api.example.test/root' })).toThrow(
       'Invalid API base URL.',
     )
+  })
+
+  it.each([
+    'http://localhost:3001',
+    'http://money.localhost:3001',
+    'http://192.168.1.10:3001',
+    'https://example.com',
+  ])('accepts the base URL %s', (baseUrl) => {
+    expect(() => createFetchTransport({ baseUrl, fetchImpl: jest.fn() })).not.toThrow()
+  })
+
+  it('refuses plaintext to a public host, where the session would travel in the clear', () => {
+    expect(() => createFetchTransport({ baseUrl: 'http://example.com' })).toThrow('Invalid API base URL.')
+    expect(() => createFetchTransport({ baseUrl: 'http://api.example.test:3001' })).toThrow('Invalid API base URL.')
   })
 
   it('preserves the query and sends the exact safe request init', async () => {
@@ -202,4 +216,29 @@ describe('createFetchTransport', () => {
       status: 204, body: undefined,
     })
   })
+})
+
+describe('isPrivateHttpHostname', () => {
+  it.each([
+    'localhost',
+    'money.localhost',
+    '127.0.0.1',
+    '10.1.2.3',
+    '172.16.5.4',
+    '172.31.255.254',
+    '192.168.1.10',
+    '169.254.1.1',
+    '[::1]',
+    '[fd00::1]',
+    '[fe80::1]',
+  ])('reads %s as reachable only from the local network', (hostname) => {
+    expect(isPrivateHttpHostname(hostname)).toBe(true)
+  })
+
+  it.each(['example.com', 'api.example.test', 'localhost.example.com', 'money.example.test'])(
+    'reads %s as a public host',
+    (hostname) => {
+      expect(isPrivateHttpHostname(hostname)).toBe(false)
+    },
+  )
 })

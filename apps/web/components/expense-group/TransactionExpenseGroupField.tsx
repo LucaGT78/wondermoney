@@ -23,6 +23,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/Label";
 import { Link } from "@/components/ui/Link";
 import { MoneyInput } from "@/components/ui/MoneyInput";
+import { SegmentedRadioGroup } from "@/components/ui/radio";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/Select";
 import { unitsToNumber } from "@/lib/account/transaction-split";
 import type { Transaction } from "@/lib/api/account/useTransactions";
 import type { Category } from "@/lib/api/category/useCategories";
@@ -54,7 +62,6 @@ import { useFormatCurrency } from "@/lib/utils/useFormatCurrency";
 
 import {
   keepEnterInside,
-  selectClassName,
   useGroupErrorMessage,
   useGroupErrorToast,
 } from "./shared";
@@ -271,19 +278,27 @@ function GroupShareEditor({
           <Label htmlFor={`group-share-group-${transaction.transactionKey}`}>
             {t("group")}
           </Label>
-          <select
-            id={`group-share-group-${transaction.transactionKey}`}
-            className={selectClassName}
+          <Select
             disabled={busy}
-            value={groupKey ?? ""}
-            onChange={(event) => chooseGroup(Number(event.target.value))}
+            value={groupKey !== null ? String(groupKey) : undefined}
+            onValueChange={(value) => chooseGroup(Number(value))}
           >
-            {groups.map((g) => (
-              <option key={g.expenseGroupKey} value={g.expenseGroupKey}>
-                {g.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              id={`group-share-group-${transaction.transactionKey}`}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {groups.map((g) => (
+                <SelectItem
+                  key={g.expenseGroupKey}
+                  value={String(g.expenseGroupKey)}
+                >
+                  {g.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       )}
 
@@ -291,54 +306,43 @@ function GroupShareEditor({
         <Label htmlFor={`group-share-payer-${transaction.transactionKey}`}>
           {t("paid-by")}
         </Label>
-        <select
-          id={`group-share-payer-${transaction.transactionKey}`}
-          className={selectClassName}
+        <Select
           disabled={busy}
-          value={payerKey ?? ""}
-          onChange={(event) => setPayerKey(Number(event.target.value))}
+          value={payerKey !== null ? String(payerKey) : undefined}
+          onValueChange={(value) => setPayerKey(Number(value))}
         >
-          {payers.map((member) => (
-            <option
-              key={member.expenseGroupMemberKey}
-              value={member.expenseGroupMemberKey}
-            >
-              {member.name}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            id={`group-share-payer-${transaction.transactionKey}`}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {payers.map((member) => (
+              <SelectItem
+                key={member.expenseGroupMemberKey}
+                value={String(member.expenseGroupMemberKey)}
+              >
+                {member.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">{t("method")}</legend>
-        <div className="border-input bg-background inline-flex flex-wrap rounded-md border p-1">
-          {METHODS.map((option) => (
-            <label
-              key={option}
-              className={cn(
-                "has-[:focus-visible]:ring-ring flex min-h-9 cursor-pointer items-center rounded-sm px-3 text-sm has-[:focus-visible]:ring-2",
-                method === option
-                  ? "bg-primary/10 text-primary font-medium"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <input
-                type="radio"
-                className="sr-only"
-                name={`group-share-method-${transaction.transactionKey}`}
-                value={option}
-                checked={method === option}
-                disabled={busy}
-                onChange={() => {
-                  setMethod(option);
-                  setSubmitted(false);
-                }}
-              />
-              {t(`method-${option}`)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <SegmentedRadioGroup
+        name={`group-share-method-${transaction.transactionKey}`}
+        legend={t("method")}
+        value={method}
+        disabled={busy}
+        onChange={(option) => {
+          setMethod(option);
+          setSubmitted(false);
+        }}
+        options={METHODS.map((option) => ({
+          value: option,
+          label: t(`method-${option}`),
+        }))}
+      />
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t("people")}</legend>

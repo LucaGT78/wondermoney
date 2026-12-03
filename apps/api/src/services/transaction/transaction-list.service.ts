@@ -19,6 +19,7 @@ import { completenessFromCounts } from '@service/reports/report-currency';
 import { compareTags, type TagDto, toTagDto } from '@service/tag/tag.service';
 import { type CategorySpendingFlags, loadCategorySpendingFlags } from '@service/transaction/category-spending';
 import { toMerchantDto } from '@service/transaction/merchant-logo';
+import { canEditTransactionDate } from '@service/transaction/transaction-date-edit.service';
 import { isBankSyncedTransaction } from '@service/transaction/transaction-deletion.service';
 import { loadReimbursementLinks } from '@service/transaction/transaction-reimbursement.service';
 import { SPLIT_LINE_POPULATE, type SplitLineDto, toSplitLineDtos } from '@service/transaction/transaction-split.service';
@@ -272,13 +273,14 @@ function pickTransactionRow(transaction: Transaction, spendingFlags: CategorySpe
  * `appuserTransactionCategories` is the largest line's category; clients show the lines instead.
  * An outgoing transfer carries where it went, when the user said so.
  */
-function toTransactionRow(transaction: Transaction, viewerAppuserKey: number, sharedAccountKeys: ReadonlySet<number>, spendingFlags: CategorySpendingFlags, members: ReadonlyMap<number, string>): Omit<ReturnType<typeof pickTransactionRow>, 'splits'> & { attribution: TransactionAttributionDto; bankSynced: boolean; splits: SplitLineDto[]; tags: TagDto[]; transferDestination: null | TransferDestinationDto } {
+function toTransactionRow(transaction: Transaction, viewerAppuserKey: number, sharedAccountKeys: ReadonlySet<number>, spendingFlags: CategorySpendingFlags, members: ReadonlyMap<number, string>): Omit<ReturnType<typeof pickTransactionRow>, 'splits'> & { attribution: TransactionAttributionDto; bankSynced: boolean; dateEditable: boolean; splits: SplitLineDto[]; tags: TagDto[]; transferDestination: null | TransferDestinationDto } {
   return {
     ...pickTransactionRow(transaction, spendingFlags),
     // Who the money is attributed to ("Spent by"), for the member badge and the editor (`member-attribution.ts`).
     attribution: transactionAttributionDto(transaction, members),
     // The bank sent it, so it cannot be deleted (`transaction-deletion.service.ts`): a client says so before asking.
     bankSynced: isBankSyncedTransaction(transaction),
+    dateEditable: canEditTransactionDate(transaction),
     splits: toSplitLineDtos(transaction),
     tags: rowTags(transaction),
     transferDestination: transferDestinationOf(transaction, viewerAppuserKey, sharedAccountKeys),
@@ -433,6 +435,7 @@ async function syntheticOpeningBalanceRows(accounts: Account[], filters: Transac
       attribution: { ...accountAttributionDto(account, members), overridden: false },
       balance: account.balance,
       bankSynced: false,
+      dateEditable: false,
       description: 'Initial balance',
       descriptionDirty: 'This is a fake transaction to reflect the initial balance of the account',
       hidden: false,

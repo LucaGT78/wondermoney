@@ -24,6 +24,12 @@ type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>
 
 const WIDE_BREAKPOINT = 768
 const RAIL_WIDTH = 220
+/**
+ * Floor for `adjustsFontSizeToFit` on narrow bottom-bar labels: keeps long
+ * single-word translations (e.g. Spanish "Presupuestos", Portuguese "Orçamentos")
+ * on one line without breaking mid-word or shrinking past legibility.
+ */
+const BOTTOM_LABEL_MIN_FONT_SCALE = 0.7
 
 /**
  * Tab icons: web BottomNav's lucide glyphs (Home, Landmark, PieChart,
@@ -86,6 +92,11 @@ function ProductTabBar({
         />
         <Text
           allowFontScaling
+          {...(!wide && {
+            adjustsFontSizeToFit: true,
+            minimumFontScale: BOTTOM_LABEL_MIN_FONT_SCALE,
+            numberOfLines: 1,
+          })}
           style={[
             styles.label,
             wide ? styles.railLabel : styles.bottomLabel,
@@ -191,7 +202,9 @@ const styles = StyleSheet.create({
   bottomTarget: {
     flex: 1,
     minHeight: themeTokens.size.bottomBar,
-    paddingHorizontal: themeTokens.spacing[1],
+    // 2dp each side = 4dp between adjacent labels, leaving 68dp per tab on a
+    // 360dp phone so long words ("Presupuestos", "Orçamentos") need minimal shrink.
+    paddingHorizontal: themeTokens.spacing[1] / 2,
     paddingVertical: themeTokens.spacing[2],
     gap: 2,
     borderRadius: 0,
@@ -201,5 +214,5 @@ const styles = StyleSheet.create({
     fontFamily: themeTokens.typography.roles.interface.fontFamily,
   },
   railLabel: { ...textStyles.meta, flexShrink: 1 },
-  bottomLabel: { ...textStyles.label, textAlign: 'center' },
+  bottomLabel: { ...textStyles.label, alignSelf: 'stretch', textAlign: 'center' },
 })

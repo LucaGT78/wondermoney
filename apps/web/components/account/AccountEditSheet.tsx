@@ -285,14 +285,14 @@ const AccountEditSheet: React.FC<AccountEditSheetProps> = ({
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent>
-        <SheetHeader>
+      <SheetContent className="flex flex-col gap-0 px-0">
+        <SheetHeader className="shrink-0 px-6">
           <SheetTitle>{t("edit-account")}</SheetTitle>
           <SheetDescription>{t("edit-account-description")}</SheetDescription>
         </SheetHeader>
         <Form {...methods}>
           <form
-            className="my-8 w-full"
+            className="min-h-0 overflow-y-auto overscroll-contain px-6 py-8"
             onSubmit={handleSubmit(onSubmit)}
             id="edit-account-sheet"
           >
@@ -435,7 +435,7 @@ const AccountEditSheet: React.FC<AccountEditSheetProps> = ({
             </div>
           </form>
         </Form>
-        <SheetFooter>
+        <SheetFooter className="shrink-0 px-6">
           <Button
             type="submit"
             loading={isSubmitting}

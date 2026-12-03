@@ -14,7 +14,14 @@ import { Tenant } from '@entity/Tenant';
 import { Transaction } from '@entity/Transaction';
 import { accountActor, assertTransactionWritable } from '@service/account/account-access';
 import { convertAtLatestRate, rateScope } from '@service/currency/exchange-rate';
-import { addMonthsClamped, buildAmortizationSchedule } from '@service/loan/amortization-schedule';
+import {
+  addMonthsClamped,
+  buildAmortizationSchedule,
+  isLoanTermWithinHorizon,
+  isValidLoanTerm,
+  MAX_LOAN_HORIZON_YEAR,
+  MIN_LOAN_YEAR,
+} from '@service/loan/amortization-schedule';
 import {
   calculateLoanProgress,
   calculateNextPaymentDate,
@@ -276,11 +283,13 @@ export async function getLoanProjection(req: Request, res: Response) {
     );
   if (annualInterestRateBps == null) throw missing('MISSING_INTEREST_RATE');
   if (termMonths == null) throw missing('MISSING_TERM');
+  if (!isValidLoanTerm(termMonths)) throw missing('TERM_OUT_OF_RANGE');
   if (!(principal > 0)) throw missing('MISSING_PRINCIPAL');
 
   const firstPaymentDate =
     loan.firstPaymentDate ??
     addMonthsClamped(loan.openingBalanceDate, 1, loan.paymentDayOfMonth ?? loan.openingBalanceDate.getUTCDate());
+  if (!isLoanTermWithinHorizon(firstPaymentDate, termMonths)) throw missing('TERM_OUT_OF_RANGE');
 
   const now = new Date();
   const projection = buildLoanProjection({
@@ -320,11 +329,13 @@ export async function getLoanSchedule(req: Request, res: Response) {
     );
   if (annualInterestRateBps == null) throw missing('MISSING_INTEREST_RATE');
   if (termMonths == null) throw missing('MISSING_TERM');
+  if (!isValidLoanTerm(termMonths)) throw missing('TERM_OUT_OF_RANGE');
   if (!(principal > 0)) throw missing('MISSING_PRINCIPAL');
 
   const firstPaymentDate =
     loan.firstPaymentDate ??
     addMonthsClamped(loan.openingBalanceDate, 1, loan.paymentDayOfMonth ?? loan.openingBalanceDate.getUTCDate());
+  if (!isLoanTermWithinHorizon(firstPaymentDate, termMonths)) throw missing('TERM_OUT_OF_RANGE');
   const schedule = buildAmortizationSchedule({
     annualInterestRateBps,
     firstPaymentDate,
@@ -580,7 +591,7 @@ export async function updateLoanRepayment(req: Request, res: Response) {
 
 export function validateMergedLoanUpdate(
   loan: Loan,
-  patch: Partial<Pick<Loan, 'maturityDate' | 'openingBalanceDate' | 'openingPrincipalBalance' | 'originalPrincipal'>>,
+  patch: Partial<Pick<Loan, 'firstPaymentDate' | 'maturityDate' | 'openingBalanceDate' | 'openingPrincipalBalance' | 'originalPrincipal' | 'paymentDayOfMonth' | 'termMonths'>>,
 ) {
   const mergedOpeningBalanceDate = patch.openingBalanceDate ?? loan.openingBalanceDate;
   const mergedOpeningPrincipalBalance = patch.openingPrincipalBalance ?? loan.openingPrincipalBalance;
@@ -593,6 +604,26 @@ export function validateMergedLoanUpdate(
 
   if (mergedMaturityDate != null && mergedMaturityDate <= mergedOpeningBalanceDate) {
     throw new BadRequestError('maturityDate must be after openingBalanceDate');
+  }
+
+  const updatesSchedule =
+    patch.firstPaymentDate !== undefined
+    || patch.openingBalanceDate !== undefined
+    || patch.paymentDayOfMonth !== undefined
+    || patch.termMonths !== undefined;
+  const mergedTermMonths = patch.termMonths ?? loan.termMonths;
+  if (updatesSchedule && mergedTermMonths != null) {
+    const mergedFirstPaymentDate =
+      patch.firstPaymentDate
+      ?? loan.firstPaymentDate
+      ?? addMonthsClamped(
+        mergedOpeningBalanceDate,
+        1,
+        patch.paymentDayOfMonth ?? loan.paymentDayOfMonth ?? mergedOpeningBalanceDate.getUTCDate(),
+      );
+    if (!isLoanTermWithinHorizon(mergedFirstPaymentDate, mergedTermMonths)) {
+      throw new BadRequestError(`Loan schedule must fall between ${MIN_LOAN_YEAR} and ${MAX_LOAN_HORIZON_YEAR}`);
+    }
   }
 }
 

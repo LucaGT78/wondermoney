@@ -9,8 +9,10 @@ import {
   Legend,
   ResponsiveContainer,
 } from "@/components/shared/charts";
+import { RadioGroup } from "@/components/ui/radioGroup";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   DEFAULT_ANNUAL_RETURN,
@@ -124,38 +126,17 @@ function SavingsGoalCalculatorContent() {
       <CalculatorLayout>
         {/* Inputs */}
         <div className="space-y-5 rounded-card border border-border bg-background p-6 shadow-sm">
-          <fieldset className="space-y-2">
-            <legend className="mb-2 block text-sm font-medium text-foreground">
-              {t(k("solveForLabel"))}
-            </legend>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {SOLVE_FOR_OPTIONS.map((option) => {
-                const active = solveFor === option;
-                return (
-                  <label
-                    key={option}
-                    className={cn(
-                      "flex min-h-10 cursor-pointer items-center justify-center rounded-md border px-3 py-2 text-center text-sm font-medium transition-colors",
-                      "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2",
-                      active
-                        ? "border-primary/60 bg-primary/10 text-primary"
-                        : "border-input bg-background text-foreground hover:bg-accent",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="savingsGoalSolveFor"
-                      value={option}
-                      checked={active}
-                      onChange={() => edit(setSolveFor)(option)}
-                      className="sr-only"
-                    />
-                    {t(k(`solveFor.${option}`))}
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
+          <RadioGroup
+            name="savingsGoalSolveFor"
+            legend={t(k("solveForLabel"))}
+            value={solveFor}
+            variant="segmented"
+            onChange={edit(setSolveFor)}
+            options={SOLVE_FOR_OPTIONS.map((option) => ({
+              value: option,
+              label: t(k(`solveFor.${option}`)),
+            }))}
+          />
 
           {solveFor !== "finalAmount" && (
             <CalculatorInput
@@ -265,6 +246,7 @@ function SavingsGoalCalculatorContent() {
             <p>{t(k("assumptionsReturn"))}</p>
             <p>{t(k("assumptionsCosts"))}</p>
           </div>
+          {result && <CalculatorNextSteps routeId="toolSavingsGoal" />}
         </div>
       </CalculatorLayout>
 

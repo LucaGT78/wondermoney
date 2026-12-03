@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ToggleGroup } from "@/components/ui/toggleGroup";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   RATE_REVISION_EXAMPLE,
@@ -221,38 +223,26 @@ function RateRevisionCalculatorContent() {
               <p id="rateRevision-stressLabel" className="text-sm font-medium text-foreground">
                 {t(k("stressLabel"))}
               </p>
-              <div role="group" aria-labelledby="rateRevision-stressLabel" className="flex flex-wrap gap-2">
-                {RATE_REVISION_STRESS_STEPS.map((step) => {
+              <ToggleGroup
+                ariaLabelledBy="rateRevision-stressLabel"
+                value={input.newIndexRate}
+                onChange={edit("newIndexRate")}
+                options={RATE_REVISION_STRESS_STEPS.map((step) => {
                   // A step that would take the index out of range is not offered.
                   const shifted = indexValid ? shiftedIndex(input.indexRate, step) : null;
                   const target =
                     shifted !== null && shifted >= LIMITS.minIndexRate && shifted <= LIMITS.maxIndexRate
                       ? shifted
                       : null;
-                  const active = target !== null && target === input.newIndexRate;
-                  return (
-                    <button
-                      key={step}
-                      type="button"
-                      disabled={target === null}
-                      aria-pressed={active}
-                      onClick={() => target !== null && edit("newIndexRate")(target)}
-                      className={cn(
-                        "h-9 rounded-md border px-3 text-sm font-medium transition-colors",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                        "disabled:cursor-not-allowed disabled:opacity-50",
-                        active
-                          ? "border-primary/60 bg-primary/10 text-primary"
-                          : "border-input bg-background text-foreground hover:bg-accent",
-                      )}
-                    >
-                      {t(k(Math.abs(step) === 1 ? "stress.one" : "stress.other"), {
-                        change: formats.points(step),
-                      })}
-                    </button>
-                  );
+                  return {
+                    value: target ?? step + 10_000,
+                    disabled: target === null,
+                    label: t(k(Math.abs(step) === 1 ? "stress.one" : "stress.other"), {
+                      change: formats.points(step),
+                    }),
+                  };
                 })}
-              </div>
+              />
             </div>
             {newRate && (
               <p className="text-sm text-foreground" aria-live="polite">
@@ -284,6 +274,7 @@ function RateRevisionCalculatorContent() {
           <p className="border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
             {t(k("assumptionNote"))}
           </p>
+          {result && <CalculatorNextSteps routeId="toolRateRevision" />}
         </div>
       </CalculatorLayout>
 

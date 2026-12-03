@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
+import { buildRentUpdateBudgetHandoff } from "@/lib/calculatorHandoff";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FieldMessage } from "@/components/ui/fieldMessage";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@/components/ui/selectField";
 import {
   EARLIEST_LAST_UPDATE_YEAR,
   RENT_PERIODICITIES,
@@ -37,32 +41,6 @@ export default function RentUpdateCalculatorComp({ locale }: { locale: Lang }) {
     <ReactTranslationsProvider locale={locale}>
       <RentUpdateCalculator />
     </ReactTranslationsProvider>
-  );
-}
-
-function SelectField<T extends string>({
-  id, label, value, options, onChange, help,
-}: {
-  id: string;
-  label: string;
-  value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
-  onChange: (value: T) => void;
-  help?: string;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</label>
-      <Select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value as T)}
-        aria-describedby={help ? `${id}-help` : undefined}
-      >
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </Select>
-      {help && <FieldMessage id={`${id}-help`}>{help}</FieldMessage>}
-    </div>
   );
 }
 
@@ -157,13 +135,12 @@ function RentUpdateCalculator() {
           <legend className="float-left w-full text-sm font-semibold text-foreground">{t(k("capsSection.title"))}</legend>
           <div className="clear-left space-y-4 pt-3">
             <p className="text-sm text-muted-foreground">{t(k("capsSection.note"))}</p>
-            <label className="flex items-start gap-3 text-sm font-medium text-foreground">
-              <input
-                type="checkbox"
+            <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-foreground">
+              <Checkbox
                 id="rentUpdate-pre1990"
                 checked={input.pre1990}
                 onChange={(event) => update("pre1990", event.target.checked)}
-                className="mt-1 h-4 w-4"
+                className="mt-1"
               />
               <span>{t(k("fields.pre1990"))}</span>
             </label>
@@ -271,6 +248,12 @@ function RentUpdateCalculator() {
               </p>
             )}
             <p className="text-sm text-muted-foreground">{t(k("result.coverage"), values)}</p>
+            <CalculatorHandoffCard
+              budget={buildRentUpdateBudgetHandoff(locale, {
+                monthlyRentCents: result.monthlyRentCents,
+              })}
+            />
+            <CalculatorNextSteps routeId="toolRentUpdate" />
           </>
         )}
       </div>

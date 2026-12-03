@@ -23,6 +23,11 @@ import { BadRequestError, ConflictError, InternalServerError, NotFoundError } fr
 
 import { DI } from '../app';
 
+/**
+ * Permanently delete the authenticated user's account.
+ *
+ * Behind `requireSensitiveSession`: a fresh session, plus TOTP when the user has it enabled.
+ */
 export async function deleteCurrentUserAccount(req: Request, res: Response) {
   const user = authedUser(req);
   await deleteWonderMoneyAccount(user);
@@ -48,7 +53,11 @@ export function getUserAccountInformation(req: Request, res: Response) {
 
 /** Return the authenticated user's profile using the mobile profile contract. */
 export async function getCurrentUserProfile(req: Request, res: Response) {
-  const profile = pick(req.user, ['emailAddress', 'firstName', 'lastName']);
+  const profile = {
+    emailAddress: req.user?.emailAddress,
+    firstName: req.user?.firstName ?? null,
+    lastName: req.user?.lastName ?? null,
+  };
   const bankSyncCredentials = req.tenant ? await bankSyncCredentialsFor(DI.em, req.tenant.tenantKey) : 'user';
   return res.json({
     profile: {

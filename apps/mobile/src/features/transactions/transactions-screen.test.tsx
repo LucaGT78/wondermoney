@@ -348,6 +348,17 @@ describe('TransactionsScreen', () => {
   })
 
   describe('edit amount', () => {
+    it('saves a corrected manual date without resubmitting its amount', async () => {
+      const { view, editAmount, i18n } = await renderLoaded([{ ...transactionFixture, dateEditable: true }])
+      await fireEvent.press(view.getByRole('button', { name: row('Corner shop') }))
+      await fireEvent.press(view.getByRole('button', { name: 'Edit transaction' }))
+      const date = view.getByLabelText(i18n.t('transactionCreate.date'))
+      await fireEvent.changeText(date, '2026-08-01')
+      await fireEvent.press(view.getByRole('button', { name: 'Save changes' }))
+
+      expect(editAmount).toHaveBeenCalledWith(41, undefined, 'Card purchase', '2026-08-01')
+    })
+
     it('does not offer amount editing when the handler is not provided', async () => {
       const i18n = await initMobileI18n('en')
       const view = await render(<I18nextProvider i18n={i18n}><TransactionsScreen state={{ status: 'loaded', transactions: mapTransactions({ transactions: [transactionFixture] }), refreshing: false }} filters={{}} onBack={jest.fn()} onFiltersChange={jest.fn()} onRefresh={jest.fn()} onMarkReviewed={jest.fn()} /></I18nextProvider>)

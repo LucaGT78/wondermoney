@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkLocalDbTarget } from '../local-db-guard';
+import { checkLocalDbTarget, checkLocalHttpUrl, checkLocalPsqlEnv } from '../local-db-guard';
 
 const LOCAL = { DB_DATABASE: 'wmdb', DB_HOST: 'localhost', DB_PASSWORD: 'never-printed', DB_PORT: '5434', DB_USERNAME: 'wm' };
 const REMOTE = { ...LOCAL, DB_HOST: 'db.example.com', DB_PORT: '5432' };
@@ -130,5 +130,105 @@ describe('checkLocalDbTarget', () => {
       expect(message).not.toContain('never-printed');
       expect(message).not.toContain('secret');
     }
+  });
+
+  it('refuses remote targets unconditionally in localOnly mode without claiming the command drops the database', () => {
+    const refused = checkLocalDbTarget({
+      command: 'setup:test',
+      env: { ...REMOTE, ALLOW_REMOTE_DB: '1' },
+      localOnly: true,
+      optIn: true,
+    });
+
+    expect(refused.allowed).toBe(false);
+    expect(refused.level).toBe('error');
+    expect(refused.message).toContain('db.example.com');
+    expect(refused.message).not.toContain('DROPS');
+    expect(refused.message).not.toContain('never-printed');
+    expect(checkLocalDbTarget({ command: 'setup:test', env: LOCAL, localOnly: true, optIn: false })).toMatchObject({
+      allowed: true,
+      level: 'ok',
+    });
+  });
+});
+
+describe('checkLocalHttpUrl', () => {
+  it.each([
+    ['http://localhost:3001'],
+    ['https://localhost:3443/api'],
+    ['http://127.0.0.1:3001'],
+    ['http://[::1]:3001'],
+    ['  http://LOCALHOST:3001  '],
+  ])('allows local loopback HTTP URL %s', (url) => {
+    expect(checkLocalHttpUrl({ command: 'e2e-household-flow', url })).toMatchObject({
+      allowed: true,
+      level: 'ok',
+    });
+  });
+
+  it.each([
+    ['https://staging.example.com'],
+    ['http://api.example.com:3001'],
+    ['http://192.0.2.10:3001'],
+    ['http://localhost.example.com:3001'],
+    ['ftp://localhost:21'],
+    ['file:///etc/passwd'],
+    ['not-a-url'],
+    [''],
+    ['   '],
+  ])('refuses non-local or invalid HTTP URL %s', (url) => {
+    expect(checkLocalHttpUrl({ command: 'e2e-household-flow', url })).toMatchObject({
+      allowed: false,
+      level: 'error',
+    });
+  });
+
+  it('refuses URLs with embedded credentials and never echoes the password', () => {
+    const disguised = checkLocalHttpUrl({
+      command: 'e2e-household-flow',
+      url: 'http://localhost:never-printed@staging.example.com:3001',
+    });
+    const localWithCreds = checkLocalHttpUrl({
+      command: 'e2e-household-flow',
+      url: 'http://user:never-printed@localhost:3001',
+    });
+
+    expect(disguised.allowed).toBe(false);
+    expect(disguised.message).not.toContain('never-printed');
+    expect(localWithCreds.allowed).toBe(false);
+    expect(localWithCreds.message).not.toContain('never-printed');
+  });
+});
+
+describe('checkLocalPsqlEnv', () => {
+  it('allows unset PG* settings and local PGHOST / PGHOSTADDR / plain PGDATABASE', () => {
+    expect(checkLocalPsqlEnv({ command: 'e2e-household-flow', env: {} })).toMatchObject({ allowed: true, level: 'ok' });
+    expect(
+      checkLocalPsqlEnv({
+        command: 'e2e-household-flow',
+        env: { PGDATABASE: 'wmdb', PGHOST: 'localhost', PGHOSTADDR: '127.0.0.1' },
+      }),
+    ).toMatchObject({ allowed: true, level: 'ok' });
+    expect(
+      checkLocalPsqlEnv({
+        command: 'e2e-household-flow',
+        env: { PGDATABASE: 'postgres://wm:never-printed@127.0.0.1:5434/wmdb' },
+      }),
+    ).toMatchObject({ allowed: true, level: 'ok' });
+  });
+
+  it.each([
+    ['remote PGHOST', { PGHOST: 'db.example.com' }],
+    ['remote PGHOSTADDR', { PGHOSTADDR: '192.0.2.10' }],
+    ['PGSERVICE override', { PGSERVICE: 'staging' }],
+    ['PGSERVICEFILE override', { PGSERVICEFILE: '/tmp/pg_service.conf' }],
+    ['remote URI in PGDATABASE', { PGDATABASE: 'postgres://wm:never-printed@db.example.com:5432/wmdb' }],
+    ['libpq conninfo in PGDATABASE', { PGDATABASE: 'host=db.example.com dbname=wmdb password=never-printed' }],
+  ])('refuses %s without printing credentials', (_label, env) => {
+    const result = checkLocalPsqlEnv({ command: 'e2e-household-flow', env });
+
+    expect(result.allowed).toBe(false);
+    expect(result.level).toBe('error');
+    expect(result.message).not.toContain('never-printed');
   });
 });

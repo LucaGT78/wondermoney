@@ -74,9 +74,9 @@ describe("tools catalog", () => {
 			"trackWealth",
 		])
 		expect(groups).toEqual({
-			budgetAndSave: ["toolHouseholdBudget", "toolSavingsRate", "toolEmergencyFund", "toolSavingsGoal", "toolInflation", "toolNetSalary", "toolChristmasAllowance", "toolHolidayAllowance", "toolWithholdingTables", "toolIrsAnnual", "toolUnemploymentBenefit", "toolSickPay", "toolDismissalCompensation", "toolElectricityIndex", "toolElectricityTariffComparison", "toolFuelPrices", "toolFreeBankAccounts"],
-			borrowAndBuyHome: ["toolMortgage", "toolDebtToIncome", "toolBorrowingCapacity", "toolEarlyRepayment", "toolMortgageTransfer", "toolBuyVsRent", "toolRateRevision", "toolEuribor", "toolCarLoan", "toolPropertyTax", "toolPurchaseTaxes", "toolYouthMortgage", "toolVehicleTax", "toolPropertyCapitalGains", "toolPersonalLoan", "toolRentUpdate"],
-			investAndGrow: ["toolCompoundInterest", "toolInvestmentReturn", "toolSp500History", "toolInvestorProfile", "pageFireCalculator", "toolStatePension", "toolTermDeposit", "toolSavingsCertificates", "toolDepositRateIndex", "toolTermDepositOffers", "toolRemuneratedAccounts", "toolBrokerFees", "toolPprComparison", "toolInvestmentTax"],
+			budgetAndSave: ["toolHouseholdBudget", "toolSavingsRate", "toolEmergencyFund", "toolSavingsGoal", "toolInflation", "toolNetSalary", "toolChristmasAllowance", "toolHolidayAllowance", "toolWithholdingTables", "toolIrsAnnual", "toolUnemploymentBenefit", "toolSickPay", "toolParentalLeave", "toolDismissalCompensation", "toolFamilyAllowance", "toolElectricityIndex", "toolElectricityTariffComparison", "toolFuelPrices", "toolFreeBankAccounts", "toolChildcare", "toolRecibosVerdes"],
+			borrowAndBuyHome: ["toolMortgage", "toolDebtToIncome", "toolBorrowingCapacity", "toolEarlyRepayment", "toolMortgageTransfer", "toolBuyVsRent", "toolRateRevision", "toolEuribor", "toolElectricVsFuel", "toolCarLoan", "toolPropertyTax", "toolPurchaseTaxes", "toolYouthMortgage", "toolVehicleTax", "toolPropertyCapitalGains", "toolPersonalLoan", "toolRentUpdate", "toolPorta65"],
+			investAndGrow: ["toolCompoundInterest", "toolInvestmentReturn", "toolSp500History", "toolInvestorProfile", "pageFireCalculator", "toolDividendIncome", "toolStatePension", "toolTermDeposit", "toolSavingsCertificates", "toolTreasuryBonds", "toolDepositRateIndex", "toolTermDepositOffers", "toolRemuneratedAccounts", "toolBrokerFees", "toolPprComparison", "toolInvestmentTax", "toolCryptoTax"],
 			trackWealth: ["toolNetWorth", "toolGoldPrice"],
 		})
 	})

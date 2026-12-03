@@ -2,6 +2,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react-native'
 import { I18nextProvider } from 'react-i18next'
 
 import { ApiError } from '@/lib/api/errors'
+import { clearReturnAfterSignIn, takeReturnAfterSignIn } from '@/lib/auth/return-after-sign-in'
 import { initMobileI18n } from '@/lib/i18n'
 
 import { SecurityRoute } from './security-route'
@@ -11,8 +12,10 @@ const mockBack = jest.fn()
 const mockCanGoBack = jest.fn()
 const mockUsePreventRemove = jest.fn((_preventRemove: boolean, _onPrevented?: (options: { data: { action: object }; repeat: () => void }) => void) => jest.fn())
 const mockSignOut = jest.fn()
+const mockSessionStartedAt = jest.fn<Promise<string | null>, []>()
 const mockMutateAsync = jest.fn()
 let mockPending = false
+const SERVER = 'https://api.example.test'
 
 const mockFactorStatusRefetch = jest.fn()
 let mockFactorStatus: {
@@ -41,7 +44,14 @@ jest.mock('expo-router', () => ({
   usePreventRemove: (preventRemove: boolean, onPrevented?: (options: { data: { action: object }; repeat: () => void }) => void) => mockUsePreventRemove(preventRemove, onPrevented),
 }))
 jest.mock('@/components/providers/product-runtime-provider', () => ({
-  useProductRuntime: () => ({ signOut: mockSignOut }),
+  useProductRuntime: () => ({
+    runtime: { epochId: 1, principalId: 'user-1' },
+    signOut: mockSignOut,
+    sessionStartedAt: mockSessionStartedAt,
+  }),
+}))
+jest.mock('@/components/providers/server-switch-provider', () => ({
+  useServerSwitch: () => ({ apiBaseUrl: SERVER }),
 }))
 jest.mock('./use-delete-account', () => {
   const actual = jest.requireActual('./use-delete-account')
@@ -120,7 +130,9 @@ const acknowledgeAndDelete = async (view: Awaited<ReturnType<typeof renderRoute>
 describe('SecurityRoute', () => {
   beforeEach(() => {
     mockReplace.mockReset(); mockBack.mockReset(); mockCanGoBack.mockReset()
-    mockSignOut.mockReset(); mockMutateAsync.mockReset(); mockPending = false
+    mockSignOut.mockReset(); mockSessionStartedAt.mockReset(); mockSessionStartedAt.mockResolvedValue(new Date().toISOString())
+    clearReturnAfterSignIn()
+    mockMutateAsync.mockReset(); mockPending = false
     mockFactorStatusRefetch.mockReset()
     mockFactorStatus = { isLoading: false, isError: false, data: { hasVerifiedFactor: false, verifiedFactorId: null } }
     mockStartMutate.mockReset(); mockStartReset.mockReset()
@@ -267,6 +279,48 @@ describe('SecurityRoute', () => {
     await waitFor(() => expect(view.getByRole('alert')).toBeOnTheScreen())
     expect(mockSignOut).not.toHaveBeenCalled()
     expect(view.getByText(/could not confirm your account was deleted/i)).toBeOnTheScreen()
+  })
+
+  it('sends the authenticator code when two-factor is enabled and reveals the field on totp_required', async () => {
+    mockMutateAsync
+      .mockRejectedValueOnce(new ApiError('http', 403, { serverCode: 'totp_required' }))
+      .mockResolvedValueOnce(undefined)
+    const view = await renderRoute()
+
+    await acknowledgeAndDelete(view)
+    await waitFor(() => expect(view.getByText(/enter your authenticator code/i)).toBeOnTheScreen())
+    expect(mockSignOut).not.toHaveBeenCalled()
+
+    await fireEvent.changeText(view.getByLabelText('Authenticator code'), '654321')
+    await fireEvent.press(view.getByRole('button', { name: 'Delete account permanently' }))
+
+    await waitFor(() => expect(mockMutateAsync).toHaveBeenNthCalledWith(2, { totpCode: '654321' }))
+    expect(mockSignOut).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers to sign in again and return to security when session_not_fresh is returned', async () => {
+    mockMutateAsync.mockRejectedValueOnce(new ApiError('http', 403, { serverCode: 'session_not_fresh' }))
+    const view = await renderRoute()
+
+    await acknowledgeAndDelete(view)
+    const signInAgain = await view.findByRole('button', { name: 'Sign in again' })
+    expect(mockSignOut).not.toHaveBeenCalled()
+
+    await fireEvent.press(signInAgain)
+    expect(mockSignOut).toHaveBeenCalledTimes(1)
+    expect(takeReturnAfterSignIn('user-1', SERVER)).toBe('/settings/security')
+  })
+
+  it('offers to sign in again up front when the session is older than 23 hours', async () => {
+    mockSessionStartedAt.mockResolvedValue(new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+    const view = await renderRoute()
+
+    const signInAgain = await view.findByRole('button', { name: 'Sign in again' })
+    expect(view.queryByRole('button', { name: 'Delete account permanently' })).not.toBeOnTheScreen()
+
+    await fireEvent.press(signInAgain)
+    expect(mockSignOut).toHaveBeenCalledTimes(1)
+    expect(takeReturnAfterSignIn('user-1', SERVER)).toBe('/settings/security')
   })
 
   it('uses native back when history exists and falls back to More otherwise', async () => {

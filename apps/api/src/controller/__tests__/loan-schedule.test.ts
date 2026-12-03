@@ -142,4 +142,44 @@ describe('GET /v1/loan/:loanId/schedule', () => {
     expect(response.status).toBe(422);
     expect(response.body).toMatchObject({ code: 'loan_schedule_unavailable', details: { reason: 'MISSING_TERM' } });
   });
+
+  it('rejects creating or updating a loan with termMonths above 1200', async () => {
+    const household = await seedHousehold(db.em());
+    const loan = await addLoan(household);
+
+    const createResponse = await http.as(household.appuser).post('/v1/loan').send({
+      annualInterestRateBps: 500,
+      currencyKey: household.currency.currencyKey,
+      name: 'Oversized loan',
+      openingBalanceDate: '2026-01-01',
+      openingPrincipalBalance: 10_000,
+      termMonths: 1_000_000,
+      type: 'OTHER',
+    });
+    expect(createResponse.status).toBe(400);
+
+    const updateResponse = await http.as(household.appuser).patch(`/v1/loan/${loan.loanKey}`).send({
+      termMonths: 1_201,
+    });
+    expect(updateResponse.status).toBe(400);
+  });
+
+  it('returns 422 instead of hanging or 500ing when a stored loan has an out-of-range term or horizon', async () => {
+    const household = await seedHousehold(db.em());
+    const oversized = await addLoan(household, { annualInterestRateBps: 500, termMonths: 1_000_000 });
+    const zeroTerm = await addLoan(household, { termMonths: 0 });
+    const pastHorizon = await addLoan(household, { firstPaymentDate: day('2150-01-15'), termMonths: 1_200 });
+
+    const oversizedRes = await http.as(household.appuser).get(`/v1/loan/${oversized.loanKey}/schedule`);
+    expect(oversizedRes.status).toBe(422);
+    expect(oversizedRes.body).toMatchObject({ code: 'loan_schedule_unavailable', details: { reason: 'TERM_OUT_OF_RANGE' } });
+
+    const zeroRes = await http.as(household.appuser).get(`/v1/loan/${zeroTerm.loanKey}/schedule`);
+    expect(zeroRes.status).toBe(422);
+    expect(zeroRes.body).toMatchObject({ code: 'loan_schedule_unavailable', details: { reason: 'TERM_OUT_OF_RANGE' } });
+
+    const horizonRes = await http.as(household.appuser).get(`/v1/loan/${pastHorizon.loanKey}/schedule`);
+    expect(horizonRes.status).toBe(422);
+    expect(horizonRes.body).toMatchObject({ code: 'loan_schedule_unavailable', details: { reason: 'TERM_OUT_OF_RANGE' } });
+  });
 });

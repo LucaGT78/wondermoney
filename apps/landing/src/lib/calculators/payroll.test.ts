@@ -137,10 +137,11 @@ describe("computeNetSalary", () => {
     const { monthly, allowancePayment, annual } = net({ allowances: "twelfths" });
     expect(allowancePayment).toBeNull();
     expect(monthly.taxableCents).toBe(175_000);
-    expect(monthly.withholdingCents).toBe(22_842);
+    // Art. 99.º-C(5–6): 168,17 on the salary + two twelfths of the autonomous allowance tax.
+    expect(monthly.withholdingCents).toBe(19_620);
     expect(monthly.socialSecurityCents).toBe(19_250);
-    expect(monthly.netCents).toBe(146_438);
-    expect(annual.netCents).toBe(12 * 146_438);
+    expect(monthly.netCents).toBe(149_660);
+    expect(annual.netCents).toBe(12 * 149_660);
   });
 
   it("is the sum of its parts", () => {

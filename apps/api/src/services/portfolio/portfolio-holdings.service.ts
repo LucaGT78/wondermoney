@@ -232,6 +232,7 @@ class PortfolioHoldingsService {
           // legacy transaction has a stale tenant key.
           : eb.and([eb('ft.tenant_key', '=', tenantKey), eb('p.tenant_key', '=', tenantKey)]))
       .where('ft.deleted_at', 'is', null)
+      .where('p.deleted_at', 'is', null)
       .where('ft.financial_transaction_type_key', 'in', [FINANCIAL_TRANSACTION_TYPES.BUY, FINANCIAL_TRANSACTION_TYPES.SELL])
       .$if(portfolios != null, (query) => query.where(inPortfolios('ft.portfolio_key', portfolios ?? [])))
       .execute();
@@ -542,6 +543,7 @@ class PortfolioHoldingsService {
    * applies a household's overrides without changing the trade scope (the snapshot worker).
    */
   async getPortfolioHoldings(appuser: Appuser, portfolioId: number, tenantKey?: number, priceTenantKey = tenantKey): Promise<PortfolioHolding[]> {
+    if (!appuser.currencyKey.code) await DI.em.populate(appuser, ['currencyKey']);
     const { splitRows, transactionRows } = await this.getPortfolioTransactionRows(appuser.appuserKey, portfolioId, tenantKey);
     const currency = appuser.currencyKey.code || 'EUR';
     const costBasisMethod = this.costBasisMethodFromRows(transactionRows);
@@ -566,6 +568,7 @@ class PortfolioHoldingsService {
    * replay, not filtering its result, matters because an asset held in several merges into one.
    */
   async getPortfoliosHoldings(appuser: Appuser, tenantKey?: number, portfolios?: readonly number[]): Promise<PortfolioHolding[]> {
+    if (!appuser.currencyKey.code) await DI.em.populate(appuser, ['currencyKey']);
     const { splitRows, transactionRows } = await this.getPortfolioTransactionRows(appuser.appuserKey, portfolios, tenantKey);
     const currency = appuser.currencyKey.code || 'EUR';
     const costBasisMethod = this.costBasisMethodFromRows(transactionRows);
@@ -693,6 +696,7 @@ class PortfolioHoldingsService {
           ? eb('ft.appuser_key', '=', appuserKey)
           : eb.and([eb('ft.tenant_key', '=', tenantKey), eb('p.tenant_key', '=', tenantKey)]))
       .where('ft.deleted_at', 'is', null)
+      .where('p.deleted_at', 'is', null)
       .$if(portfolioKey != null, (query) => query.where(inPortfolios('ft.portfolio_key', portfolioKey ?? [])))
       .execute()) as Record<string, unknown>[];
 
@@ -742,6 +746,7 @@ class PortfolioHoldingsService {
     const rows = (await sqlQuery(DI.em)
       .selectFrom('financial_transaction as ft')
       .innerJoin('financial_asset as fa', 'ft.financial_asset_key', 'fa.financial_asset_key')
+      .leftJoin('portfolio as p', 'ft.portfolio_key', 'p.portfolio_key')
       .leftJoin('appuser as au', 'ft.appuser_key', 'au.appuser_key')
       .leftJoin('currency as member_c', 'au.currency_key', 'member_c.currency_key')
       .leftJoin('currency as settlement_c', 'ft.settlement_currency_key', 'settlement_c.currency_key')
@@ -758,6 +763,7 @@ class PortfolioHoldingsService {
       // the filter); otherwise fall back to appuser scope (worker/snapshot path).
       .where((eb) => (tenantKey == null ? eb('ft.appuser_key', '=', viewer.appuserKey) : eb('ft.tenant_key', '=', tenantKey)))
       .where('ft.deleted_at', 'is', null)
+      .where('p.deleted_at', 'is', null)
       .where(sql<boolean>`${amount} IS NOT NULL`)
       .$if(portfolioId != null, (query) => query.where(inPortfolios('ft.portfolio_key', portfolioId ?? [])))
       .groupBy(['fa.financial_asset_key', 'fa.symbol', currencyCode, day])

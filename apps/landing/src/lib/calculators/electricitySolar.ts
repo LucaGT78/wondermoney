@@ -64,6 +64,8 @@ export const SOLAR_LIMITS = {
   maxLossPercent: 50,
   /** Highest surplus sale price accepted, euro per kWh. */
   maxSurplusPrice: 1,
+  /** Highest installation cost accepted, euro. */
+  maxInstallationCost: 250_000,
 } as const;
 
 export const SOLAR_DEFAULTS = {
@@ -93,10 +95,15 @@ export interface SolarBalance {
   net: number;
 }
 
-export type SolarField = "kwp" | "lossPercent" | "surplusPrice";
+export type SolarField = "kwp" | "lossPercent" | "surplusPrice" | "installationCost";
 
-/** Fields out of range: kWp above 0, losses from 0 to 50 %, an optional sale price from 0 to 1 euro. */
-export function solarErrors(input: { kwp: number; lossPercent: number; surplusPrice: number | null }) {
+/** Fields out of range: kWp above 0, losses from 0 to 50 %, an optional sale price from 0 to 1 euro, and an optional installation cost from 0 to 250 000 euro. */
+export function solarErrors(input: {
+  kwp: number;
+  lossPercent: number;
+  surplusPrice: number | null;
+  installationCost?: number | null;
+}) {
   const errors: Partial<Record<SolarField, "required" | "outOfRange">> = {};
   const check = (field: SolarField, value: number, min: number, max: number, exclusiveMin = false) => {
     if (!Number.isFinite(value)) errors[field] = "required";
@@ -105,6 +112,9 @@ export function solarErrors(input: { kwp: number; lossPercent: number; surplusPr
   check("kwp", input.kwp, 0, SOLAR_LIMITS.maxKwp, true);
   check("lossPercent", input.lossPercent, 0, SOLAR_LIMITS.maxLossPercent);
   if (input.surplusPrice !== null) check("surplusPrice", input.surplusPrice, 0, SOLAR_LIMITS.maxSurplusPrice);
+  if (input.installationCost !== undefined && input.installationCost !== null) {
+    check("installationCost", input.installationCost, 0, SOLAR_LIMITS.maxInstallationCost);
+  }
   return errors;
 }
 
@@ -378,6 +388,68 @@ export function solarBillSaving(request: ComparatorRequest, view: ComparatorView
   const withoutSolar = before[request.sortBy].total;
   const withSolar = best[request.sortBy].total;
   return { best, withoutSolar, withSolar, saving: Math.round((withoutSolar - withSolar) * 100) / 100 };
+}
+
+/** Annual revenue from selling the yearly surplus at `surplusPrice` (€/kWh), rounded to cents. */
+export function solarExportRevenue(yearlySurplusKwh: number, surplusPrice: number | null): number {
+  if (surplusPrice === null || !Number.isFinite(surplusPrice) || surplusPrice <= 0 || !Number.isFinite(yearlySurplusKwh) || yearlySurplusKwh <= 0) {
+    return 0;
+  }
+  return Math.round(yearlySurplusKwh * surplusPrice * 100) / 100;
+}
+
+export type SolarPaybackEstimate =
+  | { kind: "noCost"; years: 0; months: 0; annualBenefit: number }
+  | { kind: "notRecoverable"; years: null; months: null; annualBenefit: number }
+  | { kind: "years"; years: number; months: number; annualBenefit: number };
+
+export interface SolarPaybackInput {
+  /** Total turnkey installation cost in euros (net of any grant/subsidy). */
+  installationCost: number;
+  /** Annual electricity bill saving from self-consumption, in euros. */
+  annualBillSaving: number;
+  /** Yearly surplus injected into the grid, in kWh. */
+  yearlySurplusKwh: number;
+  /** Optional surplus sale price in euros per kWh, or null when not entered. */
+  surplusPrice: number | null;
+}
+
+export interface SolarPayback {
+  installationCost: number;
+  annualBillSaving: number;
+  annualExportRevenue: number;
+  /** Simple payback using bill savings from self-consumption alone. */
+  withoutExport: SolarPaybackEstimate;
+  /** Simple payback adding optional surplus export revenue, or null when no export revenue applies. */
+  withExport: SolarPaybackEstimate | null;
+}
+
+function estimatePayback(cost: number, annualBenefit: number): SolarPaybackEstimate {
+  if (cost === 0) return { kind: "noCost", years: 0, months: 0, annualBenefit };
+  if (annualBenefit <= 0) return { kind: "notRecoverable", years: null, months: null, annualBenefit };
+  const years = cost / annualBenefit;
+  return { kind: "years", years, months: Math.max(1, Math.round(years * 12)), annualBenefit };
+}
+
+/**
+ * Simple payback period for a solar installation from annual bill savings and optional surplus
+ * export revenue, assuming constant electricity prices, consumption and export price, with no
+ * panel degradation, maintenance, inflation, financing or tax on export revenue.
+ * Returns null when installationCost is negative or non-finite, or annualBillSaving is non-finite.
+ */
+export function solarPayback(input: SolarPaybackInput): SolarPayback | null {
+  if (!Number.isFinite(input.installationCost) || input.installationCost < 0 || !Number.isFinite(input.annualBillSaving)) {
+    return null;
+  }
+  const installationCost = Math.round(input.installationCost * 100) / 100;
+  const annualBillSaving = Math.round(input.annualBillSaving * 100) / 100;
+  const annualExportRevenue = solarExportRevenue(input.yearlySurplusKwh, input.surplusPrice);
+  const withoutExport = estimatePayback(installationCost, annualBillSaving);
+  const withExport =
+    annualExportRevenue > 0
+      ? estimatePayback(installationCost, Math.round((annualBillSaving + annualExportRevenue) * 100) / 100)
+      : null;
+  return { installationCost, annualBillSaving, annualExportRevenue, withoutExport, withExport };
 }
 
 // ---------------------------------------------------------------------------------------------

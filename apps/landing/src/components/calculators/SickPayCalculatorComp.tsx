@@ -14,7 +14,8 @@ import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
-import { Select } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { SelectField } from "@/components/ui/selectField";
 import { FieldMessage } from "@/components/ui/fieldMessage";
 
 const k = (key: string) => `tools.sickPay.${key}`;
@@ -25,32 +26,6 @@ export default function SickPayCalculatorComp({ locale }: { locale: Lang }) {
     <ReactTranslationsProvider locale={locale}>
       <SickPayCalculator />
     </ReactTranslationsProvider>
-  );
-}
-
-function SelectField<T extends string>({
-  id, label, value, options, onChange, help,
-}: {
-  id: string;
-  label: string;
-  value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
-  onChange: (value: T) => void;
-  help?: string;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</label>
-      <Select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value as T)}
-        aria-describedby={help ? `${id}-help` : undefined}
-      >
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </Select>
-      {help && <FieldMessage id={`${id}-help`}>{help}</FieldMessage>}
-    </div>
   );
 }
 
@@ -110,13 +85,11 @@ function SickPayCalculator() {
           error={err("sickDays", { min: "1", max: String(l.sickDays) })}
         />
         <div className="space-y-1.5">
-          <label className="flex items-center gap-2 text-sm font-medium">
-            <input
-              type="checkbox"
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+            <Checkbox
               checked={input.hospitalisation}
               onChange={(event) => update("hospitalisation", event.currentTarget.checked)}
               aria-describedby="sick-hospital-help"
-              className="size-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             {t(k("fields.hospitalisation"))}
           </label>

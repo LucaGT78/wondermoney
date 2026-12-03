@@ -1,5 +1,5 @@
 import type { Dictionary, EntityManager } from '@mikro-orm/core';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Appuser, AppuserAccountType } from '@entity/Appuser';
 import { Tenant, TenantType } from '@entity/Tenant';
@@ -21,6 +21,14 @@ vi.mock('@service/auth/better-auth', () => ({
 }));
 
 describe('demo account metadata', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('exports appuser account types and default regular value', () => {
     const appuser = new Appuser();
 
@@ -76,6 +84,89 @@ describe('demo account metadata', () => {
         }),
       ]),
     );
+  });
+
+  it('refuses to create seeded accounts in production when SEED_ADMIN_PASSWORD is unset', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('SEED_ADMIN_PASSWORD', undefined);
+    vi.stubEnv('SEED_DEMO_PASSWORD', undefined);
+    vi.stubEnv('SEED_EMPTY_PASSWORD', undefined);
+
+    const created: Record<string, unknown>[] = [];
+    const em = {
+      create: (entity: new () => Record<string, unknown>, data: Record<string, unknown>) => {
+        const record = Object.assign(new entity(), data);
+        created.push(record);
+        return record;
+      },
+    } as unknown as EntityManager;
+
+    const ctx: Dictionary = { currencies: [{ code: 'EUR', currencyKey: 1 }] };
+
+    await expect(new AppuserSeeder().run(em, ctx)).rejects.toThrow(/SEED_ADMIN_PASSWORD/);
+    expect(mocks.deleteBetterAuthUserByEmail).not.toHaveBeenCalled();
+    expect(mocks.createBetterAuthUser).not.toHaveBeenCalled();
+    expect(created).toHaveLength(0);
+  });
+
+  it('refuses before creating any account when SEED_ADMIN_PASSWORD is set in production but another seed password is missing', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('SEED_ADMIN_PASSWORD', 'custom-admin-pass');
+    vi.stubEnv('SEED_DEMO_PASSWORD', undefined);
+    vi.stubEnv('SEED_EMPTY_PASSWORD', undefined);
+
+    const created: Record<string, unknown>[] = [];
+    const em = {
+      create: (entity: new () => Record<string, unknown>, data: Record<string, unknown>) => {
+        const record = Object.assign(new entity(), data);
+        created.push(record);
+        return record;
+      },
+    } as unknown as EntityManager;
+
+    const ctx: Dictionary = { currencies: [{ code: 'EUR', currencyKey: 1 }] };
+
+    await expect(new AppuserSeeder().run(em, ctx)).rejects.toThrow(/SEED_DEMO_PASSWORD/);
+    expect(mocks.deleteBetterAuthUserByEmail).not.toHaveBeenCalled();
+    expect(mocks.createBetterAuthUser).not.toHaveBeenCalled();
+    expect(created).toHaveLength(0);
+  });
+
+  it('creates seeded accounts in production when every SEED_*_PASSWORD is explicitly provided', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('SEED_ADMIN_PASSWORD', 'custom-admin-pass');
+    vi.stubEnv('SEED_DEMO_PASSWORD', 'custom-demo-pass');
+    vi.stubEnv('SEED_EMPTY_PASSWORD', 'custom-empty-pass');
+
+    const created: Record<string, unknown>[] = [];
+    const em = {
+      create: (entity: new () => Record<string, unknown>, data: Record<string, unknown>) => {
+        const record = Object.assign(new entity(), data);
+        created.push(record);
+        return record;
+      },
+    } as unknown as EntityManager;
+
+    const ctx: Dictionary = { currencies: [{ code: 'EUR', currencyKey: 1 }] };
+
+    await new AppuserSeeder().run(em, ctx);
+
+    expect(mocks.createBetterAuthUser).toHaveBeenCalledWith({
+      email: 'admin@wonder.money',
+      name: 'Admin',
+      password: 'custom-admin-pass',
+    });
+    expect(mocks.createBetterAuthUser).toHaveBeenCalledWith({
+      email: demoPersona.email,
+      name: `${demoPersona.firstName} ${demoPersona.lastName}`,
+      password: 'custom-demo-pass',
+    });
+    expect(mocks.createBetterAuthUser).toHaveBeenCalledWith({
+      email: 'empty@wonder.money',
+      name: 'Empty',
+      password: 'custom-empty-pass',
+    });
+    expect(created).toHaveLength(3);
   });
 
   it('seeds demo tenant as demo and admin/empty tenants as regular', async () => {

@@ -94,7 +94,7 @@ COPY --from=builder /repo/apps/api/dist /
 # Install the upstream source on the build platform so pruning runs natively
 # even when the production dependencies target another CPU. The Go image and
 # pruner stay in this stage. The runtime image copies only node_modules.
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS pruner
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS pruner
 
 RUN go install github.com/tj/node-prune@v1.2.0
 

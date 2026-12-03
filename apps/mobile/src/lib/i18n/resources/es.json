@@ -195,8 +195,11 @@
       "cameraPermission": "Permite el acceso a la cámara para escanear el código de emparejamiento.",
       "grantCamera": "Permitir cámara",
       "cancel": "Cancelar",
+      "confirm": "Confirmar",
       "connecting": "Conectando con el servidor…",
       "invalidCode": "Ese no es un código de emparejamiento de WonderMoney.",
+      "confirmTitle": "Confirma el servidor",
+      "confirmBody": "Al confirmar, este teléfono inicia sesión en el servidor de arriba. Confirma solo si tú mostraste ese código ahí.",
       "errors": {
         "invalidCode": "Ese código ha caducado o ya se ha usado. Muestra uno nuevo en la web.",
         "unavailable": "No se pudo conectar con ese servidor. Inténtalo de nuevo."
@@ -875,11 +878,13 @@
     "unavailable": "No disponible",
     "markReviewed": "Marcar como revisada",
     "markingReviewed": "Marcando como revisada",
+    "editTransaction": "Editar transacción",
     "editAmount": "Editar importe",
     "editAmountInput": "Importe de la transacción",
     "editAmountInvalid": "Introduce un número, como 12,50 o -12,50.",
     "editDescriptionInput": "Descripción de la transacción",
     "descriptionPlaceholder": "Descripción (opcional)",
+    "saveChanges": "Guardar cambios",
     "saveAmount": "Guardar importe",
     "select": "Seleccionar",
     "selected": "Seleccionada",
@@ -3533,6 +3538,10 @@
     }
   },
   "portfolioSettings": {
+    "delete": "Eliminar cartera",
+    "deleteConfirm": "¿Eliminar {{name}}?",
+    "deleteDescription": "La cartera y sus transacciones desaparecen de las vistas del hogar, incluido el historial del patrimonio neto. La cuenta vinculada se conserva.",
+    "deleteFailed": "No se pudo eliminar la cartera. Inténtalo de nuevo.",
     "back": "Volver a la cartera",
     "title": "Ajustes de la cartera",
     "helper": "Cambia el nombre, la descripción, el índice de referencia, la asignación objetivo y la visibilidad en el panel de la cartera",
@@ -4050,12 +4059,20 @@
     "acknowledge": "Entiendo que esto elimina permanentemente mi cuenta y no se puede deshacer",
     "deleteAction": "Eliminar cuenta permanentemente",
     "deleting": "Eliminando cuenta…",
+    "deleteTotpLabel": "Código del autenticador",
+    "deleteTotpHint": "De tu app de autenticación, porque tienes activada la autenticación en dos pasos.",
+    "deleteStaleSessionTitle": "Primero, vuelve a iniciar sesión",
+    "signInAgain": "Volver a iniciar sesión",
     "errors": {
       "unknown": "No pudimos confirmar que tu cuenta se eliminó. Tu cuenta no ha cambiado. Comprueba tu conexión e inténtalo de nuevo.",
       "demo": "La eliminación de la cuenta no está disponible en modo demostración.",
       "access": "Tu sesión no pudo autorizar esta acción. Tu cuenta no ha cambiado.",
       "mfa": "Se requiere autenticación multifactor antes de eliminar tu cuenta.",
-      "cancelled": "La eliminación de la cuenta se canceló. Tu cuenta no ha cambiado."
+      "cancelled": "La eliminación de la cuenta se canceló. Tu cuenta no ha cambiado.",
+      "session-not-fresh": "Por seguridad, eliminar tu cuenta requiere un inicio de sesión reciente. Vuelve a iniciar sesión ahora y WonderMoney te traerá de vuelta aquí.",
+      "totp-required": "Introduce tu código del autenticador para continuar.",
+      "invalid-totp": "Ese código del autenticador no es válido. Introduce el actual.",
+      "rate-limited": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo."
     },
     "passkeys": {
       "heading": "Llaves de acceso",

@@ -222,21 +222,20 @@ test("splits a purchase equally, the remainder on the first person, paid by the 
   await openEditor(user);
 
   assert.equal(
-    (screen.getByRole("combobox", { name: "Group" }) as HTMLSelectElement)
-      .value,
-    "4",
+    screen.getByRole("combobox", { name: "Group" }).textContent,
+    "Lisbon trip",
   );
   // Only someone of the household can have paid; the viewer by default.
   const payer = screen.getByRole("combobox", {
     name: "Paid by",
-  }) as HTMLSelectElement;
+  });
+  assert.equal(payer.textContent, "Ana");
+  await user.click(payer);
   assert.deepEqual(
-    within(payer)
-      .getAllByRole("option")
-      .map((option) => option.textContent),
+    screen.getAllByRole("option").map((option) => option.textContent),
     ["Ana", "Rui"],
   );
-  assert.equal(payer.value, "1");
+  await user.keyboard("{Escape}");
   assert.equal(
     (screen.getByRole("radio", { name: "Equally" }) as HTMLInputElement)
       .checked,

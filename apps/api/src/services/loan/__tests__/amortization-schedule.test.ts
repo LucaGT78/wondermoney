@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildAmortizationSchedule } from '@service/loan/amortization-schedule';
+import { buildAmortizationSchedule, MAX_LOAN_TERM_MONTHS, resizedLevelPayment } from '@service/loan/amortization-schedule';
 import { LoanAmortizationMethod } from '@service/loan/loan-types';
 import { sumMoney } from '@utils/money';
 
@@ -271,5 +271,32 @@ describe('buildAmortizationSchedule', () => {
   it('rejects a non-positive principal or term', () => {
     expect(() => schedule({ principal: 0 })).toThrow(RangeError);
     expect(() => schedule({ termMonths: 0 })).toThrow(RangeError);
+  });
+
+  it('rejects termMonths above 1200 for both methods', () => {
+    for (const method of [LoanAmortizationMethod.FRENCH, LoanAmortizationMethod.CONSTANT_PRINCIPAL]) {
+      for (const termMonths of [MAX_LOAN_TERM_MONTHS + 1, 1_000_000, 1e9, Number.MAX_SAFE_INTEGER, 12.5, Number.POSITIVE_INFINITY]) {
+        expect(() => schedule({ annualInterestRateBps: 500, method, termMonths })).toThrow(RangeError);
+      }
+    }
+    expect(() => resizedLevelPayment(100_000, 500, 500, MAX_LOAN_TERM_MONTHS + 1)).toThrow(RangeError);
+    expect(() => resizedLevelPayment(100_000, 500, 600, 1e9)).toThrow(RangeError);
+    expect(() => resizedLevelPayment(100_000, 500, 500, 0)).toThrow(RangeError);
+  });
+
+  it('rejects a firstPaymentDate outside sane year bounds or a schedule running past 2200', () => {
+    expect(() => schedule({ annualInterestRateBps: 0, firstPaymentDate: new Date(Number.NaN), termMonths: 12 })).toThrow(RangeError);
+    expect(() => schedule({ annualInterestRateBps: 0, firstPaymentDate: day('1899-12-31'), termMonths: 12 })).toThrow(RangeError);
+    expect(() => schedule({ annualInterestRateBps: 0, firstPaymentDate: day('2201-01-01'), termMonths: 1 })).toThrow(RangeError);
+    expect(() => schedule({ annualInterestRateBps: 0, firstPaymentDate: day('2150-01-15'), termMonths: 1_200 })).toThrow(RangeError);
+  });
+
+  it('builds a full 1200-month (100-year) schedule accurately for both methods', () => {
+    for (const method of [LoanAmortizationMethod.FRENCH, LoanAmortizationMethod.CONSTANT_PRINCIPAL]) {
+      const result = schedule({ annualInterestRateBps: 500, method, principal: 100_000, termMonths: 1_200 });
+      expect(result.rows).toHaveLength(1_200);
+      expect(sum(result.rows.map((row) => row.principal))).toBe(100_000);
+      expect(result.rows.at(-1)?.endingBalance).toBe(0);
+    }
   });
 });

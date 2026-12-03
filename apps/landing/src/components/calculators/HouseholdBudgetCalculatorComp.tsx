@@ -2,8 +2,10 @@ import { useMemo, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import NumericInput from "./NumericInput";
 import BudgetSankey from "./BudgetSankey";
+import BabyBudgetPlanner from "./BabyBudgetPlanner";
 import {
   BUDGET_CATEGORIES,
   BUDGET_MAX_AMOUNT,
@@ -12,6 +14,7 @@ import {
   toBudgetAmount,
   type BudgetCategory,
   type HouseholdBudgetResult,
+  type HouseholdBudgetParams,
 } from "@/lib/calculators/householdBudget";
 import type { SankeyNode } from "@/lib/calculators/budgetSankey";
 import type { Lang } from "@/lib/i18nLocale";
@@ -105,6 +108,12 @@ function HouseholdBudgetCalculatorContent() {
   };
 
   const categoryName = (category: BudgetCategory) => t(k(`categories.${category}`));
+  const useBabyMonth = (budget: HouseholdBudgetParams) => {
+    setIncomes(budget.incomes.map((row) => ({ ...row, label: t(k(`baby.${row.id}`)) })));
+    setExpenses(budget.expenses.map((row) => ({ ...row, label: t(k(`baby.${row.id}`)) })));
+    document.getElementById("household-monthly-budget")?.scrollIntoView?.({ behavior: "instant", block: "start" });
+    document.getElementById("hbIncomeHeading")?.focus();
+  };
   const incomeName = (row: IncomeEntry) => row.label.trim() || t(k("newIncomeLabel"));
   const expenseName = (row: ExpenseEntry) => row.label.trim() || t(k("newExpenseLabel"));
 
@@ -130,7 +139,8 @@ function HouseholdBudgetCalculatorContent() {
   };
 
   return (
-    <div className="space-y-8">
+    <div id="household-monthly-budget" className="scroll-mt-24 space-y-8">
+      <a href="#baby-budget" className="text-sm font-medium text-primary underline underline-offset-4">{t(k("baby.heading"))}</a>
       <CalculatorLayout>
         {/* Inputs */}
         <div className="space-y-6 rounded-card border border-border bg-background p-6 shadow-sm">
@@ -138,7 +148,7 @@ function HouseholdBudgetCalculatorContent() {
 
           <div role="group" aria-labelledby="hbIncomeHeading" className="space-y-3">
             <div className="flex items-center justify-between gap-3">
-              <h3 id="hbIncomeHeading" className="text-base font-semibold text-foreground">
+              <h3 id="hbIncomeHeading" tabIndex={-1} className="text-base font-semibold text-foreground">
                 {t(k("incomeHeading"))}
               </h3>
               <button type="button" onClick={addIncome} className={ADD_BUTTON_CLASS}>
@@ -245,6 +255,8 @@ function HouseholdBudgetCalculatorContent() {
               />
             )}
           </figure>
+
+          <CalculatorNextSteps routeId="toolHouseholdBudget" />
         </div>
       </CalculatorLayout>
 
@@ -255,6 +267,7 @@ function HouseholdBudgetCalculatorContent() {
         percent={percent}
         categoryName={categoryName}
       />
+      <BabyBudgetPlanner onUseMonth={useBabyMonth} onEdit={markUsed} />
     </div>
   );
 }

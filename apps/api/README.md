@@ -35,9 +35,11 @@ Everything else in `.env` is optional. AI, market data, file storage, email and 
 are each switched off when not configured, and the features that need them are hidden
 (`GET /v1/instance` reports which are on).
 
-The seeders create three accounts you can sign in with: an admin, a demo account with
+The development seeders (`pnpm seed:dev`) create three accounts you can sign in with: an admin, a demo account with
 generated data and an empty one. Their passwords come from `SEED_ADMIN_PASSWORD`,
-`SEED_DEMO_PASSWORD` and `SEED_EMPTY_PASSWORD`, with a fixed development default.
+`SEED_DEMO_PASSWORD` and `SEED_EMPTY_PASSWORD`, falling back to a fixed default in local
+development and test only (missing passwords are refused outside local dev/test).
+`pnpm seed:prd` seeds reference data only and creates no accounts.
 Set `DEMO_SIGN_IN_ENABLED=true` to try the one-click "Try the demo" sign-in against that demo
 account. `pnpm demo:seed:dev` creates the demo account and household on a database that has
 the reference data but not the development seed; `pnpm demo:seed` does the same from the built

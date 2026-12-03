@@ -24,6 +24,40 @@ import { type LoanRatePeriodInput, resolveLoanRate } from './rate-resolver';
 /** 10,000 basis points × 12 months: the denominator for a monthly rate. */
 const MONTHLY_RATE_DIVISOR = 120_000;
 
+/** 100 years of monthly payments; matches `payoff-projection.ts`. */
+export const MAX_LOAN_TERM_MONTHS = 1_200;
+
+/** Sane calendar year bounds for loan schedule dates (keeps every row inside 4-digit ISO years). */
+export const MIN_LOAN_YEAR = 1900;
+export const MAX_LOAN_HORIZON_YEAR = 2200;
+
+/** Significant digits kept during exponentiation (well beyond `Big.DP`'s 20dp monthly rate). */
+const POW_SIGNIFICANT_DIGITS = 40;
+
+export function isLoanDateInRange(date: Date): boolean {
+  if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return false;
+  const year = date.getUTCFullYear();
+  return year >= MIN_LOAN_YEAR && year <= MAX_LOAN_HORIZON_YEAR;
+}
+
+export function isLoanTermWithinHorizon(firstPaymentDate: Date, termMonths: number): boolean {
+  if (!isLoanDateInRange(firstPaymentDate) || !isValidLoanTerm(termMonths)) return false;
+  const lastPaymentDate = addMonthsClamped(firstPaymentDate, termMonths - 1, firstPaymentDate.getUTCDate());
+  return isLoanDateInRange(lastPaymentDate);
+}
+
+export function isValidLoanTerm(termMonths: number): boolean {
+  return Number.isInteger(termMonths) && termMonths >= 1 && termMonths <= MAX_LOAN_TERM_MONTHS;
+}
+
+/**
+ * Fixed-precision binary exponentiation for `(1 + r)^n`.
+ *
+ * `Big.prototype.pow(n)` preserves exact digits at every squaring, so a 20dp monthly rate grows
+ * to `20 × n` digits and takes quadratic time (hundreds of milliseconds even at `n = 1200`, and
+ * seconds past `n = 5000`). Rounding intermediate products to 40 significant digits keeps 20 guard
+ * digits beyond the rate's precision while running in microseconds.
+ */
 export interface AmortizationSchedule {
   rows: AmortizationScheduleRow[];
   totalInterest: number;
@@ -63,6 +97,18 @@ interface WalkResult {
   totalPaid: number;
 }
 
+function powPrec(base: Big, exponent: number): Big {
+  let result = big(1);
+  let factor = base;
+  let remaining = exponent;
+  while (remaining > 0) {
+    if (remaining & 1) result = result.times(factor).prec(POW_SIGNIFICANT_DIGITS);
+    remaining >>= 1;
+    if (remaining > 0) factor = factor.times(factor).prec(POW_SIGNIFICANT_DIGITS);
+  }
+  return result;
+}
+
 /**
  * Interest for one month: `balance × bps / 120,000`, rounded once to 2dp.
  *
@@ -79,7 +125,7 @@ function frenchLevelPayment(principal: number, annualInterestRateBps: number, te
   if (annualInterestRateBps === 0) return roundDisplay(big(principal).div(termMonths));
 
   const monthlyRate = big(annualInterestRateBps).div(MONTHLY_RATE_DIVISOR);
-  const growth = monthlyRate.plus(1).pow(termMonths);
+  const growth = powPrec(monthlyRate.plus(1), termMonths);
   return roundDisplay(big(principal).times(monthlyRate).times(growth).div(growth.minus(1)));
 }
 
@@ -93,6 +139,9 @@ function frenchLevelPayment(principal: number, annualInterestRateBps: number, te
  * opening rate, so the balance runs ahead and the schedule clears early, leaving negative rows.
  */
 export function resizedLevelPayment(balance: number, openingRateBps: number, paymentRateBps: number, monthsLeft: number): number {
+  if (!isValidLoanTerm(monthsLeft)) {
+    throw new RangeError(`monthsLeft must be an integer between 1 and ${MAX_LOAN_TERM_MONTHS}`);
+  }
   if (openingRateBps === paymentRateBps) return frenchLevelPayment(balance, paymentRateBps, monthsLeft);
   const firstMonthGrowth = big(openingRateBps).div(MONTHLY_RATE_DIVISOR).plus(1);
   const later = monthsLeft - 1;
@@ -102,7 +151,7 @@ export function resizedLevelPayment(balance: number, openingRateBps: number, pay
     ? big(later)
     : (() => {
         const rate = big(paymentRateBps).div(MONTHLY_RATE_DIVISOR);
-        const growth = rate.plus(1).pow(later);
+        const growth = powPrec(rate.plus(1), later);
         return growth.minus(1).div(rate.times(growth));
       })();
   return roundDisplay(big(balance).times(firstMonthGrowth).div(annuityFactor.plus(1)));
@@ -129,7 +178,15 @@ export function addMonthsClamped(date: Date, months: number, dayOfMonth: number)
  */
 export function buildAmortizationSchedule(input: AmortizationScheduleInput): AmortizationSchedule {
   if (!(input.principal > 0)) throw new RangeError('principal must be greater than zero');
-  if (!Number.isInteger(input.termMonths) || input.termMonths <= 0) throw new RangeError('termMonths must be a positive integer');
+  if (!isValidLoanTerm(input.termMonths)) {
+    throw new RangeError(`termMonths must be an integer between 1 and ${MAX_LOAN_TERM_MONTHS}`);
+  }
+  if (!isLoanDateInRange(input.firstPaymentDate)) {
+    throw new RangeError(`firstPaymentDate must fall between ${MIN_LOAN_YEAR} and ${MAX_LOAN_HORIZON_YEAR}`);
+  }
+  if (!isLoanTermWithinHorizon(input.firstPaymentDate, input.termMonths)) {
+    throw new RangeError(`schedule horizon must not exceed ${MAX_LOAN_HORIZON_YEAR}`);
+  }
   if (!Number.isFinite(input.annualInterestRateBps) || input.annualInterestRateBps < 0) {
     throw new RangeError('annualInterestRateBps must be zero or greater');
   }

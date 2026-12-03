@@ -8,6 +8,7 @@ import { pick } from 'lodash-es';
 import { DI } from '@app/app';
 import { FINANCIAL_TRANSACTION_TYPES } from '@app/constants/financial-transaction-types';
 import { PortfolioCostBasisMethod } from '@app/constants/portfolio-cost-basis';
+import { ADVISORY_LOCK_NAMESPACE } from '@app/database/advisory-locks';
 import type { Appuser } from '@entity/Appuser';
 import { AppuserTenant } from '@entity/AppuserTenant';
 import { CertificadoAforroSubscriptionDetail } from '@entity/CertificadoAforroSubscriptionDetail';
@@ -141,14 +142,14 @@ function sameCalendarDate(left: Date, right: Date): boolean {
  * Service for managing portfolio transactions
  */
 class PortfolioTransactionService {
-  private async lockPortfolioAssetTransactionTimeline(
-    entityManager: EntityManager,
-    portfolioId: number,
-    financialAsset: FinancialAsset,
-  ): Promise<void> {
+  /**
+   * Serialise sell checks and trade edits on one portfolio until `entityManager`'s transaction
+   * ends, so two of them cannot both pass the oversell check on the same holding.
+   */
+  private async lockPortfolioTrades(entityManager: EntityManager, portfolioId: number): Promise<void> {
     await entityManager.getConnection().execute(
       'SELECT pg_advisory_xact_lock(?, ?)',
-      [portfolioId, financialAsset.financialAssetKey],
+      [ADVISORY_LOCK_NAMESPACE.PORTFOLIO_TRADES, portfolioId],
       'run',
       entityManager.getTransactionContext(),
     );
@@ -171,8 +172,8 @@ class PortfolioTransactionService {
     const txFilter: Record<string, unknown> = {
       deletedAt: undefined,
       financialTransactionTypeKey: { financialTransactionTypeKey: { $in: [FINANCIAL_TRANSACTION_TYPES.BUY, FINANCIAL_TRANSACTION_TYPES.SELL] } },
+      portfolioKey: { deletedAt: null, ...(portfolioId ? { portfolioKey: portfolioId } : {}) },
     };
-    if (portfolioId) txFilter['portfolioKey'] = { portfolioKey: portfolioId };
     if (ticker) txFilter['financialAssetKey'] = { symbol: ticker };
 
     const ownershipHistory = await DI.em.find(FinancialTransaction, txFilter, {
@@ -449,7 +450,7 @@ class PortfolioTransactionService {
       FinancialTransaction,
       {
         deletedAt: undefined,
-        portfolioKey: { portfolioKey: portfolioId },
+        portfolioKey: { deletedAt: null, portfolioKey: portfolioId },
         ...(fromDate && !toDate && { transactionDate: { $gte: fromDate } }),
         ...(toDate && !fromDate && { transactionDate: { $lte: toDate } }),
         ...(fromDate && toDate && { transactionDate: { $gte: fromDate, $lte: toDate } }),
@@ -482,6 +483,7 @@ class PortfolioTransactionService {
       FinancialTransaction,
       {
         deletedAt: undefined,
+        portfolioKey: { deletedAt: null },
         ...(ticker && { financialAssetKey: { symbol: ticker } }),
         ...(fromDate && !toDate && { transactionDate: { $gte: fromDate } }),
         ...(toDate && !fromDate && { transactionDate: { $lte: toDate } }),
@@ -680,7 +682,7 @@ class PortfolioTransactionService {
     try {
       await em.transactional(async (txEm) => {
         if (financialTransactionType.financialTransactionTypeKey === FINANCIAL_TRANSACTION_TYPES.SELL) {
-          await this.lockPortfolioAssetTransactionTimeline(txEm, portfolioId, financialAsset);
+          await this.lockPortfolioTrades(txEm, portfolioId);
           await this.validateTransactionTimelineDoesNotOversell(txEm, portfolioId, financialAsset, {
             financialTransactionTypeKey: financialTransactionType,
             quantity: normalizedQuantity,
@@ -900,7 +902,7 @@ class PortfolioTransactionService {
 
     if (transaction.financialAssetKey) {
       await DI.em.transactional(async (entityManager) => {
-        await this.lockPortfolioAssetTransactionTimeline(entityManager, portfolioId, transaction.financialAssetKey!);
+        await this.lockPortfolioTrades(entityManager, portfolioId);
         await this.validateTransactionTimelineDoesNotOversell(
           entityManager,
           portfolioId,
@@ -972,7 +974,7 @@ class PortfolioTransactionService {
 
     if (transaction.financialAssetKey) {
       await DI.em.transactional(async (entityManager) => {
-        await this.lockPortfolioAssetTransactionTimeline(entityManager, portfolioId, transaction.financialAssetKey!);
+        await this.lockPortfolioTrades(entityManager, portfolioId);
         await this.validateTransactionTimelineDoesNotOversell(
           entityManager,
           portfolioId,

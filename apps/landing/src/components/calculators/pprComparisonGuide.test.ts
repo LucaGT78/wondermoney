@@ -10,6 +10,16 @@ const { low, high, costGap } = pprComparisonExample()
 const deduction = pprDeduction(PPR_DEDUCTION_EXAMPLE)
 
 describe("PPR comparison guide content", () => {
+  it.each(SUPPORTED_LANGS)("prints a sourced personal projection example in %s", (lang) => {
+    const guide = buildPprComparisonGuide(lang)
+    const format = createPprFormat(getTranslations(lang), lang)
+    expect(guide.projectionExample).toContain(format.eur(36131.22))
+    expect(guide.projectionExample).toContain(format.eur(10170))
+    expect(guide.projectionExample).toContain(format.eur(25089.94))
+    expect(guide.projectionExample).toContain(format.eur(33760.72))
+    expect(guide.projectionExample).toContain(format.eur(1560))
+    expect(guide.projectionExample).not.toContain("{{")
+  })
 	it.each(SUPPORTED_LANGS)("lists the four forms of PPR as terms in %s", (lang) => {
 		const guide = buildPprComparisonGuide(lang)
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   CartesianGrid,
   Legend,
@@ -108,13 +109,11 @@ function Sp500HistoryCalculator() {
 
   const toggle = (field: "reinvestDividends" | "inflationAdjusted", label: string, help: string) => (
     <div className="space-y-1">
-      <label className="flex items-center gap-2 text-sm font-medium text-foreground">
-        <input
-          type="checkbox"
+      <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-foreground">
+        <Checkbox
           checked={input[field]}
           onChange={(event) => update(field, event.currentTarget.checked)}
           aria-describedby={`sp500-${field}-help`}
-          className="size-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         {label}
       </label>

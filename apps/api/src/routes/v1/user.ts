@@ -33,7 +33,9 @@ import { requireSensitiveSession } from '@middleware/sensitive-session';
 
 const router = express.Router();
 
-router.delete('/me', deleteCurrentUserAccount);
+// Irreversible: removes the better-auth identity and, for a household owner, dissolves the
+// household. Needs a fresh session and TOTP when two-factor authentication is enabled.
+router.delete('/me', requireSensitiveSession, deleteCurrentUserAccount);
 router.get('/me/profile', getCurrentUserProfile);
 // Personal API tokens. Registered before `/:userId` (single path segment, would otherwise
 // shadow it). Tokens themselves can never reach this mount: the API-token scope allowlist

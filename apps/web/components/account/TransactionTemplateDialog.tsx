@@ -16,6 +16,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/Label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage, isDemoReadOnlyError } from "@/lib/api/errors";
 import {
@@ -122,17 +129,24 @@ export function TransactionTemplateDialog({
             <Label htmlFor="template-direction">
               {t("transactionTemplates.direction")}
             </Label>
-            <select
-              id="template-direction"
-              className="border-input bg-background h-10 w-full rounded-md border px-3 text-sm"
+            <Select
               value={direction}
-              onChange={(event) =>
-                setDirection(event.target.value === "in" ? "in" : "out")
+              onValueChange={(value) =>
+                setDirection(value === "in" ? "in" : "out")
               }
             >
-              <option value="out">{t("transactionTemplates.direction-out")}</option>
-              <option value="in">{t("transactionTemplates.direction-in")}</option>
-            </select>
+              <SelectTrigger id="template-direction">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="out">
+                  {t("transactionTemplates.direction-out")}
+                </SelectItem>
+                <SelectItem value="in">
+                  {t("transactionTemplates.direction-in")}
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label htmlFor="template-amount">

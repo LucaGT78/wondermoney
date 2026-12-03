@@ -134,7 +134,7 @@ type Props = Readonly<{
   onBulkDelete?: (transactionIds: BulkScope) => Promise<BulkDeleteOutcome>
   /** Delete one row from its menu. Omitted, the action is not offered. */
   onDeleteOne?: (transactionId: number) => Promise<DeleteOneResult>
-  onEditAmount?: (transactionId: number, updatedAmount: string, description?: string) => Promise<ReviewResult>
+  onEditAmount?: (transactionId: number, updatedAmount: string | undefined, description?: string, transactionDate?: string) => Promise<ReviewResult>
   /** The household's tags, for the filter and the picker. Omitted or failed, both stay hidden. */
   tags?: TagsState
   /** Replace a transaction's tags. Omitted, rows show their tags read-only. */
@@ -199,11 +199,13 @@ type EditingBundle = Readonly<{
   amountInvalid: boolean
   amountReadable: boolean
   descriptionDraft: string
+  dateDraft: string | null
   amountSubmitting: boolean
   onAmountChange: (value: string) => void
   onDescriptionChange: (value: string) => void
+  onDateChange: (value: string | null) => void
   onCancel: () => void
-  onSave: (transactionId: number) => void
+  onSave: (transaction: TransactionViewModel) => void
 }>
 
 function TransactionsContent({
@@ -267,6 +269,7 @@ function TransactionsContent({
   const [editingAmountId, setEditingAmountId] = useState<number | null>(null)
   const [amountDraft, setAmountDraft] = useState('')
   const [descriptionDraft, setDescriptionDraft] = useState('')
+  const [dateDraft, setDateDraft] = useState<string | null>(null)
   const [amountSubmitting, setAmountSubmitting] = useState(false)
   const [accountFilter, setAccountFilter] = useState<number | null>(null)
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
@@ -347,6 +350,7 @@ function TransactionsContent({
     setEditingAmountId(item.id)
     setAmountDraft(item.settlementAmount !== null ? formatNumberInput(item.settlementAmount, locale) : '')
     setDescriptionDraft(item.description ?? '')
+    setDateDraft(item.dateEditable ? localCalendarDay(item.date) : null)
   }, [locale])
   const cancelEditAmount = useCallback(() => {
     setEditingAmountId(null)
@@ -355,12 +359,15 @@ function TransactionsContent({
   }, [])
   // Read in the app's language ("-1.234,56" in pt and es) and sent as a dot decimal.
   const amountWire = parseAmountInput(amountDraft, locale)
-  const saveEditAmount = useCallback((id: number) => {
-    if (!onEditAmount || amountWire === null) return
+  const saveEditAmount = useCallback((item: TransactionViewModel) => {
+    if (!onEditAmount || amountWire === null || (item.dateEditable && !dateDraft)) return
+    const changedDate = item.dateEditable && dateDraft && dateDraft !== localCalendarDay(item.date) ? dateDraft : undefined
     void (async () => {
       setAmountSubmitting(true)
       setReviewResult(null)
-      const result = await onEditAmount(id, amountWire, descriptionDraft)
+      const result = changedDate
+        ? await onEditAmount(item.id, Number(amountWire) === item.settlementAmount ? undefined : amountWire, descriptionDraft, changedDate)
+        : await onEditAmount(item.id, amountWire, descriptionDraft)
       setReviewResult(result)
       setAmountSubmitting(false)
       if (result === 'success') {
@@ -369,7 +376,7 @@ function TransactionsContent({
         setDescriptionDraft('')
       }
     })()
-  }, [onEditAmount, amountWire, descriptionDraft])
+  }, [onEditAmount, amountWire, descriptionDraft, dateDraft])
   const openRowMenu = useCallback((id: number) => setRowMenuId(id), [])
   const openTagEditor = useCallback((id: number) => { setTagNotice(null); setTagEditId(id) }, [])
   const openSpentBy = useCallback((id: number) => setSpentById(id), [])
@@ -696,9 +703,11 @@ function TransactionsContent({
     amountInvalid: amountDraft.trim() !== '' && amountWire === null,
     amountReadable: amountWire !== null,
     descriptionDraft,
+    dateDraft,
     amountSubmitting,
     onAmountChange: setAmountDraft,
     onDescriptionChange: setDescriptionDraft,
+    onDateChange: setDateDraft,
     onCancel: cancelEditAmount,
     onSave: saveEditAmount,
   }
@@ -790,7 +799,7 @@ function TransactionsContent({
   const rowActions: { value: RowAction; label: string }[] = menuRow ? [
     { value: 'details', label: expandedId === menuRow.id ? t('transactions.hideDetails') : t('transactions.showDetails') },
     ...(menuEditable && !menuRow.reviewed && !mutationPending ? [{ value: 'review' as const, label: t('transactions.markReviewed') }] : []),
-    ...(menuEditable && canEditAmount && !mutationPending ? [{ value: 'edit' as const, label: t('transactions.editAmount') }] : []),
+    ...(menuEditable && canEditAmount && !mutationPending ? [{ value: 'edit' as const, label: t(menuRow.dateEditable ? 'transactions.editTransaction' : 'transactions.editAmount') }] : []),
     ...(menuEditable && canEditTags && !mutationPending ? [{ value: 'tags' as const, label: t('tags.edit') }] : []),
     ...(menuEditable && canSetSpentBy && !mutationPending ? [{ value: 'spentBy' as const, label: t('memberAttribution.spentByAction') }] : []),
     ...(canRetype && !menuRow.isTransfer ? [{ value: 'transfer' as const, label: t('transactions.transfer.mark') }] : []),
@@ -1517,6 +1526,7 @@ const TransactionRow = memo(function TransactionRow({
           {stored ? <TransactionAttachmentsSection readOnly={readOnly} transactionId={item.id} /> : null}
           {editable && canEditAmount && editing ? (
             <View style={styles.amountEdit}>
+              {item.dateEditable ? <DateField disabled={editing.amountSubmitting} label={t('transactionCreate.date')} onChange={editing.onDateChange} value={editing.dateDraft} /> : null}
               <TextField
                 editable={!editing.amountSubmitting}
                 hint={amountExpressionHint}
@@ -1541,7 +1551,7 @@ const TransactionRow = memo(function TransactionRow({
               />
               <View style={styles.inlineActions}>
                 <UiButton disabled={editing.amountSubmitting} label={t('transactions.cancel')} onPress={editing.onCancel} variant="secondary" />
-                <UiButton disabled={editing.amountSubmitting || !editing.amountReadable} label={editing.amountSubmitting ? t('transactions.updating') : t('transactions.saveAmount')} onPress={() => editing.onSave(item.id)} />
+                <UiButton disabled={editing.amountSubmitting || !editing.amountReadable || (item.dateEditable && !editing.dateDraft)} label={editing.amountSubmitting ? t('transactions.updating') : t(item.dateEditable ? 'transactions.saveChanges' : 'transactions.saveAmount')} onPress={() => editing.onSave(item)} />
               </View>
             </View>
           ) : (
@@ -1555,7 +1565,7 @@ const TransactionRow = memo(function TransactionRow({
                 />
               ) : null}
               {editable && canEditAmount ? (
-                <UiButton disabled={mutationPending} icon="pencil" label={t('transactions.editAmount')} onPress={() => onStartEditAmount(item)} size="sm" variant="secondary" />
+                <UiButton disabled={mutationPending} icon="pencil" label={t(item.dateEditable ? 'transactions.editTransaction' : 'transactions.editAmount')} onPress={() => onStartEditAmount(item)} size="sm" variant="secondary" />
               ) : null}
               {editable && canEditTags ? (
                 <UiButton disabled={mutationPending} icon="tag" label={t('tags.edit')} onPress={() => onEditTags(item.id)} size="sm" variant="secondary" />

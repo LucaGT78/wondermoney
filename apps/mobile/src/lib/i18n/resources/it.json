@@ -195,8 +195,11 @@
       "cameraPermission": "Consenti l'accesso alla fotocamera per scansionare il codice di abbinamento.",
       "grantCamera": "Consenti fotocamera",
       "cancel": "Annulla",
+      "confirm": "Conferma",
       "connecting": "Connessione al server in corso…",
       "invalidCode": "Questo non è un codice di abbinamento WonderMoney.",
+      "confirmTitle": "Conferma il server",
+      "confirmBody": "Confermando, questo telefono accede al server qui sopra. Conferma solo se hai mostrato tu quel codice lì.",
       "errors": {
         "invalidCode": "Questo codice è scaduto o è già stato usato. Mostrane uno nuovo sul web.",
         "unavailable": "Impossibile connettersi al server. Riprova."
@@ -875,11 +878,13 @@
     "unavailable": "Non disponibile",
     "markReviewed": "Segna come rivista",
     "markingReviewed": "Contrassegno come rivista in corso",
+    "editTransaction": "Modifica transazione",
     "editAmount": "Modifica l'importo",
     "editAmountInput": "Importo della transazione",
     "editAmountInvalid": "Inserisci un numero, come 12,50 o -12,50.",
     "editDescriptionInput": "Descrizione della transazione",
     "descriptionPlaceholder": "Descrizione (facoltativa)",
+    "saveChanges": "Salva modifiche",
     "saveAmount": "Salva l'importo",
     "select": "Seleziona",
     "selected": "Selezionata",
@@ -3533,6 +3538,10 @@
     }
   },
   "portfolioSettings": {
+    "delete": "Elimina portafoglio",
+    "deleteConfirm": "Eliminare {{name}}?",
+    "deleteDescription": "Il portafoglio e le sue transazioni vengono rimossi dalle viste del nucleo familiare, compreso lo storico del patrimonio netto. Il conto collegato viene mantenuto.",
+    "deleteFailed": "Impossibile eliminare il portafoglio. Riprova.",
     "back": "Torna al portafoglio",
     "title": "Impostazioni del portafoglio",
     "helper": "Modifica il nome, la descrizione, il benchmark, l'allocazione obiettivo e la visibilità nella dashboard del portafoglio",
@@ -4050,12 +4059,20 @@
     "acknowledge": "Ho capito che questa operazione elimina definitivamente il mio account e non si può annullare",
     "deleteAction": "Elimina l'account definitivamente",
     "deleting": "Eliminazione dell'account…",
+    "deleteTotpLabel": "Codice dell'autenticatore",
+    "deleteTotpHint": "Dalla tua app di autenticazione, perché hai attiva l'autenticazione a due fattori.",
+    "deleteStaleSessionTitle": "Prima accedi di nuovo",
+    "signInAgain": "Accedi di nuovo",
     "errors": {
       "unknown": "Non abbiamo potuto confermare l'eliminazione del tuo account. Il tuo account non è cambiato. Controlla la connessione e riprova.",
       "demo": "L'eliminazione dell'account non è disponibile in modalità demo.",
       "access": "La tua sessione non ha potuto autorizzare questa azione. Il tuo account non è cambiato.",
       "mfa": "Per eliminare l'account serve l'autenticazione a più fattori.",
-      "cancelled": "L'eliminazione dell'account è stata annullata. Il tuo account non è cambiato."
+      "cancelled": "L'eliminazione dell'account è stata annullata. Il tuo account non è cambiato.",
+      "session-not-fresh": "Per sicurezza, eliminare il tuo account richiede un accesso recente. Accedi di nuovo ora e WonderMoney ti riporterà qui.",
+      "totp-required": "Inserisci il codice dell'autenticatore per continuare.",
+      "invalid-totp": "Quel codice dell'autenticatore non è valido. Inserisci quello attuale.",
+      "rate-limited": "Troppi tentativi. Attendi qualche minuto e riprova."
     },
     "passkeys": {
       "heading": "Passkey",

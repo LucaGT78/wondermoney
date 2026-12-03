@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "@/components/shared/charts";
+import { ToggleGroup } from "@/components/ui/toggleGroup";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorResult from "./CalculatorResult";
@@ -191,32 +192,15 @@ function EarlyRepaymentCalculatorContent() {
             <p id="earlyRepaymentOutcomeLabel" className="text-sm font-medium text-foreground">
               {t(k("showLabel"))}
             </p>
-            <div
-              role="group"
-              aria-labelledby="earlyRepaymentOutcomeLabel"
-              className="flex flex-wrap gap-2"
-            >
-              {OUTCOMES.map((option) => {
-                const active = outcome === option;
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => edit(setOutcome)(option)}
-                    className={cn(
-                      "h-9 rounded-md border px-3 text-sm font-medium transition-colors",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                      active
-                        ? "border-primary/60 bg-primary/10 text-primary"
-                        : "border-input bg-background text-foreground hover:bg-accent",
-                    )}
-                  >
-                    {t(k(`show.${option}`))}
-                  </button>
-                );
-              })}
-            </div>
+            <ToggleGroup
+              ariaLabelledBy="earlyRepaymentOutcomeLabel"
+              value={outcome}
+              onChange={edit(setOutcome)}
+              options={OUTCOMES.map((option) => ({
+                value: option,
+                label: t(k(`show.${option}`)),
+              }))}
+            />
           </div>
         </div>
 

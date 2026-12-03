@@ -108,14 +108,14 @@ const BudgetEditModal: React.FC<BudgetEditModalProps> = ({
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent>
-        <SheetHeader>
+      <SheetContent className="flex flex-col gap-0 px-0">
+        <SheetHeader className="shrink-0 px-6">
           <SheetTitle>{t("edit-budget")}</SheetTitle>
           <SheetDescription>{t("edit-budget-description")}</SheetDescription>
         </SheetHeader>
         <Form {...methods}>
           <form
-            className="my-8 w-full space-y-6"
+            className="min-h-0 space-y-6 overflow-y-auto overscroll-contain px-6 py-8"
             onSubmit={handleSubmit(onSubmit)}
             id="edit-budget-sheet"
           >
@@ -185,7 +185,7 @@ const BudgetEditModal: React.FC<BudgetEditModalProps> = ({
             />
           </form>
         </Form>
-        <SheetFooter>
+        <SheetFooter className="shrink-0 px-6">
           <Button
             type="submit"
             loading={isSubmitting}

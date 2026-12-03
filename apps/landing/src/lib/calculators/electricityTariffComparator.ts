@@ -421,14 +421,21 @@ export function csvConventions(lang: string) {
   return lang === "en" ? { separator: ",", decimal: "." } : { separator: ";", decimal: "," };
 }
 
+const CSV_FORMULA_PREFIX = /^(?:[\t\r]|[ \t\r\n]*[=+\-@])/;
+const CSV_NUMERIC_LITERAL_DOT = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/;
+const CSV_NUMERIC_LITERAL_COMMA = /^-?(?:0|[1-9]\d*)(?:,\d+)?$/;
+
 /**
  * The results as CSV text (a byte-order mark first, for spreadsheet apps), one row per offer in
  * the list's order. Amounts in euro with two decimals, VAT included.
  */
 export function comparisonCsv(results: readonly RankedOffer[], lang: string, labels: CsvLabels): string {
   const { separator, decimal } = csvConventions(lang);
-  const cell = (value: string) =>
-    /["\r\n]/.test(value) || value.includes(separator) ? `"${value.replace(/"/g, '""')}"` : value;
+  const numericLiteral = decimal === "," ? CSV_NUMERIC_LITERAL_COMMA : CSV_NUMERIC_LITERAL_DOT;
+  const cell = (value: string) => {
+    const safe = CSV_FORMULA_PREFIX.test(value) && !numericLiteral.test(value) ? `'${value}` : value;
+    return /["\r\n]/.test(safe) || safe.includes(separator) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
   const amount = (value: number) => value.toFixed(2).replace(".", decimal);
   const withSaving = results.some((result) => result.saving !== null);
   const header = [

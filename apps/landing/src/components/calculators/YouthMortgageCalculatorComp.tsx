@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { CheckboxField } from "@/components/ui/checkbox";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   YOUTH_GUARANTEE,
@@ -166,6 +168,7 @@ function YouthMortgageCalculator() {
               {result.loan === 0 && <p className="text-sm text-muted-foreground">{t(k("result.noLoan"))}</p>}
               <p className="text-xs text-muted-foreground">{t(k("result.exemptionNote"), values)}</p>
               <p className="text-xs text-muted-foreground">{t(k("result.bankNote"))}</p>
+              <CalculatorNextSteps routeId="toolYouthMortgage" />
             </>
           )}
           <p className="sr-only" aria-live="polite" aria-atomic="true">
@@ -181,9 +184,13 @@ function Check({
   id, checked, onChange, label,
 }: { id: string; checked: boolean; onChange: (value: boolean) => void; label: string }) {
   return (
-    <label className="flex items-start gap-3 text-sm font-medium text-foreground">
-      <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 h-4 w-4" />
-      <span>{label}</span>
-    </label>
+    <CheckboxField
+      id={id}
+      checked={checked}
+      onChange={onChange}
+      label={label}
+      labelClassName="gap-3 font-medium"
+      checkboxClassName="mt-1"
+    />
   );
 }

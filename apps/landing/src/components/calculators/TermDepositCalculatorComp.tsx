@@ -1,4 +1,5 @@
 import { useId, useMemo, useRef, useState } from "react";
+import { RadioGroup } from "@/components/ui/radioGroup";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorResult from "./CalculatorResult";
@@ -15,8 +16,6 @@ import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney, formatNumber, formatPercent } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
-import { cn } from "@/lib/utils";
-import { FieldMessage } from "@/components/ui/fieldMessage";
 
 /** Rows the payment table shows before the visitor asks for the rest. */
 const SCHEDULE_PREVIEW_ROWS = 12;
@@ -121,7 +120,7 @@ function TermDepositCalculatorContent() {
             helpText={t(k("termHelp"), { max: limits.termMonths })}
             error={errorFor("termMonths")}
           />
-          <ChoiceGroup
+          <RadioGroup
             name="termDepositPayout"
             legend={t(k("payout"))}
             value={payout}
@@ -132,7 +131,7 @@ function TermDepositCalculatorContent() {
             onChange={edit(setPayout)}
           />
           {periodic && (
-            <ChoiceGroup
+            <RadioGroup
               name="termDepositReinvest"
               legend={t(k("reinvest"))}
               value={reinvest ? "reinvest" : "payOut"}
@@ -141,7 +140,7 @@ function TermDepositCalculatorContent() {
                 { value: "reinvest", label: t(k("reinvestOptions.reinvest")) },
               ]}
               onChange={edit((value: string) => setReinvest(value === "reinvest"))}
-              helpText={t(k("reinvestHelp"))}
+              help={t(k("reinvestHelp"))}
             />
           )}
           <CalculatorInput
@@ -205,63 +204,6 @@ function TermDepositCalculatorContent() {
         <PaymentSchedule payments={result.payments} reinvested={result.reinvested} money={money} />
       )}
     </>
-  );
-}
-
-type Choice<T extends string> = { value: T; label: string };
-
-/** A radio group drawn as a row of segments: one choice, always visible. */
-function ChoiceGroup<T extends string>({
-  name,
-  legend,
-  value,
-  options,
-  onChange,
-  helpText,
-}: {
-  name: string;
-  legend: string;
-  value: T;
-  options: ReadonlyArray<Choice<T>>;
-  onChange: (value: T) => void;
-  helpText?: string;
-}) {
-  const helpId = useId();
-
-  return (
-    <fieldset className="space-y-1.5" aria-describedby={helpText ? helpId : undefined}>
-      <legend className="mb-1.5 block text-sm font-medium text-foreground">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((option) => (
-          <label key={option.value} className="relative">
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              className="peer sr-only"
-            />
-            <span
-              className={cn(
-                "inline-flex h-9 cursor-pointer items-center rounded-md border px-3 text-sm font-medium transition-colors",
-                "peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2",
-                value === option.value
-                  ? "border-primary/60 bg-primary/10 text-primary"
-                  : "border-input bg-background text-foreground hover:bg-accent",
-              )}
-            >
-              {option.label}
-            </span>
-          </label>
-        ))}
-      </div>
-      {helpText && (
-        <FieldMessage id={helpId}>
-          {helpText}
-        </FieldMessage>
-      )}
-    </fieldset>
   );
 }
 

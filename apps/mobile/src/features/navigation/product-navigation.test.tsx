@@ -1,3 +1,6 @@
+import path from 'node:path'
+
+import { createCanvas, GlobalFonts } from '@napi-rs/canvas'
 import { I18nextProvider, useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { StyleSheet, Text } from 'react-native'
@@ -5,7 +8,7 @@ import { router, Slot } from 'expo-router'
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library'
 
 import AuthenticatedLayout from '@/app/(app)/_layout'
-import { initMobileI18n } from '@/lib/i18n'
+import { foundationResources, initMobileI18n } from '@/lib/i18n'
 
 import { ProductNavigation } from './product-navigation'
 
@@ -60,7 +63,11 @@ describe('ProductNavigation', () => {
       expect(style.minWidth).toBeGreaterThanOrEqual(44)
       const text = within(target).getByText(label)
       expect(text.props.allowFontScaling).not.toBe(false)
-      expect(text.props.numberOfLines).toBeUndefined()
+      expect(text.props.numberOfLines).toBe(1)
+      expect(text.props.adjustsFontSizeToFit).toBe(true)
+      expect(text.props.minimumFontScale).toBeGreaterThanOrEqual(0.6)
+      expect(text.props.minimumFontScale).toBeLessThan(1)
+      expect(StyleSheet.flatten(text.props.style)).toMatchObject({ alignSelf: 'stretch', textAlign: 'center' })
     }
     await fireEvent.press(screen.getByRole('tab', { name: 'Accounts' }))
     expect(router.getPathname()).toBe('/accounts')
@@ -87,17 +94,89 @@ describe('ProductNavigation', () => {
       const style = StyleSheet.flatten(target.props.style)
       expect(style.minHeight).toBeGreaterThanOrEqual(44)
       expect(style.minWidth).toBeGreaterThanOrEqual(44)
-      expect(within(target).getByText(label).props.allowFontScaling).not.toBe(false)
-    }
-  })
-
-  it('keeps the five Portuguese destinations visible and scalable', async () => {
-    await renderShell(320, 'pt-PT')
-    for (const label of ['Início', 'Contas', 'Orçamentos', 'Portefólio', 'Mais']) {
-      const target = screen.getByRole('tab', { name: label })
       const text = within(target).getByText(label)
       expect(text.props.allowFontScaling).not.toBe(false)
       expect(text.props.numberOfLines).toBeUndefined()
+      expect(text.props.adjustsFontSizeToFit).toBeUndefined()
+    }
+  })
+
+  it.each(
+    Object.entries(foundationResources).flatMap(([locale, { translation }]) => {
+      const labels = [
+        translation.navigation.home,
+        translation.navigation.accounts,
+        translation.navigation.budgets,
+        translation.navigation.portfolio,
+        translation.navigation.more,
+      ]
+      return [
+        [locale, 360, labels] as const,
+        [locale, 375, labels] as const,
+      ]
+    }),
+  )('keeps all five %s bottom tab labels single-line and auto-fitting at %idp', async (locale, width, expectedLabels) => {
+    await renderShell(width, locale)
+    const bar = screen.getByTestId('product-bottom-bar')
+    expect(within(bar).getAllByRole('tab')).toHaveLength(5)
+    for (const label of expectedLabels) {
+      const target = within(bar).getByRole('tab', { name: label })
+      const text = within(target).getByText(label)
+      expect(text.props.allowFontScaling).not.toBe(false)
+      expect(text.props.numberOfLines).toBe(1)
+      expect(text.props.adjustsFontSizeToFit).toBe(true)
+      expect(text.props.minimumFontScale).toBeGreaterThanOrEqual(0.6)
+      expect(text.props.minimumFontScale).toBeLessThan(1)
+      expect(StyleSheet.flatten(text.props.style)).toMatchObject({ alignSelf: 'stretch', textAlign: 'center' })
+    }
+  })
+
+  it('fits every supported locale tab label on one line within 320pt, 360dp Android, and 375pt iPhone cells using Geist metrics', async () => {
+    const geistFamily = 'GeistTabMeasure'
+    GlobalFonts.registerFromPath(path.resolve(__dirname, '../../../assets/fonts/Geist-Variable.ttf'), geistFamily)
+    const ctx = createCanvas(400, 100).getContext('2d')
+
+    await renderShell(360, 'es')
+    const bar = screen.getByTestId('product-bottom-bar')
+    const sampleTarget = within(bar).getByRole('tab', { name: 'Presupuestos' })
+    const sampleText = within(sampleTarget).getByText('Presupuestos')
+    const targetStyle = StyleSheet.flatten(sampleTarget.props.style)
+    const textStyle = StyleSheet.flatten(sampleText.props.style)
+
+    const paddingHorizontal = Number(targetStyle.paddingHorizontal ?? 0)
+    const baseFontSize = Number(textStyle.fontSize)
+    const minFontScale = Number(sampleText.props.minimumFontScale)
+
+    for (const screenWidth of [320, 360, 375]) {
+      const availableCellWidth = screenWidth / 5 - paddingHorizontal * 2
+      for (const [locale, { translation }] of Object.entries(foundationResources)) {
+        const labels = [
+          translation.navigation.home,
+          translation.navigation.accounts,
+          translation.navigation.budgets,
+          translation.navigation.portfolio,
+          translation.navigation.more,
+        ]
+        for (const label of labels) {
+          for (const weight of [400, 500]) {
+            ctx.font = `${weight} ${baseFontSize * minFontScale}px ${geistFamily}`
+            const minScaledWidth = ctx.measureText(label).width
+            expect({
+              locale,
+              screenWidth,
+              label,
+              weight,
+              fitsAtMinScale: minScaledWidth <= availableCellWidth,
+            }).toEqual({
+              locale,
+              screenWidth,
+              label,
+              weight,
+              fitsAtMinScale: true,
+            })
+          }
+        }
+      }
     }
   })
 

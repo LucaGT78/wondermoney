@@ -116,6 +116,31 @@ const popoverRules = [
   },
 ];
 
+/*
+ * Feature screens compose the shared form primitives under `components/ui/`
+ * (`Select`, `Input`, `MoneyInput`, `Textarea`, `Checkbox`, `RadioInput`,
+ * `RadioCardGroup`, `SegmentedRadioGroup`) instead of hand-rolling raw native
+ * controls. Dropzone's spread-only `<input {...getInputProps()} />` is allowed.
+ */
+const rawFormControlRules = [
+  {
+    selector: "JSXOpeningElement[name.name='select']",
+    message:
+      "Use Select from @/components/ui/Select instead of a raw <select>.",
+  },
+  {
+    selector: "JSXOpeningElement[name.name='textarea']",
+    message:
+      "Use Textarea from @/components/ui/textarea instead of a raw <textarea>.",
+  },
+  {
+    selector:
+      "JSXOpeningElement[name.name='input']:not([attributes.0.type='JSXSpreadAttribute'])",
+    message:
+      "Use a shared form primitive (Input, MoneyInput, Checkbox, RadioInput) from @/components/ui instead of a raw <input>.",
+  },
+];
+
 /** Modules that bind a locale themselves, or define the locale-less helpers. */
 const LOCALE_BINDING_MODULES = [
   "lib/utils/formatCurrency.ts",
@@ -151,6 +176,7 @@ function restrictedSyntax({
   money = true,
   palette = true,
   privacy = true,
+  rawControls = true,
 } = {}) {
   return [
     "error",
@@ -159,6 +185,7 @@ function restrictedSyntax({
     ...(privacy ? privacyRules : []),
     ...(palette ? paletteRules : []),
     ...popoverRules,
+    ...(rawControls ? rawFormControlRules : []),
   ];
 }
 
@@ -253,12 +280,21 @@ const config = [
     },
   },
   {
+    // Base primitives wrap native form controls so feature screens don't.
+    files: ["components/ui/**/*.{ts,tsx}"],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-syntax": restrictedSyntax({ rawControls: false }),
+    },
+  },
+  {
     files: LOCALE_BINDING_MODULES,
     rules: {
       "no-restricted-syntax": restrictedSyntax({
         locale: false,
         money: false,
         privacy: false,
+        rawControls: false,
       }),
       "no-restricted-imports": "off",
     },

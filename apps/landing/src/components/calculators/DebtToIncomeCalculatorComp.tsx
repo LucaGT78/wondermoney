@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { useTranslations } from "@/lib/reactTranslations";
+import { RadioGroup } from "@/components/ui/radioGroup";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import NumericInput from "./NumericInput";
 import CalculatorResult from "./CalculatorResult";
 import {
@@ -247,32 +249,23 @@ function DebtToIncomeCalculatorContent() {
             <p className="mt-1 text-sm text-muted-foreground">{t(k("scenarioIntro"))}</p>
           </div>
 
-          <fieldset className="flex flex-col gap-2 sm:flex-row sm:gap-6">
-            <legend className="sr-only">{t(k("scenarioHeading"))}</legend>
-            {(["change", "add"] as const).map((mode) => (
-              <label
-                key={mode}
-                className={cn(
-                  "flex items-center gap-2 text-sm text-foreground",
-                  mode === "change" && rows.length === 0 && "opacity-60",
-                )}
-              >
-                <input
-                  type="radio"
-                  name="dtiScenarioMode"
-                  value={mode}
-                  checked={effectiveMode === mode}
-                  disabled={mode === "change" && rows.length === 0}
-                  onChange={() => {
-                    markUsed();
-                    setScenarioMode(mode);
-                  }}
-                  className="h-4 w-4 border-input text-primary focus:ring-ring"
-                />
-                {t(k(mode === "change" ? "scenarioModeChange" : "scenarioModeAdd"))}
-              </label>
-            ))}
-          </fieldset>
+          <RadioGroup
+            name="dtiScenarioMode"
+            legend={t(k("scenarioHeading"))}
+            hideLegend
+            variant="list"
+            value={effectiveMode}
+            onChange={(mode) => {
+              markUsed();
+              setScenarioMode(mode);
+            }}
+            optionsClassName="flex-col gap-2 sm:flex-row sm:gap-6"
+            options={(["change", "add"] as const).map((mode) => ({
+              value: mode,
+              disabled: mode === "change" && rows.length === 0,
+              label: t(k(mode === "change" ? "scenarioModeChange" : "scenarioModeAdd")),
+            }))}
+          />
 
           {effectiveMode === "change" && selectedChangeRow ? (
             <div className="grid gap-4 sm:grid-cols-2">
@@ -450,6 +443,7 @@ function DebtToIncomeCalculatorContent() {
         <p className="border-t border-border pt-4 text-xs text-muted-foreground">
           {t(k("limitsNote"))}
         </p>
+        <CalculatorNextSteps routeId="toolDebtToIncome" />
       </div>
     </CalculatorLayout>
   );

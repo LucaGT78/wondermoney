@@ -17,6 +17,7 @@ import {
 import { resolveAuthLocale } from "@/lib/auth/auth-error-redirect";
 import { authClient } from "@/lib/auth/client";
 import { completeAuthAndRedirect } from "@/lib/auth/complete-auth";
+import { getSafeNextPath, withNextParam } from "@/lib/auth/safe-next-path";
 import {
   getSignupCallbackErrorKey,
   getSignupProviderErrorKey,
@@ -92,6 +93,8 @@ export default function SignupForm({
   }, [locale]);
 
   const searchParams = useSearchParams();
+  const nextParam = searchParams.get("next");
+  const getNext = () => getSafeNextPath(nextParam, window.location.origin);
   // The website visitor's PostHog id is kept here and taken out of the address bar, so the
   // signup link cannot be copied or bookmarked with it (`lib/analytics/landing-source.ts`).
   const [landingVisitorId] = useState(() => readLandingVisitorId(searchParams));
@@ -198,7 +201,7 @@ export default function SignupForm({
         referrerClass: getConsentedReferrerClass(searchParams),
       },
       "signup_form",
-      null,
+      getNext(),
       { accountId: data.user.id },
     );
 
@@ -221,7 +224,7 @@ export default function SignupForm({
   const signUpWithGoogle = async () => {
     // `/auth/complete` hands the landing source, referrer class and website visitor id to the
     // API with the signup.
-    const callbackURL = new URL(getCallbackURL(locale));
+    const callbackURL = new URL(withNextParam(getCallbackURL(locale), getNext()));
     const landingSource = getConsentedLandingSource(searchParams);
     if (landingSource) {
       callbackURL.searchParams.set(LANDING_SOURCE_PARAM, landingSource);

@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { SUPPORTED_LANGS } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
 
 const pushGtmEvent = vi.fn();
 vi.mock("@/lib/gtm", () => ({
@@ -100,4 +102,42 @@ it("gives a clear message for an empty amount and hides the net figures", () => 
   fireEvent.change(amount, { target: { value: "" } });
   expect(amount.getAttribute("aria-invalid")).toBe("true");
   expect(document.body.textContent).toContain("Enter an amount.");
+});
+
+it("updates the period, contributions and ending savings without sending financial inputs", () => {
+  render(<RemuneratedAccountsComp locale="en" />);
+  fireEvent.change(screen.getByLabelText("Amount saved"), { target: { value: "9000" } });
+  fireEvent.change(screen.getByLabelText("Regular deposit"), { target: { value: "200" } });
+  fireEvent.change(screen.getByLabelText("Period (months)"), { target: { value: "24" } });
+  const first = within(screen.getByRole("table")).getAllByRole("row")[1];
+  expect(first.textContent).toContain("€495.00");
+  expect(first.textContent).toContain("Ending savings: €14,295.00");
+  fireEvent.change(screen.getByLabelText("Deposit schedule"), { target: { value: "3" } });
+  expect(first.textContent).not.toContain("€14,295.00");
+  expect(pushGtmEvent).toHaveBeenCalledTimes(1);
+  expect(pushGtmEvent).toHaveBeenCalledWith({ event: "tool_used", tool: "remunerated_accounts", page_type: "tools/x" });
+});
+
+it("hides every result, including plan details, when a deposit or period is invalid", () => {
+  render(<RemuneratedAccountsComp locale="en" />);
+  const deposit = screen.getByLabelText("Regular deposit");
+  fireEvent.change(deposit, { target: { value: "-1" } });
+  expect(deposit.getAttribute("aria-invalid")).toBe("true");
+  expect(document.body.textContent).not.toContain("Ending savings:");
+  expect(document.body.textContent).not.toContain("net €");
+  fireEvent.change(deposit, { target: { value: "0" } });
+  const period = screen.getByLabelText("Period (months)");
+  fireEvent.change(period, { target: { value: "1.5" } });
+  expect(period.getAttribute("aria-invalid")).toBe("true");
+  expect(document.body.textContent).not.toContain("Ending savings:");
+});
+
+it.each(SUPPORTED_LANGS)("offers the complete recurring comparison in %s", (locale) => {
+  const t = getTranslations(locale);
+  render(<RemuneratedAccountsComp locale={locale} />);
+  for (const key of ["contribution", "period", "frequency", "timing", "startMonth"]) {
+    expect(screen.getByLabelText(t(`tools.remuneratedAccounts.fields.${key}`))).toBeTruthy();
+  }
+  expect(document.body.textContent).not.toMatch(/tools\.remuneratedAccounts|\{\{/);
+  expect(screen.getAllByRole("link", { name: "Bankinter · Conta Mais Ordenado" })[0].getAttribute("href")).toMatch(/^https:\/\/www.bankinter.pt\//);
 });

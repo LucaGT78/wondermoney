@@ -1,0 +1,57 @@
+{
+  "calculatorHandoff": {
+    "budgetTitle": "Review amounts for your budget",
+    "budgetDescription": "From the {source}. Review the proposed amounts, categories, and frequencies below, then choose what to save.",
+    "goalTitle": "Review goal from calculator",
+    "goalDescription": "From the {source}. Adjust the goal name, target amount, or monthly pace before saving.",
+    "reviewNote": "Nothing is saved until you confirm. Your calculator figures were transferred privately and never placed in URLs or analytics.",
+    "targetBudgetLabel": "Budget to update",
+    "createNewBudgetOption": "Create a new budget",
+    "noExistingBudgetHint": "You do not have a budget yet. Saving will create a new household budget with the selected categories.",
+    "categoryLabel": "Category",
+    "categoryPlaceholder": "Choose a category",
+    "amountLabel": "Amount",
+    "frequencyLabel": "Frequency",
+    "monthlyEquivalent": "{amount} / month",
+    "updatesExisting": "Updates this category in the selected budget",
+    "updatesExistingWithAmount": "Replaces current {amount} in the selected budget",
+    "addsCategory": "Adds this category to the selected budget",
+    "selectedSummary": "{count, plural, =0 {No items selected} one {1 item selected} other {# items selected}}",
+    "monthlyTotal": "Monthly impact: {amount}",
+    "selectAtLeastOne": "Select at least one item to save, or discard this proposal.",
+    "amountInvalid": "Enter a positive amount.",
+    "categoryRequired": "Choose a category for this item.",
+    "duplicateCategory": "Each selected item must use a different category.",
+    "saveBudgetItems": "Save selected items",
+    "saveGoal": "Save goal",
+    "discard": "Discard",
+    "budgetSaved": "Budget updated with the selected calculator items.",
+    "emptyTitle": "No calculator result waiting",
+    "emptyDescription": "This calculator handoff has already been saved, discarded, or expired. Open a calculator on wonder.money and send a fresh result whenever you are ready.",
+    "goToBudgets": "Go to budgets",
+    "goToGoals": "Go to goals",
+    "sources": {
+      "toolMortgage": "Mortgage calculator",
+      "toolPurchaseTaxes": "Home purchase cash calculator",
+      "toolRentUpdate": "Rent update calculator",
+      "toolPropertyTax": "Property tax (IMI) calculator",
+      "toolIrsAnnual": "Annual IRS calculator"
+    },
+    "items": {
+      "mortgage_payment": "Monthly mortgage payment",
+      "mortgage_fees": "Monthly mortgage insurance & fees",
+      "monthly_rent": "Updated monthly rent",
+      "property_tax": "Annual property tax (IMI)",
+      "irs_payable": "Annual IRS tax payable",
+      "irs_rent": "Monthly housing rent (from IRS)",
+      "irs_health": "Monthly health expenses (from IRS)",
+      "irs_education": "Monthly education expenses (from IRS)"
+    },
+    "goalPresets": {
+      "home_purchase_cash": "Home purchase cash",
+      "property_tax": "Annual property tax (IMI)",
+      "irs_payable": "Annual IRS settlement",
+      "irs_refund": "IRS refund savings"
+    }
+  }
+}

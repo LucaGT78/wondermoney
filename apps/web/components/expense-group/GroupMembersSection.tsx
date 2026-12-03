@@ -20,6 +20,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/Label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/Select";
 import type {
   ExpenseGroup,
   ExpenseGroupMember,
@@ -34,10 +41,11 @@ import useHousehold from "@/lib/api/household/useHousehold";
 import { householdMemberName } from "./CreateExpenseGroupDialog";
 import {
   keepEnterInside,
-  selectClassName,
   useGroupErrorMessage,
   useGroupErrorToast,
 } from "./shared";
+
+const OUTSIDE_PERSON = "__outside__";
 
 /** The person's name, marked when it is the viewer. */
 export function useMemberLabel() {
@@ -194,19 +202,29 @@ function AddPersonForm({
           <Label htmlFor={`add-person-${group.expenseGroupKey}`}>
             {t("add-person")}
           </Label>
-          <select
-            id={`add-person-${group.expenseGroupKey}`}
-            className={selectClassName}
-            value={who}
-            onChange={(event) => setWho(event.target.value)}
+          <Select
+            value={who || OUTSIDE_PERSON}
+            onValueChange={(value) =>
+              setWho(value === OUTSIDE_PERSON ? "" : value)
+            }
           >
-            <option value="">{t("create.outside")}</option>
-            {available.map((member) => (
-              <option key={member.appuserKey} value={member.appuserKey}>
-                {householdMemberName(member)}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id={`add-person-${group.expenseGroupKey}`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={OUTSIDE_PERSON}>
+                {t("create.outside")}
+              </SelectItem>
+              {available.map((member) => (
+                <SelectItem
+                  key={member.appuserKey}
+                  value={String(member.appuserKey)}
+                >
+                  {householdMemberName(member)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       ) : null}
       {who === "" ? (

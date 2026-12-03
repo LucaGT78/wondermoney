@@ -1,0 +1,26 @@
+---
+import "@/lib/translationsServer";
+import ToolGuide from "./ToolGuide.astro";
+import { recibosVerdesExampleValues } from "./recibosVerdesGuide";
+import { RECIBOS_VERDES_2026 } from "@/lib/calculators/recibosVerdes";
+import { getTranslations } from "@/lib/translations";
+import type { Lang } from "@/lib/routes";
+interface Props { locale: Lang }
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const text = (key: string) => t(`tools.recibosVerdes.guide.${key}`, recibosVerdesExampleValues(locale));
+const rules = RECIBOS_VERDES_2026;
+---
+<ToolGuide>
+  <section><h2>{text("exampleTitle")}</h2><p>{text("example")}</p></section>
+  <section><h2>{text("methodTitle")}</h2><p>{text("method")}</p><p>{text("limits")}</p></section>
+  <section><h2>{text("scopeTitle")}</h2><p>{text("scope")}</p><p>{text("excluded")}</p><p>{text("transitions")}</p></section>
+  <section><h2>{text("sourcesTitle")}</h2>
+    <ul>
+      <li><a href={rules.guideUrl}>{text("sourceGuide")}</a></li>
+      <li><a href={rules.officialUrl}>{text("sourcePortal")}</a></li>
+      <li><a href={rules.iasUrl}>Portaria n.º 480-A/2025/1</a></li>
+    </ul>
+    <p>{text("reviewed")}</p>
+  </section>
+</ToolGuide>

@@ -185,8 +185,11 @@ export function BudgetCategoryEditSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent onCloseAutoFocus={onCloseAutoFocus}>
-        <SheetHeader>
+      <SheetContent
+        className="flex flex-col gap-0 px-0"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
+        <SheetHeader className="shrink-0 px-6">
           <SheetTitle>{t("edit-budget-category")}</SheetTitle>
           <SheetDescription>
             {t("edit-budget-category-description")}
@@ -194,7 +197,7 @@ export function BudgetCategoryEditSheet({
         </SheetHeader>
         <Form {...form}>
           <form
-            className="mt-8 w-full space-y-6"
+            className="min-h-0 space-y-6 overflow-y-auto overscroll-contain px-6 pt-8"
             onSubmit={handleSubmit(onSubmit)}
             id="edit-budget-category-form"
           >
@@ -344,7 +347,7 @@ export function BudgetCategoryEditSheet({
             />
           </form>
         </Form>
-        <SheetFooter>
+        <SheetFooter className="shrink-0 px-6">
           <Button
             type="submit"
             loading={isSubmitting}

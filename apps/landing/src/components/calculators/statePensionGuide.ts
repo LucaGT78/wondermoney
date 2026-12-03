@@ -12,8 +12,11 @@ import {
   MINIMUM_PENSIONS_2026,
   NORMAL_AGE_2026_MONTHS,
   NORMAL_AGE_2027_MONTHS,
+  PENSION_HORIZON_AGE_MONTHS,
+  STATE_PENSION_COMPARISON_EXAMPLE,
   STATE_PENSION_EXAMPLE,
   SUSTAINABILITY_FACTOR_2026_BP,
+  compareStatePension,
   computeStatePension,
 } from "@/lib/calculators/statePension";
 import { formatMoney } from "@/lib/numberFormat";
@@ -38,6 +41,7 @@ export const STATE_PENSION_GUIDE_IDS = {
   early: "state-pension-note-early",
   late: "state-pension-note-late",
   minimum: "state-pension-note-minimum",
+  compare: "state-pension-note-compare",
   gap: "state-pension-note-gap",
   budget: "state-pension-note-budget",
 } as const;
@@ -46,6 +50,15 @@ export function statePensionExampleResult() {
   const example = computeStatePension(STATE_PENSION_EXAMPLE);
   if (!example.ok) throw new Error("Invalid state pension worked example");
   return example.result;
+}
+
+/** The worked example's two dates: its own and the normal age compared against it. */
+export function statePensionExampleComparison() {
+  const comparison = compareStatePension(STATE_PENSION_EXAMPLE, STATE_PENSION_COMPARISON_EXAMPLE);
+  if (!comparison.ok) throw new Error("Invalid state pension worked example comparison");
+  const breakEvenAgeMonths = comparison.result.breakEvenAgeMonths;
+  if (breakEvenAgeMonths === null) throw new Error("The state pension worked example must break even");
+  return { ...comparison.result, breakEvenAgeMonths };
 }
 
 export type StatePensionGuideContent = {
@@ -70,6 +83,7 @@ export function buildStatePensionGuide(locale: Lang): StatePensionGuideContent {
     new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
   const age = (months: number) => tool("ageValue", { years: String(Math.floor(months / 12)), months: String(months % 12) });
 
+  const comparison = statePensionExampleComparison();
   const values = {
     gross: formatMoney(locale, STATE_PENSION_EXAMPLE.grossMonthly, { decimals: 0 }),
     years: String(STATE_PENSION_EXAMPLE.years),
@@ -83,6 +97,16 @@ export function buildStatePensionGuide(locale: Lang): StatePensionGuideContent {
     net: money(result.netPayCents),
     netPension: money(result.netPensionCents),
     gap: money(result.gapCents),
+    ageYears: String(comparison.entered.ageYears),
+    ageMonths: String(comparison.entered.ageMonths),
+    otherYears: String(comparison.alternative.ageYears),
+    otherMonths: String(comparison.alternative.ageMonths),
+    otherMonthly: money(comparison.alternative.result.monthlyCents),
+    horizon: String(PENSION_HORIZON_AGE_MONTHS / 12),
+    enteredTotal: money(comparison.entered.cumulativeCents),
+    otherTotal: money(comparison.alternative.cumulativeCents),
+    breakEvenYears: String(Math.floor(comparison.breakEvenAgeMonths / 12)),
+    breakEvenMonths: String(comparison.breakEvenAgeMonths % 12),
   };
 
   /** The rule values the method's notes quote. */
@@ -162,6 +186,7 @@ export function buildStatePensionGuide(locale: Lang): StatePensionGuideContent {
       note("methodEarly", ids.early),
       note("methodLate", ids.late),
       note("methodMinimum", ids.minimum),
+      note("methodCompare", ids.compare),
       note("methodGap", ids.gap),
       note("methodBudget", ids.budget),
     ],

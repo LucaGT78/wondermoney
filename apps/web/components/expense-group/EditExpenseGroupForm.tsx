@@ -7,12 +7,19 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/Label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/Select";
 import useCurrencies from "@/lib/api/account/useCurrencies";
 import type { ExpenseGroup } from "@/lib/api/expense-group/types";
 import { useUpdateExpenseGroup } from "@/lib/api/expense-group/useExpenseGroups";
 import { groupEditChanges } from "@/lib/expense-group/expense-group";
 
-import { selectClassName, useGroupErrorMessage } from "./shared";
+import { useGroupErrorMessage } from "./shared";
 
 /**
  * "Edit group": its name and the currency new settlements default to. Only what changed is
@@ -97,19 +104,22 @@ export function EditExpenseGroupForm({
           <Label htmlFor="expense-group-edit-currency">
             {t("create.currency")}
           </Label>
-          <select
-            id="expense-group-edit-currency"
-            className={selectClassName}
+          <Select
             disabled={busy}
             value={currency}
-            onChange={(event) => setCurrency(event.target.value)}
+            onValueChange={setCurrency}
           >
-            {currencyCodes.map((code) => (
-              <option key={code} value={code}>
-                {code}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="expense-group-edit-currency">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {currencyCodes.map((code) => (
+                <SelectItem key={code} value={code}>
+                  {code}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <p className="text-muted-foreground text-xs">
             {t("edit.currency-hint")}
           </p>

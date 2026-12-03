@@ -4,7 +4,11 @@ import type { ReactNode } from 'react'
 
 import { ApiError } from '@/lib/api/errors'
 
-import { classifyDeleteAccountFailure, useDeleteAccount } from './use-delete-account'
+import {
+  classifyDeleteAccountFailure,
+  sessionTooOldForAccountDeletion,
+  useDeleteAccount,
+} from './use-delete-account'
 
 const mockWrite = jest.fn()
 const mockBlockAccess = jest.fn()
@@ -80,6 +84,31 @@ describe('useDeleteAccount', () => {
     await hook.unmount(); client.clear()
   })
 
+  it('forwards a trimmed TOTP code to the guarded write and releases the latch after a step-up refusal', async () => {
+    const client = new QueryClient({ defaultOptions: { mutations: { retry: 0 } } })
+    mockWrite
+      .mockRejectedValueOnce(new ApiError('http', 403, { serverCode: 'totp_required' }))
+      .mockImplementationOnce(async (_endpoint, options) => {
+        options.commit(undefined)
+        return undefined
+      })
+    const hook = await renderHook(() => useDeleteAccount(), { wrapper: wrap(client) })
+
+    await act(async () => {
+      await expect(hook.result.current.mutateAsync()).rejects.toMatchObject({ serverCode: 'totp_required' })
+    })
+    await act(async () => {
+      await expect(hook.result.current.mutateAsync({ totpCode: ' 654321 ' })).resolves.toBeUndefined()
+    })
+
+    expect(mockWrite).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ method: 'DELETE', path: '/v1/user/me' }),
+      expect.objectContaining({ commit: expect.any(Function), totpCode: '654321' }),
+    )
+    await hook.unmount(); client.clear()
+  })
+
   it('classifies uncertainty conservatively and server restrictions as definitive', () => {
     expect(classifyDeleteAccountFailure(new ApiError('network'))).toBe('unknown')
     expect(classifyDeleteAccountFailure(new ApiError('invalid-response'))).toBe('unknown')
@@ -89,7 +118,20 @@ describe('useDeleteAccount', () => {
     expect(classifyDeleteAccountFailure(new ApiError('demo-forbidden', 403))).toBe('demo')
     expect(classifyDeleteAccountFailure(new ApiError('auth-session', 401))).toBe('access')
     expect(classifyDeleteAccountFailure(new ApiError('http', 401))).toBe('access')
+    expect(classifyDeleteAccountFailure(new ApiError('http', 403))).toBe('access')
+    expect(classifyDeleteAccountFailure(new ApiError('http', 403, { serverCode: 'session_not_fresh' }))).toBe('session-not-fresh')
+    expect(classifyDeleteAccountFailure(new ApiError('http', 403, { serverCode: 'totp_required' }))).toBe('totp-required')
+    expect(classifyDeleteAccountFailure(new ApiError('http', 403, { serverCode: 'invalid_totp' }))).toBe('invalid-totp')
+    expect(classifyDeleteAccountFailure(new ApiError('http', 429))).toBe('rate-limited')
     expect(classifyDeleteAccountFailure(new ApiError('mfa-required', 401))).toBe('mfa')
     expect(classifyDeleteAccountFailure(new Error('boom'))).toBe('unknown')
+  })
+
+  it('treats unknown timestamps as fresh and sessions older than 23 hours as stale', () => {
+    const now = Date.parse('2026-12-02T20:00:00.000Z')
+    expect(sessionTooOldForAccountDeletion(null, now)).toBe(false)
+    expect(sessionTooOldForAccountDeletion('not-a-date', now)).toBe(false)
+    expect(sessionTooOldForAccountDeletion('2026-12-02T10:00:00.000Z', now)).toBe(false)
+    expect(sessionTooOldForAccountDeletion('2026-12-01T20:00:00.000Z', now)).toBe(true)
   })
 })

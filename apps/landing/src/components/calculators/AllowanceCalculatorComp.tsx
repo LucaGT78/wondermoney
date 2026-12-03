@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
 import {
   ALLOWANCE_EXAMPLE,
   ALLOWANCE_YEAR,
   HOLIDAY_ALLOWANCE_EXAMPLE,
   computeAllowance,
+  computeAllowancePair,
   type AllowanceKind,
   type AllowancePaymentMode,
 } from "@/lib/calculators/allowance";
@@ -21,13 +23,17 @@ import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { FieldMessage } from "@/components/ui/fieldMessage";
+import { DateField } from "@/components/ui/dateField";
+import { SelectField } from "@/components/ui/selectField";
 
 // Labels shared with the net salary page live under tools.netSalary; the rest under tools.allowance.
 const a = (key: string) => `tools.allowance.${key}`;
 const n = (key: string) => `tools.netSalary.${key}`;
+// Each allowance keeps its own page namespace; the annual view's copy lives in the namespace of
+// the page that shows it.
+const allowance = (kind: AllowanceKind, key: string) => `tools.${kind}Allowance.${key}`;
+/** The two allowances in the order they fall in the year. */
+const ALLOWANCE_ORDER: ReadonlyArray<AllowanceKind> = ["holiday", "christmas"];
 const TOOL_BY_KIND = { christmas: "christmas_allowance", holiday: "holiday_allowance" } as const;
 
 export default function AllowanceCalculatorComp({ locale, kind }: { locale: Lang; kind: AllowanceKind }) {
@@ -35,32 +41,6 @@ export default function AllowanceCalculatorComp({ locale, kind }: { locale: Lang
     <ReactTranslationsProvider locale={locale}>
       <AllowanceCalculator kind={kind} />
     </ReactTranslationsProvider>
-  );
-}
-
-function SelectField<T extends string>({
-  id, label, value, options, onChange, help,
-}: {
-  id: string;
-  label: string;
-  value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
-  onChange: (value: T) => void;
-  help?: string;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</label>
-      <Select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value as T)}
-        aria-describedby={help ? `${id}-help` : undefined}
-      >
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </Select>
-      {help && <FieldMessage id={`${id}-help`}>{help}</FieldMessage>}
-    </div>
   );
 }
 
@@ -84,6 +64,12 @@ function AllowanceCalculator({ kind }: { kind: AllowanceKind }) {
   const money = (cents: number) => formatMoney(locale, cents / 100, { decimals: 2 });
   const update = <K extends keyof typeof input>(key: K, value: (typeof input)[K]) =>
     setInput((current) => ({ ...current, [key]: value }));
+  // The same inputs, both allowances: the annual view adds the two single-allowance results up.
+  const annualCalculation = computeAllowancePair(input);
+  const annual = annualCalculation.ok ? annualCalculation.result : null;
+  const monthlyLabel = annual?.monthlyFromTwelfths
+    ? t(a("result.netTwelfth"))
+    : t(allowance(kind, "annual.monthlyLumpSum"));
   const err = (field: keyof typeof errors, params?: Record<string, string>) => {
     const code = errors[field];
     if (!code) return undefined;
@@ -139,22 +125,14 @@ function AllowanceCalculator({ kind }: { kind: AllowanceKind }) {
           onChange={(value) => update("mode", value)}
           help={t(a("help.mode"))}
         />
-        <div className="space-y-1.5">
-          <label htmlFor={`${kind}Allowance-start`} className="block text-sm font-medium text-foreground">
-            {t(a("fields.startDate"))}
-          </label>
-          <Input
-            id={`${kind}Allowance-start`}
-            type="date"
-            value={input.startDate}
-            onChange={(event) => update("startDate", event.currentTarget.value)}
-            aria-invalid={startDateError ? true : undefined}
-            aria-describedby={`${kind}Allowance-start-help`}
-          />
-          <FieldMessage id={`${kind}Allowance-start-help`} tone={startDateError ? "error" : "help"}>
-            {startDateError ?? t(a(`help.startDate.${kind}`), { year: String(ALLOWANCE_YEAR) })}
-          </FieldMessage>
-        </div>
+        <DateField
+          id={`${kind}Allowance-start`}
+          label={t(a("fields.startDate"))}
+          value={input.startDate}
+          onChange={(value) => update("startDate", value)}
+          error={startDateError}
+          help={t(a(`help.startDate.${kind}`), { year: String(ALLOWANCE_YEAR) })}
+        />
       </div>
       <div className="space-y-5 rounded-card border border-border bg-background p-6 lg:sticky lg:top-24">
         <div aria-live="polite">
@@ -197,6 +175,34 @@ function AllowanceCalculator({ kind }: { kind: AllowanceKind }) {
             )}
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(n("result.notFinalTax"))}</p>
           </>
+        )}
+        {annual && (
+          <div className="border-t border-border pt-5" id={`${kind}Allowance-annual`}>
+            <h2 className="mb-2 text-lg font-semibold">{t(allowance(kind, "annual.title"))}</h2>
+            <p className="mb-3 text-sm text-muted-foreground">{t(allowance(kind, "annual.intro"))}</p>
+            <CalculatorResult
+              items={[
+                // In the order they fall in the year, whichever page shows the pair.
+                ...ALLOWANCE_ORDER.map((each) => ({
+                  label: t(allowance(each, "shortName")),
+                  value: money(annual[each].total.netCents),
+                  id: `${kind}Allowance-annual-${each}`,
+                })),
+                {
+                  label: t(allowance(kind, "annual.combined")),
+                  value: money(annual.combined.netCents),
+                  highlight: true,
+                  id: `${kind}Allowance-annual-total`,
+                },
+                { label: monthlyLabel, value: money(annual.monthlyCents), id: `${kind}Allowance-annual-monthly` },
+              ]}
+            />
+            <p className="mt-2 text-sm text-muted-foreground">{t(allowance(kind, "annual.monthlyHelp"))}</p>
+            <p className="mt-2 rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(allowance(kind, "annual.reconcileNote"))}</p>
+          </div>
+        )}
+        {result && (
+          <CalculatorNextSteps routeId={kind === "christmas" ? "toolChristmasAllowance" : "toolHolidayAllowance"} />
         )}
       </div>
     </CalculatorLayout>

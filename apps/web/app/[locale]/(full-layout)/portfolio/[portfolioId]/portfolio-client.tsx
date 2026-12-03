@@ -31,6 +31,8 @@ import { Button } from "@/components/ui/button";
 import { ObjectHeader } from "@/components/ui/ObjectHeader";
 import { Spinner } from "@/components/ui/Spinner";
 import { ToolbarAction } from "@/components/ui/ToolbarAction";
+import { useRouter } from "@/i18n/navigation";
+import useDeletePortfolio from "@/lib/api/portfolio/useDeletePortfolio";
 import useDividendIncome from "@/lib/api/portfolio/useDividendIncome";
 import type { GetPortfolioResponse } from "@/lib/api/portfolio/usePortfolio";
 import usePortfolio from "@/lib/api/portfolio/usePortfolio";
@@ -42,6 +44,7 @@ import {
 import usePortfolioHistoryStatus from "@/lib/api/portfolio/usePortfolioHistoryStatus";
 import usePortfolioHoldings from "@/lib/api/portfolio/usePortfolioHoldings";
 import useUpdatePortfolio from "@/lib/api/portfolio/useUpdatePortfolio";
+import { useIsHouseholdViewer } from "@/lib/household/useIsHouseholdViewer";
 import { getPortfolioImportTransactionsHref } from "@/lib/portfolio/portfolio-modal-transition";
 import { serverSeed } from "@/lib/query/server-seed";
 import { invalidatePortfolioDetail } from "@/lib/utils/queryInvalidation";
@@ -60,6 +63,8 @@ export default function PortfolioClient({
   const t = useTranslations();
   const locale = useLocale();
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const isHouseholdViewer = useIsHouseholdViewer();
   const [period, setPeriod] = useState<Period>("YTD");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isTargetEditorOpen, setIsTargetEditorOpen] = useState(false);
@@ -80,6 +85,7 @@ export default function PortfolioClient({
   const { data: allocationData } = usePortfolioAllocation(portfolioId);
 
   const updatePortfolio = useUpdatePortfolio();
+  const deletePortfolio = useDeletePortfolio();
 
   const handleApplyPreset = async (targets: Record<string, number>) => {
     try {
@@ -179,6 +185,15 @@ export default function PortfolioClient({
         isOpen={isSettingsOpen}
         closeModal={() => setIsSettingsOpen(false)}
         portfolio={portfolioData.portfolio}
+        deleting={deletePortfolio.isPending}
+        onDelete={
+          isHouseholdViewer
+            ? undefined
+            : async () => {
+                await deletePortfolio.mutateAsync(portfolioId);
+                router.replace("/portfolio");
+              }
+        }
       />
 
       <PortfolioTransactionImportModal

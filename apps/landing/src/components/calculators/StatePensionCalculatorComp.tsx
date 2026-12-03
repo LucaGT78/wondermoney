@@ -4,12 +4,19 @@ import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
 import {
   NORMAL_AGE_2026_MONTHS,
+  PENSION_HORIZON_AGE_MONTHS,
   SUSTAINABILITY_FACTOR_2026_BP,
+  STATE_PENSION_COMPARISON_EXAMPLE,
   STATE_PENSION_EXAMPLE,
   STATE_PENSION_LIMITS,
   STATE_PENSION_SOURCES,
+  compareStatePension,
   computeStatePension,
+  type StatePensionComparison,
+  type StatePensionComparisonDate,
+  type StatePensionComparisonErrors,
   type StatePensionInput,
+  type StatePensionScenario,
 } from "@/lib/calculators/statePension";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
@@ -31,18 +38,24 @@ export default function StatePensionCalculatorComp({ locale }: { locale: Lang })
 function StatePensionCalculator() {
   const { t, locale } = useTranslations();
   const [input, setInput] = useState<StatePensionInput>(STATE_PENSION_EXAMPLE);
+  const [compare, setCompare] = useState<StatePensionComparisonDate>(STATE_PENSION_COMPARISON_EXAMPLE);
   const used = useRef(false);
   const calculation = computeStatePension(input);
   const valid = calculation.ok;
   const errors = calculation.ok ? {} : calculation.errors;
   const result = calculation.ok ? calculation.result : null;
+  const comparisonOutcome = valid ? compareStatePension(input, compare) : null;
+  const comparison = comparisonOutcome?.ok ? comparisonOutcome.result : null;
+  const compareErrors: StatePensionComparisonErrors =
+    comparisonOutcome && !comparisonOutcome.ok ? comparisonOutcome.errors : {};
 
   useEffect(() => {
-    if (input === STATE_PENSION_EXAMPLE || !valid || used.current) return;
+    const atExample = input === STATE_PENSION_EXAMPLE && compare === STATE_PENSION_COMPARISON_EXAMPLE;
+    if (atExample || !valid || used.current) return;
     used.current = true;
     // Metadata only: never the salary, the years, the age or the result.
     pushGtmEvent({ event: "tool_used", tool: "state_pension", page_type: getPageType() });
-  }, [input, valid]);
+  }, [input, compare, valid]);
 
   const money = (cents: number) => formatMoney(locale, cents / 100, { decimals: 2 });
   const percent = (bp: number, digits = 2) =>
@@ -51,10 +64,17 @@ function StatePensionCalculator() {
     setInput((current) => ({ ...current, [key]: value }));
   const err = (field: keyof typeof errors, params?: Record<string, string>) =>
     errors[field] ? t(k(`errors.${errors[field]}`), params) : undefined;
+  const compareErr = (field: keyof StatePensionComparisonErrors, params?: Record<string, string>) => {
+    const code = compareErrors[field];
+    if (!code) return undefined;
+    // A date the career cannot reach has its own message: the years are the form's, not the field's.
+    if (code === "tooLongForAge") return t(k("compare.unreachable"), { years: String(input.years) });
+    return t(k(`errors.${code}`), params);
+  };
   const l = STATE_PENSION_LIMITS;
-  const normalAge = t(k("ageValue"), {
-    years: String(Math.floor(NORMAL_AGE_2026_MONTHS / 12)), months: String(NORMAL_AGE_2026_MONTHS % 12),
-  });
+  const ageLabel = (months: number) =>
+    t(k("ageValue"), { years: String(Math.floor(months / 12)), months: String(months % 12) });
+  const normalAge = ageLabel(NORMAL_AGE_2026_MONTHS);
 
   const adjustmentText = (() => {
     if (!result) return "";
@@ -118,6 +138,27 @@ function StatePensionCalculator() {
           max={11}
           error={err("ageMonths", { min: "0", max: input.ageYears === 70 ? "0" : "11" })}
         />
+        <div className="space-y-5 border-t border-border pt-5">
+          <CalculatorInput
+            id="state-pension-compare-years"
+            label={t(k("compare.fieldYears"))}
+            value={compare.ageYears}
+            onChange={(value) => setCompare((current) => ({ ...current, ageYears: value }))}
+            min={60}
+            max={70}
+            helpText={t(k("compare.help"), { normal: normalAge })}
+            error={compareErr("compareAgeYears", { min: "60", max: "70" })}
+          />
+          <CalculatorInput
+            id="state-pension-compare-months"
+            label={t(k("compare.fieldMonths"))}
+            value={compare.ageMonths}
+            onChange={(value) => setCompare((current) => ({ ...current, ageMonths: value }))}
+            min={0}
+            max={11}
+            error={compareErr("compareAgeMonths", { min: "0", max: compare.ageYears === 70 ? "0" : "11" })}
+          />
+        </div>
       </div>
       <div className="space-y-5 rounded-card border border-border bg-background p-6 lg:sticky lg:top-24">
         <div aria-live="polite" aria-atomic="true">
@@ -160,6 +201,7 @@ function StatePensionCalculator() {
             <p className="text-sm text-muted-foreground">
               {result.gapCents > 0 ? t(k("result.gapSome"), { gap: money(result.gapCents) }) : t(k("result.gapNone"))}
             </p>
+            {comparison && <Comparison comparison={comparison} />}
           </>
         )}
         <p className="text-sm text-muted-foreground">
@@ -175,5 +217,110 @@ function StatePensionCalculator() {
         </p>
       </div>
     </CalculatorLayout>
+  );
+}
+
+/**
+ * The two retirement dates side by side: the date in the form and the one compared against it,
+ * on the same salary and the same years of contributions, with the monthly pension, the pension
+ * received by the horizon age and the age at which the later date has paid out more in total.
+ */
+function Comparison({ comparison }: { comparison: StatePensionComparison }) {
+  const { t, locale } = useTranslations();
+  const money = (cents: number) => formatMoney(locale, cents / 100, { decimals: 2 });
+  const ageLabel = (months: number) =>
+    t(k("ageValue"), { years: String(Math.floor(months / 12)), months: String(months % 12) });
+  const horizonYears = String(PENSION_HORIZON_AGE_MONTHS / 12);
+
+  const { entered, alternative, earlier, breakEvenAgeMonths, ahead } = comparison;
+  const sameDate = earlier === null;
+  const difference = Math.abs(entered.cumulativeCents - alternative.cumulativeCents);
+
+  let outcomeText: string;
+  if (sameDate) outcomeText = t(k("compare.sameDate"));
+  else if (breakEvenAgeMonths !== null) {
+    outcomeText = t(k("compare.breakEven"), {
+      years: String(Math.floor(breakEvenAgeMonths / 12)),
+      months: String(breakEvenAgeMonths % 12),
+    });
+  } else {
+    outcomeText = t(k("compare.noBreakEven"), { age: horizonYears });
+  }
+
+  const totalsText =
+    ahead === "tie"
+      ? t(k("compare.aheadTie"), { age: horizonYears })
+      : t(k(ahead === earlier ? "compare.aheadEarlier" : "compare.aheadLater"), {
+          age: horizonYears,
+          more: money(difference),
+        });
+
+  return (
+    <section className="space-y-3 border-t border-border pt-4" aria-labelledby="state-pension-compare">
+      <h2 id="state-pension-compare" className="text-sm font-medium text-foreground">
+        {t(k("compare.title"))}
+      </h2>
+      <p className="text-sm text-muted-foreground">{t(k("compare.intro"))}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <ScenarioCard
+          id="state-pension-compare-entered"
+          title={t(k("compare.yourDate"))}
+          age={ageLabel(entered.ageInMonths)}
+          scenario={entered}
+          money={money}
+        />
+        <ScenarioCard
+          id="state-pension-compare-alternative"
+          title={t(k("compare.otherDate"))}
+          age={ageLabel(alternative.ageInMonths)}
+          scenario={alternative}
+          money={money}
+        />
+      </div>
+      <p className="text-sm text-foreground">{outcomeText}</p>
+      {!sameDate && <p className="text-sm text-muted-foreground">{totalsText}</p>}
+    </section>
+  );
+}
+
+function ScenarioCard({
+  id,
+  title,
+  age,
+  scenario,
+  money,
+}: {
+  id: string;
+  title: string;
+  age: string;
+  scenario: StatePensionScenario;
+  money: (cents: number) => string;
+}) {
+  const { t } = useTranslations();
+  const horizonYears = String(PENSION_HORIZON_AGE_MONTHS / 12);
+
+  return (
+    <div className="rounded-md border border-border p-4">
+      <p className="text-sm font-medium text-foreground">{title}</p>
+      <p className="text-sm text-muted-foreground">{age}</p>
+      <p className="mt-3 text-xs text-muted-foreground">{t(k("result.monthly"))}</p>
+      <p id={id} className="mt-1 font-mono text-xl font-semibold leading-tight tracking-tight text-primary">
+        {money(scenario.result.monthlyCents)}
+      </p>
+      <dl className="mt-3 space-y-1.5 border-t border-border pt-3 text-sm">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <dt className="text-ink-2">{t(k("compare.net"))}</dt>
+          <dd className="ml-auto text-right font-mono font-medium text-foreground">
+            {money(scenario.result.netPensionCents)}
+          </dd>
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <dt className="text-ink-2">{t(k("compare.cumulative"), { age: horizonYears })}</dt>
+          <dd className="ml-auto text-right font-mono font-medium text-foreground">
+            {money(scenario.cumulativeCents)}
+          </dd>
+        </div>
+      </dl>
+    </div>
   );
 }

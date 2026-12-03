@@ -42,6 +42,8 @@ describe('csvEscape', () => {
       expect(csvEscape('@SUM(A1)')).toBe("'@SUM(A1)");
       expect(csvEscape('\tcmd')).toBe("'\tcmd");
       expect(csvEscape('\rcmd')).toBe('"\'\rcmd"');
+      expect(csvEscape(' =1+1')).toBe("' =1+1");
+      expect(csvEscape('\n=1+1')).toBe('"\'\n=1+1"');
     });
 
     it('guards the payload before RFC 4180 quoting, so both protections apply', () => {

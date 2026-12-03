@@ -1,7 +1,6 @@
 ---
 import "@/styles/globals.css";
 import ContentLayout from "@/layouts/ContentLayout.astro";
-import { SAVINGS_GUIDE_RELATED_ROUTE_IDS } from "@/content/savingsGuide";
 import CompoundInterestCalculatorComp from "@/components/calculators/CompoundInterestCalculatorComp";
 import CompoundInterestGuide from "@/components/calculators/CompoundInterestGuide.astro";
 import NetWorthCalculatorComp from "@/components/calculators/NetWorthCalculatorComp";
@@ -21,6 +20,8 @@ import HouseholdBudgetCalculatorComp from "@/components/calculators/HouseholdBud
 import HouseholdBudgetGuide from "@/components/calculators/HouseholdBudgetGuide.astro";
 import SavingsGoalCalculatorComp from "@/components/calculators/SavingsGoalCalculatorComp";
 import SavingsGoalGuide from "@/components/calculators/SavingsGoalGuide.astro";
+import DividendIncomeCalculatorComp from "@/components/calculators/DividendIncomeCalculatorComp";
+import DividendIncomeGuide from "@/components/calculators/DividendIncomeGuide.astro";
 import TermDepositCalculatorComp from "@/components/calculators/TermDepositCalculatorComp";
 import TermDepositGuide from "@/components/calculators/TermDepositGuide.astro";
 import EarlyRepaymentCalculatorComp from "@/components/calculators/EarlyRepaymentCalculatorComp";
@@ -36,11 +37,15 @@ import RateRevisionGuide from "@/components/calculators/RateRevisionGuide.astro"
 import PersonalLoanCalculatorComp from "@/components/calculators/PersonalLoanCalculatorComp";
 import CarLoanCalculatorComp from "@/components/calculators/CarLoanCalculatorComp";
 import CarLoanGuide from "@/components/calculators/CarLoanGuide.astro";
+import ElectricVsFuelCalculatorComp from "@/components/calculators/ElectricVsFuelCalculatorComp";
+import ElectricVsFuelGuide from "@/components/calculators/ElectricVsFuelGuide.astro";
 import PersonalLoanGuide from "@/components/calculators/PersonalLoanGuide.astro";
 import InflationCalculatorComp from "@/components/calculators/InflationCalculatorComp";
 import InflationGuide from "@/components/calculators/InflationGuide.astro";
 import SavingsCertificatesCalculatorComp from "@/components/calculators/SavingsCertificatesCalculatorComp";
 import SavingsCertificatesGuide from "@/components/calculators/SavingsCertificatesGuide.astro";
+import TreasuryBondsCalculatorComp from "@/components/calculators/TreasuryBondsCalculatorComp";
+import TreasuryBondsGuide from "@/components/calculators/TreasuryBondsGuide.astro";
 import PropertyTaxCalculatorComp from "@/components/calculators/PropertyTaxCalculatorComp";
 import PropertyTaxGuide from "@/components/calculators/PropertyTaxGuide.astro";
 import VehicleTaxCalculatorComp from "@/components/calculators/VehicleTaxCalculatorComp";
@@ -95,13 +100,26 @@ import RentUpdateCalculatorComp from "@/components/calculators/RentUpdateCalcula
 import RentUpdateGuide from "@/components/calculators/RentUpdateGuide.astro";
 import InvestmentTaxCalculatorComp from "@/components/calculators/InvestmentTaxCalculatorComp";
 import InvestmentTaxGuide from "@/components/calculators/InvestmentTaxGuide.astro";
+import CryptoTaxCalculatorComp from "@/components/calculators/CryptoTaxCalculatorComp";
+import CryptoTaxGuide from "@/components/calculators/CryptoTaxGuide.astro";
+import ChildcareCalculatorComp from "@/components/calculators/ChildcareCalculatorComp";
+import ChildcareGuide from "@/components/calculators/ChildcareGuide.astro";
+import FamilyAllowanceCalculatorComp from "@/components/calculators/FamilyAllowanceCalculatorComp";
+import FamilyAllowanceGuide from "@/components/calculators/FamilyAllowanceGuide.astro";
+import RecibosVerdesCalculatorComp from "@/components/calculators/RecibosVerdesCalculatorComp";
+import RecibosVerdesGuide from "@/components/calculators/RecibosVerdesGuide.astro";
+import ParentalLeaveCalculatorComp from "@/components/calculators/ParentalLeaveCalculatorComp";
+import ParentalLeaveGuide from "@/components/calculators/ParentalLeaveGuide.astro";
+import Porta65CalculatorComp from "@/components/calculators/Porta65CalculatorComp";
+import Porta65Guide from "@/components/calculators/Porta65Guide.astro";
 import ArticleHero from "@/components/shared/ArticleHero.astro";
 import CTABanner from "@/components/shared/CTABanner";
 import FigureCards from "@/components/shared/FigureCards.astro";
 import FinancialDisclaimer from "@/components/shared/FinancialDisclaimer";
 import type { OutlineEntry } from "@/lib/articleOutline";
-import type { FigureCard } from "@/lib/figureCards";
-import { figureForTool, PAGE_FIGURES } from "@/lib/hairline/articleFigures";
+import { appPortfolioUrl } from "@/lib/appLinks";
+import { toolRelatedCards } from "@/lib/figureCards";
+import { figureForTool } from "@/lib/hairline/articleFigures";
 import { buildAlternateLinks, toLocalizedPath, type Lang } from "@/lib/routes";
 import { getToolCatalogEntry } from "@/lib/toolsCatalog";
 import { ogImageFor, toolOgCard } from "@/lib/og/ogImages";
@@ -117,7 +135,7 @@ interface Props {
 const { locale, routeId } = Astro.props;
 const t = getTranslations(locale);
 
-const { key, related } = getToolCatalogEntry(routeId);
+const { key } = getToolCatalogEntry(routeId);
 
 // Tools whose closing call to action names their own next step in the app.
 const nextStepCtaByRouteId: Partial<
@@ -150,6 +168,12 @@ const nextStepCtaByRouteId: Partial<
     description: t("tools.savingsGoal.nextStepDescription"),
     ctaText: t("tools.savingsGoal.nextStepCta"),
   },
+  toolDividendIncome: {
+    headline: t("tools.dividendIncome.nextStepHeadline"),
+    description: t("tools.dividendIncome.nextStepDescription"),
+    ctaText: t("tools.dividendIncome.nextStepCta"),
+    ctaHref: toLocalizedPath("featurePortfolio", locale),
+  },
   toolTermDeposit: {
     headline: t("tools.termDeposit.ctaHeadline"),
     description: t("tools.termDeposit.ctaDescription"),
@@ -175,6 +199,7 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.investmentReturn.projection.ctaHeadline"),
     description: t("tools.investmentReturn.projection.ctaDescription"),
     ctaText: t("tools.investmentReturn.projection.ctaText"),
+    ctaHref: appPortfolioUrl(locale),
   },
   toolInvestorProfile: {
     headline: t("tools.investorProfile.nextStepHeadline"),
@@ -193,6 +218,11 @@ const nextStepCtaByRouteId: Partial<
     description: t("tools.investmentTax.nextStepDescription"),
     ctaText: t("tools.investmentTax.nextStepCta"),
     ctaHref: toLocalizedPath("featurePortfolio", locale),
+  },
+  toolCryptoTax: {
+    headline: t("tools.cryptoTax.nextStepHeadline"),
+    description: t("tools.cryptoTax.nextStepDescription"),
+    ctaText: t("tools.cryptoTax.nextStepCta"),
   },
   toolRateRevision: {
     headline: t("tools.rateRevision.nextStepHeadline"),
@@ -214,6 +244,12 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.savingsCertificates.nextStepHeadline"),
     description: t("tools.savingsCertificates.nextStepDescription"),
     ctaText: t("tools.savingsCertificates.nextStepCta"),
+  },
+  toolTreasuryBonds: {
+    headline: t("tools.treasuryBonds.nextStepHeadline"),
+    description: t("tools.treasuryBonds.nextStepDescription"),
+    ctaText: t("tools.treasuryBonds.nextStepCta"),
+    ctaHref: appPortfolioUrl(locale),
   },
   toolPropertyTax: {
     headline: t("tools.propertyTax.nextStepHeadline"),
@@ -362,32 +398,44 @@ const nextStepCtaByRouteId: Partial<
     ctaText: t("tools.rentUpdate.nextStepCta"),
     ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
   },
+  toolRecibosVerdes: {
+    headline: t("tools.recibosVerdes.nextStepHeadline"),
+    description: t("tools.recibosVerdes.nextStepDescription"),
+    ctaText: t("tools.recibosVerdes.nextStepCta"),
+  },
+  toolChildcare: {
+    headline: t("tools.childcare.nextStepHeadline"),
+    description: t("tools.childcare.nextStepDescription"),
+    ctaText: t("tools.childcare.nextStepCta"),
+    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+
+  },
+  toolParentalLeave: {
+    headline: t("tools.parentalLeave.nextStepHeadline"),
+    description: t("tools.parentalLeave.nextStepDescription"),
+    ctaText: t("tools.parentalLeave.nextStepCta"),
+    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+
+  },
+  toolPorta65: {
+    headline: t("tools.porta65.nextStepHeadline"),
+    description: t("tools.porta65.nextStepDescription"),
+    ctaText: t("tools.porta65.nextStepCta"),
+    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+
+  },
+  toolFamilyAllowance: {
+    headline: t("tools.familyAllowance.nextStepHeadline"),
+    description: t("tools.familyAllowance.nextStepDescription"),
+    ctaText: t("tools.familyAllowance.nextStepCta"),
+    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+
+  },
 };
 
 const calculatorLabel = t("global.relatedContent.calculator");
 const guideLabel = t("global.relatedContent.guide");
-
-const relatedCards: FigureCard[] = related.map((relatedRouteId) => {
-  const relatedKey = getToolCatalogEntry(relatedRouteId).key;
-
-  return {
-    title: t(`tools.${relatedKey}.title`),
-    description: t(`tools.${relatedKey}.description`),
-    href: toLocalizedPath(relatedRouteId, locale),
-    figure: figureForTool(relatedRouteId),
-    kind: calculatorLabel,
-  };
-});
-
-if ((SAVINGS_GUIDE_RELATED_ROUTE_IDS as readonly string[]).includes(routeId)) {
-  relatedCards.push({
-    title: t("savingsGuide.title"),
-    description: t("savingsGuide.hubDescription"),
-    href: toLocalizedPath("pageSavingsGuide", locale),
-    figure: PAGE_FIGURES.pageSavingsGuide,
-    kind: guideLabel,
-  });
-}
+const relatedCards = toolRelatedCards(routeId, locale, t);
 
 // Every calculator but these two has a guide under it; the hero's chips jump to both.
 const toolsWithoutGuide: readonly ToolRouteId[] = ["toolNetWorth", "toolSavingsRate"];
@@ -458,6 +506,7 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolMortgage" && <MortgageCalculatorComp locale={locale} client:load />}
         {routeId === "toolHouseholdBudget" && <HouseholdBudgetCalculatorComp locale={locale} client:load />}
         {routeId === "toolSavingsGoal" && <SavingsGoalCalculatorComp locale={locale} client:load />}
+        {routeId === "toolDividendIncome" && <DividendIncomeCalculatorComp locale={locale} client:load />}
         {routeId === "toolTermDeposit" && <TermDepositCalculatorComp locale={locale} client:load />}
         {routeId === "toolEarlyRepayment" && <EarlyRepaymentCalculatorComp locale={locale} client:load />}
         {routeId === "toolMortgageTransfer" && (
@@ -469,10 +518,12 @@ const schema = await buildToolStructuredData(routeId, locale);
         )}
         {routeId === "toolRateRevision" && <RateRevisionCalculatorComp locale={locale} client:load />}
         {routeId === "toolCarLoan" && <CarLoanCalculatorComp locale={locale} client:load />}
+        {routeId === "toolElectricVsFuel" && <ElectricVsFuelCalculatorComp locale={locale} client:load />}
         {routeId === "toolInflation" && <InflationCalculatorComp locale={locale} client:load />}
         {routeId === "toolSavingsCertificates" && (
           <SavingsCertificatesCalculatorComp locale={locale} client:load />
         )}
+        {routeId === "toolTreasuryBonds" && <TreasuryBondsCalculatorComp locale={locale} client:load />}
         {routeId === "toolPurchaseTaxes" && <PurchaseTaxesCalculatorComp locale={locale} client:load />}
         {routeId === "toolYouthMortgage" && <YouthMortgageCalculatorComp locale={locale} client:load />}
         {routeId === "toolNetSalary" && <NetSalaryCalculatorComp locale={locale} client:load />}
@@ -497,11 +548,17 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolBrokerFees" && <BrokerFeesComp locale={locale} client:load />}
         {routeId === "toolPprComparison" && <PprComparisonComp locale={locale} client:load />}
         {routeId === "toolInvestmentTax" && <InvestmentTaxCalculatorComp locale={locale} client:load />}
+        {routeId === "toolCryptoTax" && <CryptoTaxCalculatorComp locale={locale} client:load />}
         {routeId === "toolElectricityIndex" && <ElectricityIndexComp locale={locale} client:load />}
         {routeId === "toolElectricityTariffComparison" && <ElectricityTariffComparisonComp locale={locale} client:load />}
         {routeId === "toolFuelPrices" && <FuelPricesComp locale={locale} client:load />}
         {routeId === "toolGoldPrice" && <GoldPriceComp locale={locale} client:load />}
         {routeId === "toolRentUpdate" && <RentUpdateCalculatorComp locale={locale} client:load />}
+        {routeId === "toolChildcare" && <ChildcareCalculatorComp locale={locale} client:load />}
+        {routeId === "toolRecibosVerdes" && <RecibosVerdesCalculatorComp locale={locale} client:load />}
+        {routeId === "toolParentalLeave" && <ParentalLeaveCalculatorComp locale={locale} client:load />}
+        {routeId === "toolPorta65" && <Porta65CalculatorComp locale={locale} client:load />}
+        {routeId === "toolFamilyAllowance" && <FamilyAllowanceCalculatorComp locale={locale} client:load />}
       </div>
 
       {hasGuide && (
@@ -514,6 +571,7 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolMortgage" && <MortgageCalculatorGuide locale={locale} />}
           {routeId === "toolHouseholdBudget" && <HouseholdBudgetGuide locale={locale} />}
           {routeId === "toolSavingsGoal" && <SavingsGoalGuide locale={locale} />}
+          {routeId === "toolDividendIncome" && <DividendIncomeGuide locale={locale} />}
           {routeId === "toolTermDeposit" && <TermDepositGuide locale={locale} />}
           {routeId === "toolEarlyRepayment" && <EarlyRepaymentGuide locale={locale} />}
           {routeId === "toolMortgageTransfer" && <MortgageTransferGuide locale={locale} />}
@@ -521,8 +579,10 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolBorrowingCapacity" && <BorrowingCapacityGuide locale={locale} />}
           {routeId === "toolRateRevision" && <RateRevisionGuide locale={locale} />}
           {routeId === "toolCarLoan" && <CarLoanGuide locale={locale} />}
+          {routeId === "toolElectricVsFuel" && <ElectricVsFuelGuide locale={locale} />}
           {routeId === "toolInflation" && <InflationGuide locale={locale} />}
           {routeId === "toolSavingsCertificates" && <SavingsCertificatesGuide locale={locale} />}
+          {routeId === "toolTreasuryBonds" && <TreasuryBondsGuide locale={locale} />}
           {routeId === "toolPurchaseTaxes" && <PurchaseTaxesGuide locale={locale} />}
           {routeId === "toolYouthMortgage" && <YouthMortgageGuide locale={locale} />}
           {routeId === "toolNetSalary" && <NetSalaryGuide locale={locale} />}
@@ -547,11 +607,17 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolBrokerFees" && <BrokerFeesGuide locale={locale} />}
           {routeId === "toolPprComparison" && <PprComparisonGuide locale={locale} />}
           {routeId === "toolInvestmentTax" && <InvestmentTaxGuide locale={locale} />}
+          {routeId === "toolCryptoTax" && <CryptoTaxGuide locale={locale} />}
           {routeId === "toolElectricityIndex" && <ElectricityIndexGuide locale={locale} />}
           {routeId === "toolElectricityTariffComparison" && <ElectricityTariffComparisonGuide locale={locale} />}
           {routeId === "toolFuelPrices" && <FuelPricesGuide locale={locale} />}
           {routeId === "toolGoldPrice" && <GoldPriceGuide locale={locale} />}
           {routeId === "toolRentUpdate" && <RentUpdateGuide locale={locale} />}
+          {routeId === "toolChildcare" && <ChildcareGuide locale={locale} />}
+          {routeId === "toolRecibosVerdes" && <RecibosVerdesGuide locale={locale} />}
+          {routeId === "toolParentalLeave" && <ParentalLeaveGuide locale={locale} />}
+          {routeId === "toolPorta65" && <Porta65Guide locale={locale} />}
+          {routeId === "toolFamilyAllowance" && <FamilyAllowanceGuide locale={locale} />}
         </div>
       )}
 
@@ -566,7 +632,7 @@ const schema = await buildToolStructuredData(routeId, locale);
     <CTABanner locale={locale} variant="card" client:idle {...nextStepCtaByRouteId[routeId]} />
 
     {relatedCards.length > 0 && (
-      <section aria-labelledby="related-content" class="mt-16">
+      <section aria-labelledby="related-content" data-related-content class="mt-16">
         <h2 id="related-content" class="text-base font-semibold text-foreground">{t("global.relatedContent.title")}</h2>
         <FigureCards locale={locale} cards={relatedCards} class="mt-4" />
       </section>

@@ -1,0 +1,268 @@
+import { z } from "zod";
+
+import type { Category } from "@/lib/api/category/useCategories";
+import {
+  countsAsSpending,
+  getSelectableCategories,
+} from "@/lib/utils/categories";
+
+/**
+ * Contract for the cross-app handoff from `wonder.money` calculators into
+ * `app.wonder.money` budget and goal review screens.
+ *
+ * Mirrored by `apps/landing/src/lib/calculatorHandoff.ts`.
+ * Personal figures travel only through an HTTP POST body into a short-lived
+ * `HttpOnly; SameSite=Lax` cookie, never in query parameters, paths, or analytics.
+ */
+export const CALCULATOR_HANDOFF_COOKIE_NAME = "wm_calc_handoff";
+export const CALCULATOR_HANDOFF_MAX_AGE_SECONDS = 30 * 60;
+export const CALCULATOR_HANDOFF_MAX_PAYLOAD_BYTES = 4096;
+export const CALCULATOR_HANDOFF_VERSION = 1 as const;
+const MAX_HANDOFF_AMOUNT = 999_999_999;
+
+export const CALCULATOR_HANDOFF_TOOLS = [
+  "toolMortgage",
+  "toolPurchaseTaxes",
+  "toolRentUpdate",
+  "toolPropertyTax",
+  "toolIrsAnnual",
+] as const;
+
+export type CalculatorHandoffToolId = (typeof CALCULATOR_HANDOFF_TOOLS)[number];
+
+export const CALCULATOR_HANDOFF_RECURRENCIES = ["MONTHLY", "ANNUALLY"] as const;
+export type CalculatorHandoffRecurrency =
+  (typeof CALCULATOR_HANDOFF_RECURRENCIES)[number];
+
+export const CALCULATOR_HANDOFF_CATEGORIES = [
+  "MORTGAGE",
+  "RENT_AND_MAINTENANCE",
+  "INSURANCE",
+  "TAXES_AND_GOVERNMENT_FEES",
+  "HEALTH",
+  "EDUCATION",
+  "HOUSING",
+] as const;
+
+export type CalculatorHandoffCategoryKey =
+  (typeof CALCULATOR_HANDOFF_CATEGORIES)[number];
+
+export const CALCULATOR_HANDOFF_ITEM_KEYS = [
+  "mortgage_payment",
+  "mortgage_fees",
+  "monthly_rent",
+  "property_tax",
+  "irs_payable",
+  "irs_rent",
+  "irs_health",
+  "irs_education",
+] as const;
+
+export type CalculatorHandoffItemKey =
+  (typeof CALCULATOR_HANDOFF_ITEM_KEYS)[number];
+
+export const CALCULATOR_HANDOFF_GOAL_PRESETS = [
+  "home_purchase_cash",
+  "property_tax",
+  "irs_payable",
+  "irs_refund",
+] as const;
+
+export type CalculatorHandoffGoalPresetKey =
+  (typeof CALCULATOR_HANDOFF_GOAL_PRESETS)[number];
+
+export const CALCULATOR_HANDOFF_LOCALES = ["en", "pt", "es", "it"] as const;
+export type CalculatorHandoffLocale =
+  (typeof CALCULATOR_HANDOFF_LOCALES)[number];
+
+const positiveAmountSchema = z
+  .number()
+  .finite()
+  .positive()
+  .max(MAX_HANDOFF_AMOUNT)
+  .transform((value) => Math.round(value * 100) / 100);
+
+const currencySchema = z
+  .string()
+  .regex(/^[A-Z]{3}$/u)
+  .default("EUR");
+
+export const calculatorBudgetHandoffItemSchema = z.object({
+  id: z.enum(CALCULATOR_HANDOFF_ITEM_KEYS),
+  suggestedCategory: z.enum(CALCULATOR_HANDOFF_CATEGORIES),
+  amount: positiveAmountSchema,
+  recurrency: z.enum(CALCULATOR_HANDOFF_RECURRENCIES),
+});
+
+export const calculatorBudgetHandoffSchema = z.object({
+  version: z.literal(CALCULATOR_HANDOFF_VERSION),
+  source: z.enum(CALCULATOR_HANDOFF_TOOLS),
+  locale: z.enum(CALCULATOR_HANDOFF_LOCALES),
+  target: z.literal("budget"),
+  currency: currencySchema,
+  items: z.array(calculatorBudgetHandoffItemSchema).min(1).max(10),
+});
+
+export const calculatorGoalHandoffSchema = z.object({
+  version: z.literal(CALCULATOR_HANDOFF_VERSION),
+  source: z.enum(CALCULATOR_HANDOFF_TOOLS),
+  locale: z.enum(CALCULATOR_HANDOFF_LOCALES),
+  target: z.literal("goal"),
+  currency: currencySchema,
+  goal: z.object({
+    presetKey: z.enum(CALCULATOR_HANDOFF_GOAL_PRESETS),
+    targetAmount: positiveAmountSchema,
+    monthlyContributionTarget: positiveAmountSchema.optional(),
+  }),
+});
+
+export const calculatorHandoffSchema = z.discriminatedUnion("target", [
+  calculatorBudgetHandoffSchema,
+  calculatorGoalHandoffSchema,
+]);
+
+export type CalculatorBudgetHandoffItem = z.infer<
+  typeof calculatorBudgetHandoffItemSchema
+>;
+export type CalculatorBudgetHandoffPayload = z.infer<
+  typeof calculatorBudgetHandoffSchema
+>;
+export type CalculatorGoalHandoffPayload = z.infer<
+  typeof calculatorGoalHandoffSchema
+>;
+export type CalculatorHandoffPayload = z.infer<typeof calculatorHandoffSchema>;
+
+/** Validates an untrusted JSON object or JSON string into a typed handoff payload. */
+export function parseCalculatorHandoffPayload(
+  raw: unknown,
+): CalculatorHandoffPayload | null {
+  let candidate: unknown = raw;
+  if (typeof raw === "string") {
+    if (
+      raw.length === 0 ||
+      Buffer.byteLength(raw, "utf8") > CALCULATOR_HANDOFF_MAX_PAYLOAD_BYTES
+    ) {
+      return null;
+    }
+    try {
+      candidate = JSON.parse(raw);
+    } catch {
+      // no-excuse-ok: catch -- malformed untrusted input returns null
+      return null;
+    }
+  }
+  const parsed = calculatorHandoffSchema.safeParse(candidate);
+  return parsed.success ? parsed.data : null;
+}
+
+/** Encodes a validated handoff payload into a compact base64url cookie value. */
+export function encodeCalculatorHandoffCookie(
+  payload: CalculatorHandoffPayload,
+): string {
+  return Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+}
+
+/** Decodes and validates a cookie value back into a typed handoff payload. */
+export function decodeCalculatorHandoffCookie(
+  cookieValue: string | undefined | null,
+): CalculatorHandoffPayload | null {
+  if (!cookieValue || cookieValue.length > CALCULATOR_HANDOFF_MAX_PAYLOAD_BYTES * 2) {
+    return null;
+  }
+  try {
+    const decoded = Buffer.from(cookieValue, "base64url").toString("utf8");
+    return parseCalculatorHandoffPayload(decoded);
+  } catch {
+    // no-excuse-ok: catch -- corrupt or tampered cookie returns null
+    return null;
+  }
+}
+
+/**
+ * Clean, parameter-free destination path for the review screen.
+ * Never carries personal figures, categories, or query strings.
+ */
+export function calculatorHandoffDestinationPath(
+  payload: Pick<CalculatorHandoffPayload, "locale" | "target">,
+): string {
+  return payload.target === "budget"
+    ? `/${payload.locale}/budgets/from-calculator`
+    : `/${payload.locale}/goals/from-calculator`;
+}
+
+const CATEGORY_CANDIDATES: Record<
+  CalculatorHandoffCategoryKey,
+  readonly string[]
+> = {
+  MORTGAGE: ["MORTGAGE", "RENT_MORTGAGE", "RENT_AND_MAINTENANCE", "HOUSING"],
+  RENT_AND_MAINTENANCE: [
+    "RENT_AND_MAINTENANCE",
+    "RENT_MORTGAGE",
+    "MORTGAGE",
+    "HOUSING",
+  ],
+  INSURANCE: ["INSURANCE", "SERVICES", "OTHER"],
+  TAXES_AND_GOVERNMENT_FEES: [
+    "TAXES_AND_GOVERNMENT_FEES",
+    "GOVERNMENT_AND_NON_PROFIT",
+    "OTHER",
+  ],
+  HEALTH: ["HEALTH_AND_PHARMACEUTICALS", "HEALTH", "PERSONAL_AND_HEALTHCARE"],
+  EDUCATION: ["EDUCATION_AND_COURSES", "EDUCATION", "SERVICES"],
+  HOUSING: ["HOUSING", "RENT_AND_MAINTENANCE", "RENT_MORTGAGE", "MORTGAGE"],
+};
+
+function normalizeCategoryName(name: string): string {
+  return name
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/gu, "_")
+    .replace(/^_+|_+$/gu, "");
+}
+
+/**
+ * Picks the best matching selectable category key from the user's WonderMoney categories
+ * for a calculator's suggested category, preferring spending categories first.
+ */
+export function resolveSuggestedCategoryKey(
+  suggestedCategory: CalculatorHandoffCategoryKey,
+  categories: Category[],
+): number | null {
+  const selectable = getSelectableCategories(categories);
+  if (selectable.length === 0) return null;
+
+  const parentByChildKey = new Map<number, Category>();
+  for (const parent of categories) {
+    for (const child of parent.childCategory ?? []) {
+      parentByChildKey.set(child.categoryKey, parent);
+    }
+  }
+
+  const spendingSelectable = selectable.filter((cat) =>
+    countsAsSpending(cat, parentByChildKey.get(cat.categoryKey)),
+  );
+  const pools = [spendingSelectable, selectable];
+  const candidates = CATEGORY_CANDIDATES[suggestedCategory];
+
+  for (const pool of pools) {
+    for (const candidate of candidates) {
+      const match = pool.find(
+        (category) => normalizeCategoryName(category.name) === candidate,
+      );
+      if (match) return match.categoryKey;
+    }
+  }
+
+  return null;
+}
+
+/** Normalized monthly amount for a budget handoff item. */
+export function calculatorHandoffMonthlyEquivalent(
+  amount: number,
+  recurrency: CalculatorHandoffRecurrency,
+): number {
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  return recurrency === "ANNUALLY"
+    ? Math.round((amount / 12) * 100) / 100
+    : Math.round(amount * 100) / 100;
+}

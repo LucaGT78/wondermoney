@@ -2,11 +2,13 @@
 import "@/styles/globals.css";
 import ContentLayout from "@/layouts/ContentLayout.astro";
 import ArticleHero from "@/components/shared/ArticleHero.astro";
+import ContentSearch from "@/components/shared/ContentSearch";
 import FigureCards from "@/components/shared/FigureCards.astro";
 import { sectionNumber } from "@/lib/articleOutline";
 import { toolsHubGroupCards } from "@/lib/figureCards";
 import { buildAlternateLinksForPath, toToolsHubPath, type Lang } from "@/lib/routes";
 import { buildToolsHub, buildToolsHubItemList } from "@/lib/toolsCatalog";
+import { buildToolsHubSearchItems } from "@/lib/toolsSearch";
 import { getTranslations } from "@/lib/translations";
 import { ogImageFor, toolsHubOgCard } from "@/lib/og/ogImages";
 
@@ -18,6 +20,7 @@ const { locale } = Astro.props;
 const t = getTranslations(locale);
 const alternateLinks = buildAlternateLinksForPath((lang) => toToolsHubPath(lang));
 const groups = buildToolsHub(locale);
+const searchItems = buildToolsHubSearchItems(locale, t);
 const itemListSchema = buildToolsHubItemList(locale, t);
 const ogImage = ogImageFor(toolsHubOgCard(locale));
 ---
@@ -64,26 +67,37 @@ const ogImage = ogImageFor(toolsHubOgCard(locale));
       </nav>
     </ArticleHero>
 
-    <div class="mx-auto max-w-7xl space-y-14 px-6 pb-16 pt-12 lg:px-8 lg:pt-14">
-      {
-        groups.map((group, index) => (
-          <section id={group.anchor} class="scroll-mt-28" aria-labelledby={`${group.anchor}-title`}>
-            <h2
-              id={`${group.anchor}-title`}
-              class="text-2xl font-bold tracking-[-0.015em] text-foreground sm:text-3xl"
-            >
-              <span aria-hidden="true" class="mb-2 block font-mono text-sm font-medium tracking-normal text-primary">
-                {sectionNumber(index)}
-              </span>
-              {t(`tools.hub.groups.${group.id}.title`)}
-            </h2>
-            <p class="mt-3 max-w-[40rem] text-lg leading-[1.7] text-ink-2">
-              {t(`tools.hub.groups.${group.id}.intro`)}
-            </p>
-            <FigureCards locale={locale} cards={toolsHubGroupCards(group, t)} variant="index" class="mt-6" />
-          </section>
-        ))
-      }
+    <div class="mx-auto max-w-7xl px-6 pb-16 pt-8 lg:px-8 lg:pt-10">
+      <ContentSearch
+        locale={locale}
+        client:load
+        items={searchItems}
+        placeholder={t("tools.hub.searchPlaceholder")}
+        label={t("tools.hub.searchLabel")}
+        className="mt-0"
+      />
+
+      <div class="mt-10 space-y-14 lg:mt-12">
+        {
+          groups.map((group, index) => (
+            <section id={group.anchor} class="scroll-mt-28" aria-labelledby={`${group.anchor}-title`}>
+              <h2
+                id={`${group.anchor}-title`}
+                class="text-2xl font-bold tracking-[-0.015em] text-foreground sm:text-3xl"
+              >
+                <span aria-hidden="true" class="mb-2 block font-mono text-sm font-medium tracking-normal text-primary">
+                  {sectionNumber(index)}
+                </span>
+                {t(`tools.hub.groups.${group.id}.title`)}
+              </h2>
+              <p class="mt-3 max-w-[40rem] text-lg leading-[1.7] text-ink-2">
+                {t(`tools.hub.groups.${group.id}.intro`)}
+              </p>
+              <FigureCards locale={locale} cards={toolsHubGroupCards(group, t)} variant="index" class="mt-6" />
+            </section>
+          ))
+        }
+      </div>
     </div>
   </div>
 </ContentLayout>

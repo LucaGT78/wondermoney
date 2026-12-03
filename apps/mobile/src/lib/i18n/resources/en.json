@@ -195,8 +195,11 @@
       "cameraPermission": "Allow camera access to scan the pairing code.",
       "grantCamera": "Allow camera",
       "cancel": "Cancel",
+      "confirm": "Confirm",
       "connecting": "Connecting to the server…",
       "invalidCode": "That isn't a WonderMoney pairing code.",
+      "confirmTitle": "Confirm this server",
+      "confirmBody": "Confirming signs this phone in to the server above. Only confirm if you showed that pairing code there yourself.",
       "errors": {
         "invalidCode": "That code has expired or was already used. Show a new one on the web.",
         "unavailable": "Couldn't connect to that server. Try again."
@@ -875,11 +878,13 @@
     "unavailable": "Not available",
     "markReviewed": "Mark as reviewed",
     "markingReviewed": "Marking as reviewed",
+    "editTransaction": "Edit transaction",
     "editAmount": "Edit amount",
     "editAmountInput": "Transaction amount",
     "editAmountInvalid": "Enter a number, like 12.50 or -12.50.",
     "editDescriptionInput": "Transaction description",
     "descriptionPlaceholder": "Description (optional)",
+    "saveChanges": "Save changes",
     "saveAmount": "Save amount",
     "select": "Select",
     "selected": "Selected",
@@ -3533,6 +3538,10 @@
     }
   },
   "portfolioSettings": {
+    "delete": "Delete portfolio",
+    "deleteConfirm": "Delete {{name}}?",
+    "deleteDescription": "This removes the portfolio and its transactions from the household’s views, including past net worth. Any linked account is kept.",
+    "deleteFailed": "Could not delete the portfolio. Try again.",
     "back": "Back to portfolio",
     "title": "Portfolio settings",
     "helper": "Change the portfolio name, description, benchmark, target allocation, and dashboard visibility",
@@ -4050,12 +4059,20 @@
     "acknowledge": "I understand this permanently deletes my account and cannot be undone",
     "deleteAction": "Delete account permanently",
     "deleting": "Deleting account…",
+    "deleteTotpLabel": "Authenticator code",
+    "deleteTotpHint": "From your authenticator app, because two-factor authentication is on.",
+    "deleteStaleSessionTitle": "Sign in again first",
+    "signInAgain": "Sign in again",
     "errors": {
       "unknown": "We could not confirm your account was deleted. Your account is unchanged. Check your connection and try again.",
       "demo": "Account deletion is unavailable in demo mode.",
       "access": "Your session could not authorize this action. Your account is unchanged.",
       "mfa": "Multi-factor authentication is required before deleting your account.",
-      "cancelled": "Account deletion was cancelled. Your account is unchanged."
+      "cancelled": "Account deletion was cancelled. Your account is unchanged.",
+      "session-not-fresh": "For your security, deleting your account needs a recent sign-in. Sign in again now, and WonderMoney brings you back here.",
+      "totp-required": "Enter your authenticator code to continue.",
+      "invalid-totp": "That authenticator code isn't valid. Enter the current one.",
+      "rate-limited": "Too many attempts. Wait a few minutes and try again."
     },
     "passkeys": {
       "heading": "Passkeys",

@@ -39,6 +39,7 @@ export const updateTransactionRequestSchema = z.object({
     attributedAppuserKey: z.union([z.literal(SHARED_MEMBER), positiveIntId]).nullable().optional(),
     /** Moves the row to the credit-card statement containing this date; null uses the transaction date. */
     statementDateOverride: validDate.nullable().optional(),
+    transactionDate: z.iso.date().transform((day) => new Date(day)).optional(),
     updatedAmount: finiteAmount.optional(),
   }),
   params: z.object({ transactionId: positiveIntId }),

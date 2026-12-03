@@ -10,6 +10,43 @@ import { cn } from "@/lib/utils";
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: "", dark: ".dark" } as const;
 
+const SAFE_CSS_IDENT = /^[a-zA-Z0-9_-]+$/;
+const SAFE_HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const SAFE_VAR_COLOR = /^var\(--[a-zA-Z0-9_-]+\)$/;
+const SAFE_NAMED_COLOR = /^[a-zA-Z]{3,20}$/;
+const SAFE_COLOR_FUNC =
+  /^(?:rgba?|hsla?|oklch|oklab|lch|lab)\(\s*(?:var\(--[a-zA-Z0-9_-]+\)|[0-9.%+-]+(?:deg|rad|grad|turn)?|none)(?:[\s,/]+(?:var\(--[a-zA-Z0-9_-]+\)|[0-9.%+-]+(?:deg|rad|grad|turn)?|none))*\s*\)$/i;
+const SAFE_MIX_ARG =
+  "(?:var\\(--[a-zA-Z0-9_-]+\\)|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|[a-zA-Z]{3,20})(?:\\s+[0-9.]+%)?";
+const SAFE_COLOR_MIX = new RegExp(
+  `^color-mix\\(\\s*in\\s+[a-zA-Z-]+(?:\\s+(?:shorter|longer|increasing|decreasing)\\s+hue)?\\s*,\\s*${SAFE_MIX_ARG}\\s*,\\s*${SAFE_MIX_ARG}\\s*\\)$`,
+  "i",
+);
+
+const MAX_COLOR_LENGTH = 128;
+
+/**
+ * Only allow syntactically safe CSS colour tokens/expressions (hex, `var(--...)`,
+ * standard colour functions, `color-mix(...)`, or plain colour keywords). Any
+ * HTML/CSS metacharacters (`<`, `>`, `;`, `{`, `}`, quotes, `url(...)`, etc.)
+ * are rejected so untrusted data can never break out of a style block or inject CSS.
+ */
+function sanitizeChartColor(value: string | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > MAX_COLOR_LENGTH) return null;
+  if (
+    SAFE_HEX_COLOR.test(trimmed) ||
+    SAFE_VAR_COLOR.test(trimmed) ||
+    SAFE_NAMED_COLOR.test(trimmed) ||
+    SAFE_COLOR_FUNC.test(trimmed) ||
+    SAFE_COLOR_MIX.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return null;
+}
+
 export type ChartConfig = {
   [k in string]: {
     label?: React.ReactNode;
@@ -44,22 +81,63 @@ const ChartContainer = React.forwardRef<
       typeof RechartsPrimitive.ResponsiveContainer
     >["children"];
   }
->(({ id, className, children, config, ...props }, ref) => {
+>(({ id, className, children, config, style, ...props }, ref) => {
   const uniqueId = React.useId();
-  const chartId = `chart-${id || uniqueId.replace(/:/g, "")}`;
+  const rawId = `chart-${id || uniqueId.replace(/:/g, "")}`;
+  const chartId = SAFE_CSS_IDENT.test(rawId)
+    ? rawId
+    : `chart-${uniqueId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+
+  // Apply non-theme-varying colours directly as inline CSS custom properties so
+  // common charts never emit a <style> tag; only entries with distinct light/dark
+  // colours fall back to the sanitized <ChartStyle> sheet.
+  const { inlineColorVars, themedConfig } = React.useMemo(() => {
+    const vars: Record<string, string> = {};
+    const themed: ChartConfig = {};
+
+    for (const [key, itemConfig] of Object.entries(config)) {
+      if (!SAFE_CSS_IDENT.test(key)) continue;
+
+      if (itemConfig.theme) {
+        const light = sanitizeChartColor(itemConfig.theme.light);
+        const dark = sanitizeChartColor(itemConfig.theme.dark);
+        if (light && dark && light === dark) {
+          vars[`--color-${key}`] = light;
+        } else if (light || dark) {
+          themed[key] = itemConfig;
+        }
+      } else {
+        const color = sanitizeChartColor(itemConfig.color);
+        if (color) {
+          vars[`--color-${key}`] = color;
+        }
+      }
+    }
+
+    return { inlineColorVars: vars, themedConfig: themed };
+  }, [config]);
+
+  const mergedStyle = React.useMemo<React.CSSProperties | undefined>(
+    () =>
+      Object.keys(inlineColorVars).length > 0
+        ? ({ ...inlineColorVars, ...style } as React.CSSProperties)
+        : style,
+    [inlineColorVars, style],
+  );
 
   return (
     <ChartContext.Provider value={{ config }}>
       <div
         data-chart={chartId}
         ref={ref}
+        style={mergedStyle}
         className={cn(
           "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border flex w-full justify-center text-xs [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
           className,
         )}
         {...props}
       >
-        <ChartStyle id={chartId} config={config} />
+        <ChartStyle id={chartId} config={themedConfig} />
         <RechartsPrimitive.ResponsiveContainer>
           {children}
         </RechartsPrimitive.ResponsiveContainer>
@@ -70,36 +148,41 @@ const ChartContainer = React.forwardRef<
 ChartContainer.displayName = "Chart";
 
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
-  const colorConfig = Object.entries(config).filter(
-    ([_, config]) => config.theme || config.color,
-  );
-
-  if (!colorConfig.length) {
+  if (!SAFE_CSS_IDENT.test(id)) {
     return null;
   }
 
-  return (
-    <style
-      dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
-${colorConfig
-  .map(([key, itemConfig]) => {
-    const color =
-      itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ||
-      itemConfig.color;
-    return color ? `  --color-${key}: ${color};` : null;
-  })
-  .join("\n")}
-}
-`,
-          )
-          .join("\n"),
-      }}
-    />
-  );
+  const rules = Object.entries(THEMES)
+    .map(([theme, prefix]) => {
+      const declarations = Object.entries(config)
+        .map(([key, itemConfig]) => {
+          if (!SAFE_CSS_IDENT.test(key)) {
+            return null;
+          }
+          const rawColor =
+            itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ||
+            itemConfig.color;
+          const color = sanitizeChartColor(rawColor);
+          return color ? `  --color-${key}: ${color};` : null;
+        })
+        .filter((line): line is string => line !== null);
+
+      if (!declarations.length) {
+        return null;
+      }
+
+      const selector = prefix
+        ? `${prefix} [data-chart=${id}]`
+        : `[data-chart=${id}]`;
+      return `${selector} {\n${declarations.join("\n")}\n}`;
+    })
+    .filter((block): block is string => block !== null);
+
+  if (!rules.length) {
+    return null;
+  }
+
+  return <style>{rules.join("\n")}</style>;
 };
 
 const ChartTooltip = RechartsPrimitive.Tooltip;

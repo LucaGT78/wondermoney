@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { Label } from "@/components/ui/Label";
+import { RadioCardGroup } from "@/components/ui/radio";
 import {
   Select,
   SelectContent,
@@ -94,28 +95,18 @@ export function PortfolioAccountLinkFields({
       </div>
 
       {value.accountId !== null ? (
-        <fieldset className="flex flex-col gap-2" disabled={disabled}>
-          <legend className="mb-2 text-sm font-medium">{t("question")}</legend>
-          {modes.map((option) => (
-            <label
-              key={option.mode}
-              className="border-border has-[:checked]:border-foreground flex min-h-11 cursor-pointer items-start gap-3 rounded-md border p-3 text-sm"
-            >
-              <input
-                type="radio"
-                name={`${id}-mode`}
-                value={option.mode}
-                checked={value.mode === option.mode}
-                onChange={() => onChange({ ...value, mode: option.mode })}
-                className="mt-0.5"
-              />
-              <span className="flex flex-col gap-0.5">
-                <span className="font-medium">{option.label}</span>
-                <span className="text-muted-foreground">{option.hint}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        <RadioCardGroup
+          name={`${id}-mode`}
+          legend={t("question")}
+          value={value.mode}
+          disabled={disabled}
+          onChange={(mode) => onChange({ ...value, mode })}
+          options={modes.map((option) => ({
+            value: option.mode,
+            label: option.label,
+            description: option.hint,
+          }))}
+        />
       ) : null}
     </div>
   );

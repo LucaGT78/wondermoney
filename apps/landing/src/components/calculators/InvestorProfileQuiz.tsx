@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { RadioInput } from "@/components/ui/radioGroup";
 import {
   INVESTOR_PROFILE_CHOICES,
   INVESTOR_PROFILE_QUESTIONS,
@@ -131,12 +132,11 @@ export default function InvestorProfileQuiz({ locale }: { locale: Lang }) {
                   key={choice}
                   className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-input px-3 py-2.5 hover:bg-muted has-checked:bg-muted"
                 >
-                  <input
-                    type="radio"
+                  <RadioInput
                     name={`${id}-${question}`}
                     value={choice}
                     checked={answers[step] === choice}
-                    className="mt-1 size-4 shrink-0 accent-primary"
+                    className="mt-1"
                     onChange={() => {
                       setAnswers((previous) => {
                         const updated = [...previous];

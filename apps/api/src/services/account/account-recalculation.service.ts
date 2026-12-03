@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { LockMode } from '@mikro-orm/core';
 import type { EntityManager } from '@mikro-orm/postgresql';
 
+import { ADVISORY_LOCK_NAMESPACE } from '@app/database/advisory-locks';
 import { enqueueAccountRecalculateJob } from '@app/jobs/account-recalculate.queue';
 import { Account } from '@entity/Account';
 import { AppuserTenant } from '@entity/AppuserTenant';
@@ -49,8 +50,6 @@ export const ACCOUNT_RECALCULATION_OPERATION = 'account.recalculate';
 export const ACCOUNT_RECALCULATION_AUDIT_SOURCE = 'account-recalculate';
 /** The shortest gap between two starts on one account. */
 export const RECALCULATION_INTERVAL_SECONDS = 60;
-/** Advisory-lock namespace that serialises an account's recalculation starts (any constant int4). */
-const START_LOCK_NAMESPACE = 650_067;
 /** Balances are `numeric(18, 4)`; anything under half a hundredth of a cent is float noise. */
 const BALANCE_TOLERANCE = 0.005;
 
@@ -183,7 +182,7 @@ export async function startAccountRecalculation(
   const start = await em.fork().transactional(async (tx) => {
     const connection = tx.getConnection();
     const context = tx.getTransactionContext();
-    await connection.execute('select pg_advisory_xact_lock(?, ?)', [START_LOCK_NAMESPACE, scope.accountKey], 'all', context);
+    await connection.execute('select pg_advisory_xact_lock(?, ?)', [ADVISORY_LOCK_NAMESPACE.ACCOUNT_RECALCULATION_START, scope.accountKey], 'all', context);
     const queued = await connection.execute<{ correlation_id: string }[]>(
       `select correlation_id from background_operation
        where operation_type = ? and resource_id = ? and appuser_key = ? and status = 'queued' and deleted_at is null

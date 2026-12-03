@@ -8,6 +8,38 @@ export type FetchTransportOptions = Readonly<{
 const invalidBaseUrl = () => new Error('Invalid API base URL.')
 const invalidEndpointPath = () => new Error('Invalid API endpoint path.')
 
+const isPrivateIpv4 = (hostname: string): boolean => {
+  const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hostname)
+  if (!match) return false
+  const octets = match.slice(1, 5).map((part) => Number(part))
+  if (octets.some((octet) => octet > 255)) return false
+  const [a, b] = octets
+  // 127/8 loopback, 10/8 private, 172.16/12 private, 192.168/16 private, 169.254/16 link-local.
+  return a === 127 || a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254)
+}
+
+const isPrivateIpv6 = (hostname: string): boolean => {
+  // `URL.hostname` keeps an IPv6 literal's brackets.
+  const address = hostname.slice(1, -1)
+  if (address === '::1') return true
+  const [head] = address.split(':')
+  const value = Number.parseInt(head ?? '', 16)
+  if (!head || Number.isNaN(value)) return false
+  // fc00::/7 unique-local, fe80::/10 link-local.
+  return (value & 0xfe00) === 0xfc00 || (value & 0xffc0) === 0xfe80
+}
+
+/**
+ * True for a hostname only the local network can answer for: loopback, an RFC 1918 or link-local
+ * address, a unique-local or link-local IPv6 address, or a `localhost` name. Plain `http:` is
+ * accepted there and nowhere else — over the internet it would send the session in the clear.
+ */
+export const isPrivateHttpHostname = (hostname: string): boolean => {
+  const name = hostname.toLowerCase()
+  if (name === 'localhost' || name.endsWith('.localhost')) return true
+  return name.startsWith('[') ? isPrivateIpv6(name) : isPrivateIpv4(name)
+}
+
 const parseBaseUrl = (value: string): URL => {
   try {
     const url = new URL(value)
@@ -19,6 +51,7 @@ const parseBaseUrl = (value: string): URL => {
       || url.search !== ''
       || url.hash !== ''
     ) throw invalidBaseUrl()
+    if (url.protocol === 'http:' && !isPrivateHttpHostname(url.hostname)) throw invalidBaseUrl()
     return url
   } catch {
     throw invalidBaseUrl()

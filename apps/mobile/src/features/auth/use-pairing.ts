@@ -17,15 +17,20 @@ type PairingDeps = Readonly<{
 }>
 
 /**
- * Scans a pairing QR into a signed-in session: the code is exchanged for a session, which
- * `adoptSession` stores and opens the app with, with nothing typed.
+ * Turns a pairing payload into a signed-in session, once someone has confirmed the server.
+ *
+ * `request` only holds the payload: nothing is fetched, stored or said until `confirm`, so a
+ * code that arrived through a deep link or a camera can't sign the phone in to a server its
+ * owner never saw. `confirm` exchanges the code and `adoptSession` stores the session and opens
+ * the app on that server. `cancel` drops the payload and does nothing else.
  */
 export function usePairing(deps: PairingDeps = {}) {
   const serverSwitch = useServerSwitch()
   const [status, setStatus] = useState<PairingStatus>('idle')
   const [minAppVersion, setMinAppVersion] = useState<string | null>(null)
+  const [pending, setPending] = useState<PairingPayload | null>(null)
 
-  const pair = useCallback(
+  const completePairing = useCallback(
     async (payload: PairingPayload): Promise<PairingStatus> => {
       if (!serverSwitch) {
         setStatus('unavailable')
@@ -53,10 +58,25 @@ export function usePairing(deps: PairingDeps = {}) {
     [deps.appVersion, deps.fetchImpl, deps.platform, deps.storage, serverSwitch],
   )
 
+  /** Holds a payload for confirmation; it is the only way in, so no screen can pair directly. */
+  const request = useCallback((payload: PairingPayload) => {
+    setPending(payload)
+  }, [])
+
+  const cancel = useCallback(() => {
+    setPending(null)
+  }, [])
+
+  const confirm = useCallback(async (): Promise<PairingStatus> => {
+    if (!pending) return 'idle'
+    setPending(null)
+    return completePairing(pending)
+  }, [completePairing, pending])
+
   const reset = useCallback(() => {
     setStatus('idle')
     setMinAppVersion(null)
   }, [])
 
-  return { minAppVersion, pair, reset, status }
+  return { cancel, confirm, minAppVersion, pending, request, reset, status }
 }

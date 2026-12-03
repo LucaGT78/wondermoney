@@ -131,6 +131,52 @@ describe('restore reader', () => {
     });
   });
 
+  describe('categories', () => {
+    const category = {
+      bgColor: '#fed7aa',
+      countsAsSpending: true,
+      icon: 'coffee',
+      id: 1,
+      isDefaultBudgetCategory: false,
+      name: 'Coffee',
+      parentId: null,
+      recurrency: 'MONTHLY',
+      system: false,
+      textColor: '#171923',
+    };
+
+    it('accepts #rgb, #rrggbb and null category colours', async () => {
+      const files = sources({
+        categories: [
+          category,
+          { ...category, bgColor: '#fff', id: 2, name: 'Short', textColor: '#000' },
+          { ...category, bgColor: null, id: 3, name: 'Default', textColor: null },
+        ],
+      });
+
+      const parsed = await readRestoreArchive(await archive({ files }));
+
+      expect(parsed.rows.categories).toHaveLength(3);
+    });
+
+    it.each(['}</style><svg onload=alert(1)>', 'red; } body { display: none }', 'url(x)', 'red'])(
+      'refuses an unsafe category colour of %s',
+      async (unsafeColor) => {
+        const badBg = sources({ categories: [{ ...category, bgColor: unsafeColor }] });
+        const badText = sources({ categories: [{ ...category, textColor: unsafeColor }] });
+
+        await expect(readRestoreArchive(await archive({ files: badBg }))).rejects.toMatchObject({
+          code: 'invalid_data',
+          detail: { field: 'bgColor', file: 'data/categories.json', row: 1 },
+        });
+        await expect(readRestoreArchive(await archive({ files: badText }))).rejects.toMatchObject({
+          code: 'invalid_data',
+          detail: { field: 'textColor', file: 'data/categories.json', row: 1 },
+        });
+      },
+    );
+  });
+
   describe('merchants', () => {
     const merchant = { global: false, id: 1, name: 'Corner Shop' };
 

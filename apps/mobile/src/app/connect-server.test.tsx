@@ -5,7 +5,15 @@ import { initMobileI18n } from '@/lib/i18n'
 
 import ConnectServerRoute from './connect-server'
 
-const mockPairing = { minAppVersion: null as string | null, pair: jest.fn(), reset: jest.fn(), status: 'idle' }
+const mockPairing = {
+  cancel: jest.fn(),
+  confirm: jest.fn(),
+  minAppVersion: null as string | null,
+  pending: null as null | { code: string; server: string },
+  request: jest.fn(),
+  reset: jest.fn(),
+  status: 'idle',
+}
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ canGoBack: () => true, back: jest.fn() }),
@@ -21,8 +29,20 @@ jest.mock('@/components/providers/server-switch-provider', () => ({
 
 jest.mock('@/features/auth/scan-pairing-qr', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { Text } = require('react-native')
-  return { ScanPairingQr: ({ visible }: { visible: boolean }) => (visible ? <Text>camera-open</Text> : null) }
+  const { Pressable, Text } = require('react-native')
+  return {
+    ScanPairingQr: ({ onScanned, visible }: { onScanned: (payload: { code: string; server: string }) => void; visible: boolean }) => (
+      visible ? (
+        <Pressable
+          accessibilityLabel="mock-camera"
+          accessibilityRole="button"
+          onPress={() => onScanned({ code: 'abcdefghijklmnop', server: 'https://api.example.test' })}
+        >
+          <Text>camera-open</Text>
+        </Pressable>
+      ) : null
+    ),
+  }
 })
 
 async function renderRoute() {
@@ -33,6 +53,9 @@ async function renderRoute() {
 describe('ConnectServerRoute', () => {
   beforeEach(() => {
     mockPairing.status = 'idle'
+    mockPairing.pending = null
+    mockPairing.confirm.mockReset()
+    mockPairing.request.mockReset()
   })
 
   it('takes a server address and names the one in use', async () => {
@@ -51,6 +74,15 @@ describe('ConnectServerRoute', () => {
 
     await fireEvent.press(view.getByRole('button', { name: 'Scan pairing code' }))
     expect(view.getByText('camera-open')).toBeOnTheScreen()
+  })
+
+  it('holds a scanned code for confirmation instead of connecting by itself', async () => {
+    const view = await renderRoute()
+    await fireEvent.press(view.getByRole('button', { name: 'Scan pairing code' }))
+    await fireEvent.press(view.getByLabelText('mock-camera'))
+
+    expect(mockPairing.request).toHaveBeenCalledWith({ code: 'abcdefghijklmnop', server: 'https://api.example.test' })
+    expect(mockPairing.confirm).not.toHaveBeenCalled()
   })
 
   it('says when a pairing is under way', async () => {

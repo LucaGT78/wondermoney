@@ -39,6 +39,7 @@
  * Money is handled in integer cents internally and returned in euros.
  */
 import { annualBracketTaxCents } from "./payroll";
+import { calendarDay } from "@wondermoney/shared/portfolio-tax-review";
 
 export type AssetKind = "shares" | "etf";
 
@@ -46,6 +47,9 @@ export const ASSET_KINDS = ["shares", "etf"] as const satisfies readonly AssetKi
 
 /** One sale: the lot or lots of one asset, held for one period and sold in one operation. */
 export interface InvestmentOperation {
+  /** Reviewed portfolio lots use calendar anniversaries, including leap years. */
+  acquiredOn?: string;
+  soldOn?: string;
   asset: AssetKind;
   /** Days between the acquisition of the lot sold and the sale. */
   days: number;
@@ -96,6 +100,23 @@ export function holdingBandFor(days: number): HoldingBand {
   );
 }
 
+function operationBand(operation: InvestmentOperation): HoldingBand {
+  if (!operation.acquiredOn || !operation.soldOn) return holdingBandFor(operation.days);
+  const anniversary = (years: number) => {
+    const date = new Date(`${operation.acquiredOn}T00:00:00Z`);
+    const month = date.getUTCMonth();
+    date.setUTCFullYear(date.getUTCFullYear() + years);
+    // A leap-day anniversary falls on the last day of February in non-leap years.
+    if (date.getUTCMonth() !== month) date.setUTCDate(0);
+    return date.toISOString().slice(0, 10);
+  };
+  const sold = operation.soldOn;
+  if (sold >= anniversary(8)) return HOLDING_BANDS[4];
+  if (sold >= anniversary(5)) return HOLDING_BANDS[3];
+  if (sold > anniversary(2)) return HOLDING_BANDS[2];
+  return holdingBandFor(Math.min(operation.days, 730));
+}
+
 export type BrokerLocation = "portugal" | "abroad";
 
 export const BROKER_LOCATIONS = ["portugal", "abroad"] as const satisfies readonly BrokerLocation[];
@@ -120,6 +141,10 @@ export const INVESTMENT_TAX = {
     { aboveCents: 25_000_000, upToCents: null, rateBp: 500 },
   ] as const satisfies ReadonlyArray<{ aboveCents: number; upToCents: number | null; rateBp: number }>,
   sources: {
+    currency:
+      "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs23.aspx",
+    correction:
+      "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs50.aspx",
     gains:
       "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs10.aspx",
     realisation:
@@ -210,6 +235,12 @@ export function computeInvestmentTax(input: InvestmentTaxInput) {
   const errors: Record<string, FieldError> = {};
   if (input.operations.length === 0) errors.operations = "empty";
   input.operations.forEach((operation, index) => {
+    if (operation.acquiredOn !== undefined || operation.soldOn !== undefined) {
+      const acquired = calendarDay(operation.acquiredOn);
+      const sold = calendarDay(operation.soldOn);
+      if (!acquired || !sold || acquired > sold || !sold.startsWith(`${INVESTMENT_TAX.incomeYear}-`) ||
+        (Date.parse(sold) - Date.parse(acquired)) / 86_400_000 !== operation.days) errors[`${index}.days`] = "days";
+    }
     const amount = (field: OperationField, value: number) => {
       if (!Number.isFinite(value)) return;
       if (value < 0) errors[`${index}.${field}`] = "negative";
@@ -230,7 +261,7 @@ export function computeInvestmentTax(input: InvestmentTaxInput) {
   if (Object.keys(errors).length > 0) return { ok: false as const, errors };
 
   const operations = input.operations.map((operation, index) => {
-    const band = holdingBandFor(operation.days);
+    const band = operationBand(operation);
     const acquisitionCents = cents(operation.acquisition);
     const realisationCents = cents(operation.realisation);
     const expensesCents = cents(operation.expenses);

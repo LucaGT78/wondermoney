@@ -86,7 +86,12 @@
     "search": {
       "placeholder": "Suchen...",
       "label": "Suchen",
-      "noResults": "Keine Ergebnisse gefunden. Versuchen Sie einen anderen Suchbegriff."
+      "noResults": "Keine Ergebnisse gefunden. Versuchen Sie einen anderen Suchbegriff.",
+      "clear": "Löschen",
+      "clearLabel": "Suche löschen",
+      "resultsLabel": "Suchergebnisse",
+      "resultsCountOne": "1 Ergebnis gefunden",
+      "resultsCount": "{{count}} Ergebnisse gefunden"
     },
     "relatedContent": {
       "title": "Verwandte Inhalte",
@@ -505,6 +510,141 @@
     "microcopy": "Kostenlos und Open Source"
   },
   "tools": {
+    "handoff": {
+      "title": "In WonderMoney übernehmen",
+      "description": "Prüfen Sie die vorgeschlagenen Beträge und Kategorien in WonderMoney und entscheiden Sie selbst, was Sie speichern möchten. Nichts wird automatisch gespeichert.",
+      "carryToBudget": "Ins Budget übernehmen",
+      "carryToGoal": "Als Ziel übernehmen",
+      "privacyNote": "Ihre Zahlen werden beim Fortfahren privat übermittelt und erscheinen niemals in URLs oder in der Analytik."
+    },
+    "familyAllowance": {
+      "title": "Rechner für das portugiesische Kindergeld",
+      "shortName": "Kindergeld Portugal",
+      "subtitle": "Ermitteln Sie aus dem Einkommen und der Zusammensetzung Ihres Haushalts die Stufe des portugiesischen Kindergelds und sehen Sie, was jedes Kind im Monat und im Jahr bringt.",
+      "description": "Schätzen Sie das portugiesische Kindergeld aus dem Haushaltseinkommen und dem Alter der Kinder: Stufe, Betrag je Kind, Zuschläge sowie Monats- und Jahressumme.",
+      "pageTitle": "Portugiesisches Kindergeld berechnen 2026",
+      "pageDescription": "Schätzen Sie das Abono de Família 2026 aus dem Haushaltseinkommen und dem Alter der Kinder: Stufe, Betrag je Kind und Summe pro Monat und Jahr.",
+      "fields": {
+        "income": "Jahreseinkommen des Haushalts ({{year}})",
+        "singleParent": "Nur ein Erwachsener ist für die Kinder verantwortlich"
+      },
+      "help": {
+        "income": "Die Summe der Bruttojahreseinkommen aller Haushaltsmitglieder, vor Steuern und Beiträgen. Die Sozialversicherung betrachtet die Einkommen des Jahres vor dem Antrag.",
+        "singleParent": "Ankreuzen, wenn die Kinder nur bei Ihnen oder bei einem einzigen verantwortlichen Erwachsenen leben. Jedes Kind zählt dann 50 % mehr."
+      },
+      "household": {
+        "title": "Zusammensetzung des Haushalts"
+      },
+      "children": {
+        "title": "Kinder und Jugendliche mit Anspruch",
+        "label": "Kind {{n}}",
+        "ageLabel": "Alter: {{name}}",
+        "ageUnit": "Monate",
+        "add": "Kind hinzufügen",
+        "remove": "{{name}} entfernen",
+        "removed": "{{name}} entfernt.",
+        "help": "Das Alter in Monaten, denn so trennt das Gesetz die Beträge: bis 36 Monate, 37 bis 72 Monate und über 72 Monate.",
+        "max": "Der Rechner nimmt bis zu {{max}} Kinder."
+      },
+      "groups": {
+        "upTo36": "bis 36 Monate",
+        "from36To72": "37 bis 72 Monate",
+        "over72": "über 72 Monate"
+      },
+      "bands": {
+        "value": "Stufe {{band}}",
+        "none": "Stufe 5, kein Kindergeld"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "negative": "Geben Sie eine positive Zahl ein.",
+        "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
+        "whole": "Geben Sie die Monate als ganze Zahl ein.",
+        "tooMany": "Dieser Rechner nimmt bis zu acht Kinder.",
+        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen."
+      },
+      "result": {
+        "monthlyTotal": "Kindergeld pro Monat",
+        "band": "Einkommensstufe",
+        "referenceIncome": "Referenzeinkommen",
+        "annualTotal": "Kindergeld pro Jahr",
+        "perChildTitle": "Je Kind",
+        "row": "{{name}}, {{age}} Monate ({{group}})",
+        "rowSecondChild": "Enthält {{amount}} Zuschlag als zweites oder weiteres Kind.",
+        "rowSingleParent": "Enthält {{amount}} Zuschlag für Alleinerziehende.",
+        "aboveBands": "Über {{limit}} Referenzeinkommen liegt der Haushalt in Stufe 5 und erhält kein Kindergeld.",
+        "bandLimits": "Stufe 1 reicht bis {{first}} Referenzeinkommen im Jahr, Stufe 4 bis {{fourth}}.",
+        "tableNote": "Monatsbeträge für {{year}}, auf die Einkommen von {{incomeYear}} und den IAS jenes Jahres ({{ias}}). Geprüft am {{date}}.",
+        "coverage": "Eine Schätzung für einen Haushalt mit Kindern in Portugal. Sie lässt den Behindertenzuschlag, die Kinder garantie, das vorgeburtliche Kindergeld und Nachzahlungen aus, und sie ist keine Beratung."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Ein Haushalt mit {{income}} Einkommen im Jahr {{incomeYear}} und {{count}} Kindern teilt diesen Betrag durch {{divisor}}: das Referenzeinkommen ist {{reference}}, was Stufe {{band}} ergibt. Die Kinder bringen {{monthly}} im Monat, also {{annual}} im Jahr.",
+        "breakdownCaption": "Was jedes Kind im Beispiel im Monat bringt und was das im Monat und im Jahr summiert.",
+        "methodTitle": "So wird gerechnet",
+        "formulasLabel": "Formeln",
+        "terms": {
+          "reference": "Referenzeinkommen",
+          "bands": "Stufen",
+          "amounts": "Betrag je Kind",
+          "secondChild": "Zweites und weitere Kinder",
+          "singleParent": "Alleinerziehende",
+          "annual": "Jahr"
+        },
+        "method": {
+          "reference": "Die Jahreseinkommen aller Haushaltsmitglieder werden addiert und durch die Zahl der anspruchsberechtigten Kinder plus eins geteilt. Das ist der Schritt, den die Sozialversicherung in ihrem Praxisleitfaden beschreibt.",
+          "bands": "Das Ergebnis wird mit 0,5, 1, 1,7 und 2,5 mal dem IAS mal 14 verglichen. Mit dem IAS von {{incomeYear}}, {{ias}}, reicht Stufe 1 bis {{firstLimit}} und Stufe 4 bis {{fourthLimit}}; darüber gibt Stufe 5 nichts.",
+          "amounts": "Jedes Kind erhält den Betrag seiner Stufe nach Alter: bis 36 Monate, 37 bis 72 Monate oder über 72 Monate. In Stufe 4 gibt es ab 72 Monaten nichts mehr.",
+          "secondChild": "Das zweite und jedes weitere Kind fügt, solange es 36 Monate oder jünger ist, den Zuschlag aus der Tabelle weiter unten hinzu. Der Betrag hängt davon ab, ob der Haushalt zwei oder mehr als zwei Kinder hat; das älteste Kind ist der erste Anspruchsberechtigte und zählt dafür nicht.",
+          "singleParent": "Bei Alleinerziehenden zählt jedes Kind 50 % mehr: in Stufe 1 werden bis 36 Monate aus {{singleBase}} dann {{singleTotal}}. Der Zuschlag gilt auch für den Zuschlag des zweiten Kindes.",
+          "annual": "Das Kindergeld wird monatlich gezahlt, {{payments}} Mal im Jahr. Im September erhalten Kinder zwischen 6 und 16 Jahren der Stufe 1, die zur Schule gehen, den doppelten Betrag, was diese Schätzung nicht enthält."
+        },
+        "labels": {
+          "income": "Einkommen des Haushalts im Jahr",
+          "divisor": "Anspruchsberechtigte Kinder plus eins",
+          "reference": "Referenzeinkommen",
+          "child": "{{name}}, {{age}} Monate ({{group}})",
+          "limit": "Grenze der Stufe",
+          "ratio": "0,5 bis 2,5",
+          "ias": "IAS von {{incomeYear}}",
+          "amounts": "Beträge nach Alter",
+          "increases": "Zuschläge"
+        },
+        "none": "kein Betrag",
+        "tableTitle": "Monatsbetrag je Kind in {{year}}",
+        "tableAge": "Alter des Kindes",
+        "tableFirst": "Stufe 1",
+        "tableSecond": "Stufe 2",
+        "tableThird": "Stufe 3",
+        "tableFourth": "Stufe 4",
+        "tableNote": "Portaria n.º 60/2026/1, Artikel 2.º. In Stufe 5 gibt es in keinem Alter Kindergeld, und in Stufe 4 endet es über 72 Monaten.",
+        "increaseTitle": "Zuschlag für das zweite und weitere Kinder",
+        "increaseBody": "Nur für Kinder bis 36 Monate, bis Stufe 4, und je nachdem, ob der Haushalt zwei oder mehr als zwei Kinder hat. Er kommt zum Betrag der vorigen Tabelle hinzu.",
+        "increaseBand": "Stufe",
+        "increaseTwo": "Mit 2 Kindern",
+        "increaseMore": "Mit mehr als 2 Kindern",
+        "scopeTitle": "Was die Schätzung abdeckt",
+        "scopeSupportedTerm": "Sie deckt ab",
+        "scopeSupportedBody": "Einen Haushalt mit Kindern in Portugal, mit den Einkommen des Vorjahres und dem IAS jenes Jahres, die Beträge von 2026 nach Stufe und Alter, den Zuschlag für das zweite und weitere Kinder und den für Alleinerziehende.",
+        "scopeUnsupportedTerm": "Sie lässt aus",
+        "scopeUnsupportedBody": "Den Behindertenzuschlag, die Garantie für Kinder (mit einem Referenzwert von {{guarantee}} im Jahr), die doppelte Zahlung im September, Nachzahlungen und das Zusammenspiel mit dem Eingliederungseinkommen, das anderen Regeln folgt.",
+        "scopePrenatalTerm": "Vorgeburtliches Kindergeld",
+        "scopePrenatalBody": "Es gibt es 2026 weiterhin, mit denselben Beträgen wie die Zeile bis 36 Monate und 35 % mehr bei Alleinerziehenden, aber es wird ab der 13. Schwangerschaftswoche an die Schwangere gezahlt und nicht an ein Kind, deshalb ist es nicht Teil dieser Schätzung.",
+        "scopeIncomeTerm": "Ändernde Einkommen und Vermögen",
+        "scopeIncomeBody": "Ändern sich die Einkommen im Jahr, wird die Stufe neu bewertet; ein Haushalt, der das Kindergeld schon erhält, wird nach den Einkommen von vor zwei Jahren und dem IAS jenes Jahres bewertet, was eine andere Stufe ergeben kann. Außerdem darf der Haushalt nicht mehr als {{patrimony}} in Einlagen, Aktien und anderen Finanzanlagen halten.",
+        "sourcesTitle": "Quellen",
+        "sourceAmounts": "Portaria n.º 60/2026/1 vom 5. Februar, die die Beträge für 2026 festlegt (Diário da República)",
+        "sourceGuide": "Praxisleitfaden zum Kindergeld für Kinder und Jugendliche, Instituto da Segurança Social",
+        "sourceIncreases": "Praxisleitfaden zu den Zuschlägen des Kindergelds, des vorgeburtlichen Kindergelds und des Behindertenzuschlags",
+        "sourceBands": "Praxisleitfaden zum vorgeburtlichen Kindergeld: die fünf Stufen des Referenzeinkommens",
+        "sourceIas": "Portaria n.º 480-A/2025/1 vom 30. Dezember, die den IAS für 2026 aktualisiert",
+        "sourceLaw": "Decreto-Lei n.º 176/2003 vom 2. August, das das Kindergeld schafft (Diário da República)",
+        "reviewed": "Geprüft am {{date}}."
+      },
+      "nextStepHeadline": "Das Kindergeld ins Haushaltsbudget holen",
+      "nextStepDescription": "WonderMoney ergänzt das Kindergeld zum Gehalt und zu den Ausgaben des Monats, damit Sie sehen, was am Ende übrig bleibt.",
+      "nextStepCta": "Haushaltsbudget öffnen"
+    },
     "investmentTax": {
       "title": "Steuerrechner für Aktien und ETFs",
       "shortName": "Steuer auf Aktien und ETFs",
@@ -671,7 +811,44 @@
       },
       "nextStepHeadline": "Verkauf erfassen und die Steuer zurücklegen",
       "nextStepDescription": "Es wurde nichts einbehalten, die Steuer verlässt Ihr Konto erst im Folgejahr. Importieren Sie den Broker-Auszug in WonderMoney, erfassen Sie den Verkauf und legen Sie den Betrag vor der Erklärungsfrist zurück.",
-      "nextStepCta": "Die Steuer in WonderMoney zurücklegen"
+      "nextStepCta": "Die Steuer in WonderMoney zurücklegen",
+      "portfolio": {
+        "title": "Portfolioverkäufe prüfen",
+        "intro": "Öffnen Sie in der App Portfolio → Realisierte Gewinne, wählen Sie 2026 und laden Sie die Datei zur Steuerprüfung herunter. Importieren Sie sie hier und gleichen Sie die Verkäufe ab, bevor Sie sie zur Schätzung hinzufügen.",
+        "appLink": "Mein Portfolio öffnen",
+        "file": "Datei zur Steuerprüfung auswählen",
+        "privacy": "Die Datei wird in diesem Browser gelesen, ohne ihren Inhalt hochzuladen oder zu speichern. Neuladen löscht die Prüfung. Bewahren Sie die heruntergeladene Datei vertraulich auf.",
+        "invalid": "Wählen Sie eine gültige WonderMoney-JSON-Datei zur Steuerprüfung für 2026 (1–500 Verkäufe, höchstens 1 MB).",
+        "duplicate": "Diese Datei enthält bereits hinzugefügte Verkäufe. Wählen Sie Ersetzen für eine korrigierte Kopie oder schließen Sie diese Zeilen vor dem Anhängen aus.",
+        "applied": "Geprüfte Zeilen hinzugefügt. Prüfen Sie unten die Verkäufe, das sonstige zu versteuernde Einkommen, frühere Verluste und den Broker.",
+        "lots": "Lose und Daten: Portugiesisches FIFO gilt je Verwahrstelle und kann von der Portfoliomethode abweichen. Das Datum des ältesten verbrauchten Loses gilt nicht für alle Lose. Geben Sie das tatsächliche Kaufdatum ein; teilen Sie Verkäufe nach Kauflosen auf und gleichen Sie Überträge und Kapitalmaßnahmen mit Brokerbelegen ab.",
+        "fees": "Gebühren: Die Kostenbasis enthält Kaufgebühren, der Verkaufserlös ist bereits nach Verkaufsgebühren. Lassen Sie zusätzliche Kosten bei null, sofern sie nicht fehlen, oder geben Sie Bruttoerlös und Gebühr getrennt ein. Ziehen Sie keine Gebühr doppelt ab.",
+        "fx": "Währung: Auch ein EUR-Bericht kann die Kaufbasis zum Verkaufstag umrechnen. Prüfen Sie Kauf, Verkauf und Gebühren getrennt anhand der amtlichen Kurse und der nach Artikel 23 geltenden Daten. Steuerliche Umrechnung wird hier nicht berechnet.",
+        "scope": "Umfang: börsennotierte Aktien und geeignete offene ETFs, auf dem portugiesischen Festland ansässige Personen, nur 2026. Verwenden Sie Verkäufe einer steuerpflichtigen Person. Schließen Sie Kryptowerte, Derivate, nicht notierte Aktien, Fondsrückgaben und Fälle mit Sonderregeln, ausländischen Steuergutschriften oder Geldwertkorrektur aus. Der Rechner berechnet die Korrektur nach Artikel 50 nicht.",
+        "row": "Zeile {{number}} prüfen",
+        "ready": "Bereit zum Hinzufügen",
+        "needsReview": "Prüfung erforderlich — noch nicht in der Schätzung",
+        "accounting": "Buchungsreferenz: Kostenbasis {{cost}}; Nettoerlös {{proceeds}}; Berichtswährung {{currency}}; ältestes verbrauchtes Los {{oldest}}. Diese vorläufigen Beträge sind keine geprüften portugiesischen Steuerwerte.",
+        "currencyWarning": "Währung abgleichen: Geben Sie geprüfte EUR-Beträge für Kauf, Verkauf und Gebühren ein. Rechnen Sie nicht nur den Gewinn um.",
+        "feeWarning": "Einige Gebühren fehlen mangels Wechselkurs. Ermitteln Sie die EUR-Beträge anhand der Belege neu.",
+        "dateWarning": "Dem Bericht fehlt das Kaufdatum. Ermitteln Sie vor der Übernahme das Datum des Steuerloses und die belegte Kostenbasis.",
+        "chooseAsset": "Unterstützten Vermögenswert wählen",
+        "acquiredOn": "Kaufdatum dieses Loses",
+        "soldOn": "Verkaufsdatum",
+        "acquisition": "Geprüfte Kostenbasis (EUR, Kaufgebühren enthalten)",
+        "realisation": "Geprüfter Verkaufserlös (EUR)",
+        "expenses": "Zusätzliche abzugsfähige Verkaufskosten (EUR)",
+        "confirm": "Ich habe den geeigneten Vermögenswert dieser steuerpflichtigen Person, FIFO-Los und Daten, belegte Kostenbasis, Gebühren und historische EUR-Umrechnungen anhand der Belege geprüft.",
+        "split": "In weiteres Los aufteilen",
+        "exclude": "Zeile ausschließen",
+        "splitHelp": "Verteilen Sie beim Aufteilen Kostenbasis, Erlös und Gebühren ohne Doppelzählung auf die Lose. Die neue Zeile hat leere Beträge. Vervollständigen und bestätigen Sie alle verbleibenden Zeilen.",
+        "replace": "Aktuelle Verkäufe ersetzen (einschließlich Beispiel); zum Anhängen abwählen",
+        "apply": "Geprüfte Zeilen in der Schätzung verwenden",
+        "balance": "Geprüfter Gewinn/Verlust vor Haltedauerfreistellung: {{amount}}",
+        "example": "Beispiel: Eine belegte Kostenbasis von 400 € (einschließlich Kaufgebühren) und 595 € Nettoerlös (600 € abzüglich 5 € Gebühr) ergeben 195 € Gewinn. Lassen Sie zusätzliche Kosten bei 0 €; ein erneuter Abzug der 5 € würde den Gewinn zu niedrig ansetzen.",
+        "reviewed": "Prüfmethode am 2. Dezember 2026 anhand CIRS Artikel 23, 43(8)–(10), 48, 50 und 51 geprüft. Diese Prüfung ist eine Schätzung, keine Steuererklärung.",
+        "correctionWarning": "Aktienlose mit mehr als 24 Monaten Haltedauer benötigen die Geldwertkorrektur nach Artikel 50, die dieser Rechner nicht unterstützt. Schließen Sie diese Zeile aus und prüfen Sie sie separat."
+      }
     },
     "inflation": {
       "title": "Inflationsrechner für Portugal",
@@ -832,7 +1009,9 @@
           "title": "Vermögen im Blick",
           "intro": "Rechnen Sie zusammen, was Sie besitzen und was Sie schulden, um zu sehen, wo Sie heute stehen."
         }
-      }
+      },
+      "searchLabel": "Rechner und Vergleichsrechner durchsuchen",
+      "searchPlaceholder": "Nach Namen oder Thema suchen (z. B. IRS Jovem, TAEG, Hypothek, Euribor…)"
     },
     "fire": {
       "title": "FIRE-Rechner",
@@ -1151,7 +1330,7 @@
       "projection": {
         "pastHeading": "Vergangene Rendite berechnen",
         "heading": "Indexfonds oder ETF simulieren",
-        "intro": "Geben Sie eine angenommene Jahresrendite und die Fondskosten ein und vergleichen Sie den möglichen Wert derselben Anlage mit und ohne diese Kosten.",
+        "intro": "Trennen Sie Ihre Renditeannahme von Einzahlungen, Fondskosten, Inflation und Steuern bei vollständiger Entnahme.",
         "principal": "Startkapital",
         "monthlyContribution": "Monatliche Einzahlung",
         "annualRate": "Angenommene Jahresrendite vor Kosten",
@@ -1169,7 +1348,7 @@
         "example": "Sie starten mit {{principal}}, zahlen jeweils am Monatsende {{monthly}} ein und nehmen für {{years}} Jahre eine konstante Jahresrendite von {{annualRate}} an. Mit jährlichen Fondskosten von {{fee}} sinkt der prognostizierte Wert von {{beforeFees}} auf {{afterFees}}. Der Unterschied beträgt {{feeImpact}}.",
         "methodTitle": "So funktioniert die Prognose",
         "method": "Wir multiplizieren den jährlichen Wachstumsfaktor mit eins abzüglich des jährlichen Kostensatzes. Die jährlichen Brutto- und Nettowachstumsfaktoren rechnen wir in entsprechende Monatsfaktoren um. Jeden Monat berechnen wir erst das Wachstum und addieren dann die Einzahlung.",
-        "assumptions": "Das Modell unterstellt eine konstante Rendite und konstante Kosten, wiederangelegte Ausschüttungen und Einzahlungen am Monatsende. Steuern, Ordergebühren, Wechselkursänderungen und Inflation bleiben unberücksichtigt. Die Renditen sind beispielhafte Annahmen für einen Index wie den S&P 500. Tatsächliche Renditen schwanken und können negativ sein. Der Kosteneffekt umfasst auch die entgangene Rendite auf die abgezogenen Beträge.",
+        "assumptions": "Konstante Rendite, Kosten und Inflation, wiederangelegte Ausschüttungen und Einzahlungen am Monatsende. Ohne Maklergebühren, Wechselkursschwankungen und Steuern auf Ausschüttungen während der Anlage. Renditen dienen als Beispiel, schwanken in der Praxis und können negativ sein. Die Kostenwirkung umfasst auch entgangenes Wachstum.",
         "ctaHeadline": "Die tatsächliche Wertentwicklung Ihrer Anlagen verfolgen",
         "ctaDescription": "Verfolgen Sie Ihr Portfolio mit WonderMoney und vergleichen Sie die tatsächliche Wertentwicklung mit dem simulierten Szenario.",
         "ctaText": "Anlagen mit der Prognose vergleichen",
@@ -1186,7 +1365,30 @@
           "balanceEnd": "Saldo am Monatsende",
           "balanceStart": "Saldo am Monatsanfang",
           "contribution": "monatliche Einzahlung"
-        }
+        },
+        "inflationRate": "Angenommene jährliche Inflation",
+        "withdrawalTaxRate": "Steuer auf Gewinne bei Entnahme",
+        "inflationAssumption": "Der Startwert von 2% veranschaulicht das im Juli 2021 festgelegte mittelfristige Inflationsziel der EZB für den Euroraum. Er ist keine Inflationsprognose. Einzahlungen bleiben in nominalen Euro konstant.",
+        "taxAssumption": "Annahme für Portugal: 28% auf positive Gewinne nach Kosten, einmalig bei vollständiger Entnahme. Dieser anpassbare Pauschalsatz berücksichtigt keine Haltedauerermäßigung, Zusammenveranlagung mit anderen Einkünften, weiteren Gewinne oder Verluste oder ausländischen Steuergutschriften. Er ist keine persönliche Berechnung der portugiesischen IRS und keine Prognose künftiger Steuergesetze.",
+        "nominalGain": "Anlagegewinn nach Kosten (nominal)",
+        "withdrawalTax": "Geschätzte Steuer bei Entnahme",
+        "afterTax": "Entnahme nach Steuern (nominal)",
+        "afterTaxGain": "Gewinn nach Kosten und Steuern (nominal)",
+        "realHeading": "Kaufkraft in heutigem Geld",
+        "realContributed": "Einzahlungen in heutigem Geld",
+        "realAfterFees": "Wert nach Kosten in heutigem Geld",
+        "realAfterTax": "Entnahme nach Steuern in heutigem Geld",
+        "realAfterTaxGain": "Gewinn nach Kosten, Steuern und Inflation",
+        "resultNote": "Einzahlungen sind Ihr eigenes Geld, keine Anlagerendite. Jede Einzahlung wird ab ihrem Zahlungsmonat abgezinst; der Endsaldo ab der Entnahme. Beträge werden auf ganze Euro gerundet.",
+        "taxTerm": "Entnahme und Kaufkraft",
+        "taxMethod": "Steuer = max(0, Wert nach Kosten − gesamte Einzahlungen) × Steuersatz bei Entnahme. Sie wird am Ende abgezogen; Verluste erzeugen weder Steuer noch Erstattung. Der Saldo wird durch (1 + jährliche Inflation) hoch Anzahl der Jahre geteilt. Für den realen Gewinn werden einzeln auf heute abgezinste Einzahlungen statt nominaler Einzahlungen abgezogen.",
+        "exampleAfterTax": "Davon sind {{contributed}} eigene Einzahlungen und {{nominalGain}} Wachstum nach Kosten. Bei {{taxRate}} Steuer auf dieses Wachstum beträgt die Steuer {{tax}} und die nominale Entnahme {{afterTax}}. Bei {{inflation}} Inflation entspricht das {{realAfterTax}} in heutigem Geld; die Einzahlungen sind auf derselben Basis {{realContributed}} wert, sodass der reale Gewinn nach Steuern {{realGain}} beträgt.",
+        "sourcesTitle": "Quellen und Geltungsbereich",
+        "sourcesDate": "Offizielle Regeln am {{date}} geprüft. Der Referenzsatz von 28% folgt CIRS Artikel 72(1)(c), Fassung des Gesetzes 24-D/2022 vom 30. Dezember (ab 2023). Artikel 43(5), Fassung des Gesetzes 31/2024 vom 28. Juni, sieht Haltedauerermäßigungen für begünstigte Anlagen vor, die dieses Pauschalszenario nicht anwendet. Monatliche Käufe haben unterschiedliche Haltedauern. Nutzen Sie den Anlagesteuerrechner für einen konkreten Verkauf.",
+        "sourceTax": "Portugiesische Steuerbehörde — CIRS Artikel 72: Steuersätze",
+        "sourceRelief": "Portugiesische Steuerbehörde — CIRS Artikel 43: Haltedauer",
+        "sourceInflation": "EZB — mittelfristiges Inflationsziel (Juli 2021)",
+        "taxTool": "Steuer auf Aktien und ETFs schätzen"
       }
     },
     "emergencyFund": {
@@ -1436,6 +1638,62 @@
         "nextHeading": "Vom einmaligen Budget zur monatlichen Gewohnheit",
         "nextBody": "Ein Budget ist am nützlichsten, wenn Sie es mit dem vergleichen, was Sie tatsächlich ausgegeben haben. Die Umschlag-Budgets von WonderMoney setzen dieselbe Idee Monat für Monat um.",
         "nextLink": "So funktionieren Budgets in WonderMoney"
+      },
+      "baby": {
+        "heading": "Babybudget für das erste Jahr",
+        "reset": "Babybeispiel zurücksetzen",
+        "incomeHeading": "Einnahmen und Ausgaben des Haushalts",
+        "costHeading": "Anschaffungen und monatliche Babykosten",
+        "regularIncome": "Nettohaushaltseinkommen nach der Elternzeit / Monat",
+        "leaveIncome": "Gesamtes Nettohaushaltseinkommen während der Elternzeit / Monat",
+        "leaveMonths": "Monate mit Elternzeiteinkommen",
+        "householdExpenses": "Bisherige Haushaltsausgaben / Monat",
+        "allowance": "Familienbeihilfe / Monat",
+        "allowanceStart": "Erster Monat mit Familienbeihilfe",
+        "recurring": "Grundbedarf des Babys / Monat",
+        "equipment": "Kinderwagen und Ausstattung (einmalig)",
+        "sleep": "Bett und Schlafausstattung (einmalig)",
+        "carSeat": "Autositz (einmalig)",
+        "purchaseMonth": "Monat der Anschaffungen",
+        "childcare": "Von der Familie bezahlte Betreuung / Monat",
+        "childcareStart": "Erster Betreuungsmonat",
+        "outsideYear": "Außerhalb des ersten Jahres",
+        "month": "Monat {{month}}",
+        "yearIncome": "Einnahmen im ersten Jahr",
+        "yearExpenses": "Ausgaben im ersten Jahr",
+        "yearBalance": "Saldo im ersten Jahr",
+        "babyCosts": "Babykosten im ersten Jahr",
+        "yearAllowance": "Familienbeihilfe im ersten Jahr",
+        "openingBuffer": "Benötigter Anfangspuffer",
+        "tableCaption": "Zwölf Monate ab dem Geburtsmonat",
+        "monthLabel": "Monat",
+        "income": "Gesamteinnahmen",
+        "purchases": "Anschaffungen",
+        "expenses": "Gesamtausgaben",
+        "balance": "Saldo",
+        "cumulative": "Kumulierter Saldo",
+        "useHeading": "Monatsbudget",
+        "use": "Monat verwenden",
+        "useMonth": "Monat {{month}} im Monatsbudget verwenden",
+        "loaded": "Monat {{month}} wurde in das Monatsbudget oben geladen.",
+        "estimates": "Weitere Schätzungen",
+        "leaveLink": "Elternzeit berechnen",
+        "allowanceLink": "Familienbeihilfe berechnen",
+        "childcareLink": "Betreuungskosten berechnen",
+        "leaveSource": "Elternzeit: gov.pt",
+        "allowanceSource": "Familienbeihilfe 2026",
+        "timingSource": "Beginn der Beihilfe: Segurança Social",
+        "childcareSource": "Betreuung: Portaria 198/2022",
+        "nextLink": "Familienbudget in WonderMoney erstellen",
+        "intro": "Planen Sie 12 Monate ab der Geburt. Passen Sie das Beispiel an und übernehmen Sie einen Monat in das Haushaltsbudget oben. Die Werte bleiben in Ihrem Browser.",
+        "example": "Beispiel: Januar–Dezember 2026, ein Baby. Der Haushalt erhält in den Monaten 1–5 jeweils 2.400 € und danach 2.700 €; die bisherigen Ausgaben betragen monatlich 2.210 €. Anschaffungen kosten 1.200 €, der Grundbedarf 180 € monatlich und die Betreuung ab Monat 7 jeweils 350 €. Angenommen wird Familienbeihilfe der Stufe 3 (132,07 €) ab Monat 2, sofern ein Anspruch besteht.",
+        "incomeHelp": "Das Einkommen während der Elternzeit umfasst das Nettoeinkommen des gesamten Haushalts, einschließlich Elterngeld und anderer Einkünfte, ohne Familienbeihilfe. Es ersetzt das reguläre Einkommen. Dies sind Planwerte ohne Umrechnung gesetzlicher Elternzeittage. Tragen Sie die erwartete Familienbeihilfe ein; bei fehlendem Anspruch 0.",
+        "costHelp": "Der Grundbedarf umfasst Windeln, Ernährung, Kleidung und Gesundheit. Tragen Sie die tatsächlich von der Familie bezahlten Betreuungskosten einschließlich Extras ein; bei einem vollständig gedeckten Platz ohne Extras 0. Anschaffungen vor der Geburt können in Monat 1 einfließen.",
+        "bufferHelp": "Der Anfangspuffer deckt den niedrigsten kumulierten Saldo ab null. Dabei wird angenommen, dass das Monatseinkommen für die Rechnungen dieses Monats verfügbar ist; Zahlungsverspätungen und Ausgabenzeitpunkte innerhalb des Monats sind nicht abgedeckt.",
+        "useHelp": "„Monat verwenden“ ersetzt die Einträge des Monatsrechners durch diesen Monat. Ausgaben werden unter Sonstiges eingeordnet; Sie können die Zeilen danach bearbeiten.",
+        "scope": "Planung in ganzen Monaten mit konstantem Grundbedarf und Betreuungsbeitrag. Das Beispiel nimmt Elterngeld im allgemeinen System und Anspruch auf Familienbeihilfe an; der Anspruch wird nicht aus dem aktuellen Einkommen abgeleitet. Vorgeburtliche Beihilfe, Steuerabzüge, Sonderzahlungen, Inflation sowie verspätete oder rückwirkende Zahlungen werden nicht ergänzt. Passen Sie die Werte bei Änderungen der Jahresregeln an.",
+        "sources": "Offizielle Quellen geprüft am {{date}}. Die Beihilfebeträge gelten seit dem 1. Januar 2026; der Beginn setzt einen Antrag innerhalb von sechs Monaten nach der Geburt voraus. Die Regeln zur kostenlosen Betreuung gelten seit dem 1. September 2022 und hängen vom Platz und den gedeckten Leistungen ab.",
+        "nextBody": "Ersetzen Sie die Annahmen mit diesen Schätzungen und verfolgen Sie Ihre tatsächlichen Familienausgaben in der App. Tragen Sie Ihre Beträge dort erneut ein:"
       }
     },
     "mortgage": {
@@ -2001,6 +2259,56 @@
       "cta": {
         "headline": "Vergleichen Sie Ihr Budget vor und nach der Umschuldung",
         "description": "Fügen Sie Ihre Baufinanzierung mit Zins und Laufzeit in WonderMoney hinzu, planen Sie die Rate jedes Angebots in Ihrem Budget und sehen Sie, wie sie zu Ihren tatsächlichen Ausgaben passt, vor und nach dem Wechsel."
+      }
+    },
+    "dividendIncome": {
+      "title": "Rechner für Dividendeneinkommen",
+      "shortName": "Dividendeneinkommen",
+      "description": "Schätzen Sie das Kapital für Ihr Ziel an Nettodividenden.",
+      "subtitle": "Legen Sie ein Netto-Einkommensziel fest und sehen Sie, wie Rendite und Steuern den Kapitalbedarf verändern.",
+      "pageTitle": "Rechner für Dividendeneinkommen | WonderMoney",
+      "pageDescription": "Berechnen Sie das Kapital für monatliche oder jährliche Nettodividenden mit Steuern, Jahresfreibetrag und niedrigerer Rendite.",
+      "period": "Einkommenszeitraum",
+      "monthly": "Monatlich",
+      "annual": "Jährlich",
+      "targetIncome": "Netto-Einkommensziel",
+      "netIncome": "Nettoeinkommen",
+      "annualYield": "Angenommene jährliche Dividendenrendite",
+      "taxRate": "Effektiver Steuersatz auf Dividenden",
+      "annualAllowance": "Jährlicher steuerfreier Betrag",
+      "lowerYield": "Niedrigere jährliche Rendite",
+      "requiredCapital": "Benötigtes Kapital",
+      "incomeBreakdown": "Aufschlüsselung des Einkommens",
+      "grossIncome": "Bruttoeinkommen",
+      "tax": "Steuer",
+      "sensitivityTitle": "Wenn die Rendite sinkt",
+      "lowerRequiredCapital": "Kapitalbedarf bei niedrigerer Rendite",
+      "extraCapital": "Zusätzlich benötigtes Kapital",
+      "lowerMonthlyNet": "Monatliches Nettoeinkommen aus dem Ausgangskapital",
+      "monthlyShortfall": "Monatliche Lücke beim Ausgangskapital",
+      "unreachable": "Kein endliches Kapital",
+      "assumptions": "Beispielannahmen ohne Renditegarantie. Dividenden und Kapitalwerte können sinken. Monatswerte sind Jahresdurchschnitte, kein Zahlungsplan. Wiederanlage, Gebühren, Inflation und Kapitalverkäufe sind nicht enthalten.",
+      "nextStepHeadline": "Verfolgen Sie Ihr Portfolio in WonderMoney",
+      "nextStepDescription": "Verfolgen Sie Anlagen und Nettovermögen zusammen mit Ihrem Einkommensziel.",
+      "nextStepCta": "Portfolioübersicht erkunden",
+      "errors": {
+        "netIncome": "Geben Sie einen Betrag von 0 bis 1.000.000.000 ein.",
+        "annualYield": "Geben Sie eine Rendite über 0 und bis zu 100 % ein.",
+        "taxRate": "Geben Sie einen Steuersatz von 0 bis unter 100 % ein.",
+        "annualAllowance": "Geben Sie einen Freibetrag von 0 bis 1.000.000.000 ein.",
+        "lowerYield": "Geben Sie eine Rendite ab 0 % unterhalb der angenommenen Rendite ein.",
+        "summary": "Prüfen Sie die markierten Felder, um die Berechnung zu sehen."
+      },
+      "guide": {
+        "methodTitle": "So funktioniert die Berechnung",
+        "method": "Das monatliche Nettoziel wird mit 12 multipliziert. Das benötigte Kapital entspricht den jährlichen Bruttodividenden geteilt durch die jährliche Rendite als Dezimalzahl. Die Rendite meint Bardividenden im Verhältnis zum Portfoliowert, nicht die Gesamtrendite der Anlage.",
+        "taxMethod": "Ohne Freibetrag gilt: Bruttoeinkommen = Nettoeinkommen ÷ (1 − Steuersatz). Mit Freibetrag bleibt Einkommen bis zu diesem Betrag steuerfrei; nur der Rest wird auf brutto hochgerechnet. Steuer = max(0, Bruttoeinkommen − Freibetrag) × Steuersatz.",
+        "allowance": "Geben Sie den effektiven Gesamtsteuersatz und den noch verfügbaren jährlichen Dividendenfreibetrag für Ihre Situation ein. Ohne Freibetrag verwenden Sie null. Die Startwerte sind Beispiele, keine landesspezifischen Steuerregeln; ausländische Quellensteuer, Steuergutschriften und progressive Stufen werden nicht separat berechnet.",
+        "sensitivity": "Das Szenario mit niedrigerer Rendite zeigt den Kapitalbedarf für dasselbe Nettoziel sowie Einkommen und Lücke bei unverändertem Ausgangskapital. Bei null Rendite kann kein endliches Kapital positive Dividenden liefern.",
+        "nextTitle": "Über Dividenden hinaus planen",
+        "next": "Vergleichen Sie Ihr Einkommensziel mit den Ausgaben im Ruhestand und verfolgen Sie Ihre Anlagen in WonderMoney.",
+        "retirementLink": "FIRE-Rechner für den Ruhestand öffnen",
+        "portfolioLink": "Portfolio-Werkzeuge erkunden"
       }
     },
     "savingsGoal": {
@@ -2800,18 +3108,90 @@
         "methodFormulasLabel": "Formeln"
       }
     },
+    "electricVsFuel": {
+      "title": "Kosten für Elektro- und Verbrennerautos",
+      "shortName": "Elektro oder Verbrenner",
+      "subtitle": "Vergleichen Sie zwei Autos über dieselbe Strecke und Dauer, von Energie bis Wiederverkauf.",
+      "description": "Vergleichen Sie Laden, Kraftstoff, laufende Kosten und Gesamtkosten eines Autos.",
+      "pageTitle": "Kostenrechner für Elektroauto und Verbrenner | WonderMoney",
+      "pageDescription": "Vergleichen Sie Elektroauto und Verbrenner über dieselbe Strecke und Haltedauer, mit privaten und öffentlichen Ladetarifen, Wirkungsgrad und Wiederverkauf.",
+      "sharedTitle": "Gleiche Strecke, gleicher Zeitraum",
+      "electric": "Elektroauto",
+      "fuel": "Verbrenner",
+      "otherCosts": "Versicherung, Steuer und weitere Kosten",
+      "resultTitle": "Kostenvergleich",
+      "scope": "{{distance}} km über {{years}} Jahre für jedes Auto.",
+      "saving": "{{vehicle}} kostet in diesem Zeitraum {{saving}} weniger.",
+      "tie": "Beide Autos haben dieselben Gesamtkosten.",
+      "unavailable": "—",
+      "cashNote": "Barkauf. Die Gesamtkosten enthalten Wertverlust und laufende Kosten. Preise und Wiederverkaufswerte sind Ihre Schätzungen.",
+      "fields": {
+        "annualDistance": "Jährliche Fahrleistung",
+        "ownershipYears": "Haltedauer (Jahre)",
+        "price": "Kaufpreis",
+        "resaleValue": "Wiederverkaufswert am Ende",
+        "electricConsumption": "Stromverbrauch (Batterie)",
+        "fuelConsumption": "Kraftstoffverbrauch",
+        "chargingEfficiency": "Ladewirkungsgrad",
+        "homeShare": "Anteil Laden zu Hause",
+        "homeRate": "Ladetarif zu Hause",
+        "publicRate": "Öffentlicher Ladetarif",
+        "fuelRate": "Kraftstoffpreis",
+        "annualInsurance": "Jährliche Versicherung",
+        "annualTax": "Jährliche Kfz-Steuer",
+        "annualMaintenance": "Jährliche Wartung",
+        "monthlyParking": "Monatliches Parken",
+        "monthlyTolls": "Monatliche Maut"
+      },
+      "results": {
+        "energyPer100": "Energie / 100 km",
+        "totalEnergy": "Energie im Zeitraum",
+        "totalRunning": "Laufende Kosten im Zeitraum",
+        "monthlyRunning": "Monatliche laufende Kosten",
+        "depreciation": "Wertverlust (Kauf − Verkauf)",
+        "totalOwnership": "Gesamtkosten der Haltung",
+        "monthlyOwnership": "Monatliches Kostenäquivalent",
+        "costPerKm": "Gesamtkosten / km"
+      },
+      "errors": {
+        "required": "Geben Sie einen Wert ein.",
+        "negative": "Verwenden Sie null oder einen positiven Wert.",
+        "tooLarge": "Verwenden Sie einen Wert bis {{max}}.",
+        "term": "Verwenden Sie eine ganze Jahreszahl von 1 bis 30.",
+        "efficiency": "Verwenden Sie einen Wirkungsgrad von 1 % bis 100 %.",
+        "energyLimit": "Diese Kombination überschreitet die monatliche Energiegrenze von 10.000 €. Reduzieren Sie Strecke, Verbrauch oder Einheitspreise.",
+        "summary": "Prüfen Sie die markierten Felder, um beide Autos zu vergleichen.",
+        "resale": "Der Wiederverkaufswert darf den Kaufpreis nicht überschreiten."
+      },
+      "guide": {
+        "exampleTitle": "Ein Rechenbeispiel",
+        "exampleBody": "Das Beispiel umfasst {{distance}} km in {{years}} Jahren. Der Stromverbrauch wird an der Batterie gemessen; Ladeverluste kommen vor der Anwendung privater und öffentlicher Tarife hinzu. Die Angaben sind Beispiele, keine aktuellen Marktpreise.",
+        "methodTitle": "So funktioniert der Vergleich",
+        "energyTerm": "Energie und Ladeverluste",
+        "energyBody": "Stromenergie je 100 km = Batterieverbrauch ÷ (Ladewirkungsgrad ÷ 100). Multiplizieren Sie mit dem nach Heimladeanteil gewichteten Tarif. Kraftstoffkosten je 100 km = Liter je 100 km × Preis je Liter. Enthält Ihr Verbrauch bereits Ladeverluste, setzen Sie den Wirkungsgrad auf 100 %.",
+        "runningTerm": "Laufende Kosten",
+        "runningBody": "Energie, Versicherung, Kfz-Steuer, Wartung, Parken und Maut gelten für denselben Zeitraum. Die gemeinsame Autokostenberechnung teilt jährliche Rechnungen durch 12, rundet jede monatliche Schätzung auf Cent und multipliziert die monatlichen Kosten mit der Zahl der Haltemonate.",
+        "ownershipTerm": "Gesamtkosten",
+        "ownershipBody": "Kaufpreis − geschätzter Wiederverkaufswert + laufende Kosten. Teilen Sie durch die Monate für den Monatswert oder durch die Gesamtstrecke für Kosten je km. Ohne Fahrleistung ist der Kilometerwert nicht verfügbar; Fixkosten und Wertverlust fallen weiterhin an.",
+        "assumptionsTitle": "Legen Sie Ihre Annahmen fest",
+        "assumptionsBody": "Der Vergleich setzt Barkäufe, konstante Preise und konstanten Verbrauch voraus. Finanzierung, Inflation, Anlageerträge und Ladegerätinstallation sind ausgeschlossen. Rechnen Sie Steuern sowie Betreiber-, Sitzungs- und Zeitgebühren in den effektiven öffentlichen kWh-Tarif ein. Der Heimladeanteil bezieht sich auf Energie, nicht Ladevorgänge. Der Wiederverkauf ist unsicher; vergleichen Sie mehrere Schätzungen."
+      },
+      "scopeOne": "{{distance}} km über {{years}} Jahr für jedes Auto."
+    },
     "carLoan": {
       "title": "Autokredit-Rechner",
       "shortName": "Autokredit",
-      "subtitle": "Berechnen Sie die Kreditrate für das Auto und sehen Sie, wie viel Sie monatlich für Kraftstoff, Versicherung, Kfz-Steuer und Wartung einplanen sollten.",
-      "description": "Berechnen Sie die Kreditrate und planen Sie die laufenden Autokosten.",
-      "pageTitle": "Autokredit-Rechner für Kreditrate und laufende Kosten",
-      "pageDescription": "Berechnen Sie die monatliche Rate für Ihren Autokredit und Ihr Budget für Kraftstoff, Versicherung, Kfz-Steuer und Wartung.",
+      "subtitle": "Schätzen Sie die Kreditrate und die Gesamtkosten des Autos für die Zeit, in der Sie es fahren, von Kraftstoff und Maut bis zum Wertverlust.",
+      "description": "Schätzen Sie die Rate und die Gesamtkosten des Autos, inklusive Wiederverkauf.",
+      "pageTitle": "Autokredit-Rechner für Rate, Kosten und Wertverlust",
+      "pageDescription": "Berechnen Sie die Kreditrate, die laufenden Kosten und den Wiederverkaufswert und sehen Sie die Gesamtkosten des Autos und den monatlichen Gegenwert.",
       "financingTitle": "Kauf und Finanzierung",
       "financingNote": "Verwenden Sie den gebundenen jährlichen Sollzins aus Ihrem Angebot. Geben Sie null ein, wenn keine Anzahlung oder Gebühren anfallen.",
       "cashNote": "Ohne Finanzierung enthält Ihr monatliches Budget nur die laufenden Kosten.",
       "runningTitle": "Laufende Kosten",
       "runningNote": "Geben Sie Ihre eigenen Schätzwerte ein. Geben Sie null ein, wenn ein Kostenpunkt entfällt.",
+      "ownershipTitle": "Haltedauer und Wiederverkauf",
+      "ownershipNote": "Geben Sie an, wie lange Sie das Auto fahren und zu welchem Preis Sie es am Ende verkaufen wollen. Die Schätzung zieht diesen Preis vom Kaufpreis ab und addiert die Kreditkosten und die Kosten jedes Monats.",
       "fields": {
         "price": "Kaufpreis",
         "deposit": "Anzahlung",
@@ -2820,16 +3200,22 @@
         "upfrontFees": "Einmalige Finanzierungskosten",
         "monthlyFees": "Monatliche Finanzierungskosten",
         "monthlyFuel": "Kraftstoff pro Monat",
+        "monthlyParking": "Parken pro Monat",
+        "monthlyTolls": "Maut pro Monat",
         "annualInsurance": "Kfz-Versicherung pro Jahr",
         "annualTax": "Kfz-Steuer pro Jahr",
-        "annualMaintenance": "Wartungsrücklage pro Jahr"
+        "annualMaintenance": "Wartungsrücklage pro Jahr",
+        "ownershipYears": "Haltedauer (Jahre)",
+        "resaleValue": "Wiederverkaufswert am Ende"
       },
       "errors": {
         "required": "Geben Sie eine gültige Zahl ein.",
         "negative": "Geben Sie null oder einen positiven Wert ein.",
         "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
         "term": "Geben Sie eine ganze Anzahl von Monaten ab 1 ein.",
+        "horizon": "Geben Sie eine ganze Zahl von Jahren ein, ab 1.",
         "deposit": "Die Anzahlung darf den Kaufpreis nicht übersteigen.",
+        "resale": "Der Wiederverkaufswert darf den Kaufpreis nicht übersteigen.",
         "summary": "Prüfen Sie die markierten Felder, um Ihre Schätzung zu sehen."
       },
       "result": {
@@ -2837,37 +3223,54 @@
         "monthlyPayment": "Monatliche Kreditrate inklusive Gebühren",
         "monthlyRunning": "Laufende Kosten pro Monat",
         "monthlyFuel": "Kraftstoff",
+        "monthlyParking": "Parken",
+        "monthlyTolls": "Maut",
         "monthlyInsurance": "Rücklage für Versicherung",
         "monthlyTax": "Rücklage für Kfz-Steuer",
         "monthlyMaintenance": "Rücklage für Wartung",
         "cashAtPurchase": "Zahlung beim Kauf",
         "financedAmount": "Finanzierter Betrag",
         "financingCost": "Zinsen und Finanzierungsgebühren insgesamt",
+        "financingCostToSale": "Kreditkosten bis zum Verkauf",
         "purchaseWithFinancing": "Kaufpreis inklusive Finanzierungskosten",
-        "apr": "Geschätzter effektiver Jahreszins"
+        "apr": "Geschätzter effektiver Jahreszins",
+        "monthlyOwnershipCost": "Kosten pro Monat über die Haltedauer",
+        "totalOwnershipCost": "Gesamtkosten über {{horizon}}",
+        "depreciation": "Wertverlust über {{horizon}}",
+        "runningOverHorizon": "Laufende Kosten über {{horizon}}",
+        "resaleValue": "Wiederverkaufswert, abgezogen"
       },
       "aprUnavailable": "Nicht verfügbar",
       "aprOver": "Über {{max}}",
+      "units": {
+        "year": "Jahr",
+        "years": "Jahre"
+      },
       "guide": {
         "exampleTitle": "Rechenbeispiel",
         "exampleLoan": "Bei einem Kaufpreis von {{price}} und einer Anzahlung von {{deposit}} bleiben {{financedAmount}} zu finanzieren. Bei {{months}} Monaten Laufzeit, {{rate}} jährlichem Sollzins, {{upfrontFees}} einmaligen und {{monthlyFees}} monatlichen Gebühren beträgt die erste Zahlung {{payment}}.",
-        "exampleRunning": "Planen Sie {{monthlyFuel}} pro Monat für Kraftstoff ein und pro Jahr {{annualInsurance}} für die Versicherung, {{annualTax}} für die Kfz-Steuer und {{annualMaintenance}} für Wartung. Die laufenden Kosten liegen im Schnitt bei {{running}} pro Monat. Während der Kreditlaufzeit beträgt das monatliche Autobudget damit {{budget}}.",
+        "exampleRunning": "Planen Sie {{monthlyFuel}} im Monat für Kraftstoff, {{monthlyParking}} für Parken und {{monthlyTolls}} für Maut ein, dazu jährlich {{annualInsurance}} für die Versicherung, {{annualTax}} für die Steuer und {{annualMaintenance}} für die Wartung. Die Nutzung kostet im Mittel {{running}} im Monat, womit das Monatsbudget während des Kredits bei {{budget}} liegt.",
+        "exampleOwnership": "Wenn Sie das Auto {{horizon}} fahren und für {{resale}} verkaufen, verliert es {{depreciation}} an Wert, der Kredit kostet {{financingCost}} und die laufenden Kosten betragen {{runningTotal}}, also insgesamt {{total}} oder {{monthlyOwnership}} im Monat.",
         "methodTitle": "So funktioniert die Berechnung",
         "methodLoan": "Die Anzahlung wird vom Kaufpreis abgezogen. Aus dem finanzierten Betrag und dem durch 12 geteilten jährlichen Sollzins wird eine gleichbleibende Monatsrate berechnet. Dazu kommen die monatlichen Gebühren. Bei 0 % Zinsen wird der finanzierte Betrag durch die Anzahl der Monate geteilt. Angezeigt wird die erste Rate. Die folgenden Raten können durch Rundung auf Cent leicht abweichen.",
-        "methodBudget": "Die Jahresbeträge für Versicherung, Steuer und Wartung werden durch 12 geteilt und jede monatliche Rücklage auf Cent gerundet. Zusammen mit Kraftstoff und Kreditrate ergibt sich daraus das monatliche Autobudget während der Laufzeit. Nach der Rückzahlung bleiben nur die laufenden Kosten.",
+        "methodBudget": "Die Jahresbeträge für Versicherung, Steuer und Wartung werden durch 12 geteilt und jede Monatsreserve wird auf Cent gerundet. Kraftstoff, Parken, Maut und die Kreditrate kommen hinzu und ergeben das Monatsbudget während des Kredits. Ist der Kredit abbezahlt, bleiben nur die laufenden Kosten.",
         "methodApr": "Der geschätzte effektive Jahreszins ist der Jahreszins, bei dem der Barwert aller Raten samt Gebühren dem finanzierten Betrag abzüglich der einmaligen Gebühren entspricht. Er wird berechnet, wenn dieser Nettobetrag positiv ist. Der effektive Jahreszins des Kreditgebers kann weitere Kosten oder Zahlungstermine berücksichtigen. Vergleichen Sie Angebote anhand der Angaben der Kreditgeber.",
+        "methodOwnership": "Die Gesamtkosten summieren den Wertverlust (Kaufpreis minus Wiederverkaufswert), die Kreditkosten und die laufenden Kosten jedes Monats. Verkaufen Sie vor dem Kreditende, rechnet die Schätzung die bereits gezahlten Raten und die beim Verkauf getilgte Restschuld statt des ganzen Kredits, sodass nur die Zinsen der restlichen Monate entfallen. Teilen Sie die Gesamtkosten durch die Monate der Haltedauer, um die Kosten pro Monat zu erhalten.",
         "source": "Ratgeber von „Ihr Europa“ zu Verbraucherkrediten und effektivem Jahreszins",
         "assumptionsTitle": "Annahmen",
         "assumptionLoan": "Die Schätzung geht von einem Kredit mit Festzins und monatlichen Raten ohne erhöhte Schlussrate aus. Leasing ist ausgeschlossen. Geben Sie den Preis und die angebotenen Kreditkonditionen für den Neu- oder Gebrauchtwagen ein. Für ein Auto, das Sie bereits besitzen, geben Sie bei Preis und Anzahlung jeweils null ein, um die laufenden Kosten zu schätzen.",
         "assumptionFees": "Einmalige Finanzierungsgebühren fallen beim Kauf zusammen mit der Anzahlung an. Geben Sie jede kreditbezogene Versicherung oder Gebühr nur einmal ein. Der Rechner leitet keine Steuern oder Gebühren aus Ihrem Angebot ab, er berücksichtigt nur, was Sie eingeben.",
-        "assumptionRunning": "Das monatliche Budget umfasst die angezeigten Kosten. Wertverlust, Wiederverkaufswert, Parkgebühren, Maut und Reparaturen über die Wartungsrücklage hinaus sind ausgenommen. Jahresrechnungen können auf einmal fällig werden, auch wenn der Rechner sie auf das Jahr verteilt.",
+        "assumptionRunning": "Das Monatsbudget deckt die gezeigten Kosten: Kraftstoff, Parken, Maut, Versicherung, Steuer, Wartung und Kredit. Unerwartete Reparaturen über die Wartungsreserve hinaus bleiben außen vor. Jahresrechnungen können in einem Monat fällig werden, auch wenn der Rechner sie über das Jahr verteilt.",
+        "assumptionHorizon": "Der Wiederverkaufswert ist eine Schätzung für das Ende der Haltedauer: Ein Auto verliert in den ersten Jahren meist den größten Teil seines Werts. Prüfen Sie ein Angebot oder eine Anzeige für dasselbe Modell und Alter. Die Schätzung lässt Inflation und Verkaufskosten außer Acht.",
         "terms": {
           "loan": "Die Kreditrate",
           "budget": "Das Monatsbudget",
           "apr": "Der geschätzte effektive Jahreszins",
+          "ownership": "Die Gesamtkosten über die Haltedauer",
           "assumptionLoan": "Kredit mit festem Zins",
           "assumptionFees": "Finanzierungsgebühren",
-          "assumptionRunning": "Was das Budget abdeckt"
+          "assumptionRunning": "Was das Budget abdeckt",
+          "assumptionHorizon": "Wiederverkaufswert"
         },
         "formulasLabel": "Formeln"
       },
@@ -3147,10 +3550,10 @@
     "personalLoan": {
       "title": "Privatkredit-Rechner",
       "shortName": "Privatkredit",
-      "description": "Berechnen Sie die Monatsrate, die Gesamtkosten und einen geschätzten effektiven Jahreszins eines Privatkredits mit Gebühren, samt Tilgungsplan Monat für Monat.",
-      "pageTitle": "Privatkredit-Rechner: Rate, Gesamtkosten und Effektivzins",
-      "pageDescription": "Privatkredit-Rechner. Geben Sie Betrag, Laufzeit, Zins und Gebühren ein und sehen Sie Monatsrate, Gesamtkosten, geschätzten Effektivzins und den Tilgungsplan.",
-      "subtitle": "Zwei Kredite mit demselben Zinssatz können sehr unterschiedlich viel kosten, sobald die Gebühren dazukommen. Geben Sie Ihr Angebot mit den Gebühren ein und sehen Sie, was es im Monat und insgesamt kostet. Keine Anmeldung nötig.",
+      "description": "Berechnen Sie Monatsrate, Gesamtkosten und einen geschätzten Effektivzins eines Privatkredits, Gebühren eingeschlossen, mit Tilgungsplan und Angebotsvergleich.",
+      "pageTitle": "Privatkredit-Rechner: Rate, Effektivzins und Angebote",
+      "pageDescription": "Privatkredit-Rechner. Sehen Sie Rate, Kosten und geschätzten Effektivzins und vergleichen Sie bis zu vier Angebote zu denselben Gebühren.",
+      "subtitle": "Zwei Kredite mit demselben Zinssatz können sehr unterschiedlich viel kosten, sobald die Gebühren dazukommen. Geben Sie Ihr Angebot mit den Gebühren ein, sehen Sie, was es im Monat und insgesamt kostet, und vergleichen Sie bis zu vier Angebote zu denselben Gebühren. Keine Anmeldung nötig.",
       "amount": "Kreditbetrag",
       "amountHelp": "Was der Kreditgeber Ihnen leiht, bevor Gebühren abgezogen werden.",
       "termMonths": "Laufzeit",
@@ -3260,7 +3663,49 @@
         "assumptionLimitsTerm": "Grenzen",
         "methodRoundingTerm": "Rundung",
         "methodPrivacyTerm": "Datenschutz",
-        "methodFormulasLabel": "Formeln"
+        "methodFormulasLabel": "Formeln",
+        "compareTitle": "Angebote vergleichen, ohne Verschiedenes zu vergleichen",
+        "compareBody1": "Ein Angebot ist nur dann günstiger als ein anderes, wenn beide gleich gerechnet werden: derselbe Betrag und dieselben gezählten Kosten. Deshalb geht der Vergleich oben von demselben Betrag, denselben einmaligen Gebühren und denselben monatlichen Gebühren und derselben Versicherung aus und fragt nur nach dem, worin sich Kreditgeber wirklich unterscheiden: Zins und Laufzeit.",
+        "compareBody2": "Meist trennt die Laufzeit die beiden: Eine längere Laufzeit senkt die Rate und erhöht die Gesamtkosten. Bei den beiden Angeboten oben kostet {{paymentName}} {{difference}} weniger im Monat und {{extra}} mehr insgesamt als {{cheapestName}}.",
+        "compareBody3": "Der Effektivzins entscheidet. Zwei Angebote über denselben Betrag, mit derselben Laufzeit und denselben Gebühren lassen sich am Effektivzins vergleichen: Das niedrigere kostet weniger. Bei unterschiedlichen Laufzeiten oder Gebühren lesen Sie Effektivzins und Gesamtsumme zusammen: Die Gesamtsumme ist, was Sie zahlen.",
+        "compareLabels": {
+          "cheapest": "Niedrigste Gesamtkosten",
+          "payment": "Rate",
+          "apr": "Effektivzins"
+        }
+      },
+      "compare": {
+        "title": "Angebote im Vergleich",
+        "description": "Geben Sie zwei bis vier Angebote für denselben Betrag ein. Alle werden mit denselben Gebühren und derselben Versicherung gerechnet, sodass zwischen ihnen nur bleibt, was Zins und Laufzeit kosten.",
+        "sharedNote": "Der Betrag, die einmaligen Gebühren und die monatlichen Gebühren und Versicherung sind die von oben, für jedes Angebot. Ein Angebot mit anderen Gebühren kann seine eigenen angeben.",
+        "offer": "Angebot {{number}}",
+        "label": "Kreditgeber oder Angebot",
+        "labelPlaceholder": "Geben Sie ihm einen Namen (optional)",
+        "ownFees": "Dieses Angebot hat andere Gebühren",
+        "ownFeesHelp": "Seine eigenen einmaligen und monatlichen Gebühren statt der von oben.",
+        "add": "Angebot hinzufügen",
+        "max": "Bis zu {{max}} Angebote.",
+        "remove": "{{name}} entfernen",
+        "headerDetail": "{{rate}} · {{months}} Monate",
+        "rows": {
+          "figure": "Kennzahl",
+          "monthlyPayment": "Monatsrate",
+          "apr": "Geschätzter Effektivzins",
+          "totalInterest": "Zinsen insgesamt",
+          "totalFees": "Gebühren insgesamt",
+          "totalRepaid": "Insgesamt gezahlt"
+        },
+        "badgeCheapest": "Günstigstes insgesamt",
+        "badgeLowestPayment": "Niedrigste Rate",
+        "summaryCheapest": "{{name}} kostet insgesamt am wenigsten: {{total}}.",
+        "summaryPayment": "{{name}} hat die niedrigste Rate, {{payment}} im Monat, und kostet insgesamt {{extra}} mehr.",
+        "summaryBoth": "{{name}} hat die niedrigste Rate und die niedrigsten Gesamtkosten: {{payment}} im Monat, {{total}} insgesamt.",
+        "note": "Jedes Angebot läuft durch dieselbe Rechnung wie der Rechner oben, Gebühren eingeschlossen, und der Effektivzins ist eine Schätzung. Angebote über einen anderen Betrag oder mit variablem Zins lassen sich so nicht vergleichen: Lesen Sie vor der Unterschrift das schriftliche Angebot jedes Kreditgebers.",
+        "rate": "Zins des Angebots",
+        "term": "Laufzeit des Angebots",
+        "errors": {
+          "incomplete": "Der Vergleich erscheint, sobald der Betrag und jedes Angebot einen gültigen Wert haben."
+        }
       }
     },
     "savingsCertificates": {
@@ -3691,7 +4136,8 @@
         "tooSmall": "Geben Sie eine positive Zahl ein.",
         "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
         "whole": "Geben Sie eine ganze Zahl ein.",
-        "summary": "Prüfen Sie die markierten Felder, um Ihre Schätzung zu sehen."
+        "summary": "Prüfen Sie die markierten Felder, um Ihre Schätzung zu sehen.",
+        "ineligible": "Bestätigen Sie die Voraussetzungen und geben Sie ein Alter bis 35 und ein Einkommensjahr von 1 bis 10 an."
       },
       "result": {
         "netMonthly": "Geschätztes Netto in einem normalen Monat",
@@ -4307,6 +4753,15 @@
         "ruleAmount": "Das Weihnachtsgeld entspricht einem Monatsgehalt und ist bis zum 15. Dezember fällig (Código do Trabalho, Art. 263, Abs. 1).",
         "ruleHiringYear": "Im Jahr der Einstellung wird das Weihnachtsgeld anteilig nach der im Kalenderjahr geleisteten Arbeitszeit gezahlt (Art. 263, Abs. 2). Der Rechner zählt die Kalendertage vom Eintrittsdatum bis zum 31. Dezember; manche Arbeitgeber zählen Monate, was einige Euro Unterschied ergeben kann.",
         "methodPlan": "Das Netto ist zusätzliches Geld, das einmal im Jahr kommt. Am meisten bringt es mit einem Plan: zuerst die Ziele, dann die Ausgaben, die es decken soll."
+      },
+      "annual": {
+        "title": "Beide Sonderzahlungen im Jahr",
+        "intro": "Urlaubsgeld und Weihnachtsgeld kommen aus demselben Gehalt und demselben Eintrittsdatum, deshalb stehen sie hier zusammen: jede für sich und dann die Summe, die auf Ihrem Konto ankommt.",
+        "combined": "Netto beider Sonderzahlungen zusammen",
+        "monthlyLumpSum": "Derselbe Betrag für jeden Monat",
+        "monthlyHelp": "In Zwölfteln ist das der Betrag, den beide Sonderzahlungen zu jedem Monatsgehalt addieren. Als Einmalzahlung ist es dasselbe Jahresnetto, auf die zwölf Monate des Jahres verteilt.",
+        "reconcileNote": "Die Summe ist genau die Addition der beiden Beträge, auf den Cent: jede Sonderzahlung wird für sich einbehalten, mit denselben Tabellen 2026 und denselben 11 % Sozialversicherung.",
+        "worked": "Bei einem Gehalt von {{salary}} im Monat und einem vollen Arbeitsjahr ergibt das Urlaubsgeld {{holiday}} netto und das Weihnachtsgeld {{christmas}} netto. Zusammen sind das {{combined}}, also {{monthly}} für jeden der zwölf Monate."
       }
     },
     "holidayAllowance": {
@@ -4324,6 +4779,15 @@
         "ruleAmount": "Das Urlaubsgeld deckt die Mindestdauer des Urlaubs ab, zusätzlich zur Vergütung für die Urlaubszeit (Código do Trabalho, Art. 264, Abs. 2), und wird vor Urlaubsbeginn gezahlt, sofern nicht schriftlich anders vereinbart (Abs. 3). In einem vollen Jahr entspricht es einem Monatsgehalt.",
         "ruleHiringYear": "Im Eintrittsjahr stehen Ihnen 2 Arbeitstage Urlaub pro vollem Vertragsmonat zu, höchstens 20 Tage (Art. 239, Abs. 1). Der Rechner gewichtet das Urlaubsgeld mit diesen Tagen im Verhältnis zu den 22 Arbeitstagen eines vollen Jahres: 18 Tage ergeben 18/22 eines Monatsgehalts.",
         "methodPlan": "Das Netto ist Geld für die Auszeit. Es hilft, es für die Reise zurückzulegen, mit Ziel und Datum, bevor es ausgegeben ist."
+      },
+      "annual": {
+        "title": "Beide Sonderzahlungen im Jahr",
+        "intro": "Urlaubsgeld und Weihnachtsgeld kommen aus demselben Gehalt und demselben Eintrittsdatum, deshalb stehen sie hier zusammen: jede für sich und dann die Summe, die auf Ihrem Konto ankommt.",
+        "combined": "Netto beider Sonderzahlungen zusammen",
+        "monthlyLumpSum": "Derselbe Betrag für jeden Monat",
+        "monthlyHelp": "In Zwölfteln ist das der Betrag, den beide Sonderzahlungen zu jedem Monatsgehalt addieren. Als Einmalzahlung ist es dasselbe Jahresnetto, auf die zwölf Monate des Jahres verteilt.",
+        "reconcileNote": "Die Summe ist genau die Addition der beiden Beträge, auf den Cent: jede Sonderzahlung wird für sich einbehalten, mit denselben Tabellen 2026 und denselben 11 % Sozialversicherung.",
+        "worked": "Bei einem Gehalt von {{salary}} im Monat und einem vollen Arbeitsjahr ergibt das Urlaubsgeld {{holiday}} netto und das Weihnachtsgeld {{christmas}} netto. Zusammen sind das {{combined}}, also {{monthly}} für jeden der zwölf Monate."
       }
     },
     "allowance": {
@@ -4536,10 +5000,10 @@
     "statePension": {
       "title": "Rentenrechner Portugal 2026",
       "shortName": "Altersrente",
-      "subtitle": "Schätzen Sie Ihre monatliche portugiesische Altersrente, die Ersatzquote und die Lücke zu Ihrem heutigen Nettogehalt.",
+      "subtitle": "Schätzen Sie Ihre monatliche portugiesische Altersrente, die Ersatzquote und die Lücke zu Ihrem heutigen Nettogehalt – und vergleichen Sie zwei Rentenbeginne.",
       "description": "Schätzen Sie Ihre Altersrente in Portugal: Monatsbetrag, Ersatzquote und Lücke zum Gehalt.",
       "pageTitle": "Rentenrechner Portugal 2026: Schätzung der Altersrente",
-      "pageDescription": "Grobe Schätzung der portugiesischen Altersrente für Laufbahnen ab 2002: Formel 2026, Rentenalter, Abschlag bei früherem Rentenbeginn und Mindestrenten.",
+      "pageDescription": "Grobe Schätzung der Altersrente ab 2002, mit zwei Rentenbeginnen im Vergleich und der Gewinnschwelle.",
       "ageValue": "{{years}} Jahre und {{months}} Monate",
       "fields": {
         "grossMonthly": "Durchschnittliches Bruttomonatsgehalt (Euro von heute)",
@@ -4583,6 +5047,24 @@
         "fireLink": "Berechnen Sie den nötigen Sparbetrag mit dem FIRE-Rechner",
         "netPension": "Geschätzte Nettorente (pro Zahlung, nach IRS)"
       },
+      "compare": {
+        "title": "Zwei Termine im Vergleich",
+        "intro": "Dasselbe Gehalt und dieselben Beitragsjahre, zu zwei unterschiedlichen Rentenbeginnen.",
+        "fieldYears": "Anderer Termin: Rentenalter (Jahre)",
+        "fieldMonths": "Anderer Termin: Rentenalter (zusätzliche Monate)",
+        "help": "Das Regelalter 2026, {{normal}}, als Ausgangspunkt. Ab 60 können Sie mit Abschlag früher in Rente gehen, bis 70 später mit Zuschlag.",
+        "yourDate": "Ihr Termin",
+        "otherDate": "Der andere Termin",
+        "net": "Nettorente",
+        "cumulative": "Erhalten bis zum Alter von {{age}} Jahren",
+        "sameDate": "Beide Termine sind gleich. Ändern Sie den anderen Termin, um sie im Vergleich zu sehen.",
+        "unreachable": "Mit {{years}} Beitragsjahren ist dieser Termin zu früh: Sie hätten vor 16 Jahren mit den Beiträgen begonnen.",
+        "breakEven": "Ab {{years}} Jahren und {{months}} Monaten hat der spätere Termin insgesamt mehr ausgezahlt.",
+        "noBreakEven": "Bis zum Alter von {{age}} Jahren holt der spätere Termin die entgangenen Zahlungen nicht auf.",
+        "aheadEarlier": "Bis zum Alter von {{age}} Jahren hat der frühere Termin {{more}} mehr ausgezahlt.",
+        "aheadLater": "Bis zum Alter von {{age}} Jahren hat der spätere Termin {{more}} mehr ausgezahlt.",
+        "aheadTie": "Bis zum Alter von {{age}} Jahren haben beide Termine gleich viel ausgezahlt."
+      },
       "nextStepHeadline": "Schließen Sie die Lücke mit eigenen Investitionen",
       "nextStepDescription": "WonderMoney bündelt Ihr Portfolio und Ihr Vermögen an einem Ort, damit Sie sehen, wie weit Ihre Investitionen die Lücke decken.",
       "nextStepCta": "Die nötigen Investitionen für Ihre Lücke verfolgen",
@@ -4603,6 +5085,10 @@
         "unsupportedSpecial": "Stark schwankende Gehälter, Beitragslücken und Laufbahnen über 40 Jahre.",
         "unsupportedCga": "Beamte der CGA, Selbstständige und andere Sonderregime.",
         "unsupportedOther": "Vorruhestandsregime ohne Abschlag, Invaliditätsrenten und Rentenanpassungen nach dem Rentenbeginn.",
+        "methodCompareTerm": "Zwei Termine im Vergleich",
+        "methodCompareBody": "Der Vergleich bewertet dieselbe Laufbahn zu zwei Rentenbeginnen und rechnet daher die Beitragsjahre nicht mit, die ein späterer Beginn hinzufügen würde. Er addiert 14 Zahlungen pro Jahr ab jedem Termin bis zum Alter von {{age}} Jahren und bleibt bei der Bruttorente in Euro von heute: ohne Steuern und ohne Rentenanpassung nach dem Rentenbeginn. Die Gewinnschwelle ist das Alter, in dem die Summe des späteren Termins die des früheren erreicht.",
+        "compareExample": "Nebeneinander: Ein Beginn mit {{ageYears}} Jahren und {{ageMonths}} Monaten zahlt {{monthly}} im Monat, ein Beginn mit {{otherYears}} Jahren und {{otherMonths}} Monaten zahlt {{otherMonthly}}.",
+        "compareExampleTotals": "Bis zum Alter von {{horizon}} Jahren erhält der erste Termin insgesamt {{enteredTotal}} und der zweite {{otherTotal}}; ab {{breakEvenYears}} Jahren und {{breakEvenMonths}} Monaten hat der zweite mehr ausgezahlt.",
         "sourcesTitle": "Quellen",
         "sourceGuide": "Leitfaden der Segurança Social: Altersrente",
         "sourceLaw": "Decreto-Lei n.º 187/2007 in der geltenden Fassung (Diário da República)",
@@ -5245,7 +5731,8 @@
           "surplusPrice": "Geben Sie einen Preis zwischen 0 und 1 Euro pro kWh ein.",
           "coordinates": "Geben Sie einen Punkt in Festland-Portugal, auf Madeira oder auf den Azoren ein.",
           "tilt": "Geben Sie eine Neigung von 0 bis 90° ein.",
-          "azimuth": "Geben Sie einen Azimut von -180 bis 180° ein."
+          "azimuth": "Geben Sie einen Azimut von -180 bis 180° ein.",
+          "installationCost": "Geben Sie Kosten zwischen 0 und 250.000 Euro ein."
         },
         "summary": {
           "title": "Mit Ihrer Solaranlage",
@@ -5302,6 +5789,23 @@
           "SW": "Südwesten",
           "E": "Osten",
           "W": "Westen"
+        },
+        "installationCost": "Installationskosten (optional)",
+        "installationCostHelp": "Gesamtkosten für Module, Wechselrichter und Montage (inkl. MwSt.), abzüglich eventueller Förderungen. Leer lassen, um die Amortisationszeit auszublenden.",
+        "payback": {
+          "title": "Geschätzte Amortisationszeit",
+          "withoutExport": "Nur durch Stromkostenersparnis",
+          "withExport": "Mit Überschussverkauf",
+          "noCost": "Ohne Netto-Installationskosten gibt es nichts zu amortisieren: Jeder auf der Rechnung gesparte Euro ist ab dem ersten Tag ein Gewinn.",
+          "notRecoverable": "Keine Amortisation",
+          "noAnnualSaving": "Keine jährliche Stromkostenersparnis bei diesen Angaben.",
+          "annualBillOnly": "{{amount}} pro Jahr an Stromkostenersparnis",
+          "annualWithExport": "{{total}} pro Jahr ({{saving}} Ersparnis + {{export}} Überschuss)",
+          "exportExcluded": "Einnahmen aus dem Überschussverkauf sind nicht enthalten. Geben Sie oben einen Verkaufspreis für den Überschuss ein, um diesen Wert zu vergleichen.",
+          "noSurplus": "Die gesamte Solarerzeugung wird bei diesen Angaben selbst verbraucht, sodass kein Überschuss zum Verkauf bleibt.",
+          "zeroExportPrice": "Bei 0 €/kWh bringt der Verkauf des Überschusses keine zusätzlichen Einnahmen.",
+          "assumptionsFirstYear": "Einfache Amortisation auf {{cost}} unter der Annahme, dass die Ersparnis des ersten Jahres beim günstigsten Angebot, Ihr Verbrauch und ein eventueller Überschusspreis jedes Jahr gleich bleiben. Moduldegradation, Wartung oder Wechselrichtertausch, Inflation, Finanzierungskosten und Steuern auf Einspeiseerlöse sind nicht berücksichtigt.",
+          "assumptionsLaterYears": "Einfache Amortisation auf {{cost}} unter der Annahme, dass die jährliche Ersparnis ab dem zweiten Jahr beim günstigsten Angebot, Ihr Verbrauch und ein eventueller Überschusspreis jedes Jahr gleich bleiben. Moduldegradation, Wartung oder Wechselrichtertausch, Inflation, Finanzierungskosten und Steuern auf Einspeiseerlöse sind nicht berücksichtigt."
         }
       },
       "diagram": {
@@ -5446,7 +5950,7 @@
           "full": "Der vollständige Modus nimmt die kWh jedes Zeitraums von Ihrer Rechnung oder eine Summe für beliebig viele Tage, die nach dem E-REDES-Standardprofil für Ihre Leistung und Ihren Verbrauch auf die Zeiträume verteilt wird.",
           "diagram": "Sie können auch Ihre E-REDES-Verbrauchsdatei verwenden, heruntergeladen aus dem Balcão Digital. Die 15-Minuten-Werte darin ergeben Ihre tatsächlichen kWh in jedem Zeitraum und Zyklus. Die Datei wird in Ihrem Browser gelesen und nirgendwohin gesendet.",
           "mine": "Unter „Mit meinem Tarif vergleichen“ geben Sie die Preise von Ihrer Rechnung ein. Ihr Tarif durchläuft dann dieselbe Berechnung wie jedes Angebot, sodass die bei jedem Angebot gezeigte Ersparnis direkt vergleichbar ist.",
-          "solar": "Unter „Solaranlage“ fügen Sie eine Anlage nach Distrikthauptstadt oder nach Koordinaten hinzu, mit Neigung, Ausrichtung, Spitzenleistung und Verlusten. Die Erzeugung der Anlage wird Stunde für Stunde von Ihrem Verbrauch abgezogen, und die Angebote werden nach dem gereiht, was Sie noch aus dem Netz beziehen. Die Übersicht zeigt den selbst verbrauchten Anteil, den Überschuss und was die Anlage beim günstigsten Angebot spart. Ein Verkaufspreis für den Überschuss, wenn Sie einen eingeben, wird getrennt von der Rangfolge gezeigt.",
+          "solar": "Unter „Solaranlage“ fügen Sie eine Anlage nach Distrikthauptstadt oder nach Koordinaten hinzu, mit Neigung, Ausrichtung, Spitzenleistung und Verlusten. Die Erzeugung der Anlage wird Stunde für Stunde von Ihrem Verbrauch abgezogen, und die Angebote werden nach dem gereiht, was Sie noch aus dem Netz beziehen. Die Übersicht zeigt den selbst verbrauchten Anteil, den Überschuss und was die Anlage beim günstigsten Angebot spart. Ein Verkaufspreis für den Überschuss, wenn Sie einen eingeben, wird getrennt von der Rangfolge gezeigt. Wenn Sie zusätzlich die Installationskosten eingeben, schätzt die Übersicht die einfache Amortisationszeit, sowohl nur über die Stromkostenersparnis als auch einschließlich eventueller Einnahmen aus dem Überschussverkauf.",
           "options": "Oben in den Ergebnissen zeigen die günstigsten Angebote für Eintarif, Zweitarif und Dreitarif bei gleichem Verbrauch, ob sich eine andere Option lohnen würde. Die Liste zeigt das beste Angebot jedes Anbieters, oder alle, wenn Sie \"Anzeigen\" ändern, mit den Kosten im Monat, dem Unterschied zum regulierten Tarif und den Leistungs- und Energiepreisen ohne MwSt. Die Filter über der Liste grenzen sie ein, \"Vergleichen\" stellt bis zu drei Angebote nebeneinander, \"Teilen\" kopiert einen Link mit den gewählten Werten (nie die Dateien), und der CSV-Button lädt die Liste herunter."
         },
         "example": {
@@ -5918,14 +6422,19 @@
       "pageTitle": "Verzinste Konten und Sparkonten in Portugal: Nettozinsen",
       "pageDescription": "Datierte Tabelle verzinster Konten, Sparkonten, Zertifikate und Sparversicherungen in Portugal: Bruttozins, Grenzen, IBAN und Nettozinsen nach 28 % IRS.",
       "calculator": {
-        "title": "Nettozinsen über 12 Monate",
-        "intro": "Geben Sie einen Betrag ein, um zu sehen, welche Zinsen jedes Konto über 12 Monate nach {{tax}} % IRS zahlen würde, wobei nur bis zur Höchstgrenze des Kontos verzinst wird. Zeilen mit mehreren Tarifen zeigen jeden Tarif."
+        "title": "Sparen mit regelmäßigen Einzahlungen",
+        "intro": "Vergleichen Sie Nettozinsen und Endguthaben für Anfangsguthaben, Einzahlungen und gewählten Zeitraum nach {{tax}} % IRS. Tarife enthalten ihre reguläre Monatsgebühr."
       },
       "fields": {
-        "amount": "Gespartes Guthaben"
+        "amount": "Gespartes Guthaben",
+        "contribution": "Regelmäßige Einzahlung",
+        "period": "Zeitraum (Monate)",
+        "frequency": "Einzahlungsrhythmus",
+        "timing": "Einzahlungszeitpunkt",
+        "startMonth": "Eröffnungsmonat"
       },
       "help": {
-        "amount": "Für 12 Monate angelegt, zum Zinssatz der Tabelle."
+        "amount": "Anfangsguthaben vor der ersten geplanten Einzahlung."
       },
       "errors": {
         "amount": {
@@ -5967,7 +6476,7 @@
         "netDesc": "Nettozinsen, höchste zuerst"
       },
       "count": "{{shown}} von {{total}} Konten",
-      "assumptions": "Die Nettozinsen sind einfache Zinsen über 12 Monate zum Bruttozins (TANB) der Tabelle, abzüglich {{tax}} % IRS und einer in den Hinweisen genannten Monatsgebühr. Aktionsrabatte und spätere Zinsänderungen aus den Hinweisen werden nicht angerechnet.",
+      "assumptions": "Schätzung mit gleich langen Monaten (TANB ÷ 12), nach {{tax}} % Steuer im portugiesischen Festland und regulären Monatsgebühren. Zinsen und Gebühren bleiben separat: kein Zinseszins. Höchstbeträge gelten jeden Monat; überschüssiges Guthaben wird nicht verzinst. Künftige variable Zinsen bleiben abgesehen von den unten dokumentierten Änderungen konstant. Zugangsvoraussetzungen gelten als erfüllt. Vorübergehende Gebührenrabatte sind ausgeschlossen.",
       "empty": "Kein Konto entspricht diesen Filtern.",
       "caption": "Verzinste Konten und Sparkonten mit Zinssatz, Grenzen und Nettozinsen",
       "columns": {
@@ -5980,7 +6489,7 @@
         "instant": "Schnellüberweisung",
         "holders": "2 Inhaber",
         "tax": "IRS",
-        "net": "Nettozinsen in 12 Monaten nach {{tax}} % IRS",
+        "net": "Nettozinsen nach {{tax}} % IRS und Gebühren",
         "notes": "Hinweise (auf Portugiesisch)"
       },
       "rateRange": "{{from}} bis {{to}}",
@@ -5989,14 +6498,14 @@
       "noLimit": "keine",
       "holdersPaidPlan": "Mit bezahltem Tarif",
       "result": {
-        "belowMinimum": "Unter dem Minimum von {{min}}: keine Zinsen.",
+        "belowMinimum": "In Monaten unter dem Mindestbetrag von {{min}} fallen keine Zinsen an.",
         "capped": "Zinsen gibt es nur bis {{max}}.",
-        "shortTerm": "Der Zinssatz gilt {{count}} Monate; die Berechnung unterstellt ihn für 12 Monate. Siehe Hinweise.",
+        "shortTerm": "Die Projektion berücksichtigt eine dokumentierte Zins- oder Schwellenänderung.",
         "termNotes": "Die Laufzeit wird in den Hinweisen erklärt."
       },
       "plans": {
         "title": "Je Tarif, mit seiner Monatsgebühr",
-        "line": "{{plan}}: {{rate}}, {{fee}}, netto {{net}} pro Jahr",
+        "line": "{{plan}}: {{rate}}, {{fee}}, netto {{net}} im Zeitraum",
         "fee": "Gebühr {{fee}} pro Monat",
         "noFee": "gebührenfrei"
       },
@@ -6026,16 +6535,16 @@
           "intro": "Der Rechner arbeitet für jede Zeile gleich:",
           "steps": {
             "a": "Nur der Teil des Betrags bis zur Höchstgrenze des Kontos wird verzinst. Nennen die Hinweise Zinssätze je Guthabenstufe, bringt jede Stufe ihren eigenen Zins.",
-            "b": "Die Bruttozinsen sind dieser Teil mal TANB über 12 Monate, ohne Zinseszins.",
+            "b": "Jeden Monat gehen die Einzahlungen zum gewählten Zeitpunkt ein. Das berechtigte Guthaben wird mit einem Zwölftel des nominalen Jahreszinses verzinst. Zinsen bleiben separat.",
             "c": "Von den Zinsen werden 28 % IRS abgezogen. Bei ausländischen Banken erklären Sie diese Steuer selbst; der Rechner zeigt dieselben 28 %, damit die Zeilen vergleichbar sind.",
-            "d": "Nennen die Hinweise eine monatliche Tarifgebühr, werden zwölf Monate davon abgezogen. Andere Kosten, Aktionen und spätere Zinsänderungen werden nicht angerechnet."
+            "d": "Reguläre Monatsgebühren werden für den gewählten Zeitraum abgezogen. Dokumentierte Aktionsabläufe und Kalenderschwellen werden berücksichtigt; vorübergehende Gebührenrabatte sind ausgeschlossen."
           }
         },
         "limits": {
           "title": "Was die Tabelle nicht enthält",
           "items": {
             "a": "Zinsen, Grenzen und Bedingungen ändern sich; die Tabelle ist eine Momentaufnahme.",
-            "b": "Manche Zinsen sinken nach einer Anfangsphase oder wenn Bedingungen wie ein Gehaltseingang nicht mehr erfüllt sind.",
+            "b": "Nach den dokumentierten Änderungen bleiben künftige variable Zinsen konstant; Marktzinsen werden nicht prognostiziert.",
             "c": "Zinseszins, Einbehalt bei vorzeitiger Entnahme und die Möglichkeit, Zinsen im IRS zu den übrigen Einkünften hinzuzurechnen.",
             "d": "Die Einlagensicherung ist nur grundsätzlich in jeder Zeile gleich: Prüfen Sie das Sicherungssystem der jeweiligen Bank."
           }
@@ -6051,6 +6560,28 @@
           "budgetLink": "Haushaltsbudget",
           "budgetBody": "Ermitteln Sie, wie viel Sie sparen können."
         }
+      },
+      "projection": {
+        "ending": "Endguthaben: {{amount}}",
+        "sources": "Projektionsbedingungen geprüft am {{date}}",
+        "effective": "Dokument vom {{date}}",
+        "undated": "Undatiertes Angebot; am obigen Datum geprüft",
+        "rules": "Bankinter: 5 % für 12 Monate, 2 % für weitere 12, danach 0 %. Openbank Willkommensangebot: 2,5 % für 6 Monate, danach 1 %, ohne qualifizierende Gehaltsüberweisungen anzunehmen. Advanzia: erste berechtigte Einzahlung von 5.000 € bis zum 31. Dezember 2026 zu 3,60 % nominal für 3 Monate, danach 1,50 %; bei später erreichtem Mindestbetrag gelten 1,50 %. bunq beginnt mit Schwelle null und setzt diese im Januar/Juli auf das höchste Guthaben des vorherigen Halbjahrs: 1,61 % für die ersten 10.000 € darunter, 1,51 % für den Rest darunter und 3,11 % darüber, bis 100.000 €. MeMax begrenzt Einzahlungen auf 4.000 €/Monat und das Guthaben auf 100.000 €.",
+        "rateChanged": "Die Projektion berücksichtigt eine dokumentierte Zins- oder Schwellenänderung.",
+        "depositLimit": "Dieser Plan überschreitet das MeMax-Limit von 4.000 € monatlichen Einzahlungen oder 100.000 € Guthaben. Passen Sie Anfangsguthaben oder Einzahlungen an; es wird keine Projektion angezeigt.",
+        "errors": {
+          "contribution": "Geben Sie eine Einzahlung zwischen null und {{max}} ein.",
+          "period": "Geben Sie eine ganze Monatszahl von 1 bis 120 ein."
+        },
+        "example": "Beispiel mit Einzahlungen: {{initial}} in Conta Mais Ordenado und {{deposit}} am Monatsende über 24 Monate. Insgesamt eingezahlt: {{deposited}}. Mit Höchstbetrag und Zinssatz im zweiten Jahr ergeben sich {{interest}} Nettozinsen und {{ending}} Endguthaben.",
+        "scope": "Gezeigt werden aufgelaufene Nettozinsen, die später ausgezahlt werden können. Zertifikate und Versicherungen bleiben Beispiele mit konstantem Zins; ihre Kapitalisierung, Sperrfristen und Steuervergünstigungen sind ausgeschlossen. Nutzen Sie das Zertifikat-Tool für dessen Produktregeln.",
+        "frequency": {
+          "1": "Monatlich",
+          "3": "Vierteljährlich",
+          "12": "Jährlich"
+        },
+        "start": "Zu Beginn jedes Zeitraums",
+        "end": "Am Ende jedes Zeitraums"
       }
     },
     "brokerFees": {
@@ -6443,7 +6974,7 @@
         },
         "redemption": {
           "title": "Wann Sie auszahlen lassen können und was eine vorzeitige Auszahlung kostet",
-          "intro": "Das Decreto-Lei n.º 158/2002, Artikel 4, legt die Fälle fest, in denen Sie einen PPR ohne Nachteil auszahlen lassen können:",
+          "intro": "Decreto-Lei n.º 158/2002, Artikel 4, legt die zulässigen Gründe für eine PPR-Auszahlung fest:",
           "cases": {
             "retirement": "Altersrente;",
             "unemployment": "Langzeitarbeitslosigkeit der sparenden Person oder eines Haushaltsmitglieds;",
@@ -6472,7 +7003,7 @@
           "items": {
             "closed": "PPR, die nicht mehr vertrieben werden, aber noch Sparguthaben halten können, und das Paneuropäische Private Pensionsprodukt (PEPP).",
             "fees": "Ausgabe- und Rücknahmegebühren der Fonds (im jeweiligen IFI) und Steuern, die die Renditen nicht enthalten.",
-            "future": "Jede Prognose. Vergangene Renditen, Risikoklassen und Kosten können sich ändern, und die Aufsichtsbehörden haften nicht für die Zahlen, die die Anbieter melden.",
+            "future": "Künftige Renditen: Die persönliche Hochrechnung nutzt Ihre konstanten Annahmen, keine Prognose. Heutige Steuerregeln bleiben für die gewählte Laufzeit unverändert.",
             "personal": "Ihre Lage: wie lange es bis zur Rente ist, Ihre übrigen Ersparnisse und wie viel Risiko Sie tragen können. Beim letzten Punkt hilft der Fragebogen zum Anlegerprofil."
           }
         },
@@ -6485,7 +7016,8 @@
             "asfRule": "ASF, Norma Regulamentar n.º 11/2024-R: wie die ASF-Zahlen berechnet werden",
             "ebf": "Portal das Finanças: Estatuto dos Benefícios Fiscais, Artikel 21 (konsolidierte Fassung)",
             "cirs": "Portal das Finanças: Código do IRS, Artikel 5 und 78 (konsolidierte Fassung)",
-            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, Rechtsrahmen der PPR (konsolidiert)"
+            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, Rechtsrahmen der PPR (konsolidiert)",
+            "at": "AT: verbindliche Auskunft 25012, Entscheidung vom 13. Dezember 2024 (Auszahlung, 35-%-Regel und Rückzahlung)"
           }
         },
         "related": {
@@ -6499,6 +7031,54 @@
           "brokersLink": "Broker-Vergleich",
           "brokersBody": "Die Kosten, außerhalb eines PPR mit ETFs für die Rente anzulegen."
         }
+      },
+      "projection": {
+        "title": "Ihren PPR hochrechnen und Auszahlungen vergleichen",
+        "intro": "Legen Sie Beiträge, angenommene Rendite, Gebühren und Laufzeit für einen neuen PPR fest. Vergleichen Sie denselben hochgerechneten Kontostand bei verschiedenen Auszahlungsbedingungen. Dies sind Annahmen, keine Renditeprognose.",
+        "fields": {
+          "initial": "Einmaliger Anfangsbeitrag",
+          "monthly": "Monatlicher Beitrag",
+          "years": "Laufzeit in ganzen Jahren",
+          "age": "Alter am 1. Januar bei Eröffnung",
+          "returnPct": "Angenommene jährliche Bruttorendite",
+          "yearlyFeePct": "Jährliche laufende Gebühren",
+          "entryFeePct": "Einstiegsgebühr auf Beiträge",
+          "exitFeePct": "Auszahlungsgebühr auf Kapital",
+          "deductionUsedPct": "Genutzter Anteil des verfügbaren IRS-Abzugs"
+        },
+        "returnHelp": "Geben Sie eine Rendite vor laufenden Gebühren ein. Die historischen Renditen im Vergleich enthalten diese bereits; ziehen Sie sie nicht zweimal ab.",
+        "feesAndDeductions": "Einzahlung, Auszahlung und IRS-Annahmen",
+        "retired": "Bereits vor Eröffnung im Ruhestand",
+        "deductionHelp": "0 % bedeutet keine genutzten Abzüge. 100 % setzt jedes Jahr den vollen altersabhängigen Abzug voraus, mit ausreichender IRS-Steuer und Spielraum unter der Gesamtgrenze. Ein Zwischenwert gilt jedes Jahr gleichermaßen. Frühere Steuerersparnisse bleiben außerhalb des PPR.",
+        "error": "Geben Sie einen Wert zwischen {{min}} und {{max}} ein.",
+        "integerError": "Geben Sie eine ganze Zahl zwischen {{min}} und {{max}} ein.",
+        "invalid": "Korrigieren Sie die Felder und geben Sie mindestens einen positiven Beitrag ein, um die Hochrechnung zu sehen.",
+        "capital": "Kapital vor Auszahlungsgebühr und Steuer",
+        "contributions": "Beiträge insgesamt",
+        "fees": "Erhobene Gebühren insgesamt",
+        "deductions": "Genutzte IRS-Abzüge, separat",
+        "scenarioCaption": "Vollständige Auszahlung am Ende der Hochrechnung",
+        "scenario": "Szenario",
+        "tax": "Steuer auf Gewinn",
+        "reversal": "Rückzahlung der Abzüge",
+        "net": "Nettoauszahlung",
+        "scenarios": {
+          "age60": "Ab 60 Jahren",
+          "retirement": "Altersrente bei Auszahlung",
+          "death": "Tod des Sparers",
+          "outside": "Außerhalb gesetzlicher Bedingungen"
+        },
+        "ineligible": "Die Bedingungen für eine vollständige gesetzliche Auszahlung sind nicht erfüllt.",
+        "netHelp": "Nettoauszahlung = Kapital − Auszahlungsgebühr − Steuer auf positiven Gewinn − Rückzahlung der Abzüge. Die Rückzahlung enthält den ursprünglichen Abzug und einen einfachen Aufschlag von {{clawback}} pro Jahr seit dem jeweiligen Beitragsjahr; sie erfolgt über die IRS, nicht unbedingt durch Einbehalt beim Anbieter. Frühere Steuerersparnisse werden nicht hinzugezählt.",
+        "holding": "Am Ende: {{age}} Jahre alt; {{share}} der Beiträge in der ersten Hälfte des Plans. Die Laufzeit beträgt {{years}} Jahre; ohne Anfangsbeitrag beginnt der Plan mit dem ersten Monatsbeitrag.",
+        "annual": "Jährliche Entwicklung und Beiträge",
+        "year": "Jahr",
+        "conditions": "Alter 60 und Altersrente erfordern {{years}} Jahre je Beitrag oder mindestens {{years}} Jahre seit dem ersten Beitrag mit {{firstHalf}} der Beiträge in der ersten Planhälfte. Die Altersrente setzt tatsächlichen Rentenbezug zu diesem Zeitpunkt voraus. Bei Tod gibt es keine Mindestfrist. Gesetzlich zulässige Kapitalauszahlungen werden mit {{legalEffective}} des positiven Gewinns besteuert. Außerhalb dieser Bedingungen gelten {{otherRate}}, nur bei erfüllter {{firstHalf}}-Regel nach {{reducedAfter}} Jahren {{reducedRate}} und nach {{lowestAfter}} Jahren {{lowestRate}}; genutzte Abzüge bleiben zurückzuzahlen. Die {{firstHalf}}-Regel erlaubt die vollständige Auszahlung, hebt aber Artikel 21 Absatz 4 des EBF nicht auf: Genutzte Abzüge für Beiträge unter {{years}} Jahren werden mit dem jährlichen Aufschlag zurückgezahlt. Bei Tod entfällt die Rückzahlung der Abzüge.",
+        "method": "Neuer Plan ab 1. Januar; Anfangsbeitrag bei Eröffnung und feste Monatsbeiträge am Monatsende einschließlich des letzten Monats. Bruttorendite und Gebühr auf das Vermögen werden mit ihren effektiven Jahresfaktoren monatlich verzinst. Einstiegsgebühren verringern jeden Beitrag; Auszahlungsgebühren verringern Auszahlung und steuerpflichtigen Gewinn. Abzüge nutzen Bruttobeiträge und das Alter an jedem 1. Januar; Ergebnisse werden auf Cent gerundet. Nominale Euro, ohne Inflation oder Wiederanlage der Steuerersparnis.",
+        "scope": "Auf dem portugiesischen Festland steuerlich ansässige Person, nur vollständige Kapitalauszahlung, nach den am {{date}} geprüften und hier konstant gehaltenen Regeln. Bestehende Pläne und Übertragungen benötigen ihre ursprüngliche Historie. Teilentnahmen, Hypothekenraten, Arbeitslosigkeit, Erwerbsunfähigkeit, Krankheit, Rentenzahlungen, vorübergehende Sonderregelungen und Erbschaftsteuern werden nicht berechnet. Der folgende Leitfaden verlinkt amtliche Gesetzestexte.",
+        "appLink": "Ihren PPR im Portfolio verfolgen",
+        "exampleTitle": "Beispiel einer persönlichen Hochrechnung",
+        "example": "Mit {{age}} Jahren zahlen Sie {{initial}} bei Eröffnung und {{monthly}} am Monatsende über {{years}} Jahre ein, bei {{gross}} Bruttorendite und {{fee}} laufenden Gebühren, ohne Ein- und Auszahlungsgebühren. Jedes Jahr nutzen Sie den vollen verfügbaren IRS-Abzug. Die Beiträge summieren sich auf {{contributions}}, das Kapital erreicht {{capital}}. Außerhalb gesetzlicher Bedingungen betragen die Steuer {{tax}} und zurückzuzahlende Abzüge samt Aufschlägen {{reversal}}; netto bleiben {{net}}. Eine zulässige Auszahlung ab 60 erfordert {{legalReversal}} Rückzahlung von Abzügen für jüngere Beiträge und lässt {{legalNet}}. Frühere IRS-Ersparnisse von {{deductions}} bleiben separat."
       }
     },
     "goldPrice": {
@@ -6853,7 +7433,8 @@
         "negative": "Geben Sie einen Wert von null oder mehr ein.",
         "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
         "whole": "Geben Sie eine ganze Zahl ein.",
-        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen."
+        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen.",
+        "ineligible": "Bestätigen Sie die Voraussetzungen und geben Sie ein Alter bis 35 und ein Einkommensjahr von 1 bis 10 an."
       },
       "result": {
         "specificDeduction": "Spezifischer Abzug (8,54 × IAS)",
@@ -6874,7 +7455,46 @@
         "cutsTitle": "Abzüge auf ihre eigene Obergrenze gekürzt",
         "cutFrom": "statt {{requested}}",
         "cappedNote": "Die Abzüge für Gesundheit, Bildung, Immobilien, Unterhalt und Rechnungen haben zusammen eine Obergrenze, die vom zu versteuernden Einkommen abhängt (Artikel 78 des CIRS). Der Betrag oben ist bereits darauf begrenzt.",
-        "note": "Nur der Einbehalt kann erstattet werden: die Abzüge senken die Steuer bis auf null, nie darunter. Zusammenveranlagung von Paaren, IRS Jovem und Einkommen anderer Kategorien bleiben außen vor."
+        "note": "Nur der Einbehalt kann erstattet werden: die Abzüge senken die Steuer bis auf null, nie darunter. IRS Jovem und Einkommen anderer Kategorien bleiben außen vor."
+      },
+      "household": {
+        "title": "Wer die Erklärung abgibt",
+        "single": "Eine Person",
+        "singleHelp": "Die IRS einer Person mit Einkünften aus unselbstständiger Arbeit, wie bisher.",
+        "couple": "Zwei Personen (Ehepaar oder Paar ohne Trauschein)",
+        "coupleHelp": "Vergleicht die gemeinsame Erklärung mit den zwei getrennten Erklärungen, aus denselben Einkünften und Ausgaben."
+      },
+      "couple": {
+        "statuses": {
+          "married": "Verheiratet, nicht getrennt lebend",
+          "uniaoDeFacto": "Paar ohne Trauschein seit mehr als zwei Jahren",
+          "widowedInYear": "Verwitwet im Todesjahr",
+          "separated": "Getrennt lebend, gerichtlich getrennt oder geschieden"
+        },
+        "statusTitle": "Der Haushalt",
+        "status": "Situation am 31. Dezember",
+        "statusHelp": "Maßgeblich ist die Situation am letzten Tag des Jahres (Artikel 13 Nr. 8 CIRS). Nur nicht getrennt lebende Ehegatten und Paare ohne Trauschein, die seit mehr als zwei Jahren zusammenleben, können die gemeinsame Erklärung wählen; Verwitwete nur im Todesjahr.",
+        "holderA": "Person A",
+        "holderB": "Person B",
+        "holderBHelp": "Eine Person ohne eigenes Einkommen lässt die Felder auf null: dann spart die gemeinsame Erklärung am meisten.",
+        "dependantsTitle": "Unterhaltsberechtigte des Haushalts",
+        "expensesHelp": "Die Ausgaben, die auf die Steuernummer dieser Person laufen. Die der Unterhaltsberechtigten tragen Sie je zur Hälfte bei beiden ein: in der getrennten Erklärung zählt das Gesetz 50 % ihrer Ausgaben in jeder (Artikel 78 Nr. 14).",
+        "verdictTitle": "Was sich lohnt",
+        "cheaper": {
+          "joint": "Gemeinsame Erklärung: Sie sparen {{difference}}",
+          "separate": "Getrennte Erklärungen: Sie sparen {{difference}}"
+        },
+        "tie": "Beides gleich: weder das eine noch das andere spart einen Cent",
+        "unavailable": "In diesem Jahr keine gemeinsame Erklärung",
+        "unavailableHelp": "Getrennt lebend, gerichtlich getrennt oder geschieden gibt jede Person ihre eigene Erklärung ab. Die gemeinsame Option gibt es nur für nicht getrennt lebende Ehegatten und für Paare ohne Trauschein, die seit mehr als zwei Jahren zusammenleben (Artikel 13 und 59 CIRS), und für Verwitwete nur im Todesjahr.",
+        "differenceNote": "{{tax}} IRS getrennt und {{jointTax}} gemeinsam: die Differenz von {{difference}} spart der Haushalt. Der Einbehalt ist in beiden Fällen derselbe, die Erstattung oder die Nachzahlung ändert sich also um genau diesen Betrag.",
+        "separateTitle": "Zwei getrennte Erklärungen",
+        "jointTitle": "Eine gemeinsame Erklärung",
+        "holderLine": "{{holder}}: {{settlement}}",
+        "toPay": "Noch zu zahlen",
+        "toReceive": "Zu erstatten",
+        "expenseNote": "Die Ausgaben jeder Person zählen in ihrer Erklärung, dazu 50 % der Ausgaben der Unterhaltsberechtigten (Artikel 78 Nr. 14 Buchstabe b). Gemeinsam zählen alle einmal, mit den Obergrenzen des Haushalts, und jede Obergrenze ist in jeder getrennten Erklärung halbiert.",
+        "note": "Bei gemeinsamer Veranlagung wird das für den Steuersatz maßgebliche Einkommen des Paares durch zwei geteilt und die ermittelte Steuer verdoppelt (Artikel 69). Bei IRS Jovem zählt steuerfreies Einkommen für den Steuersatz mit, besteuert wird jedoch nur das steuerpflichtige Einkommen. Vergleichen Sie die Ergebnisse mit den Befreiungen und Abzügen beider Personen: Gleiche Bruttogehälter garantieren nicht dasselbe Ergebnis. Der Solidaritätszuschlag gilt für die Hälfte des steuerpflichtigen Einkommens (Artikel 68-A Nr. 3)."
       },
       "guide": {
         "exampleTitle": "Rechenbeispiel",
@@ -6892,15 +7512,32 @@
         "methodCapTerm": "Obergrenze der Abzüge",
         "methodCap": "Die Abzüge für Gesundheit, Bildung, Immobilien, Unterhalt und Rechnungen haben zusammen eine Obergrenze, die vom zu versteuernden Einkommen abhängt: keine bis zur ersten Stufe, eine Gerade von 2 500 € auf 1 000 € zwischen 8 342 € und 80 000 € und 1 000 € darüber, mit 5 % mehr je Unterhaltsberechtigtem, sobald es drei oder mehr sind.",
         "methodSettlement": "Die IRS-Schuld ist die Steuer nach den Abzügen. War der Einbehalt höher, wird die Differenz erstattet; war er niedriger, ist der Rest zu zahlen. Die Abzüge senken die Steuer nur bis null und nie darunter; der zusätzliche Solidaritätszuschlag kommt, wenn er anfällt, danach hinzu und ist nicht abzugsfähig.",
+        "coupleTitle": "Die zwei Erklärungen des Paares",
+        "coupleExample": "Mit {{grossA}} und {{grossB}} Bruttoeinkommen und {{dependants}} Unterhaltsberechtigten beträgt die IRS {{separateTax}} in zwei getrennten Erklärungen und {{jointTax}} in einer gemeinsamen Erklärung: {{difference}} Unterschied. Gemeinsam wird das zu versteuernde Einkommen von {{taxable}} durch zwei geteilt ({{half}}), die Stufen gelten für diese Hälfte und die Steuer wird verdoppelt.",
+        "coupleExampleCaption": "Derselbe Haushalt auf beide Arten gerechnet: die Steuer links, die Steuer rechts und der Unterschied.",
+        "coupleSeparateCard": "IRS in zwei Erklärungen",
+        "coupleJointCard": "IRS in einer gemeinsamen Erklärung",
+        "coupleDifferenceCard": "Unterschied",
+        "methodJointTerm": "Der Teiler (Artikel 69)",
+        "methodJoint": "Artikel 69 teilt das für den Steuersatz maßgebliche Einkommen des Paares durch zwei und verdoppelt die ermittelte Steuer. Bei IRS Jovem bestimmt steuerfreies Einkommen den Satz mit, der nur auf steuerpflichtiges Einkommen angewandt wird. Der Solidaritätszuschlag gilt für die Hälfte des steuerpflichtigen Einkommens (Artikel 68-A Nr. 3). Vergleichen Sie gemeinsame und getrennte Veranlagung mit den tatsächlichen Angaben beider Personen: IRS-Jovem-Wahl und Abzüge können auch bei gleichen Bruttogehältern unterschiedlich sein.",
+        "methodSeparateTerm": "Getrennte Erklärungen (Artikel 59 und 78 Nr. 14)",
+        "methodSeparate": "Im getrennten Verfahren gibt jede Person eine Erklärung mit ihren Einkünften und 50 % der Einkünfte der Unterhaltsberechtigten ab (Artikel 59 Nr. 1); jede Obergrenze, die das Gesetz auf den Haushalt bezieht, wird halbiert (Artikel 78 Nr. 14 Buchstabe a)) und die Prozentsätze gelten für die eigenen Ausgaben plus 50 % der Ausgaben der Unterhaltsberechtigten (Buchstabe b)). Auch der Abzug je Unterhaltsberechtigtem wird halbiert (Nr. 9): 300 € je Person.",
+        "methodEligibilityTerm": "Wer wählen darf",
+        "methodEligibility": "Die gemeinsame Erklärung ist immer eine Option: beide müssen sie in der Erklärung ausüben, und sie gilt nur für dieses Jahr (Artikel 59 Nr. 2). Wählen dürfen nicht gerichtlich getrennt lebende Ehegatten und Paare ohne Trauschein, die seit mehr als zwei Jahren zusammenleben und einen gemeinsamen Steuerwohnsitz haben (Artikel 14 Nr. 2); Verwitwete nur im Todesjahr. Getrennt lebende und geschiedene Paare nicht.",
+        "methodDifferenceTerm": "Unterschied",
+        "methodBracketsTerm": "Stufen",
         "coverageTitle": "Was diese Schätzung abdeckt",
-        "coverage": "Sie deckt eine in Festlandportugal ansässige Person mit Einkünften aus unselbstständiger Arbeit (Kategorie A) aus 2026 ab, erklärt in der Erklärung von 2027, mit den von Ihnen eingegebenen Abzügen und deren gesetzlichen Obergrenzen. Regeln und Werte wurden am 1. Dezember 2026 geprüft.",
+        "coverage": "Sie deckt eine oder zwei in Festlandportugal ansässige Personen mit Einkünften aus unselbstständiger Arbeit (Kategorie A) aus 2026 ab, erklärt in der Erklärung von 2027, allein oder gemeinsam, mit den von Ihnen eingegebenen Abzügen und deren gesetzlichen Obergrenzen. Regeln und Werte wurden am 1. Dezember 2026 geprüft.",
+        "unsupportedCustody": "Unterhaltsberechtigte in gemeinsamer Obhut, in zwei Haushalten erklärt, mit der Aufteilung der Ausgaben nach Artikel 13 Nr. 9 und 78 Nr. 10 bis 12.",
         "unsupportedTitle": "Was fehlt",
-        "unsupportedJoint": "Die Zusammenveranlagung von Paaren und der Familienteiler: die Schätzung gilt für eine allein erklärende Person.",
-        "unsupportedYouth": "IRS Jovem und die Freibeträge für junge Steuerpflichtige.",
         "unsupportedOtherIncome": "Einkünfte der Kategorien B, E, F, G und H (Selbstständige, erhaltene Mieten, Renten, Kapitalgewinne), der Autonomen Regionen und von Nichtansässigen.",
         "unsupportedDependants": "Der Abzug für bei Ihnen lebende Ascendenten und die 300 € für ein Kind in geteilter Obhut.",
         "unsupportedBenefits": "Steuervergünstigungen wie PPR, Behinderung, internationale Doppelbesteuerung und Haushaltsarbeit.",
         "unsupportedAccounts": "Vorauszahlungen und Einbehalte auf andere Einkünfte.",
+        "sourceArt13": "CIRS, Artikel 13: Steuerpflichtige und Haushalt",
+        "sourceArt14": "CIRS, Artikel 14: Paare ohne Trauschein",
+        "sourceArt59": "CIRS, Artikel 59: verheiratete und nicht verheiratete Paare",
+        "sourceArt69": "CIRS, Artikel 69: der Teiler (durch zwei teilen)",
         "sourcesTitle": "Quellen",
         "sourceArt25": "CIRS, Artikel 25: Abzüge der Kategorie A",
         "sourceArt68": "CIRS, Artikel 68: Stufen 2026",
@@ -6916,11 +7553,772 @@
         "sourceArt83a": "CIRS, Artikel 83-A: Unterhaltszahlungen",
         "sourceArt84": "CIRS, Artikel 84: Pflegeheime",
         "sourceIas": "Portaria n.º 480-A/2025/1: IAS 2026 (537,13 €)",
-        "reviewed": "Regeln und Werte am 1. Dezember 2026 im Portal das Finanças und im Diário da República geprüft."
+        "reviewed": "Regeln und Werte am 1. Dezember 2026 im Portal das Finanças und im Diário da República geprüft.",
+        "unsupportedJoint": "Die Zusammenveranlagung von Paaren und der Familienteiler: die Schätzung gilt für eine allein erklärende Person."
       },
       "nextStepHeadline": "Von der IRS zum Budget",
       "nextStepDescription": "Ob Erstattung oder Nachzahlung: WonderMoney zeigt, was das pro Monat bedeutet, und hilft beim Planen des restlichen Jahres.",
       "nextStepCta": "Die IRS im Budget einplanen"
+    },
+    "childcare": {
+      "title": "Kita-Kostenrechner",
+      "shortName": "Kita-Kosten",
+      "description": "Sehen Sie, was die Kita pro Monat nach der staatlichen Förderung kostet und was Ihr Budget tragen muss.",
+      "pageTitle": "Kita-Kostenrechner: Was die Kita nach der Förderung kostet",
+      "pageDescription": "Schätzen Sie die monatlichen Kosten einer Kita in Portugal: die kostenlose Kita, die comparticipação familiar, den ersten anteiligen Monat und die Jahressumme.",
+      "subtitle": "Geben Sie an, was die Kita verlangt, Ihren Haushalt und den Monat, in dem das Kind beginnt. Sie sehen, was Sie monatlich zahlen und was die Förderung wert ist.",
+      "fields": {
+        "quote": "Was die Kita pro Monat verlangt",
+        "coverage": "Ist die Kita im Programm für kostenlose Kitas?",
+        "birthDate": "Geburtsdatum des Kindes",
+        "startDate": "Erster Tag in der Kita",
+        "partMonth": "Wie die Kita einen angebrochenen Monat berechnet",
+        "income": "Monatliches Haushaltseinkommen",
+        "householdSize": "Personen im Haushalt",
+        "housing": "Miete oder Kreditrate pro Monat"
+      },
+      "help": {
+        "quote": "Der Monatsbeitrag, den die Kita genannt hat, vor jeder Förderung. Lassen Sie Windeln, Transport und freiwillige Angebote weg.",
+        "coverage": "Eine geförderte Kita gehört zur rede solidária mit Kooperationsvereinbarung oder ist eine private Kita aus der bolsa de creches aderentes.",
+        "birthDate": "Sie entscheidet über die Altersgrenze und über die Einkommensprüfung: Ein Kind, das am oder nach dem 1. September 2021 geboren ist, ist unabhängig vom Einkommen anspruchsberechtigt.",
+        "startDate": "Der erste Tag der Betreuung, im Jahr {{year}}. Ein Beginn mitten im Monat wird nach den Betreuungstagen berechnet, und die zwölf Monate zählen ab dem Monat, in dem die Kita beginnt.",
+        "partMonth": "Das Gesetz regelt einen angebrochenen Monat nicht: Die Kita berechnet entweder die Tage oder den ganzen Monat.",
+        "income": "Das Einkommen des Haushalts pro Monat, bereits nach den Steuern, die es bilden, bis {{incomeLimit}}.",
+        "householdSize": "Die Personen, die das Einkommen teilen, bis {{people}}: Die Einkommensprüfung teilt es durch sie.",
+        "housing": "Die Miete oder die Kreditrate pro Monat. Die Schätzung zieht sie bis zum Mindestlohn ({{rmmg}}) ab, und nie mehr als das Einkommen, das Sie angeben."
+      },
+      "coverageOptions": {
+        "programme": "Ja, sie ist im Programm",
+        "none": "Nein, sie hat keine Vereinbarung"
+      },
+      "partMonthOptions": {
+        "proRata": "Die Betreuungstage",
+        "fullMonth": "Der ganze Monat"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "tooSmall": "Geben Sie eine positive Zahl ein.",
+        "tooLarge": "Geben Sie einen Betrag bis {{max}} ein.",
+        "whole": "Geben Sie eine ganze Zahl von Personen ein.",
+        "invalidDate": "Geben Sie ein gültiges Datum ein.",
+        "outOfYear": "Diese Schätzung gilt für {{year}}: Geben Sie einen Beginn in diesem Jahr ein.",
+        "beforeBirth": "Die Kita kann nicht vor der Geburt des Kindes beginnen.",
+        "tooOld": "Eine Kita nimmt Kinder bis {{ageLimit}} Jahre auf, der Beginn muss also vor dem dritten Geburtstag liegen.",
+        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen."
+      },
+      "result": {
+        "monthly": "Sie zahlen pro Monat",
+        "support": "Was Sie pro Monat sparen",
+        "yearTotal": "Im ersten Kita-Jahr, {{from}} bis {{to}}",
+        "yearAverage": "Durchschnitt pro Monat in diesem ersten Jahr",
+        "escalao": "Einkommensstufe",
+        "escaloes": {
+          "1": "Stufe 1",
+          "2": "Stufe 2",
+          "3": "Stufe 3",
+          "4": "Stufe 4",
+          "5": "Stufe 5",
+          "6": "Stufe 6"
+        },
+        "familyShare": "Comparticipação familiar Ihrer Stufe",
+        "eligibilityTitle": "Haben Sie Anspruch?",
+        "eligibility": {
+          "bornFrom2021": "Ihr Kind ist am oder nach dem 1. September 2021 geboren: Das Programm für kostenlose Kitas deckt den ganzen Beitrag, unabhängig vom Einkommen des Haushalts (Portaria n.º 198/2022, Artikel 2.º). Eine Kita nimmt Kinder bis {{ageLimit}} Jahre auf, jedes Kind in einer Kita ist heute also nach diesem Datum geboren: Die Einkommensprüfung entscheidet nichts.",
+          "noAgreement": "Diese Kita ist nicht im Programm, Sie zahlen also, was sie verlangt: Die Förderung folgt dem Kind nicht in eine Kita außerhalb des Programms."
+        },
+        "inCoveredCreche": "In einer geförderten Kita würde dieser Haushalt {{covered}} pro Monat zahlen statt {{quoted}}.",
+        "coveredMonthly": "In einer geförderten Kita",
+        "monthsTitle": "Die zwölf Monate der Kita",
+        "monthPartial": "Berechnet für {{days}} der {{total}} Tage des Monats",
+        "assumptions": "Die Schätzung geht von {{income}} pro Monat aus, zieht {{deductible}} für Miete oder Kreditrate ab — nie mehr als das Einkommen und nie mehr als der Mindestlohn — und teilt den Rest durch {{people}} Personen: {{rc}} pro Person. Dann wendet sie den Prozentsatz der Stufe an und beendet die Kita im {{ageLimitMonth}}, dem Monat, in dem das Kind {{ageLimit}} Jahre alt wird. Jeder Monat wird auf den Cent gerundet.",
+        "coverage": "Schätzung für den Monatsbeitrag der Kita, mit den Tabellen der comparticipação familiar für 2026 und den {{stateValue}} pro Monat, die der Staat für einen kostenlosen Platz zahlt. Keine Steuer- oder Rechtsberatung."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Die Kita verlangt {{quoted}} pro Monat und das Kind beginnt im {{startMonth}}: {{firstMonthCost}} für die {{firstMonthDays}} der {{firstMonthDaysInMonth}} Tage dieses Monats. Ab dem nächsten Monat beträgt der Beitrag {{monthly}} und endet im {{ageLimitMonth}}, dem Monat des dritten Geburtstags. Im ersten Kita-Jahr, von {{from}} bis {{to}}, summiert sich der Beitrag auf {{total}} — durchschnittlich {{average}} pro Monat — und die Förderung spart Ihnen {{support}} pro Monat.",
+        "breakdownCaption": "Was Sie zahlen, was die Förderung spart, die comparticipação familiar Ihrer Stufe und was eine geförderte Kita Ihnen berechnen würde.",
+        "methodTitle": "So wird gerechnet",
+        "formulasLabel": "Formeln",
+        "terms": {
+          "perCapita": "Einkommen pro Person",
+          "band": "Einkommensstufe",
+          "familyShare": "Comparticipação familiar",
+          "free": "Was Sie zahlen",
+          "months": "Die zwölf Monate",
+          "ageLimit": "Altersgrenze"
+        },
+        "method": {
+          "perCapita": "Das Einkommen des Haushalts minus seine festen Ausgaben, geteilt durch die Personen, die es teilen: {{income}} minus {{deductible}}, geteilt durch {{people}}, ergibt {{rc}} pro Person. Abgezogen werden die Steuern, die das Nettoeinkommen bilden, die Miete oder Kreditrate, der Transport und die Gesundheit; die Schätzung geht vom bereits netto angegebenen Einkommen aus, zieht die angegebene Miete ab und zieht nie mehr ab als das Einkommen und nie mehr als der Mindestlohn ({{rmmg}}).",
+          "band": "Die Obergrenze jeder Stufe ist ein Anteil des Mindestlohns: bis 30 %, 50 %, 70 %, 100 % und 150 % davon und eine offene sechste Stufe darüber. Mit {{rc}} pro Person liegt dieser Haushalt in {{escalao}}.",
+          "familyShare": "Der Prozentsatz der Kita gilt für das Einkommen pro Person: {{cf}} pro Monat in Ihrer Stufe. Die Prozentsätze der Tabelle, die die Satzung jeder Kita anders festlegen kann, sind 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % und 35 %. Die Schätzung berechnet nie mehr als den Beitrag der Kita selbst.",
+          "free": "Seit dem 1. September 2021 deckt das Programm jedes danach geborene Kind, unabhängig vom Einkommen des Haushalts, in den Kitas der rede solidária und in den privaten, die der bolsa de creches aderentes beigetreten sind; ein davor geborenes Kind ist nur in den beiden unteren Stufen abgedeckt. Der Staat zahlt der Kita {{stateValue}} pro Monat für einen kostenlosen Platz, und die Familie zahlt nichts vom Beitrag. In der rede solidária lässt die Portaria n.º 198/2022 nur die freiwilligen Angebote und die Uniformen aus; in den beigetretenen privaten Kitas lässt die Portaria n.º 305/2022 auch Windeln, Transport und eine Kaution von höchstens 25 Euro aus.",
+          "months": "Das erste Jahr sind die zwölf Monate ab dem Monat, in dem die Kita beginnt, nicht das Kalenderjahr: nichts vor dem ersten Tag, die Betreuungstage eines angebrochenen Monats, wenn die Kita sie berechnet, und danach der ganze Beitrag. Ein angebrochener Monat teilt den Beitrag durch die Kalendertage des Monats. Die Summe addiert diese zwölf Monate, der Durchschnitt teilt sie durch zwölf.",
+          "ageLimit": "Eine Kita nimmt Kinder bis 3 Jahre auf: Die Schätzung beendet die Betreuung daher im {{ageLimitMonth}} und zählt diesen Monat bis zum Tag vor dem Geburtstag."
+        },
+        "scopeTitle": "Was die Schätzung abdeckt",
+        "scopeSupportedTerm": "Abgedeckt",
+        "scopeSupportedBody": "Eine Kita der rede solidária mit Kooperationsvereinbarung oder eine private Kita aus der bolsa de creches aderentes, für ein Kind unter 3 Jahren im Jahr 2026, mit dem Beitrag der Kita, dem Nettoeinkommen des Haushalts, seiner Größe und der Miete oder Kreditrate.",
+        "scopeUnsupportedTerm": "Nicht abgedeckt",
+        "scopeUnsupportedBody": "Der IRS-Abzug für Bildungsausgaben, der Nachlass für ein zweites Kind in derselben Kita, abweichende Prozentsätze der Satzung einer Kita, Mahlzeiten und Zusatzleistungen, die Kaution, der Transport, die Windeln, die regionalen Regelungen der Azoren und Madeiras und die Warteliste. Keine Steuer- oder Rechtsberatung.",
+        "incomeTestTitle": "Die Einkommensprüfung",
+        "incomeTest": "Sie entscheidet nur bei einem Kind, das vor dem 1. September 2021 geboren ist, über etwas. Eine Kita nimmt Kinder bis 3 Jahre auf, jedes Kind dort ist also später geboren und zahlt in einer geförderten Kita nichts. Die Stufe wird trotzdem berechnet, denn sie bestimmt die comparticipação familiar, die eine Kita außerhalb des Programms berechnen würde, und die Schätzung zeigt sie neben dem Preis der Kita.",
+        "sourcesTitle": "Quellen",
+        "sourceGratuitude": "Portaria n.º 198/2022: die kostenlose Kita und was sie umfasst",
+        "sourceAdherent": "Portaria n.º 305/2022: die privaten Kitas und die bolsa de creches aderentes",
+        "sourceIncomeTest": "Portarias n.º 271/2020 und n.º 199/2021: die beiden unteren Einkommensstufen",
+        "sourceFamilyShare": "Portaria n.º 196-A/2015: das Regulamento das comparticipações familiares",
+        "sourceGuide": "Segurança Social: Formel und Tabelle der comparticipação familiar",
+        "sourceCreche": "Portaria n.º 262/2011: die Kita, ihre Leistungen und die Altersgrenze",
+        "sourceProgramme": "Segurança Social: Creche Feliz, das Netz der kostenlosen Kitas",
+        "sourceMinimumWage": "Portal da Habitação: der Mindestlohn jedes Jahres",
+        "sourceStateValue": "Regierung: der Wert eines kostenlosen Platzes, 2026 auf 551,50 Euro erhöht",
+        "reviewed": "Zahlen geprüft am {{reviewed}}."
+      },
+      "nextStepHeadline": "Von der Kita ins Monatsbudget",
+      "nextStepDescription": "Übertragen Sie die Nettokosten in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allen Ausgaben bleibt.",
+      "nextStepCta": "Haushaltsbudget öffnen"
+    },
+    "parentalLeave": {
+      "title": "Elternzeit-Rechner Portugal 2026 (licença parental)",
+      "shortName": "Elternzeit",
+      "subtitle": "Vergleichen Sie die 120, 150 und 180 Tage Elternzeit: was jeder Elternteil monatlich erhält und wie sich das Haushaltseinkommen ändert.",
+      "description": "Schätzen Sie das portugiesische Elterngeld je Elternteil und Monat für jede Variante und die Veränderung gegenüber Ihrem normalen Einkommen.",
+      "pageTitle": "Elternzeit Portugal 2026: Leistung je Monat",
+      "pageDescription": "Vergleichen Sie die Elternzeit in Portugal: die Leistung jedes Elternteils Monat für Monat und die Veränderung gegenüber Ihrem normalen Einkommen.",
+      "fields": {
+        "arrangement": "Variante der Elternzeit und Aufteilung",
+        "children": "Gleichzeitig geborene Kinder",
+        "flexibility": "Die Tage nach Tag 120",
+        "regime": "Sozialschutz",
+        "reference": "Referenzentgelt pro Monat",
+        "net": "Normales Nettoeinkommen pro Monat"
+      },
+      "help": {
+        "arrangement": "Die 120 Tage zahlen 100 % des Referenzentgelts, die 150 Tage 80 %, und geteilte Elternzeit bringt 30 Tage mehr: 150 Tage zu 100 % mit je 30 Tagen, 180 Tage zu 83 % oder 180 Tage zu 90 %, wenn der Vater 60 Tage nimmt.",
+        "children": "Zwillinge, Drillinge und mehr: jedes Kind nach dem ersten bringt 30 Tage zu 100 % und 2 Arbeitstage für jeden Zeitraum des Vaters, die diese Schätzung als aufeinanderfolgende Tage zählt.",
+        "flexibility": "Ab Tag 121 kann jeder verbleibende Tag in Teilzeit genommen werden: jeder Tag Elternzeit wird zu zwei halben Tagen zum halben Tagessatz, die andere Hälfte des Tages wird gearbeitet, und die Elternzeit dauert für jeden dieser Tage einen Tag länger.",
+        "regime": "Das allgemeine System zahlt einen Prozentsatz des Referenzentgelts. Die soziale Elternleistung erhalten Personen ohne Beitragsanspruch, die die Bedürftigkeitsprüfung bestehen; sie zahlt einen Anteil des Sozialindex.",
+        "reference": "Das bei der Sozialversicherung gemeldete Entgelt der 6 ältesten der 8 Monate vor der Elternzeit, ohne Urlaubs- und Weihnachtsgeld. Bei gleichbleibendem Gehalt ist ein Monat ein Dreißigstel pro Tag.",
+        "net": "Was Sie in einem normalen Monat netto erhalten; damit vergleicht die Tabelle jeden Monat. Steuern werden hier nicht berechnet."
+      },
+      "arrangementOptions": {
+        "days120": "{{days}} Tage, nicht geteilt — {{rate}}",
+        "days150": "{{days}} Tage, nicht geteilt — {{rate}}",
+        "shared150": "{{days}} Tage geteilt, je 30 — {{rate}}",
+        "shared180": "{{days}} Tage geteilt, je 30 — {{rate}}",
+        "shared180Long": "{{days}} Tage, davon 60 beim Vater — {{rate}}"
+      },
+      "flexibilityOptions": {
+        "fullTime": "Elternzeit in Vollzeit",
+        "partTime": "Teilzeit nach Tag 120 (halber Tagessatz)"
+      },
+      "regimeOptions": {
+        "general": "Allgemeines System (mit Beiträgen)",
+        "social": "Soziale Elternleistung (ohne ausreichende Beiträge)"
+      },
+      "parents": {
+        "mother": "Mutter",
+        "father": "Vater"
+      },
+      "units": {
+        "days": "Tage"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "tooSmall": "Geben Sie mindestens {{min}} ein.",
+        "tooLarge": "Geben Sie höchstens {{max}} ein.",
+        "whole": "Geben Sie eine ganze Zahl ein.",
+        "summary": "Prüfen Sie die markierten Felder, um Ihre Schätzung zu sehen."
+      },
+      "result": {
+        "household": "Der Haushalt erhält von der Sozialversicherung",
+        "mother": "Die Mutter, {{days}} bezahlte Tage",
+        "father": "Der Vater, {{days}} bezahlte Tage",
+        "days": "Tage Elternzeit",
+        "daysValue": "{{days}} Tage",
+        "lowestChange": "Geringste Veränderung, Monat {{month}}",
+        "rate": "Satz der gewählten Variante",
+        "tableTitle": "Monat für Monat",
+        "tableMonth": "Monat",
+        "tableHousehold": "Haushalt",
+        "tableChange": "vs. normal",
+        "monthLabel": "Monat {{month}}",
+        "daysLabel": "Tage {{from}}–{{to}}",
+        "payLine": "+ {{amount}} Gehalt",
+        "tableNote": "Jeder Monat der Tabelle sind 30 Tage der Elternzeit selbst — Tag 1 bis 30, 31 bis 60 und so weiter —, kein Kalendermonat: die Schätzung hat kein Startdatum. Die Spalte jedes Elternteils ist die Leistung dieser Tage plus das Gehalt der Tage, an denen er oder sie schon arbeitet; die Haushaltsspalte addiert beides, und die letzte Spalte vergleicht diese Summe mit dem normalen Monatseinkommen. Eine Elternzeit über den 31. Dezember 2026 hinaus wird durchgehend mit den Regeln von 2026 gerechnet. Beträge in ganzen Euro.",
+        "benefitNote": "Der Tag der Mutter beträgt {{motherDaily}}: der Satz der Variante auf ihr Referenzentgelt. Der Vater erhält 100 % für seine 28 + 7 eigenen Tage, {{fatherDaily}} pro Tag, und die geteilten Tage zahlen den Satz der Variante auf sein Referenzentgelt. Die Tage für jedes Kind nach dem ersten zahlen 100 %, {{motherFullDaily}} pro Tag für die Mutter, die sie in dieser Schätzung nimmt. Ein Teilzeittag zählt die Hälfte.",
+        "floor": "Kein Tag zahlt weniger als 80 % eines Dreißigstels des Sozialindex, {{minimum}}: der Mindestbetrag wurde angewandt.",
+        "social": "Bei der sozialen Elternleistung ist der Tag ein Anteil des Sozialindex, {{amount}} in dieser Variante, unabhängig vom Gehalt.",
+        "partTime": "Die {{days}} Tage der Elternzeit nach Tag 120 werden in Teilzeit genommen: {{halfDays}} halbe Tage zum halben Tagessatz, die andere Hälfte jedes Tages wird gearbeitet und wie gewohnt bezahlt.",
+        "multiple": "{{days}} Tage der Elternzeit stammen aus der Mehrlingsgeburt: 30 Tage je Kind nach dem ersten, zu 100 % gezahlt und in dieser Schätzung von der Mutter genommen; die 2 Arbeitstage, die der Vater je Zeitraum dazugewinnt, zählen hier als aufeinanderfolgende Tage.",
+        "estimate": "Eine Schätzung zur Planung. Die Sozialversicherung berechnet den tatsächlichen Betrag aus den gemeldeten Entgelten beider Elternteile.",
+        "daysOverlap": "Die bezahlten Tage beider Eltern ergeben zusammen mehr als die Elternzeit, weil die 28 + 7 Tage des Vaters parallel zu den ersten 42 Tagen der Mutter laufen."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Ein Haushalt wählt die Variante {{arrangement}}: {{days}} Tage Elternzeit. Die Mutter erhält {{motherDaily}} pro Tag an {{motherDays}} bezahlten Tagen, insgesamt {{motherTotal}}; der Vater {{fatherDays}} bezahlte Tage für {{fatherTotal}}. Der Haushalt erhält {{household}} von der Sozialversicherung, gegenüber {{normal}} in einem normalen Monat, und die geringste Veränderung ist {{lowestChange}} im Monat {{lowestMonth}}.",
+        "gridCaption": "Die beiden Elternteile, der Haushalt und der Monat mit der geringsten Veränderung",
+        "figureDays": "Die bezahlten Tage der Mutter",
+        "figureRate": "Der Satz ihres Tages",
+        "figureMotherTotal": "Ihre Leistung",
+        "figureFatherTotal": "Die Leistung des Vaters",
+        "figureHouseholdTotal": "Von der Sozialversicherung",
+        "figureNormal": "Ihr normaler Monat",
+        "figureLowestChange": "Geringste monatliche Veränderung",
+        "figureLowestMonth": "Monat {{month}}",
+        "methodTitle": "Wie die Schätzung entsteht",
+        "formulasLabel": "Formeln",
+        "formulaDaily": "Leistung pro Tag",
+        "formulaReference": "Referenzentgelt pro Monat",
+        "formulaRate": "Satz der Variante",
+        "formulaHousehold": "Leistung des Haushalts",
+        "methodDailyTerm": "Der Tag",
+        "methodDaily": "Das Referenzentgelt durch 30 ergibt den Tag, auf den der Satz angewandt wird (Dekret-Gesetz 91/2009, Artikel 28: die 6 ältesten der 8 Monate davor, über 180 Tage).",
+        "methodRateTerm": "Der Satz",
+        "methodRate": "Er kommt aus der Variante (Artikel 30): 120 Tage zu 100 %, 150 zu 80 %, 150 geteilt zu 100 %, 180 geteilt mit je 30 Tagen zu 83 % und 180 mit 60 Tagen des Vaters zu 90 %. Seine eigenen 28 + 7 Tage zahlen immer 100 % (Artikel 31).",
+        "methodDaysTerm": "Wer welche Tage nimmt",
+        "methodDays": "Die Mutter nimmt ihre 42 Tage nach der Geburt und der Vater seine 28 Pflichttage, davon 7 direkt nach der Geburt, plus 7 freiwillige Tage, alle innerhalb ihrer ersten 42 Tage: deshalb ergeben die bezahlten Tage beider Eltern zusammen mehr als die Elternzeit. Der Rest und die 30 Tage aus der Aufteilung gehen an wen sie nimmt. Die 2 Arbeitstage, die jedes Kind nach dem ersten jedem Zeitraum des Vaters hinzufügt, zählen hier als aufeinanderfolgende Tage, und die 30 Tage dieses Kindes bleiben bei der Mutter.",
+        "methodHouseholdTerm": "Die Leistung des Haushalts",
+        "methodHousehold": "Sie ist die Summe der Zeilen der Tabelle: die Leistung jedes Monats, die die Tage jedes Elternteils zu den geltenden Sätzen schon zusammenführt.",
+        "methodChangeTerm": "Die Veränderung",
+        "methodChange": "Die Leistungen des Monats plus das Gehalt der Person, die schon arbeitet (oder die Hälfte davon im Teilzeitfenster), gegenüber dem, was der Haushalt in einem normalen Monat erhält. Eine positive Veränderung heißt, dass die Leistung mehr zahlt als das ersetzte Nettogehalt.",
+        "methodFloorTerm": "Der Mindestbetrag",
+        "methodFloor": "Kein Tag des allgemeinen Systems zahlt weniger als 80 % eines Dreißigstels des Index (Artikel 38), {{minimum}} im Jahr 2026.",
+        "methodSocialTerm": "Die andere Stufe",
+        "methodSocial": "Wer keinen Beitragsanspruch hat und die Bedürftigkeitsprüfung besteht, erhält die soziale Elternleistung, einen Anteil eines Dreißigstels des Index statt des Gehalts (Artikel 57): 80 % für die 120 Tage, 64 % für die 150, 80 % geteilt und 66 % für die 180 geteilten. Die 180 Tage zu 90 % werden analog gelesen, weil Artikel 57 dafür keinen Buchstaben hat.",
+        "methodPartTimeTerm": "Teilzeit nach Tag 120",
+        "methodPartTime": "Jeder Tag der Elternzeit nach Tag 120 kann in Teilzeit genommen werden: jeder wird zu zwei halben Tagen zu je der Hälfte (Artikel 30 Nummer 2), und die Elternzeit dauert für jeden so genommenen Tag einen Tag länger — in der Variante dieses Beispiels werden {{windowDays}} Tage zu {{halfDays}} halben Tagen.",
+        "scopeTitle": "Was das abdeckt",
+        "scopeSupportedTerm": "Abgedeckt",
+        "scopeSupportedBody": "Die Anfangszeit von 120, 150 und 180 Tagen und die Aufteilung, die jede verlangt; die 42 Tage der Mutter und die 28 + 7 des Vaters; die 30 Tage für jedes weitere Kind; die Sätze des allgemeinen Systems und die Beträge der sozialen Leistung; das Teilzeitfenster nach Tag 120. Die Tabelle zählt Monate von 30 Tagen der Elternzeit selbst, Tag 1 bis 30 und so weiter, ohne Startdatum, und eine Elternzeit über den 31. Dezember 2026 hinaus wird durchgehend mit den Regeln von 2026 gerechnet. Die Regeln von 2026, geprüft am {{reviewed}}.",
+        "scopeUnsupportedTerm": "Nicht abgedeckt",
+        "scopeUnsupportedBody": "Der Zuschuss des Arbeitgebers (manche Tarifverträge zahlen die Differenz bis zum vollen Gehalt), die Steuern, der Zuschlag von 2 % für Bewohner der autonomen Regionen, die Zusatztage bei Frühgeburt oder Krankenhausaufenthalt, die ergänzende und verlängerte Elternzeit, Adoption, die Leistung, wenn ein Elternteil die Zeit nicht nehmen kann, und die Bedürftigkeitsprüfung der sozialen Leistung. Zwei Änderungen bleiben außen vor: die Elternzeit von 150 Tagen zu 100 % ohne Aufteilung, 180 Tage mit Aufteilung und 210 Tage für Alleinerziehende, 2026 beschlossen für Zeiten ab dem 1. Januar 2027, und die prestação social única des Decreto-Lei n.º 166/2026, die die soziale Elternleistung ab dem 31. Dezember 2026 ersetzt.",
+        "sourcesTitle": "Quellen",
+        "sourceGuide": "Segurança Social: Guia Prático – Subsídio Parental Inicial (ISS 3010, v1.43, 20. Mai 2026)",
+        "sourceCitizen": "gov.pt: Ter uma criança — Elternzeit und Leistung (aktualisiert am 4. September 2026)",
+        "sourceLaw": "Dekret-Gesetz 91/2009, konsolidierte Fassung im Diário da República: Artikel 12, 13, 15, 28, 30 bis 32, 38 und 57 bis 59",
+        "sourceAmendment": "Dekret-Gesetz 53/2023: die Variante zu 90 % in Artikel 30, Buchstabe e)",
+        "reviewed": "Regeln und Werte 2026 am {{reviewed}} geprüft im Leitfaden der Sozialversicherung, auf gov.pt und im konsolidierten Dekret-Gesetz 91/2009.",
+        "formulaMonth": "Monat",
+        "formulaMonthRow": "Die Leistung des Monats",
+        "methodMonthlyTerm": "Die Leistung des Monats",
+        "methodMonthly": "Die Leistung eines Monats der Tabelle addiert die Tage jedes Elternteils in diesen 30 Tagen, jeden zum geltenden Satz: der Satz der Variante für ihre Tage der Elternzeit und für seine geteilten Tage, 100 % für die 28 + 7 eigenen Tage des Vaters und für die Tage der Mehrlingsgeburt, und die Hälfte für die halben Tage der Teilzeit. Die Leistung des Haushalts ist die Summe der Zeilen, und diese Summe zeigt die Formel.",
+        "sourceReplacement": "Decreto-Lei n.º 166/2026: die prestação social única ersetzt die soziale Elternleistung ab dem 31. Dezember 2026"
+      },
+      "nextStepHeadline": "Legen Sie die Monate der Elternzeit ins Budget",
+      "nextStepDescription": "WonderMoney zeigt, was Sie ausgeben, was Sie sparen und wie lange Ihre Ersparnisse einen Monat mit kleinerem Einkommen decken.",
+      "nextStepCta": "Die Elternzeit im Budget planen"
+    },
+    "porta65": {
+      "title": "Porta-65-Jovem-Rechner",
+      "shortName": "Porta 65 Jovem",
+      "description": "Prüfen Sie, welche Bedingungen des Porta 65 Jovem Ihr Haushalt erfüllt, wie viel monatliche Unterstützung möglich ist und was von der Miete für Sie bleibt.",
+      "pageTitle": "Porta-65-Jovem-Rechner 2026",
+      "pageDescription": "Schätzen Sie die Mietunterstützung des Porta 65 Jovem: die Bedingungen, Ihre Mietbelastung, die Referenzmiete der Gemeinde und die Miete, die für Sie bleibt.",
+      "subtitle": "Geben Sie Ihr Alter, den Haushalt, das Einkommen, die Gemeinde und die erwartete Miete ein. Sehen Sie Bedingung für Bedingung, was erfüllt ist, die indikative Unterstützung und was von der Miete bleibt.",
+      "years": "Jahre",
+      "fields": {
+        "applicantAge": "Ihr Alter",
+        "monthlyIncome": "Bruttomonatseinkommen des Haushalts",
+        "municipality": "Gemeinde",
+        "referenceRent": "Referenzmiete der Gemeinde",
+        "typology": "Typologie der Wohnung",
+        "rent": "Monatsmiete"
+      },
+      "help": {
+        "applicantAge": "Ihr Alter am ersten Tag des Monats, in dem Sie sich bewerben (Artikel 7, Absatz 6 der Portaria n.º 277-A/2010).",
+        "household": "Es zählen nur die jungen Antragsteller (18 bis 35 Jahre, bei einem Paar einer bis 37) und ihre Angehörigen : Kinder, Stiefkinder und Geschwister ohne Einkommen. Lassen Sie andere Personen, die bei Ihnen wohnen, weg.",
+        "monthlyIncome": "Die Summe der Bruttoeinkünfte der Kategorien A und B aller Mitglieder, pro Monat. Bei Dienstleistungen auf Rechnung zählen 70 % dieses Betrags.",
+        "municipality": "Die Gemeinde der Wohnung, die Sie mieten möchten. Die offizielle Tabelle von {{year}} ({{act}}) umfasst alle 308 Gemeinden, nach Typologie.",
+        "referenceRent": "Die Referenzmiete Ihrer Typologie in Ihrer Gemeinde. Wurde der Antrag mit der Tabelle vor September 2026 entschieden, geben Sie diesen Wert ein.",
+        "typology": "Das T der Wohnung. Ein Haushalt dieser Größe darf bis {{maxTypology}} mieten.",
+        "rent": "Die Miete, die Sie zahlen möchten, ohne Nebenkosten und ohne Hausgeld."
+      },
+      "household": {
+        "title": "Haushalt",
+        "person": "Alter der Person {{index}}",
+        "remove": "Person {{index}} entfernen",
+        "removeLabel": "Entfernen",
+        "add": "Person hinzufügen",
+        "roleCandidate": "Zählt als junger Antragsteller.",
+        "roleDependent": "Zählt als Angehöriger.",
+        "roleOther": "Gehört nicht zum jungen Haushalt des Programms."
+      },
+      "municipalities": {
+        "manual": "Andere Gemeinde",
+        "manualOption": "Andere Gemeinde (ich gebe die Referenzmiete ein)"
+      },
+      "typologies": {
+        "t0": "T0",
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5",
+        "t6": "T6"
+      },
+      "bands": {
+        "1": "1. Stufe",
+        "2": "2. Stufe",
+        "3": "3. Stufe"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "rentRequired": "Geben Sie die Miete ein, die Sie zahlen möchten.",
+        "negative": "Geben Sie eine positive Zahl ein.",
+        "tooSmall": "Geben Sie einen gültigen Wert für dieses Feld ein.",
+        "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
+        "unknown": "Wählen Sie eine Option aus der Liste.",
+        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen."
+      },
+      "conditions": {
+        "title": "Die Bedingungen des Programms",
+        "note": "Alle Bedingungen des Programms stehen hier, eine nach der anderen. Die noch zu bestätigenden zählen nicht in die Schätzung : der Antrag muss sie belegen.",
+        "age": {
+          "label": "Alter zwischen 18 und 35 Jahren",
+          "met": "Erfüllt. Das Programm unterstützt junge Menschen von {{minAge}} bis {{maxAge}} Jahren, bei einem Paar darf eine Person bis {{coupleMaxAge}} Jahre alt sein.",
+          "unmet": "Nicht erfüllt. Bewerben können sich nur junge Menschen von {{minAge}} bis {{maxAge}} Jahren, bei einem Paar eine Person bis {{coupleMaxAge}} Jahre (Artikel 4 des Decreto-Lei n.º 308/2007)."
+        },
+        "typology": {
+          "label": "Zum Haushalt passende Typologie",
+          "met": "Erfüllt. Eine Wohnung {{typology}} passt zu einem Haushalt von {{members}} Personen.",
+          "unmet": "Nicht erfüllt. Für {{members}} Personen geht die Typologie nur bis {{maxTypology}} (Quadro III der Portaria n.º 277-A/2010)."
+        },
+        "effortRate": {
+          "label": "Miete bis 60 % des Einkommens",
+          "met": "Erfüllt. Die Miete von {{rent}} entspricht {{effortRate}} des Einkommens von {{income}}; die Grenze liegt bei {{effortLimit}}, also {{effortLimitAmount}}.",
+          "unmet": "Nicht erfüllt. Eine Miete von {{rent}} macht {{effortRate}} des Einkommens von {{income}} aus; die Grenze liegt bei {{effortLimit}}, also {{effortLimitAmount}} (Artikel 7, Absatz 1, Buchstabe e))."
+        },
+        "incomeRmmg": {
+          "label": "Korrigiertes Einkommen bis {{rmmgMultiple}} Mindestlöhne",
+          "met": "Erfüllt. Das korrigierte Einkommen beträgt {{correctedIncome}}, die Grenze {{incomeRmmgLimit}} ({{rmmgMultiple}} Mal der Mindestlohn von {{rmmg}}).",
+          "unmet": "Nicht erfüllt. Das korrigierte Einkommen beträgt {{correctedIncome}} und liegt über der Grenze von {{incomeRmmgLimit}} ({{rmmgMultiple}} Mal der Mindestlohn von {{rmmg}}, Artikel 7, Absatz 1, Buchstabe f))."
+        },
+        "incomeReference": {
+          "label": "Einkommen bis {{referenceMultiple}} Referenzmieten",
+          "met": "Erfüllt. Das Einkommen von {{income}} bleibt unter der Grenze von {{incomeReferenceLimit}}, dem Vierfachen der Referenzmiete.",
+          "unmet": "Nicht erfüllt. Das Einkommen von {{income}} überschreitet die Grenze von {{incomeReferenceLimit}}, das Vierfache der Referenzmiete (Artikel 7, Absatz 1, Buchstabe d))."
+        },
+        "rentReference": {
+          "label": "Miete innerhalb der Referenzmiete",
+          "met": "Erfüllt. Eine Miete von {{rent}} passt in die Referenzmiete von {{referenceRent}}.",
+          "warning": "Über der Referenz. Die Unterstützung wird auf {{referenceRent}} berechnet, nicht auf die {{rent}} der Miete."
+        },
+        "otherHome": {
+          "label": "Niemand besitzt oder mietet eine andere Wohnung",
+          "check": "Im Antrag zu bestätigen : kein Mitglied darf Eigentümer oder Mieter einer anderen Wohnung zum Wohnen sein (Artikel 7, Absatz 1, Buchstabe b))."
+        },
+        "landlord": {
+          "label": "Niemand ist mit dem Vermieter verwandt",
+          "check": "Zu bestätigen : kein Mitglied darf mit dem Vermieter verwandt oder verschwägert sein, in gerader oder Seitenlinie (Artikel 7, Absatz 1, Buchstabe c))."
+        }
+      },
+      "result": {
+        "subsidy": "Geschätzte monatliche Unterstützung",
+        "subsidyNone": "Keine Unterstützung mit diesen Angaben",
+        "outOfPocket": "Miete, die für Sie bleibt",
+        "subsidyBase": "Berechnungsgrundlage (das Niedrigere aus Miete und Referenz)",
+        "referenceRent": "Referenzmiete ({{typology}})",
+        "referenceRentShort": "Referenzmiete",
+        "percentageLabel": "Unterstützungssatz",
+        "effortRate": "Mietbelastung",
+        "correctedIncome": "Korrigiertes Monatseinkommen",
+        "score": "Geschätzte Punktzahl",
+        "band": "Stufe und Satz",
+        "tableNote": "Referenzmiete von {{municipality}} ({{typology}}): {{referenceRent}}. Das ist die Obergrenze der {{act}} für {{year}}, gelesen am {{date}}.",
+        "manualNote": "Die von Ihnen eingegebene Referenzmiete : {{referenceRent}}. Sie stammt nicht aus der offiziellen Tabelle, die alle 308 Gemeinden nach Typologie abdeckt.",
+        "periodNote": "{{percentage}} ist der Satz der {{band}} für die ersten {{monthsPerApplication}} Monate ; das Programm zahlt bis zu {{maxMonths}} Monate, mit einem niedrigeren Satz alle 12 Monate.",
+        "coverage": "Eine indikative Schätzung. Die Referenzmiete ist die Obergrenze, die die {{act}} für jede Gemeinde und Typologie in {{year}} festlegt; seit September 2026 ersetzt sie die frühere Tabelle des Programa de Apoio ao Arrendamento, die das Portal da Habitação weiterhin mit niedrigeren Werten veröffentlicht und die Sie von Hand eingeben können. Das IHRU entscheidet über Antrag, Punktzahl und Zuteilung, nach Einkommen und Haushalt und innerhalb des Jahresbudgets. Nicht abgedeckt sind Wartelisten, die Bedingungen des Vermieters, die Zuschläge für historische Gebiete, das Landesinnere oder Alleinerziehende, die 0,25 je Person mit Behinderung in der Äquivalenzskala und die jährliche Verlängerung. Es ist keine Garantie auf Unterstützung."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Ein Paar von {{applicantAge}} und {{partnerAge}} Jahren mit einem Kind von {{childAge}} Jahren, {{members}} Personen, verdient {{income}} im Monat und möchte ein {{typology}} in der Gemeinde {{municipality}} für {{rent}} mieten. Die Referenzmiete beträgt {{referenceRent}}, die Mietbelastung liegt bei {{effortRate}} und das korrigierte Einkommen bei {{correctedIncome}}. Die Punktzahl erreicht {{score}} Punkte, was die {{band}} und {{percentage}} ergibt : die Unterstützung beträgt {{subsidy}} im Monat und die Miete bleibt bei {{outOfPocket}}.",
+        "flowCaption": "Die Unterstützung ist der Satz, angewendet auf die niedrigere der beiden Mieten.",
+        "breakdownCaption": "Die Belastung, die Punktzahl und was für Sie bleibt.",
+        "methodTitle": "So wird gerechnet",
+        "formulasLabel": "Formeln",
+        "terms": {
+          "base": "Berechnungsgrundlage",
+          "percentage": "Unterstützungssatz",
+          "band": "Stufe",
+          "household": "Haushalt",
+          "effortRate": "Mietbelastung",
+          "income": "Monatseinkommen",
+          "rent": "Miete",
+          "scale": "Äquivalenzskala",
+          "typology": "Typologie"
+        },
+        "method": {
+          "base": "Das Programm wendet den Satz auf die niedrigere der beiden Mieten an : auf die Miete, die Sie zahlen werden, und auf die höchste Referenzmiete der Gemeinde für die Typologie. Ist Ihre Miete höher, wächst die Unterstützung nicht mit.",
+          "percentage": "Der Satz stammt aus Quadro I der Portaria n.º 277-A/2010 : 50 %, 40 % oder 30 % für die ersten 12 Monate, je nach Stufe der Punktzahl des Antrags.",
+          "band": "Die Punktzahl in Quadro V addiert vier Kriterien, bis 240 Punkte : den Haushalt (bis 90), die Mietbelastung (bis 90), das Einkommen (bis 30) und die Miete (bis 30). Ab 120 Punkten ist es die 1. Stufe, von 90 bis 120 die 2. und unter 90 die 3.",
+          "household": "Die Summe des Haushalts beträgt 1 für den ersten jungen Antragsteller, 0,7 für jeden weiteren Antragsteller und 0,25 für jeden Angehörigen, plus 0,25 für einen alleinerziehenden Haushalt. Jeder Punkt zählt 30 Punkte der Punktzahl, bis 90. Im Beispiel ergeben {{members}} Personen {{householdPoints}} Punkte.",
+          "effortRate": "Die Mietbelastung ist die Miete über dem Bruttomonatseinkommen, unkorrigiert, und ihre Grenze liegt bei 60 % : darüber kommt der Antrag nicht durch. Kriterium B zählt das Verhältnis zwischen Ihrer Belastung und dieser Grenze, bis 90 Punkte ; im Beispiel ergeben {{effortRate}} insgesamt {{effortPoints}} Punkte.",
+          "income": "Das korrigierte Monatseinkommen darf weder das Vierfache des Mindestlohns von {{rmmg}}, also {{incomeRmmgLimit}}, noch das Vierfache der Referenzmiete beim unkorrigierten Einkommen, {{incomeReferenceLimit}}, überschreiten; so formuliert es Artikel 7, Absatz 1, Buchstabe d), auch wenn die Fragen und Antworten des Programms die Korrektur auf beide Grenzen anwenden. Bei einem Haushalt mit mehr als einer Person ergeben die beiden Lesarten unterschiedliche Ergebnisse. Kriterium C gibt 30 Punkte unter 2,5 Referenzmieten, 20 zwischen 2,5 und 3,5 und 10 darüber.",
+          "rent": "Kriterium D vergleicht die Miete mit der Referenzmiete : bis 50 % zählt es 30 Punkte ; darüber kostet jeder Prozentpunkt Punkte, und ab 100 % zählt es keine mehr.",
+          "scale": "Die Äquivalenzskala wiegt 1 für den ersten Erwachsenen, 0,7 für jeden weiteren Erwachsenen und 0,25 für jeden Angehörigen (Artikel 5, Absatz 3 des Decreto-Lei n.º 308/2007). Sie enthält weder die 0,25 je Person mit Behinderung, die dieser Rechner nicht abfragt, noch die 0,25 für Alleinerziehende, die zur Punktzahl gehören. Im Beispiel ergeben {{income}} geteilt durch {{scale}} den Wert {{correctedIncome}}.",
+          "typology": "Die zulässige Typologie hängt von der Größe des Haushalts ab (Quadro III): bis zwei Personen T2; drei T3; vier T4; fünf T5; sechs oder mehr T6. Die Tabelle gibt T0 bis T5 aus und für jedes Schlafzimmer über fünf ihren eigenen Zuschlag, der T6 ergibt. Im Beispiel erlauben {{members}} Personen bis {{maxTypology}}."
+        },
+        "bandsTitle": "Unterstützungssätze",
+        "bandsNote": "Quadro I der Portaria n.º 277-A/2010, deren letzte Spalte auf die {{maxMonths}} Monate erweitert ist, die das Decreto-Lei n.º 308/2007 zulässt. Der Satz sinkt alle 12 Monate.",
+        "bandColumn": "Stufe",
+        "pointsColumn": "Punkte (Minimum)",
+        "firstPeriod": "Bis 12 Zahlungen",
+        "secondPeriod": "13 bis 24",
+        "thirdPeriod": "25 bis 60",
+        "labels": {
+          "effortRate": "Mietbelastung",
+          "correctedIncome": "Korrigiertes Einkommen",
+          "scale": "Skala",
+          "householdCriterion": "Haushalt",
+          "effortCriterion": "Mietbelastung",
+          "incomeCriterion": "Einkommen",
+          "rentCriterion": "Miete"
+        },
+        "scopeTitle": "Was die Schätzung abdeckt",
+        "scopeSupportedTerm": "Abgedeckt",
+        "scopeSupportedBody": "Die Zugangsbedingungen, die von Ihren Angaben abhängen (Alter, Haushalt, Einkommen, Gemeinde, Typologie und Miete), die Punktzahl der vier Kriterien des Quadro V und der Prozentsatz des Quadro I für die ersten 12 Monate, bezogen auf die Referenzmiete der {{act}}.",
+        "scopeUnsupportedTerm": "Nicht abgedeckt",
+        "scopeUnsupportedBody": "Die Reihenfolge, in der Anträge bewilligt werden, und die Warteliste, die von Einkommen, Haushalt und Jahresbudget abhängen ; die Bedingungen des Vermieters und des Vertrags ; die Zuschläge von 20 % in historischen oder Sanierungsgebieten, von 10 % im Landesinneren und von 15 % oder 20 % für Angehörige, mit 10 % oder 5 % mehr für Ein-Eltern-Familien ; die günstigeren Grenzen von Quadro II nach NUTS III ; die jährliche Erneuerung und Folge-Anträge. Es ist keine Garantie auf Unterstützung und keine Rechtsberatung.",
+        "sourcesTitle": "Quellen",
+        "sourceDecree": "Decreto-Lei n.º 308/2007 in der Fassung des Decreto-Lei n.º 42/2024 : Bedingungen, Einkommen und Unterstützung",
+        "sourcePortaria": "Portaria n.º 277-A/2010, konsolidiert : Quadros I, III und V",
+        "sourcePortariaPdf": "Portaria n.º 277-A/2010 auf dem Portal da Habitação : die Punktetabelle",
+        "sourceRsaa": "Decreto-Lei n.º 97/2026: das RSAA und die neue Bezugsgröße der Mietobergrenzen (Artikel 14)",
+        "sourceReferenceRents": "Portaria n.º 454/2026/1 vom 13. Oktober: die höchste Miete je Gemeinde und Typologie für {{year}}",
+        "sourceReferenceRentsEarlier": "Portal da Habitação: die Tabelle {{year}} des früheren Regimes, gültig bis Oktober 2026",
+        "sourceRmmg": "Portal da Habitação : Mindestlohn {{year}}",
+        "sourceProgramme": "Portal da Habitação : häufige Fragen zum Porta 65 Jovem",
+        "reviewed": "Regeln, Tabelle und Grenzen überprüft am {{reviewed}}."
+      },
+      "nextStepHeadline": "Von der Unterstützung zum Monatsbudget",
+      "nextStepDescription": "Übertragen Sie die Miete, die für Sie bleibt, in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allem anderen übrig bleibt.",
+      "nextStepCta": "Haushaltsbudget öffnen"
+    },
+    "nextSteps": {
+      "title": "Nächste Schritte",
+      "copy": "Schritte kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "print": "Drucken",
+      "items": {
+        "netSalaryToIrs": "Prüfen Sie die Abrechnung dieser Quellensteuer im IRS-Jahresrechner",
+        "netSalaryToBudget": "Übertragen Sie Ihr monatliches Nettogehalt in das Haushaltsbudget",
+        "payslipToIrsGuide": "Leitfaden lesen: Von der Gehaltsabrechnung zur IRS-Steuererklärung",
+        "withholdingToNetSalary": "Vollständiges Nettogehalt mit Sozialversicherung und Essenszuschuss berechnen",
+        "withholdingToIrs": "Jährliche IRS-Erstattung oder Nachzahlung schätzen",
+        "irsToBudget": "IRS-Erstattung oder Nachzahlung im Haushaltsbudget einplanen",
+        "irsToSavingsGoal": "Erstattung oder Steuerrücklage als Sparziel anlegen",
+        "allowanceToNetSalary": "Mit Ihrem regulären monatlichen Nettogehalt vergleichen",
+        "allowanceToIrs": "Auswirkung der Sonderzahlungen auf die IRS-Jahresabrechnung prüfen",
+        "allowanceToBudget": "Sonderzahlung gezielt im Haushaltsbudget verplanen",
+        "budgetToEmergencyFund": "Notgroschen auf Basis dieser monatlichen Ausgaben berechnen",
+        "budgetToSavingsGoal": "Monatlichen Überschuss in ein Sparziel umwandeln",
+        "monthlyBudgetGuide": "Leitfaden lesen: Ein monatliches Budget erstellen, das funktioniert",
+        "rentUpdateToBudget": "Prüfen Sie, wie die angepasste Miete in Ihr Haushaltsbudget passt",
+        "rentUpdateToPorta65": "Prüfen Sie, ob Porta 65 Jovem einen Teil der Miete übernimmt",
+        "rentUpdateToBuyVsRent": "Diese Miete mit dem Kauf einer Immobilie vergleichen",
+        "porta65ToBudget": "Ihren Eigenanteil an der Miete in das Haushaltsbudget übernehmen",
+        "porta65ToRentUpdate": "Nächste jährliche Mietanpassung simulieren",
+        "porta65ToSavingsGoal": "Monatliche Ersparnis durch den Zuschuss für ein Sparziel nutzen",
+        "buyVsRentToBudget": "Monatliche Wohnkosten im Haushaltsbudget gegenprüfen",
+        "buyVsRentToPurchaseTaxes": "IMT, Stempelsteuer und gesamten Eigenkapitalbedarf am Notartermin berechnen",
+        "buyVsRentToMortgage": "Monatliche Hypothekenrate und Tilgungsplan ansehen",
+        "purchaseTaxesToMortgage": "Monatliche Hypothekenrate und Tilgungsplan simulieren",
+        "cashToBuyGuide": "Leitfaden lesen: Wie viel Eigenkapital am Notartermin nötig ist",
+        "borrowingToPurchaseTaxes": "Genaue IMT, Stempelsteuer und Kaufnebenkosten berechnen",
+        "borrowingToSavingsGoal": "Zeitraum für das Ansparen von Eigenkapital und Nebenkosten planen",
+        "mortgageToPurchaseTaxes": "IMT, Stempelsteuer und Notarkosten zum Eigenkapital hinzurechnen",
+        "mortgageToSavingsGoal": "Sparziel für Eigenkapital und Kaufnebenkosten festlegen",
+        "mortgageToBudget": "Prüfen Sie, wie die Monatsrate in Ihr Haushaltsbudget passt",
+        "youthToPurchaseTaxes": "Gesamte Kaufnebenkosten mit Jugend-IMT-Befreiung berechnen",
+        "youthToMortgage": "Hypothekenrechner für den vollständigen Jahres-Tilgungsplan öffnen",
+        "youthToSavingsGoal": "Sparziel für verbleibende Kauf- und Umzugskosten festlegen",
+        "euriborToRateRevision": "Auswirkungen der nächsten Zinsanpassung durchrechnen",
+        "euriborToBudget": "Prüfen Sie, wie die angepasste Rate in Ihr Haushaltsbudget passt",
+        "euriborToMortgage": "Vollständigen Tilgungsplan der Hypothek prüfen",
+        "rateRevisionToBudget": "Haushaltsbudget an die neue Monatsrate anpassen",
+        "rateRevisionToDti": "Aktualisierte Schuldenquote prüfen",
+        "rateRevisionToTransfer": "Prüfen Sie, ob ein Kreditwechsel die Monatsrate senkt",
+        "savingsGoalToBudget": "Platz für die monatliche Sparrate im Haushaltsbudget schaffen",
+        "toSavingsGuide": "Vergleichen Sie Sparformen in Portugal im Überblick",
+        "savingsGoalToCertificates": "Ertrag von Sparzertifikaten für diesen Zeitraum simulieren",
+        "emergencyFundToBudget": "Monatliche Fixkosten im Haushaltsbudget überprüfen",
+        "emergencyFundGuide": "Leitfaden zum Notgroschen lesen: Höhe und sichere Anlage",
+        "dtiToBorrowingCapacity": "Maximale Kreditsumme innerhalb Ihrer Belastungsgrenze berechnen",
+        "dtiToBudget": "Monatliche Kreditraten im Haushaltsbudget einordnen",
+        "debtPayoffGuide": "Leitfaden lesen: Ein strukturierter Plan zum Schuldenabbau",
+        "electricityToBudget": "Aktualisierte Stromkosten in das Haushaltsbudget übernehmen",
+        "electricityToIndex": "Mit den aktuellen Strompreisen in Portugal vergleichen",
+        "electricityToEmergencyFund": "Prüfen Sie, wie niedrigere Nebenkosten Ihr Notgroschen-Ziel verändern"
+      }
+    },
+    "irsJovem": {
+      "enabled": "IRS Jovem vergleichen",
+      "age": "Alter am 31. Dezember",
+      "ageHelp": "Alter Ende 2026, dem Einkommensjahr.",
+      "year": "Einkommensjahr",
+      "yearOption": "Jahr {{year}} · {{rate}}% steuerfrei",
+      "yearHelp": "Zählen Sie Jahre mit Einkünften A oder B, auch vor 2025. Jahre als unterhaltsberechtigte Person, ohne A/B-Einkommen oder mit Befreiung von der Erklärungspflicht zählen nicht. Eine Pause setzt die Zählung nicht zurück.",
+      "conditions": "Ich erfülle die übrigen Voraussetzungen",
+      "conditionsHelp": "Ich gelte nicht als unterhaltsberechtigt, meine Steuerangelegenheiten sind geregelt, ich habe nie RNH oder IFICI genutzt und nicht das Rückkehrerregime gewählt (Art. 12.º-A).",
+      "error": "Bestätigen Sie die Voraussetzungen und geben Sie ein Alter bis 35 und ein Einkommensjahr von 1 bis 10 an.",
+      "without": "Ohne IRS Jovem",
+      "with": "Mit IRS Jovem",
+      "difference": "Differenz (mit − ohne)",
+      "exempt": "Durch IRS Jovem steuerfreies Einkommen",
+      "progression": "Einkommen zur Satzbestimmung",
+      "annualTitle": "Vergleich der jährlichen IRS",
+      "annualJointTitle": "Jährliche IRS · Zusammenveranlagung",
+      "annualSeparateTitle": "Jährliche IRS · getrennte Veranlagung",
+      "payrollTitle": "Vergleich des monatlichen Steuerabzugs",
+      "annualNote": "Der tatsächliche Steuerabzug bleibt in beiden Szenarien gleich. Eine negative Differenz senkt die Jahressteuer; die Erstattung hängt auch vom Abzug ab. Wählen Sie IRS Jovem in der Jahreserklärung.",
+      "payrollNote": "Eine negative Differenz bedeutet weniger Steuerabzug und mehr Nettogehalt bei gleichen Sozialbeiträgen. Beantragen Sie IRS Jovem beim Arbeitgeber und nennen Sie das Einkommensjahr. Das ist eine Vorauszahlung, keine jährliche Steuerersparnis.",
+      "guideTitle": "IRS Jovem 2026",
+      "eligibility": "Bis 35 Jahre am 31. Dezember und in den ersten zehn gezählten Einkommensjahren: 100% steuerfrei in Jahr 1, 75% in Jahren 2–4, 50% in Jahren 5–7 und 25% in Jahren 8–10. Der Freibetrag selbst ist 2026 auf {{cap}} je Person begrenzt (55 × IAS). Die erstmalige Wahl setzt die Zählung nicht zurück.",
+      "annualMethod": "Jahressteuer: Steuerfreies Einkommen bestimmt weiterhin den Durchschnittssatz (Art. 12.º-B und 22.º). Ziehen Sie den spezifischen Abzug der Kategorie A vom steuerpflichtigen Anteil bis zu dessen Höhe ab. Wenden Sie den Satz auf steuerpflichtiges plus steuerfreies Einkommen nur auf das steuerpflichtige Einkommen an, danach die Steuerabzüge. Bei Zusammenveranlagung werden beide Personen vor der Teilung durch zwei einbezogen. Umfang: Ansässige auf dem Festland, nur Kategorie A, Einkommen 2026 mit Erklärung 2027.",
+      "payrollMethod": "Lohnabrechnung: Ermitteln Sie den effektiven Satz auf die gesamte Vergütung, auf zwei Prozent-Nachkommastellen gerundet, und wenden Sie ihn auf den nicht befreiten Anteil an. Der Freibetrag je voller Zahlung ist auf {{monthlyCap}} begrenzt (55 × IAS ÷ 14); der endgültige Abzug wird auf volle Euro abgerundet. Urlaubs- und Weihnachtsgeld werden getrennt besteuert, auch anteilig bei Zwölftelzahlungen. Umfang: regelmäßiger Lohn der Kategorie A von einem Arbeitgeber 2026 nach den Tabellen der gewählten Region; unregelmäßige Zahlungen, mehrere Arbeitgeber und die Sonderanpassung im November sind ausgeschlossen.",
+      "annualExample": "Beispiel: 25 Jahre, Einkommensjahr 5, {{gross}} brutto und {{ss}} Sozialbeiträge, ohne Unterhaltsberechtigte oder Steuerabzüge. Steuerfrei: {{exempt}}; spezifischer Abzug: {{specific}}; steuerpflichtig: {{taxable}}. Der Satz wird auf {{progression}} ermittelt. Jährliche IRS: {{young}}, gegenüber {{standard}} ohne IRS Jovem.",
+      "payrollExample": "Beispiel: 25 Jahre, Einkommensjahr 2, ledig ohne Unterhaltsberechtigte, Festland, {{gross}} brutto × 14 ohne Essenszuschuss. Normaler monatlicher Abzug: {{standard}}. Der effektive Satz von {{rate}} gilt nach 75% Befreiung für {{taxable}}: IRS-Jovem-Abzug nach Abrundung {{young}}; netto {{net}}. Sozialbeiträge bleiben {{ss}}.",
+      "reviewed": "Regeln am {{date}} geprüft. Quellen: CIRS, AT-Anweisungen zum Steuerabzug und IRS-Jovem-Broschüre sowie IAS-Verordnung 2026.",
+      "appLink": "Die Differenz in WonderMoney planen"
+    },
+    "cryptoTax": {
+      "title": "Steuer auf Kryptogewinne in Portugal",
+      "subtitle": "Schätzen Sie die IRS 2026 auf Verkäufe gegen Euro mit Gebühren und der 365-Tage-Ausnahme.",
+      "pageTitle": "Krypto-Gewinnsteuer-Rechner Portugal 2026",
+      "pageDescription": "Schätzen Sie 28 % IRS auf Kryptoverkäufe in Portugal 2026. Mit steuerpflichtigen und ausgenommenen FIFO-Losen, Gebühren und Rechenbeispiel.",
+      "nextStepHeadline": "Planen Sie die Steuer im Budget ein",
+      "nextStepDescription": "Nutzen Sie die Schätzung für eine Steuerrücklage in WonderMoney neben Ihren anderen Haushaltsausgaben.",
+      "nextStepCta": "Mein Budget in der App planen",
+      "scope": "Für auf dem portugiesischen Festland steuerlich Ansässige, die privat gehaltene fungible Kryptowerte verkaufen, die keine Wertpapiere sind, direkt in EUR gekauft und gegen EUR verkauft wurden. Separate Schätzung mit 28 % für Einkünfte 2026; keine Steuererklärung.",
+      "sales": "Ihre verkauften FIFO-Lose",
+      "year": "Einkommensjahr: 2026",
+      "lot": "Los {{number}}",
+      "add": "FIFO-Los hinzufügen",
+      "remove": "Los entfernen",
+      "fields": {
+        "kind": "Art der Veräußerung",
+        "acquired": "Kaufdatum",
+        "disposed": "Verkaufsdatum",
+        "acquisition": "Kaufkosten ohne Gebühren",
+        "proceeds": "Bruttoverkaufserlös",
+        "purchaseFees": "Notwendige Kaufgebühren",
+        "saleFees": "Notwendige Verkaufsgebühren"
+      },
+      "kinds": {
+        "cash": "Verkauf gegen EUR — unterstützt",
+        "swap": "Krypto-zu-Krypto-Tausch — nicht unterstützt",
+        "payment": "Zahlung für Waren oder Dienste — nicht unterstützt",
+        "nft": "NFT / nicht fungibler Vermögenswert — nicht unterstützt",
+        "security": "Token mit Wertpapiercharakter — nicht unterstützt",
+        "reward": "Staking, Mining, Airdrop oder Belohnung — nicht unterstützt",
+        "business": "Gewerbliche / berufliche Tätigkeit — nicht unterstützt",
+        "gift": "Schenkung oder Erbschaft — nicht unterstützt",
+        "transfer": "Transfer zwischen eigenen Wallets — nicht unterstützt",
+        "exit": "Ende der portugiesischen Steueransässigkeit — nicht unterstützt"
+      },
+      "confirm": {
+        "resident": "Ich bin auf dem portugiesischen Festland im allgemeinen IRS-Regime steuerlich ansässig.",
+        "eligibleJurisdictions": "Alle Gegenparteien sind in der EU/im EWR oder in einem Gebiet mit Steuerabkommen oder Abkommen zum steuerlichen Informationsaustausch mit Portugal ansässig, ohne bevorzugtes Steuerregime.",
+        "fifoConfirmed": "Ich habe die ältesten Käufe zuerst zugeordnet (FIFO), getrennt je Anbieter, und Verkäufe auf Kauflosen aufgeteilt."
+      },
+      "fifoHelp": "Geben Sie die Beträge nur für die verkaufte Menge jedes Kaufloses an. Teilen Sie Bruttoerlös und notwendige Gebühren anteilig auf; verwenden Sie bei Teilverkäufen nicht die gesamten Kaufkosten. Keine automatische FIFO-Zuordnung und kein Wallet-Import.",
+      "feesHelp": "Nur notwendige, tatsächlich bezahlte und belegte Kauf-/Verkaufskosten. Kaufkosten und Bruttoerlös vor Gebühren eingeben, damit jede Gebühr einmal abgezogen wird. Verwahrung, Abos und in Token bezahlte Gebühren sind ausgeschlossen.",
+      "blocked": "Keine Schätzung: Korrigieren Sie die Felder oder entfernen Sie nicht unterstützte Vorgänge. Ein nicht unterstützter Vorgang ist nicht steuerfrei.",
+      "errors": {
+        "unsupported": "Diese Veräußerung liegt außerhalb des unterstützten Umfangs.",
+        "scope": "Bestätigen Sie diese Bedingung; andernfalls kann dieses Tool Ihren Fall nicht schätzen.",
+        "date": "Geben Sie ein gültiges Datum ab 2009 ein.",
+        "order": "Der Kauf muss spätestens am Verkaufstag liegen.",
+        "year": "Nur Verkäufe im Einkommensjahr 2026 werden unterstützt.",
+        "amount": "Geben Sie einen endlichen Betrag von 0 € bis 100.000.000 € ein.",
+        "empty": "Fügen Sie mindestens einen Verkauf hinzu."
+      },
+      "result": {
+        "title": "Jahresschätzung 2026",
+        "tax": "Geschätzte IRS mit 28 %",
+        "balance": "Steuerlich berücksichtigter Saldo",
+        "taxable": "Positiver steuerpflichtiger Saldo",
+        "excludedGains": "Ausgenommene Gewinne (ab 365 Tagen)",
+        "excludedLosses": "Ausgenommene Verluste (ab 365 Tagen)",
+        "fees": "Kauf- und Verkaufsgebühren",
+        "table": "Behandlung je FIFO-Los",
+        "days": "Haltedauer in Tagen",
+        "gain": "Nettogewinn / -verlust",
+        "treatment": "Behandlung",
+        "included": "Berücksichtigt",
+        "excluded": "Ausgenommen",
+        "note": "28 % × positiver berücksichtigter Saldo. Ausgenommene Verluste mindern steuerpflichtige Gewinne nicht. Ohne freiwillige Einbeziehung in die Tarifbesteuerung, andere Gewinne/Verluste der Kategorie G, Vorjahresverluste, Sonderregime oder ausländische Steuergutschriften. Dies ist nicht Ihre endgültige IRS.",
+        "loss": "Ein negativer Saldo ergibt hier keine Steuer. Automatische Erstattung oder Verlustvortrag werden nicht berechnet."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Drei FIFO-Lose werden 2026 verkauft: Ein Kauf für 5.000 €, verkauft für 6.500 € nach 151 Tagen mit 20 € Kauf- und 30 € Verkaufsgebühren, ergibt {{gain}}. Ein zweites kurz gehaltenes Los verliert {{loss}}. Ein drittes, genau 365 Tage gehaltenes Los gewinnt {{excluded}} und ist ausgenommen. Der berücksichtigte Jahressaldo beträgt {{balance}}, die Steuer bei 28 % somit {{tax}}.",
+        "methodTitle": "So lesen Sie die Schätzung",
+        "holding": "365 Kalendertage",
+        "holdingText": "Gewinne und Verluste geeigneter Lose mit mindestens 365 Tagen Haltedauer sind ausgenommen. Frühere Käufe, auch vor 2023, zählen mit. Verwenden Sie tatsächliche Daten, keine gerundeten Jahre.",
+        "basis": "Anschaffungskosten und Gebühren",
+        "basisText": "Nutzen Sie die belegten EUR-Kaufkosten des verkauften FIFO-Loses. Ergebnis: Bruttoerlös minus Kaufkosten minus notwendige Kauf- und Verkaufsgebühren. Bewahren Sie Belege auf; das Tool prüft die Abzugsfähigkeit nicht.",
+        "taxYear": "Das Verkaufsjahr",
+        "taxYearText": "Das Verkaufsdatum bestimmt das Einkommensjahr. Nur Verkäufe vom 1. Januar bis 31. Dezember 2026 gehören in diesen Saldo; die Erklärung erfolgt im Folgejahr. Andere Jahre werden gesperrt, statt jahresübergreifend verrechnet.",
+        "limitsTitle": "Unterstützte Fälle und Grenzen",
+        "limitsText": "Nur die oben beschriebenen Verkäufe gegen EUR. Ein Tausch kann nach CIRS Artikel 10(23) mit fortgeführten Kosten steuerlich aufgeschoben sein; Tauschketten werden nicht rekonstruiert. Zahlungen, Schenkungen, Transfers, NFT, Wertpapiere, Belohnungen, Gewerbe und Wegzugsbesteuerung brauchen gesonderte Behandlung. Ausnahmen für Ansässigkeit, Gegenparteien und bevorzugte Steuergebiete erfordern eine Einzelprüfung. Die Ausnahme hebt Erklärungspflichten nicht auf.",
+        "sourcesTitle": "Amtliche Regeln und Geltungsdaten",
+        "reviewed": "Regeln für Einkünfte 2026, geprüft am {{reviewed}}. Das Regime begann am 1. Januar 2023 (Gesetz 24-D/2022 einschließlich Artikel 220); Gesetzesdekret 97/2026 nummerierte Artikel 10 neu. Absatz 24 behält alte Verweise bei; Gebietsausnahmen sind daher nicht abgedeckt.",
+        "sourceGains": "CIRS Artikel 10 — Umfang, Zeitpunkt, 365 Tage und Tausch",
+        "sourceBalance": "CIRS Artikel 43 — Jahressaldo und FIFO je Anbieter",
+        "sourceProceeds": "CIRS Artikel 44 — Veräußerungserlös",
+        "sourceFees": "CIRS Artikel 51 — notwendige Kosten",
+        "sourceRate": "CIRS Artikel 72 — 28 % und freiwillige Tarifbesteuerung",
+        "sourceCommencement": "Gesetz 24-D/2022 — Beginn und Haltedauer vor 2023"
+      },
+      "description": "Schätzen Sie die IRS 2026 auf Verkäufe gegen Euro mit Gebühren und der 365-Tage-Ausnahme.",
+      "shortName": "Kryptogewinnsteuer"
+    },
+    "treasuryBonds": {
+      "title": "Rendite portugiesischer Staatsanleihen",
+      "shortName": "Staatsanleihen",
+      "description": "Vergleichen Sie Kaufkosten, Kupons und Nettorendite zweier portugiesischer OT bis zur Fälligkeit.",
+      "pageTitle": "Nettorendite portugiesischer OT berechnen | WonderMoney",
+      "pageDescription": "Berechne datierte Kupons, Stückzinsen, Gebühren und annualisierte Nettorendite der OT mit Fälligkeit im Juni 2029 oder 2035.",
+      "subtitle": "Sehen Sie die heutigen Kosten, jeden Kupon und den Betrag bei Fälligkeit.",
+      "nextStepHeadline": "Beziehen Sie die Anlage in Ihren Plan ein",
+      "nextStepDescription": "Prüfen Sie Ihr Portfolio und erfassen Sie Kontobewegungen mit WonderMoney. Diese Schätzung importiert keinen Handel.",
+      "nextStepCta": "Portfolioplanung beginnen",
+      "assumption": "Halten bis Fälligkeit bei vollständiger Rückzahlung zum Nennwert. Preise und Gebühren sind Ihre Annahmen, keine aktuellen Angebote.",
+      "taxScope": "Nach Kuponsteuer, eingegebenen Gebühren und Ihrer Steuerrücklage für die Rückzahlung. Null Rücklage bedeutet keine Steuerbefreiung.",
+      "unavailable": "Außerhalb des Anzeigebereichs",
+      "fields": {
+        "issue": "OT-Emission",
+        "settlement": "Abrechnungstag",
+        "nominal": "Nennbetrag",
+        "price": "Kurs ohne Stückzinsen je 100 €",
+        "purchaseFee": "Kaufgebühr",
+        "couponFee": "Gebühr je Kupon",
+        "redemptionFee": "Rückzahlungsgebühr",
+        "couponTaxRate": "Kuponsteuer (%)",
+        "redemptionTax": "Steuerrücklage bei Rückzahlung",
+        "couponFeeHelp": "Gesamtgebühr an jedem Kupontermin. Depotkosten nur einbeziehen, wenn an diesen Terminen fällig; andere Zeitpläne sind ausgeschlossen.",
+        "redemptionTaxHelp": "Geben Sie die erwartete zusätzliche Steuer bei Rückzahlung nach Rücksprache mit Broker oder Steuerberatung ein. Null ist nur eine Annahme."
+      },
+      "result": {
+        "yield": "Annualisierte Nettorendite der Zahlungen",
+        "purchase": "Kaufkosten ohne Stückzinsen",
+        "accrued": "Gezahlte Stückzinsen",
+        "initialOutlay": "Anfangsausgabe einschließlich Kaufgebühr",
+        "grossCoupons": "Bruttokupons insgesamt",
+        "totalTax": "Kuponsteuer + Rücklage",
+        "totalFees": "Gebühren insgesamt",
+        "maturityCash": "Nettozahlung bei Fälligkeit",
+        "profit": "Nettogewinn im Haltezeitraum"
+      },
+      "table": {
+        "title": "Datierte Zahlungen (EUR)",
+        "date": "Zahlungstag",
+        "grossCoupon": "Bruttokupon",
+        "tax": "Steuer / Rücklage",
+        "fees": "Gebühren",
+        "principal": "Kapital",
+        "net": "Nettozahlung"
+      },
+      "errors": {
+        "amount": "Geben Sie einen endlichen Betrag von 0 bis 1.000.000 ein; Nennwert und Kurs müssen positiv sein.",
+        "rate": "Geben Sie einen Satz von 0 % bis 100 % ein.",
+        "date": "Nutzen Sie ein gültiges Datum ab 2026-06-15 vor Fälligkeit, außerhalb der Lücke zwischen Kuponanspruch und verschobener Zahlung.",
+        "issue": "Wählen Sie eine unterstützte Emission.",
+        "fee": "Gebühren und Rücklage müssen nicht negative Kupons und eine positive Endzahlung erlauben.",
+        "summary": "Korrigieren Sie die markierten Felder für die Schätzung."
+      },
+      "guide": {
+        "scopeTitle": "Welche Staatsanleihen werden erfasst?",
+        "scope": "Diese zwei festverzinslichen Obrigações do Tesouro (OT) in Euro zahlen jährlich am 15. Juni einen Kupon und den Nennwert bei Fälligkeit zurück. IGCP veröffentlichte die folgenden Bedingungen; das Modell beginnt am 15. Juni 2026 nach den unregelmäßigen ersten Kupons.",
+        "effective": "Emissionsbedingungen veröffentlicht am {{date}}",
+        "excluded": "Andere OT, OTRV, Schatzwechsel (BT), Spar- und Schatzamtszertifikate, Strips und vorzeitige Verkäufe sind ausgeschlossen. Der Kauf erfolgt nach dem Anspruch auf einen Kupon am Abrechnungstag. Wochenendkupons werden ohne zusätzliche Zinsen am folgenden Montag gezahlt; Abrechnungen in dieser Lücke sind ausgeschlossen.",
+        "reviewed": "Quellen geprüft am {{date}}. Regeln und künftige Steuerannahmen bleiben für die Schätzung konstant.",
+        "exampleTitle": "Beispiel: OT 1,95 %, Juni 2029",
+        "example": "Angenommen: 10.000 € Nennwert zum Kurs 100 am 2026-06-15, 20 € Kaufgebühr, 2 € je Kupon, 5 € Rückzahlungsgebühr, 28 % Kuponsteuer und keine zusätzliche Steuerrücklage. Anfangsausgabe: {{outlay}}. Sie erhalten {{coupon}} am 2027-06-15 und 2028-06-15 sowie {{maturity}} am 2029-06-15 einschließlich Kapital. Gewinn: {{profit}}, datierte Jahresrendite: {{yield}}. Historisches Rechenbeispiel, kein Kursangebot.",
+        "methodTitle": "So wird gerechnet",
+        "pricing": "Kaufkosten ohne Stückzinsen = Nennwert × Kurs / 100. Dazu kommen Stückzinsen und Kaufgebühr. Stückzinsen nutzen tatsächlich verstrichene Tage geteilt durch tatsächliche Tage zwischen den vertraglichen Kuponterminen (Actual/Actual), auf Cent gerundet. Der nächste Kupon bleibt ein voller Jahreskupon.",
+        "method": "Die annualisierte Rendite ist der interne Satz r, bei dem die Anfangsausgabe der Summe der Nettozahlungen entspricht, abgezinst mit (1 + r) hoch tatsächliche Tage ab Abrechnung / 365. Kupon- und Fälligkeitstermine einschließlich Schalttagen zählen. Kupons werden nicht in die Endzahlung verlagert; eine Wiederanlagerendite wird nicht zugesagt.",
+        "fees": "Kaufgebühren fallen bei Abrechnung an, Kupongebühren an jedem Kupontermin, Rückzahlungsgebühren bei Fälligkeit. Geben Sie Gesamtbeträge in Euro einschließlich anwendbarer Umsatz- oder Stempelsteuer ein. Kupons, Steuer und Gebühren werden je Zahlung auf Cent gerundet. Gewinn ist die Summe aller Nettoeinnahmen abzüglich Anfangsausgabe, nicht nur die Endzahlung.",
+        "tax": "Standardmäßig gelten 28 % auf jeden vollen Bruttokupon für in Portugal ansässige Privatpersonen ohne Zusammenveranlagung der Einkünfte oder Befreiungen. Für gekaufte Stückzinsen wird keine Gutschrift angenommen. Die Rückzahlungssteuerrücklage geben Sie ein; sie wird bei Fälligkeit abgezogen, auch wenn Steuer später fällig wird. Veräußerungsgewinne, Haltedauerermäßigungen, Verluste, Einkommensaggregation, regionale Sätze und künftige Änderungen werden nicht berechnet. Klären Sie Rücklage und Kuponbesteuerung mit dem Vermittler; null belegt keine Befreiung.",
+        "risk": "Halten bis Fälligkeit setzt vollständige Zahlung durch den Emittenten voraus. Der Marktpreis kann vorher fallen; Liquiditäts-, Staats- und Inflationsrisiken bleiben. Keine Echtzeitkurse oder Kaufempfehlung."
+      }
+    },
+    "recibosVerdes": {
+      "title": "Recibos-Verdes-Beitragsrechner",
+      "shortName": "Recibos Verdes",
+      "subtitle": "Schätzen Sie portugiesische Sozialversicherungsbeiträge anhand Ihrer Quartalseinnahmen und planen Sie eine monatliche Rücklage.",
+      "scopeShort": "Portugal · Beitragsmonate 2026 · Quartalsverfahren. Geben Sie die Summen aller drei Einnahmemonate vor IRS-Steuerabzug und ohne Umsatzsteuer ein.",
+      "fields": {
+        "period": "Monat der Quartalsmeldung",
+        "services": "Im Quartal erhaltene Dienstleistungseinnahmen (70 %)",
+        "goods": "Im Quartal erhaltene Waren- und Gastronomieeinnahmen (20 %)",
+        "category": "Beitragskategorie",
+        "situation": "Situation in allen drei Beitragsmonaten",
+        "adjustment": "Freiwillige Einkommensanpassung"
+      },
+      "help": {
+        "services": "Gewöhnliche Dienstleistungen des Vorquartals. Ohne Einnahmen 0 eingeben.",
+        "goods": "Warenproduktion und -verkauf sowie im IRS entsprechend erklärte Hotel-, Restaurant- und Getränkeleistungen. Ohne Einnahmen 0 eingeben; beide Felder erlauben gemischte Einnahmen.",
+        "adjustment": "Wählen Sie −25 % bis +25 % in 5-%-Schritten. Niedrigere Beiträge senken auch das für künftige Leistungen erfasste Einkommen."
+      },
+      "categories": {
+        "independent": "Selbstständige · 21,4 %",
+        "soleTrader": "Einzelunternehmen / EIRL · 25,2 %"
+      },
+      "situations": {
+        "ordinary": "Reguläre Beiträge",
+        "employment": "Qualifizierende gleichzeitige Anstellung",
+        "initial": "Erste Anmeldung noch nicht wirksam",
+        "pension": "Rentenbefreiung bereits wirksam",
+        "lowIncome": "Befreiung wegen geringer Einnahmen bereits anerkannt"
+      },
+      "conditions": {
+        "ordinary": "Enthält den monatlichen Mindestbeitrag von 20 €. Geringe Einnahmen allein begründen keine Befreiung.",
+        "employment": "Nur bei Erfüllung in allen drei Monaten: verschiedene Arbeitgeber außerhalb derselben Gruppe, voller Sozialschutz und durchschnittlicher Arbeitslohn von mindestens 537,13 €. Beitragspflichtig ist das relevante Monatseinkommen über 2.148,52 €; Beiträge unter 5 € bleiben unberücksichtigt. Keine freiwillige Anpassung.",
+        "initial": "Nur vor Wirksamwerden der ersten Anmeldung, gewöhnlich am ersten Tag des zwölften Monats nach Beginn. Keine vorgezogene Versicherung oder Wiederaufnahme. Bestätigen Sie das Datum bei der Sozialversicherung; alle drei Monate müssen davor liegen.",
+        "pension": "Nur bei gesetzlich vereinbarer Alters- oder Invaliditätsrente oder Berufsunfall-/Berufskrankheitsrente mit mindestens 70 % Erwerbsunfähigkeit. Die Befreiung muss alle drei Monate gelten.",
+        "lowIncome": "Nur bei anerkannter Befreiung nach einem Vorjahr mit Mindestbeiträgen wegen fehlender oder geringer Einnahmen. Ein einnahmeloses Quartal reicht nicht."
+      },
+      "incomePeriod": "Erhaltene Einnahmen: {{period}}.",
+      "error": "Geben Sie in jedem Einnahmefeld einen gültigen Betrag zwischen 0 € und 1.000.000 € ein.",
+      "result": {
+        "reserve": "Empfohlene monatliche Rücklage",
+        "monthly": "Geschätzter Monatsbeitrag",
+        "total": "Summe der drei Monatszahlungen",
+        "relevant": "Relevantes Quartalseinkommen",
+        "ordinary": "Regulärer Beitrag zum Vergleich"
+      },
+      "reserveNote": "Legen Sie monatlich einen geschätzten Beitrag zurück: drei gleiche Rücklagen decken diese drei Zahlungen. Ohne IRS, Umsatzsteuer, Rückstände und künftige Einkommensänderungen. Eine Nullschätzung finanziert keine Beiträge nach Ende der Befreiung.",
+      "scheduleTitle": "Einnahmen, Meldung und Zahlung",
+      "declarationNote": "Melden Sie {{period}} bis zum letzten Tag von {{declaration}}. Dies bestimmt den Beitrag für diesen und die beiden Folgemonate.",
+      "contributionMonth": "Beitragsmonat",
+      "paymentWindow": "Zahlung im Folgemonat",
+      "window": "10.–20. {{month}}",
+      "scheduleNote": "Reguläre Zahlungsfrist: 10. bis 20. des Folgemonats. Prüfen Sie die tatsächliche Frist und mögliche Verlängerungen bei der Sozialversicherung. Eine Befreiung kann die Meldepflicht aufheben; die Tabelle zeigt den normalen Kalender, keinen Zahlungsbescheid.",
+      "nextStepHeadline": "Planen Sie die Rücklage im Budget ein",
+      "nextStepDescription": "Legen Sie in WonderMoney eine monatliche Sozialversicherungsausgabe an und prüfen Sie diese nach jeder Quartalsmeldung.",
+      "nextStepCta": "Rücklage in WonderMoney planen",
+      "guide": {
+        "exampleTitle": "Beispiel: 6.000 € Dienstleistungen im Quartal",
+        "example": "Sie erhalten {{receipts}} von Januar bis März 2026 und melden im April. Bei 70 % beträgt das relevante Einkommen {{relevant}}; geteilt durch drei ergibt das {{base}} Monatsbasis. Bei 21,4 %, ohne Anpassung oder Befreiung, zahlen Sie für April, Mai und Juni jeweils {{monthly}}. Zahlung im Mai, Juni und Juli: insgesamt {{total}}. Monatliche Rücklage: {{monthly}}.",
+        "methodTitle": "Berechnung",
+        "method": "Relevantes Einkommen = 70 % gewöhnliche Dienstleistungen + 20 % Waren und berechtigte Hotel-/Gastronomieleistungen. Durch drei teilen, zulässige Anpassung anwenden, Monatsbasis auf 12 IAS (6.445,56 €) begrenzen und mit dem Kategoriesatz multiplizieren. Relevantes Einkommen, Monatsbasis und jede Zahlung auf Cent runden.",
+        "limits": "Der reguläre Mindestbeitrag beträgt monatlich 20 €. Bei qualifizierender Anstellung werden 4 IAS (2.148,52 €) vom relevanten Monatseinkommen abgezogen, dann Obergrenze und Satz angewandt; Beiträge unter 5 € entfallen. Mindestbeitrag und freiwillige Anpassung gelten für diesen Überschuss nicht.",
+        "scopeTitle": "Umfang und Grenzen",
+        "scope": "Quartalsmeldung, Dienstleistungen, Warenproduktion/-verkauf und berechtigte Hotel-, Restaurant- und Getränkeleistungen einschließlich gemischter Einnahmen zu 21,4 % oder 25,2 %. Befreiungen setzen gültige Bedingungen für alle drei Monate voraus und begründen keinen Anspruch.",
+        "excluded": "Ausgenommen: organisierte Buchführung mit Jahresgewinn, Ehepartner mit abgeleiteter Basis, CPAS, grenzüberschreitende Regeln, Jahreskorrekturen und Sonderregime. Keine Mieten, lokale Unterkunft in Haus/Wohnung, erneuerbaren Stromerträge, Veräußerungsgewinne, Investitionszuschüsse oder geistigen/gewerblichen Eigentumsrechte eingeben; deren freiwillige Einbeziehung wird nicht berechnet.",
+        "transitions": "Beginn, Wiederaufnahme, Einstellung und Befreiungswechsel im Quartal erfordern eine Prüfung der Sozialversicherung. Einnahmen aus Q4 2026 werden im Januar 2027 gemeldet und fallen nicht unter diese Regeln. Dezemberbeiträge 2026 behalten bei Zahlung im Januar 2027 die Basis 2026. Januar 2026 meldet Q4 2025.",
+        "sourcesTitle": "Offizielle Quellen und Gültigkeit",
+        "sourceGuide": "ISS-Leitfaden 1009 v1.09 · 12. Januar 2026 · Seiten 8–10 und 14–19",
+        "sourcePortal": "Sozialversicherung · Selbstständige",
+        "reviewed": "Für Beitragsmonate vom 1. Januar bis 31. Dezember 2026; IAS 537,13 € nach Portaria 480-A/2025/1. Offizielle Quellen am 2. Dezember 2026 geprüft. Jeden Januar und nach Gesetzesänderungen erneut prüfen."
+      },
+      "description": "Schätzen Sie portugiesische Sozialversicherungsbeiträge anhand Ihrer Quartalseinnahmen und planen Sie eine monatliche Rücklage.",
+      "pageTitle": "Recibos-Verdes-Beitragsrechner 2026",
+      "pageDescription": "Schätzen Sie portugiesische Sozialversicherungsbeiträge anhand Ihrer Quartalseinnahmen und planen Sie eine monatliche Rücklage."
     }
   },
   "resources": {
@@ -8962,6 +10360,55 @@
       "selfHostingDescription": "WonderMoney mit Docker Compose auf dem eigenen Server betreiben (auf Englisch)",
       "source": "Quellcode",
       "sourceDescription": "Das öffentliche Repository auf GitHub, unter der AGPL"
+    }
+  },
+  "learnGuideCards": {
+    "payslipToIrs": {
+      "title": "Vom Gehaltszettel zur IRS-Erklärung",
+      "description": "Lesen Sie den Gehaltszettel Zeile für Zeile, nehmen Sie die drei richtigen Zahlen in den IRS-Jahresrechner mit und entscheiden Sie, was mit der Rückerstattung oder der Steuernachzahlung geschieht."
+    },
+    "monthlyBudget": {
+      "title": "Ein monatliches Budget erstellen, das wirklich funktioniert",
+      "description": "Eine praxisnahe Methode mit klaren Kategorien, Limits und wöchentlichem Überblick."
+    },
+    "cashToBuyHome": {
+      "title": "Wie viel Eigenkapital der Hauskauf am Notartermin erfordert",
+      "description": "Anzahlung, IMT, Stempelsteuer und Nebenkosten Zeile für Zeile mit den Werten für 2026."
+    },
+    "emergencyFund": {
+      "title": "Leitfaden zum Notgroschen: Höhe und geeignete Anlage",
+      "description": "Erfahren Sie, wie Sie Ihren Notgroschen bemessen und sicher sowie liquide verwahren."
+    },
+    "debtPayoff": {
+      "title": "Plan zum Schuldenabbau: Schrittweise wieder die Kontrolle gewinnen",
+      "description": "Erstellen Sie eine klare Strategie aus Mindestraten und gezielten Sondertilgungen."
+    }
+  },
+  "learnGuideNextSteps": {
+    "payslipToIrs": {
+      "headline": "Berechnen Sie Ihren eigenen IRS-Jahresausgleich",
+      "description": "Übertragen Sie die drei Summen Ihrer Gehaltsabrechnung, schätzen Sie Erstattung oder Nachzahlung und planen Sie das Ergebnis im Haushaltsbudget.",
+      "ctaText": "IRS-Jahresrechner öffnen"
+    },
+    "cashToBuyHome": {
+      "headline": "Berechnen Sie Ihre eigenen Kaufnebenkosten am Notartermin",
+      "description": "Geben Sie Kaufpreis, Anzahlung und Region ein, um IMT und Gebühren zu schätzen, und gehen Sie weiter zu Hypothek und Sparziel.",
+      "ctaText": "Kaufnebenkosten-Rechner öffnen"
+    },
+    "monthlyBudget": {
+      "headline": "Erfassen Sie Ihre monatlichen Einnahmen und Ausgaben",
+      "description": "Setzen Sie die Methode mit Ihren realen Zahlen um, prüfen Sie Ihren Überschuss und bemessen Sie anschließend Ihren Notgroschen.",
+      "ctaText": "Haushaltsbudget öffnen"
+    },
+    "emergencyFund": {
+      "headline": "Berechnen Sie die Höhe Ihres Notgroschens",
+      "description": "Geben Sie Ihre wesentlichen Monatsausgaben und Rücklagen ein, um Ihr Ziel und die voraussichtliche Dauer zu sehen.",
+      "ctaText": "Notgroschen-Rechner öffnen"
+    },
+    "debtPayoff": {
+      "headline": "Prüfen Sie Ihre aktuelle Schuldenquote",
+      "description": "Stellen Sie alle monatlichen Kreditraten Ihrem Nettoeinkommen gegenüber, bevor Sie die Tilgungsreihenfolge festlegen.",
+      "ctaText": "Schuldenquoten-Rechner öffnen"
     }
   }
 }

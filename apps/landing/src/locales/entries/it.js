@@ -88,7 +88,12 @@ self.__WM_TRANSLATIONS__.it = {
     "search": {
       "placeholder": "Cerca...",
       "label": "Cerca",
-      "noResults": "Nessun risultato trovato. Prova con un termine di ricerca diverso."
+      "noResults": "Nessun risultato trovato. Prova con un termine di ricerca diverso.",
+      "clear": "Cancella",
+      "clearLabel": "Cancella ricerca",
+      "resultsLabel": "Risultati di ricerca",
+      "resultsCountOne": "1 risultato trovato",
+      "resultsCount": "{{count}} risultati trovati"
     },
     "relatedContent": {
       "title": "Contenuti correlati",
@@ -507,6 +512,141 @@ self.__WM_TRANSLATIONS__.it = {
     "microcopy": "Gratuito e open source"
   },
   "tools": {
+    "handoff": {
+      "title": "Porta in WonderMoney",
+      "description": "Rivedi gli importi e le categorie proposti in WonderMoney e decidi cosa salvare. Nulla viene salvato automaticamente.",
+      "carryToBudget": "Porta nel budget",
+      "carryToGoal": "Porta in un obiettivo",
+      "privacyNote": "Le tue cifre vengono inviate in modo privato quando continui e non compaiono mai negli URL né nelle analisi."
+    },
+    "familyAllowance": {
+      "title": "Calcolatore dell'assegno familiare",
+      "shortName": "Assegno familiare",
+      "subtitle": "Calcola la fascia dell'assegno familiare portoghese dal reddito e dalla composizione del tuo nucleo e vedi quanto porta ogni figlio al mese e all'anno.",
+      "description": "Stima l'assegno familiare portoghese dal reddito del nucleo e dall'età dei figli: fascia, importo per figlio, maggiorazioni e totale mensile e annuale.",
+      "pageTitle": "Calcolatore assegno familiare 2026",
+      "pageDescription": "Stima l'abono de família 2026 dal reddito del nucleo e dall'età dei figli: fascia, importo per figlio e totale mensile e annuale.",
+      "fields": {
+        "income": "Reddito annuo del nucleo ({{year}})",
+        "singleParent": "Un solo adulto è responsabile dei figli"
+      },
+      "help": {
+        "income": "La somma dei redditi annui lordi di tutti i membri del nucleo, prima di imposte e contributi. La previdenza sociale guarda ai redditi dell'anno precedente alla domanda.",
+        "singleParent": "Spunta se i figli vivono solo con te o con un unico adulto responsabile. Ogni figlio vale allora il 50% in più."
+      },
+      "household": {
+        "title": "Composizione del nucleo"
+      },
+      "children": {
+        "title": "Figli e giovani con diritto all'assegno",
+        "label": "Figlio {{n}}",
+        "ageLabel": "Età: {{name}}",
+        "ageUnit": "mesi",
+        "add": "Aggiungi un figlio",
+        "remove": "Rimuovi {{name}}",
+        "removed": "{{name}} rimosso.",
+        "help": "L'età in mesi, che è come la legge separa gli importi: fino a 36 mesi, da 37 a 72 mesi e oltre 72 mesi.",
+        "max": "Il calcolatore accetta fino a {{max}} figli."
+      },
+      "groups": {
+        "upTo36": "fino a 36 mesi",
+        "from36To72": "da 37 a 72 mesi",
+        "over72": "oltre 72 mesi"
+      },
+      "bands": {
+        "value": "Fascia {{band}}",
+        "none": "Fascia 5, nessun assegno"
+      },
+      "errors": {
+        "required": "Inserisci un numero valido.",
+        "negative": "Inserisci un numero positivo.",
+        "tooLarge": "Inserisci un valore fino a {{max}}.",
+        "whole": "Indica i mesi con un numero intero.",
+        "tooMany": "Questo calcolatore accetta fino a otto figli.",
+        "summary": "Controlla i campi segnalati per vedere la stima."
+      },
+      "result": {
+        "monthlyTotal": "Assegno al mese",
+        "band": "Fascia di reddito",
+        "referenceIncome": "Reddito di riferimento",
+        "annualTotal": "Assegno all'anno",
+        "perChildTitle": "Per figlio",
+        "row": "{{name}}, {{age}} mesi ({{group}})",
+        "rowSecondChild": "Include {{amount}} di maggiorazione per il secondo figlio o i successivi.",
+        "rowSingleParent": "Include {{amount}} di maggiorazione per famiglia monoparentale.",
+        "aboveBands": "Oltre {{limit}} di reddito di riferimento il nucleo è nella fascia 5 e non riceve assegno.",
+        "bandLimits": "La fascia 1 arriva fino a {{first}} di reddito di riferimento all'anno e la fascia 4 fino a {{fourth}}.",
+        "tableNote": "Importi mensili del {{year}}, sui redditi del {{incomeYear}} e sull'IAS di quell'anno ({{ias}}). Verificato il {{date}}.",
+        "coverage": "Una stima per un nucleo con figli a carico in Portogallo. Non comprende la maggiorazione per disabilità, la garanzia per l'infanzia, l'assegno prenatale né gli arretrati, e non è una consulenza."
+      },
+      "guide": {
+        "exampleTitle": "Esempio pratico",
+        "example": "Un nucleo con {{income}} di reddito nel {{incomeYear}} e {{count}} figli divide questo importo per {{divisor}}: il reddito di riferimento è {{reference}}, che colloca il nucleo nella fascia {{band}}. I figli portano {{monthly}} al mese, cioè {{annual}} all'anno.",
+        "breakdownCaption": "Quanto porta ogni figlio al mese nell'esempio e quanto somma al mese e all'anno.",
+        "methodTitle": "Come si calcola",
+        "formulasLabel": "Formule",
+        "terms": {
+          "reference": "Reddito di riferimento",
+          "bands": "Fasce",
+          "amounts": "Importo per figlio",
+          "secondChild": "Secondo figlio e successivi",
+          "singleParent": "Famiglia monoparentale",
+          "annual": "Anno"
+        },
+        "method": {
+          "reference": "Si sommano i redditi annui di tutti i membri del nucleo e si divide per il numero di figli con diritto all'assegno più uno. È il passo che la previdenza sociale descrive nella sua guida pratica dell'assegno.",
+          "bands": "Il risultato si confronta con 0,5, 1, 1,7 e 2,5 volte l'IAS per 14. Con l'IAS del {{incomeYear}}, {{ias}}, la fascia 1 arriva a {{firstLimit}} e la fascia 4 a {{fourthLimit}}; oltre, la fascia 5 non dà nulla.",
+          "amounts": "Ogni figlio riceve l'importo della fascia per la sua età: fino a 36 mesi, da 37 a 72 mesi o oltre 72 mesi. Nella fascia 4 non c'è più nulla dai 72 mesi in su.",
+          "secondChild": "Il secondo figlio e i successivi, finché hanno 36 mesi o meno, aggiungono la maggiorazione della tabella più sotto. L'importo dipende dal fatto che il nucleo abbia due figli o più di due, e il figlio più grande è il primo titolare, quindi non conta per questa maggiorazione.",
+          "singleParent": "In una famiglia monoparentale ogni figlio vale il 50% in più: nella fascia 1, fino a 36 mesi, {{singleBase}} diventano {{singleTotal}}. La maggiorazione si applica anche a quella del secondo figlio.",
+          "annual": "L'assegno è pagato ogni mese, {{payments}} volte all'anno. A settembre i figli tra 6 e 16 anni della fascia 1 che studiano ricevono il doppio, cosa che questa stima non comprende."
+        },
+        "labels": {
+          "income": "Reddito del nucleo in un anno",
+          "divisor": "Figli con assegno più uno",
+          "reference": "Reddito di riferimento",
+          "child": "{{name}}, {{age}} mesi ({{group}})",
+          "limit": "Limite della fascia",
+          "ratio": "da 0,5 a 2,5",
+          "ias": "IAS del {{incomeYear}}",
+          "amounts": "Importi per età",
+          "increases": "Maggiorazioni"
+        },
+        "none": "nessun importo",
+        "tableTitle": "Importo mensile per figlio nel {{year}}",
+        "tableAge": "Età del figlio",
+        "tableFirst": "Fascia 1",
+        "tableSecond": "Fascia 2",
+        "tableThird": "Fascia 3",
+        "tableFourth": "Fascia 4",
+        "tableNote": "Portaria n.º 60/2026/1, articolo 2.º. Nella fascia 5 non c'è assegno a nessuna età, e nella fascia 4 finisce oltre i 72 mesi.",
+        "increaseTitle": "Maggiorazione del secondo figlio e dei successivi",
+        "increaseBody": "Solo per figli fino a 36 mesi, fino alla fascia 4, e secondo che il nucleo abbia due figli o più di due. Si somma all'importo della tabella precedente.",
+        "increaseBand": "Fascia",
+        "increaseTwo": "Con 2 figli",
+        "increaseMore": "Con più di 2 figli",
+        "scopeTitle": "Cosa copre la stima",
+        "scopeSupportedTerm": "Copre",
+        "scopeSupportedBody": "Un nucleo con figli a carico in Portogallo, con i redditi dell'anno precedente e l'IAS di quell'anno, gli importi del 2026 per fascia ed età, la maggiorazione del secondo figlio e dei successivi e quella per famiglia monoparentale.",
+        "scopeUnsupportedTerm": "Non copre",
+        "scopeUnsupportedBody": "La maggiorazione per disabilità, la garanzia per l'infanzia (con un valore di riferimento di {{guarantee}} all'anno), il doppio pagamento di settembre, gli arretrati e il rapporto con il reddito di inserimento sociale, che segue altre regole.",
+        "scopePrenatalTerm": "Assegno prenatale",
+        "scopePrenatalBody": "Esiste ancora nel 2026, con gli stessi importi della riga fino a 36 mesi e il 35% in più in una famiglia monoparentale, ma è pagato alla donna in gravidanza dalla 13ª settimana e non a un figlio, quindi non entra in questa stima.",
+        "scopeIncomeTerm": "Redditi che cambiano e patrimonio",
+        "scopeIncomeBody": "Se i redditi cambiano durante l'anno la fascia è rivalutata; un nucleo che riceve già l'assegno è valutato con i redditi di due anni prima e l'IAS di quell'anno, il che può dare un'altra fascia. Inoltre il nucleo non può avere più di {{patrimony}} in depositi, azioni e altri strumenti finanziari.",
+        "sourcesTitle": "Fonti",
+        "sourceAmounts": "Portaria n.º 60/2026/1, del 5 febbraio, che fissa gli importi del 2026 (Diário da República)",
+        "sourceGuide": "Guida pratica dell'assegno familiare per bambini e giovani, Instituto da Segurança Social",
+        "sourceIncreases": "Guida pratica delle maggiorazioni dell'assegno familiare, dell'assegno prenatale e della maggiorazione per disabilità",
+        "sourceBands": "Guida pratica dell'assegno prenatale: le cinque fasce del reddito di riferimento",
+        "sourceIas": "Portaria n.º 480-A/2025/1, del 30 dicembre, che aggiorna l'IAS per il 2026",
+        "sourceLaw": "Decreto-Lei n.º 176/2003, del 2 agosto, che istituisce l'assegno familiare (Diário da República)",
+        "reviewed": "Verificato il {{date}}."
+      },
+      "nextStepHeadline": "Porta l'assegno nel budget del nucleo",
+      "nextStepDescription": "WonderMoney aggiunge l'assegno allo stipendio e alle spese del mese, per vedere quanto resta alla fine.",
+      "nextStepCta": "Apri il budget familiare"
+    },
     "investmentTax": {
       "title": "Calcolatore dell'imposta sulle plusvalenze di azioni ed ETF",
       "shortName": "Imposta su azioni ed ETF",
@@ -673,7 +813,44 @@ self.__WM_TRANSLATIONS__.it = {
       },
       "nextStepHeadline": "Registra la vendita e accantona l'imposta",
       "nextStepDescription": "Non è stato trattenuto nulla, quindi l'imposta esce dal tuo conto solo l'anno dopo. Importa l'estratto del broker in WonderMoney, registra la vendita e accantona l'importo prima della scadenza della dichiarazione.",
-      "nextStepCta": "Accantonare l'imposta in WonderMoney"
+      "nextStepCta": "Accantonare l'imposta in WonderMoney",
+      "portfolio": {
+        "title": "Verifica le vendite del portafoglio",
+        "intro": "Nell’app, apri Portafoglio → Guadagni realizzati, seleziona il 2026 e scarica il file per la verifica fiscale. Importalo qui per riconciliare le vendite prima di aggiungerle alla stima.",
+        "appLink": "Apri il mio portafoglio",
+        "file": "Scegli il file per la verifica fiscale",
+        "privacy": "Il file viene letto in questo browser, senza caricarne o salvarne il contenuto. Ricaricando si cancella la verifica. Mantieni privato il file scaricato.",
+        "invalid": "Scegli un file JSON valido di WonderMoney per la verifica fiscale 2026 (1–500 vendite, massimo 1 MB).",
+        "duplicate": "Questo file include vendite già aggiunte. Scegli Sostituisci per usare una copia corretta oppure escludi quelle righe prima di aggiungere.",
+        "applied": "Righe verificate aggiunte. Controlla sotto vendite, altri redditi imponibili, perdite precedenti e intermediario.",
+        "lots": "Lotti e date: il FIFO portoghese si applica per depositario e può differire dal metodo del portafoglio. La data del lotto più vecchio non vale per tutti i lotti. Inserisci la vera data di acquisto; separa le vendite per lotto e riconcilia trasferimenti e operazioni societarie con i documenti dell’intermediario.",
+        "fees": "Commissioni: la base include quelle di acquisto e il ricavo è già al netto di quelle di vendita. Lascia i costi aggiuntivi a zero salvo che non siano inclusi, oppure inserisci ricavo lordo e commissione separatamente. Non dedurre mai una commissione due volte.",
+        "fx": "Valuta: anche un rapporto in EUR può convertire la base di acquisto alla data di vendita. Verifica separatamente acquisto, vendita e commissioni con i cambi ufficiali e le date applicabili dell’articolo 23. Qui non si calcola il cambio fiscale.",
+        "scope": "Ambito: azioni quotate ed ETF aperti idonei, residenti nel Portogallo continentale, solo 2026. Usa vendite di un solo contribuente. Escludi criptoattività, derivati, azioni non quotate, rimborsi di fondi e casi con regimi speciali, crediti fiscali esteri o correzione monetaria. Il calcolatore non calcola la correzione dell’articolo 50.",
+        "row": "Verifica riga {{number}}",
+        "ready": "Pronta da aggiungere",
+        "needsReview": "Da verificare — ancora esclusa dalla stima",
+        "accounting": "Riferimento contabile: base {{cost}}; ricavo netto {{proceeds}}; valuta del rapporto {{currency}}; lotto consumato più vecchio {{oldest}}. Sono importi provvisori, non verificati per il fisco portoghese.",
+        "currencyWarning": "Valuta da riconciliare: inserisci gli importi verificati in EUR di acquisto, vendita e commissioni. Non convertire solo la plusvalenza.",
+        "feeWarning": "Il rapporto ha omesso alcune commissioni per mancanza di cambio. Ricostruisci gli importi in EUR dai documenti.",
+        "dateWarning": "Il rapporto non ha una data di acquisto. Trova la data del lotto fiscale e la base documentata prima di includerlo.",
+        "chooseAsset": "Scegli un’attività supportata",
+        "acquiredOn": "Data di acquisto di questo lotto",
+        "soldOn": "Data di vendita",
+        "acquisition": "Base di acquisto verificata (EUR, commissioni di acquisto incluse)",
+        "realisation": "Ricavo di vendita verificato (EUR)",
+        "expenses": "Costi di vendita deducibili aggiuntivi (EUR)",
+        "confirm": "Ho verificato l’attività idonea di questo contribuente, il lotto FIFO e le date, la base documentata, le commissioni e le conversioni storiche in EUR sui documenti.",
+        "split": "Separa in un altro lotto",
+        "exclude": "Escludi riga",
+        "splitHelp": "Quando separi, ripartisci base di acquisto, ricavo e commissioni tra i lotti senza duplicare gli importi. La nuova riga ha importi vuoti. Completa e conferma tutte le righe rimaste.",
+        "replace": "Sostituisci le vendite attuali (incluso l’esempio); deseleziona per aggiungere",
+        "apply": "Usa le righe verificate nella stima",
+        "balance": "Plus/minusvalenza verificata prima delle esclusioni per durata: {{amount}}",
+        "example": "Esempio: una base documentata di 400 € (commissioni di acquisto incluse) e un ricavo netto di 595 € (600 € meno 5 € di commissione) danno una plusvalenza di 195 €. Lascia i costi aggiuntivi a 0 €; dedurre di nuovo i 5 € sottostimerebbe la plusvalenza.",
+        "reviewed": "Metodo verificato il 2 dicembre 2026 sugli articoli 23, 43(8)–(10), 48, 50 e 51 del CIRS. Questa verifica è una stima, non una dichiarazione fiscale.",
+        "correctionWarning": "I lotti di azioni detenuti per più di 24 mesi richiedono la correzione monetaria dell’articolo 50, non supportata da questo calcolatore. Escludi questa riga e valutala separatamente."
+      }
     },
     "inflation": {
       "title": "Calcolatore dell'inflazione in Portogallo",
@@ -834,7 +1011,9 @@ self.__WM_TRANSLATIONS__.it = {
           "title": "Monitora il tuo patrimonio",
           "intro": "Somma ciò che possiedi e ciò che devi per sapere a che punto sei oggi."
         }
-      }
+      },
+      "searchLabel": "Cerca calcolatori e comparatori",
+      "searchPlaceholder": "Cerca per nome o tema (es. IRS Jovem, TAEG, mutuo, Euribor…)"
     },
     "fire": {
       "title": "Calcolatore FIRE",
@@ -1153,7 +1332,7 @@ self.__WM_TRANSLATIONS__.it = {
       "projection": {
         "pastHeading": "Calcola il rendimento passato",
         "heading": "Simula un fondo indicizzato o un ETF",
-        "intro": "Inserisci un'ipotesi di rendimento annuo e il costo del fondo per confrontare il valore potenziale dello stesso investimento con e senza quel costo.",
+        "intro": "Distingui la tua ipotesi di rendimento dai versamenti, dai costi del fondo, dall’inflazione e dalle imposte al prelievo totale.",
         "principal": "Capitale iniziale",
         "monthlyContribution": "Versamento mensile",
         "annualRate": "Rendimento annuo ipotizzato prima dei costi",
@@ -1171,7 +1350,7 @@ self.__WM_TRANSLATIONS__.it = {
         "example": "Parti da {{principal}}, versi {{monthly}} alla fine di ogni mese e ipotizzi un rendimento annuo costante del {{annualRate}} per {{years}} anni. Con un costo annuo del {{fee}}, il valore previsto scende da {{beforeFees}} a {{afterFees}}, con una differenza di {{feeImpact}}.",
         "methodTitle": "Come funziona la proiezione",
         "method": "Moltiplichiamo il fattore di crescita annuo per uno meno il tasso del costo annuo del fondo. Convertiamo i fattori annui lordo e netto nei corrispondenti fattori mensili. Ogni mese applichiamo la crescita prima di sommare il versamento.",
-        "assumptions": "Il modello ipotizza un rendimento e un costo costanti, il reinvestimento delle distribuzioni e versamenti a fine mese. Esclude tasse, costi di intermediazione, variazioni dei cambi e inflazione. I tassi sono ipotesi illustrative per un indice come l'S&P 500. I rendimenti effettivi variano e possono essere negativi. L'impatto dei costi comprende anche il rendimento che gli importi dedotti avrebbero potuto generare.",
+        "assumptions": "Rendimento, costi e inflazione costanti, distribuzioni reinvestite e versamenti a fine mese. Esclude commissioni di intermediazione, variazioni valutarie e imposte sulle distribuzioni durante l’investimento. I rendimenti sono illustrativi, variano nella pratica e possono essere negativi. L’effetto dei costi comprende anche la crescita persa.",
         "ctaHeadline": "Segui il rendimento effettivo dei tuoi investimenti",
         "ctaDescription": "Usa WonderMoney per tenere sotto controllo il tuo portafoglio e confrontare il rendimento effettivo con lo scenario simulato.",
         "ctaText": "Confronta gli investimenti con la proiezione",
@@ -1188,7 +1367,30 @@ self.__WM_TRANSLATIONS__.it = {
           "balanceEnd": "Saldo a fine mese",
           "balanceStart": "saldo a inizio mese",
           "contribution": "versamento mensile"
-        }
+        },
+        "inflationRate": "Inflazione annua ipotizzata",
+        "withdrawalTaxRate": "Imposta sui guadagni al prelievo",
+        "inflationAssumption": "Il valore iniziale del 2% illustra l’obiettivo a medio termine della BCE per l’area dell’euro, fissato a luglio 2021. Non è una previsione dell’inflazione. I versamenti restano fissi in euro nominali.",
+        "taxAssumption": "Ipotesi per il Portogallo: 28% sui guadagni positivi dopo i costi, pagato una volta al prelievo totale. Questa aliquota fissa modificabile esclude riduzioni per durata di possesso, tassazione con gli altri redditi, altri guadagni o perdite e crediti d’imposta esteri. Non è un calcolo personale dell’IRS portoghese né una previsione della legge fiscale futura.",
+        "nominalGain": "Guadagno dopo i costi (nominale)",
+        "withdrawalTax": "Imposta stimata al prelievo",
+        "afterTax": "Prelievo dopo le imposte (nominale)",
+        "afterTaxGain": "Guadagno dopo costi e imposte (nominale)",
+        "realHeading": "Potere d’acquisto in denaro di oggi",
+        "realContributed": "Versamenti in denaro di oggi",
+        "realAfterFees": "Valore dopo i costi in denaro di oggi",
+        "realAfterTax": "Prelievo dopo le imposte in denaro di oggi",
+        "realAfterTaxGain": "Guadagno dopo costi, imposte e inflazione",
+        "resultNote": "I versamenti sono il tuo denaro, non rendimento. Ogni versamento viene attualizzato dal mese in cui avviene; il saldo finale, dal prelievo. Gli importi sono arrotondati all’euro.",
+        "taxTerm": "Prelievo e potere d’acquisto",
+        "taxMethod": "Imposta = max(0, valore dopo i costi − totale versato) × aliquota al prelievo. Si sottrae alla fine; le perdite non generano imposte né rimborsi. Il saldo viene diviso per (1 + inflazione annua) elevato al numero di anni. Per il guadagno reale si sottraggono i versamenti attualizzati singolarmente al denaro di oggi, anziché i versamenti nominali.",
+        "exampleAfterTax": "Di quel saldo, {{contributed}} sono i tuoi versamenti e {{nominalGain}} è la crescita dopo i costi. Con un’imposta del {{taxRate}} su questa crescita, l’imposta è {{tax}} e il prelievo nominale è {{afterTax}}. Con un’inflazione del {{inflation}}, equivale a {{realAfterTax}} in denaro di oggi; i versamenti valgono {{realContributed}} sulla stessa base, lasciando un guadagno reale dopo le imposte di {{realGain}}.",
+        "sourcesTitle": "Fonti e ambito",
+        "sourcesDate": "Norme ufficiali verificate il {{date}}. Il riferimento del 28% segue l’articolo 72(1)(c) del CIRS, testo della legge 24-D/2022 del 30 dicembre (dal 2023). L’articolo 43(5), testo della legge 31/2024 del 28 giugno, prevede riduzioni per durata di possesso per attività ammissibili, che questo scenario ad aliquota fissa non applica. Gli acquisti mensili hanno durate di possesso diverse. Usa lo strumento fiscale sugli investimenti per stimare una vendita specifica.",
+        "sourceTax": "Autorità tributaria portoghese — CIRS articolo 72: aliquote",
+        "sourceRelief": "Autorità tributaria portoghese — CIRS articolo 43: durata di possesso",
+        "sourceInflation": "BCE — obiettivo di inflazione a medio termine (luglio 2021)",
+        "taxTool": "Stimare le imposte su azioni ed ETF"
       }
     },
     "emergencyFund": {
@@ -1438,6 +1640,62 @@ self.__WM_TRANSLATIONS__.it = {
         "nextHeading": "Da un budget una tantum a un'abitudine mensile",
         "nextBody": "Un budget è più utile quando lo confronti con quanto hai speso davvero. I budget a buste di WonderMoney applicano la stessa idea mese dopo mese.",
         "nextLink": "Scopri come funzionano i budget in WonderMoney"
+      },
+      "baby": {
+        "heading": "Budget del primo anno del bebè",
+        "reset": "Ripristinare l’esempio del bebè",
+        "incomeHeading": "Entrate e spese familiari",
+        "costHeading": "Acquisti e spese mensili del bebè",
+        "regularIncome": "Reddito netto familiare dopo il congedo / mese",
+        "leaveIncome": "Reddito netto familiare totale durante il congedo / mese",
+        "leaveMonths": "Mesi con reddito da congedo",
+        "householdExpenses": "Spese familiari abituali / mese",
+        "allowance": "Assegno familiare / mese",
+        "allowanceStart": "Primo mese dell’assegno",
+        "recurring": "Beni essenziali del bebè / mese",
+        "equipment": "Passeggino e attrezzatura (una tantum)",
+        "sleep": "Lettino e articoli per il sonno (una tantum)",
+        "carSeat": "Seggiolino auto (una tantum)",
+        "purchaseMonth": "Mese degli acquisti una tantum",
+        "childcare": "Nido pagato dalla famiglia / mese",
+        "childcareStart": "Primo mese di nido",
+        "outsideYear": "Oltre il primo anno",
+        "month": "Mese {{month}}",
+        "yearIncome": "Entrate del primo anno",
+        "yearExpenses": "Spese del primo anno",
+        "yearBalance": "Saldo del primo anno",
+        "babyCosts": "Costi del bebè nel primo anno",
+        "yearAllowance": "Assegno nel primo anno",
+        "openingBuffer": "Riserva iniziale necessaria",
+        "tableCaption": "Dodici mesi dal mese di nascita",
+        "monthLabel": "Mese",
+        "income": "Entrate totali",
+        "purchases": "Acquisti una tantum",
+        "expenses": "Spese totali",
+        "balance": "Saldo",
+        "cumulative": "Saldo cumulato",
+        "useHeading": "Budget mensile",
+        "use": "Usare mese",
+        "useMonth": "Usare il mese {{month}} nel budget mensile",
+        "loaded": "Mese {{month}} caricato nel budget mensile qui sopra.",
+        "estimates": "Stime correlate",
+        "leaveLink": "Stimare il congedo parentale",
+        "allowanceLink": "Stimare l’assegno familiare",
+        "childcareLink": "Stimare i costi del nido",
+        "leaveSource": "Congedo parentale: gov.pt",
+        "allowanceSource": "Importi dell’assegno 2026",
+        "timingSource": "Inizio dell’assegno: Segurança Social",
+        "childcareSource": "Nido: Portaria 198/2022",
+        "nextLink": "Creare un budget familiare in WonderMoney",
+        "intro": "Pianifica 12 mesi dalla nascita. Modifica l’esempio e usa un mese nel budget familiare qui sopra. I dati restano nel tuo browser.",
+        "example": "Esempio: gennaio–dicembre 2026, un bebè. La famiglia riceve 2400 € nei mesi 1–5 e 2700 € dopo; le spese abituali sono 2210 € al mese. Gli acquisti costano 1200 €, i beni essenziali 180 € al mese e il nido 350 € dal mese 7. Si ipotizza l’assegno della fascia 3 (132,07 €) dal mese 2, subordinato ai requisiti di accesso.",
+        "incomeHelp": "Il reddito durante il congedo è il reddito netto dell’intera famiglia, inclusi l’indennità parentale e altri redditi, escluso l’assegno familiare. Sostituisce il reddito abituale. Sono importi di pianificazione, senza conversione dei giorni legali di congedo. Inserisci l’assegno previsto; usa 0 se non ne hai diritto.",
+        "costHelp": "I beni essenziali includono pannolini, alimentazione, vestiti e salute. Inserisci il costo del nido effettivamente pagato dalla famiglia, extra inclusi; usa 0 per un posto interamente coperto senza extra. Puoi includere nel mese 1 gli acquisti prima della nascita.",
+        "bufferHelp": "La riserva iniziale copre il saldo cumulato più basso, partendo da zero. Presuppone che le entrate mensili siano disponibili per le fatture del mese; non copre ritardi né l’ordine delle spese nel mese.",
+        "useHelp": "«Usare mese» sostituisce le voci del calcolatore mensile con quelle di quel mese. Le spese sono raggruppate in Altro; puoi modificare le righe in seguito.",
+        "scope": "Pianificazione per mesi interi con beni essenziali e costi del nido costanti. L’esempio presuppone indennità parentale del regime generale e diritto all’assegno familiare; l’idoneità non viene dedotta dal reddito attuale. Non si aggiungono assegno prenatale, detrazioni fiscali, mensilità aggiuntive, inflazione o pagamenti tardivi o retroattivi. Aggiorna gli importi se cambiano le regole dell’anno.",
+        "sources": "Fonti ufficiali verificate il {{date}}. Gli importi dell’assegno si applicano dal 1º gennaio 2026; il mese iniziale presuppone una domanda entro sei mesi dalla nascita. Le regole di gratuità del nido si applicano dal 1º settembre 2022 e dipendono dal posto e dai servizi coperti.",
+        "nextBody": "Usa queste stime per sostituire le ipotesi e seguire le spese reali della famiglia nell’app. Inserisci nuovamente lì i tuoi importi:"
       }
     },
     "mortgage": {
@@ -2003,6 +2261,56 @@ self.__WM_TRANSLATIONS__.it = {
       "cta": {
         "headline": "Confronta il tuo budget prima e dopo la surroga",
         "description": "Aggiungi il tuo mutuo a WonderMoney con tasso e durata, pianifica la rata di ogni offerta nel tuo budget e guarda come si inserisce accanto a quello che spendi davvero, prima e dopo il passaggio."
+      }
+    },
+    "dividendIncome": {
+      "title": "Calcolatore del reddito da dividendi",
+      "shortName": "Reddito da dividendi",
+      "description": "Stima il capitale necessario per il tuo obiettivo di dividendi netti.",
+      "subtitle": "Definisci un obiettivo di reddito netto e scopri come rendimento e imposte cambiano il capitale necessario.",
+      "pageTitle": "Calcolatore del reddito da dividendi | WonderMoney",
+      "pageDescription": "Calcola il capitale per dividendi netti mensili o annuali, con imposte, franchigia annua e uno scenario di rendimento inferiore.",
+      "period": "Periodo del reddito",
+      "monthly": "Mensile",
+      "annual": "Annuale",
+      "targetIncome": "Obiettivo di reddito netto",
+      "netIncome": "Reddito netto",
+      "annualYield": "Rendimento annuo da dividendi ipotizzato",
+      "taxRate": "Aliquota effettiva sui dividendi",
+      "annualAllowance": "Franchigia annua esente da imposte",
+      "lowerYield": "Rendimento annuo inferiore",
+      "requiredCapital": "Capitale necessario",
+      "incomeBreakdown": "Dettaglio del reddito",
+      "grossIncome": "Reddito lordo",
+      "tax": "Imposte",
+      "sensitivityTitle": "Se il rendimento scende",
+      "lowerRequiredCapital": "Capitale necessario al rendimento inferiore",
+      "extraCapital": "Capitale aggiuntivo necessario",
+      "lowerMonthlyNet": "Reddito netto mensile del capitale iniziale",
+      "monthlyShortfall": "Disavanzo mensile del capitale iniziale",
+      "unreachable": "Nessun capitale finito",
+      "assumptions": "Ipotesi illustrative, senza rendimenti garantiti. Dividendi e valore del capitale possono diminuire. I valori mensili sono medie annuali, non un calendario di pagamenti. Non include reinvestimento, commissioni, inflazione né vendite di capitale.",
+      "nextStepHeadline": "Segui il tuo portafoglio in WonderMoney",
+      "nextStepDescription": "Segui investimenti e patrimonio netto insieme al tuo obiettivo di reddito.",
+      "nextStepCta": "Esplorare il monitoraggio del portafoglio",
+      "errors": {
+        "netIncome": "Inserisci un importo tra 0 e 1.000.000.000.",
+        "annualYield": "Inserisci un rendimento superiore a 0 e fino al 100%.",
+        "taxRate": "Inserisci un’aliquota da 0 a meno del 100%.",
+        "annualAllowance": "Inserisci una franchigia tra 0 e 1.000.000.000.",
+        "lowerYield": "Inserisci un rendimento di almeno lo 0%, inferiore a quello ipotizzato.",
+        "summary": "Controlla i campi evidenziati per vedere il calcolo."
+      },
+      "guide": {
+        "methodTitle": "Come funziona il calcolo",
+        "method": "L’obiettivo netto mensile viene moltiplicato per 12. Il capitale necessario equivale ai dividendi lordi annuali divisi per il rendimento annuo in decimale. Questo rendimento indica i dividendi in contanti rispetto al valore del portafoglio, non il rendimento totale dell’investimento.",
+        "taxMethod": "Senza franchigia, reddito lordo = reddito netto ÷ (1 − aliquota). Con una franchigia, il reddito fino a tale importo è esente; solo l’eccedenza viene convertita in lordo. Imposte = max(0, reddito lordo − franchigia) × aliquota.",
+        "allowance": "Imposta l’aliquota effettiva totale e la franchigia annua sui dividendi ancora disponibile per la tua situazione. Usa zero se non hai una franchigia. I valori iniziali sono esempi, non norme fiscali nazionali; ritenute estere, crediti d’imposta e scaglioni progressivi non sono calcolati separatamente.",
+        "sensitivity": "Lo scenario di rendimento inferiore mostra il capitale necessario per lo stesso obiettivo netto, il reddito e il disavanzo mantenendo il capitale iniziale. Con rendimento zero, nessun capitale finito genera dividendi positivi.",
+        "nextTitle": "Pianificare oltre i dividendi",
+        "next": "Confronta il tuo obiettivo di reddito con le spese della pensione e segui i tuoi investimenti in WonderMoney.",
+        "retirementLink": "Aprire il calcolatore FIRE per la pensione",
+        "portfolioLink": "Esplorare gli strumenti di portafoglio"
       }
     },
     "savingsGoal": {
@@ -2802,18 +3110,90 @@ self.__WM_TRANSLATIONS__.it = {
         "methodFormulasLabel": "Formule"
       }
     },
+    "electricVsFuel": {
+      "title": "Costi di auto elettrica o a carburante",
+      "shortName": "Elettrica o a carburante",
+      "subtitle": "Confronta due auto sulla stessa distanza e durata, dall’energia alla rivendita.",
+      "description": "Confronta ricariche, carburante, spese correnti e costo totale dell’auto.",
+      "pageTitle": "Confronto costi auto elettrica o a carburante | WonderMoney",
+      "pageDescription": "Confronta auto elettriche e a carburante sulla stessa distanza e durata. Includi ricarica domestica e pubblica, efficienza, spese correnti e rivendita.",
+      "sharedTitle": "Stesso percorso, stesso periodo",
+      "electric": "Auto elettrica",
+      "fuel": "Auto a carburante",
+      "otherCosts": "Assicurazione, bollo e altre spese",
+      "resultTitle": "Confronto dei costi",
+      "scope": "{{distance}} km in {{years}} anni per ogni auto.",
+      "saving": "{{vehicle}} costa {{saving}} in meno nel periodo.",
+      "tie": "Le due auto hanno lo stesso costo totale.",
+      "unavailable": "—",
+      "cashNote": "Acquisto in contanti. Il costo totale include svalutazione e spese correnti. Prezzi e valori di rivendita sono tue stime.",
+      "fields": {
+        "annualDistance": "Distanza annua",
+        "ownershipYears": "Periodo di possesso (anni)",
+        "price": "Prezzo d’acquisto",
+        "resaleValue": "Valore di rivendita finale",
+        "electricConsumption": "Consumo elettrico (batteria)",
+        "fuelConsumption": "Consumo di carburante",
+        "chargingEfficiency": "Efficienza di ricarica",
+        "homeShare": "Quota di ricarica a casa",
+        "homeRate": "Tariffa di ricarica a casa",
+        "publicRate": "Tariffa di ricarica pubblica",
+        "fuelRate": "Prezzo del carburante",
+        "annualInsurance": "Assicurazione annua",
+        "annualTax": "Bollo annuo",
+        "annualMaintenance": "Manutenzione annua",
+        "monthlyParking": "Parcheggio mensile",
+        "monthlyTolls": "Pedaggi mensili"
+      },
+      "results": {
+        "energyPer100": "Energia / 100 km",
+        "totalEnergy": "Energia nel periodo",
+        "totalRunning": "Spese correnti nel periodo",
+        "monthlyRunning": "Spese correnti mensili",
+        "depreciation": "Svalutazione (acquisto − rivendita)",
+        "totalOwnership": "Costo totale di possesso",
+        "monthlyOwnership": "Equivalente mensile totale",
+        "costPerKm": "Costo totale / km"
+      },
+      "errors": {
+        "required": "Inserisci un valore.",
+        "negative": "Usa zero o un valore positivo.",
+        "tooLarge": "Usa un valore fino a {{max}}.",
+        "term": "Usa un numero intero di anni da 1 a 30.",
+        "efficiency": "Usa un’efficienza dall’1% al 100%.",
+        "energyLimit": "Questa combinazione supera il limite mensile di energia di 10.000 €. Riduci distanza, consumo o prezzi unitari.",
+        "summary": "Controlla i campi evidenziati per confrontare le due auto.",
+        "resale": "Il valore di rivendita non può superare il prezzo d’acquisto."
+      },
+      "guide": {
+        "exampleTitle": "Un esempio calcolato",
+        "exampleBody": "L’esempio copre {{distance}} km in {{years}} anni. Il consumo elettrico è misurato alla batteria; le perdite di ricarica vengono aggiunte prima di applicare le tariffe domestiche e pubbliche. I valori sono illustrativi, non prezzi attuali di mercato.",
+        "methodTitle": "Come funziona il confronto",
+        "energyTerm": "Energia e perdite di ricarica",
+        "energyBody": "Energia elettrica per 100 km = consumo alla batteria ÷ (efficienza di ricarica ÷ 100). Moltiplica per la tariffa ponderata in base alla quota domestica. Costo carburante per 100 km = litri per 100 km × prezzo al litro. Se il consumo include già le perdite, imposta l’efficienza al 100%.",
+        "runningTerm": "Spese correnti",
+        "runningBody": "Energia, assicurazione, bollo, manutenzione, parcheggio e pedaggi coprono lo stesso periodo. Il calcolo condiviso del costo dell’auto divide le spese annue per 12, arrotonda ogni stima mensile ai centesimi e moltiplica le spese mensili per i mesi di possesso.",
+        "ownershipTerm": "Costo di possesso",
+        "ownershipBody": "Prezzo d’acquisto − valore stimato di rivendita + spese correnti. Dividi per i mesi per l’equivalente mensile o per la distanza totale per il costo al km. Senza percorrenza, il costo al km non è disponibile; restano spese fisse e svalutazione.",
+        "assumptionsTitle": "Definisci le tue ipotesi",
+        "assumptionsBody": "Il confronto presume acquisti in contanti, prezzi e consumo costanti. Esclude finanziamento, inflazione, rendimenti degli investimenti e installazione del caricatore. Includi imposte e costi di operatore, sessione o tempo nella tariffa pubblica effettiva per kWh. La quota domestica riguarda l’energia, non le sessioni. La rivendita è incerta; confronta più stime."
+      },
+      "scopeOne": "{{distance}} km in {{years}} anno per ogni auto."
+    },
     "carLoan": {
       "title": "Simulatore di prestito auto",
       "shortName": "Prestito auto",
-      "subtitle": "Stima la rata dell'auto e calcola quanto mettere da parte ogni mese per carburante, assicurazione, bollo e manutenzione.",
-      "description": "Stima la rata dell'auto e pianifica i costi di gestione.",
-      "pageTitle": "Simulatore di prestito auto e costi di gestione",
-      "pageDescription": "Calcola la rata mensile del finanziamento auto e il budget per carburante, assicurazione, bollo e manutenzione.",
+      "subtitle": "Stima la rata dell'auto e il costo totale di tenerla per tutto il tempo che la usi, dal carburante ai pedaggi fino al valore che perde.",
+      "description": "Stima la rata dell'auto e il costo totale di averla, rivendita inclusa.",
+      "pageTitle": "Simulatore di prestito auto, costi e svalutazione",
+      "pageDescription": "Calcola la rata del prestito auto, i costi di gestione e il valore di rivendita, e scopri il costo totale dell'auto e l'equivalente mensile.",
       "financingTitle": "Acquisto e finanziamento",
       "financingNote": "Usa il tasso annuo nominale fisso (TAN) dell'offerta. Inserisci zero se non sono previsti un anticipo o delle spese.",
       "cashNote": "Senza finanziamento, il budget mensile comprende solo i costi di gestione.",
       "runningTitle": "Costi di gestione",
       "runningNote": "Inserisci le tue stime. Inserisci zero per i costi che non si applicano.",
+      "ownershipTitle": "Possesso e rivendita",
+      "ownershipNote": "Indica per quanto tempo tieni l'auto e a quanto pensi di venderla alla fine. La stima sottrae quel valore dal prezzo e aggiunge i costi del prestito e le spese di ogni mese.",
       "fields": {
         "price": "Prezzo dell'auto",
         "deposit": "Anticipo",
@@ -2822,16 +3202,22 @@ self.__WM_TRANSLATIONS__.it = {
         "upfrontFees": "Spese iniziali del finanziamento",
         "monthlyFees": "Spese mensili del finanziamento",
         "monthlyFuel": "Carburante al mese",
+        "monthlyParking": "Parcheggio al mese",
+        "monthlyTolls": "Pedaggi al mese",
         "annualInsurance": "Assicurazione auto annuale",
         "annualTax": "Bollo auto annuale",
-        "annualMaintenance": "Riserva annuale per la manutenzione"
+        "annualMaintenance": "Riserva annuale per la manutenzione",
+        "ownershipYears": "Tempo con l'auto (anni)",
+        "resaleValue": "Valore di rivendita alla fine"
       },
       "errors": {
         "required": "Inserisci un numero valido.",
         "negative": "Inserisci zero o un valore positivo.",
         "tooLarge": "Inserisci un valore fino a {{max}}.",
         "term": "Inserisci un numero intero di mesi a partire da 1.",
+        "horizon": "Inserisci un numero intero di anni, a partire da 1.",
         "deposit": "L'anticipo non può superare il prezzo dell'auto.",
+        "resale": "Il valore di rivendita non può superare il prezzo dell'auto.",
         "summary": "Controlla i campi evidenziati per visualizzare la stima."
       },
       "result": {
@@ -2839,37 +3225,54 @@ self.__WM_TRANSLATIONS__.it = {
         "monthlyPayment": "Rata mensile, spese incluse",
         "monthlyRunning": "Costi di gestione mensili",
         "monthlyFuel": "Carburante",
+        "monthlyParking": "Parcheggio",
+        "monthlyTolls": "Pedaggi",
         "monthlyInsurance": "Riserva per l'assicurazione",
         "monthlyTax": "Riserva per il bollo",
         "monthlyMaintenance": "Riserva per la manutenzione",
         "cashAtPurchase": "Importo da pagare all'acquisto",
         "financedAmount": "Importo finanziato",
         "financingCost": "Totale degli interessi e delle spese di finanziamento",
+        "financingCostToSale": "Costi del prestito fino alla vendita",
         "purchaseWithFinancing": "Prezzo dell'auto con i costi di finanziamento",
-        "apr": "TAEG stimato"
+        "apr": "TAEG stimato",
+        "monthlyOwnershipCost": "Costo di possesso al mese",
+        "totalOwnershipCost": "Costo totale di possesso in {{horizon}}",
+        "depreciation": "Svalutazione in {{horizon}}",
+        "runningOverHorizon": "Costi di gestione in {{horizon}}",
+        "resaleValue": "Valore di rivendita, sottratto"
       },
       "aprUnavailable": "Non disponibile",
       "aprOver": "Oltre {{max}}",
+      "units": {
+        "year": "anno",
+        "years": "anni"
+      },
       "guide": {
         "exampleTitle": "Esempio di calcolo",
         "exampleLoan": "Per un'auto da {{price}} con un anticipo di {{deposit}}, restano {{financedAmount}} da finanziare. Con una durata di {{months}} mesi, un TAN del {{rate}}, spese iniziali di {{upfrontFees}} e spese mensili di {{monthlyFees}}, il primo pagamento è di {{payment}}.",
-        "exampleRunning": "Metti da parte {{monthlyFuel}} al mese per il carburante e, all'anno, {{annualInsurance}} per l'assicurazione, {{annualTax}} per il bollo e {{annualMaintenance}} per la manutenzione. I costi di gestione sono in media {{running}} al mese, per un budget mensile di {{budget}} durante il finanziamento.",
+        "exampleRunning": "Metti da parte {{monthlyFuel}} al mese per il carburante, {{monthlyParking}} per il parcheggio e {{monthlyTolls}} per i pedaggi e, ogni anno, {{annualInsurance}} per l'assicurazione, {{annualTax}} per il bollo e {{annualMaintenance}} per la manutenzione. L'uso costa in media {{running}} al mese, portando il budget mensile durante il prestito a {{budget}}.",
+        "exampleOwnership": "Se tieni l'auto {{horizon}} e la vendi per {{resale}}, perde {{depreciation}} di valore, il prestito costa {{financingCost}} e i costi di gestione arrivano a {{runningTotal}}, cioè {{total}} in tutto, ovvero {{monthlyOwnership}} al mese.",
         "methodTitle": "Come funziona la stima",
         "methodLoan": "Si sottrae l'anticipo dal prezzo. La rata mensile si calcola sul debito residuo usando il TAN diviso per 12, poi si aggiungono le spese mensili. Con un tasso dello 0%, si divide l'importo finanziato per il numero di mesi. Il simulatore mostra il primo pagamento. I successivi possono variare leggermente per l'arrotondamento ai centesimi.",
-        "methodBudget": "Si dividono per 12 gli importi annuali di assicurazione, bollo e manutenzione e si arrotonda ogni riserva mensile ai centesimi. Aggiungendo carburante e rata del prestito si ottiene il budget mensile durante il finanziamento. Dopo il rimborso restano solo i costi di gestione.",
+        "methodBudget": "Gli importi annuali di assicurazione, bollo e manutenzione si dividono per 12 e ogni riserva mensile si arrotonda al centesimo. Si aggiungono carburante, parcheggio, pedaggi e rata per stimare il budget mensile durante il prestito. A prestito estinto restano i costi di gestione.",
         "methodApr": "Il TAEG stimato è il tasso annuo che rende il valore attuale delle rate e delle spese mensili uguale all'importo finanziato meno le spese iniziali. Si calcola solo se l'importo netto è positivo. Il TAEG del finanziatore può includere altri costi o date di pagamento. Usa le informazioni del finanziatore per confrontare le offerte.",
+        "methodOwnership": "Il totale somma il valore perso dall'auto (il prezzo meno il valore di rivendita), quanto costa il prestito e i costi di gestione di ogni mese. Se vendi prima della fine del prestito, la stima conta le rate già pagate e il capitale che saldi alla vendita invece di tutto il prestito, quindi spariscono solo gli interessi dei mesi rimanenti. Dividi il totale per i mesi del periodo per ottenere il costo di possesso al mese.",
         "source": "Guida La tua Europa al credito al consumo e al TAEG",
         "assumptionsTitle": "Ipotesi",
         "assumptionLoan": "La stima presuppone un prestito a tasso fisso con rate mensili, senza maxi rata finale e senza leasing. Inserisci il prezzo e le condizioni dell'offerta per l'auto nuova o usata. Per un'auto che possiedi già, inserisci zero per prezzo e anticipo per stimare i costi di gestione.",
         "assumptionFees": "Le spese iniziali del finanziamento si pagano all'acquisto insieme all'anticipo. Inserisci una sola volta ogni assicurazione o spesa legata al finanziamento. Il simulatore considera solo le imposte e le spese che inserisci.",
-        "assumptionRunning": "Il budget mensile copre le voci mostrate. Sono esclusi la svalutazione, il valore di rivendita, il parcheggio, i pedaggi e le riparazioni che superano la riserva per la manutenzione. Le spese annuali possono essere dovute in un unico mese, anche se il simulatore le distribuisce nell'anno.",
+        "assumptionRunning": "Il budget mensile copre i costi mostrati: carburante, parcheggio, pedaggi, assicurazione, bollo, manutenzione e prestito. Restano fuori le riparazioni oltre la riserva di manutenzione. Le spese annuali possono scadere in un solo mese, anche se il simulatore le distribuisce sull'anno.",
+        "assumptionHorizon": "Il valore di rivendita è una stima per la fine del periodo: un'auto di solito perde la maggior parte del valore nei primi anni. Verificalo con un preventivo o un annuncio dello stesso modello e della stessa età. La stima ignora l'inflazione e i costi di vendita.",
         "terms": {
           "loan": "La rata",
           "budget": "Il budget mensile",
           "apr": "Il TAEG stimato",
+          "ownership": "Il costo di possesso",
           "assumptionLoan": "Prestito a tasso fisso",
           "assumptionFees": "Spese di finanziamento",
-          "assumptionRunning": "Cosa copre il budget"
+          "assumptionRunning": "Cosa copre il budget",
+          "assumptionHorizon": "Valore di rivendita"
         },
         "formulasLabel": "Formule"
       },
@@ -3149,10 +3552,10 @@ self.__WM_TRANSLATIONS__.it = {
     "personalLoan": {
       "title": "Calcolo prestito personale",
       "shortName": "Prestito personale",
-      "description": "Calcola la rata, il costo totale e una stima del TAEG di un prestito personale, commissioni comprese, con il piano mese per mese.",
-      "pageTitle": "Calcolo prestito personale: rata, costo totale e TAEG",
-      "pageDescription": "Calcolatore di prestito personale. Inserisci importo, durata, tasso e commissioni e vedi la rata, il costo totale, il TAEG stimato e il piano mese per mese.",
-      "subtitle": "Due prestiti allo stesso tasso di interesse possono costare cifre molto diverse quando si aggiungono le commissioni. Inserisci l'offerta che hai, commissioni comprese, e guarda quanto costa al mese e in totale. Senza registrazione.",
+      "description": "Calcola la rata, il costo totale e un TAEG stimato di un prestito personale, commissioni comprese, con il piano mensile e il confronto delle offerte.",
+      "pageTitle": "Calcolo prestito personale: rata, TAEG e offerte",
+      "pageDescription": "Calcolatore di prestito personale. Vedi rata, costo totale e un TAEG stimato di un'offerta e confronta fino a quattro offerte con le stesse commissioni.",
+      "subtitle": "Due prestiti allo stesso tasso di interesse possono costare cifre molto diverse quando si aggiungono le commissioni. Inserisci l'offerta che hai, commissioni comprese, guarda quanto costa al mese e in totale e confronta fino a quattro offerte con le stesse commissioni. Senza registrazione.",
       "amount": "Importo del prestito",
       "amountHelp": "Quanto ti presta il finanziatore, prima di togliere qualsiasi commissione.",
       "termMonths": "Durata",
@@ -3262,7 +3665,49 @@ self.__WM_TRANSLATIONS__.it = {
         "assumptionLimitsTerm": "Limiti",
         "methodRoundingTerm": "Arrotondamento",
         "methodPrivacyTerm": "Privacy",
-        "methodFormulasLabel": "Formule"
+        "methodFormulasLabel": "Formule",
+        "compareTitle": "Confrontare offerte senza confrontare cose diverse",
+        "compareBody1": "Un'offerta è più conveniente di un'altra solo se entrambe sono calcolate allo stesso modo: lo stesso importo e gli stessi costi contati. Per questo il confronto qui sopra parte dallo stesso importo, dalle stesse commissioni iniziali e dalle stesse commissioni e assicurazione mensili, e chiede solo ciò in cui i finanziatori differiscono davvero: il tasso e la durata.",
+        "compareBody2": "Di solito è la durata a separarle: una durata più lunga abbassa la rata e alza il totale. Nelle due offerte qui sopra, {{paymentName}} costa {{difference}} in meno al mese e {{extra}} in più in totale rispetto a {{cheapestName}}.",
+        "compareBody3": "Il TAEG decide. Due offerte per lo stesso importo, la stessa durata e le stesse commissioni si confrontano con il TAEG: quella più bassa costa meno. Con durate o commissioni diverse, leggi TAEG e totale insieme: il totale è quello che paghi.",
+        "compareLabels": {
+          "cheapest": "Totale più basso",
+          "payment": "Rata",
+          "apr": "TAEG"
+        }
+      },
+      "compare": {
+        "title": "Confronta le offerte fianco a fianco",
+        "description": "Inserisci da due a quattro offerte per lo stesso importo. Sono tutte calcolate con le stesse commissioni e la stessa assicurazione, quindi tra una e l'altra resta quello che costano il tasso e la durata.",
+        "sharedNote": "L'importo, le commissioni iniziali e le commissioni e l'assicurazione mensili sono quelli qui sopra, per ogni offerta. Un'offerta con commissioni diverse può indicare le sue.",
+        "offer": "Offerta {{number}}",
+        "label": "Finanziatore o offerta",
+        "labelPlaceholder": "Dalle un nome (facoltativo)",
+        "ownFees": "Questa offerta ha commissioni diverse",
+        "ownFeesHelp": "Le sue commissioni iniziali e mensili, invece di quelle qui sopra.",
+        "add": "Aggiungi offerta",
+        "max": "Fino a {{max}} offerte.",
+        "remove": "Rimuovi {{name}}",
+        "headerDetail": "{{rate}} · {{months}} mesi",
+        "rows": {
+          "figure": "Indicatore",
+          "monthlyPayment": "Rata mensile",
+          "apr": "TAEG stimato",
+          "totalInterest": "Interessi totali",
+          "totalFees": "Commissioni totali",
+          "totalRepaid": "Totale pagato"
+        },
+        "badgeCheapest": "La più conveniente in totale",
+        "badgeLowestPayment": "Rata più bassa",
+        "summaryCheapest": "{{name}} costa meno in totale: {{total}}.",
+        "summaryPayment": "{{name}} ha la rata più bassa, {{payment}} al mese, e costa {{extra}} in più in totale.",
+        "summaryBoth": "{{name}} ha la rata più bassa e il totale più basso: {{payment}} al mese, {{total}} in totale.",
+        "note": "Ogni offerta passa per lo stesso calcolo del simulatore qui sopra, commissioni comprese, e il TAEG è una stima. Le offerte per un altro importo o con tasso variabile non si confrontano così: leggi l'offerta scritta di ogni finanziatore prima di firmare.",
+        "rate": "Tasso dell'offerta",
+        "term": "Durata dell'offerta",
+        "errors": {
+          "incomplete": "Il confronto compare quando l'importo e ogni offerta hanno un valore valido."
+        }
       }
     },
     "savingsCertificates": {
@@ -3693,7 +4138,8 @@ self.__WM_TRANSLATIONS__.it = {
         "tooSmall": "Inserisci un numero positivo.",
         "tooLarge": "Inserisci un valore fino a {{max}}.",
         "whole": "Inserisci un numero intero.",
-        "summary": "Controlla i campi evidenziati per vedere la stima."
+        "summary": "Controlla i campi evidenziati per vedere la stima.",
+        "ineligible": "Conferma le condizioni e indica un’età fino a 35 anni e un anno di redditi da 1 a 10."
       },
       "result": {
         "netMonthly": "Netto stimato in un mese normale",
@@ -4309,6 +4755,15 @@ self.__WM_TRANSLATIONS__.it = {
         "ruleAmount": "La tredicesima equivale a una mensilità e va pagata entro il 15 dicembre (Código do Trabalho, art. 263, n. 1).",
         "ruleHiringYear": "Nell'anno di assunzione la tredicesima è proporzionale al tempo lavorato nell'anno solare (art. 263, n. 2). Il calcolatore conta i giorni di calendario dalla data di inizio al 31 dicembre; alcuni datori di lavoro contano i mesi, il che può dare una differenza di pochi euro.",
         "methodPlan": "Il netto è un'entrata extra che arriva una volta all'anno e rende di più con un piano: prima gli obiettivi, poi le spese che deve coprire."
+      },
+      "annual": {
+        "title": "Le due mensilità aggiuntive in un anno",
+        "intro": "L'indennità di ferie e la tredicesima nascono dallo stesso stipendio e dalla stessa data di inizio, quindi eccole insieme: ognuna per conto suo e poi il totale che arriva sul tuo conto.",
+        "combined": "Netto delle due mensilità insieme",
+        "monthlyLumpSum": "Lo stesso totale per ogni mese",
+        "monthlyHelp": "In dodicesimi è quanto le due mensilità aggiungono a ogni stipendio mensile. In un'unica soluzione è lo stesso netto annuo diviso sui dodici mesi dell'anno.",
+        "reconcileNote": "Il totale è esattamente la somma dei due importi, al centesimo: ogni mensilità è tassata per conto suo, con le stesse tabelle 2026 e lo stesso 11% di contributi.",
+        "worked": "Con uno stipendio di {{salary}} al mese e un anno intero di lavoro, l'indennità di ferie è {{holiday}} netti e la tredicesima {{christmas}} netti. Insieme mettono {{combined}} sul tuo conto, {{monthly}} per ciascuno dei dodici mesi."
       }
     },
     "holidayAllowance": {
@@ -4326,6 +4781,15 @@ self.__WM_TRANSLATIONS__.it = {
         "ruleAmount": "L'indennità di ferie copre la durata minima delle ferie, in aggiunta alla retribuzione del periodo di ferie (Código do Trabalho, art. 264, n. 2), e si paga prima dell'inizio delle ferie salvo diverso accordo scritto (n. 3). In un anno intero equivale a una mensilità.",
         "ruleHiringYear": "Nell'anno di assunzione hai diritto a 2 giorni lavorativi di ferie per ogni mese completo di contratto, fino a 20 giorni (art. 239, n. 1). Il calcolatore calcola l'indennità in proporzione a quei giorni sui 22 giorni lavorativi di un anno intero: 18 giorni danno 18/22 di una mensilità.",
         "methodPlan": "Il netto è denaro pensato per riposarsi: conviene accantonarlo per il viaggio, con un obiettivo e una data, prima di spenderlo."
+      },
+      "annual": {
+        "title": "Le due mensilità aggiuntive in un anno",
+        "intro": "L'indennità di ferie e la tredicesima nascono dallo stesso stipendio e dalla stessa data di inizio, quindi eccole insieme: ognuna per conto suo e poi il totale che arriva sul tuo conto.",
+        "combined": "Netto delle due mensilità insieme",
+        "monthlyLumpSum": "Lo stesso totale per ogni mese",
+        "monthlyHelp": "In dodicesimi è quanto le due mensilità aggiungono a ogni stipendio mensile. In un'unica soluzione è lo stesso netto annuo diviso sui dodici mesi dell'anno.",
+        "reconcileNote": "Il totale è esattamente la somma dei due importi, al centesimo: ogni mensilità è tassata per conto suo, con le stesse tabelle 2026 e lo stesso 11% di contributi.",
+        "worked": "Con uno stipendio di {{salary}} al mese e un anno intero di lavoro, l'indennità di ferie è {{holiday}} netti e la tredicesima {{christmas}} netti. Insieme mettono {{combined}} sul tuo conto, {{monthly}} per ciascuno dei dodici mesi."
       }
     },
     "allowance": {
@@ -4538,10 +5002,10 @@ self.__WM_TRANSLATIONS__.it = {
     "statePension": {
       "title": "Calcolatore pensione di vecchiaia Portogallo 2026",
       "shortName": "Pensione di vecchiaia",
-      "subtitle": "Stima la tua pensione di vecchiaia mensile in Portogallo, il tasso di sostituzione e il divario rispetto al tuo stipendio netto attuale.",
+      "subtitle": "Stima la tua pensione di vecchiaia mensile in Portogallo, il tasso di sostituzione e il divario rispetto al tuo stipendio netto attuale, e confronta due date di pensionamento affiancate.",
       "description": "Stima la tua pensione di vecchiaia in Portogallo: importo mensile, tasso di sostituzione e divario rispetto allo stipendio.",
       "pageTitle": "Pensione di vecchiaia in Portogallo 2026: calcolatore",
-      "pageDescription": "Stima approssimativa della pensione di vecchiaia portoghese per carriere dal 2002: formula 2026, età pensionabile, penalizzazione anticipata e pensioni minime.",
+      "pageDescription": "Stima approssimativa della pensione di vecchiaia dal 2002, con due date di pensionamento affiancate e l'età di pareggio.",
       "ageValue": "{{years}} anni e {{months}} mesi",
       "fields": {
         "grossMonthly": "Stipendio lordo mensile medio (euro di oggi)",
@@ -4585,6 +5049,24 @@ self.__WM_TRANSLATIONS__.it = {
         "fireLink": "Calcola il risparmio necessario con il calcolatore FIRE",
         "netPension": "Pensione netta stimata (per mensilità, dopo l'IRS)"
       },
+      "compare": {
+        "title": "Due date affiancate",
+        "intro": "Lo stesso stipendio e gli stessi anni di contributi, con inizio a due età diverse.",
+        "fieldYears": "Altra data: età di pensionamento (anni)",
+        "fieldMonths": "Altra data: età di pensionamento (mesi in più)",
+        "help": "L'età normale del 2026, {{normal}}, per iniziare. Dai 60 anni puoi andare in pensione prima con una penalizzazione e, fino ai 70, più tardi con un bonus.",
+        "yourDate": "La tua data",
+        "otherDate": "L'altra data",
+        "net": "Pensione netta",
+        "cumulative": "Ricevuto fino ai {{age}} anni",
+        "sameDate": "Le due date sono uguali. Cambia l'altra data per vederle affiancate.",
+        "unreachable": "Con {{years}} anni di contributi questa data è troppo anticipata: avresti iniziato a versare prima dei 16 anni.",
+        "breakEven": "La data più tarda recupera a {{years}} anni e {{months}} mesi: da lì in poi ha pagato di più in totale.",
+        "noBreakEven": "Fino ai {{age}} anni la data più tarda non recupera le mensilità a cui ha rinunciato.",
+        "aheadEarlier": "Fino ai {{age}} anni la data più anticipata ha pagato {{more}} in più.",
+        "aheadLater": "Fino ai {{age}} anni la data più tarda ha pagato {{more}} in più.",
+        "aheadTie": "Fino ai {{age}} anni le due date hanno pagato lo stesso."
+      },
       "nextStepHeadline": "Colma il divario con i tuoi investimenti",
       "nextStepDescription": "WonderMoney riunisce portafoglio e patrimonio in un unico posto, per vedere fin dove arrivano i tuoi investimenti nel coprire il divario.",
       "nextStepCta": "Monitora gli investimenti necessari per coprire il divario",
@@ -4605,6 +5087,10 @@ self.__WM_TRANSLATIONS__.it = {
         "unsupportedSpecial": "Stipendi molto variabili nella carriera, buchi contributivi e carriere oltre i 40 anni.",
         "unsupportedCga": "Dipendenti pubblici della CGA, lavoratori autonomi e altri regimi speciali.",
         "unsupportedOther": "Regimi di pensionamento anticipato senza penalizzazione, pensioni di invalidità e adeguamenti della pensione dopo il pensionamento.",
+        "methodCompareTerm": "Due date affiancate",
+        "methodCompareBody": "Il confronto valuta la stessa carriera a due date di pensionamento, quindi non conta gli anni di contributi che un'uscita più tarda aggiungerebbe. Somma 14 mensilità l'anno da ogni data fino ai {{age}} anni e si ferma all'importo lordo della pensione, in euro di oggi: senza IRPEF e senza rivalutazioni dopo il pensionamento. Il punto di pareggio è l'età in cui il totale della data più tarda raggiunge quello della più anticipata.",
+        "compareExample": "Affiancate, andare in pensione a {{ageYears}} anni e {{ageMonths}} mesi paga {{monthly}} al mese e, a {{otherYears}} anni e {{otherMonths}} mesi, paga {{otherMonthly}}.",
+        "compareExampleTotals": "Fino ai {{horizon}} anni la prima data riceve {{enteredTotal}} in totale e la seconda {{otherTotal}}, e da {{breakEvenYears}} anni e {{breakEvenMonths}} mesi la seconda ha già pagato di più.",
         "sourcesTitle": "Fonti",
         "sourceGuide": "Guida della Segurança Social: pensione di vecchiaia",
         "sourceLaw": "Decreto-Lei n.º 187/2007, come modificato (Diário da República)",
@@ -5247,7 +5733,8 @@ self.__WM_TRANSLATIONS__.it = {
           "surplusPrice": "Inserisci un prezzo tra 0 e 1 euro per kWh.",
           "coordinates": "Inserisci un punto nel Portogallo continentale, a Madeira o nelle Azzorre.",
           "tilt": "Inserisci un'inclinazione da 0 a 90°.",
-          "azimuth": "Inserisci un azimut da -180 a 180°."
+          "azimuth": "Inserisci un azimut da -180 a 180°.",
+          "installationCost": "Inserisci un costo tra 0 e 250.000 euro."
         },
         "summary": {
           "title": "Con i tuoi pannelli solari",
@@ -5304,6 +5791,23 @@ self.__WM_TRANSLATIONS__.it = {
           "SW": "sud-ovest",
           "E": "est",
           "W": "ovest"
+        },
+        "installationCost": "Costo di installazione (facoltativo)",
+        "installationCostHelp": "Costo totale di pannelli, inverter e installazione (IVA inclusa), al netto di eventuali incentivi. Lascia vuoto per non calcolare il tempo di rientro.",
+        "payback": {
+          "title": "Tempo di rientro stimato",
+          "withoutExport": "Solo con il risparmio in bolletta",
+          "withExport": "Con vendita dell'eccedenza",
+          "noCost": "Senza costi netti di installazione non c'è nulla da recuperare: ogni euro risparmiato in bolletta è un guadagno dal primo giorno.",
+          "notRecoverable": "Nessun rientro",
+          "noAnnualSaving": "Nessun risparmio annuo in bolletta con questi dati.",
+          "annualBillOnly": "{{amount}} all'anno di risparmio in bolletta",
+          "annualWithExport": "{{total}} all'anno ({{saving}} risparmiati + {{export}} eccedenza)",
+          "exportExcluded": "I ricavi dalla vendita dell'eccedenza non sono inclusi. Inserisci sopra un prezzo di vendita dell'eccedenza per confrontare con questi ricavi.",
+          "noSurplus": "Tutta la produzione solare viene consumata in casa con questi dati, quindi non c'è eccedenza da vendere.",
+          "zeroExportPrice": "A 0 €/kWh, la vendita dell'eccedenza non aggiunge ricavi.",
+          "assumptionsFirstYear": "Tempo di rientro semplice su {{cost}}, ipotizzando che il risparmio del primo anno sull'offerta più economica, i tuoi consumi e un eventuale prezzo di vendita dell'eccedenza restino costanti ogni anno. Esclude il degrado dei pannelli, la manutenzione o sostituzione dell'inverter, l'inflazione, i costi di finanziamento e le imposte sulla vendita dell'eccedenza.",
+          "assumptionsLaterYears": "Tempo di rientro semplice su {{cost}}, ipotizzando che il risparmio annuo dal secondo anno sull'offerta più economica, i tuoi consumi e un eventuale prezzo di vendita dell'eccedenza restino costanti ogni anno. Esclude il degrado dei pannelli, la manutenzione o sostituzione dell'inverter, l'inflazione, i costi di finanziamento e le imposte sulla vendita dell'eccedenza."
         }
       },
       "diagram": {
@@ -5448,7 +5952,7 @@ self.__WM_TRANSLATIONS__.it = {
           "full": "La modalità completa usa i kWh di ogni fascia indicati in bolletta, oppure un totale per un numero qualsiasi di giorni ripartito tra le fasce con il profilo standard di E-REDES per la tua potenza e i tuoi consumi.",
           "diagram": "Puoi anche usare il file dei consumi di E-REDES, scaricato dal Balcão Digital. Le sue letture di ogni quarto d'ora danno i tuoi kWh reali in ogni fascia e ciclo. Il file viene letto nel tuo browser e non viene mai inviato da nessuna parte.",
           "mine": "In «Confronta con la mia tariffa» inserisci i prezzi della tua bolletta. La tua tariffa passa poi per lo stesso calcolo di ogni offerta, quindi il risparmio indicato per ciascuna è un confronto alla pari.",
-          "solar": "In \"Pannelli solari\" aggiungi un impianto per capoluogo di distretto o per coordinate, con inclinazione, orientamento, potenza di picco e perdite. La sua produzione viene sottratta dai tuoi consumi ora per ora, e le offerte sono ordinate su ciò che compri ancora dalla rete. Il riepilogo mostra la quota consumata in casa, l'eccedenza e quanto ti fanno risparmiare i pannelli sull'offerta più economica. Un prezzo di vendita dell'eccedenza, se lo inserisci, è mostrato a parte rispetto alla classifica.",
+          "solar": "In \"Pannelli solari\" aggiungi un impianto per capoluogo di distretto o per coordinate, con inclinazione, orientamento, potenza di picco e perdite. La sua produzione viene sottratta dai tuoi consumi ora per ora, e le offerte sono ordinate su ciò che compri ancora dalla rete. Il riepilogo mostra la quota consumata in casa, l'eccedenza e quanto ti fanno risparmiare i pannelli sull'offerta più economica. Un prezzo di vendita dell'eccedenza, se lo inserisci, è mostrato a parte rispetto alla classifica. Se inserisci anche il costo di installazione, il riepilogo stima il tempo di rientro semplice, sia solo dal risparmio in bolletta sia con gli eventuali ricavi dalla vendita dell'eccedenza.",
           "options": "In cima ai risultati, le offerte più economiche in monoraria, bioraria e trioraria, con gli stessi consumi, mostrano se un'altra opzione ti conviene. L'elenco mostra la migliore offerta di ogni fornitore, o tutte se cambi \"Mostra\", con il costo al mese, la differenza dalla tariffa regolata e i prezzi di potenza ed energia IVA esclusa. I filtri sopra l'elenco lo restringono, \"Confronta\" mette fino a tre offerte fianco a fianco, \"Condividi\" copia un link con i valori che hai scelto (mai i file) e il pulsante CSV scarica l'elenco."
         },
         "example": {
@@ -5920,14 +6424,19 @@ self.__WM_TRANSLATIONS__.it = {
       "pageTitle": "Conti remunerati in Portogallo: tassi e interessi netti",
       "pageDescription": "Tabella datata di conti remunerati e di risparmio, certificati e polizze di risparmio in Portogallo: tasso lordo, limiti, IBAN e interessi netti dopo l'IRS.",
       "calculator": {
-        "title": "Interessi netti in 12 mesi",
-        "intro": "Inserisci un importo per vedere gli interessi che ogni conto pagherebbe in 12 mesi dopo il {{tax}}% di IRS, contando gli interessi solo fino al massimo del conto. Le righe con più piani mostrano ogni piano."
+        "title": "Risparmio con versamenti regolari",
+        "intro": "Confronta gli interessi netti e il risparmio finale per il saldo iniziale, i versamenti e il periodo scelto, dopo il {{tax}}% di IRS. I piani includono il canone mensile ordinario."
       },
       "fields": {
-        "amount": "Importo risparmiato"
+        "amount": "Importo risparmiato",
+        "contribution": "Versamento regolare",
+        "period": "Periodo (mesi)",
+        "frequency": "Frequenza dei versamenti",
+        "timing": "Momento del versamento",
+        "startMonth": "Mese di apertura"
       },
       "help": {
-        "amount": "Mantenuto per 12 mesi, al tasso della tabella."
+        "amount": "Saldo iniziale, prima del primo versamento programmato."
       },
       "errors": {
         "amount": {
@@ -5969,7 +6478,7 @@ self.__WM_TRANSLATIONS__.it = {
         "netDesc": "Interessi netti, dal più alto"
       },
       "count": "{{shown}} conti su {{total}}",
-      "assumptions": "Gli interessi netti sono interessi semplici in 12 mesi al tasso lordo (TANB) della tabella, meno il {{tax}}% di IRS e qualsiasi canone mensile indicato nelle note. Gli sconti promozionali e le successive variazioni di tasso citate nelle note non sono applicati.",
+      "assumptions": "Stima con mesi uguali (TANB ÷ 12), dopo il {{tax}}% di imposta nel Portogallo continentale e i canoni mensili ordinari. Interessi e costi restano separati: senza capitalizzazione. I limiti si applicano ogni mese; l’eccedenza non rende. I tassi variabili futuri restano costanti salvo i cambiamenti documentati sotto. Si presume che le condizioni di accesso siano soddisfatte. Gli sconti temporanei sui canoni sono esclusi.",
       "empty": "Nessun conto corrisponde a questi filtri.",
       "caption": "Conti remunerati e di risparmio con tasso, limiti e interessi netti",
       "columns": {
@@ -5982,7 +6491,7 @@ self.__WM_TRANSLATIONS__.it = {
         "instant": "Bonifico istantaneo",
         "holders": "2 titolari",
         "tax": "IRS",
-        "net": "Interessi netti in 12 mesi dopo il {{tax}}% di IRS",
+        "net": "Interessi netti dopo il {{tax}}% di IRS e costi",
         "notes": "Note (in portoghese)"
       },
       "rateRange": "da {{from}} a {{to}}",
@@ -5991,14 +6500,14 @@ self.__WM_TRANSLATIONS__.it = {
       "noLimit": "nessuno",
       "holdersPaidPlan": "Con piano a pagamento",
       "result": {
-        "belowMinimum": "Sotto il minimo di {{min}}: nessun interesse.",
+        "belowMinimum": "I mesi sotto il minimo di {{min}} non generano interessi.",
         "capped": "Gli interessi sono pagati solo fino a {{max}}.",
-        "shortTerm": "Il tasso vale per {{count}} mesi; il calcolo lo applica a tutti i 12. Controlla le note.",
+        "shortTerm": "La proiezione applica un cambiamento documentato di tasso o soglia.",
         "termNotes": "La durata è spiegata nelle note."
       },
       "plans": {
         "title": "Per piano, con il suo canone mensile",
-        "line": "{{plan}}: {{rate}}, {{fee}}, netto {{net}} all'anno",
+        "line": "{{plan}}: {{rate}}, {{fee}}, netto {{net}} nel periodo",
         "fee": "costo {{fee}} al mese",
         "noFee": "senza costi"
       },
@@ -6028,16 +6537,16 @@ self.__WM_TRANSLATIONS__.it = {
           "intro": "Il calcolatore funziona allo stesso modo per ogni riga:",
           "steps": {
             "a": "Solo la parte dell'importo fino al massimo del conto produce interessi. Quando le note danno tassi per scaglione di saldo, ogni scaglione rende il proprio tasso.",
-            "b": "Gli interessi lordi sono quella parte per il TANB, in 12 mesi, senza capitalizzazione.",
+            "b": "Ogni mese, i versamenti entrano nel momento scelto e il saldo idoneo rende un dodicesimo del tasso nominale annuo. Gli interessi restano separati.",
             "c": "Dagli interessi si toglie il 28% di IRS. Per le banche estere quell'imposta la dichiari tu; il calcolatore mostra lo stesso 28% perché le righe siano confrontabili.",
-            "d": "Quando le note indicano un canone mensile del piano, si sottraggono dodici mensilità. Altri costi, promozioni e successive variazioni di tasso non sono applicati."
+            "d": "I canoni mensili ordinari si detraggono per il periodo scelto. Si applicano scadenze promozionali e soglie di calendario documentate; gli sconti temporanei sui canoni sono esclusi."
           }
         },
         "limits": {
           "title": "Cosa non include la tabella",
           "items": {
             "a": "Tassi, limiti e condizioni cambiano; la tabella è una fotografia di una data.",
-            "b": "Alcuni tassi scendono dopo un periodo iniziale o quando smettono di essere rispettate condizioni come l'accredito dello stipendio.",
+            "b": "Dopo i cambiamenti documentati, i tassi variabili futuri restano costanti; non si prevedono i tassi di mercato.",
             "c": "La capitalizzazione, la ritenuta sui prelievi anticipati e la possibilità di sommare gli interessi agli altri redditi nell'IRS.",
             "d": "La protezione dei depositi è di norma la stessa per tutte le righe: verifica il sistema di ciascuna banca."
           }
@@ -6053,6 +6562,28 @@ self.__WM_TRANSLATIONS__.it = {
           "budgetLink": "Budget familiare",
           "budgetBody": "Calcola quanto puoi lasciare nel risparmio."
         }
+      },
+      "projection": {
+        "ending": "Risparmio finale: {{amount}}",
+        "sources": "Condizioni della proiezione verificate il {{date}}",
+        "effective": "Documento del {{date}}",
+        "undated": "Offerta senza data; verificata alla data sopra",
+        "rules": "Bankinter: 5% per 12 mesi, 2% per i 12 successivi e poi 0%. Openbank benvenuto: 2,5% per 6 mesi, poi 1%, senza presumere bonifici di stipendio idonei. Advanzia: primo deposito idoneo di 5.000 € entro il 31 dicembre 2026 al 3,60% nominale per 3 mesi, poi 1,50%; se il minimo viene raggiunto dopo, si applica l’1,50%. bunq parte da soglia zero, aggiornata a gennaio/luglio al saldo massimo del semestre precedente: 1,61% sui primi 10.000 € sotto soglia, 1,51% sul resto inferiore e 3,11% sopra, fino a 100.000 €. MeMax limita i versamenti a 4.000 €/mese e il saldo a 100.000 €.",
+        "rateChanged": "La proiezione applica un cambiamento documentato di tasso o soglia.",
+        "depositLimit": "Il piano supera il limite MeMax di 4.000 € di depositi mensili o 100.000 € di saldo. Modifica il saldo iniziale o i versamenti; non viene mostrata una proiezione.",
+        "errors": {
+          "contribution": "Inserisci un versamento tra zero e {{max}}.",
+          "period": "Inserisci un numero intero di mesi tra 1 e 120."
+        },
+        "example": "Esempio periodico: {{initial}} in Conta Mais Ordenado e {{deposit}} alla fine di ogni mese per 24 mesi. Totale versato: {{deposited}}. Con il limite e il tasso del secondo anno, gli interessi netti sono {{interest}} e il risparmio finale è {{ending}}.",
+        "scope": "Sono interessi netti maturati, che possono essere pagati più tardi. Certificati e assicurazioni restano esempi a tasso costante; capitalizzazione, vincoli e agevolazioni fiscali specifiche sono esclusi. Usa lo strumento dei certificati per le relative regole.",
+        "frequency": {
+          "1": "Mensile",
+          "3": "Trimestrale",
+          "12": "Annuale"
+        },
+        "start": "Inizio di ogni periodo",
+        "end": "Fine di ogni periodo"
       }
     },
     "brokerFees": {
@@ -6445,7 +6976,7 @@ self.__WM_TRANSLATIONS__.it = {
         },
         "redemption": {
           "title": "Quando puoi riscattare e quanto costa un riscatto anticipato",
-          "intro": "Il Decreto-Lei n.º 158/2002, articolo 4, stabilisce i casi in cui puoi riscattare un PPR senza penalità:",
+          "intro": "Il Decreto-Lei n.º 158/2002, articolo 4, definisce i motivi legali per riscattare un PPR:",
           "cases": {
             "retirement": "pensione di vecchiaia;",
             "unemployment": "disoccupazione di lunga durata del risparmiatore o di un membro del nucleo familiare;",
@@ -6474,7 +7005,7 @@ self.__WM_TRANSLATIONS__.it = {
           "items": {
             "closed": "I PPR non più in commercializzazione, che possono ancora detenere risparmi, e il prodotto pensionistico individuale paneuropeo (PEPP).",
             "fees": "Le commissioni di sottoscrizione e riscatto dei fondi (in ciascun IFI) e le imposte, che i rendimenti non includono.",
-            "future": "Qualsiasi previsione. Rendimenti passati, classi di rischio e costi possono cambiare, e le autorità non rispondono dei dati che gli operatori comunicano.",
+            "future": "Rendimenti futuri: la proiezione personale usa le tue ipotesi costanti, non una previsione. Le regole fiscali attuali restano fisse per la durata scelta.",
             "personal": "La tua situazione: quanto manca alla pensione, i tuoi altri risparmi e quanto rischio puoi correre. Il questionario sul profilo d'investitore aiuta con l'ultimo punto."
           }
         },
@@ -6487,7 +7018,8 @@ self.__WM_TRANSLATIONS__.it = {
             "asfRule": "ASF, Norma Regulamentar n.º 11/2024-R: come sono calcolati i dati ASF",
             "ebf": "Portal das Finanças: Estatuto dos Benefícios Fiscais, articolo 21 (testo consolidato)",
             "cirs": "Portal das Finanças: Código do IRS, articoli 5 e 78 (testo consolidato)",
-            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, regime giuridico dei PPR (consolidato)"
+            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, regime giuridico dei PPR (consolidato)",
+            "at": "AT: informazione vincolante 25012, decisione del 13 dicembre 2024 (riscatto, regola del 35% e restituzione)"
           }
         },
         "related": {
@@ -6501,6 +7033,54 @@ self.__WM_TRANSLATIONS__.it = {
           "brokersLink": "Confronto broker",
           "brokersBody": "I costi di investire per la pensione fuori da un PPR, con gli ETF."
         }
+      },
+      "projection": {
+        "title": "Proiettare il tuo PPR e confrontare i riscatti",
+        "intro": "Imposta versamenti, rendimento ipotizzato, commissioni e durata di un nuovo PPR. Confronta lo stesso saldo proiettato in diverse condizioni di riscatto. Sono ipotesi, non previsioni di rendimento.",
+        "fields": {
+          "initial": "Versamento iniziale",
+          "monthly": "Versamento mensile",
+          "years": "Durata in anni interi",
+          "age": "Età al 1° gennaio all’apertura",
+          "returnPct": "Rendimento annuo lordo ipotizzato",
+          "yearlyFeePct": "Costi correnti annui",
+          "entryFeePct": "Commissione d’ingresso sui versamenti",
+          "exitFeePct": "Commissione d’uscita sul capitale",
+          "deductionUsedPct": "Quota della detrazione IRS disponibile utilizzata"
+        },
+        "returnHelp": "Inserisci un rendimento prima dei costi annui. I rendimenti storici del comparatore li includono già; evita di sottrarli due volte.",
+        "feesAndDeductions": "Ingresso, uscita e ipotesi IRS",
+        "retired": "Già in pensione prima dell’apertura",
+        "deductionHelp": "0% significa nessuna detrazione utilizzata. 100% presuppone la detrazione completa per età ogni anno, con IRS sufficiente e margine nel limite globale. Una quota intermedia si applica uguale ogni anno. Il precedente risparmio fiscale resta fuori dal PPR.",
+        "error": "Inserisci un valore tra {{min}} e {{max}}.",
+        "integerError": "Inserisci un numero intero tra {{min}} e {{max}}.",
+        "invalid": "Correggi i campi e inserisci almeno un versamento positivo per vedere la proiezione.",
+        "capital": "Capitale prima di commissione d’uscita e imposte",
+        "contributions": "Versamenti totali",
+        "fees": "Commissioni totali addebitate",
+        "deductions": "Detrazioni IRS utilizzate, a parte",
+        "scenarioCaption": "Riscatto totale alla fine della proiezione",
+        "scenario": "Scenario",
+        "tax": "Imposta sul guadagno",
+        "reversal": "Restituzione delle detrazioni",
+        "net": "Ricavo netto",
+        "scenarios": {
+          "age60": "Dai 60 anni",
+          "retirement": "Pensione di vecchiaia al riscatto",
+          "death": "Decesso del titolare",
+          "outside": "Fuori dalle condizioni legali"
+        },
+        "ineligible": "Le condizioni per un riscatto totale legale non sono soddisfatte.",
+        "netHelp": "Ricavo netto = capitale − commissione d’uscita − imposta sul guadagno positivo − restituzione delle detrazioni. La restituzione include la detrazione originaria e un aumento semplice del {{clawback}} annuo dall’anno di ciascun versamento; si paga tramite IRS, non necessariamente con ritenuta del gestore. Il precedente risparmio fiscale non si aggiunge al riscatto.",
+        "holding": "Alla fine: {{age}} anni di età; {{share}} dei versamenti nella prima metà del piano. La durata è di {{years}} anni; con versamento iniziale zero il piano parte dal primo versamento mensile.",
+        "annual": "Evoluzione annuale e versamenti",
+        "year": "Anno",
+        "conditions": "I 60 anni e la pensione di vecchiaia richiedono {{years}} anni per ogni versamento, oppure almeno {{years}} anni dal primo con il {{firstHalf}} dei versamenti nella prima metà del piano. La pensione presuppone l’effettivo pensionamento per vecchiaia a quella data. Il decesso non richiede una durata minima. I riscatti legali in capitale pagano l’{{legalEffective}} sul guadagno positivo. Fuori dalle condizioni legali, l’aliquota è del {{otherRate}}, ridotta al {{reducedRate}} dopo {{reducedAfter}} anni e all’{{lowestRate}} dopo {{lowestAfter}} anni solo con la regola del {{firstHalf}}; le detrazioni utilizzate restano da restituire. La regola del {{firstHalf}} consente il riscatto totale, ma non esonera dall’articolo 21, comma 4, dell’EBF: le detrazioni utilizzate sui versamenti con meno di {{years}} anni si restituiscono, con l’aumento annuo. Il decesso esonera dalla restituzione delle detrazioni.",
+        "method": "Nuovo piano aperto il 1° gennaio; versamento iniziale all’apertura e mensili fissi a fine mese, ultimo mese incluso. Rendimento lordo e costi sul patrimonio si capitalizzano mensilmente con i rispettivi fattori annui effettivi. L’ingresso riduce ogni versamento; l’uscita riduce il pagamento e il guadagno imponibile. Le detrazioni usano i versamenti lordi e l’età ogni 1° gennaio; i risultati sono arrotondati ai centesimi. Euro nominali, senza inflazione né reinvestimento del risparmio fiscale.",
+        "scope": "Residente fiscale nel Portogallo continentale, solo riscatto totale in capitale, secondo le regole verificate il {{date}} e mantenute costanti in questa illustrazione. Piani esistenti e trasferimenti richiedono la loro storia originale. Non si calcolano riscatti parziali, rate ipotecarie, disoccupazione, incapacità, malattia, pensioni, regimi eccezionali temporanei né imposte successorie. La guida seguente rimanda alle leggi ufficiali.",
+        "appLink": "Seguire il tuo PPR nel portafoglio",
+        "exampleTitle": "Esempio di proiezione personale",
+        "example": "A {{age}} anni, versi {{initial}} all’apertura e {{monthly}} a fine mese per {{years}} anni, ipotizzando {{gross}} di rendimento lordo e {{fee}} di costi annui, senza commissioni d’ingresso o uscita. Utilizzi tutta la detrazione IRS disponibile ogni anno. I versamenti totalizzano {{contributions}} e il capitale raggiunge {{capital}}. Fuori dalle condizioni legali, l’imposta è {{tax}} e le detrazioni da restituire, aumenti inclusi, {{reversal}}, lasciando {{net}} netti. Un riscatto legale dai 60 anni richiede {{legalReversal}} di restituzione delle detrazioni sui versamenti recenti e lascia {{legalNet}}. Il precedente risparmio IRS di {{deductions}} resta separato."
       }
     },
     "goldPrice": {
@@ -6855,7 +7435,8 @@ self.__WM_TRANSLATIONS__.it = {
         "negative": "Inserisci un valore uguale o maggiore di zero.",
         "tooLarge": "Inserisci un valore fino a {{max}}.",
         "whole": "Inserisci un numero intero.",
-        "summary": "Controlla i campi segnalati per vedere la stima."
+        "summary": "Controlla i campi segnalati per vedere la stima.",
+        "ineligible": "Conferma le condizioni e indica un’età fino a 35 anni e un anno di redditi da 1 a 10."
       },
       "result": {
         "specificDeduction": "Deduzione specifica (8,54 × IAS)",
@@ -6876,7 +7457,46 @@ self.__WM_TRANSLATIONS__.it = {
         "cutsTitle": "Detrazioni ridotte al limite della singola spesa",
         "cutFrom": "invece di {{requested}}",
         "cappedNote": "La somma delle detrazioni per sanità, istruzione, casa, mantenimento e fatture ha un tetto che dipende dal reddito imponibile (articolo 78 del CIRS). L'importo qui sopra è già ridotto a quel tetto.",
-        "note": "Solo la ritenuta può essere rimborsata: le detrazioni riducono l'imposta fino a zero, mai sotto. La tassazione congiunta della coppia, l'IRS Jovem e i redditi di altre categorie restano fuori."
+        "note": "Solo la ritenuta può essere rimborsata: le detrazioni riducono l'imposta fino a zero, mai sotto. L'IRS Jovem e i redditi di altre categorie restano fuori."
+      },
+      "household": {
+        "title": "Chi presenta la dichiarazione",
+        "single": "Una persona",
+        "singleHelp": "L'IRS di un contribuente con redditi da lavoro dipendente, come finora.",
+        "couple": "Due persone (coppia sposata o conviventi)",
+        "coupleHelp": "Confronta la dichiarazione congiunta con le due dichiarazioni separate, dagli stessi redditi e spese."
+      },
+      "couple": {
+        "statuses": {
+          "married": "Sposati, non separati",
+          "uniaoDeFacto": "Conviventi da più di due anni",
+          "widowedInYear": "Vedovo o vedova nell'anno del decesso",
+          "separated": "Separati di fatto o legalmente, o divorziati"
+        },
+        "statusTitle": "Il nucleo familiare",
+        "status": "Situazione al 31 dicembre",
+        "statusHelp": "Conta la situazione dell'ultimo giorno dell'anno (articolo 13, n.º 8, del CIRS). Solo i coniugi non separati e i conviventi da più di due anni possono scegliere la dichiarazione congiunta; la persona vedova, solo nell'anno del decesso.",
+        "holderA": "Titolare A",
+        "holderB": "Titolare B",
+        "holderBHelp": "Un titolare senza redditi propri lascia i campi a zero: è il caso in cui la dichiarazione congiunta fa risparmiare di più.",
+        "dependantsTitle": "Persone a carico del nucleo",
+        "expensesHelp": "Le spese emesse con il codice fiscale di questo titolare. Quelle delle persone a carico mettile metà per ciascuno: nella dichiarazione separata la legge conta il 50% delle loro spese in ciascuna (articolo 78, n.º 14).",
+        "verdictTitle": "Cosa conviene",
+        "cheaper": {
+          "joint": "Dichiarazione congiunta: risparmi {{difference}}",
+          "separate": "Dichiarazioni separate: risparmi {{difference}}"
+        },
+        "tie": "È lo stesso: né l'una né le altre fanno risparmiare un centesimo",
+        "unavailable": "Quest'anno non c'è la dichiarazione congiunta",
+        "unavailableHelp": "Separati di fatto o legalmente, o divorziati, ciascuno presenta la sua. L'opzione congiunta esiste solo per i coniugi non separati e per i conviventi da più di due anni (articoli 13 e 59 del CIRS) e, per la persona vedova, solo nell'anno del decesso.",
+        "differenceNote": "{{tax}} di IRS separatamente e {{jointTax}} insieme: la differenza di {{difference}} è ciò che il nucleo risparmia. La ritenuta è la stessa nei due casi, quindi il rimborso o quanto resta da pagare si muove esattamente dello stesso importo.",
+        "separateTitle": "Due dichiarazioni separate",
+        "jointTitle": "Una dichiarazione congiunta",
+        "holderLine": "{{holder}}: {{settlement}}",
+        "toPay": "Ancora da pagare",
+        "toReceive": "Da rimborsare",
+        "expenseNote": "Le spese di ciascun titolare contano nella sua dichiarazione, più il 50% di quelle delle persone a carico (articolo 78, n.º 14, lettera b)). Insieme contano tutte una volta, con i limiti del nucleo, e ogni limite è la metà in ciascuna dichiarazione separata.",
+        "note": "La dichiarazione congiunta divide per due i redditi della coppia usati per determinare l’aliquota e raddoppia l’imposta ottenuta (articolo 69). Con IRS Jovem, i redditi esenti contano per l’aliquota, ma si tassa solo la parte imponibile. Confronta i risultati con le esenzioni e deduzioni di ciascun titolare: stipendi lordi uguali non garantiscono lo stesso risultato. L’aliquota addizionale di solidarietà si applica alla metà del reddito imponibile (articolo 68-A, n.º 3)."
       },
       "guide": {
         "exampleTitle": "Esempio pratico",
@@ -6894,15 +7514,32 @@ self.__WM_TRANSLATIONS__.it = {
         "methodCapTerm": "Tetto delle detrazioni",
         "methodCap": "La somma delle detrazioni per sanità, istruzione, casa, mantenimento e fatture ha un tetto che dipende dal reddito imponibile: nessuno fino al primo scaglione, una linea retta da 2 500 € a 1 000 € tra 8 342 € e 80 000 € e 1 000 € oltre, con il 5 % in più per ogni persona a carico quando ce ne sono tre o più.",
         "methodSettlement": "L'IRS dovuta è l'imposta dopo le detrazioni. Se la ritenuta è stata maggiore, la differenza viene rimborsata; se è stata minore, è quanto resta da pagare. Le detrazioni riducono l'imposta solo fino a zero e mai sotto; l'aliquota addizionale di solidarietà, quando si applica, si aggiunge dopo e non è detraibile.",
+        "coupleTitle": "Le due dichiarazioni della coppia",
+        "coupleExample": "Con {{grossA}} e {{grossB}} di reddito lordo e {{dependants}} persone a carico, l'IRS è {{separateTax}} in due dichiarazioni separate e {{jointTax}} in una dichiarazione congiunta: {{difference}} di differenza. Insieme, il reddito imponibile di {{taxable}} si divide per due ({{half}}), gli scaglioni si applicano a quella metà e l'imposta ottenuta si moltiplica per due.",
+        "coupleExampleCaption": "Lo stesso nucleo risolto nei due modi: l'imposta a sinistra, l'imposta a destra e la differenza.",
+        "coupleSeparateCard": "IRS in due dichiarazioni",
+        "coupleJointCard": "IRS in una dichiarazione congiunta",
+        "coupleDifferenceCard": "Differenza",
+        "methodJointTerm": "Il quoziente (articolo 69)",
+        "methodJoint": "L’articolo 69 divide per due i redditi della coppia usati per determinare l’aliquota e raddoppia l’imposta ottenuta. Con IRS Jovem, i redditi esenti determinano l’aliquota applicata solo alla parte imponibile. L’aliquota addizionale di solidarietà si applica alla metà del reddito imponibile (articolo 68-A, n.º 3). Confronta la dichiarazione congiunta e quelle separate con i dati reali di entrambi: le scelte IRS Jovem e le deduzioni possono differire anche con stipendi lordi uguali.",
+        "methodSeparateTerm": "Dichiarazioni separate (articoli 59 e 78, n.º 14)",
+        "methodSeparate": "Nel regime separato ciascuno presenta una dichiarazione con i propri redditi e il 50% dei redditi delle persone a carico (articolo 59, n.º 1); ogni limite che la legge riferisce al nucleo è ridotto a metà (articolo 78, n.º 14, lettera a)) e le percentuali si applicano alle proprie spese più il 50% di quelle delle persone a carico (lettera b)). Anche la detrazione per persona a carico è la metà (n.º 9): 300 € ciascuna.",
+        "methodEligibilityTerm": "Chi può sceglierla",
+        "methodEligibility": "La congiunta è sempre un'opzione: entrambi devono esercitarla nella dichiarazione e vale solo per quell'anno (articolo 59, n.º 2). Possono sceglierla i coniugi non separati legalmente e i conviventi da più di due anni con domicilio fiscale comune (articolo 14, n.º 2); la persona vedova, solo nell'anno del decesso. Separati e divorziati no.",
+        "methodDifferenceTerm": "Differenza",
+        "methodBracketsTerm": "Scaglioni",
         "coverageTitle": "Che cosa copre questa stima",
-        "coverage": "Copre un contribuente residente nel Portogallo continentale con redditi da lavoro dipendente (categoria A) del 2026, dichiarati nel 2027, con le detrazioni che inserisci e il limite di legge di ciascuna. Regole e valori sono stati verificati il 1º dicembre 2026.",
+        "coverage": "Copre uno o due titolari residenti nel Portogallo continentale con redditi da lavoro dipendente (categoria A) del 2026, dichiarati nel 2027, da soli o insieme, con le detrazioni che inserisci e il limite di legge di ciascuna. Regole e valori sono stati verificati il 1º dicembre 2026.",
+        "unsupportedCustody": "Le persone a carico in affidamento condiviso, dichiarate in due nuclei, con la divisione delle spese degli articoli 13, n.º 9, e 78, n.º 10 a 12.",
         "unsupportedTitle": "Che cosa resta fuori",
-        "unsupportedJoint": "La tassazione congiunta della coppia e il quoziente familiare: la stima riguarda un contribuente che dichiara da solo.",
-        "unsupportedYouth": "L'IRS Jovem e le esenzioni per i giovani.",
         "unsupportedOtherIncome": "I redditi delle categorie B, E, F, G e H (autonomi, affitti incassati, pensioni, plusvalenze), quelli delle regioni autonome e dei non residenti.",
         "unsupportedDependants": "La detrazione per gli ascendenti che vivono con te e i 300 € per una persona a carico in affido condiviso.",
         "unsupportedBenefits": "I benefici fiscali, come il PPR, la disabilità, la doppia imposizione internazionale e il lavoro domestico.",
         "unsupportedAccounts": "Gli acconti e le ritenute su altri redditi.",
+        "sourceArt13": "CIRS, articolo 13: chi è contribuente e il nucleo familiare",
+        "sourceArt14": "CIRS, articolo 14: convivenze",
+        "sourceArt59": "CIRS, articolo 59: coppie sposate e conviventi",
+        "sourceArt69": "CIRS, articolo 69: il quoziente (dividere per due)",
         "sourcesTitle": "Fonti",
         "sourceArt25": "CIRS, articolo 25: deduzioni della categoria A",
         "sourceArt68": "CIRS, articolo 68: scaglioni del 2026",
@@ -6918,11 +7555,772 @@ self.__WM_TRANSLATIONS__.it = {
         "sourceArt83a": "CIRS, articolo 83-A: assegni di mantenimento",
         "sourceArt84": "CIRS, articolo 84: case di riposo",
         "sourceIas": "Portaria n.º 480-A/2025/1: IAS del 2026 (537,13 €)",
-        "reviewed": "Regole e valori verificati il 1º dicembre 2026 nel Portal das Finanças e nel Diário da República."
+        "reviewed": "Regole e valori verificati il 1º dicembre 2026 nel Portal das Finanças e nel Diário da República.",
+        "unsupportedJoint": "La tassazione congiunta della coppia e il quoziente familiare: la stima riguarda un contribuente che dichiara da solo."
       },
       "nextStepHeadline": "Dall'IRS al tuo budget",
       "nextStepDescription": "Rimborso o imposta da pagare, WonderMoney mostra quanto vale al mese e ti aiuta a pianificare il resto dell'anno.",
       "nextStepCta": "Inserisci l'IRS nel budget"
+    },
+    "childcare": {
+      "title": "Calcolatore del costo dell'asilo nido",
+      "shortName": "Costo dell'asilo",
+      "description": "Vedi quanto ti costa l'asilo nido al mese dopo il sostegno pubblico e quanto deve sopportare il tuo budget.",
+      "pageTitle": "Calcolatore del costo dell'asilo nido dopo il sostegno",
+      "pageDescription": "Stima il costo mensile dell'asilo nido in Portogallo: l'asilo gratuito, la comparticipação familiar, il primo mese proporzionale e il totale dell'anno.",
+      "subtitle": "Indica quanto chiede l'asilo, il tuo nucleo familiare e il mese in cui inizia il bambino. Vedi quanto paghi ogni mese e quanto vale il sostegno.",
+      "fields": {
+        "quote": "Quanto chiede l'asilo al mese",
+        "coverage": "L'asilo fa parte del programma di asili gratuiti?",
+        "birthDate": "Data di nascita del bambino",
+        "startDate": "Primo giorno all'asilo",
+        "partMonth": "Come l'asilo fattura un mese incompleto",
+        "income": "Reddito mensile del nucleo",
+        "householdSize": "Persone nel nucleo",
+        "housing": "Affitto o rata al mese"
+      },
+      "help": {
+        "quote": "La retta mensile indicata dall'asilo, prima di qualsiasi sostegno. Lascia fuori pannolini, trasporto e attività facoltative.",
+        "coverage": "Un asilo coperto è un asilo della rede solidária con accordo di cooperazione, oppure un asilo privato della bolsa de creches aderentes.",
+        "birthDate": "Decide il limite di età e la verifica dei redditi: un bambino nato dal 1 settembre 2021 è coperto qualunque sia il reddito del nucleo.",
+        "startDate": "Il primo giorno di frequenza, nel {{year}}. Un inizio a metà mese è fatturato sui giorni di frequenza, e i dodici mesi si contano dal mese in cui inizia l'asilo.",
+        "partMonth": "La legge non fissa una regola per un mese incompleto: l'asilo fattura i giorni di frequenza o il mese intero.",
+        "income": "Il reddito del nucleo al mese, già al netto delle imposte che lo formano, fino a {{incomeLimit}}.",
+        "householdSize": "Le persone che condividono il reddito, fino a {{people}}: la verifica dei redditi lo divide tra loro.",
+        "housing": "L'affitto o la rata della casa al mese. La stima la deduce fino al salario minimo ({{rmmg}}) e mai più del reddito che indichi."
+      },
+      "coverageOptions": {
+        "programme": "Sì, fa parte del programma",
+        "none": "No, non ha un accordo"
+      },
+      "partMonthOptions": {
+        "proRata": "I giorni di frequenza",
+        "fullMonth": "Il mese intero"
+      },
+      "errors": {
+        "required": "Inserisci un numero valido.",
+        "tooSmall": "Inserisci un numero positivo.",
+        "tooLarge": "Inserisci un importo fino a {{max}}.",
+        "whole": "Inserisci un numero intero di persone.",
+        "invalidDate": "Inserisci una data valida.",
+        "outOfYear": "Questa stima copre il {{year}}: inserisci un inizio in quell'anno.",
+        "beforeBirth": "L'asilo non può iniziare prima della nascita del bambino.",
+        "tooOld": "L'asilo accoglie bambini fino a {{ageLimit}} anni, quindi l'inizio deve precedere il terzo compleanno.",
+        "summary": "Controlla i campi segnalati per vedere la stima."
+      },
+      "result": {
+        "monthly": "Paghi al mese",
+        "support": "Quanto risparmi al mese",
+        "yearTotal": "Nel primo anno di asilo, da {{from}} a {{to}}",
+        "yearAverage": "Media al mese in quel primo anno",
+        "escalao": "Fascia di reddito",
+        "escaloes": {
+          "1": "Fascia 1",
+          "2": "Fascia 2",
+          "3": "Fascia 3",
+          "4": "Fascia 4",
+          "5": "Fascia 5",
+          "6": "Fascia 6"
+        },
+        "familyShare": "Comparticipação familiar della tua fascia",
+        "eligibilityTitle": "Ne hai diritto?",
+        "eligibility": {
+          "bornFrom2021": "Il bambino è nato dal 1 settembre 2021, quindi il programma di asili gratuiti copre tutta la retta, qualunque sia il reddito del nucleo (Portaria n.º 198/2022, articolo 2.º). L'asilo accoglie bambini fino a {{ageLimit}} anni, quindi ogni bambino in un asilo oggi è nato dopo quella data: la verifica dei redditi non decide nulla.",
+          "noAgreement": "Questo asilo non fa parte del programma, quindi paghi quello che chiede: il sostegno non segue il bambino in un asilo fuori dal programma."
+        },
+        "inCoveredCreche": "In un asilo coperto questo nucleo pagherebbe {{covered}} al mese invece di {{quoted}}.",
+        "coveredMonthly": "In un asilo coperto",
+        "monthsTitle": "I dodici mesi dell'asilo",
+        "monthPartial": "Fatturato per {{days}} dei {{total}} giorni del mese",
+        "assumptions": "La stima parte da {{income}} al mese, deduce {{deductible}} di affitto o rata — mai più del reddito né del salario minimo — e divide il resto per {{people}} persone: {{rc}} a persona. Applica poi la percentuale della fascia e chiude l'asilo nel {{ageLimitMonth}}, il mese in cui il bambino compie {{ageLimit}} anni. Ogni mese è arrotondato al centesimo.",
+        "coverage": "Stima per la retta dell'asilo, con le tabelle della comparticipação familiar del 2026 e i {{stateValue}} al mese che lo Stato paga per un posto gratuito. Non è consulenza fiscale né legale."
+      },
+      "guide": {
+        "exampleTitle": "Esempio pratico",
+        "example": "L'asilo chiede {{quoted}} al mese e il bambino inizia nel {{startMonth}}: {{firstMonthCost}} per i {{firstMonthDays}} dei {{firstMonthDaysInMonth}} giorni di quel mese. Dal mese successivo la retta è {{monthly}} e si ferma nel {{ageLimitMonth}}, il mese del terzo compleanno. Nel primo anno di asilo, da {{from}} a {{to}}, la retta arriva a {{total}} — una media di {{average}} al mese — e il sostegno ti fa risparmiare {{support}} al mese.",
+        "breakdownCaption": "Quanto paghi, quanto ti fa risparmiare il sostegno, la comparticipação familiar della tua fascia e quanto ti chiederebbe un asilo coperto.",
+        "methodTitle": "Come si calcola",
+        "formulasLabel": "Formule",
+        "terms": {
+          "perCapita": "Reddito per persona",
+          "band": "Fascia di reddito",
+          "familyShare": "Comparticipação familiar",
+          "free": "Quanto paghi",
+          "months": "I dodici mesi",
+          "ageLimit": "Limite di età"
+        },
+        "method": {
+          "perCapita": "Il reddito del nucleo meno le spese fisse, diviso per le persone che lo condividono: {{income}} meno {{deductible}}, diviso per {{people}}, dà {{rc}} a persona. Le spese che la regola deduce sono le imposte che formano il reddito netto, l'affitto o la rata della casa, i trasporti e la salute; la stima parte dal reddito già netto, deduce l'affitto che indichi e non deduce più del reddito né più del salario minimo ({{rmmg}}).",
+          "band": "Il tetto di ogni fascia è una quota del salario minimo: fino al 30 %, 50 %, 70 %, 100 % e 150 % di esso, e una sesta fascia aperta sopra. Con {{rc}} a persona questo nucleo sta nella {{escalao}}.",
+          "familyShare": "La percentuale dell'asilo si applica al reddito per persona: {{cf}} al mese nella tua fascia. Le percentuali della tabella, che il regolamento di ogni asilo può fissare diversamente, sono 15 %, 22,5 %, 27,5 %, 30 %, 32,5 % e 35 %. La stima non chiede mai più della retta dell'asilo stesso.",
+          "free": "Dal 1 settembre 2021 il programma copre tutti i bambini nati da quella data, qualunque sia il reddito del nucleo, negli asili della rede solidária e in quelli privati che hanno aderito alla bolsa de creches aderentes; un bambino nato prima è coperto solo nelle due fasce più basse. Lo Stato paga all'asilo {{stateValue}} al mese per un posto gratuito e la famiglia non paga nulla della retta. Nella rede solidária la Portaria n.º 198/2022 lascia fuori solo le attività facoltative e le divise; negli asili privati aderenti la Portaria n.º 305/2022 lascia fuori anche i pannolini, il trasporto e una cauzione di massimo 25 euro.",
+          "months": "Il primo anno sono i dodici mesi contati dal mese in cui inizia l'asilo, non l'anno civile: nulla prima del primo giorno, i giorni di frequenza di un mese incompleto quando l'asilo li fattura, e poi la retta intera. Un mese incompleto divide la retta per i giorni di calendario del mese. Il totale somma quei dodici mesi e la media li divide per dodici.",
+          "ageLimit": "L'asilo accoglie bambini fino a 3 anni, quindi la stima chiude la frequenza nel {{ageLimitMonth}} e conta quel mese fino al giorno prima del compleanno."
+        },
+        "scopeTitle": "Cosa copre la stima",
+        "scopeSupportedTerm": "Coperto",
+        "scopeSupportedBody": "Un asilo della rede solidária con accordo di cooperazione, o un asilo privato della bolsa de creches aderentes, per un bambino sotto i 3 anni nel 2026, con la retta chiesta dall'asilo, il reddito netto del nucleo, la sua dimensione e l'affitto o la rata.",
+        "scopeUnsupportedTerm": "Fuori dalla stima",
+        "scopeUnsupportedBody": "La detrazione delle spese di istruzione nel modello IRS, la riduzione per un secondo figlio nello stesso asilo, le percentuali del regolamento di ogni asilo, i pasti e gli extra che fattura, la cauzione, il trasporto, i pannolini, i regimi regionali delle Azzorre e di Madeira e la lista d'attesa. Non è consulenza fiscale né legale.",
+        "incomeTestTitle": "La verifica dei redditi",
+        "incomeTest": "Decide qualcosa solo per un bambino nato prima del 1 settembre 2021. L'asilo accoglie bambini fino a 3 anni, quindi ogni bambino che oggi lo frequenta è nato dopo e non paga nulla in un asilo coperto. La fascia si calcola comunque, perché è quella che fissa la comparticipação familiar che chiederebbe un asilo fuori dal programma, e la stima la mostra accanto al prezzo dell'asilo.",
+        "sourcesTitle": "Fonti",
+        "sourceGratuitude": "Portaria n.º 198/2022: l'asilo gratuito e cosa copre",
+        "sourceAdherent": "Portaria n.º 305/2022: gli asili privati e la bolsa de creches aderentes",
+        "sourceIncomeTest": "Portarias n.º 271/2020 e n.º 199/2021: le due fasce di reddito più basse",
+        "sourceFamilyShare": "Portaria n.º 196-A/2015: il Regulamento das comparticipações familiares",
+        "sourceGuide": "Segurança Social: la formula e la tabella della comparticipação familiar",
+        "sourceCreche": "Portaria n.º 262/2011: l'asilo, i suoi servizi e il limite di età",
+        "sourceProgramme": "Segurança Social: Creche Feliz, la rete degli asili gratuiti",
+        "sourceMinimumWage": "Portal da Habitação: il salario minimo di ogni anno",
+        "sourceStateValue": "Governo: il valore di un posto gratuito, salito a 551,50 euro nel 2026",
+        "reviewed": "Dati verificati il {{reviewed}}."
+      },
+      "nextStepHeadline": "Dall'asilo al budget del mese",
+      "nextStepDescription": "Porta il costo netto nel budget familiare di WonderMoney e vedi cosa resta dopo tutte le spese.",
+      "nextStepCta": "Aprire il budget familiare"
+    },
+    "parentalLeave": {
+      "title": "Calcolatore congedo parentale Portogallo 2026 (licença parental)",
+      "shortName": "Congedo parentale",
+      "subtitle": "Confronta il congedo parentale di 120, 150 e 180 giorni: quanto riceve ogni genitore mese per mese e come cambia il reddito della famiglia.",
+      "description": "Stima l'indennità parentale portoghese per genitore e per mese in ogni modalità, e la differenza rispetto al reddito normale.",
+      "pageTitle": "Congedo parentale Portogallo 2026: indennità mensile",
+      "pageDescription": "Confronta il congedo parentale in Portogallo: l'indennità di ogni genitore mese per mese e la differenza rispetto al reddito normale.",
+      "fields": {
+        "arrangement": "Modalità del congedo e condivisione",
+        "children": "Bambini nati insieme",
+        "flexibility": "I giorni dopo il giorno 120",
+        "regime": "Protezione sociale",
+        "reference": "Retribuzione di riferimento mensile",
+        "net": "Reddito netto normale al mese"
+      },
+      "help": {
+        "arrangement": "I 120 giorni pagano il 100% della retribuzione di riferimento, i 150 giorni l'80%, e la condivisione aggiunge 30 giorni: 150 giorni al 100% con 30 giorni a testa, 180 giorni all'83%, o 180 giorni al 90% quando il padre prende 60 giorni.",
+        "children": "Gemelli, trigemini e oltre: ogni bambino dopo il primo aggiunge 30 giorni pagati al 100% e 2 giorni lavorativi a ciascuno dei periodi del padre, che questa stima conta come giorni consecutivi.",
+        "flexibility": "Dal giorno 121 ogni giorno rimasto può essere preso con lavoro a tempo parziale: ogni giorno di congedo diventa due mezze giornate pagate metà del valore giornaliero, l'altra metà della giornata viene lavorata, e il congedo dura un giorno in più per ognuna di esse.",
+        "regime": "Il regime generale paga una percentuale della retribuzione di riferimento. L'indennità sociale parentale spetta a chi non ha diritto contributivo e supera la prova dei mezzi, e paga una parte dell'indice di sostegno sociale.",
+        "reference": "La retribuzione registrata presso la Previdenza sociale nei 6 mesi più vecchi degli 8 precedenti il congedo, senza le mensilità aggiuntive di ferie e Natale. Con uno stipendio stabile, un mese vale un trentesimo al giorno.",
+        "net": "Quello che incassi in un mese normale, con cui la tabella confronta ogni mese. Le imposte non sono calcolate qui."
+      },
+      "arrangementOptions": {
+        "days120": "{{days}} giorni, senza condivisione — {{rate}}",
+        "days150": "{{days}} giorni, senza condivisione — {{rate}}",
+        "shared150": "{{days}} giorni condivisi, 30 a testa — {{rate}}",
+        "shared180": "{{days}} giorni condivisi, 30 a testa — {{rate}}",
+        "shared180Long": "{{days}} giorni, 60 con il padre — {{rate}}"
+      },
+      "flexibilityOptions": {
+        "fullTime": "Congedo a tempo pieno",
+        "partTime": "Tempo parziale dopo il giorno 120 (metà del valore giornaliero)"
+      },
+      "regimeOptions": {
+        "general": "Regime generale (con contributi)",
+        "social": "Indennità sociale parentale (contributi insufficienti)"
+      },
+      "parents": {
+        "mother": "Madre",
+        "father": "Padre"
+      },
+      "units": {
+        "days": "giorni"
+      },
+      "errors": {
+        "required": "Inserisci un numero valido.",
+        "tooSmall": "Inserisci un valore di almeno {{min}}.",
+        "tooLarge": "Inserisci un valore fino a {{max}}.",
+        "whole": "Inserisci un numero intero.",
+        "summary": "Controlla i campi segnalati per vedere la stima."
+      },
+      "result": {
+        "household": "La famiglia riceve dalla Previdenza sociale",
+        "mother": "La madre, {{days}} giorni pagati",
+        "father": "Il padre, {{days}} giorni pagati",
+        "days": "Giorni di congedo",
+        "daysValue": "{{days}} giorni",
+        "lowestChange": "Variazione minore, mese {{month}}",
+        "rate": "Percentuale della modalità scelta",
+        "tableTitle": "Mese per mese",
+        "tableMonth": "Mese",
+        "tableHousehold": "Famiglia",
+        "tableChange": "vs normale",
+        "monthLabel": "Mese {{month}}",
+        "daysLabel": "giorni {{from}}–{{to}}",
+        "payLine": "+ {{amount}} di stipendio",
+        "tableNote": "Ogni mese della tabella sono 30 giorni del congedo stesso — dal 1º al 30º, dal 31º al 60º e così via —, non un mese di calendario: la stima non ha una data di inizio. La colonna di ogni genitore è l'indennità di quei giorni più lo stipendio dei giorni in cui è già al lavoro; la colonna della famiglia somma le due, e l'ultima confronta quel totale con il reddito normale della famiglia. Un congedo che attraversa il 31 dicembre 2026 è calcolato con le regole 2026 fino in fondo. Importi in euro interi.",
+        "benefitNote": "Il giorno della madre è {{motherDaily}}: la percentuale della modalità sulla sua retribuzione di riferimento. Il padre è pagato al 100% nei suoi 28 + 7 giorni esclusivi, {{fatherDaily}} al giorno, e i giorni condivisi pagano la percentuale della modalità sulla sua retribuzione. I giorni aggiunti da ogni bambino dopo il primo pagano il 100%, {{motherFullDaily}} al giorno per la madre, che li prende in questa stima. Un giorno a tempo parziale paga la metà.",
+        "floor": "Nessun giorno paga meno dell'80% di un trentesimo dell'indice, {{minimum}}: è stato applicato il minimo.",
+        "social": "Nell'indennità sociale parentale il giorno è una parte dell'indice di sostegno sociale, {{amount}} in questa modalità, qualunque sia lo stipendio.",
+        "partTime": "I {{days}} giorni del congedo dopo il giorno 120 sono presi a tempo parziale: {{halfDays}} mezze giornate pagate metà del valore giornaliero, con l'altra metà di ogni giornata lavorata e pagata come sempre.",
+        "multiple": "{{days}} giorni del congedo vengono dalla nascita multipla: 30 giorni per ogni bambino dopo il primo, pagati al 100% e presi dalla madre in questa stima; i 2 giorni lavorativi che il padre guadagna in ciascun periodo sono contati qui come giorni consecutivi.",
+        "estimate": "Una stima per programmare. La Previdenza sociale calcola l'importo reale dalle retribuzioni registrate di ciascun genitore.",
+        "daysOverlap": "I giorni pagati dei due genitori sommano più del congedo perché i 28 + 7 giorni del padre si svolgono insieme ai primi 42 della madre."
+      },
+      "guide": {
+        "exampleTitle": "Esempio",
+        "example": "Una famiglia sceglie la modalità {{arrangement}}: {{days}} giorni di congedo. La madre riceve {{motherDaily}} al giorno in {{motherDays}} giorni pagati, {{motherTotal}} in tutto; il padre {{fatherDays}} giorni pagati per {{fatherTotal}}. La famiglia riceve {{household}} dalla Previdenza sociale, contro {{normal}} in un mese normale, e la variazione minore è {{lowestChange}} nel mese {{lowestMonth}}.",
+        "gridCaption": "I due genitori, la famiglia e il mese che cambia meno",
+        "figureDays": "I giorni pagati della madre",
+        "figureRate": "La percentuale del suo giorno",
+        "figureMotherTotal": "La sua indennità",
+        "figureFatherTotal": "L'indennità del padre",
+        "figureHouseholdTotal": "Dalla Previdenza sociale",
+        "figureNormal": "Il tuo mese normale",
+        "figureLowestChange": "La variazione mensile minore",
+        "figureLowestMonth": "Mese {{month}}",
+        "methodTitle": "Come nasce la stima",
+        "formulasLabel": "Formule",
+        "formulaDaily": "Indennità al giorno",
+        "formulaReference": "Retribuzione di riferimento mensile",
+        "formulaRate": "Percentuale della modalità",
+        "formulaHousehold": "Indennità della famiglia",
+        "methodDailyTerm": "Il giorno",
+        "methodDaily": "La retribuzione di riferimento divisa per 30 dà il giorno a cui si applica la percentuale (decreto-legge 91/2009, articolo 28: i 6 mesi più vecchi degli 8 precedenti, su 180 giorni).",
+        "methodRateTerm": "La percentuale",
+        "methodRate": "Viene dalla modalità (articolo 30): 120 giorni al 100%, 150 all'80%, 150 condivisi al 100%, 180 condivisi con 30 giorni a testa all'83%, e 180 con 60 giorni del padre al 90%. I suoi 28 + 7 giorni esclusivi pagano sempre il 100% (articolo 31).",
+        "methodDaysTerm": "Chi prende quali giorni",
+        "methodDays": "La madre prende i suoi 42 giorni dopo il parto e il padre i 28 giorni obbligatori, 7 dei quali consecutivi dal giorno della nascita, più 7 facoltativi, tutti dentro i primi 42 giorni di lei: per questo i giorni pagati dei due sommano più del congedo. Il resto, e i 30 giorni aggiunti dalla condivisione, vanno a chi li prende. I 2 giorni lavorativi che ogni bambino dopo il primo aggiunge a ciascun periodo del padre sono contati qui come giorni consecutivi, e i 30 giorni di quel bambino restano alla madre.",
+        "methodHouseholdTerm": "L'indennità della famiglia",
+        "methodHousehold": "È la somma delle righe della tabella: l'indennità di ogni mese, che già riunisce i giorni di ogni genitore alle percentuali che gli spettano.",
+        "methodChangeTerm": "La variazione",
+        "methodChange": "L'indennità del mese più lo stipendio di chi è già al lavoro (o metà nella finestra a tempo parziale), rispetto a quello che la famiglia incassa in un mese normale. Una variazione positiva significa che l'indennità paga più dello stipendio netto che sostituisce.",
+        "methodFloorTerm": "Il minimo",
+        "methodFloor": "Nessun giorno del regime generale paga meno dell'80% di un trentesimo dell'indice (articolo 38), {{minimum}} nel 2026.",
+        "methodSocialTerm": "L'altro livello",
+        "methodSocial": "Chi non ha diritto contributivo e supera la prova dei mezzi riceve l'indennità sociale parentale, una parte di un trentesimo dell'indice invece dello stipendio (articolo 57): 80% per i 120 giorni, 64% per i 150, 80% condivisi e 66% per i 180 condivisi. I 180 giorni al 90% si leggono per analogia, perché l'articolo 57 non ha una lettera per quella modalità.",
+        "methodPartTimeTerm": "Tempo parziale dopo il giorno 120",
+        "methodPartTime": "Ogni giorno del congedo dopo il giorno 120 può essere preso con lavoro a tempo parziale: ognuno diventa due mezze giornate pagate metà (articolo 30, n.º 2), e il congedo dura un giorno in più per ogni giorno così preso — nella modalità di questo esempio, {{windowDays}} giorni diventano {{halfDays}} mezze giornate.",
+        "scopeTitle": "Che cosa copre",
+        "scopeSupportedTerm": "Coperto",
+        "scopeSupportedBody": "Il congedo iniziale di 120, 150 e 180 giorni e la condivisione che ognuno richiede; i 42 giorni della madre e i 28 + 7 del padre; i 30 giorni aggiunti da ogni bambino dopo il primo; le percentuali del regime generale e gli importi dell'indennità sociale; la finestra a tempo parziale dopo il giorno 120. La tabella conta mesi di 30 giorni del congedo stesso, dal giorno 1 al 30 e così via, senza data di inizio, e un congedo che attraversa il 31 dicembre 2026 è calcolato con le regole 2026 fino in fondo. Le regole 2026, verificate il {{reviewed}}.",
+        "scopeUnsupportedTerm": "Non coperto",
+        "scopeUnsupportedBody": "L'integrazione del datore di lavoro (alcuni contratti collettivi pagano la differenza fino allo stipendio pieno), le imposte, l'aumento del 2% per chi vive nelle regioni autonome, i giorni extra per nascita prematura o ricovero, i congedi complementare e prolungato, l'adozione, l'indennità quando un genitore non può prendere il congedo, e la prova dei mezzi dell'indennità sociale. Restano fuori due modifiche: il congedo di 150 giorni al 100% senza condivisione, 180 giorni con condivisione e 210 giorni per chi cresce da solo, approvato nel 2026 per i congedi che iniziano dal 1º gennaio 2027, e la prestazione sociale unica del Decreto-Lei n.º 166/2026, che sostituisce l'indennità sociale parentale dal 31 dicembre 2026.",
+        "sourcesTitle": "Fonti",
+        "sourceGuide": "Segurança Social: Guia Prático – Subsídio Parental Inicial (ISS 3010, v1.43, 20 maggio 2026)",
+        "sourceCitizen": "gov.pt: Ter uma criança — congedo e indennità parentale (aggiornato il 4 settembre 2026)",
+        "sourceLaw": "Decreto-legge 91/2009, versione consolidata nel Diário da República: articoli 12, 13, 15, 28, 30-32, 38 e 57-59",
+        "sourceAmendment": "Decreto-legge 53/2023: la modalità al 90% dell'articolo 30, lettera e)",
+        "reviewed": "Regole e valori 2026 verificati il {{reviewed}} nella guida della Previdenza sociale, su gov.pt e nel decreto-legge 91/2009 consolidato.",
+        "formulaMonth": "Mese",
+        "formulaMonthRow": "L'indennità del mese",
+        "methodMonthlyTerm": "L'indennità del mese",
+        "methodMonthly": "L'indennità di un mese della tabella somma i giorni di ogni genitore in quei 30 giorni, ognuno alla percentuale che gli spetta: la percentuale della modalità nei giorni di congedo di lei e nei giorni condivisi di lui, il 100% nei 28 + 7 giorni esclusivi del padre e nei giorni della nascita multipla, e la metà nelle mezze giornate del tempo parziale. L'indennità della famiglia è la somma delle righe, ed è quella somma che la formula mostra.",
+        "sourceReplacement": "Decreto-Lei n.º 166/2026: la prestazione sociale unica sostituisce l'indennità sociale parentale dal 31 dicembre 2026"
+      },
+      "nextStepHeadline": "Metti i mesi del congedo nel budget",
+      "nextStepDescription": "WonderMoney mostra quanto spendi, quanto risparmi e per quanto tempo i risparmi coprono un mese con meno reddito.",
+      "nextStepCta": "Programmare il congedo nel budget"
+    },
+    "porta65": {
+      "title": "Simulatore Porta 65 Jovem",
+      "shortName": "Porta 65 Jovem",
+      "description": "Scopri quali condizioni del Porta 65 Jovem rispetta il tuo nucleo, quanta sovvenzione mensile puoi ricevere e quanto ti resta da pagare d’affitto.",
+      "pageTitle": "Simulatore Porta 65 Jovem 2026",
+      "pageDescription": "Stima il sostegno all’affitto del Porta 65 Jovem: le condizioni, il tasso di sforzo, la rendita di riferimento del comune e l’affitto che ti resta.",
+      "subtitle": "Indica l’età, il nucleo, il reddito, il comune e l’affitto che pensi di pagare. Vedi condizione per condizione cosa rispetti, il sostegno indicativo e quanto resta a carico tuo.",
+      "years": "anni",
+      "fields": {
+        "applicantAge": "La tua età",
+        "monthlyIncome": "Reddito lordo mensile del nucleo",
+        "municipality": "Comune",
+        "referenceRent": "Rendita di riferimento del comune",
+        "typology": "Tipologia della casa",
+        "rent": "Affitto mensile"
+      },
+      "help": {
+        "applicantAge": "L’età il primo giorno del mese in cui presenti la domanda (articolo 7, comma 6, della Portaria n.º 277-A/2010).",
+        "household": "Contano solo i giovani richiedenti (dai 18 ai 35 anni, e in una coppia uno fino ai 37) e i loro familiari a carico : figli, figliastri e fratelli senza reddito. Non includere altre persone che vivono con te.",
+        "monthlyIncome": "La somma dei redditi lordi delle categorie A e B di tutti i membri, al mese. Per le prestazioni di servizi con ricevuta conta il 70 % di quel valore.",
+        "municipality": "Il comune della casa che vuoi affittare. La tabella ufficiale del {{year}} ({{act}}) copre tutti i 308 comuni, per tipologia.",
+        "referenceRent": "La rendita di riferimento della tua tipologia nel tuo comune. Se la domanda è stata decisa con la tabella precedente a settembre 2026, inserisci quel valore.",
+        "typology": "La T della casa. Un nucleo di questa dimensione ammette fino alla {{maxTypology}}.",
+        "rent": "L’affitto che pensi di pagare, senza spese e senza condominio."
+      },
+      "household": {
+        "title": "Nucleo",
+        "person": "Età della persona {{index}}",
+        "remove": "Rimuovi la persona {{index}}",
+        "removeLabel": "Rimuovi",
+        "add": "Aggiungi persona",
+        "roleCandidate": "Conta come giovane richiedente.",
+        "roleDependent": "Conta come familiare a carico.",
+        "roleOther": "Non entra nel nucleo giovane del programma."
+      },
+      "municipalities": {
+        "manual": "Altro comune",
+        "manualOption": "Altro comune (inserisco la rendita di riferimento)"
+      },
+      "typologies": {
+        "t0": "T0",
+        "t1": "T1",
+        "t2": "T2",
+        "t3": "T3",
+        "t4": "T4",
+        "t5": "T5",
+        "t6": "T6"
+      },
+      "bands": {
+        "1": "1ª fascia",
+        "2": "2ª fascia",
+        "3": "3ª fascia"
+      },
+      "errors": {
+        "required": "Inserisci un numero valido.",
+        "rentRequired": "Inserisci l’affitto che pensi di pagare.",
+        "negative": "Inserisci un numero positivo.",
+        "tooSmall": "Inserisci un valore valido per questo campo.",
+        "tooLarge": "Inserisci un valore fino a {{max}}.",
+        "unknown": "Scegli un’opzione dell’elenco.",
+        "summary": "Controlla i campi segnalati per vedere la stima."
+      },
+      "conditions": {
+        "title": "Le condizioni del programma",
+        "note": "Le condizioni richieste dal programma sono qui, una per una. Quelle da confermare non entrano nella stima : la domanda deve dimostrarle.",
+        "age": {
+          "label": "Età tra 18 e 35 anni",
+          "met": "Rispettata. Il programma sostiene i giovani dai {{minAge}} ai {{maxAge}} anni, e in una coppia un membro può avere fino a {{coupleMaxAge}} anni.",
+          "unmet": "Non rispettata. Possono presentare domanda solo i giovani dai {{minAge}} ai {{maxAge}} anni, e in una coppia uno fino a {{coupleMaxAge}} anni (articolo 4 del Decreto-Lei n.º 308/2007)."
+        },
+        "typology": {
+          "label": "Tipologia adatta al nucleo",
+          "met": "Rispettata. Una casa {{typology}} è adatta a un nucleo di {{members}} persone.",
+          "unmet": "Non rispettata. Per {{members}} persone la tipologia arriva solo alla {{maxTypology}} (Quadro III della Portaria n.º 277-A/2010)."
+        },
+        "effortRate": {
+          "label": "Affitto entro il 60 % del reddito",
+          "met": "Rispettata. L’affitto di {{rent}} è il {{effortRate}} del reddito di {{income}}; il limite è il {{effortLimit}}, cioè {{effortLimitAmount}}.",
+          "unmet": "Non rispettata. Un affitto di {{rent}} pesa per il {{effortRate}} del reddito di {{income}}; il massimo è il {{effortLimit}}, cioè {{effortLimitAmount}} (articolo 7, comma 1, lettera e))."
+        },
+        "incomeRmmg": {
+          "label": "Reddito corretto entro {{rmmgMultiple}} salari minimi",
+          "met": "Rispettata. Il reddito corretto è {{correctedIncome}} e il limite è {{incomeRmmgLimit}} ({{rmmgMultiple}} volte il salario minimo di {{rmmg}}).",
+          "unmet": "Non rispettata. Il reddito corretto è {{correctedIncome}}, sopra il limite di {{incomeRmmgLimit}} ({{rmmgMultiple}} volte il salario minimo di {{rmmg}}, articolo 7, comma 1, lettera f))."
+        },
+        "incomeReference": {
+          "label": "Reddito entro {{referenceMultiple}} rendite di riferimento",
+          "met": "Rispettata. Il reddito di {{income}} resta sotto il limite di {{incomeReferenceLimit}}, quattro volte la rendita di riferimento.",
+          "unmet": "Non rispettata. Il reddito di {{income}} supera il limite di {{incomeReferenceLimit}}, quattro volte la rendita di riferimento (articolo 7, comma 1, lettera d))."
+        },
+        "rentReference": {
+          "label": "Affitto entro la rendita di riferimento",
+          "met": "Rispettata. Un affitto di {{rent}} sta nella rendita di riferimento di {{referenceRent}}.",
+          "warning": "Sopra il riferimento. Il sostegno si calcola su {{referenceRent}}, non sui {{rent}} dell’affitto."
+        },
+        "otherHome": {
+          "label": "Nessuno è proprietario o affittuario di un’altra casa",
+          "check": "Da confermare nella domanda : nessun membro può essere proprietario o affittuario di un’altra casa per abitazione (articolo 7, comma 1, lettera b))."
+        },
+        "landlord": {
+          "label": "Nessuno è parente del locatore",
+          "check": "Da confermare : nessun membro può essere parente o affine del locatore, in linea retta o collaterale (articolo 7, comma 1, lettera c))."
+        }
+      },
+      "result": {
+        "subsidy": "Sostegno mensile stimato",
+        "subsidyNone": "Nessun sostegno con questi dati",
+        "outOfPocket": "Affitto che ti resta",
+        "subsidyBase": "Base del calcolo (la minore tra l’affitto e il riferimento)",
+        "referenceRent": "Rendita di riferimento ({{typology}})",
+        "referenceRentShort": "Rendita di riferimento",
+        "percentageLabel": "Percentuale di sostegno",
+        "effortRate": "Tasso di sforzo",
+        "correctedIncome": "Reddito mensile corretto",
+        "score": "Punteggio stimato",
+        "band": "Fascia e percentuale",
+        "tableNote": "Rendita di riferimento di {{municipality}} ({{typology}}): {{referenceRent}}. È il limite massimo della {{act}} per il {{year}}, letto il {{date}}.",
+        "manualNote": "La rendita di riferimento che hai inserito : {{referenceRent}}. Non viene dalla tabella ufficiale, che copre i 308 comuni per tipologia.",
+        "periodNote": "{{percentage}} è la percentuale della {{band}} nei primi {{monthsPerApplication}} mesi di sostegno ; il programma paga fino a {{maxMonths}} mesi, con la percentuale che scende ogni 12.",
+        "coverage": "Stima indicativa. La rendita di riferimento è il limite massimo che la {{act}} fissa per ogni comune e tipologia nel {{year}}; da settembre 2026 ha sostituito la tabella precedente del Programa de Apoio ao Arrendamento, che il Portal da Habitação pubblica ancora con valori più bassi e che puoi inserire a mano. L’IHRU decide la domanda, il punteggio e l’assegnazione, per ordine di reddito e nucleo e entro il bilancio dell’anno. Non copre le liste d’attesa, le condizioni del locatore, le maggiorazioni per le aree storiche, l’interno o le famiglie monoparentali, lo 0,25 per persona con disabilità nella scala di equivalenza e il rinnovo annuale. Non è una garanzia di sostegno."
+      },
+      "guide": {
+        "exampleTitle": "Esempio pratico",
+        "example": "Una coppia di {{applicantAge}} e {{partnerAge}} anni con un figlio di {{childAge}} anni, {{members}} persone, guadagna {{income}} al mese e vuole affittare un {{typology}} nel comune di {{municipality}} per {{rent}}. La rendita di riferimento è {{referenceRent}}, il tasso di sforzo è {{effortRate}} e il reddito corretto {{correctedIncome}}. Il punteggio arriva a {{score}} punti, che danno la {{band}} e il {{percentage}} : il sostegno è {{subsidy}} al mese e l’affitto resta a {{outOfPocket}}.",
+        "flowCaption": "Il sostegno è la percentuale applicata alla minore delle due rendite.",
+        "breakdownCaption": "Lo sforzo, il punteggio e quanto resta a carico tuo.",
+        "methodTitle": "Come si calcola",
+        "formulasLabel": "Formule",
+        "terms": {
+          "base": "Base del calcolo",
+          "percentage": "Percentuale di sostegno",
+          "band": "Fascia",
+          "household": "Nucleo",
+          "effortRate": "Tasso di sforzo",
+          "income": "Reddito mensile",
+          "rent": "Affitto",
+          "scale": "Scala di equivalenza",
+          "typology": "Tipologia"
+        },
+        "method": {
+          "base": "Il programma applica la percentuale alla minore delle due rendite : quella che pagherai e la rendita massima di riferimento del comune per la tipologia. Se il tuo affitto è più alto, il sostegno non cresce con lui.",
+          "percentage": "La percentuale viene dal Quadro I della Portaria n.º 277-A/2010 : 50 %, 40 % o 30 % per i primi 12 mesi, secondo la fascia in cui cade il punteggio della domanda.",
+          "band": "Il punteggio del Quadro V somma quattro criteri, fino a 240 punti : il nucleo (fino a 90), il tasso di sforzo (fino a 90), il reddito (fino a 30) e l’affitto (fino a 30). Da 120 punti in su è la 1ª fascia, da 90 a 120 la 2ª e sotto 90 la 3ª.",
+          "household": "La somma del nucleo è 1 per il primo giovane richiedente, 0,7 per ogni altro richiedente e 0,25 per ogni familiare a carico, più 0,25 per un nucleo monoparentale. Ogni punto vale 30 punti di punteggio, fino a 90. Nell’esempio, {{members}} persone danno {{householdPoints}} punti.",
+          "effortRate": "Il tasso di sforzo è l’affitto sul reddito lordo mensile, senza correzione, e il limite è il 60 % : sopra, la domanda non passa. Il criterio B vale la proporzione tra il tuo tasso e quel limite, fino a 90 punti ; nell’esempio, {{effortRate}} dà {{effortPoints}} punti.",
+          "income": "Il reddito mensile corretto non può superare quattro volte il salario minimo di {{rmmg}}, cioè {{incomeRmmgLimit}}, né quattro volte la rendita di riferimento sul reddito non corretto, {{incomeReferenceLimit}}: è così che lo scrive l’articolo 7, comma 1, lettera d), anche se le domande frequenti del programma applicano la correzione a entrambi i limiti. Con un nucleo di più di una persona le due letture danno risultati diversi. Il criterio C dà 30 punti sotto 2,5 rendite di riferimento, 20 tra 2,5 e 3,5 e 10 oltre.",
+          "rent": "Il criterio D confronta l’affitto con la rendita di riferimento : fino al 50 % vale 30 punti ; sopra, ogni punto percentuale ne toglie, e dal 100 % non vale nessun punto.",
+          "scale": "La scala di equivalenza pesa 1 per il primo adulto, 0,7 per ogni altro adulto e 0,25 per ogni familiare a carico (articolo 5, comma 3, del Decreto-Lei n.º 308/2007). Non include lo 0,25 per persona con disabilità, che questo simulatore non chiede, né lo 0,25 della monoparentalità, che è del punteggio. Nell’esempio, {{income}} diviso per {{scale}} dà {{correctedIncome}}.",
+          "typology": "La tipologia ammessa dipende dalla dimensione del nucleo (Quadro III): fino a due persone T2; tre T3; quattro T4; cinque T5; sei o più T6. La tabella stampa da T0 a T5 e, per ogni camera oltre la quinta, il proprio incremento, che dà il T6. Nell’esempio, {{members}} persone ammettono fino alla {{maxTypology}}."
+        },
+        "bandsTitle": "Percentuali di sostegno",
+        "bandsNote": "Quadro I della Portaria n.º 277-A/2010, con l’ultima colonna estesa ai {{maxMonths}} mesi che il Decreto-Lei n.º 308/2007 consente. La percentuale scende ogni 12 mesi di sostegno.",
+        "bandColumn": "Fascia",
+        "pointsColumn": "Punti (minimo)",
+        "firstPeriod": "Fino a 12 pagamenti",
+        "secondPeriod": "Da 13 a 24",
+        "thirdPeriod": "Da 25 a 60",
+        "labels": {
+          "effortRate": "Tasso di sforzo",
+          "correctedIncome": "Reddito corretto",
+          "scale": "Scala",
+          "householdCriterion": "Nucleo",
+          "effortCriterion": "Tasso di sforzo",
+          "incomeCriterion": "Reddito",
+          "rentCriterion": "Affitto"
+        },
+        "scopeTitle": "Cosa copre la stima",
+        "scopeSupportedTerm": "Coperto",
+        "scopeSupportedBody": "Le condizioni di accesso che dipendono dai dati che inserisci (età, nucleo, reddito, comune, tipologia e affitto), il punteggio dei quattro criteri del Quadro V e la percentuale del Quadro I per i primi 12 mesi, sulla rendita di riferimento della {{act}}.",
+        "scopeUnsupportedTerm": "Fuori dalla stima",
+        "scopeUnsupportedBody": "L’ordine con cui le domande vengono approvate e la lista d’attesa, che dipendono dal reddito, dal nucleo e dal bilancio dell’anno ; le condizioni del locatore e del contratto ; le maggiorazioni del 20 % nelle aree storiche o di riqualificazione urbana, del 10 % nell’interno e del 15 % o 20 % per i familiari a carico, con il 10 % o 5 % in più per le famiglie monoparentali ; i limiti più favorevoli del Quadro II per NUTS III ; il rinnovo annuale e le domande successive. Non è una garanzia di sostegno né una consulenza legale.",
+        "sourcesTitle": "Fonti",
+        "sourceDecree": "Decreto-Lei n.º 308/2007, nella versione del Decreto-Lei n.º 42/2024 : condizioni, reddito e sostegno",
+        "sourcePortaria": "Portaria n.º 277-A/2010, consolidata : Quadri I, III e V",
+        "sourcePortariaPdf": "Portaria n.º 277-A/2010, sul Portal da Habitação : la tabella dei punteggi",
+        "sourceRsaa": "Decreto-Lei n.º 97/2026: il RSAA e il nuovo riferimento dei limiti di rendita (articolo 14)",
+        "sourceReferenceRents": "Portaria n.º 454/2026/1 del 13 ottobre: la rendita massima per comune e tipologia del {{year}}",
+        "sourceReferenceRentsEarlier": "Portal da Habitação: la tabella del {{year}} del regime precedente, in vigore fino a ottobre 2026",
+        "sourceRmmg": "Portal da Habitação : salario minimo del {{year}}",
+        "sourceProgramme": "Portal da Habitação : domande frequenti del Porta 65 Jovem",
+        "reviewed": "Regole, tabella e limiti rivisti il {{reviewed}}."
+      },
+      "nextStepHeadline": "Dal sostegno al budget del mese",
+      "nextStepDescription": "Porta l’affitto che ti resta nel budget familiare di WonderMoney e vedi quanto avanza dopo tutto.",
+      "nextStepCta": "Apri il budget familiare"
+    },
+    "nextSteps": {
+      "title": "Prossimi passi",
+      "copy": "Copia prossimi passi",
+      "copied": "Copiato",
+      "copyFailed": "Impossibile copiare",
+      "print": "Stampa",
+      "items": {
+        "netSalaryToIrs": "Verifica come questa ritenuta si regola nel simulatore IRS annuale",
+        "netSalaryToBudget": "Porta il tuo stipendio netto mensile nel bilancio familiare",
+        "payslipToIrsGuide": "Leggi la guida: dalla busta paga alla dichiarazione IRS annuale",
+        "withholdingToNetSalary": "Calcola lo stipendio netto completo con previdenza e buono pasto",
+        "withholdingToIrs": "Stima il rimborso o il saldo IRS annuale da versare",
+        "irsToBudget": "Inserisci il rimborso o l’imposta dovuta nel tuo bilancio familiare",
+        "irsToSavingsGoal": "Trasforma il rimborso o la riserva fiscale in un obiettivo di risparmio",
+        "allowanceToNetSalary": "Confronta con il tuo stipendio netto mensile abituale",
+        "allowanceToIrs": "Verifica l’effetto delle mensilità aggiuntive sull’IRS annuale",
+        "allowanceToBudget": "Pianifica come usare la mensilità aggiuntiva nel bilancio familiare",
+        "budgetToEmergencyFund": "Calcola il fondo di emergenza a partire da queste spese mensili",
+        "budgetToSavingsGoal": "Trasforma il margine mensile in un obiettivo di risparmio",
+        "monthlyBudgetGuide": "Leggi la guida: come costruire un budget mensile che funziona",
+        "rentUpdateToBudget": "Verifica come il nuovo affitto rientra nel tuo bilancio familiare",
+        "rentUpdateToPorta65": "Verifica se Porta 65 Jovem aiuta a coprire parte dell’affitto",
+        "rentUpdateToBuyVsRent": "Confronta questo affitto con l’acquisto di una casa",
+        "porta65ToBudget": "Porta l’affitto a tuo carico nel bilancio familiare",
+        "porta65ToRentUpdate": "Simula il prossimo aggiornamento annuale dell’affitto",
+        "porta65ToSavingsGoal": "Destina il risparmio mensile del contributo a un obiettivo di risparmio",
+        "buyVsRentToBudget": "Verifica il costo mensile della casa nel tuo bilancio familiare",
+        "buyVsRentToPurchaseTaxes": "Calcola IMT, imposta di bollo e liquidità totale al rogito",
+        "buyVsRentToMortgage": "Consulta la rata mensile del mutuo e il piano di ammortamento",
+        "purchaseTaxesToMortgage": "Simula la rata mensile del mutuo e il piano di ammortamento",
+        "cashToBuyGuide": "Leggi la guida voce per voce sulla liquidità necessaria al rogito",
+        "borrowingToPurchaseTaxes": "Calcola IMT, imposte e costi esatti del rogito",
+        "borrowingToSavingsGoal": "Pianifica quanto tempo serve per risparmiare anticipo e spese",
+        "mortgageToPurchaseTaxes": "Aggiungi IMT, imposta di bollo e costi di rogito all’anticipo",
+        "mortgageToSavingsGoal": "Imposta un obiettivo di risparmio per anticipo e spese di acquisto",
+        "mortgageToBudget": "Verifica come questa rata mensile rientra nel bilancio familiare",
+        "youthToPurchaseTaxes": "Controlla i costi completi di rogito con l’esenzione giovani IMT",
+        "youthToMortgage": "Apri il calcolatore mutuo per il piano completo anno per anno",
+        "youthToSavingsGoal": "Imposta un obiettivo di risparmio per i costi residui di acquisto",
+        "euriborToRateRevision": "Verifica l’impatto della prossima revisione del tasso sulla rata",
+        "euriborToBudget": "Verifica come la rata rivista rientra nel tuo bilancio familiare",
+        "euriborToMortgage": "Consulta il piano completo di ammortamento del mutuo",
+        "rateRevisionToBudget": "Adatta il bilancio familiare alla rata aggiornata",
+        "rateRevisionToDti": "Verifica il tuo rapporto rata-reddito aggiornato",
+        "rateRevisionToTransfer": "Verifica se surrogare il mutuo riduce la rata mensile",
+        "savingsGoalToBudget": "Trova spazio per il versamento mensile nel tuo bilancio familiare",
+        "toSavingsGuide": "Confronta dove tenere i tuoi risparmi in Portogallo",
+        "savingsGoalToCertificates": "Simula il rendimento dei Certificati di Risparmio su questo orizzonte",
+        "emergencyFundToBudget": "Rivedi le spese mensili essenziali nel bilancio familiare",
+        "emergencyFundGuide": "Leggi la guida al fondo di emergenza: quanto accantonare e dove",
+        "dtiToBorrowingCapacity": "Scopri quanto puoi finanziare entro il tuo limite di sostenibilità",
+        "dtiToBudget": "Inserisci le rate mensili dei prestiti nel tuo bilancio familiare",
+        "debtPayoffGuide": "Leggi la guida: un sistema semplice per estinguere i debiti",
+        "electricityToBudget": "Porta la bolletta elettrica aggiornata nel tuo bilancio familiare",
+        "electricityToIndex": "Confronta con l’andamento dei prezzi dell’elettricità in Portogallo",
+        "electricityToEmergencyFund": "Verifica come bollette più basse riducono il fondo di emergenza"
+      }
+    },
+    "irsJovem": {
+      "enabled": "Confrontare IRS Jovem",
+      "age": "Età al 31 dicembre",
+      "ageHelp": "Età alla fine del 2026, anno dei redditi.",
+      "year": "Anno di percezione dei redditi",
+      "yearOption": "Anno {{year}} · {{rate}}% esente",
+      "yearHelp": "Conta gli anni con redditi A o B, anche prima del 2025. Escludi gli anni come persona a carico, senza redditi A/B o con esonero dalla dichiarazione. Una pausa non azzera il conteggio.",
+      "conditions": "Soddisfo le altre condizioni di accesso",
+      "conditionsHelp": "Non sono a carico, la mia situazione tributaria è regolare, non ho mai beneficiato di RNH o IFICI e non ho scelto il regime degli ex residenti (art. 12.º-A).",
+      "error": "Conferma le condizioni e indica un’età fino a 35 anni e un anno di redditi da 1 a 10.",
+      "without": "Senza IRS Jovem",
+      "with": "Con IRS Jovem",
+      "difference": "Differenza (con − senza)",
+      "exempt": "Reddito esente con IRS Jovem",
+      "progression": "Reddito per determinare l’aliquota",
+      "annualTitle": "Confronto IRS annuale",
+      "annualJointTitle": "IRS annuale · dichiarazione congiunta",
+      "annualSeparateTitle": "IRS annuale · dichiarazioni separate",
+      "payrollTitle": "Confronto della ritenuta mensile",
+      "annualNote": "La ritenuta effettiva resta uguale nei due scenari. Una differenza negativa riduce l’imposta annua; il rimborso dipende anche dalle ritenute. Scegli IRS Jovem nella dichiarazione annuale.",
+      "payrollNote": "Una differenza negativa significa meno ritenute e più netto, con gli stessi contributi sociali. Chiedi al datore di applicare IRS Jovem indicando l’anno dei redditi. È un acconto, non il risparmio fiscale annuo.",
+      "guideTitle": "IRS Jovem nel 2026",
+      "eligibility": "Fino a 35 anni al 31 dicembre e nei primi dieci anni di reddito conteggiati: esenzione del 100% nell’anno 1, 75% negli anni 2–4, 50% negli anni 5–7 e 25% negli anni 8–10. L’esenzione stessa è limitata a {{cap}} per persona nel 2026 (55 × IAS). La prima scelta non azzera il conteggio.",
+      "annualMethod": "Liquidazione annuale: il reddito esente determina comunque l’aliquota media (artt. 12.º-B e 22.º). Sottrai la deduzione specifica di categoria A dalla quota non esente, fino al suo importo. Applica l’aliquota del reddito imponibile più esente solo all’imponibile, poi le detrazioni d’imposta. Nella dichiarazione congiunta includi entrambi prima del divisore due. Ambito: residenti nel Portogallo continentale con sola categoria A, redditi 2026 dichiarati nel 2027.",
+      "payrollMethod": "Busta paga: determina l’aliquota effettiva sulla retribuzione totale, arrotondata a due decimali percentuali, poi applicala alla quota non esente. L’esenzione per retribuzione intera è limitata a {{monthlyCap}} (55 × IAS ÷ 14); la ritenuta finale si arrotonda all’euro inferiore. Le indennità di ferie e Natale sono tassate separatamente, anche proporzionalmente in dodicesimi. Ambito: stipendio regolare di categoria A da un datore nel 2026, con le tabelle della regione scelta; esclusi pagamenti irregolari, più datori e l’adeguamento eccezionale di novembre.",
+      "annualExample": "Esempio: 25 anni, anno 5 di redditi, {{gross}} lordi e {{ss}} di contributi sociali, senza persone a carico né detrazioni d’imposta. Esente: {{exempt}}; deduzione specifica: {{specific}}; imponibile: {{taxable}}. L’aliquota si determina su {{progression}}. IRS annuo: {{young}}, contro {{standard}} senza IRS Jovem.",
+      "payrollExample": "Esempio: 25 anni, anno 2 di redditi, single senza persone a carico, Portogallo continentale, {{gross}} lordi × 14 e nessun buono pasto. Ritenuta mensile normale: {{standard}}. L’aliquota effettiva del {{rate}} si applica a {{taxable}} dopo l’esenzione del 75%: ritenuta IRS Jovem di {{young}} dopo arrotondamento per difetto; netto {{net}}. Contributi invariati: {{ss}}.",
+      "reviewed": "Regole verificate il {{date}}. Fonti: CIRS, istruzioni sulle ritenute e opuscolo IRS Jovem dell’AT, e decreto IAS 2026.",
+      "appLink": "Pianificare la differenza in WonderMoney"
+    },
+    "cryptoTax": {
+      "title": "Imposta sulle plusvalenze crypto in Portogallo",
+      "subtitle": "Stima l’IRS 2026 sulle vendite in euro, con spese ed esclusione a 365 giorni.",
+      "pageTitle": "Calcolatore imposte sulle crypto in Portogallo 2026",
+      "pageDescription": "Stima l’IRS del 28% sulle vendite di crypto in Portogallo nel 2026. Separa lotti FIFO imponibili ed esclusi, deduci le spese e consulta un esempio.",
+      "nextStepHeadline": "Prevedi l’imposta nel tuo budget",
+      "nextStepDescription": "Usa la stima per pianificare una riserva fiscale su WonderMoney insieme alle altre spese familiari.",
+      "nextStepCta": "Pianifica il mio budget nell’app",
+      "scope": "Per residenti fiscali nel Portogallo continentale che vendono criptoattività fungibili personali, diverse dai titoli, acquistate direttamente in EUR e vendute in cambio di EUR. Stima autonoma al 28% per redditi 2026; non è una dichiarazione fiscale.",
+      "sales": "I tuoi lotti FIFO venduti",
+      "year": "Anno dei redditi: 2026",
+      "lot": "Lotto {{number}}",
+      "add": "Aggiungi lotto FIFO",
+      "remove": "Rimuovi lotto",
+      "fields": {
+        "kind": "Tipo di cessione",
+        "acquired": "Data di acquisto",
+        "disposed": "Data di vendita",
+        "acquisition": "Costo di acquisto senza spese",
+        "proceeds": "Ricavo lordo di vendita",
+        "purchaseFees": "Spese necessarie di acquisto",
+        "saleFees": "Spese necessarie di vendita"
+      },
+      "kinds": {
+        "cash": "Vendita in cambio di EUR — supportata",
+        "swap": "Scambio tra crypto — non supportato",
+        "payment": "Pagamento di beni o servizi — non supportato",
+        "nft": "NFT / attività non fungibile — non supportato",
+        "security": "Token che costituisce un titolo — non supportato",
+        "reward": "Staking, mining, airdrop o ricompensa — non supportato",
+        "business": "Attività d’impresa / professionale — non supportata",
+        "gift": "Donazione o eredità — non supportata",
+        "transfer": "Trasferimento tra portafogli propri — non supportato",
+        "exit": "Perdita della residenza fiscale portoghese — non supportata"
+      },
+      "confirm": {
+        "resident": "Ho la residenza fiscale nel Portogallo continentale, nel regime ordinario IRS.",
+        "eligibleJurisdictions": "Tutte le controparti risiedono nell’UE/SEE o in una giurisdizione con convenzione fiscale o accordo di scambio di informazioni fiscali con il Portogallo, senza regimi fiscali privilegiati.",
+        "fifoConfirmed": "Ho assegnato prima gli acquisti più vecchi (FIFO), separatamente per fornitore, e suddiviso le vendite tra lotti di acquisto."
+      },
+      "fifoHelp": "Inserisci gli importi solo per la quantità venduta di ciascun lotto. Ripartisci proporzionalmente ricavo lordo e spese necessarie; per una vendita parziale non usare il costo dell’intero acquisto. Nessuna assegnazione FIFO automatica o importazione di portafogli.",
+      "feesHelp": "Solo spese necessarie di acquisto/vendita effettivamente pagate e documentate. Inserisci costo e ricavo lordo prima delle spese per dedurle una sola volta. Custodia, abbonamenti e commissioni pagate in token sono esclusi.",
+      "blocked": "Nessuna stima: correggi i campi o rimuovi le operazioni non supportate. Un’operazione non supportata non è un’operazione esente.",
+      "errors": {
+        "unsupported": "Questa cessione è fuori dall’ambito supportato.",
+        "scope": "Conferma questa condizione per usare la stima; altrimenti lo strumento non può valutare il tuo caso.",
+        "date": "Inserisci una data valida dal 2009 in poi.",
+        "order": "L’acquisto deve precedere la vendita o avvenire lo stesso giorno.",
+        "year": "Sono supportate solo le vendite dell’anno dei redditi 2026.",
+        "amount": "Inserisci un importo finito tra 0 € e 100.000.000 €.",
+        "empty": "Aggiungi almeno una vendita."
+      },
+      "result": {
+        "title": "Stima annuale 2026",
+        "tax": "IRS stimato al 28%",
+        "balance": "Saldo incluso nella tassazione",
+        "taxable": "Saldo positivo imponibile",
+        "excludedGains": "Guadagni esclusi (365+ giorni)",
+        "excludedLosses": "Perdite escluse (365+ giorni)",
+        "fees": "Spese di acquisto e vendita",
+        "table": "Trattamento per lotto FIFO",
+        "days": "Giorni di detenzione",
+        "gain": "Guadagno / perdita netta",
+        "treatment": "Trattamento",
+        "included": "Incluso",
+        "excluded": "Escluso",
+        "note": "28% × il saldo positivo incluso. Le perdite escluse non compensano guadagni imponibili. Senza aggregazione opzionale, altri guadagni/perdite di categoria G, perdite precedenti, regimi speciali o credito per imposte estere. Non è il tuo IRS definitivo.",
+        "loss": "Un saldo negativo non genera imposta in questa stima. Non si calcolano rimborsi né riporti automatici delle perdite."
+      },
+      "guide": {
+        "exampleTitle": "Esempio di calcolo",
+        "example": "Tre lotti FIFO venduti nel 2026: un acquisto di 5.000 € venduto per 6.500 € dopo 151 giorni, con 20 € di spese di acquisto e 30 € di vendita, genera {{gain}}. Un secondo lotto di breve durata perde {{loss}}. Un terzo, detenuto esattamente 365 giorni, guadagna {{excluded}} ed è escluso. Il saldo annuale incluso è {{balance}}, con imposta di {{tax}} al 28%.",
+        "methodTitle": "Come leggere la stima",
+        "holding": "365 giorni di calendario",
+        "holdingText": "Sono esclusi guadagni e perdite dei lotti idonei detenuti almeno 365 giorni. Gli acquisti precedenti, anche prima del 2023, contano. Usa date reali, senza arrotondare gli anni.",
+        "basis": "Costo di acquisto e spese",
+        "basisText": "Usa il costo documentato in EUR del lotto FIFO venduto. Risultato: ricavo lordo meno costo di acquisto meno spese necessarie di acquisto e vendita. Conserva i documenti; lo strumento non verifica la deducibilità.",
+        "taxYear": "L’anno della cessione",
+        "taxYearText": "La data di vendita determina l’anno dei redditi. In questo saldo rientrano solo le vendite dal 1° gennaio al 31 dicembre 2026; la dichiarazione si presenta l’anno successivo. Le date fuori dal 2026 sono bloccate per non compensare anni diversi.",
+        "limitsTitle": "Casi supportati e limiti",
+        "limitsText": "Solo le vendite in cambio di EUR descritte sopra. Gli scambi possono rinviare la tassazione con trasferimento del costo secondo l’articolo 10(23) del CIRS; non si ricostruiscono catene di scambi. Pagamenti, donazioni, trasferimenti, NFT, titoli, ricompense, impresa e imposta di uscita richiedono un trattamento separato. Eccezioni di residenza, controparti e giurisdizioni privilegiate richiedono una verifica individuale. L’esclusione non elimina gli obblighi dichiarativi.",
+        "sourcesTitle": "Regole ufficiali e date di applicazione",
+        "reviewed": "Regole per i redditi 2026, verificate il {{reviewed}}. Il regime è iniziato il 1° gennaio 2023 (legge 24-D/2022, incluso l’articolo 220); il decreto-legge 97/2026 ha rinumerato l’articolo 10. L’attuale comma 24 mantiene vecchi rinvii; le eccezioni di giurisdizione sono fuori da questa stima.",
+        "sourceGains": "CIRS, articolo 10 — ambito, momento, 365 giorni e scambi",
+        "sourceBalance": "CIRS, articolo 43 — saldo annuale e FIFO per fornitore",
+        "sourceProceeds": "CIRS, articolo 44 — ricavo di cessione",
+        "sourceFees": "CIRS, articolo 51 — spese necessarie",
+        "sourceRate": "CIRS, articolo 72 — 28% e aggregazione opzionale",
+        "sourceCommencement": "Legge 24-D/2022 — decorrenza e detenzione prima del 2023"
+      },
+      "description": "Stima l’IRS 2026 sulle vendite in euro, con spese ed esclusione a 365 giorni.",
+      "shortName": "Imposte sulle crypto"
+    },
+    "treasuryBonds": {
+      "title": "Rendimento dei titoli di Stato portoghesi",
+      "shortName": "Titoli di Stato",
+      "description": "Confronta acquisto, cedole e rendimento netto di due OT portoghesi mantenute fino a scadenza.",
+      "pageTitle": "Calcolatore rendimento netto OT portoghesi | WonderMoney",
+      "pageDescription": "Stima cedole datate, rateo, commissioni e rendimento netto annualizzato delle OT in scadenza a giugno 2029 o 2035.",
+      "subtitle": "Scopri quanto paghi oggi, quanto rende ogni cedola e cosa ricevi a scadenza.",
+      "nextStepHeadline": "Integra l’investimento nel tuo piano",
+      "nextStepDescription": "Usa WonderMoney per esaminare il portafoglio e registrare i movimenti dei conti. Questa stima non importa un’operazione.",
+      "nextStepCta": "Iniziare a pianificare il portafoglio",
+      "assumption": "Mantenimento fino a scadenza con rimborso integrale alla pari. Prezzi e costi sono tue ipotesi, non offerte di mercato.",
+      "taxScope": "Al netto di ritenute sulle cedole, costi inseriti e riserva fiscale al rimborso. Una riserva zero non implica esenzione.",
+      "unavailable": "Fuori dall’intervallo visualizzabile",
+      "fields": {
+        "issue": "Emissione OT",
+        "settlement": "Data di regolamento",
+        "nominal": "Valore nominale",
+        "price": "Prezzo secco per 100 €",
+        "purchaseFee": "Commissione di acquisto",
+        "couponFee": "Costo per cedola",
+        "redemptionFee": "Commissione di rimborso",
+        "couponTaxRate": "Ritenuta sulla cedola (%)",
+        "redemptionTax": "Riserva fiscale al rimborso",
+        "couponFeeHelp": "Costo totale a ogni data di cedola. Includi la custodia solo se addebitata in tali date; altri calendari sono esclusi.",
+        "redemptionTaxHelp": "Inserisci l’imposta aggiuntiva prevista al rimborso, confermata con intermediario o consulente fiscale. Zero è solo un’ipotesi."
+      },
+      "result": {
+        "yield": "Rendimento annualizzato netto dei flussi",
+        "purchase": "Costo di acquisto senza rateo",
+        "accrued": "Rateo pagato",
+        "initialOutlay": "Esborso iniziale con commissione",
+        "grossCoupons": "Cedole lorde totali",
+        "totalTax": "Imposta cedole + riserva",
+        "totalFees": "Commissioni totali",
+        "maturityCash": "Importo netto a scadenza",
+        "profit": "Utile netto del periodo"
+      },
+      "table": {
+        "title": "Flussi datati (EUR)",
+        "date": "Data di pagamento",
+        "grossCoupon": "Cedola lorda",
+        "tax": "Imposta / riserva",
+        "fees": "Costi",
+        "principal": "Capitale",
+        "net": "Importo netto"
+      },
+      "errors": {
+        "amount": "Inserisci un importo finito tra 0 e 1.000.000; nominale e prezzo devono essere positivi.",
+        "rate": "Inserisci un’aliquota tra 0% e 100%.",
+        "date": "Usa una data valida dal 2026-06-15 e prima della scadenza, fuori dall’intervallo tra diritto alla cedola rinviata e pagamento.",
+        "issue": "Scegli un’emissione supportata.",
+        "fee": "Costi e riserva devono lasciare cedole non negative e un pagamento finale positivo.",
+        "summary": "Correggi i campi evidenziati per vedere la stima."
+      },
+      "guide": {
+        "scopeTitle": "Quali titoli sono inclusi?",
+        "scope": "Queste due Obrigações do Tesouro (OT) in euro a tasso fisso pagano una cedola annuale il 15 giugno e rimborsano il nominale a scadenza. L’IGCP ha pubblicato le condizioni seguenti; il modello parte dal 15 giugno 2026 dopo le prime cedole irregolari.",
+        "effective": "Condizioni pubblicate il {{date}}",
+        "excluded": "Sono escluse altre OT, OTRV, buoni del Tesoro (BT), certificati di risparmio e del Tesoro, titoli separati e vendite anticipate. Si presume acquisto dopo il diritto a eventuali cedole del giorno di regolamento. Le cedole nel fine settimana sono pagate il lunedì successivo senza interessi aggiuntivi; i regolamenti in tale intervallo sono esclusi.",
+        "reviewed": "Fonti verificate il {{date}}. Regole e ipotesi fiscali future restano costanti.",
+        "exampleTitle": "Esempio: OT 1,95%, giugno 2029",
+        "example": "Ipotizza 10.000 € nominali acquistati a 100 il 2026-06-15, con 20 € di acquisto, 2 € per cedola, 5 € di rimborso, ritenuta del 28% e nessuna riserva fiscale aggiuntiva. Esborso iniziale: {{outlay}}. Ricevi {{coupon}} il 2027-06-15 e il 2028-06-15, poi {{maturity}} il 2029-06-15 incluso il capitale. Utile totale: {{profit}}, rendimento annualizzato datato: {{yield}}. Scenario storico illustrativo, non una quotazione.",
+        "methodTitle": "Come funziona la stima",
+        "pricing": "Costo secco = nominale × prezzo / 100. Si aggiungono rateo e commissione di acquisto. Il rateo usa i giorni effettivi trascorsi divisi per i giorni effettivi tra date contrattuali delle cedole (Actual/Actual), arrotondato ai centesimi. La cedola successiva rimane annuale intera.",
+        "method": "Il rendimento annualizzato è il tasso interno r che uguaglia l’esborso iniziale alla somma dei pagamenti netti scontati con (1 + r) elevato a giorni effettivi dal regolamento / 365. Usa date di cedole e scadenza inclusi i giorni bisestili. Non somma le cedole al pagamento finale né promette un tasso di reinvestimento.",
+        "fees": "L’acquisto è addebitato al regolamento, il costo per cedola a ogni cedola e il rimborso a scadenza. Inserisci importi totali in euro con IVA o imposta di bollo applicabili. Cedole, ritenute e costi sono arrotondati ai centesimi per pagamento. Utile = tutti gli incassi netti meno l’esborso iniziale, non solo il pagamento finale.",
+        "tax": "Il 28% predefinito presume una persona fisica residente in Portogallo senza cumulo dei redditi né esenzioni, su ogni cedola lorda intera. Non si presume credito per il rateo acquistato. La riserva fiscale al rimborso è inserita da te e dedotta a scadenza anche se l’imposta viene pagata dopo. Non si calcolano plusvalenze, riduzioni per durata, perdite, cumulo, aliquote regionali o modifiche fiscali future. Conferma riserva e trattamento della cedola con l’intermediario; zero non dimostra esenzione.",
+        "risk": "Mantenere fino a scadenza presuppone che l’emittente paghi integralmente. Il prezzo può scendere prima; rimangono rischi di liquidità, sovrano e inflazione. I prezzi sono inseriti da te. La simulazione non è una raccomandazione di acquisto."
+      }
+    },
+    "recibosVerdes": {
+      "title": "Calcolatore contributi recibos verdes",
+      "shortName": "Recibos verdes",
+      "subtitle": "Stima i contributi alla previdenza sociale portoghese dagli incassi trimestrali e pianifica una riserva mensile.",
+      "scopeShort": "Portogallo · mesi contributivi 2026 · regime trimestrale. Inserisci i totali dei tre mesi, prima della ritenuta IRS e senza IVA.",
+      "fields": {
+        "period": "Mese della dichiarazione trimestrale",
+        "services": "Servizi incassati nel trimestre (70%)",
+        "goods": "Beni e attività alberghiere incassati nel trimestre (20%)",
+        "category": "Categoria contributiva",
+        "situation": "Situazione nei tre mesi contributivi",
+        "adjustment": "Adeguamento facoltativo del reddito"
+      },
+      "help": {
+        "services": "Servizi ordinari incassati nel trimestre precedente. Inserisci 0 se assenti.",
+        "goods": "Produzione e vendita di beni, servizi alberghieri, ristorazione e bevande dichiarati come tali nell’IRS. Inserisci 0 se assenti; combina entrambi i campi per redditi misti.",
+        "adjustment": "Scegli da −25% a +25% in passi del 5%. Contributi inferiori riducono anche il reddito registrato per le prestazioni future."
+      },
+      "categories": {
+        "independent": "Lavoratore autonomo · 21,4%",
+        "soleTrader": "Imprenditore individuale / EIRL · 25,2%"
+      },
+      "situations": {
+        "ordinary": "Contributi ordinari",
+        "employment": "Lavoro dipendente simultaneo con requisiti",
+        "initial": "Prima iscrizione non ancora efficace",
+        "pension": "Esenzione per pensione già efficace",
+        "lowIncome": "Esenzione per redditi bassi già riconosciuta"
+      },
+      "conditions": {
+        "ordinary": "Include il minimo mensile di 20 €. Incassi bassi non comportano un’esenzione automatica.",
+        "employment": "Solo se i requisiti valgono per tutti e tre i mesi: datori distinti fuori dallo stesso gruppo, protezione sociale completa e stipendio medio di almeno 537,13 €. Contribuisce solo il reddito rilevante mensile oltre 2.148,52 €; contributi inferiori a 5 € sono esclusi. Nessun adeguamento facoltativo.",
+        "initial": "Solo prima degli effetti della prima iscrizione, normalmente il primo giorno del dodicesimo mese dall’inizio. Nessuna anticipazione o ripresa. Conferma la data con la previdenza sociale; tutti e tre i mesi devono precederla.",
+        "pension": "Solo con pensione di vecchiaia o invalidità legalmente compatibile, o per rischio professionale con incapacità di almeno il 70%. Si presume l’esenzione efficace per tutti e tre i mesi.",
+        "lowIncome": "Solo se la previdenza sociale ha riconosciuto l’esenzione dopo un anno precedente di contributi minimi per redditi nulli o bassi. Un trimestre senza incassi non basta."
+      },
+      "incomePeriod": "Redditi incassati: {{period}}.",
+      "error": "Inserisci un importo valido tra 0 € e 1.000.000 € in ogni campo degli incassi.",
+      "result": {
+        "reserve": "Riserva mensile suggerita",
+        "monthly": "Contributo mensile stimato",
+        "total": "Totale dei tre pagamenti mensili",
+        "relevant": "Reddito rilevante trimestrale",
+        "ordinary": "Contributo ordinario di confronto"
+      },
+      "reserveNote": "Accantona un contributo stimato al mese: tre riserve uguali coprono questi tre pagamenti. Esclude IRS, IVA, arretrati e variazioni future del reddito. Una stima nulla non finanzia contributi dopo l’esenzione.",
+      "scheduleTitle": "Redditi, dichiarazione e pagamenti",
+      "declarationNote": "Dichiara {{period}} entro l’ultimo giorno di {{declaration}}. Determina il contributo di quel mese e dei due successivi.",
+      "contributionMonth": "Mese contributivo",
+      "paymentWindow": "Pagamento nel mese successivo",
+      "window": "10–20 {{month}}",
+      "scheduleNote": "Periodo ordinario: giorni 10–20 del mese successivo. Conferma scadenza ed eventuali proroghe presso la previdenza sociale. Un’esenzione può eliminare l’obbligo dichiarativo; la tabella mostra il calendario ordinario, non un avviso di pagamento.",
+      "nextStepHeadline": "Inserisci la riserva nel tuo budget",
+      "nextStepDescription": "Crea una spesa mensile per la previdenza sociale in WonderMoney e rivedila dopo ogni dichiarazione trimestrale.",
+      "nextStepCta": "Pianificare la riserva in WonderMoney",
+      "guide": {
+        "exampleTitle": "Esempio: 6.000 € di servizi trimestrali",
+        "example": "Incassi {{receipts}} tra gennaio e marzo 2026 e dichiari in aprile. Al 70%, il reddito rilevante è {{relevant}}; diviso per tre, la base mensile è {{base}}. Al 21,4%, senza adeguamento né esenzione, contribuisci {{monthly}} per aprile, maggio e giugno. Paghi in maggio, giugno e luglio: {{total}} in totale. Accantona {{monthly}} al mese.",
+        "methodTitle": "Come funziona la stima",
+        "method": "Reddito rilevante = 70% dei servizi ordinari + 20% dei beni e delle attività alberghiere ammesse. Dividi per tre, applica l’adeguamento consentito, limita la base mensile a 12 IAS (6.445,56 €) e moltiplica per l’aliquota della categoria. Arrotonda reddito rilevante, base mensile e ogni pagamento ai centesimi.",
+        "limits": "Il contributo ordinario minimo è di 20 € al mese. Con lavoro dipendente idoneo, sottrai 4 IAS (2.148,52 €) dal reddito rilevante mensile, applica tetto e aliquota e ignora contributi inferiori a 5 €. Il minimo di 20 € e l’adeguamento facoltativo non si applicano all’eccedenza.",
+        "scopeTitle": "Scenari coperti e limiti",
+        "scope": "Dichiarazione trimestrale, servizi, produzione/vendita di beni e servizi alberghieri, ristorazione e bevande ammessi, anche con redditi misti, al 21,4% o 25,2%. Le esenzioni presuppongono condizioni valide per tutti e tre i mesi e non stabiliscono diritti.",
+        "excluded": "Esclude contabilità organizzata sul profitto annuo, coniugi con base derivata, CPAS, norme transfrontaliere, rettifiche annuali e regimi speciali. Non inserire affitti, alloggi locali in case/appartamenti, elettricità rinnovabile, plusvalenze, sovvenzioni agli investimenti o proprietà intellettuale/industriale; la loro inclusione facoltativa non è calcolata.",
+        "transitions": "Inizi, riprese, cessazioni e cambi di esenzione durante il trimestre richiedono una valutazione previdenziale. Gli incassi del quarto trimestre 2026 si dichiarano a gennaio 2027, fuori da queste regole. I contributi di dicembre 2026 pagati a gennaio 2027 mantengono la base 2026. Gennaio 2026 dichiara il quarto trimestre 2025.",
+        "sourcesTitle": "Fonti ufficiali e decorrenza",
+        "sourceGuide": "Guida pratica ISS 1009 v1.09 · 12 gennaio 2026 · pagine 8–10 e 14–19",
+        "sourcePortal": "Previdenza sociale · lavoratori autonomi",
+        "reviewed": "Regole per mesi contributivi dal 1º gennaio al 31 dicembre 2026; IAS di 537,13 € secondo Portaria 480-A/2025/1. Fonti verificate il 2 dicembre 2026. Riesaminare ogni gennaio e dopo modifiche legislative."
+      },
+      "description": "Stima i contributi alla previdenza sociale portoghese dagli incassi trimestrali e pianifica una riserva mensile.",
+      "pageTitle": "Calcolatore contributi recibos verdes 2026",
+      "pageDescription": "Stima i contributi alla previdenza sociale portoghese dagli incassi trimestrali e pianifica una riserva mensile."
     }
   },
   "resources": {
@@ -8964,6 +10362,55 @@ self.__WM_TRANSLATIONS__.it = {
       "selfHostingDescription": "Installa WonderMoney sul tuo server con Docker Compose (in inglese)",
       "source": "Codice sorgente",
       "sourceDescription": "Il repository pubblico su GitHub, con licenza AGPL"
+    }
+  },
+  "learnGuideCards": {
+    "payslipToIrs": {
+      "title": "Dalla Busta Paga all'IRS",
+      "description": "Leggi la busta paga riga per riga, porta i tre numeri giusti nel simulatore annuale dell'IRS e decidi cosa fare con il rimborso o con l'imposta da pagare."
+    },
+    "monthlyBudget": {
+      "title": "Come costruire un budget mensile che funziona",
+      "description": "Un metodo pratico con categorie chiare, limiti e una revisione settimanale."
+    },
+    "cashToBuyHome": {
+      "title": "Quanta liquidità serve per comprare casa in Portogallo",
+      "description": "Anticipo, IMT, imposta di bollo e spese di rogito voce per voce con i valori del 2026."
+    },
+    "emergencyFund": {
+      "title": "Guida al fondo di emergenza: quanto accantonare e dove tenerlo",
+      "description": "Impara a dimensionare il tuo fondo di emergenza e mantenerlo sicuro e liquido."
+    },
+    "debtPayoff": {
+      "title": "Piano per estinguere i debiti e riprendere il controllo",
+      "description": "Crea una strategia semplice tra rate minime e rimborsi extra mirati."
+    }
+  },
+  "learnGuideNextSteps": {
+    "payslipToIrs": {
+      "headline": "Simula i tuoi numeri nel calcolatore IRS annuale",
+      "description": "Inserisci i tre totali dalla busta paga, stima il rimborso o il saldo dovuto e porta il risultato nel tuo bilancio familiare.",
+      "ctaText": "Apri il simulatore IRS annuale"
+    },
+    "cashToBuyHome": {
+      "headline": "Calcola la liquidità esatta per il tuo rogito",
+      "description": "Inserisci prezzo, anticipo e regione per stimare IMT e spese, poi passa al mutuo e al tuo obiettivo di risparmio.",
+      "ctaText": "Apri il calcolatore costi di acquisto"
+    },
+    "monthlyBudget": {
+      "headline": "Mappa le tue entrate e spese mensili",
+      "description": "Applica questo metodo ai tuoi numeri reali, scopri quanto resta a fine mese e dimensiona poi il fondo di emergenza.",
+      "ctaText": "Apri il bilancio familiare"
+    },
+    "emergencyFund": {
+      "headline": "Calcola l’obiettivo del tuo fondo di emergenza",
+      "description": "Inserisci spese mensili essenziali e risparmi attuali per vedere l’importo obiettivo e i mesi necessari.",
+      "ctaText": "Apri il calcolatore fondo di emergenza"
+    },
+    "debtPayoff": {
+      "headline": "Verifica il tuo rapporto rata-reddito attuale",
+      "description": "Somma tutte le rate mensili rispetto al reddito netto prima di decidere quale debito ridurre per primo.",
+      "ctaText": "Apri il calcolatore rata-reddito"
     }
   }
 };

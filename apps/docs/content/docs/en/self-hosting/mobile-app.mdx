@@ -15,7 +15,7 @@ The fastest way to connect the app is to scan a code from your server's web app,
 
 The code works once and expires after two minutes; if it runs out, show a new one. When two-factor authentication is on for your account, enter your authenticator code on the web before the QR appears — the phone does not ask for it, because the web session already passed it.
 
-Scanning with the phone's own camera app works too: the code is a `wondermoney://` link that opens the app. The app checks the address before it connects, so a code from another app or a server that isn't WonderMoney is refused.
+Scanning with the phone's own camera app works too: the code is a `wondermoney://` link that opens the app. Before it signs the phone in, the app shows the address of the server the code names and waits for you to confirm it, and it refuses a code from another app or a server that isn't WonderMoney.
 
 ## Connect the app by hand
 

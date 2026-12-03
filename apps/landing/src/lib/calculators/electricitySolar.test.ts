@@ -25,8 +25,11 @@ import {
   solarBillSaving,
   solarConsumption,
   solarErrors,
+  solarExportRevenue,
+  solarPayback,
   solarShares,
   SOLAR_DISTRICTS,
+  SOLAR_LIMITS,
   SOLAR_PRODUCTION_SOURCE,
   yearlyBalance,
   yearlyProductionKwh,
@@ -222,13 +225,107 @@ describe("the bill saving and the ranking", () => {
     if (!empty.ok) throw new Error("unexpected errors");
     expect(solarBillSaving({ ...REQUEST, offers: [] }, empty.view, REQUEST.consumption)).toBeNull();
   });
+
+  it("computes simple payback from bill savings and optional surplus export revenue", async () => {
+    const lisboa = await loadSolarDistrict("lisboa");
+    const solar = solarConsumption({ consumption: REQUEST.consumption, readings: null, contractedPower: 3.45, cycle: "daily", system: { typicalYear: lisboa, kwp: 2, lossPercent: 14 } });
+    const request = { ...REQUEST, consumption: solar.kwh };
+    const outcome = runComparator(request);
+    if (!outcome.ok) throw new Error("unexpected errors");
+    const saving = solarBillSaving(request, outcome.view, REQUEST.consumption)!;
+    const year = yearlyBalance(solar.balance, MONTH_DAYS);
+
+    const withoutExport = solarPayback({
+      installationCost: 3000,
+      annualBillSaving: saving.saving,
+      yearlySurplusKwh: year.surplus,
+      surplusPrice: null,
+    });
+    expect(withoutExport).not.toBeNull();
+    expect(withoutExport?.annualExportRevenue).toBe(0);
+    expect(withoutExport?.withExport).toBeNull();
+    expect(withoutExport?.withoutExport.kind).toBe("years");
+    if (withoutExport?.withoutExport.kind === "years") {
+      expect(withoutExport.withoutExport.years).toBeCloseTo(3000 / saving.saving, 9);
+      expect(withoutExport.withoutExport.months).toBe(Math.round((3000 / saving.saving) * 12));
+    }
+
+    const withExport = solarPayback({
+      installationCost: 3000,
+      annualBillSaving: saving.saving,
+      yearlySurplusKwh: year.surplus,
+      surplusPrice: 0.05,
+    });
+    const expectedExport = solarExportRevenue(year.surplus, 0.05);
+    expect(expectedExport).toBeGreaterThan(0);
+    expect(withExport?.annualExportRevenue).toBe(expectedExport);
+    expect(withExport?.withExport?.kind).toBe("years");
+    if (withExport?.withExport?.kind === "years" && withExport.withoutExport.kind === "years") {
+      expect(withExport.withExport.annualBenefit).toBeCloseTo(saving.saving + expectedExport, 2);
+      expect(withExport.withExport.years).toBeCloseTo(3000 / (saving.saving + expectedExport), 9);
+      expect(withExport.withExport.years).toBeLessThan(withExport.withoutExport.years);
+    }
+  });
+});
+
+describe("solar installation payback edge cases", () => {
+  it("handles zero cost as immediate payback", () => {
+    const result = solarPayback({ installationCost: 0, annualBillSaving: 250, yearlySurplusKwh: 1000, surplusPrice: 0.05 });
+    expect(result).toEqual({
+      installationCost: 0,
+      annualBillSaving: 250,
+      annualExportRevenue: 50,
+      withoutExport: { kind: "noCost", years: 0, months: 0, annualBenefit: 250 },
+      withExport: { kind: "noCost", years: 0, months: 0, annualBenefit: 300 },
+    });
+  });
+
+  it("handles zero or non-positive annual benefit, with and without export revenue", () => {
+    const noSavingNoExport = solarPayback({ installationCost: 3000, annualBillSaving: 0, yearlySurplusKwh: 1000, surplusPrice: null });
+    expect(noSavingNoExport?.withoutExport).toEqual({ kind: "notRecoverable", years: null, months: null, annualBenefit: 0 });
+    expect(noSavingNoExport?.withExport).toBeNull();
+
+    // No bill saving, but positive export revenue still yields a finite payback with export.
+    const exportOnly = solarPayback({ installationCost: 3000, annualBillSaving: 0, yearlySurplusKwh: 1200, surplusPrice: 0.05 });
+    expect(exportOnly?.withoutExport).toEqual({ kind: "notRecoverable", years: null, months: null, annualBenefit: 0 });
+    expect(exportOnly?.withExport).toEqual({ kind: "years", years: 50, months: 600, annualBenefit: 60 });
+
+    // Negative total benefit stays not recoverable even with export revenue.
+    const negative = solarPayback({ installationCost: 3000, annualBillSaving: -100, yearlySurplusKwh: 500, surplusPrice: 0.05 });
+    expect(negative?.withoutExport).toEqual({ kind: "notRecoverable", years: null, months: null, annualBenefit: -100 });
+    expect(negative?.withExport).toEqual({ kind: "notRecoverable", years: null, months: null, annualBenefit: -75 });
+  });
+
+  it("omits withExport when surplus price is zero or there is no surplus", () => {
+    expect(solarPayback({ installationCost: 3000, annualBillSaving: 300, yearlySurplusKwh: 1000, surplusPrice: 0 })?.withExport).toBeNull();
+    expect(solarPayback({ installationCost: 3000, annualBillSaving: 300, yearlySurplusKwh: 0, surplusPrice: 0.05 })?.withExport).toBeNull();
+    expect(solarExportRevenue(1000, null)).toBe(0);
+    expect(solarExportRevenue(1000, -0.05)).toBe(0);
+    expect(solarExportRevenue(0, 0.05)).toBe(0);
+  });
+
+  it("rounds tiny positive paybacks up to at least 1 month and rejects invalid inputs", () => {
+    const fast = solarPayback({ installationCost: 10, annualBillSaving: 500, yearlySurplusKwh: 0, surplusPrice: null });
+    expect(fast?.withoutExport).toEqual({ kind: "years", years: 0.02, months: 1, annualBenefit: 500 });
+    expect(solarPayback({ installationCost: -1, annualBillSaving: 300, yearlySurplusKwh: 0, surplusPrice: null })).toBeNull();
+    expect(solarPayback({ installationCost: Number.NaN, annualBillSaving: 300, yearlySurplusKwh: 0, surplusPrice: null })).toBeNull();
+    expect(solarPayback({ installationCost: 3000, annualBillSaving: Number.NaN, yearlySurplusKwh: 0, surplusPrice: null })).toBeNull();
+  });
 });
 
 describe("inputs and districts", () => {
-  it("checks the kWp, the losses and the optional sale price", () => {
+  it("checks the kWp, the losses, the optional sale price and the optional installation cost", () => {
     expect(solarErrors({ kwp: 2, lossPercent: 14, surplusPrice: null })).toEqual({});
-    expect(solarErrors({ kwp: 0, lossPercent: 14, surplusPrice: 0.05 })).toEqual({ kwp: "outOfRange" });
-    expect(solarErrors({ kwp: Number.NaN, lossPercent: 60, surplusPrice: 2 })).toEqual({ kwp: "required", lossPercent: "outOfRange", surplusPrice: "outOfRange" });
+    expect(solarErrors({ kwp: 2, lossPercent: 14, surplusPrice: null, installationCost: null })).toEqual({});
+    expect(solarErrors({ kwp: 2, lossPercent: 14, surplusPrice: null, installationCost: 0 })).toEqual({});
+    expect(solarErrors({ kwp: 2, lossPercent: 14, surplusPrice: null, installationCost: SOLAR_LIMITS.maxInstallationCost })).toEqual({});
+    expect(solarErrors({ kwp: 0, lossPercent: 14, surplusPrice: 0.05, installationCost: -1 })).toEqual({ kwp: "outOfRange", installationCost: "outOfRange" });
+    expect(solarErrors({ kwp: Number.NaN, lossPercent: 60, surplusPrice: 2, installationCost: SOLAR_LIMITS.maxInstallationCost + 1 })).toEqual({
+      kwp: "required",
+      lossPercent: "outOfRange",
+      surplusPrice: "outOfRange",
+      installationCost: "outOfRange",
+    });
   });
 
   it("picks the nearest district capital", () => {

@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { IRS_ANNUAL_EXAMPLE, computeIrsAnnual } from "@/lib/calculators/irsAnnual";
+import {
+  IRS_ANNUAL_COUPLE_EXAMPLE,
+  IRS_ANNUAL_EXAMPLE,
+  computeIrsAnnual,
+  computeIrsAnnualCouple,
+} from "@/lib/calculators/irsAnnual";
 import { formatMoney } from "@/lib/numberFormat";
 
 const pushGtmEvent = vi.fn();
@@ -81,4 +86,76 @@ it("shows what is still to pay and the single-parent rate", () => {
 
   fireEvent.click(screen.getByRole("checkbox", { name: /Single-parent household/ }));
   expect(screen.getByText(money(alone.result.balanceCents), { selector: "#irsAnnual-balance" })).toBeTruthy();
+});
+
+it("shows both outcomes for a couple and says which one to choose", async () => {
+  render(<IrsAnnualCalculatorComp locale="en" />);
+  fireEvent.click(screen.getByRole("radio", { name: /Two people/ }));
+
+  const comparison = computeIrsAnnualCouple(IRS_ANNUAL_COUPLE_EXAMPLE);
+  if (!comparison.ok || comparison.comparison.joint === null) throw new Error("couple");
+  const { separate, joint, totals, differenceCents } = comparison.comparison;
+
+  // The verdict is the answer, in money, and names the regime that costs less.
+  expect(screen.getByText(`Filing together: you save ${money(Math.abs(differenceCents ?? 0))}`, { selector: "#irsAnnual-verdict" })).toBeTruthy();
+  expect(screen.getByText("One joint return")).toBeTruthy();
+  expect(screen.getByText("Two separate returns")).toBeTruthy();
+  expect(screen.getByText(money(joint.balanceCents), { selector: "#irsAnnual-joint-balance" })).toBeTruthy();
+  expect(screen.getByText(money(totals.separate.balanceCents), { selector: "#irsAnnual-separate-balance" })).toBeTruthy();
+  // Each holder's own settlement, so a reader knows where the money lands.
+  expect(screen.getByText(money(separate[0].balanceCents), { selector: "#irsAnnual-separate-a" })).toBeTruthy();
+  expect(screen.getByText(money(separate[1].balanceCents), { selector: "#irsAnnual-separate-b" })).toBeTruthy();
+  expect(screen.getByText(money(joint.taxCents), { selector: "#irsAnnual-joint-tax" })).toBeTruthy();
+  expect(screen.getByText(money(totals.separate.taxCents), { selector: "#irsAnnual-separate-tax" })).toBeTruthy();
+  expect(pushGtmEvent).not.toHaveBeenCalled();
+
+  // A second holder with no income is the case where filing together saves most, and one edit
+  // still tracks the tool once, with metadata only.
+  const without = computeIrsAnnualCouple({
+    ...IRS_ANNUAL_COUPLE_EXAMPLE,
+    holders: [IRS_ANNUAL_COUPLE_EXAMPLE.holders[0], { ...IRS_ANNUAL_COUPLE_EXAMPLE.holders[1], grossAnnual: 0 }],
+  });
+  if (!without.ok) throw new Error("without");
+  // The two holders' fields share a label, so they are told apart by their order in the form.
+  fireEvent.change(screen.getAllByRole("spinbutton", { name: "Gross annual income" })[1], { target: { value: "0" } });
+  expect(screen.getByText(money(without.comparison.totals.joint?.balanceCents ?? 0), { selector: "#irsAnnual-joint-balance" })).toBeTruthy();
+  expect(pushGtmEvent).toHaveBeenCalledExactlyOnceWith({
+    event: "tool_used", tool: "irs_annual", page_type: "tools/portugal-annual-irs-calculator",
+  });
+});
+
+it("says plainly when the year has no joint return", async () => {
+  render(<IrsAnnualCalculatorComp locale="en" />);
+  fireEvent.click(screen.getByRole("radio", { name: /Two people/ }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Situation on 31 December" }), { target: { value: "separated" } });
+
+  expect(screen.getByText("No joint return this year", { selector: "#irsAnnual-verdict" })).toBeTruthy();
+  expect(screen.queryByText("One joint return")).toBeNull();
+  expect(screen.queryByText(money(1), { selector: "#irsAnnual-joint-balance" })).toBeNull();
+  // The two returns of their own are still there.
+  const comparison = computeIrsAnnualCouple({ ...IRS_ANNUAL_COUPLE_EXAMPLE, status: "separated" });
+  if (!comparison.ok) throw new Error("separated");
+  expect(screen.getByText(money(comparison.comparison.totals.separate.balanceCents), { selector: "#irsAnnual-separate-balance" })).toBeTruthy();
+});
+
+it("keeps the single-holder form as the default", () => {
+  render(<IrsAnnualCalculatorComp locale="en" />);
+  expect((screen.getByRole("radio", { name: /One person/ }) as HTMLInputElement).checked).toBe(true);
+  expect(screen.getByRole("spinbutton", { name: "Gross annual income" })).toBeTruthy();
+  expect(screen.queryByText("One joint return")).toBeNull();
+  expect(example.ok && screen.getByText(money(example.result.balanceCents), { selector: "#irsAnnual-balance" })).toBeTruthy();
+});
+
+it("compares annual IRS Jovem with actual withholding unchanged, independently for each holder", () => {
+  render(<IrsAnnualCalculatorComp locale="en" />);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Compare IRS Jovem" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /I meet the remaining eligibility conditions/ }));
+  expect(screen.getByText("€0.00", { selector: "#irsAnnual-young-single-with" })).toBeTruthy();
+  expect(screen.getByText(money(235438), { selector: "#irsAnnual-balance" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("radio", { name: /Two people/ }));
+  fireEvent.click(screen.getAllByRole("checkbox", { name: "Compare IRS Jovem" })[0]);
+  fireEvent.click(screen.getByRole("checkbox", { name: /I meet the remaining eligibility conditions/ }));
+  expect(screen.getAllByText("Without IRS Jovem")).toHaveLength(2);
+  expect(screen.getByText("Annual IRS · joint return")).toBeTruthy();
+  expect(screen.getAllByRole("checkbox", { name: "Compare IRS Jovem" })).toHaveLength(2);
 });

@@ -172,6 +172,20 @@ describe('GET /v1/loan/:loanId/projection', () => {
     expect(response.body).toMatchObject({ code: 'loan_projection_unavailable', details: { reason: 'MISSING_TERM' } });
   });
 
+  it('returns 422 when a stored loan has an out-of-range term or horizon', async () => {
+    const household = await seedHousehold(db.em());
+    const oversized = await addLoan(household, { annualInterestRateBps: 500, termMonths: 1_000_000 });
+    const pastHorizon = await addLoan(household, { annualInterestRateBps: 0, firstPaymentDate: day('2150-01-15'), termMonths: 1_200 });
+
+    const oversizedRes = await http.as(household.appuser).get(`/v1/loan/${oversized.loanKey}/projection`);
+    expect(oversizedRes.status).toBe(422);
+    expect(oversizedRes.body).toMatchObject({ code: 'loan_projection_unavailable', details: { reason: 'TERM_OUT_OF_RANGE' } });
+
+    const horizonRes = await http.as(household.appuser).get(`/v1/loan/${pastHorizon.loanKey}/projection`);
+    expect(horizonRes.status).toBe(422);
+    expect(horizonRes.body).toMatchObject({ code: 'loan_projection_unavailable', details: { reason: 'TERM_OUT_OF_RANGE' } });
+  });
+
   it('rejects a negative extra payment', async () => {
     const household = await seedHousehold(db.em());
     const loan = await addLoan(household);
