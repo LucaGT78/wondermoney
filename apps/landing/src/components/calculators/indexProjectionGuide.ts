@@ -24,6 +24,7 @@ import {
 export const INDEX_PROJECTION_GUIDE_IDS = {
   method: "index-projection-note-method",
   assumptions: "index-projection-note-assumptions",
+  tax: "index-projection-note-tax",
 } as const;
 
 export function indexProjectionExampleResult() {
@@ -57,6 +58,15 @@ export function buildIndexProjectionGuide(locale: Lang): IndexProjectionGuideCon
     beforeFees: money(result.beforeFees),
     afterFees: money(result.afterFees),
     feeImpact: money(result.feeImpact),
+    contributed: money(result.contributed),
+    nominalGain: money(result.nominalGain),
+    taxRate: formatPercent(locale, inputs.withdrawalTaxRate),
+    inflation: formatPercent(locale, inputs.inflationRate),
+    tax: money(result.withdrawalTax),
+    afterTax: money(result.afterTax),
+    realAfterTax: money(result.realAfterTax),
+    realContributed: money(result.realContributed),
+    realGain: money(result.realAfterTaxGain),
   };
 
   const flow: GuideFigure[] = [
@@ -102,6 +112,7 @@ export function buildIndexProjectionGuide(locale: Lang): IndexProjectionGuideCon
     notes: [
       { term: copy("methodTerm"), body: copy("method"), id: ids.method },
       { term: copy("assumptionsTerm"), body: copy("assumptions"), id: ids.assumptions },
+      { term: copy("taxTerm"), body: copy("taxMethod"), id: ids.tax },
     ],
   };
 }
