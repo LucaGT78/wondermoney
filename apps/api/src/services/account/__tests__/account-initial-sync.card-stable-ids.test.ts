@@ -211,6 +211,10 @@ describe('syncing id-less rows on a card account', () => {
     expect([first.transactionsCreated, moved.transactionsCreated]).toEqual([0, 0]);
     // It takes the card identity, still deleted, so the unique id keeps refusing the insert.
     expect(await allRows()).toEqual([{ deleted: true, id: CARD_ID, key: deleted.transactionKey }]);
+    // Only its id is written: it is not refreshed from the bank like a live row, nor logged as matched.
+    const row = await db.em().fork().findOneOrFail(Transaction, { transactionKey: deleted.transactionKey }, { filters: false, populate: ['transactionStatusKey'] });
+    expect([row.transactionStatusKey?.name, row.transactionDate?.toISOString().slice(0, 10)]).toEqual(['BOOKED', '2026-11-28']);
+    expect(await dedupAudits(deleted.transactionKey)).toBe(0);
   });
 
   it('keeps a row the user deleted deleted on an account that is not a card, as before', async () => {
