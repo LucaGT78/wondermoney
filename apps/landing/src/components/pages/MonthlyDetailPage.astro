@@ -7,10 +7,13 @@ import ArticleHero from "@/components/shared/ArticleHero.astro";
 import ArticleSection from "@/components/learning/ArticleSection.astro";
 import ReferenceList from "@/components/learning/ReferenceList.astro";
 import DataTable from "@/components/learning/DataTable.astro";
+import { MonthlyEditionSections, MonthlyEssentials } from "@/components/learning/MonthlyEdition";
 import { buildOutline, readingMinutes } from "@/lib/articleOutline";
 import { PAGE_FIGURES } from "@/lib/hairline/articleFigures";
 import type { Lang } from "@/lib/i18nLocale";
-import type { MonthlyContent } from "@/lib/contentCollections";
+import { getMonthlyItems, type MonthlyContent } from "@/lib/contentCollections";
+import { topicAlternateLinks } from "@/lib/contentEntries";
+import { buildMonthlyEditionView, monthlyEditionOutline } from "@/lib/monthlyEdition";
 import { getTranslations } from "@/lib/translations";
 
 interface Props {
@@ -54,6 +57,12 @@ const entry = await getEntry("monthly", monthlyItem.id);
 if (!entry) throw new Error(`No monthly item at src/content/monthly/${monthlyItem.id}.md`);
 const { Content } = await render(entry);
 
+// The edition's own parts ("O essencial", the sections, pending changes, upcoming dates) come
+// first; an indicator update's sections follow, numbered on from them.
+const edition = buildMonthlyEditionView(monthlyItem, locale, t);
+const editionOutline = monthlyEditionOutline(edition);
+const alternateLinks = topicAlternateLinks(monthlyItem, await getMonthlyItems(), (lang, slug) => `/${lang}/learn/monthly/${slug}`);
+
 // The indicator sections, in reading order; numbered when there are two or more.
 type SectionKey = "methodology" | "snapshot" | "change" | "whatChanged" | "whoShouldCare" | "trend";
 const sectionTitles: Array<[SectionKey, string]> = [];
@@ -64,10 +73,12 @@ if (whatChanged.length > 0) sectionTitles.push(["whatChanged", t("learn.monthly.
 if (whoShouldCare.length > 0) sectionTitles.push(["whoShouldCare", t("learn.monthly.whoShouldCare")]);
 if (chartSummary.length > 0) sectionTitles.push(["trend", monthlyItem.trendChartConfig?.title || t("learn.monthly.trendChart")]);
 
-const outline = buildOutline(sectionTitles.map(([, sectionTitle]) => sectionTitle));
+const indicatorOutline = buildOutline(sectionTitles.map(([, sectionTitle]) => sectionTitle));
+const outline = [...editionOutline, ...indicatorOutline];
+const numbered = outline.length > 1;
 const section = (key: SectionKey) => {
   const index = sectionTitles.findIndex(([candidate]) => candidate === key);
-  return index < 0 ? undefined : { entry: outline[index], index, numbered: outline.length > 1 };
+  return index < 0 ? undefined : { entry: indicatorOutline[index], index: editionOutline.length + index, numbered };
 };
 const methodologySection = section("methodology");
 const snapshotSection = section("snapshot");
@@ -82,6 +93,8 @@ const readMinutes = readingMinutes([
   ...deltaRows.map((entry) => `${entry.metric} ${entry.note ?? ""}`),
   ...whatChanged.map((change) => `${change.title ?? ""} ${change.detail ?? ""}`),
   ...whoShouldCare,
+  ...monthlyItem.items.map((item) => `${item.title} ${item.detail ?? ""} ${item.source.title}`),
+  ...monthlyItem.upcoming.map((date) => date.title),
   monthlyItem.bodyText,
 ]);
 
@@ -106,6 +119,7 @@ const articleSchema = {
   description={monthlyItem.seoDescription || monthlyItem.excerpt || ""}
   ogImage={monthlyItem.ogImageUrl}
   ogType="article"
+  alternateLinks={alternateLinks}
   layout="article"
   locale={locale}
   structuredData={articleSchema}
@@ -136,6 +150,9 @@ const articleSchema = {
 
     <div class="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
       <div class="max-w-[40rem] space-y-10">
+        <MonthlyEssentials view={edition} locale={locale} />
+        <MonthlyEditionSections view={edition} locale={locale} numbered={numbered} />
+
         {methodologySection && (
           <ArticleSection {...methodologySection}>
             <p>{monthlyItem.methodology}</p>
@@ -211,7 +228,7 @@ const articleSchema = {
           </section>
         )}
 
-        <ReferenceList title={t("glossary.term.references")} references={references} />
+        {references.length > 0 && <ReferenceList title={t("glossary.term.references")} references={references} />}
 
         {monthlyItem.dataSources && monthlyItem.dataSources.length > 0 && (
           <ReferenceList title={t("learn.monthly.dataSources")} references={monthlyItem.dataSources} />

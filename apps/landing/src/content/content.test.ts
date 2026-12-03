@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseDocument } from "yaml";
 import { buildGlossaryTerms, buildGuides, buildMonthlyItems, type ContentEntry } from "@/lib/contentEntries";
 import { resolveCalculatorRouteIdFromLegacy, SUPPORTED_LANGS, type Lang } from "@/lib/routes";
 import {
@@ -15,19 +14,11 @@ import {
   type GuideData,
   type MonthlyData,
 } from "./schemas";
+import { parseMarkdown } from "../../tests/contentMarkdown";
 
 const contentRoot = fileURLToPath(new URL(".", import.meta.url));
 
 type ParsedFile = { id: string; frontmatter: unknown; body: string };
-
-// Frontmatter parsed as Astro's loader parses it (@astrojs/internal-helpers/yaml).
-function parseMarkdown(source: string, file: string): { frontmatter: unknown; body: string } {
-  const match = /^---\n([\s\S]*?\n)---\n?([\s\S]*)$/.exec(source);
-  if (!match) throw new Error(`${file} does not start with --- frontmatter ---`);
-  const document = parseDocument(match[1], { customTags: ["timestamp"], merge: true, schema: "core" });
-  if (document.errors.length > 0) throw new Error(`${file}: ${document.errors[0].message}`);
-  return { frontmatter: document.toJS(), body: match[2].trim() };
-}
 
 function readCollection(directory: string): { files: ParsedFile[]; strays: string[] } {
   const base = join(contentRoot, directory);
@@ -96,6 +87,11 @@ describe("learn content files", () => {
       ...guides.entries.flatMap((entry) => entry.data.relatedCalculators.map((value) => ({ file: `guides/${entry.id}`, entry, value }))),
       ...glossary.entries.flatMap((entry) =>
         entry.data.relatedCalculator ? [{ file: `glossary/${entry.id}`, entry, value: entry.data.relatedCalculator }] : [],
+      ),
+      ...monthly.entries.flatMap((entry) =>
+        [...entry.data.items, ...entry.data.upcoming].flatMap((item) =>
+          item.relatedCalculator ? [{ file: `monthly/${entry.id}`, entry, value: item.relatedCalculator }] : [],
+        ),
       ),
     ];
     expect(named.length).toBeGreaterThan(0);

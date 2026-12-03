@@ -8962,7 +8962,33 @@ self.__WM_TRANSLATIONS__.es = {
       "whoShouldCare": "A quién le interesa",
       "trendChart": "Tendencia",
       "chartType": "Tipo de gráfico",
-      "dataSources": "Fuentes de datos"
+      "dataSources": "Fuentes de datos",
+      "edition": {
+        "essentials": "Lo esencial",
+        "sections": {
+          "taxes": "Impuestos",
+          "pay": "Salarios y pensiones",
+          "housing": "Vivienda e intereses",
+          "savings": "Ahorro",
+          "energy": "Energía",
+          "deadlines": "Plazos"
+        },
+        "pending": "Pendiente de publicación",
+        "upcoming": "Próximas fechas",
+        "status": {
+          "in-force": "En vigor",
+          "published": "Publicado",
+          "approved": "Aprobado",
+          "proposal": "Propuesta"
+        },
+        "effectiveDate": "Entrada en vigor",
+        "before": "Antes",
+        "after": "Después",
+        "source": "Fuente",
+        "latest": "Última edición",
+        "readEdition": "Leer la edición completa",
+        "previous": "Ediciones anteriores"
+      }
     }
   },
   "category": {

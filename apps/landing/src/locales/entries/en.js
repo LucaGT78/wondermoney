@@ -8962,7 +8962,33 @@ self.__WM_TRANSLATIONS__.en = {
       "whoShouldCare": "Who should pay attention",
       "trendChart": "Trend",
       "chartType": "Chart type",
-      "dataSources": "Data sources"
+      "dataSources": "Data sources",
+      "edition": {
+        "essentials": "The essentials",
+        "sections": {
+          "taxes": "Taxes",
+          "pay": "Pay and pensions",
+          "housing": "Housing and interest rates",
+          "savings": "Savings",
+          "energy": "Energy",
+          "deadlines": "Deadlines"
+        },
+        "pending": "Not yet published",
+        "upcoming": "Coming up",
+        "status": {
+          "in-force": "In force",
+          "published": "Published",
+          "approved": "Approved",
+          "proposal": "Proposal"
+        },
+        "effectiveDate": "Takes effect",
+        "before": "Before",
+        "after": "After",
+        "source": "Source",
+        "latest": "Latest edition",
+        "readEdition": "Read the full edition",
+        "previous": "Earlier editions"
+      }
     }
   },
   "category": {

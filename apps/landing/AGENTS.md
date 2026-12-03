@@ -143,8 +143,9 @@ file name is the URL slug. The frontmatter schemas, with a comment on each field
 monthly item's commentary.
 
 - To add a document, copy a sibling in the same collection and locale, then rename it to the
-  new slug (lowercase words and hyphens). A monthly item also needs `title`, `year` and `month`;
-  none exist yet, so the build warns that the `monthly` collection is empty until the first one.
+  new slug (lowercase words and hyphens). A monthly edition has its own format ("Monthly
+  editions" below); none exist yet, so the build warns that the `monthly` collection is empty
+  until the first one.
 - A slug is a route and a canonical URL: keep it once published, even when it lacks accents
   (`patrimonio-liquido`). Correct the title instead.
 - `relatedTerms` and `relatedGuide` hold slugs in the same locale; the build fails on one with no
@@ -160,6 +161,77 @@ monthly item's commentary.
   yet.
 - `src/content/content.test.ts` validates every file, its path, its references and the en/pt
   parity; run it after editing content.
+
+### Monthly editions
+
+The monthly series is a dated Portuguese household-finance update (Portuguese only for now):
+what changed in tax, pay, housing, rates, savings and energy, each change with its official
+source and effective date. One edition is one file, `src/content/monthly/pt/<slug>.md`
+(`o-que-muda-janeiro-2027`). The page (`MonthlyDetailPage.astro`, parts in
+`components/learning/MonthlyEdition.tsx`, layout in `lib/monthlyEdition.ts`) shows "O essencial",
+then one section per area with a card per change, "Ainda por publicar" and "Próximas datas", then
+the Markdown body as commentary; the hub leads with the latest edition's "O essencial".
+
+```yaml
+---
+title: "O que muda no teu dinheiro em janeiro de 2027"
+excerpt: "Salário mínimo, escalões de IRS, rendas e tarifas de eletricidade."
+year: 2027
+month: 1
+publishedAt: 2027-01-08
+topicKey: "2027-01"                # the edition's month; pairs its future translations
+essentials: [salario-minimo, escaloes-irs, rendas]   # 3 to 5 item ids, in order
+items:
+  - id: salario-minimo             # unique in the edition, lowercase-with-hyphens; the card's anchor
+    section: pay                   # taxes | pay | housing | savings | energy | deadlines
+    title: "O salário mínimo sobe"
+    detail: "Uma ou duas frases, se a linha não chegar."   # optional
+    before: "870 €"                # optional, printed as written; needs after
+    after: "920 €"                 # optional
+    effectiveDate: 2027-01-01
+    status: in-force
+    source:
+      title: "Decreto-Lei n.º 112/2026"
+      url: https://diariodarepublica.pt/dr/detalhe/decreto-lei/112-2026-...
+    relatedCalculator: toolNetSalary   # optional, a route id from TOOL_ROUTE_IDS
+upcoming:                          # "Próximas datas", listed by date
+  - date: 2027-02-15
+    title: "Último dia para comunicar o agregado familiar"
+    source: { title: "Código do IRS, art. 13.º", url: https://info.portaldasfinancas.gov.pt/... }
+    relatedCalculator: toolIrsAnnual   # optional
+---
+```
+
+- **Every item cites the official instrument and its effective date.** `source.title` names the
+  instrument with its number ("Portaria n.º 6/2027", "Lei n.º 45-A/2026, art. 68.º"), and
+  `source.url` is an https link on an official publisher (`OFFICIAL_SOURCE_HOSTS` in
+  `content/schemas.ts`: Diário da República, `gov.pt`, Parliament, Social Security, Banco de
+  Portugal, IGCP, INE, ERSE, CMVM, ASF, the housing portal, IMT, the EU institutions, EMMI).
+  Never a news site, a bank, a calculator or another finance site; add a host to the list only
+  for a publisher that is the official one for what it publishes. A date under "Próximas datas"
+  cites its source the same way.
+- **Status**, on the day the edition is published: `in-force` (in force), `published` (published
+  in the Diário da República, not yet in force), `approved` (approved, awaiting publication),
+  `proposal` (a proposal, such as a Proposta de Lei). `approved` and `proposal` items show under
+  "Ainda por publicar", not in their section; their `effectiveDate` is the date the text sets or
+  proposes.
+- **Sections** keep a fixed order (Impostos, Salários e pensões, Casa e juros, Poupança, Energia,
+  Prazos); an empty one is left out. Within a section the cards keep the file's order.
+- **`before` and `after`** are text, printed as written: quote them, and use the Portuguese
+  number format ("13,00 %", "1 050 €"). A value with digits is set as a figure, words ("Sem
+  teto") in the body face.
+- **Link a tool wherever one exists** (`relatedCalculator`, a route id such as `toolRentUpdate`;
+  a slug works too, but a slug can change). The schema rejects a name that is no tool.
+- `essentials` names 3 to 5 item ids (every item when the edition has fewer than three); it is
+  required once the edition has items.
+- The schema fails on a missing source or effective date, an unknown status or section, a
+  non-official or non-https source, an unknown tool and an unknown or repeated id.
+  `src/content/monthlySchema.test.ts` and `content.test.ts` run it over the fixture
+  (`tests/fixtures/monthly/pt/edicao-de-exemplo.md`, outside the collection, so it is never
+  published) and over every published edition. To preview a draft, keep the file in
+  `src/content/monthly/pt/` on your branch and open `/pt/learn/monthly/<slug>` in `pnpm dev`.
+- The labels (sections, statuses, "O essencial"…) are under `learn.monthly.edition` in all six
+  catalogues.
 
 ## CURATED RESOURCE LISTS
 

@@ -8962,7 +8962,33 @@ self.__WM_TRANSLATIONS__.it = {
       "whoShouldCare": "A chi interessa",
       "trendChart": "Andamento",
       "chartType": "Tipo di grafico",
-      "dataSources": "Fonti dei dati"
+      "dataSources": "Fonti dei dati",
+      "edition": {
+        "essentials": "L’essenziale",
+        "sections": {
+          "taxes": "Tasse",
+          "pay": "Stipendi e pensioni",
+          "housing": "Casa e tassi",
+          "savings": "Risparmio",
+          "energy": "Energia",
+          "deadlines": "Scadenze"
+        },
+        "pending": "Non ancora pubblicato",
+        "upcoming": "Prossime date",
+        "status": {
+          "in-force": "In vigore",
+          "published": "Pubblicato",
+          "approved": "Approvato",
+          "proposal": "Proposta"
+        },
+        "effectiveDate": "Entrata in vigore",
+        "before": "Prima",
+        "after": "Dopo",
+        "source": "Fonte",
+        "latest": "Ultima edizione",
+        "readEdition": "Leggi l’edizione completa",
+        "previous": "Edizioni precedenti"
+      }
     }
   },
   "category": {

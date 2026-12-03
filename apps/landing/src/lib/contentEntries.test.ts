@@ -31,7 +31,7 @@ const term = (id: string, data: Partial<GlossaryTermData> = {}): ContentEntry<Gl
 
 const month = (id: string, year: number, monthNumber: number): ContentEntry<MonthlyData> => ({
   id,
-  data: { title: id, year, month: monthNumber, changeVsPrevious: [], whatChanged: [], whoShouldCare: [] },
+  data: { title: id, year, month: monthNumber, changeVsPrevious: [], whatChanged: [], whoShouldCare: [], items: [], upcoming: [] },
 });
 
 describe("entryPath", () => {
