@@ -656,7 +656,7 @@ self.__WM_TRANSLATIONS__.fr = {
       },
       "nextStepHeadline": "Mettez l'allocation dans le budget du foyer",
       "nextStepDescription": "WonderMoney ajoute l'allocation au salaire et aux dépenses du mois pour voir ce qu'il reste à la fin.",
-      "nextStepCta": "Ouvrir le budget du foyer"
+      "nextStepCta": "Planifier le budget du foyer"
     },
     "investmentTax": {
       "title": "Calculateur d'impôt sur les plus-values d'actions et d'ETF",
@@ -7919,7 +7919,7 @@ self.__WM_TRANSLATIONS__.fr = {
       },
       "nextStepHeadline": "Du nouveau loyer au budget du mois",
       "nextStepDescription": "Portez le loyer revalorisé dans le budget familial WonderMoney et voyez ce qu'il reste après toutes les dépenses.",
-      "nextStepCta": "Ouvrir le budget familial"
+      "nextStepCta": "Planifier le budget du foyer"
     },
     "irsAnnual": {
       "title": "Simulateur d'IRS annuel 2026",
@@ -8213,7 +8213,7 @@ self.__WM_TRANSLATIONS__.fr = {
       },
       "nextStepHeadline": "De la crèche au budget du mois",
       "nextStepDescription": "Portez le coût net dans le budget familial de WonderMoney et voyez ce qui reste après toutes les dépenses.",
-      "nextStepCta": "Ouvrir le budget familial"
+      "nextStepCta": "Planifier le budget du foyer"
     },
     "parentalLeave": {
       "title": "Calculateur de congé parental Portugal 2026 (licença parental)",
@@ -8530,7 +8530,7 @@ self.__WM_TRANSLATIONS__.fr = {
       },
       "nextStepHeadline": "De l’aide au budget du mois",
       "nextStepDescription": "Portez le loyer qui vous reste au budget familial de WonderMoney et voyez ce qu’il reste après tout le reste.",
-      "nextStepCta": "Ouvrir le budget familial"
+      "nextStepCta": "Planifier le budget du foyer"
     },
     "nextSteps": {
       "title": "Prochaines étapes",

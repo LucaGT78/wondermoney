@@ -656,7 +656,7 @@ self.__WM_TRANSLATIONS__.pt = {
       },
       "nextStepHeadline": "Leva o abono ao orçamento da família",
       "nextStepDescription": "O WonderMoney junta o abono ao salário e às despesas do mês, para veres o que sobra no fim.",
-      "nextStepCta": "Abrir o orçamento familiar"
+      "nextStepCta": "Planear o orçamento familiar"
     },
     "investmentTax": {
       "title": "Simulador de imposto sobre mais-valias de ações e ETFs",
@@ -7919,7 +7919,7 @@ self.__WM_TRANSLATIONS__.pt = {
       },
       "nextStepHeadline": "Da renda nova para o orçamento do mês",
       "nextStepDescription": "Leva a renda atualizada ao orçamento familiar da WonderMoney e vê o que sobra depois de todas as despesas.",
-      "nextStepCta": "Abrir o orçamento familiar"
+      "nextStepCta": "Planear o orçamento familiar"
     },
     "irsAnnual": {
       "title": "Simulador de IRS anual 2026",
@@ -8213,7 +8213,7 @@ self.__WM_TRANSLATIONS__.pt = {
       },
       "nextStepHeadline": "Da creche para o orçamento do mês",
       "nextStepDescription": "Leva o custo líquido ao orçamento familiar da WonderMoney e vê o que sobra depois de todas as despesas.",
-      "nextStepCta": "Abrir o orçamento familiar"
+      "nextStepCta": "Planear o orçamento familiar"
     },
     "parentalLeave": {
       "title": "Simulador de licença parental 2026 (subsídio parental inicial)",
@@ -8530,7 +8530,7 @@ self.__WM_TRANSLATIONS__.pt = {
       },
       "nextStepHeadline": "Do apoio ao orçamento do mês",
       "nextStepDescription": "Leva a renda que ficas a pagar ao orçamento familiar da WonderMoney e vê o que sobra depois de tudo.",
-      "nextStepCta": "Abrir o orçamento familiar"
+      "nextStepCta": "Planear o orçamento familiar"
     },
     "nextSteps": {
       "title": "Próximos passos",

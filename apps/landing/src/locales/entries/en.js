@@ -656,7 +656,7 @@ self.__WM_TRANSLATIONS__.en = {
       },
       "nextStepHeadline": "Take the allowance into the household budget",
       "nextStepDescription": "WonderMoney adds the allowance to the month's pay and bills, so you can see what is left at the end.",
-      "nextStepCta": "Open the household budget"
+      "nextStepCta": "Plan the household budget"
     },
     "investmentTax": {
       "title": "Shares and ETF tax calculator",
@@ -7919,7 +7919,7 @@ self.__WM_TRANSLATIONS__.en = {
       },
       "nextStepHeadline": "From the new rent to the month's budget",
       "nextStepDescription": "Take the updated rent into the WonderMoney household budget and see what is left after every expense.",
-      "nextStepCta": "Open the household budget"
+      "nextStepCta": "Plan the household budget"
     },
     "irsAnnual": {
       "title": "Portugal annual IRS calculator 2026",
@@ -8213,7 +8213,7 @@ self.__WM_TRANSLATIONS__.en = {
       },
       "nextStepHeadline": "From the creche to the month's budget",
       "nextStepDescription": "Take the net cost to WonderMoney's household budget and see what is left after every expense.",
-      "nextStepCta": "Open the household budget"
+      "nextStepCta": "Plan the household budget"
     },
     "parentalLeave": {
       "title": "Portugal parental leave calculator 2026 (licença parental)",
@@ -8530,7 +8530,7 @@ self.__WM_TRANSLATIONS__.en = {
       },
       "nextStepHeadline": "From the grant to the month's budget",
       "nextStepDescription": "Take the rent you are left paying into WonderMoney's household budget and see what is left after everything else.",
-      "nextStepCta": "Open the household budget"
+      "nextStepCta": "Plan the household budget"
     },
     "nextSteps": {
       "title": "Next steps",

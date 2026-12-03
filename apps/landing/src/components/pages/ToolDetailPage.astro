@@ -129,10 +129,9 @@ import CTABanner from "@/components/shared/CTABanner";
 import FigureCards from "@/components/shared/FigureCards.astro";
 import FinancialDisclaimer from "@/components/shared/FinancialDisclaimer";
 import type { OutlineEntry } from "@/lib/articleOutline";
-import { appPortfolioUrl } from "@/lib/appLinks";
 import { toolRelatedCards } from "@/lib/figureCards";
 import { figureForTool } from "@/lib/hairline/articleFigures";
-import { buildAlternateLinks, toLocalizedPath, type Lang } from "@/lib/routes";
+import { buildAlternateLinks, type Lang } from "@/lib/routes";
 import { getToolCatalogEntry } from "@/lib/toolsCatalog";
 import { ogImageFor, toolOgCard } from "@/lib/og/ogImages";
 import { buildToolStructuredData } from "@/lib/structuredData";
@@ -149,7 +148,10 @@ const t = getTranslations(locale);
 
 const { key } = getToolCatalogEntry(routeId);
 
-// Tools whose closing call to action names their own next step in the app.
+// Tools whose closing call to action names their own next step in the app. With no `ctaHref` the
+// card links the app's signup, which the layout attributes to this page; a `ctaHref` may only be
+// another tool page, never a signed-in app route such as `/portfolio`, which sends a signed-out
+// visitor to the login with no attribution (`toolEndCards.test.ts`).
 const nextStepCtaByRouteId: Partial<
   Record<ToolRouteId, { headline: string; description: string; ctaText?: string; ctaHref?: string }>
 > = {
@@ -210,7 +212,6 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.investmentReturn.projection.ctaHeadline"),
     description: t("tools.investmentReturn.projection.ctaDescription"),
     ctaText: t("tools.investmentReturn.projection.ctaText"),
-    ctaHref: appPortfolioUrl(locale),
   },
   toolInvestorProfile: {
     headline: t("tools.investorProfile.nextStepHeadline"),
@@ -261,7 +262,6 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.treasuryBonds.nextStepHeadline"),
     description: t("tools.treasuryBonds.nextStepDescription"),
     ctaText: t("tools.treasuryBonds.nextStepCta"),
-    ctaHref: appPortfolioUrl(locale),
   },
   toolPropertyTax: {
     headline: t("tools.propertyTax.nextStepHeadline"),
@@ -417,7 +417,6 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.rentUpdate.nextStepHeadline"),
     description: t("tools.rentUpdate.nextStepDescription"),
     ctaText: t("tools.rentUpdate.nextStepCta"),
-    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
   },
   toolCategoryBRegime: {
     headline: t("tools.categoryBRegime.nextStepHeadline"),
@@ -433,29 +432,21 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.childcare.nextStepHeadline"),
     description: t("tools.childcare.nextStepDescription"),
     ctaText: t("tools.childcare.nextStepCta"),
-    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
-
   },
   toolParentalLeave: {
     headline: t("tools.parentalLeave.nextStepHeadline"),
     description: t("tools.parentalLeave.nextStepDescription"),
     ctaText: t("tools.parentalLeave.nextStepCta"),
-    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
-
   },
   toolPorta65: {
     headline: t("tools.porta65.nextStepHeadline"),
     description: t("tools.porta65.nextStepDescription"),
     ctaText: t("tools.porta65.nextStepCta"),
-    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
-
   },
   toolFamilyAllowance: {
     headline: t("tools.familyAllowance.nextStepHeadline"),
     description: t("tools.familyAllowance.nextStepDescription"),
     ctaText: t("tools.familyAllowance.nextStepCta"),
-    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
-
   },
 };
 

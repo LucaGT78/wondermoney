@@ -656,7 +656,7 @@ self.__WM_TRANSLATIONS__.it = {
       },
       "nextStepHeadline": "Porta l'assegno nel budget del nucleo",
       "nextStepDescription": "WonderMoney aggiunge l'assegno allo stipendio e alle spese del mese, per vedere quanto resta alla fine.",
-      "nextStepCta": "Apri il budget familiare"
+      "nextStepCta": "Pianifica il budget familiare"
     },
     "investmentTax": {
       "title": "Calcolatore dell'imposta sulle plusvalenze di azioni ed ETF",
@@ -7919,7 +7919,7 @@ self.__WM_TRANSLATIONS__.it = {
       },
       "nextStepHeadline": "Dall'affitto nuovo al budget del mese",
       "nextStepDescription": "Porta l'affitto aggiornato nel budget familiare di WonderMoney e vedi cosa resta dopo tutte le spese.",
-      "nextStepCta": "Aprire il budget familiare"
+      "nextStepCta": "Pianifica il budget familiare"
     },
     "irsAnnual": {
       "title": "Simulatore IRS annuale 2026",
@@ -8213,7 +8213,7 @@ self.__WM_TRANSLATIONS__.it = {
       },
       "nextStepHeadline": "Dall'asilo al budget del mese",
       "nextStepDescription": "Porta il costo netto nel budget familiare di WonderMoney e vedi cosa resta dopo tutte le spese.",
-      "nextStepCta": "Aprire il budget familiare"
+      "nextStepCta": "Pianifica il budget familiare"
     },
     "parentalLeave": {
       "title": "Calcolatore congedo parentale Portogallo 2026 (licença parental)",
@@ -8530,7 +8530,7 @@ self.__WM_TRANSLATIONS__.it = {
       },
       "nextStepHeadline": "Dal sostegno al budget del mese",
       "nextStepDescription": "Porta l’affitto che ti resta nel budget familiare di WonderMoney e vedi quanto avanza dopo tutto.",
-      "nextStepCta": "Apri il budget familiare"
+      "nextStepCta": "Pianifica il budget familiare"
     },
     "nextSteps": {
       "title": "Prossimi passi",
