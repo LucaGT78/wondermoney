@@ -29,7 +29,7 @@ import { enableBankingErrorOf } from './enable-banking-error';
  * | `status` (`TransactionStatus`)                 | split into `transactions.booked[]` / `.pending[]` / `.voided[]` | EB is flat, target is pre-split; see "Transaction status" below |
  * | `booking_date`                                  | `bookingDate`                                       | direct rename |
  * | `value_date`                                    | `valueDate`                                         | direct rename |
- * | `transaction_date`                              | `transactionDate`                                   | last-resort date, for a pending row with no booking or value date yet |
+ * | `transaction_date`                              | `transactionDate`                                   | the operation date of a card row, which dates a credit-card account's rows; elsewhere the last-resort date (`bank-sync/synced-transaction-date.ts`) |
  * | `transaction_id`                                | `transactionId`                                     | direct rename; not an identity |
  * | `entry_reference`                                | `entryReference`                                    | direct rename; the row's identity when present |
  * | `creditor.name`                                  | `creditorName`                                      | party object → flat name |
@@ -139,7 +139,7 @@ export interface AdaptedTransaction {
   /** The amount and indicator the id-less stable hash was always computed from; see the module docblock. */
   stableIdFields?: StableIdFields;
   transactionAmount?: { amount?: string; currency?: string };
-  /** Enable Banking `transaction_date`; only a date fallback, never part of the stable id. */
+  /** Enable Banking `transaction_date`: a card row's operation date. Never part of the stable id. */
   transactionDate?: string;
   transactionId?: string;
   valueDate?: string;

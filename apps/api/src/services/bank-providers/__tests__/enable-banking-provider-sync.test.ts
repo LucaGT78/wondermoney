@@ -25,6 +25,7 @@ import { DI } from '@app/database/di';
 import { updateTransaction } from '@controller/account/transactions';
 import { Account } from '@entity/Account';
 import { AccountFinancialInstitution, AccountFinancialInstitutionProvider } from '@entity/AccountFinancialInstitution';
+import { AccountType } from '@entity/AccountType';
 import { BankConnection, BankConnectionStatus } from '@entity/BankConnection';
 import { EnableBankingConnection, EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
 import { Transaction } from '@entity/Transaction';
@@ -648,6 +649,132 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
 
       expect(transactionCalls).toHaveLength(1);
       expect(result).toMatchObject({ failedAt: 'transaction', status: 'failed' });
+    });
+  });
+
+  /*
+   * A card account's rows carry the day of the purchase in `transaction_date` ("for card transaction:
+   * date of the transaction", https://enablebanking.com/docs/api/reference/#transaction). Their
+   * `booking_date` is the day the bank booked them, which some banks set to the day the rows are read,
+   * so it moves forward on every sync.
+   */
+  describe('on a credit-card account', () => {
+    /** A card purchase as the bank lists it on the day `bookedOn`: entry reference, operation date, MCC. */
+    const cardPurchase = (id: string, operatedOn: string, bookedOn: string, amount: string) => ({
+      booking_date: bookedOn,
+      credit_debit_indicator: 'DBIT',
+      creditor: { name: `Example Merchant ${id}` },
+      entry_reference: id,
+      merchant_category_code: '5411',
+      remittance_information: [`COMPRA ${id}`],
+      status: 'BOOK',
+      transaction_amount: { amount, currency: 'EUR' },
+      transaction_date: operatedOn,
+    });
+    const cardFeed = (bookedOn: string) => ({
+      data: {
+        transactions: [
+          cardPurchase('card-1', '2026-11-03', bookedOn, '42.10'),
+          cardPurchase('card-2', '2026-11-12', bookedOn, '9.90'),
+          // A hold not yet booked: only the operation date.
+          { credit_debit_indicator: 'DBIT', creditor: { name: 'Example Fuel' }, entry_reference: 'card-hold-1', status: 'PDNG', transaction_amount: { amount: '60.00', currency: 'EUR' }, transaction_date: '2026-11-27' },
+        ],
+      },
+      status: 200,
+    });
+
+    /** Types the account as a credit card, as the bank's `CARD` or turning on "Credit card account" does. */
+    async function markCard(account: Account) {
+      const em = db.em();
+      const creditCard = (await em.findOne(AccountType, { description: 'CREDIT_CARD' })) ?? em.create(AccountType, { description: 'CREDIT_CARD' }, { partial: true });
+      await em.flush();
+      await em.nativeUpdate(Account, { accountKey: account.accountKey }, { accountTypeKey: creditCard });
+    }
+
+    async function linkedCard() {
+      const bank = await linkedBank();
+      await markCard(bank.account);
+      return bank;
+    }
+
+    async function datesOf(account: Account): Promise<Record<string, string | undefined>> {
+      const rows = (await rowsOf(account)).filter((row) => row.enableBankingTransactionId !== 'earlier');
+      return Object.fromEntries(rows.map((row): [string, string | undefined] => [row.enableBankingTransactionId ?? '', row.transactionDate?.toISOString().slice(0, 10)]));
+    }
+
+    it('dates each transaction by the day of the card operation, not the day the bank booked it', async () => {
+      const { account, connection, household } = await linkedCard();
+      stubEnableBanking({ balances: balancesOk('-111.90'), transactions: () => cardFeed('2026-11-28') });
+
+      await sync(household, connection, 90);
+
+      expect(await datesOf(account)).toEqual({ 'card-1': '2026-11-03', 'card-2': '2026-11-12', 'card-hold-1': '2026-11-27' });
+    });
+
+    it('keeps those dates on every later sync, and stores no row twice', async () => {
+      const { account, connection, household } = await linkedCard();
+      stubEnableBanking({ balances: balancesOk('-111.90'), transactions: () => cardFeed('2026-11-28') });
+      await sync(household, connection, 90);
+      const keysBefore = (await rowsOf(account)).map((row) => row.transactionKey);
+
+      // The next day the bank books the same rows again, on the new day.
+      stubEnableBanking({ balances: balancesOk('-111.90'), transactions: () => cardFeed('2026-11-29') });
+      await sync(household, connection, 90);
+
+      expect(await datesOf(account)).toEqual({ 'card-1': '2026-11-03', 'card-2': '2026-11-12', 'card-hold-1': '2026-11-27' });
+      expect((await rowsOf(account)).map((row) => row.transactionKey)).toEqual(keysBefore);
+    });
+
+    it('corrects, in place, a row an earlier sync dated by the day it was booked', async () => {
+      const { account, connection, household } = await linkedCard();
+      const misdated = await addTransaction(db.em(), household, { account, amount: -42.1, date: new Date('2026-11-25T00:00:00Z'), enableBankingTransactionId: 'card-1', status: 'BOOKED' });
+      stubEnableBanking({ balances: balancesOk('-111.90'), transactions: () => cardFeed('2026-11-28') });
+
+      await sync(household, connection, 90);
+
+      const rows = (await rowsOf(account)).filter((row) => row.enableBankingTransactionId === 'card-1');
+      expect(rows.map((row) => [row.transactionKey, row.transactionDate?.toISOString().slice(0, 10)])).toEqual([[misdated.transactionKey, '2026-11-03']]);
+    });
+
+    it('still finds a row stored under its transaction_id and its booking date, and stores it once', async () => {
+      const { account, connection, household } = await linkedCard();
+      // Stored before ids moved to `entry_reference`: keyed by `transaction_id`, dated by the booking.
+      const legacy = await addTransaction(db.em(), household, { account, amount: -42.1, date: new Date('2026-11-28T00:00:00Z'), enableBankingTransactionId: 'legacy-tx-1', status: 'BOOKED' });
+      stubEnableBanking({ balances: balancesOk('-42.10'), transactions: () => ({ data: { transactions: [{ ...cardPurchase('card-1', '2026-11-03', '2026-11-28', '42.10'), transaction_id: 'legacy-tx-1' }] }, status: 200 }) });
+
+      await sync(household, connection, 90);
+
+      const rows = (await rowsOf(account)).filter((row) => row.enableBankingTransactionId !== 'earlier');
+      expect(rows.map((row) => [row.transactionKey, row.enableBankingTransactionId, row.transactionDate?.toISOString().slice(0, 10)])).toEqual([[legacy.transactionKey, 'card-1', '2026-11-03']]);
+    });
+
+    it('books, in place, a pending an earlier sync dated by its booking date, once the account is a card', async () => {
+      const { account, connection, household } = await linkedBank();
+      // Synced before the account was a card: the hold is stored on its booking date, 8 days after the purchase.
+      const hold = { booking_date: '2026-11-27', credit_debit_indicator: 'DBIT', creditor: { name: 'Example Fuel' }, entry_reference: 'hold-1', status: 'PDNG', transaction_amount: { amount: '60.00', currency: 'EUR' }, transaction_date: '2026-11-19' };
+      stubEnableBanking({ balances: balancesOk('440.00'), transactions: () => ({ data: { transactions: [hold] }, status: 200 }) });
+      await sync(household, connection, 90);
+      const [stored] = (await rowsOf(account)).filter((row) => row.enableBankingTransactionId === 'hold-1');
+      expect(stored?.transactionDate?.toISOString().slice(0, 10)).toBe('2026-11-27');
+
+      // The account becomes a card, and the bank then books the hold under a new entry reference.
+      await markCard(account);
+      stubEnableBanking({ balances: balancesOk('440.00'), transactions: () => ({ data: { transactions: [{ ...hold, booking_date: '2026-11-28', entry_reference: 'card-9', status: 'BOOK' }] }, status: 200 }) });
+      await sync(household, connection, 90);
+
+      const rows = (await rowsOf(account)).filter((row) => row.enableBankingTransactionId !== 'earlier');
+      expect(rows.map((row) => [row.transactionKey, row.enableBankingTransactionId, row.transactionDate?.toISOString().slice(0, 10)])).toEqual([[stored?.transactionKey, 'card-9', '2026-11-19']]);
+      const promoted = await db.em().findOneOrFail(Transaction, { transactionKey: stored?.transactionKey ?? 0 }, { filters: false, populate: ['transactionStatusKey'] });
+      expect(promoted.transactionStatusKey?.name).toBe('BOOKED');
+    });
+
+    it('leaves an account that is not a card dated by the booking date, as before', async () => {
+      const { account, connection, household } = await linkedBank();
+      stubEnableBanking({ balances: balancesOk('-111.90'), transactions: () => cardFeed('2026-11-28') });
+
+      await sync(household, connection, 90);
+
+      expect(await datesOf(account)).toEqual({ 'card-1': '2026-11-28', 'card-2': '2026-11-28', 'card-hold-1': '2026-11-27' });
     });
   });
 });

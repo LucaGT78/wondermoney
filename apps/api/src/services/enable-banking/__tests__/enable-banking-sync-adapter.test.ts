@@ -287,6 +287,65 @@ describe('createEnableBankingSyncAdapter', () => {
       });
     });
 
+    // Enable Banking's `transaction_date` is, "for card transaction: date of the transaction"; a card
+    // account's `booking_date` is the day the bank put the row on its books, which some banks move
+    // to the day the rows are read (https://enablebanking.com/docs/api/reference/#transaction).
+    describe('a credit-card account\'s rows', () => {
+      const cardPage = {
+        transactions: [
+          {
+            booking_date: '2026-11-28',
+            credit_debit_indicator: 'DBIT',
+            creditor: { name: 'Example Grocer' },
+            entry_reference: 'card-entry-1',
+            merchant_category_code: '5411',
+            remittance_information: ['COMPRA 0000 EXAMPLE GROCER'],
+            status: 'BOOK',
+            transaction_amount: { amount: '42.10', currency: 'EUR' },
+            transaction_date: '2026-11-03',
+            value_date: '2026-12-10',
+          },
+          {
+            booking_date: '2026-11-28',
+            credit_debit_indicator: 'CRDT',
+            debtor: { name: 'Example Shop' },
+            entry_reference: 'card-entry-2',
+            remittance_information: ['DEVOLUCAO EXAMPLE SHOP'],
+            status: 'BOOK',
+            transaction_amount: { amount: '15.00', currency: 'EUR' },
+            transaction_date: '2026-11-12',
+          },
+          {
+            credit_debit_indicator: 'DBIT',
+            creditor: { name: 'Example Fuel' },
+            merchant_category_code: '5541',
+            status: 'PDNG',
+            transaction_amount: { amount: '60.00', currency: 'EUR' },
+            transaction_date: '2026-11-27',
+            transaction_id: 'card-hold-1',
+          },
+        ],
+      };
+
+      async function cardRows() {
+        const adapter = createEnableBankingSyncAdapter(connection, { client: client({ transactionPages: [cardPage] }) as unknown as EnableBankingClient, em: em([{ accountId: 'card-1' }]) as unknown as AdapterEm });
+        const { transactions } = await adapter.account('card-1').getTransactions({});
+        return { booked: transactions?.booked ?? [], pending: transactions?.pending ?? [] };
+      }
+
+      // The sync dates a card row by `transaction_date`, and an id-less row's identity is hashed from
+      // the booking and value dates, so all three must arrive as sent, on booked rows as on pending ones.
+      it('passes every date through as sent, booked or pending', async () => {
+        const { booked, pending } = await cardRows();
+
+        expect([...booked, ...pending].map((row) => [row.bookingDate, row.valueDate, row.transactionDate])).toEqual([
+          ['2026-11-28', '2026-12-10', '2026-11-03'],
+          ['2026-11-28', undefined, '2026-11-12'],
+          [undefined, undefined, '2026-11-27'],
+        ]);
+      });
+    });
+
     it('produces a stable transactionId identity for dedup (Enable Banking transaction_id passthrough)', async () => {
       const raw = { transactions: [{ status: 'BOOK', transaction_id: 'unique-tx-id' }] };
       const testEm = em([{ accountId: 'acc-1' }]);

@@ -25,6 +25,7 @@ import type {
   BankTransactionIdentity,
 } from '@service/bank-providers/types';
 import { isProviderRejection, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf } from '@service/bank-sync-run/provider-failure';
+import { isCardAccount, syncedTransactionDate, syncedTransactionDates } from '@service/bank-sync/synced-transaction-date';
 import { convertWithStatus, rateScope, resolveExchangeRate } from '@service/currency/exchange-rate';
 import { linkPostedInstallments } from '@service/installment/installment-plan.service';
 import backgroundOperationService from '@service/operations/background-operation.service';
@@ -92,7 +93,7 @@ class AccountInitialSyncTransactionService {
         { enableBankingConnectionKey: connection.bankConnectionKey },
       ],
       deletedAt: undefined,
-    } as FilterQuery<Account>);
+    } as FilterQuery<Account>, { populate: ['accountTypeKey'] });
     if (accounts.length === 0) return this.emptyResult(requisitionId, requisitionKey, appuserRef);
 
     const txnStatusBooked = await this.findTransactionStatus(em, ['BOOKED']);
@@ -123,6 +124,8 @@ class AccountInitialSyncTransactionService {
     const derivedBalanceReplacedAccountIds = new Set(input.derivedBalanceReplacedAccountIds ?? []);
     for (const [index, account] of accounts.entries()) {
       let accountCreated = 0; let accountFailed = 0; let accountSkipped = 0;
+      // A credit card's rows are dated by the purchase, not the booking (`synced-transaction-date.ts`).
+      const card = isCardAccount(account);
       try {
         const response = await client.getTransactions(connection, account.accountId ?? '', { country: '', dateFrom: dateOffset(new Date(), historyWindowFor(account, input.fetchWindowDays ?? 365)), dateTo: isoDate(new Date()) });
         const transactions = response;
@@ -157,7 +160,7 @@ class AccountInitialSyncTransactionService {
             if (txnStatusExpired) await this.applyExpirations(em, account, txnStatusPending, txnStatusExpired, seenPendingIdentities, promotedKeys);
           } else {
             const bookedMatchables = booked
-              .map((row) => { const tx = row as Partial<BankSyncTransaction>; return { counterparty: tx.creditorName ?? tx.debtorName ?? undefined, currencyCode: tx.transactionAmount?.currency ?? tx.currency ?? '', settlementAmount: Number(tx.transactionAmount?.amount ?? tx.amount), transactionDate: rowDate(tx) }; })
+              .map((row) => { const tx = row as Partial<BankSyncTransaction>; return { counterparty: tx.creditorName ?? tx.debtorName ?? undefined, currencyCode: tx.transactionAmount?.currency ?? tx.currency ?? '', settlementAmount: Number(tx.transactionAmount?.amount ?? tx.amount), transactionDate: syncedTransactionDate(tx, { card }), ...(card ? { fallbackTransactionDate: syncedTransactionDate(tx, { card: false }) } : {}) }; })
               .filter((matchable) => Number.isFinite(matchable.settlementAmount) && !Number.isNaN(matchable.transactionDate.getTime()));
             await logDryRunPromotions(em, { account, bookedRows: bookedMatchables, pendingStatus: txnStatusPending, tenant });
             await logDryRunExpirations(em, { account, pendingStatus: txnStatusPending, seenIdentities: seenPendingIdentities });
@@ -280,7 +283,7 @@ class AccountInitialSyncTransactionService {
   }
 
   /** See `account-initial-sync-account.service.ts`'s identical-purpose `resolveSyncTarget`. */
-  private buildGeneratedInternalTransactionId(row: BankSyncTransaction) { const transaction = row as Partial<BankSyncTransaction>; const amount = Number(transaction.transactionAmount?.amount ?? transaction.amount); const date = rowDate(transaction); if (!Number.isFinite(amount) || Number.isNaN(date.getTime())) return undefined; try { return generateInternalTransactionId(date, amount); } catch { return undefined; } }
+  private buildGeneratedInternalTransactionId(row: BankSyncTransaction, card: boolean) { const transaction = row as Partial<BankSyncTransaction>; const amount = Number(transaction.transactionAmount?.amount ?? transaction.amount); const date = syncedTransactionDate(transaction, { card }); if (!Number.isFinite(amount) || Number.isNaN(date.getTime())) return undefined; try { return generateInternalTransactionId(date, amount); } catch { return undefined; } }
 
   // An id-less row's hash is its stored identity; see the module-level `buildStableId`.
   private buildStableId(accountId: string, row: BankSyncTransaction, prefix: 'enable_banking' | 'nordigen' = 'nordigen') { return buildStableId(accountId, row, prefix); }
@@ -381,7 +384,8 @@ class AccountInitialSyncTransactionService {
     const status = pending ? statuses.PENDING : statuses.BOOKED; if (!status) return { created: 0, failed: 1, skipped: 0 };
     const type = this.resolveType(row, types); if (!type) return { created: 0, failed: 1, skipped: 0 };
     const settlementAmountRaw = tx.transactionAmount?.amount ?? tx.amount; const amount = Number(settlementAmountRaw); if (!Number.isFinite(amount)) return { created: 0, failed: 1, skipped: 0 };
-    const date = rowDate(tx); if (Number.isNaN(date.getTime())) return { created: 0, failed: 1, skipped: 0 };
+    const card = isCardAccount(account);
+    const date = syncedTransactionDate(tx, { card }); if (Number.isNaN(date.getTime())) return { created: 0, failed: 1, skipped: 0 };
     const externalTransactionId = tx.transactionId;
     // Enable Banking rows get their own `enableBankingTransactionId` column — the legacy
     // `nordigenInternalTransactionId` column and its dedup branch are untouched for these rows.
@@ -390,7 +394,7 @@ class AccountInitialSyncTransactionService {
     const stableId = this.buildStableId(accountId, row, enableBanking ? 'enable_banking' : 'nordigen');
     const nordigenInternalTransactionId = enableBanking ? undefined : (tx.internalTransactionId ?? tx.transactionId ?? tx.entryReference ?? stableId);
     const enableBankingTransactionId = enableBanking ? enableBankingTransactionIdFor(accountId, row) : undefined;
-    const generatedInternalTransactionId = this.buildGeneratedInternalTransactionId(row);
+    const generatedInternalTransactionId = this.buildGeneratedInternalTransactionId(row, card);
     const internalTransactionId = generatedInternalTransactionId ?? nordigenInternalTransactionId ?? enableBankingTransactionId;
     // Shared dedup — the same deterministic identity check everywhere.
     // Use the provenance variant so we can emit a DEDUP_SKIPPED audit row indicating
@@ -410,7 +414,7 @@ class AccountInitialSyncTransactionService {
     // transaction on the next one. Legacy rows stored under it are found by
     // `findEnableBankingTransaction`, which checks that the stored row is the same transaction.
     const existingMatch: null | { existing: Transaction; matchedOn: string } = enableBanking
-      ? await findEnableBankingTransaction(accountId, row, currency, (id) => findExistingTransaction(em, { accountKey: account, enableBankingTransactionId: id, internalTransactionId: generatedInternalTransactionId }, INCLUDE_HIDDEN))
+      ? await findEnableBankingTransaction(accountId, row, currency, card, (id) => findExistingTransaction(em, { accountKey: account, enableBankingTransactionId: id, internalTransactionId: generatedInternalTransactionId }, INCLUDE_HIDDEN))
       : await findExistingTransactionWithProvenance(em, { accountKey: account, externalTransactionId, internalTransactionId: generatedInternalTransactionId, nordigenInternalTransactionId }, INCLUDE_HIDDEN);
     const existing = existingMatch?.existing ?? null;
     const appuser = tenant.appuserKey;
@@ -534,7 +538,7 @@ class AccountInitialSyncTransactionService {
         const currencyCode = row.transactionAmount?.currency ?? row.currency;
         const currency = currencyCode ? await em.findOne(Currency, { code: currencyCode }) : null;
         if (!currency) continue;
-        const match = await findEnableBankingTransaction(accountId, row, currency, (id) => em.findOne(Transaction, { accountKey: account, enableBankingTransactionId: id }, { filters: { [HIDDEN_FILTER]: false }, populate: ['transactionStatusKey'] }));
+        const match = await findEnableBankingTransaction(accountId, row, currency, isCardAccount(account), (id) => em.findOne(Transaction, { accountKey: account, enableBankingTransactionId: id }, { filters: { [HIDDEN_FILTER]: false }, populate: ['transactionStatusKey'] }));
         const stored = match?.existing;
         if (!stored) continue;
         const from = stored.transactionStatusKey?.name;
@@ -570,7 +574,9 @@ class AccountInitialSyncTransactionService {
       // Hidden pendings too: otherwise the booked row is stored again as a visible duplicate.
       const storedPendings = await em.find(Transaction, { accountKey: account, deletedAt: undefined, transactionStatusKey: statuses.pending }, { filters: { [HIDDEN_FILTER]: false }, populate: ['settlementCurrencyKey', 'transactionMerchantKey'] });
       if (storedPendings.length === 0) return handled;
-      const bookedMatchables = booked.map((row) => { const tx = row as Partial<BankSyncTransaction>; return { counterparty: tx.creditorName ?? tx.debtorName ?? undefined, currencyCode: tx.transactionAmount?.currency ?? tx.currency ?? '', settlementAmount: Number(tx.transactionAmount?.amount ?? tx.amount), transactionDate: rowDate(tx) }; });
+      // On a card, a pending an earlier sync stored may carry the booking-first date instead of the purchase.
+      const card = isCardAccount(account);
+      const bookedMatchables = booked.map((row) => { const tx = row as Partial<BankSyncTransaction>; return { counterparty: tx.creditorName ?? tx.debtorName ?? undefined, currencyCode: tx.transactionAmount?.currency ?? tx.currency ?? '', settlementAmount: Number(tx.transactionAmount?.amount ?? tx.amount), transactionDate: syncedTransactionDate(tx, { card }), ...(card ? { fallbackTransactionDate: syncedTransactionDate(tx, { card: false }) } : {}) }; });
       const pendingMatchables = storedPendings.map((pending) => ({ counterparty: pending.transactionMerchantKey?.name, currencyCode: pending.settlementCurrencyKey?.code ?? '', settlementAmount: pending.settlementAmount ?? 0, transactionDate: pending.transactionDate ?? new Date(0), transactionKey: pending.transactionKey }));
       plan = planPromotions(bookedMatchables, pendingMatchables);
       pendingByKey = new Map(storedPendings.map((pending) => [pending.transactionKey, pending]));
@@ -620,7 +626,7 @@ class AccountInitialSyncTransactionService {
     const currencyCode = tx.transactionAmount?.currency ?? tx.currency;
     const currency = currencyCode ? await em.findOne(Currency, { code: currencyCode }) : null;
     if (!currency) return lookup(enableBankingTransactionIdFor(accountId, row));
-    return (await findEnableBankingTransaction(accountId, row, currency, lookup))?.existing ?? null;
+    return (await findEnableBankingTransaction(accountId, row, currency, isCardAccount(account), lookup))?.existing ?? null;
   }
 
   /**
@@ -732,26 +738,29 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
  * `transaction_id` to another transaction since. The caller writes the new id onto it, which re-keys it
  * in place: every row still in the fetch window migrates on its next sync, and nothing is created twice.
  */
-async function findEnableBankingTransaction(accountId: string, row: BankSyncTransaction, currency: Currency, lookup: (id: string) => Promise<null | Transaction>): Promise<null | { existing: Transaction; matchedOn: 'enableBankingTransactionId' | typeof LEGACY_MATCH }> {
+async function findEnableBankingTransaction(accountId: string, row: BankSyncTransaction, currency: Currency, card: boolean, lookup: (id: string) => Promise<null | Transaction>): Promise<null | { existing: Transaction; matchedOn: 'enableBankingTransactionId' | typeof LEGACY_MATCH }> {
   const id = enableBankingTransactionIdFor(accountId, row);
   const current = await lookup(id);
   if (current) return { existing: current, matchedOn: 'enableBankingTransactionId' };
   const legacyId = legacyEnableBankingTransactionIdFor(accountId, row);
   if (legacyId === id) return null;
   const legacy = await lookup(legacyId);
-  return legacy && isSameEnableBankingTransaction(legacy, row, currency) ? { existing: legacy, matchedOn: LEGACY_MATCH } : null;
+  return legacy && isSameEnableBankingTransaction(legacy, row, currency, card) ? { existing: legacy, matchedOn: LEGACY_MATCH } : null;
 }
 
 /**
  * Whether a stored row is the transaction a provider row describes: same settlement currency, a date
- * within the pending↔booked window, and the same amount. Amounts are compared without sign (legacy
- * rows hold unsigned debits) and against both the bank's figures the row keeps
+ * within the pending↔booked window, and the same amount. On a card account the stored date may be
+ * the booking date an earlier sync chose or the operation date chosen now; either is accepted.
+ * Amounts are compared without sign (legacy rows hold unsigned debits) and against both the bank's
+ * figures the row keeps
  * (`originalAmount` is never user-edited; `settlementAmount` is, so either may be the one that matches).
  */
-function isSameEnableBankingTransaction(stored: Transaction, row: BankSyncTransaction, currency: Currency): boolean {
+function isSameEnableBankingTransaction(stored: Transaction, row: BankSyncTransaction, currency: Currency, card: boolean): boolean {
   if (stored.settlementCurrencyKey?.currencyKey !== currency.currencyKey) return false;
-  const date = rowDate(row);
-  if (!stored.transactionDate || Number.isNaN(date.getTime()) || Math.abs(new Date(stored.transactionDate).getTime() - date.getTime()) > LEGACY_MATCH_WINDOW_DAYS * MS_PER_DAY) return false;
+  if (!stored.transactionDate) return false;
+  const storedAt = new Date(stored.transactionDate).getTime();
+  if (!syncedTransactionDates(row, { card }).some((date) => Math.abs(storedAt - date.getTime()) <= LEGACY_MATCH_WINDOW_DAYS * MS_PER_DAY)) return false;
   const amount = Number(row.transactionAmount?.amount ?? row.amount);
   const rate = row.currencyExchange?.exchangeRate != null ? Number(row.currencyExchange.exchangeRate) : undefined;
   const incoming = [amount, Number(row.currencyExchange?.instructedAmount?.amount), rate ? amount * rate : Number.NaN].filter(Number.isFinite).map((value) => Math.abs(roundMoney(value, 2)));
@@ -759,7 +768,6 @@ function isSameEnableBankingTransaction(stored: Transaction, row: BankSyncTransa
   return kept.some((value) => incoming.includes(value));
 }
 
-/** A synced row's date. `transactionDate` is only a fallback, for a pending row with no booking or value date yet. */
 /**
  * How far back to ask the bank for an account's transactions: `askedDays`, or the shorter window
  * the bank served the account after refusing a longer one (`Account.historyWindowDays`). An account
@@ -784,7 +792,6 @@ function windowDaysFrom(fetchedFrom: string): number | undefined {
 function isoDate(date: Date) { return date.toISOString().slice(0, 10); }
 function isStillPending(pending: Transaction, seenIdentities: Set<string>): boolean { return [pending.nordigenInternalTransactionId, pending.externalTransactionId, pending.enableBankingTransactionId].some((id) => id != null && seenIdentities.has(id)); }
 function nonEmpty(value?: null | string) { return value?.trim() ? value : undefined; }
-function rowDate(row: Partial<BankSyncTransaction>): Date { return new Date(row.bookingDate ?? row.valueDate ?? row.transactionDate ?? ''); }
 function sanitizeDirty(value?: string): string | undefined { if (!value) return undefined; return value.normalize('NFKC').split('').map((char) => { const code = char.charCodeAt(0); return code <= 31 || code === 127 ? ' ' : char; }).join('').replace(/\s+/g, ' ').trim().slice(0, 255) || undefined; }
 function sanitizeError(error: unknown) { if (!error || typeof error !== 'object') return { message: String(error) }; const safe = error as { code?: unknown; message?: unknown; name?: unknown; status?: unknown }; return { code: typeof safe.code === 'string' ? safe.code : undefined, message: typeof safe.message === 'string' ? safe.message : undefined, name: typeof safe.name === 'string' ? safe.name : undefined, providerError: providerErrorInfoOf(error), providerResponse: sanitizeProviderResponse(error), status: typeof safe.status === 'number' || typeof safe.status === 'string' ? safe.status : undefined }; }
 function sanitizeMerchantName(value?: string) { return value ? value.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 255) || undefined : undefined; }
