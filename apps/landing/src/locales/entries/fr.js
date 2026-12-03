@@ -8247,6 +8247,80 @@ self.__WM_TRANSLATIONS__.fr = {
         "tax": "Le taux par défaut de 28 % suppose une personne physique résidente au Portugal sans agrégation ni exonération, sur chaque coupon brut entier. Aucun crédit pour intérêts courus achetés n’est appliqué. Vous saisissez la provision fiscale du remboursement, déduite à échéance même si l’impôt est payé plus tard. Plus-values, abattements de durée, pertes, agrégation, taux régionaux et changements fiscaux futurs ne sont pas calculés. Confirmez provision et traitement du coupon avec l’intermédiaire ; zéro ne prouve aucune exonération.",
         "risk": "La conservation jusqu’à échéance suppose un paiement intégral de l’émetteur. Le prix peut baisser avant ; risques de liquidité, souverain et d’inflation subsistent. Sans cours en direct ni recommandation d’achat."
       }
+    },
+    "recibosVerdes": {
+      "title": "Calculateur de cotisations des recibos verdes",
+      "shortName": "Recibos verdes",
+      "subtitle": "Estimez vos cotisations sociales portugaises à partir des encaissements trimestriels et prévoyez une réserve mensuelle.",
+      "scopeShort": "Portugal · mois de cotisation de 2026 · régime trimestriel. Saisissez les totaux des trois mois, avant retenue d’IRS et hors TVA.",
+      "fields": {
+        "period": "Mois de déclaration trimestrielle",
+        "services": "Services encaissés sur le trimestre (70 %)",
+        "goods": "Biens et hôtellerie encaissés sur le trimestre (20 %)",
+        "category": "Catégorie de cotisation",
+        "situation": "Situation pendant les trois mois de cotisation",
+        "adjustment": "Ajustement facultatif du revenu"
+      },
+      "help": {
+        "services": "Services ordinaires encaissés au trimestre précédent. Saisissez 0 en leur absence.",
+        "goods": "Production et vente de biens, hôtellerie, restauration et boissons déclarées comme telles à l’IRS. Saisissez 0 en leur absence ; combinez les deux champs pour des revenus mixtes.",
+        "adjustment": "Choisissez de −25 % à +25 %, par paliers de 5 %. Cotiser moins réduit aussi le revenu enregistré pour vos prestations futures."
+      },
+      "categories": {
+        "independent": "Travailleur indépendant · 21,4 %",
+        "soleTrader": "Entrepreneur individuel / EIRL · 25,2 %"
+      },
+      "situations": {
+        "ordinary": "Cotisations ordinaires",
+        "employment": "Emploi salarié simultané remplissant les conditions",
+        "initial": "Première affiliation pas encore effective",
+        "pension": "Exonération pour pension déjà effective",
+        "lowIncome": "Exonération pour faibles revenus déjà reconnue"
+      },
+      "conditions": {
+        "ordinary": "Inclut le minimum mensuel de 20 €. De faibles recettes ne donnent pas automatiquement une exonération.",
+        "employment": "Uniquement si les conditions sont remplies les trois mois : employeurs distincts hors du même groupe, protection sociale complète et salaire moyen d’au moins 537,13 €. Seul le revenu pertinent mensuel dépassant 2 148,52 € cotise ; les cotisations inférieures à 5 € sont écartées. Sans ajustement facultatif.",
+        "initial": "Uniquement avant la prise d’effet de la première affiliation, normalement le premier jour du douzième mois après le début. Sans anticipation ni reprise. Confirmez la date auprès de la Sécurité sociale ; les trois mois doivent la précéder.",
+        "pension": "Uniquement avec une pension de vieillesse ou d’invalidité légalement compatible, ou de risque professionnel avec incapacité d’au moins 70 %. Exonération supposée effective les trois mois.",
+        "lowIncome": "Uniquement si la Sécurité sociale a reconnu l’exonération après une année antérieure de cotisations minimales pour revenus nuls ou faibles. Un trimestre sans recettes ne suffit pas."
+      },
+      "incomePeriod": "Revenus encaissés : {{period}}.",
+      "error": "Saisissez un montant valide entre 0 € et 1 000 000 € dans chaque champ de recettes.",
+      "result": {
+        "reserve": "Réserve mensuelle suggérée",
+        "monthly": "Cotisation mensuelle estimée",
+        "total": "Total des trois paiements mensuels",
+        "relevant": "Revenu pertinent trimestriel",
+        "ordinary": "Cotisation ordinaire pour comparaison"
+      },
+      "reserveNote": "Réservez une cotisation estimée par mois : trois réserves égales couvrent ces trois paiements. Hors IRS, TVA, arriérés et variations futures de revenu. Une estimation nulle ne finance pas les cotisations après l’exonération.",
+      "scheduleTitle": "Revenus, déclaration et paiements",
+      "declarationNote": "Déclarez {{period}} au plus tard le dernier jour de {{declaration}}. Le montant fixe la cotisation de ce mois et des deux suivants.",
+      "contributionMonth": "Mois de cotisation",
+      "paymentWindow": "Paiement le mois suivant",
+      "window": "10–20 {{month}}",
+      "scheduleNote": "Période normale : du 10 au 20 du mois suivant. Confirmez l’échéance et les prolongations éventuelles auprès de la Sécurité sociale. Une exonération peut dispenser de déclaration ; ce tableau est le calendrier ordinaire, pas un avis de paiement.",
+      "nextStepHeadline": "Intégrez la réserve à votre budget",
+      "nextStepDescription": "Créez une dépense mensuelle de Sécurité sociale dans WonderMoney et révisez-la après chaque déclaration trimestrielle.",
+      "nextStepCta": "Prévoir la réserve dans WonderMoney",
+      "guide": {
+        "exampleTitle": "Exemple : 6 000 € de services par trimestre",
+        "example": "Vous encaissez {{receipts}} de janvier à mars 2026 et déclarez en avril. À 70 %, le revenu pertinent est {{relevant}} ; divisé par trois, la base mensuelle est {{base}}. À 21,4 %, sans ajustement ni exonération, la cotisation est de {{monthly}} pour avril, mai et juin. Paiement en mai, juin et juillet : {{total}} au total. Réservez {{monthly}} par mois.",
+        "methodTitle": "Méthode de calcul",
+        "method": "Revenu pertinent = 70 % des services ordinaires + 20 % des biens et de l’hôtellerie admissible. Divisez par trois, appliquez l’ajustement autorisé, plafonnez la base mensuelle à 12 IAS (6 445,56 €) et multipliez par le taux de la catégorie. Arrondissez le revenu pertinent, la base et chaque paiement au centime.",
+        "limits": "Minimum ordinaire de 20 € par mois. En emploi salarié simultané admissible, retranchez 4 IAS (2 148,52 €) du revenu pertinent mensuel, appliquez le plafond et le taux et écartez les cotisations inférieures à 5 €. Le minimum de 20 € et l’ajustement facultatif ne s’appliquent pas à cet excédent.",
+        "scopeTitle": "Situations couvertes et limites",
+        "scope": "Déclaration trimestrielle, services, production/vente de biens et hôtellerie, restauration et boissons admissibles, y compris revenus mixtes, à 21,4 % ou 25,2 %. Les exonérations supposent des conditions valides pendant les trois mois et ne déterminent aucun droit.",
+        "excluded": "Hors comptabilité organisée fondée sur le bénéfice annuel, conjoints à base dérivée, CPAS, règles transfrontalières, régularisations annuelles et régimes spéciaux. Excluez loyers, hébergement local en maison/appartement, électricité renouvelable, plus-values, subventions d’investissement et propriété intellectuelle/industrielle ; leur inclusion facultative n’est pas calculée.",
+        "transitions": "Débuts, reprises, cessations et changements d’exonération en cours de trimestre nécessitent une évaluation de la Sécurité sociale. Les recettes du quatrième trimestre 2026 sont déclarées en janvier 2027, hors de ces règles. Les cotisations de décembre 2026 payées en janvier 2027 gardent la base 2026. Janvier 2026 déclare le quatrième trimestre 2025.",
+        "sourcesTitle": "Sources officielles et dates d’effet",
+        "sourceGuide": "Guide pratique ISS 1009 v1.09 · 12 janvier 2026 · pages 8–10 et 14–19",
+        "sourcePortal": "Sécurité sociale · travailleurs indépendants",
+        "reviewed": "Règles pour les mois de cotisation du 1er janvier au 31 décembre 2026 ; IAS de 537,13 € selon la Portaria 480-A/2025/1. Sources vérifiées le 2 décembre 2026. À revoir chaque janvier et après une modification légale."
+      },
+      "description": "Estimez vos cotisations sociales portugaises à partir des encaissements trimestriels et prévoyez une réserve mensuelle.",
+      "pageTitle": "Calculateur de cotisations des recibos verdes 2026",
+      "pageDescription": "Estimez vos cotisations sociales portugaises à partir des encaissements trimestriels et prévoyez une réserve mensuelle."
     }
   },
   "resources": {

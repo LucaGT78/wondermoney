@@ -8247,6 +8247,80 @@ self.__WM_TRANSLATIONS__.it = {
         "tax": "Il 28% predefinito presume una persona fisica residente in Portogallo senza cumulo dei redditi né esenzioni, su ogni cedola lorda intera. Non si presume credito per il rateo acquistato. La riserva fiscale al rimborso è inserita da te e dedotta a scadenza anche se l’imposta viene pagata dopo. Non si calcolano plusvalenze, riduzioni per durata, perdite, cumulo, aliquote regionali o modifiche fiscali future. Conferma riserva e trattamento della cedola con l’intermediario; zero non dimostra esenzione.",
         "risk": "Mantenere fino a scadenza presuppone che l’emittente paghi integralmente. Il prezzo può scendere prima; rimangono rischi di liquidità, sovrano e inflazione. I prezzi sono inseriti da te. La simulazione non è una raccomandazione di acquisto."
       }
+    },
+    "recibosVerdes": {
+      "title": "Calcolatore contributi recibos verdes",
+      "shortName": "Recibos verdes",
+      "subtitle": "Stima i contributi alla previdenza sociale portoghese dagli incassi trimestrali e pianifica una riserva mensile.",
+      "scopeShort": "Portogallo · mesi contributivi 2026 · regime trimestrale. Inserisci i totali dei tre mesi, prima della ritenuta IRS e senza IVA.",
+      "fields": {
+        "period": "Mese della dichiarazione trimestrale",
+        "services": "Servizi incassati nel trimestre (70%)",
+        "goods": "Beni e attività alberghiere incassati nel trimestre (20%)",
+        "category": "Categoria contributiva",
+        "situation": "Situazione nei tre mesi contributivi",
+        "adjustment": "Adeguamento facoltativo del reddito"
+      },
+      "help": {
+        "services": "Servizi ordinari incassati nel trimestre precedente. Inserisci 0 se assenti.",
+        "goods": "Produzione e vendita di beni, servizi alberghieri, ristorazione e bevande dichiarati come tali nell’IRS. Inserisci 0 se assenti; combina entrambi i campi per redditi misti.",
+        "adjustment": "Scegli da −25% a +25% in passi del 5%. Contributi inferiori riducono anche il reddito registrato per le prestazioni future."
+      },
+      "categories": {
+        "independent": "Lavoratore autonomo · 21,4%",
+        "soleTrader": "Imprenditore individuale / EIRL · 25,2%"
+      },
+      "situations": {
+        "ordinary": "Contributi ordinari",
+        "employment": "Lavoro dipendente simultaneo con requisiti",
+        "initial": "Prima iscrizione non ancora efficace",
+        "pension": "Esenzione per pensione già efficace",
+        "lowIncome": "Esenzione per redditi bassi già riconosciuta"
+      },
+      "conditions": {
+        "ordinary": "Include il minimo mensile di 20 €. Incassi bassi non comportano un’esenzione automatica.",
+        "employment": "Solo se i requisiti valgono per tutti e tre i mesi: datori distinti fuori dallo stesso gruppo, protezione sociale completa e stipendio medio di almeno 537,13 €. Contribuisce solo il reddito rilevante mensile oltre 2.148,52 €; contributi inferiori a 5 € sono esclusi. Nessun adeguamento facoltativo.",
+        "initial": "Solo prima degli effetti della prima iscrizione, normalmente il primo giorno del dodicesimo mese dall’inizio. Nessuna anticipazione o ripresa. Conferma la data con la previdenza sociale; tutti e tre i mesi devono precederla.",
+        "pension": "Solo con pensione di vecchiaia o invalidità legalmente compatibile, o per rischio professionale con incapacità di almeno il 70%. Si presume l’esenzione efficace per tutti e tre i mesi.",
+        "lowIncome": "Solo se la previdenza sociale ha riconosciuto l’esenzione dopo un anno precedente di contributi minimi per redditi nulli o bassi. Un trimestre senza incassi non basta."
+      },
+      "incomePeriod": "Redditi incassati: {{period}}.",
+      "error": "Inserisci un importo valido tra 0 € e 1.000.000 € in ogni campo degli incassi.",
+      "result": {
+        "reserve": "Riserva mensile suggerita",
+        "monthly": "Contributo mensile stimato",
+        "total": "Totale dei tre pagamenti mensili",
+        "relevant": "Reddito rilevante trimestrale",
+        "ordinary": "Contributo ordinario di confronto"
+      },
+      "reserveNote": "Accantona un contributo stimato al mese: tre riserve uguali coprono questi tre pagamenti. Esclude IRS, IVA, arretrati e variazioni future del reddito. Una stima nulla non finanzia contributi dopo l’esenzione.",
+      "scheduleTitle": "Redditi, dichiarazione e pagamenti",
+      "declarationNote": "Dichiara {{period}} entro l’ultimo giorno di {{declaration}}. Determina il contributo di quel mese e dei due successivi.",
+      "contributionMonth": "Mese contributivo",
+      "paymentWindow": "Pagamento nel mese successivo",
+      "window": "10–20 {{month}}",
+      "scheduleNote": "Periodo ordinario: giorni 10–20 del mese successivo. Conferma scadenza ed eventuali proroghe presso la previdenza sociale. Un’esenzione può eliminare l’obbligo dichiarativo; la tabella mostra il calendario ordinario, non un avviso di pagamento.",
+      "nextStepHeadline": "Inserisci la riserva nel tuo budget",
+      "nextStepDescription": "Crea una spesa mensile per la previdenza sociale in WonderMoney e rivedila dopo ogni dichiarazione trimestrale.",
+      "nextStepCta": "Pianificare la riserva in WonderMoney",
+      "guide": {
+        "exampleTitle": "Esempio: 6.000 € di servizi trimestrali",
+        "example": "Incassi {{receipts}} tra gennaio e marzo 2026 e dichiari in aprile. Al 70%, il reddito rilevante è {{relevant}}; diviso per tre, la base mensile è {{base}}. Al 21,4%, senza adeguamento né esenzione, contribuisci {{monthly}} per aprile, maggio e giugno. Paghi in maggio, giugno e luglio: {{total}} in totale. Accantona {{monthly}} al mese.",
+        "methodTitle": "Come funziona la stima",
+        "method": "Reddito rilevante = 70% dei servizi ordinari + 20% dei beni e delle attività alberghiere ammesse. Dividi per tre, applica l’adeguamento consentito, limita la base mensile a 12 IAS (6.445,56 €) e moltiplica per l’aliquota della categoria. Arrotonda reddito rilevante, base mensile e ogni pagamento ai centesimi.",
+        "limits": "Il contributo ordinario minimo è di 20 € al mese. Con lavoro dipendente idoneo, sottrai 4 IAS (2.148,52 €) dal reddito rilevante mensile, applica tetto e aliquota e ignora contributi inferiori a 5 €. Il minimo di 20 € e l’adeguamento facoltativo non si applicano all’eccedenza.",
+        "scopeTitle": "Scenari coperti e limiti",
+        "scope": "Dichiarazione trimestrale, servizi, produzione/vendita di beni e servizi alberghieri, ristorazione e bevande ammessi, anche con redditi misti, al 21,4% o 25,2%. Le esenzioni presuppongono condizioni valide per tutti e tre i mesi e non stabiliscono diritti.",
+        "excluded": "Esclude contabilità organizzata sul profitto annuo, coniugi con base derivata, CPAS, norme transfrontaliere, rettifiche annuali e regimi speciali. Non inserire affitti, alloggi locali in case/appartamenti, elettricità rinnovabile, plusvalenze, sovvenzioni agli investimenti o proprietà intellettuale/industriale; la loro inclusione facoltativa non è calcolata.",
+        "transitions": "Inizi, riprese, cessazioni e cambi di esenzione durante il trimestre richiedono una valutazione previdenziale. Gli incassi del quarto trimestre 2026 si dichiarano a gennaio 2027, fuori da queste regole. I contributi di dicembre 2026 pagati a gennaio 2027 mantengono la base 2026. Gennaio 2026 dichiara il quarto trimestre 2025.",
+        "sourcesTitle": "Fonti ufficiali e decorrenza",
+        "sourceGuide": "Guida pratica ISS 1009 v1.09 · 12 gennaio 2026 · pagine 8–10 e 14–19",
+        "sourcePortal": "Previdenza sociale · lavoratori autonomi",
+        "reviewed": "Regole per mesi contributivi dal 1º gennaio al 31 dicembre 2026; IAS di 537,13 € secondo Portaria 480-A/2025/1. Fonti verificate il 2 dicembre 2026. Riesaminare ogni gennaio e dopo modifiche legislative."
+      },
+      "description": "Stima i contributi alla previdenza sociale portoghese dagli incassi trimestrali e pianifica una riserva mensile.",
+      "pageTitle": "Calcolatore contributi recibos verdes 2026",
+      "pageDescription": "Stima i contributi alla previdenza sociale portoghese dagli incassi trimestrali e pianifica una riserva mensile."
     }
   },
   "resources": {

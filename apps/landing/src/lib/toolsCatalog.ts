@@ -310,6 +310,15 @@ export const TOOLS_CATALOG = [
 		subgroup: "planAndSave",
 		related: ["toolHouseholdBudget", "toolNetSalary", "toolSavingsGoal"],
 	},
+	{
+		key: "recibosVerdes",
+		routeId: "toolRecibosVerdes",
+		group: "budgetAndSave",
+		icon: Receipt,
+		// The reserve belongs with household planning; salaryAndBenefits already has eight links.
+		subgroup: "planAndSave",
+		related: ["toolHouseholdBudget", "toolIrsAnnual", "toolEmergencyFund"],
+	},
 	// Borrow and buy a home
 	{
 		key: "mortgage",

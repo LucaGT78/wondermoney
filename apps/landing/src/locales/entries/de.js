@@ -8247,6 +8247,80 @@ self.__WM_TRANSLATIONS__.de = {
         "tax": "Standardmäßig gelten 28 % auf jeden vollen Bruttokupon für in Portugal ansässige Privatpersonen ohne Zusammenveranlagung der Einkünfte oder Befreiungen. Für gekaufte Stückzinsen wird keine Gutschrift angenommen. Die Rückzahlungssteuerrücklage geben Sie ein; sie wird bei Fälligkeit abgezogen, auch wenn Steuer später fällig wird. Veräußerungsgewinne, Haltedauerermäßigungen, Verluste, Einkommensaggregation, regionale Sätze und künftige Änderungen werden nicht berechnet. Klären Sie Rücklage und Kuponbesteuerung mit dem Vermittler; null belegt keine Befreiung.",
         "risk": "Halten bis Fälligkeit setzt vollständige Zahlung durch den Emittenten voraus. Der Marktpreis kann vorher fallen; Liquiditäts-, Staats- und Inflationsrisiken bleiben. Keine Echtzeitkurse oder Kaufempfehlung."
       }
+    },
+    "recibosVerdes": {
+      "title": "Recibos-Verdes-Beitragsrechner",
+      "shortName": "Recibos Verdes",
+      "subtitle": "Schätzen Sie portugiesische Sozialversicherungsbeiträge anhand Ihrer Quartalseinnahmen und planen Sie eine monatliche Rücklage.",
+      "scopeShort": "Portugal · Beitragsmonate 2026 · Quartalsverfahren. Geben Sie die Summen aller drei Einnahmemonate vor IRS-Steuerabzug und ohne Umsatzsteuer ein.",
+      "fields": {
+        "period": "Monat der Quartalsmeldung",
+        "services": "Im Quartal erhaltene Dienstleistungseinnahmen (70 %)",
+        "goods": "Im Quartal erhaltene Waren- und Gastronomieeinnahmen (20 %)",
+        "category": "Beitragskategorie",
+        "situation": "Situation in allen drei Beitragsmonaten",
+        "adjustment": "Freiwillige Einkommensanpassung"
+      },
+      "help": {
+        "services": "Gewöhnliche Dienstleistungen des Vorquartals. Ohne Einnahmen 0 eingeben.",
+        "goods": "Warenproduktion und -verkauf sowie im IRS entsprechend erklärte Hotel-, Restaurant- und Getränkeleistungen. Ohne Einnahmen 0 eingeben; beide Felder erlauben gemischte Einnahmen.",
+        "adjustment": "Wählen Sie −25 % bis +25 % in 5-%-Schritten. Niedrigere Beiträge senken auch das für künftige Leistungen erfasste Einkommen."
+      },
+      "categories": {
+        "independent": "Selbstständige · 21,4 %",
+        "soleTrader": "Einzelunternehmen / EIRL · 25,2 %"
+      },
+      "situations": {
+        "ordinary": "Reguläre Beiträge",
+        "employment": "Qualifizierende gleichzeitige Anstellung",
+        "initial": "Erste Anmeldung noch nicht wirksam",
+        "pension": "Rentenbefreiung bereits wirksam",
+        "lowIncome": "Befreiung wegen geringer Einnahmen bereits anerkannt"
+      },
+      "conditions": {
+        "ordinary": "Enthält den monatlichen Mindestbeitrag von 20 €. Geringe Einnahmen allein begründen keine Befreiung.",
+        "employment": "Nur bei Erfüllung in allen drei Monaten: verschiedene Arbeitgeber außerhalb derselben Gruppe, voller Sozialschutz und durchschnittlicher Arbeitslohn von mindestens 537,13 €. Beitragspflichtig ist das relevante Monatseinkommen über 2.148,52 €; Beiträge unter 5 € bleiben unberücksichtigt. Keine freiwillige Anpassung.",
+        "initial": "Nur vor Wirksamwerden der ersten Anmeldung, gewöhnlich am ersten Tag des zwölften Monats nach Beginn. Keine vorgezogene Versicherung oder Wiederaufnahme. Bestätigen Sie das Datum bei der Sozialversicherung; alle drei Monate müssen davor liegen.",
+        "pension": "Nur bei gesetzlich vereinbarer Alters- oder Invaliditätsrente oder Berufsunfall-/Berufskrankheitsrente mit mindestens 70 % Erwerbsunfähigkeit. Die Befreiung muss alle drei Monate gelten.",
+        "lowIncome": "Nur bei anerkannter Befreiung nach einem Vorjahr mit Mindestbeiträgen wegen fehlender oder geringer Einnahmen. Ein einnahmeloses Quartal reicht nicht."
+      },
+      "incomePeriod": "Erhaltene Einnahmen: {{period}}.",
+      "error": "Geben Sie in jedem Einnahmefeld einen gültigen Betrag zwischen 0 € und 1.000.000 € ein.",
+      "result": {
+        "reserve": "Empfohlene monatliche Rücklage",
+        "monthly": "Geschätzter Monatsbeitrag",
+        "total": "Summe der drei Monatszahlungen",
+        "relevant": "Relevantes Quartalseinkommen",
+        "ordinary": "Regulärer Beitrag zum Vergleich"
+      },
+      "reserveNote": "Legen Sie monatlich einen geschätzten Beitrag zurück: drei gleiche Rücklagen decken diese drei Zahlungen. Ohne IRS, Umsatzsteuer, Rückstände und künftige Einkommensänderungen. Eine Nullschätzung finanziert keine Beiträge nach Ende der Befreiung.",
+      "scheduleTitle": "Einnahmen, Meldung und Zahlung",
+      "declarationNote": "Melden Sie {{period}} bis zum letzten Tag von {{declaration}}. Dies bestimmt den Beitrag für diesen und die beiden Folgemonate.",
+      "contributionMonth": "Beitragsmonat",
+      "paymentWindow": "Zahlung im Folgemonat",
+      "window": "10.–20. {{month}}",
+      "scheduleNote": "Reguläre Zahlungsfrist: 10. bis 20. des Folgemonats. Prüfen Sie die tatsächliche Frist und mögliche Verlängerungen bei der Sozialversicherung. Eine Befreiung kann die Meldepflicht aufheben; die Tabelle zeigt den normalen Kalender, keinen Zahlungsbescheid.",
+      "nextStepHeadline": "Planen Sie die Rücklage im Budget ein",
+      "nextStepDescription": "Legen Sie in WonderMoney eine monatliche Sozialversicherungsausgabe an und prüfen Sie diese nach jeder Quartalsmeldung.",
+      "nextStepCta": "Rücklage in WonderMoney planen",
+      "guide": {
+        "exampleTitle": "Beispiel: 6.000 € Dienstleistungen im Quartal",
+        "example": "Sie erhalten {{receipts}} von Januar bis März 2026 und melden im April. Bei 70 % beträgt das relevante Einkommen {{relevant}}; geteilt durch drei ergibt das {{base}} Monatsbasis. Bei 21,4 %, ohne Anpassung oder Befreiung, zahlen Sie für April, Mai und Juni jeweils {{monthly}}. Zahlung im Mai, Juni und Juli: insgesamt {{total}}. Monatliche Rücklage: {{monthly}}.",
+        "methodTitle": "Berechnung",
+        "method": "Relevantes Einkommen = 70 % gewöhnliche Dienstleistungen + 20 % Waren und berechtigte Hotel-/Gastronomieleistungen. Durch drei teilen, zulässige Anpassung anwenden, Monatsbasis auf 12 IAS (6.445,56 €) begrenzen und mit dem Kategoriesatz multiplizieren. Relevantes Einkommen, Monatsbasis und jede Zahlung auf Cent runden.",
+        "limits": "Der reguläre Mindestbeitrag beträgt monatlich 20 €. Bei qualifizierender Anstellung werden 4 IAS (2.148,52 €) vom relevanten Monatseinkommen abgezogen, dann Obergrenze und Satz angewandt; Beiträge unter 5 € entfallen. Mindestbeitrag und freiwillige Anpassung gelten für diesen Überschuss nicht.",
+        "scopeTitle": "Umfang und Grenzen",
+        "scope": "Quartalsmeldung, Dienstleistungen, Warenproduktion/-verkauf und berechtigte Hotel-, Restaurant- und Getränkeleistungen einschließlich gemischter Einnahmen zu 21,4 % oder 25,2 %. Befreiungen setzen gültige Bedingungen für alle drei Monate voraus und begründen keinen Anspruch.",
+        "excluded": "Ausgenommen: organisierte Buchführung mit Jahresgewinn, Ehepartner mit abgeleiteter Basis, CPAS, grenzüberschreitende Regeln, Jahreskorrekturen und Sonderregime. Keine Mieten, lokale Unterkunft in Haus/Wohnung, erneuerbaren Stromerträge, Veräußerungsgewinne, Investitionszuschüsse oder geistigen/gewerblichen Eigentumsrechte eingeben; deren freiwillige Einbeziehung wird nicht berechnet.",
+        "transitions": "Beginn, Wiederaufnahme, Einstellung und Befreiungswechsel im Quartal erfordern eine Prüfung der Sozialversicherung. Einnahmen aus Q4 2026 werden im Januar 2027 gemeldet und fallen nicht unter diese Regeln. Dezemberbeiträge 2026 behalten bei Zahlung im Januar 2027 die Basis 2026. Januar 2026 meldet Q4 2025.",
+        "sourcesTitle": "Offizielle Quellen und Gültigkeit",
+        "sourceGuide": "ISS-Leitfaden 1009 v1.09 · 12. Januar 2026 · Seiten 8–10 und 14–19",
+        "sourcePortal": "Sozialversicherung · Selbstständige",
+        "reviewed": "Für Beitragsmonate vom 1. Januar bis 31. Dezember 2026; IAS 537,13 € nach Portaria 480-A/2025/1. Offizielle Quellen am 2. Dezember 2026 geprüft. Jeden Januar und nach Gesetzesänderungen erneut prüfen."
+      },
+      "description": "Schätzen Sie portugiesische Sozialversicherungsbeiträge anhand Ihrer Quartalseinnahmen und planen Sie eine monatliche Rücklage.",
+      "pageTitle": "Recibos-Verdes-Beitragsrechner 2026",
+      "pageDescription": "Schätzen Sie portugiesische Sozialversicherungsbeiträge anhand Ihrer Quartalseinnahmen und planen Sie eine monatliche Rücklage."
     }
   },
   "resources": {

@@ -27,6 +27,17 @@ const COMPARATOR_KEYWORDS: Record<Lang, readonly string[]> = {
  * ships its own locale's search items.
  */
 export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
+	recibosVerdes: {
+		shared: ["recibos verdes", "Segurança Social", "IAS"],
+		byLocale: {
+			pt: ["contribuições", "trabalhador independente", "reserva mensal"],
+			en: ["freelance contributions", "self-employed social security", "monthly reserve"],
+			es: ["cotizaciones autónomos", "seguridad social portuguesa", "reserva mensual"],
+			fr: ["cotisations indépendants", "sécurité sociale portugaise", "réserve mensuelle"],
+			de: ["Sozialbeiträge Selbstständige", "portugiesische Sozialversicherung", "monatliche Rücklage"],
+			it: ["contributi autonomi", "previdenza portoghese", "riserva mensile"],
+		},
+	},
 	// Budget and save
 	householdBudget: {
 		shared: ["50/30/20"],

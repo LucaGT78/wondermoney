@@ -8245,6 +8245,80 @@
         "tax": "A retenção predefinida de 28% pressupõe uma pessoa singular residente em Portugal, sem englobamento ou isenções, e incide sobre cada cupão bruto completo. Não se considera crédito pelos juros corridos pagos. A reserva fiscal no reembolso é introduzida por ti e deduzida no vencimento, mesmo que o imposto seja pago depois. Não se calculam regras de mais-valias, exclusões por prazo, perdas, englobamento, taxas regionais ou alterações fiscais futuras. Confirma a reserva e o tratamento do cupão com o intermediário; zero não comprova uma isenção.",
         "risk": "Manter até ao vencimento pressupõe pagamento integral pelo emitente. O preço de mercado pode cair antes disso; subsistem riscos de liquidez, soberano e de inflação. Os preços são introduzidos por ti. A simulação não é uma recomendação de compra."
       }
+    },
+    "recibosVerdes": {
+      "title": "Simulador de contribuições dos recibos verdes",
+      "shortName": "Recibos verdes",
+      "subtitle": "Estima as contribuições para a Segurança Social a partir dos recebimentos trimestrais e planeia uma reserva mensal.",
+      "scopeShort": "Portugal · meses contributivos de 2026 · regime trimestral. Introduz os totais dos três meses de rendimento, antes da retenção de IRS e sem IVA.",
+      "fields": {
+        "period": "Mês da declaração trimestral",
+        "services": "Serviços recebidos no trimestre (70%)",
+        "goods": "Bens e hotelaria recebidos no trimestre (20%)",
+        "category": "Categoria contributiva",
+        "situation": "Situação nos três meses contributivos",
+        "adjustment": "Ajuste opcional do rendimento"
+      },
+      "help": {
+        "services": "Serviços comuns recebidos no trimestre anterior. Introduz 0 se não houver.",
+        "goods": "Produção e venda de bens e serviços de hotelaria, restauração e bebidas declarados como tal no IRS. Introduz 0 se não houver; usa os dois campos para rendimentos mistos.",
+        "adjustment": "Escolhe de −25% a +25%, em passos de 5%. Uma contribuição menor também reduz o rendimento registado para prestações futuras."
+      },
+      "categories": {
+        "independent": "Trabalhador independente · 21,4%",
+        "soleTrader": "Empresário em nome individual / EIRL · 25,2%"
+      },
+      "situations": {
+        "ordinary": "Contribuições normais",
+        "employment": "Acumulação com trabalho por conta de outrem elegível",
+        "initial": "Primeiro enquadramento ainda sem efeitos",
+        "pension": "Isenção por pensão já em vigor",
+        "lowIncome": "Isenção por baixos rendimentos já reconhecida"
+      },
+      "conditions": {
+        "ordinary": "Inclui o mínimo mensal de 20 €. Rendimentos baixos, por si só, não dão direito à isenção.",
+        "employment": "Usa apenas se reunires as condições nos três meses: entidades diferentes e fora do mesmo grupo, proteção social completa e salário médio de pelo menos 537,13 €. Só contribui o rendimento relevante mensal acima de 2 148,52 €; contribuições inferiores a 5 € não contam. Sem ajuste opcional.",
+        "initial": "Apenas antes dos efeitos do primeiro enquadramento, normalmente no primeiro dia do 12.º mês após o início. Sem antecipação nem reinício. Confirma a data com a Segurança Social; os três meses devem ser anteriores.",
+        "pension": "Apenas com pensão de velhice ou invalidez legalmente compatível, ou pensão por risco profissional com incapacidade de pelo menos 70%. Pressupõe isenção em vigor nos três meses.",
+        "lowIncome": "Apenas se a Segurança Social reconheceu a isenção após um ano anterior de contribuições mínimas por ausência ou insuficiência de rendimentos. Não basta não teres recebimentos neste trimestre."
+      },
+      "incomePeriod": "Rendimentos recebidos: {{period}}.",
+      "error": "Introduz um valor válido entre 0 € e 1 000 000 € em cada campo de recebimentos.",
+      "result": {
+        "reserve": "Reserva mensal sugerida",
+        "monthly": "Contribuição mensal estimada",
+        "total": "Total dos três pagamentos mensais",
+        "relevant": "Rendimento relevante trimestral",
+        "ordinary": "Contribuição normal para comparação"
+      },
+      "reserveNote": "Reserva uma contribuição estimada por mês: três reservas iguais cobrem estes três pagamentos. Exclui IRS, IVA, dívidas e alterações futuras de rendimento. Uma estimativa de zero não financia contribuições após o fim da isenção.",
+      "scheduleTitle": "Rendimento, declaração e pagamento",
+      "declarationNote": "Declara {{period}} até ao último dia de {{declaration}}. O valor determina a contribuição desse mês e dos dois seguintes.",
+      "contributionMonth": "Mês da contribuição",
+      "paymentWindow": "Pagamento no mês seguinte",
+      "window": "10–20 de {{month}}",
+      "scheduleNote": "Prazo normal de pagamento: dias 10 a 20 do mês seguinte. Confirma a data e eventuais prolongamentos na Segurança Social. Uma isenção pode dispensar a declaração; a tabela mostra o calendário normal, não uma nota de cobrança.",
+      "nextStepHeadline": "Dá lugar à reserva no teu orçamento",
+      "nextStepDescription": "Cria uma despesa mensal para a Segurança Social no WonderMoney e revê-a após cada declaração trimestral.",
+      "nextStepCta": "Planear a reserva no WonderMoney",
+      "guide": {
+        "exampleTitle": "Exemplo: 6 000 € de serviços num trimestre",
+        "example": "Recebes {{receipts}} entre janeiro e março de 2026 e declaras em abril. A 70%, o rendimento relevante é {{relevant}}; dividido por três, a base mensal é {{base}}. A 21,4%, sem ajuste nem isenção, contribuis {{monthly}} por abril, maio e junho. Pagas em maio, junho e julho: {{total}} no total. Reserva {{monthly}} por mês.",
+        "methodTitle": "Como funciona a estimativa",
+        "method": "Rendimento relevante = 70% dos serviços comuns + 20% dos bens e hotelaria elegível. Divide por três, aplica o ajuste permitido, limita a base mensal a 12 IAS (6 445,56 €) e multiplica pela taxa da categoria. Arredonda o rendimento relevante, a base mensal e cada pagamento aos cêntimos.",
+        "limits": "As contribuições normais têm um mínimo mensal de 20 €. Na acumulação elegível, subtrai 4 IAS (2 148,52 €) ao rendimento relevante mensal, aplica o teto e a taxa e ignora contribuições inferiores a 5 €. O mínimo de 20 € e o ajuste opcional não se aplicam a este excedente.",
+        "scopeTitle": "Cenários abrangidos e limites",
+        "scope": "Abrange declaração trimestral, serviços, produção/venda de bens e serviços elegíveis de hotelaria, restauração e bebidas, incluindo rendimentos mistos, a 21,4% ou 25,2%. Os cenários de isenção pressupõem condições válidas nos três meses contributivos; não determinam o direito à isenção.",
+        "excluded": "Exclui contabilidade organizada apurada pelo lucro tributável anual, cônjuges com base derivada, CPAS, regras transfronteiriças, acertos anuais e regimes especiais. Não introduzas rendas, alojamento local em moradia/apartamento, eletricidade renovável, mais-valias, subsídios ao investimento nem propriedade intelectual/industrial; a inclusão opcional destes rendimentos não está modelada.",
+        "transitions": "Inícios, reinícios, cessações e alterações de isenção a meio do trimestre exigem avaliação da Segurança Social. Os recebimentos do 4.º trimestre de 2026 são declarados em janeiro de 2027, fora destas regras de 2026. As contribuições de dezembro de 2026 pagas em janeiro de 2027 mantêm a base de 2026. A declaração de janeiro de 2026 abrange o 4.º trimestre de 2025.",
+        "sourcesTitle": "Fontes oficiais e datas de aplicação",
+        "sourceGuide": "Guia prático ISS 1009 v1.09 · 12 de janeiro de 2026 · páginas 8–10 e 14–19",
+        "sourcePortal": "Segurança Social · trabalhadores independentes",
+        "reviewed": "Regras para meses contributivos de 1 de janeiro a 31 de dezembro de 2026; IAS de 537,13 € pela Portaria 480-A/2025/1. Fontes oficiais verificadas em 2 de dezembro de 2026. Rever em janeiro e após alterações legais."
+      },
+      "description": "Estima as contribuições para a Segurança Social a partir dos recebimentos trimestrais e planeia uma reserva mensal.",
+      "pageTitle": "Simulador de contribuições dos recibos verdes 2026",
+      "pageDescription": "Estima as contribuições para a Segurança Social a partir dos recebimentos trimestrais e planeia uma reserva mensal."
     }
   },
   "resources": {
