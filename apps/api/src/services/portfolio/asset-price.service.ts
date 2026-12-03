@@ -1,3 +1,4 @@
+import type { EntityManager } from '@mikro-orm/postgresql';
 import { subDays } from 'date-fns';
 
 import { DI } from '@app/database/di';
@@ -63,23 +64,24 @@ class AssetPriceService {
 
   /**
    * The current price of every priced asset: the latest market price, or for `tenantKey` the
-   * newer of that and the household's latest live override (`pickNewerPrice`).
+   * newer of that and the household's latest live override (`pickNewerPrice`). `em` defaults to
+   * the request's.
    */
-  async getCurrentAssetPrices(tenantKey?: number): Promise<
+  async getCurrentAssetPrices(tenantKey?: number, em: EntityManager = DI.em): Promise<
     {
       date: Date;
       financial_asset_key: number;
       price: number;
     }[]
   > {
-    const marketPrices = (await sqlQuery(DI.em)
+    const marketPrices = (await sqlQuery(em)
       .selectFrom('financial_asset_price')
       .distinctOn('financial_asset_key')
       .select(['financial_asset_key', 'date', 'price'])
       .orderBy('financial_asset_key')
       .orderBy('date', 'desc')
       .execute()) as PriceRow[];
-    const overrides = tenantKey === undefined ? [] : await this.latestOverrides(tenantKey);
+    const overrides = tenantKey === undefined ? [] : await this.latestOverrides(tenantKey, undefined, undefined, em);
     return [...mergePrices(marketPrices, overrides).entries()].map(([financialAssetKey, price]) => ({
       date: price.date,
       financial_asset_key: financialAssetKey,
@@ -109,9 +111,9 @@ class AssetPriceService {
   }
 
   /** The household's latest live override per asset, optionally limited to assets and a date. */
-  private async latestOverrides(tenantKey: number, assetKeys?: readonly number[], through?: Date): Promise<PriceRow[]> {
+  private async latestOverrides(tenantKey: number, assetKeys?: readonly number[], through?: Date, em: EntityManager = DI.em): Promise<PriceRow[]> {
     // Raw SQL bypasses the tenant filter: the tenant and soft-delete predicates are explicit.
-    return (await sqlQuery(DI.em)
+    return (await sqlQuery(em)
       .selectFrom('financial_asset_price_override')
       .distinctOn('financial_asset_key')
       .select(['financial_asset_key', 'date', 'price'])
