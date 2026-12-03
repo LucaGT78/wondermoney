@@ -8787,6 +8787,126 @@ self.__WM_TRANSLATIONS__.it = {
         "reviewed": "Regole verificate il {{reviewed}}."
       }
     },
+    "categoryBRegime": {
+      "title": "Regime semplificato o contabilità organizzata",
+      "shortName": "Semplificato o organizzata",
+      "description": "Confronta un anno di IRS e Previdenza sociale sui recibos verdes nel regime semplificato e nella contabilità organizzata.",
+      "pageTitle": "Regime semplificato o contabilità organizzata in Portogallo",
+      "pageDescription": "Categoria B in Portogallo: costa meno il regime semplificato o la contabilità organizzata? IRS, Previdenza sociale e spese di pareggio.",
+      "subtitle": "Inserisci fatturato, attività e spese per vedere quale regime costa meno all'anno e da quali spese conviene la contabilità organizzata.",
+      "nextStepHeadline": "Pianifica l'anno intorno al tuo regime",
+      "nextStepDescription": "Con i recibos verdes il reddito cambia di mese in mese. Metti IRS, Previdenza sociale e commercialista in un budget WonderMoney e guarda cosa resta ogni mese.",
+      "nextStepCta": "Pianificare il budget da autonomo",
+      "fields": {
+        "revenue": "Fatturato annuo, IVA esclusa",
+        "activity": "Attività",
+        "expenses": "Spese dell'attività su e-fatura",
+        "year": "Anno di attività",
+        "otherIncome": "Quest'anno ho anche redditi da lavoro dipendente o pensioni",
+        "accountant": "Onorario annuo del commercialista"
+      },
+      "activities": {
+        "professional": "Professione dell'art. 151 · {{coefficient}}",
+        "services": "Altri servizi · {{coefficient}}",
+        "sales": "Vendite, ristorazione, alberghi · {{coefficient}}"
+      },
+      "years": {
+        "first": "1º anno",
+        "second": "2º anno",
+        "later": "3º o successivi"
+      },
+      "errors": {
+        "required": "Inserisci un importo valido.",
+        "zero": "Inserisci un importo maggiore di zero.",
+        "negative": "L'importo non può essere negativo.",
+        "tooLarge": "Inserisci {{max}} o meno.",
+        "summary": "Inserisci il fatturato annuo per confrontare i due regimi."
+      },
+      "result": {
+        "verdict": {
+          "organised": "La contabilità organizzata costa meno",
+          "simplified": "Il regime semplificato costa meno",
+          "same": "I due regimi costano uguale"
+        },
+        "perYear": "in meno all'anno",
+        "caption": "IRS e Previdenza sociale dell'anno in ciascun regime",
+        "simplified": "Semplificato",
+        "organised": "Organizzata",
+        "none": "—",
+        "rows": {
+          "taxable": "Reddito imponibile",
+          "addBack": "Aggiunta della regola del 15%",
+          "irs": "IRS",
+          "socialSecurity": "Previdenza sociale",
+          "accountant": "Commercialista",
+          "total": "Totale all'anno"
+        },
+        "breakEven": {
+          "from": "La contabilità organizzata costa meno a partire da {{amount}} di spese all'anno.",
+          "always": "La contabilità organizzata costa meno anche senza spese.",
+          "never": "La contabilità organizzata non costa meno nemmeno con spese pari al fatturato."
+        },
+        "notes": {
+          "noAccountant": "Nessun onorario del commercialista inserito: la contabilità organizzata è mostrata senza questo costo.",
+          "startCut": "Inizio attività: coefficiente {{coefficient}} invece di {{base}}.",
+          "firstYear": "Primi 12 mesi: nessun contributo previdenziale.",
+          "aboveLimit": "Oltre {{limit}} all'anno il regime semplificato non si applica più: vedi la guida."
+        }
+      },
+      "guide": {
+        "exampleTitle": "Esempio",
+        "example": "Un professionista della tabella dell'art. 151 fattura {{revenue}} nel {{year}}, con {{expenses}} di spese dell'attività su e-fatura e un commercialista da {{accountant}} all'anno. Nel regime semplificato i contributi ammontano a {{simplifiedSs}}; la parte oltre il 10% del fatturato, {{contributionsDeduction}}, si sottrae dalla quota di {{coefficient}}, e restano {{simplifiedTaxable}} di reddito imponibile e {{simplifiedIrs}} di IRS. Con la contabilità organizzata l'utile è di {{organisedTaxable}}, con {{organisedIrs}} di IRS e {{organisedSs}} di contributi.",
+        "exampleBreakEven": "Qui il regime semplificato costa {{difference}} in meno. La contabilità organizzata costerebbe meno a partire da {{breakEven}} di spese all'anno: ogni euro di spese si sottrae dall'utile, mentre il coefficiente del regime semplificato ne tiene già conto.",
+        "differenceLabel": "Differenza",
+        "methodTitle": "Come si calcola ciascun regime",
+        "formulasLabel": "Formule",
+        "formula": {
+          "simplifiedTaxable": "reddito imponibile nel semplificato",
+          "revenue": "fatturato",
+          "coefficient": "coefficiente",
+          "contributionsDeduction": "contributi oltre il 10%",
+          "addBack": "regola del 15%",
+          "contributionsKept": "contributi fino al 10%",
+          "expenses": "spese",
+          "organisedTaxable": "utile imponibile",
+          "accountant": "commercialista",
+          "simplifiedSs": "contributi nel semplificato",
+          "organisedSs": "contributi nella contabilità organizzata",
+          "total": "totale",
+          "irs": "IRS",
+          "socialSecurity": "Previdenza sociale"
+        },
+        "coefficientTerm": "Coefficiente",
+        "coefficientBody": "Il regime semplificato tassa una quota fissa del fatturato (CIRS, art. 31, n.º 1): {{coefficient}} per le professioni della tabella dell'art. 151, {{services}} per gli altri servizi e {{sales}} per le vendite di merci e i servizi di ristorazione e alberghieri. Nell'anno di inizio dell'attività e in quello successivo, i coefficienti di {{coefficient}} e {{services}} scendono del 50% e del 25% (n.º 10), salvo che in quell'anno tu abbia anche redditi da lavoro dipendente o pensioni. La riduzione non si applica se hai cessato un'attività da meno di cinque anni (n.º 11); il calcolatore presume di no.",
+        "contributionsTerm": "Contributi oltre il 10%",
+        "contributionsBody": "Con i coefficienti di {{coefficient}} e {{services}}, i contributi previdenziali oltre il 10% del fatturato si sottraggono dal reddito imponibile (art. 31, n.º 2). Il calcolatore li sottrae, perché nel regime semplificato li paghi: al {{rate}} sul {{serviceShare}} del fatturato arrivano a quasi il 15% di esso fino al massimale. I contributi fino al 10% contano invece per la regola del 15%.",
+        "fifteenTerm": "Regola del 15%",
+        "fifteenBody": "Con i coefficienti di {{coefficient}} e {{services}}, il {{justified}} del fatturato va giustificato con spese (art. 31, n.º 13). Ciò che manca si aggiunge al reddito imponibile: il {{justified}} del fatturato, meno {{specific}} (8,54 × l'IAS di {{ias}}, art. 25) o i contributi fino al 10% del fatturato se maggiori, meno le spese. Senza contributi non si aggiunge nulla sotto {{threshold}} di fatturato. Le spese sono le fatture e-fatura che assegni all'attività, gli affitti, i costi del personale, l'1,5% del valore catastale degli immobili tuoi usati per l'attività e le importazioni; quelle solo in parte dell'attività contano al 25%. Inserisci il totale.",
+        "organisedTerm": "Contabilità organizzata",
+        "organisedBody": "Con la contabilità organizzata (CIRS, artt. 28 e 32) l'utile imponibile è il fatturato meno le spese documentate, qui con un trattamento semplificato: senza ammortamenti né altre rettifiche. Anche l'onorario del commercialista è una spesa dell'attività, quindi si sottrae dall'utile. Puoi sceglierla all'apertura dell'attività o entro fine marzo per l'anno in corso.",
+        "socialSecurityTerm": "Previdenza sociale",
+        "socialSecurityBody": "Nel regime semplificato il lavoratore autonomo paga il {{rate}} sul {{serviceShare}} dei servizi (il {{goodsShare}} per vendite, ristorazione e alberghi), dichiarati ogni trimestre: almeno {{minimum}} al mese, su una base di al massimo {{maxBase}} al mese (Código Contributivo, artt. 162 e 163). Il calcolatore ripartisce il fatturato dell'anno in parti uguali tra i trimestri. Con la contabilità organizzata la base mensile è un dodicesimo dell'utile imponibile, almeno {{minBase}} (1,5 × IAS) e al massimo {{maxBase}}. La legge usa l'utile dell'anno precedente; il calcolatore usa quello dello stesso anno come approssimazione. Dopo la notifica annuale puoi chiedere di passare alla dichiarazione trimestrale (art. 164, n.º 3).",
+        "firstYearTerm": "Primo anno",
+        "firstYearBody": "Una prima attività non deve contributi fino al primo giorno del 12º mese dopo l'inizio (Código Contributivo, art. 145): il calcolatore non ne conta nessuno il primo anno e conta un anno intero il secondo, come se avessi iniziato a gennaio. Dipendenti e pensionati possono essere esenti o pagare meno; il calcolatore non lo considera.",
+        "irsTerm": "IRS",
+        "irsBody": "Il reddito imponibile di ciascun regime passa per gli scaglioni del {{year}} (CIRS, art. 68), con l'addizionale di solidarietà oltre {{surchargeFrom}}. Per le professioni della tabella dell'art. 151, l'abbattimento del minimo di esistenza (art. 70) riduce l'imposta sui redditi bassi. Il reddito di categoria B è tassato da solo: altri redditi e le detrazioni d'imposta, come figli, salute e spese generali, restano fuori, perché sono quasi uguali nei due regimi.",
+        "limitTerm": "Limite di fatturato",
+        "limitBody": "Il regime semplificato si applica finché il fatturato dell'anno precedente non supera {{limit}} (CIRS, art. 28, n.º 2). Cessa quando viene superato per due anni di fila, o di oltre il 25% in un anno, e dall'anno successivo si applica la contabilità organizzata (n.º 6).",
+        "scopeTerm": "Non incluso",
+        "scopeBody": "Dichiarazione congiunta, IRS Jovem, tassazione autonoma, ammortamenti, IVA, Madeira e Azzorre, e redditi diversi dai servizi di categoria B. È una stima per confrontare i due regimi, non una consulenza fiscale: fai verificare il tuo caso da un commercialista certificato o dall'Autorità tributaria.",
+        "sourcesTitle": "Fonti",
+        "sourceArt25": "Portal das Finanças: CIRS, art. 25 (8,54 × IAS)",
+        "sourceArt28": "Portal das Finanças: CIRS, art. 28 (regime semplificato e contabilità organizzata)",
+        "sourceArt31": "Portal das Finanças: CIRS, art. 31 (coefficienti e regola del 15%)",
+        "sourceArt32": "Portal das Finanças: CIRS, art. 32 (utile nella contabilità organizzata)",
+        "sourceArt68": "Portal das Finanças: CIRS, art. 68 (scaglioni IRS)",
+        "sourceArt70": "Portal das Finanças: CIRS, art. 70 (minimo di esistenza)",
+        "sourceContributoryCode": "Diário da República: Código dos Regimes Contributivos (artt. 145, 162 e 163)",
+        "sourceSocialSecurityGuide": "Segurança Social: guida pratica dei lavoratori autonomi",
+        "sourceIas": "Diário da República: Portaria n.º 480-A/2025/1 (IAS 2026)",
+        "reviewed": "Regole per i redditi del {{year}}, verificate il {{reviewed}}."
+      }
+    },
     "treasuryBonds": {
       "title": "Rendimento dei titoli di Stato portoghesi",
       "shortName": "Titoli di Stato",

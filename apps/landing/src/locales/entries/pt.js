@@ -8787,6 +8787,126 @@ self.__WM_TRANSLATIONS__.pt = {
         "reviewed": "Regras confirmadas em {{reviewed}}."
       }
     },
+    "categoryBRegime": {
+      "title": "Regime simplificado ou contabilidade organizada",
+      "shortName": "Simplificado ou organizada",
+      "description": "Compara um ano de IRS e Segurança Social dos recibos verdes no regime simplificado e na contabilidade organizada.",
+      "pageTitle": "Regime simplificado ou contabilidade organizada",
+      "pageDescription": "O que fica mais barato na categoria B: regime simplificado ou contabilidade organizada? IRS, Segurança Social e as despesas a partir das quais compensa.",
+      "subtitle": "Indica a faturação, a atividade e as despesas para veres que regime custa menos por ano e a partir de que despesas compensa a contabilidade organizada.",
+      "nextStepHeadline": "Planeia o ano à volta do teu regime",
+      "nextStepDescription": "Nos recibos verdes, o rendimento muda de mês para mês. Põe o IRS, a Segurança Social e o contabilista num orçamento do WonderMoney e vê o que sobra em cada mês.",
+      "nextStepCta": "Planear o orçamento de independente",
+      "fields": {
+        "revenue": "Faturação anual, sem IVA",
+        "activity": "Atividade",
+        "expenses": "Despesas da atividade no e-fatura",
+        "year": "Ano de atividade",
+        "otherIncome": "Também tenho rendimentos de trabalho dependente ou pensões este ano",
+        "accountant": "Honorários anuais do contabilista"
+      },
+      "activities": {
+        "professional": "Profissão do art. 151.º · {{coefficient}}",
+        "services": "Outros serviços · {{coefficient}}",
+        "sales": "Vendas, restauração, hotelaria · {{coefficient}}"
+      },
+      "years": {
+        "first": "1.º ano",
+        "second": "2.º ano",
+        "later": "3.º ou seguintes"
+      },
+      "errors": {
+        "required": "Indica um valor válido.",
+        "zero": "Indica um valor acima de zero.",
+        "negative": "Este valor não pode ser negativo.",
+        "tooLarge": "Indica {{max}} ou menos.",
+        "summary": "Indica a faturação anual para comparar os dois regimes."
+      },
+      "result": {
+        "verdict": {
+          "organised": "A contabilidade organizada custa menos",
+          "simplified": "O regime simplificado custa menos",
+          "same": "Os dois regimes custam o mesmo"
+        },
+        "perYear": "a menos por ano",
+        "caption": "IRS e Segurança Social do ano em cada regime",
+        "simplified": "Simplificado",
+        "organised": "Organizada",
+        "none": "—",
+        "rows": {
+          "taxable": "Rendimento tributável",
+          "addBack": "Acréscimo da regra dos 15%",
+          "irs": "IRS",
+          "socialSecurity": "Segurança Social",
+          "accountant": "Contabilista",
+          "total": "Total por ano"
+        },
+        "breakEven": {
+          "from": "A contabilidade organizada custa menos a partir de {{amount}} de despesas por ano.",
+          "always": "A contabilidade organizada custa menos mesmo sem despesas.",
+          "never": "A contabilidade organizada não custa menos nem com despesas iguais à faturação."
+        },
+        "notes": {
+          "noAccountant": "Sem honorários do contabilista: a contabilidade organizada aparece sem esse custo.",
+          "startCut": "Início de atividade: coeficiente de {{coefficient}} em vez de {{base}}.",
+          "firstYear": "Primeiros 12 meses: sem contribuições para a Segurança Social.",
+          "aboveLimit": "Acima de {{limit}} por ano o regime simplificado deixa de se aplicar: vê o guia."
+        }
+      },
+      "guide": {
+        "exampleTitle": "Exemplo",
+        "example": "Um profissional da tabela do art. 151.º fatura {{revenue}} em {{year}}, com {{expenses}} de despesas da atividade no e-fatura e um contabilista que cobra {{accountant}} por ano. No regime simplificado, a Segurança Social soma {{simplifiedSs}}; a parte acima de 10% da faturação, {{contributionsDeduction}}, sai da parcela de {{coefficient}}, e ficam {{simplifiedTaxable}} de rendimento tributável e {{simplifiedIrs}} de IRS. Na contabilidade organizada o lucro é de {{organisedTaxable}}, com {{organisedIrs}} de IRS e {{organisedSs}} de Segurança Social.",
+        "exampleBreakEven": "Aqui o regime simplificado custa menos {{difference}}. A contabilidade organizada passaria a custar menos a partir de {{breakEven}} de despesas por ano: cada euro de despesas sai do lucro, enquanto o coeficiente do regime simplificado já as tem em conta.",
+        "differenceLabel": "Diferença",
+        "methodTitle": "Como se calcula cada regime",
+        "formulasLabel": "Fórmulas",
+        "formula": {
+          "simplifiedTaxable": "rendimento tributável no simplificado",
+          "revenue": "faturação",
+          "coefficient": "coeficiente",
+          "contributionsDeduction": "contribuições acima de 10%",
+          "addBack": "regra dos 15%",
+          "contributionsKept": "contribuições até 10%",
+          "expenses": "despesas",
+          "organisedTaxable": "lucro tributável",
+          "accountant": "contabilista",
+          "simplifiedSs": "Segurança Social no simplificado",
+          "organisedSs": "Segurança Social na organizada",
+          "total": "total",
+          "irs": "IRS",
+          "socialSecurity": "Segurança Social"
+        },
+        "coefficientTerm": "Coeficiente",
+        "coefficientBody": "O regime simplificado tributa uma parte fixa da faturação (CIRS, art. 31.º, n.º 1): {{coefficient}} nas profissões da tabela do art. 151.º, {{services}} nos outros serviços e {{sales}} nas vendas de mercadorias e nos serviços de restauração e hotelaria. No ano de início de atividade e no seguinte, os coeficientes de {{coefficient}} e {{services}} descem 50% e 25% (n.º 10), se nesse ano não tiveres também rendimentos de trabalho dependente ou pensões. A redução não se aplica se tiveres cessado uma atividade há menos de cinco anos (n.º 11); a calculadora assume que não foi o caso.",
+        "contributionsTerm": "Contribuições acima de 10%",
+        "contributionsBody": "Com os coeficientes de {{coefficient}} e {{services}}, as contribuições para a Segurança Social acima de 10% da faturação saem do rendimento tributável (art. 31.º, n.º 2). A calculadora deduz essa parte, porque no regime simplificado as pagas: a {{rate}} sobre {{serviceShare}} da faturação, chegam a quase 15% dela até ao limite. As contribuições até 10% contam antes para a regra dos 15%.",
+        "fifteenTerm": "Regra dos 15%",
+        "fifteenBody": "Com os coeficientes de {{coefficient}} e {{services}}, {{justified}} da faturação têm de ser justificados com despesas (art. 31.º, n.º 13). O que faltar acresce ao rendimento tributável: {{justified}} da faturação, menos {{specific}} (8,54 × o IAS de {{ias}}, art. 25.º) ou as contribuições até 10% da faturação, se forem mais, menos as despesas. Sem contribuições, nada acresce abaixo de {{threshold}} de faturação. As despesas são as faturas do e-fatura que afetas à atividade, as rendas, os encargos com pessoal, 1,5% do VPT dos imóveis teus afetos à atividade e as importações; as que só em parte são da atividade contam a 25%. Indica o total.",
+        "organisedTerm": "Contabilidade organizada",
+        "organisedBody": "Na contabilidade organizada (CIRS, arts. 28.º e 32.º) o lucro tributável é a faturação menos as despesas documentadas, aqui num tratamento simplificado: sem depreciações nem outros ajustamentos. Os honorários do contabilista também são despesa da atividade, por isso saem do lucro. Podes optar por ela na declaração de início de atividade ou até ao fim de março, para esse ano.",
+        "socialSecurityTerm": "Segurança Social",
+        "socialSecurityBody": "No regime simplificado, o trabalhador independente paga {{rate}} sobre {{serviceShare}} dos serviços ({{goodsShare}} nas vendas, restauração e hotelaria), declarados em cada trimestre: no mínimo {{minimum}} por mês, sobre uma base de no máximo {{maxBase}} por mês (Código Contributivo, arts. 162.º e 163.º). A calculadora reparte a faturação do ano por igual pelos trimestres. Na contabilidade organizada a base mensal é um duodécimo do lucro tributável, no mínimo {{minBase}} (1,5 × IAS) e no máximo {{maxBase}}. A lei usa o lucro do ano anterior; a calculadora usa o do próprio ano como aproximação. Depois da notificação anual podes pedir para passar à declaração trimestral (art. 164.º, n.º 3).",
+        "firstYearTerm": "Primeiro ano",
+        "firstYearBody": "Numa primeira atividade, não há contribuições até ao primeiro dia do 12.º mês depois do início (Código Contributivo, art. 145.º): a calculadora não conta nenhuma no primeiro ano e conta o segundo ano inteiro, como quando começas em janeiro. Trabalhadores por conta de outrem e pensionistas podem estar isentos ou pagar menos; a calculadora deixa isso de fora.",
+        "irsTerm": "IRS",
+        "irsBody": "O rendimento tributável de cada regime passa pelos escalões de {{year}} (CIRS, art. 68.º), com a taxa adicional de solidariedade acima de {{surchargeFrom}}. Nas profissões da tabela do art. 151.º, o mínimo de existência (art. 70.º) baixa o imposto nos rendimentos pequenos. O rendimento da categoria B é tributado sozinho: outros rendimentos e as deduções à coleta, como dependentes, saúde e despesas gerais, ficam de fora, porque são quase iguais nos dois regimes.",
+        "limitTerm": "Limite de faturação",
+        "limitBody": "O regime simplificado aplica-se enquanto a faturação do ano anterior não passar de {{limit}} (CIRS, art. 28.º, n.º 2). Deixa de se aplicar quando esse valor é ultrapassado dois anos seguidos, ou em mais de 25% num ano, e a contabilidade organizada aplica-se a partir do ano seguinte (n.º 6).",
+        "scopeTerm": "Fora do cálculo",
+        "scopeBody": "Tributação conjunta, IRS Jovem, tributação autónoma, depreciações, IVA, Madeira e Açores, e rendimentos que não sejam serviços da categoria B. É uma estimativa para comparar os dois regimes, não aconselhamento fiscal: confirma o teu caso com um contabilista certificado ou com a Autoridade Tributária.",
+        "sourcesTitle": "Fontes",
+        "sourceArt25": "Portal das Finanças: CIRS, art. 25.º (8,54 × IAS)",
+        "sourceArt28": "Portal das Finanças: CIRS, art. 28.º (regime simplificado e contabilidade organizada)",
+        "sourceArt31": "Portal das Finanças: CIRS, art. 31.º (coeficientes e regra dos 15%)",
+        "sourceArt32": "Portal das Finanças: CIRS, art. 32.º (lucro na contabilidade organizada)",
+        "sourceArt68": "Portal das Finanças: CIRS, art. 68.º (escalões do IRS)",
+        "sourceArt70": "Portal das Finanças: CIRS, art. 70.º (mínimo de existência)",
+        "sourceContributoryCode": "Diário da República: Código dos Regimes Contributivos (arts. 145.º, 162.º e 163.º)",
+        "sourceSocialSecurityGuide": "Segurança Social: guia prático dos trabalhadores independentes",
+        "sourceIas": "Diário da República: Portaria n.º 480-A/2025/1 (IAS de 2026)",
+        "reviewed": "Regras para os rendimentos de {{year}}, confirmadas a {{reviewed}}."
+      }
+    },
     "treasuryBonds": {
       "title": "Rentabilidade de obrigações do Tesouro",
       "shortName": "Obrigações do Tesouro",

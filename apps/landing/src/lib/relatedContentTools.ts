@@ -184,6 +184,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolVatExemption",
   },
   {
+    sources: ["toolRecibosVerdes", "toolVatExemption", "toolIrsAnnual"],
+    destination: "toolCategoryBRegime",
+  },
+  {
     sources: ["toolHouseholdBudget", "toolNetSalary", "toolSavingsGoal"],
     destination: "toolChildcare",
   },

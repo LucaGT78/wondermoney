@@ -177,6 +177,7 @@ const TOOL_FIGURES: Readonly<Record<string, FigureName>> = {
   toolInvestmentTax: "etfbox",
   toolCryptoTax: "etfbox",
   toolVatExemption: "envelopes",
+  toolCategoryBRegime: "scale",
   toolFamilyAllowance: "envelopes",
   pageFireCalculator: "deckchair",
 };

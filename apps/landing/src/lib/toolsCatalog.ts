@@ -239,6 +239,14 @@ export const TOOLS_CATALOG = [
 		related: ["toolRecibosVerdes", "toolIrsAnnual", "toolHouseholdBudget", "toolEmergencyFund"],
 	},
 	{
+		key: "categoryBRegime",
+		routeId: "toolCategoryBRegime",
+		group: "budgetAndSave",
+		icon: Scale,
+		subgroup: "selfEmployed",
+		related: ["toolRecibosVerdes", "toolVatExemption", "toolIrsAnnual"],
+	},
+	{
 		key: "unemploymentBenefit",
 		routeId: "toolUnemploymentBenefit",
 		group: "budgetAndSave",
@@ -336,7 +344,7 @@ export const TOOLS_CATALOG = [
 		group: "budgetAndSave",
 		icon: Receipt,
 		subgroup: "selfEmployed",
-		related: ["toolHouseholdBudget", "toolIrsAnnual", "toolEmergencyFund", "toolVatExemption"],
+		related: ["toolHouseholdBudget", "toolIrsAnnual", "toolCategoryBRegime", "toolEmergencyFund", "toolVatExemption"],
 	},
 	// Borrow and buy a home
 	{

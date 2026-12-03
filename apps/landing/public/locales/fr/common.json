@@ -8785,6 +8785,126 @@
         "reviewed": "Règles vérifiées le {{reviewed}}."
       }
     },
+    "categoryBRegime": {
+      "title": "Régime simplifié ou comptabilité organisée",
+      "shortName": "Simplifié ou organisée",
+      "description": "Comparez une année d'IRS et de Sécurité sociale sur les recibos verdes au régime simplifié et en comptabilité organisée.",
+      "pageTitle": "Régime simplifié ou comptabilité organisée au Portugal",
+      "pageDescription": "Catégorie B au Portugal : le régime simplifié ou la comptabilité organisée, lequel coûte moins ? IRS, Sécurité sociale et dépenses d'équilibre.",
+      "subtitle": "Indiquez votre chiffre d'affaires, votre activité et vos dépenses pour voir quel régime coûte moins par an et à partir de quelles dépenses la comptabilité organisée devient rentable.",
+      "nextStepHeadline": "Planifiez l'année autour de votre régime",
+      "nextStepDescription": "Avec les recibos verdes, les revenus changent d'un mois à l'autre. Mettez l'IRS, la Sécurité sociale et le comptable dans un budget WonderMoney et voyez ce qui reste chaque mois.",
+      "nextStepCta": "Planifier votre budget d'indépendant",
+      "fields": {
+        "revenue": "Chiffre d'affaires annuel, hors TVA",
+        "activity": "Activité",
+        "expenses": "Dépenses de l'activité sur e-fatura",
+        "year": "Année d'activité",
+        "otherIncome": "J'ai aussi des revenus salariés ou des pensions cette année",
+        "accountant": "Honoraires annuels du comptable"
+      },
+      "activities": {
+        "professional": "Profession de l'art. 151 · {{coefficient}}",
+        "services": "Autres services · {{coefficient}}",
+        "sales": "Ventes, restauration, hôtellerie · {{coefficient}}"
+      },
+      "years": {
+        "first": "1re année",
+        "second": "2e année",
+        "later": "3e ou suivantes"
+      },
+      "errors": {
+        "required": "Saisissez un montant valide.",
+        "zero": "Saisissez un montant supérieur à zéro.",
+        "negative": "Ce montant ne peut pas être négatif.",
+        "tooLarge": "Saisissez {{max}} ou moins.",
+        "summary": "Saisissez le chiffre d'affaires annuel pour comparer les deux régimes."
+      },
+      "result": {
+        "verdict": {
+          "organised": "La comptabilité organisée coûte moins",
+          "simplified": "Le régime simplifié coûte moins",
+          "same": "Les deux régimes coûtent la même chose"
+        },
+        "perYear": "de moins par an",
+        "caption": "IRS et Sécurité sociale de l'année dans chaque régime",
+        "simplified": "Simplifié",
+        "organised": "Organisée",
+        "none": "—",
+        "rows": {
+          "taxable": "Revenu imposable",
+          "addBack": "Ajout de la règle des 15 %",
+          "irs": "IRS",
+          "socialSecurity": "Sécurité sociale",
+          "accountant": "Comptable",
+          "total": "Total par an"
+        },
+        "breakEven": {
+          "from": "La comptabilité organisée coûte moins à partir de {{amount}} de dépenses par an.",
+          "always": "La comptabilité organisée coûte moins même sans dépenses.",
+          "never": "La comptabilité organisée ne coûte pas moins, même avec des dépenses égales au chiffre d'affaires."
+        },
+        "notes": {
+          "noAccountant": "Aucun honoraire de comptable saisi : la comptabilité organisée est présentée sans ce coût.",
+          "startCut": "Début d'activité : coefficient de {{coefficient}} au lieu de {{base}}.",
+          "firstYear": "12 premiers mois : pas de cotisations à la Sécurité sociale.",
+          "aboveLimit": "Au-delà de {{limit}} par an, le régime simplifié ne s'applique plus : voir le guide."
+        }
+      },
+      "guide": {
+        "exampleTitle": "Exemple",
+        "example": "Un professionnel de la table de l'art. 151 facture {{revenue}} en {{year}}, avec {{expenses}} de dépenses de l'activité sur e-fatura et un comptable à {{accountant}} par an. Au régime simplifié, la Sécurité sociale s'élève à {{simplifiedSs}} ; la part au-delà de 10 % du chiffre d'affaires, {{contributionsDeduction}}, vient en déduction de la part de {{coefficient}}, ce qui laisse {{simplifiedTaxable}} imposables et {{simplifiedIrs}} d'IRS. En comptabilité organisée, le bénéfice est de {{organisedTaxable}}, avec {{organisedIrs}} d'IRS et {{organisedSs}} de Sécurité sociale.",
+        "exampleBreakEven": "Ici, le régime simplifié coûte {{difference}} de moins. La comptabilité organisée coûterait moins à partir de {{breakEven}} de dépenses par an : chaque euro de dépenses est déduit du bénéfice, alors que le coefficient du régime simplifié en tient déjà compte.",
+        "differenceLabel": "Différence",
+        "methodTitle": "Comment chaque régime est calculé",
+        "formulasLabel": "Formules",
+        "formula": {
+          "simplifiedTaxable": "revenu imposable au simplifié",
+          "revenue": "chiffre d'affaires",
+          "coefficient": "coefficient",
+          "contributionsDeduction": "cotisations au-delà de 10 %",
+          "addBack": "règle des 15 %",
+          "contributionsKept": "cotisations jusqu'à 10 %",
+          "expenses": "dépenses",
+          "organisedTaxable": "bénéfice imposable",
+          "accountant": "comptable",
+          "simplifiedSs": "Sécurité sociale au simplifié",
+          "organisedSs": "Sécurité sociale en comptabilité organisée",
+          "total": "total",
+          "irs": "IRS",
+          "socialSecurity": "Sécurité sociale"
+        },
+        "coefficientTerm": "Coefficient",
+        "coefficientBody": "Le régime simplifié impose une part fixe du chiffre d'affaires (CIRS, art. 31, n.º 1) : {{coefficient}} pour les professions de la table de l'art. 151, {{services}} pour les autres services et {{sales}} pour les ventes de marchandises et les services de restauration et d'hôtellerie. L'année du début d'activité et la suivante, les coefficients de {{coefficient}} et {{services}} baissent de 50 % et de 25 % (n.º 10), sauf si vous avez aussi des revenus salariés ou des pensions cette année-là. La réduction ne s'applique pas après la cessation d'une activité il y a moins de cinq ans (n.º 11) ; le calculateur suppose que ce n'est pas le cas.",
+        "contributionsTerm": "Cotisations au-delà de 10 %",
+        "contributionsBody": "Avec les coefficients de {{coefficient}} et {{services}}, les cotisations à la Sécurité sociale au-delà de 10 % du chiffre d'affaires viennent en déduction du revenu imposable (art. 31, n.º 2). Le calculateur les déduit, car le régime simplifié vous les fait payer : à {{rate}} sur {{serviceShare}} du chiffre d'affaires, elles en représentent près de 15 % jusqu'au plafond. Les cotisations jusqu'à 10 % comptent plutôt pour la règle des 15 %.",
+        "fifteenTerm": "Règle des 15 %",
+        "fifteenBody": "Avec les coefficients de {{coefficient}} et {{services}}, {{justified}} du chiffre d'affaires doivent être justifiés par des dépenses (art. 31, n.º 13). Ce qui manque s'ajoute au revenu imposable : {{justified}} du chiffre d'affaires, moins {{specific}} (8,54 × l'IAS de {{ias}}, art. 25) ou les cotisations jusqu'à 10 % du chiffre d'affaires si elles sont plus élevées, moins les dépenses. Sans cotisations, rien ne s'ajoute en dessous de {{threshold}} de chiffre d'affaires. Les dépenses sont les factures e-fatura que vous affectez à l'activité, les loyers, les frais de personnel, 1,5 % de la valeur fiscale des biens immobiliers qui vous appartiennent et servent à l'activité, et les importations ; celles qui ne servent qu'en partie à l'activité comptent à 25 %. Indiquez leur total.",
+        "organisedTerm": "Comptabilité organisée",
+        "organisedBody": "En comptabilité organisée (CIRS, arts. 28 et 32), le bénéfice imposable est le chiffre d'affaires moins les dépenses justifiées, ici avec un traitement simplifié : sans amortissements ni autres ajustements. Les honoraires du comptable sont aussi une dépense de l'activité et viennent donc en déduction du bénéfice. Vous pouvez la choisir à l'ouverture de l'activité, ou jusqu'à fin mars pour l'année en cours.",
+        "socialSecurityTerm": "Sécurité sociale",
+        "socialSecurityBody": "Au régime simplifié, le travailleur indépendant paie {{rate}} sur {{serviceShare}} des services ({{goodsShare}} pour les ventes, la restauration et l'hôtellerie), déclarés chaque trimestre : au moins {{minimum}} par mois, sur une base d'au plus {{maxBase}} par mois (Código Contributivo, arts. 162 et 163). Le calculateur répartit le chiffre d'affaires de l'année à parts égales entre les trimestres. En comptabilité organisée, la base mensuelle est un douzième du bénéfice imposable, au moins {{minBase}} (1,5 × IAS) et au plus {{maxBase}}. La loi retient le bénéfice de l'année précédente ; le calculateur prend celui de la même année comme approximation. Après la notification annuelle, vous pouvez demander à passer à la déclaration trimestrielle (art. 164, n.º 3).",
+        "firstYearTerm": "Première année",
+        "firstYearBody": "Une première activité ne doit aucune cotisation jusqu'au premier jour du 12e mois après son début (Código Contributivo, art. 145) : le calculateur n'en compte aucune la première année et une année complète la deuxième, comme pour un début en janvier. Les salariés et les retraités peuvent être exonérés ou payer moins ; le calculateur ne le prend pas en compte.",
+        "irsTerm": "IRS",
+        "irsBody": "Le revenu imposable de chaque régime passe par le barème {{year}} (CIRS, art. 68), avec la contribution de solidarité au-delà de {{surchargeFrom}}. Pour les professions de la table de l'art. 151, l'abattement du minimum d'existence (art. 70) réduit l'impôt sur les petits revenus. Le revenu de catégorie B est imposé seul : les autres revenus et les déductions d'impôt, comme les enfants, la santé et les dépenses générales, sont laissés de côté, car ils sont presque identiques dans les deux régimes.",
+        "limitTerm": "Plafond de chiffre d'affaires",
+        "limitBody": "Le régime simplifié s'applique tant que le chiffre d'affaires de l'année précédente ne dépasse pas {{limit}} (CIRS, art. 28, n.º 2). Il cesse lorsque ce montant est dépassé deux années de suite, ou de plus de 25 % sur une année, et la comptabilité organisée s'applique dès l'année suivante (n.º 6).",
+        "scopeTerm": "Non inclus",
+        "scopeBody": "Imposition commune, IRS Jovem, imposition autonome, amortissements, TVA, Madère et les Açores, et revenus autres que les services de catégorie B. Il s'agit d'une estimation pour comparer les deux régimes, pas d'un conseil fiscal : faites confirmer votre cas par un comptable certifié ou par l'administration fiscale.",
+        "sourcesTitle": "Sources",
+        "sourceArt25": "Portal das Finanças : CIRS, art. 25 (8,54 × IAS)",
+        "sourceArt28": "Portal das Finanças : CIRS, art. 28 (régime simplifié et comptabilité organisée)",
+        "sourceArt31": "Portal das Finanças : CIRS, art. 31 (coefficients et règle des 15 %)",
+        "sourceArt32": "Portal das Finanças : CIRS, art. 32 (bénéfice en comptabilité organisée)",
+        "sourceArt68": "Portal das Finanças : CIRS, art. 68 (barème de l'IRS)",
+        "sourceArt70": "Portal das Finanças : CIRS, art. 70 (minimum d'existence)",
+        "sourceContributoryCode": "Diário da República : Código dos Regimes Contributivos (arts. 145, 162 et 163)",
+        "sourceSocialSecurityGuide": "Segurança Social : guide pratique des travailleurs indépendants",
+        "sourceIas": "Diário da República : Portaria n.º 480-A/2025/1 (IAS 2026)",
+        "reviewed": "Règles pour les revenus {{year}}, vérifiées le {{reviewed}}."
+      }
+    },
     "treasuryBonds": {
       "title": "Rendement des obligations du Trésor portugais",
       "shortName": "Obligations du Trésor",

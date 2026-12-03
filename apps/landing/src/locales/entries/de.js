@@ -8787,6 +8787,126 @@ self.__WM_TRANSLATIONS__.de = {
         "reviewed": "Regeln geprüft am {{reviewed}}."
       }
     },
+    "categoryBRegime": {
+      "title": "Vereinfachte Regelung oder Buchführung",
+      "shortName": "Vereinfacht oder Buchführung",
+      "description": "Vergleichen Sie ein Jahr IRS und Sozialversicherung auf Recibos Verdes in der vereinfachten Regelung und mit Buchführung.",
+      "pageTitle": "Vereinfachte Regelung oder Buchführung in Portugal",
+      "pageDescription": "Was kostet bei Kategorie-B-Einkünften in Portugal weniger: die vereinfachte Regelung oder die Buchführung? IRS, Sozialversicherung und Break-even-Ausgaben.",
+      "subtitle": "Geben Sie Umsatz, Tätigkeit und Ausgaben ein und sehen Sie, welche Regelung im Jahr weniger kostet und ab welchen Ausgaben sich die Buchführung lohnt.",
+      "nextStepHeadline": "Planen Sie das Jahr rund um Ihre Regelung",
+      "nextStepDescription": "Mit Recibos Verdes schwankt das Einkommen von Monat zu Monat. Erfassen Sie IRS, Sozialversicherung und Steuerberater in einem WonderMoney-Budget und sehen Sie, was jeden Monat bleibt.",
+      "nextStepCta": "Ihr Freelancer-Budget planen",
+      "fields": {
+        "revenue": "Jahresumsatz ohne MwSt.",
+        "activity": "Tätigkeit",
+        "expenses": "Betriebsausgaben in e-fatura",
+        "year": "Jahr der Tätigkeit",
+        "otherIncome": "Ich habe dieses Jahr auch Lohn- oder Renteneinkünfte",
+        "accountant": "Jahreshonorar des Steuerberaters"
+      },
+      "activities": {
+        "professional": "Beruf nach Art. 151 · {{coefficient}}",
+        "services": "Andere Dienstleistungen · {{coefficient}}",
+        "sales": "Verkauf, Gastronomie, Hotellerie · {{coefficient}}"
+      },
+      "years": {
+        "first": "1. Jahr",
+        "second": "2. Jahr",
+        "later": "3. oder später"
+      },
+      "errors": {
+        "required": "Geben Sie einen gültigen Betrag ein.",
+        "zero": "Geben Sie einen Betrag über null ein.",
+        "negative": "Der Betrag darf nicht negativ sein.",
+        "tooLarge": "Geben Sie höchstens {{max}} ein.",
+        "summary": "Geben Sie den Jahresumsatz ein, um die beiden Regelungen zu vergleichen."
+      },
+      "result": {
+        "verdict": {
+          "organised": "Die Buchführung kostet weniger",
+          "simplified": "Die vereinfachte Regelung kostet weniger",
+          "same": "Beide Regelungen kosten gleich viel"
+        },
+        "perYear": "weniger im Jahr",
+        "caption": "IRS und Sozialversicherung des Jahres in jeder Regelung",
+        "simplified": "Vereinfacht",
+        "organised": "Buchführung",
+        "none": "—",
+        "rows": {
+          "taxable": "Steuerpflichtiges Einkommen",
+          "addBack": "Zuschlag der 15-%-Regel",
+          "irs": "IRS",
+          "socialSecurity": "Sozialversicherung",
+          "accountant": "Steuerberater",
+          "total": "Summe im Jahr"
+        },
+        "breakEven": {
+          "from": "Die Buchführung kostet ab {{amount}} Ausgaben im Jahr weniger.",
+          "always": "Die Buchführung kostet auch ohne Ausgaben weniger.",
+          "never": "Die Buchführung kostet selbst mit Ausgaben in Höhe des Umsatzes nicht weniger."
+        },
+        "notes": {
+          "noAccountant": "Kein Steuerberaterhonorar eingegeben: Die Buchführung wird ohne diese Kosten gezeigt.",
+          "startCut": "Beginn der Tätigkeit: Koeffizient {{coefficient}} statt {{base}}.",
+          "firstYear": "Erste 12 Monate: keine Sozialversicherungsbeiträge.",
+          "aboveLimit": "Über {{limit}} im Jahr endet die vereinfachte Regelung: siehe Leitfaden."
+        }
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Eine Fachkraft aus der Tabelle des Art. 151 stellt {{year}} {{revenue}} in Rechnung, mit {{expenses}} Betriebsausgaben in e-fatura und einem Steuerberater für {{accountant}} im Jahr. In der vereinfachten Regelung betragen die Sozialversicherungsbeiträge {{simplifiedSs}}; der Teil über 10 % des Umsatzes, {{contributionsDeduction}}, wird vom Anteil von {{coefficient}} abgezogen, sodass {{simplifiedTaxable}} steuerpflichtig bleiben und {{simplifiedIrs}} IRS anfallen. Mit Buchführung beträgt der Gewinn {{organisedTaxable}}, mit {{organisedIrs}} IRS und {{organisedSs}} Sozialversicherung.",
+        "exampleBreakEven": "Hier kostet die vereinfachte Regelung {{difference}} weniger. Die Buchführung würde ab {{breakEven}} Ausgaben im Jahr weniger kosten: Jeder Euro Ausgaben mindert den Gewinn, während der Koeffizient der vereinfachten Regelung sie bereits berücksichtigt.",
+        "differenceLabel": "Differenz",
+        "methodTitle": "So wird jede Regelung berechnet",
+        "formulasLabel": "Formeln",
+        "formula": {
+          "simplifiedTaxable": "steuerpflichtiges Einkommen (vereinfacht)",
+          "revenue": "Umsatz",
+          "coefficient": "Koeffizient",
+          "contributionsDeduction": "Beiträge über 10 %",
+          "addBack": "15-%-Regel",
+          "contributionsKept": "Beiträge bis 10 %",
+          "expenses": "Ausgaben",
+          "organisedTaxable": "steuerpflichtiger Gewinn",
+          "accountant": "Steuerberater",
+          "simplifiedSs": "Sozialversicherung (vereinfacht)",
+          "organisedSs": "Sozialversicherung (Buchführung)",
+          "total": "Summe",
+          "irs": "IRS",
+          "socialSecurity": "Sozialversicherung"
+        },
+        "coefficientTerm": "Koeffizient",
+        "coefficientBody": "Die vereinfachte Regelung besteuert einen festen Anteil des Umsatzes (CIRS Art. 31 Nr. 1): {{coefficient}} für die Berufe in der Tabelle des Art. 151, {{services}} für andere Dienstleistungen und {{sales}} für den Verkauf von Waren sowie Gastronomie- und Hotelleistungen. Im Jahr des Beginns der Tätigkeit und im folgenden sinken die Koeffizienten {{coefficient}} und {{services}} um 50 % bzw. 25 % (Nr. 10), sofern Sie in dem Jahr nicht auch Lohn- oder Renteneinkünfte haben. Die Kürzung gilt nicht, wenn Sie vor weniger als fünf Jahren eine Tätigkeit beendet haben (Nr. 11); der Rechner geht davon aus, dass das nicht der Fall ist.",
+        "contributionsTerm": "Beiträge über 10 %",
+        "contributionsBody": "Mit den Koeffizienten {{coefficient}} und {{services}} werden die Sozialversicherungsbeiträge, die 10 % des Umsatzes übersteigen, vom steuerpflichtigen Einkommen abgezogen (Art. 31 Nr. 2). Der Rechner zieht sie ab, da Sie sie in der vereinfachten Regelung zahlen: Mit {{rate}} auf {{serviceShare}} des Umsatzes machen sie bis zur Obergrenze fast 15 % davon aus. Die Beiträge bis 10 % zählen stattdessen für die 15-%-Regel.",
+        "fifteenTerm": "15-%-Regel",
+        "fifteenBody": "Mit den Koeffizienten {{coefficient}} und {{services}} müssen {{justified}} des Umsatzes durch Ausgaben belegt sein (Art. 31 Nr. 13). Was fehlt, wird dem steuerpflichtigen Einkommen zugeschlagen: {{justified}} des Umsatzes, abzüglich {{specific}} (8,54 × IAS von {{ias}}, Art. 25) oder, wenn höher, der Beiträge bis 10 % des Umsatzes, abzüglich der Ausgaben. Ohne Beiträge wird unter {{threshold}} Umsatz nichts zugeschlagen. Ausgaben sind die e-fatura-Rechnungen, die Sie der Tätigkeit zuordnen, Mieten, Personalkosten, 1,5 % des Steuerwerts eigener Immobilien, die Sie für die Tätigkeit nutzen, und Einfuhren; nur teilweise betriebliche zählen zu 25 %. Geben Sie die Summe ein.",
+        "organisedTerm": "Buchführung",
+        "organisedBody": "Mit Buchführung (CIRS Art. 28 und 32) ist der steuerpflichtige Gewinn der Umsatz abzüglich der belegten Ausgaben, hier vereinfacht behandelt: ohne Abschreibungen und ohne weitere Anpassungen. Das Honorar des Steuerberaters ist ebenfalls eine Betriebsausgabe und mindert daher den Gewinn. Sie können sie bei Aufnahme der Tätigkeit oder bis Ende März für das laufende Jahr wählen.",
+        "socialSecurityTerm": "Sozialversicherung",
+        "socialSecurityBody": "In der vereinfachten Regelung zahlen Selbstständige {{rate}} auf {{serviceShare}} der Dienstleistungen ({{goodsShare}} bei Verkauf, Gastronomie und Hotellerie), vierteljährlich erklärt: mindestens {{minimum}} im Monat, auf eine Bemessungsgrundlage von höchstens {{maxBase}} im Monat (Código Contributivo Art. 162 und 163). Der Rechner verteilt den Jahresumsatz gleichmäßig auf die Quartale. Mit Buchführung ist die monatliche Bemessungsgrundlage ein Zwölftel des steuerpflichtigen Gewinns, mindestens {{minBase}} (1,5 × IAS) und höchstens {{maxBase}}. Das Gesetz nimmt den Gewinn des Vorjahres; der Rechner verwendet näherungsweise den desselben Jahres. Nach der jährlichen Mitteilung können Sie stattdessen die vierteljährliche Erklärung beantragen (Art. 164 Nr. 3).",
+        "firstYearTerm": "Erstes Jahr",
+        "firstYearBody": "Bei einer ersten Tätigkeit fallen bis zum ersten Tag des 12. Monats nach Beginn keine Beiträge an (Código Contributivo Art. 145): Der Rechner zählt im ersten Jahr keine und im zweiten ein volles Jahr, wie bei einem Beginn im Januar. Angestellte und Rentner können befreit sein oder weniger zahlen; das berücksichtigt der Rechner nicht.",
+        "irsTerm": "IRS",
+        "irsBody": "Das steuerpflichtige Einkommen jeder Regelung durchläuft die Tarifstufen {{year}} (CIRS Art. 68), mit dem Solidaritätszuschlag über {{surchargeFrom}}. Für die Berufe in der Tabelle des Art. 151 senkt der Abzug für das Existenzminimum (Art. 70) die Steuer auf kleine Einkommen. Die Kategorie-B-Einkünfte werden für sich besteuert: andere Einkünfte und die Steuerabzüge, etwa für Kinder, Gesundheit und allgemeine Ausgaben, bleiben außen vor, da sie in beiden Regelungen fast gleich sind.",
+        "limitTerm": "Umsatzgrenze",
+        "limitBody": "Die vereinfachte Regelung gilt, solange der Umsatz des Vorjahres {{limit}} nicht übersteigt (CIRS Art. 28 Nr. 2). Sie endet, wenn er zwei Jahre in Folge oder in einem Jahr um mehr als 25 % überschritten wird; ab dem Folgejahr gilt dann die Buchführung (Nr. 6).",
+        "scopeTerm": "Nicht berücksichtigt",
+        "scopeBody": "Gemeinsame Veranlagung, IRS Jovem, Pauschalbesteuerung, Abschreibungen, Mehrwertsteuer, Madeira und die Azoren sowie andere Einkünfte als Kategorie-B-Dienstleistungen. Dies ist eine Schätzung zum Vergleich der beiden Regelungen, keine Steuerberatung: Lassen Sie Ihren Fall von einem zertifizierten Steuerberater oder der Steuerbehörde bestätigen.",
+        "sourcesTitle": "Quellen",
+        "sourceArt25": "Portal das Finanças: CIRS Art. 25 (8,54 × IAS)",
+        "sourceArt28": "Portal das Finanças: CIRS Art. 28 (vereinfachte Regelung und Buchführung)",
+        "sourceArt31": "Portal das Finanças: CIRS Art. 31 (Koeffizienten und 15-%-Regel)",
+        "sourceArt32": "Portal das Finanças: CIRS Art. 32 (Gewinn mit Buchführung)",
+        "sourceArt68": "Portal das Finanças: CIRS Art. 68 (IRS-Tarif)",
+        "sourceArt70": "Portal das Finanças: CIRS Art. 70 (Existenzminimum)",
+        "sourceContributoryCode": "Diário da República: Código dos Regimes Contributivos (Art. 145, 162 und 163)",
+        "sourceSocialSecurityGuide": "Segurança Social: Praxisleitfaden für Selbstständige",
+        "sourceIas": "Diário da República: Portaria n.º 480-A/2025/1 (IAS 2026)",
+        "reviewed": "Regeln für Einkünfte {{year}}, geprüft am {{reviewed}}."
+      }
+    },
     "treasuryBonds": {
       "title": "Rendite portugiesischer Staatsanleihen",
       "shortName": "Staatsanleihen",
