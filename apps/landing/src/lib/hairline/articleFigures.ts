@@ -78,6 +78,8 @@ const GUIDE_FIGURES: Readonly<Record<string, FigureName>> = {
   "planeamento-fiscal-investidores": "taxwedge",
   "from-payslip-to-irs-return": "payslip",
   "do-recibo-de-vencimento-ao-irs": "payslip",
+  "freelancer-variable-income-budget": "wallet",
+  "orcamento-com-recibos-verdes": "wallet",
   "cash-needed-to-buy-a-home": "deed",
   "dinheiro-para-comprar-casa": "deed",
 };

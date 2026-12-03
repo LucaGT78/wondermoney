@@ -6,6 +6,7 @@ import CalculatorNextSteps from "./CalculatorNextSteps";
 import NumericInput from "./NumericInput";
 import BudgetSankey from "./BudgetSankey";
 import BabyBudgetPlanner from "./BabyBudgetPlanner";
+import FreelancerBudgetPlanner from "./FreelancerBudgetPlanner";
 import {
   BUDGET_CATEGORIES,
   BUDGET_MAX_AMOUNT,
@@ -114,6 +115,12 @@ function HouseholdBudgetCalculatorContent() {
     document.getElementById("household-monthly-budget")?.scrollIntoView?.({ behavior: "instant", block: "start" });
     document.getElementById("hbIncomeHeading")?.focus();
   };
+  const useFreelancerMonth = (budget: HouseholdBudgetParams) => {
+    setIncomes(budget.incomes.map((row) => ({ ...row, label: t(k(`freelancer.rows.${row.id}`)) })));
+    setExpenses(budget.expenses.map((row) => ({ ...row, label: t(k(`freelancer.rows.${row.id}`)) })));
+    document.getElementById("household-monthly-budget")?.scrollIntoView?.({ behavior: "instant", block: "start" });
+    document.getElementById("hbIncomeHeading")?.focus();
+  };
   const incomeName = (row: IncomeEntry) => row.label.trim() || t(k("newIncomeLabel"));
   const expenseName = (row: ExpenseEntry) => row.label.trim() || t(k("newExpenseLabel"));
 
@@ -140,7 +147,10 @@ function HouseholdBudgetCalculatorContent() {
 
   return (
     <div id="household-monthly-budget" className="scroll-mt-24 space-y-8">
-      <a href="#baby-budget" className="text-sm font-medium text-primary underline underline-offset-4">{t(k("baby.heading"))}</a>
+      <nav aria-label={t(k("freelancer.plannersLabel"))} className="flex flex-wrap gap-x-4 gap-y-2">
+        <a href="#baby-budget" className="text-sm font-medium text-primary underline underline-offset-4">{t(k("baby.heading"))}</a>
+        <a href="#freelancer-budget" className="text-sm font-medium text-primary underline underline-offset-4">{t(k("freelancer.heading"))}</a>
+      </nav>
       <CalculatorLayout>
         {/* Inputs */}
         <div className="space-y-6 rounded-card border border-border bg-background p-6 shadow-sm">
@@ -268,6 +278,7 @@ function HouseholdBudgetCalculatorContent() {
         categoryName={categoryName}
       />
       <BabyBudgetPlanner onUseMonth={useBabyMonth} onEdit={markUsed} />
+      <FreelancerBudgetPlanner onUseMonth={useFreelancerMonth} onEdit={markUsed} />
     </div>
   );
 }

@@ -1695,6 +1695,53 @@
         "scope": "Pianificazione per mesi interi con beni essenziali e costi del nido costanti. L’esempio presuppone indennità parentale del regime generale e diritto all’assegno familiare; l’idoneità non viene dedotta dal reddito attuale. Non si aggiungono assegno prenatale, detrazioni fiscali, mensilità aggiuntive, inflazione o pagamenti tardivi o retroattivi. Aggiorna gli importi se cambiano le regole dell’anno.",
         "sources": "Fonti ufficiali verificate il {{date}}. Gli importi dell’assegno si applicano dal 1º gennaio 2026; il mese iniziale presuppone una domanda entro sei mesi dalla nascita. Le regole di gratuità del nido si applicano dal 1º settembre 2022 e dipendono dal posto e dai servizi coperti.",
         "nextBody": "Usa queste stime per sostituire le ipotesi e seguire le spese reali della famiglia nell’app. Inserisci nuovamente lì i tuoi importi:"
+      },
+      "freelancer": {
+        "heading": "Budget da libero professionista (recibos verdes)",
+        "plannersLabel": "Pianificatori annuali",
+        "intro": "Dodici mesi di reddito variabile nel {{year}} con le regole portoghesi: quanto mettere da parte per la previdenza sociale e l'IRS, e il cuscinetto per i mesi magri. Le cifre restano nel tuo browser.",
+        "reset": "Ripristina l'esempio da libero professionista",
+        "quarterly": "Incassi per trimestre",
+        "fill": "Compila i 12 mesi",
+        "receiptsLegend": "Incassi al mese (lordi, IVA esclusa)",
+        "previousQuarter": "Ott.–dic. {{year}}",
+        "expenses": "Spese di base / mese",
+        "activity": "Coefficiente IRS",
+        "activities": {
+          "listed": "Professione dell'art. 151 (0,75)",
+          "other": "Altri servizi (0,35)"
+        },
+        "exempt": "Primi 12 mesi di attività (senza previdenza sociale)",
+        "setAside": "Da mettere da parte ogni mese",
+        "socialSecurityYear": "Previdenza sociale nel {{year}}",
+        "irsYear": "Riserva IRS per il {{year}}",
+        "openingBuffer": "Cuscinetto per i mesi magri",
+        "yearBalance": "Avanzo nel {{year}}",
+        "tableCaption": "{{year}}, mese per mese",
+        "monthLabel": "Mese",
+        "receipts": "Incassi",
+        "socialSecurity": "Previdenza sociale",
+        "irs": "Riserva IRS",
+        "expensesColumn": "Spese",
+        "balance": "Saldo",
+        "cumulative": "Cumulato",
+        "useHeading": "Budget mensile",
+        "use": "Usa",
+        "useMonth": "Usa {{month}} nel budget mensile",
+        "loaded": "Il budget mensile qui sopra ora riprende {{month}}.",
+        "rows": {
+          "receipts": "Incassi da libero professionista",
+          "baseline": "Spese di base",
+          "socialSecurity": "Previdenza sociale",
+          "irsReserve": "Riserva IRS"
+        },
+        "estimate": "Una stima con le regole portoghesi del {{year}}, non la liquidazione dell'IRS.",
+        "guideLink": "Come si calcola la riserva",
+        "sources": "Fonti:",
+        "socialSecuritySource": "Guida 1009 della Segurança Social",
+        "coefficientsSource": "CIRS, art. 31",
+        "bracketsSource": "CIRS, art. 68",
+        "recibosLink": "Simula la previdenza sociale di un trimestre"
       }
     },
     "mortgage": {
@@ -10682,6 +10729,10 @@
     "debtPayoff": {
       "title": "Piano per estinguere i debiti e riprendere il controllo",
       "description": "Crea una strategia semplice tra rate minime e rimborsi extra mirati."
+    },
+    "freelancerBudget": {
+      "title": "Budget da Libero Professionista con Reddito Variabile: Quanto Mettere da Parte Ogni Mese",
+      "description": "Con un reddito variabile, il budget parte dalle spese di base, mette da parte previdenza sociale e IRS prima di spendere e tiene un cuscinetto per i mesi magri. Un esempio portoghese con 6.000 € a trimestre, con i dati del 2026."
     }
   },
   "learnGuideNextSteps": {
@@ -10709,6 +10760,11 @@
       "headline": "Verifica il tuo rapporto rata-reddito attuale",
       "description": "Somma tutte le rate mensili rispetto al reddito netto prima di decidere quale debito ridurre per primo.",
       "ctaText": "Apri il calcolatore rata-reddito"
+    },
+    "freelancerBudget": {
+      "headline": "Pianifica i tuoi 12 mesi",
+      "description": "Inserisci gli incassi per trimestre, le spese di base e il coefficiente per vedere quanto mettere da parte ogni mese e il cuscinetto per i mesi magri.",
+      "ctaText": "Apri il pianificatore da libero professionista"
     }
   }
 }

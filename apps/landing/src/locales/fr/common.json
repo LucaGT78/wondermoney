@@ -1695,6 +1695,53 @@
         "scope": "Planification par mois entiers, avec produits essentiels et frais de crèche constants. L’exemple suppose une indemnité parentale du régime général et un droit aux allocations familiales ; l’éligibilité n’est pas déduite des revenus actuels. Aucune allocation prénatale, réduction fiscale, prime, inflation ou régularisation rétroactive n’est ajoutée. Actualisez les montants si les règles de l’année changent.",
         "sources": "Sources officielles consultées le {{date}}. Les montants des allocations s’appliquent depuis le 1er janvier 2026 ; le premier mois suppose une demande dans les six mois suivant la naissance. La gratuité de la crèche s’applique depuis le 1er septembre 2022 et dépend de la place et des services couverts.",
         "nextBody": "Utilisez ces estimations pour remplacer les hypothèses, puis suivez les dépenses réelles de votre famille dans l’app. Saisissez-y vos montants :"
+      },
+      "freelancer": {
+        "heading": "Budget d'indépendant (recibos verdes)",
+        "plannersLabel": "Planificateurs annuels",
+        "intro": "Douze mois de revenus variables en {{year}} selon les règles portugaises : ce qu'il faut mettre de côté pour la Sécurité sociale et l'IRS, et le coussin pour les mois creux. Les chiffres restent dans votre navigateur.",
+        "reset": "Rétablir l'exemple d'indépendant",
+        "quarterly": "Encaissements par trimestre",
+        "fill": "Remplir les 12 mois",
+        "receiptsLegend": "Encaissements par mois (bruts, hors TVA)",
+        "previousQuarter": "Oct.–déc. {{year}}",
+        "expenses": "Dépenses de base / mois",
+        "activity": "Coefficient IRS",
+        "activities": {
+          "listed": "Profession de l'art. 151 (0,75)",
+          "other": "Autres services (0,35)"
+        },
+        "exempt": "12 premiers mois d'activité (sans Sécurité sociale)",
+        "setAside": "À mettre de côté chaque mois",
+        "socialSecurityYear": "Sécurité sociale en {{year}}",
+        "irsYear": "Réserve d'IRS pour {{year}}",
+        "openingBuffer": "Coussin pour les mois creux",
+        "yearBalance": "Reste en {{year}}",
+        "tableCaption": "{{year}}, mois par mois",
+        "monthLabel": "Mois",
+        "receipts": "Encaissements",
+        "socialSecurity": "Sécurité sociale",
+        "irs": "Réserve d'IRS",
+        "expensesColumn": "Dépenses",
+        "balance": "Solde",
+        "cumulative": "Cumul",
+        "useHeading": "Budget mensuel",
+        "use": "Utiliser",
+        "useMonth": "Utiliser {{month}} dans le budget mensuel",
+        "loaded": "Le budget mensuel ci-dessus reprend maintenant {{month}}.",
+        "rows": {
+          "receipts": "Encaissements d'indépendant",
+          "baseline": "Dépenses de base",
+          "socialSecurity": "Sécurité sociale",
+          "irsReserve": "Réserve d'IRS"
+        },
+        "estimate": "Une estimation selon les règles portugaises de {{year}}, pas l'avis d'imposition de l'IRS.",
+        "guideLink": "Comment la réserve est calculée",
+        "sources": "Sources :",
+        "socialSecuritySource": "Guide 1009 de la Segurança Social",
+        "coefficientsSource": "CIRS, art. 31",
+        "bracketsSource": "CIRS, art. 68",
+        "recibosLink": "Simuler la Sécurité sociale d'un trimestre"
       }
     },
     "mortgage": {
@@ -10682,6 +10729,10 @@
     "debtPayoff": {
       "title": "Plan de remboursement des dettes",
       "description": "Mettez en place une méthode simple pour réduire vos dettes avec discipline."
+    },
+    "freelancerBudget": {
+      "title": "Budget d'Indépendant aux Revenus Variables : Combien Mettre de Côté Chaque Mois",
+      "description": "Avec des revenus variables, le budget part des dépenses de base, met de côté la Sécurité sociale et l'IRS avant de dépenser et garde un coussin pour les mois creux. Un exemple portugais avec 6 000 € par trimestre, sur les chiffres de 2026."
     }
   },
   "learnGuideNextSteps": {
@@ -10709,6 +10760,11 @@
       "headline": "Vérifiez votre taux d’endettement actuel",
       "description": "Additionnez vos mensualités face à votre revenu net avant de choisir quelle dette solder en priorité.",
       "ctaText": "Ouvrir le calculateur de taux d’endettement"
+    },
+    "freelancerBudget": {
+      "headline": "Planifiez vos 12 mois",
+      "description": "Saisissez ce que vous encaissez par trimestre, vos dépenses de base et votre coefficient pour voir ce qu'il faut mettre de côté chaque mois et le coussin nécessaire aux mois creux.",
+      "ctaText": "Ouvrir le planificateur d'indépendant"
     }
   }
 }
