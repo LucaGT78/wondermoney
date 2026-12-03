@@ -419,6 +419,17 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			it: ["bollo auto Portogallo", "tassa automobilistica Portogallo"],
 		},
 	},
+	isv: {
+		shared: ["ISV", "DAV"],
+		byLocale: {
+			pt: ["imposto sobre veículos", "importar carro", "carro importado", "legalização automóvel", "ISV usados"],
+			en: ["car import tax Portugal", "vehicle registration tax", "import a car to Portugal"],
+			es: ["impuesto de matriculación Portugal", "importar coche a Portugal"],
+			fr: ["taxe d'immatriculation Portugal", "importer une voiture au Portugal"],
+			de: ["Zulassungssteuer Portugal", "Auto nach Portugal einführen"],
+			it: ["tassa di immatricolazione Portogallo", "importare auto in Portogallo"],
+		},
+	},
 	propertyCapitalGains: {
 		shared: ["IRS"],
 		byLocale: {

@@ -580,6 +580,14 @@ const ROUTE_SLUGS = {
 		de: "kfz-steuer-iuc-rechner-portugal",
 		it: "calcolatore-iuc-portogallo",
 	},
+	toolIsv: {
+		pt: "simulador-isv",
+		en: "portugal-car-import-tax-isv-calculator",
+		es: "calculadora-isv-portugal",
+		fr: "calculateur-isv-portugal",
+		de: "isv-zulassungssteuer-rechner-portugal",
+		it: "calcolatore-isv-portogallo",
+	},
 	toolPropertyCapitalGains: {
 	
 		pt: "simulador-mais-valias-venda-casa",
@@ -1072,6 +1080,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolSickPay",
 	"toolDismissalCompensation",
 	"toolVehicleTax",
+	"toolIsv",
 	"toolPropertyCapitalGains",
 	"toolStatePension",
 	"toolRetirementDate",
@@ -1465,6 +1474,10 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	"iuc-calculator": "toolVehicleTax",
 	"vehicle-tax": "toolVehicleTax",
 	"iuc": "toolVehicleTax",
+	"toolisv": "toolIsv",
+	"isv-calculator": "toolIsv",
+	"isv": "toolIsv",
+	"imposto-sobre-veiculos": "toolIsv",
 	"toolpropertycapitalgains": "toolPropertyCapitalGains",
 	"capital-gains-calculator": "toolPropertyCapitalGains",
 	"mais-valias": "toolPropertyCapitalGains",

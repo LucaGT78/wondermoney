@@ -3,13 +3,13 @@ import { Plus, X } from "lucide-react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import { Co2Fields, EngineSizeField } from "./VehicleFields";
 import {
   computeVehicleTaxes,
   MAX_VEHICLES,
   VEHICLE_DETAILS_EXAMPLE,
   VEHICLE_TAX_EXAMPLE,
   VEHICLE_TAX_LIMITS,
-  type Co2Standard,
   type PaymentMonth,
   type VehicleDetails,
   type VehicleFuel,
@@ -381,14 +381,10 @@ function VehicleFieldset({
         {electric ? (
           <p className="text-sm text-muted-foreground">{t(k("electricNote"))}</p>
         ) : (
-          <CalculatorInput
+          <EngineSizeField
             id={id("cc")}
-            label={t(k("fields.cc"))}
             value={input.cc}
             onChange={(value) => onChange({ cc: value })}
-            min={1}
-            max={VEHICLE_TAX_LIMITS.cc}
-            suffix="cm³"
             helpText={t(k("ccHelp"))}
             error={err(errors.cc, { max: String(VEHICLE_TAX_LIMITS.cc) })}
           />
@@ -420,32 +416,16 @@ function VehicleFieldset({
         </div>
         <p className="text-sm text-muted-foreground">{t(k("registrationHelp"))}</p>
         {!electric && !beforeCategoryB && (
-          <>
-            <CalculatorInput
-              id={id("co2")}
-              label={t(k("fields.co2"))}
-              value={input.co2}
-              onChange={(value) => onChange({ co2: value })}
-              min={1}
-              max={VEHICLE_TAX_LIMITS.co2}
-              suffix="g/km"
-              helpText={t(k("co2Help"))}
-              error={err(errors.co2, { max: String(VEHICLE_TAX_LIMITS.co2) })}
-            />
-            <div className="space-y-1.5">
-              <label htmlFor={id("standard")} className="block text-sm font-medium text-foreground">
-                {t(k("fields.standard"))}
-              </label>
-              <Select
-                id={id("standard")}
-                value={input.standard}
-                onChange={(event) => onChange({ standard: event.currentTarget.value as Co2Standard })}
-              >
-                <option value="wltp">{t(k("standards.wltp"))}</option>
-                <option value="nedc">{t(k("standards.nedc"))}</option>
-              </Select>
-            </div>
-          </>
+          <Co2Fields
+            co2Id={id("co2")}
+            standardId={id("standard")}
+            co2={input.co2}
+            standard={input.standard}
+            onCo2={(value) => onChange({ co2: value })}
+            onStandard={(standard) => onChange({ standard })}
+            helpText={t(k("co2Help"))}
+            error={err(errors.co2, { max: String(VEHICLE_TAX_LIMITS.co2) })}
+          />
         )}
         {multiple && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-muted px-4 py-3">

@@ -41,6 +41,7 @@ import {
 	ScrollText,
 	ShoppingBasket,
 	Sprout,
+	Stamp,
 	Table,
 	TreePalm,
 	TrendingUp,
@@ -409,7 +410,7 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: Car,
 		subgroup: "carAndPersonalLoans",
-		related: ["toolHouseholdBudget", "toolPersonalLoan", "toolDebtToIncome", "toolVehicleTax"],
+		related: ["toolHouseholdBudget", "toolPersonalLoan", "toolDebtToIncome", "toolVehicleTax", "toolIsv"],
 	},
 	{
 		key: "propertyTax",
@@ -442,7 +443,15 @@ export const TOOLS_CATALOG = [
 		group: "borrowAndBuyHome",
 		icon: CarFront,
 		subgroup: "carAndPersonalLoans",
-		related: ["toolCarLoan", "toolHouseholdBudget", "toolSavingsGoal"],
+		related: ["toolIsv", "toolCarLoan", "toolHouseholdBudget", "toolSavingsGoal"],
+	},
+	{
+		key: "isv",
+		routeId: "toolIsv",
+		group: "borrowAndBuyHome",
+		icon: Stamp,
+		subgroup: "carAndPersonalLoans",
+		related: ["toolVehicleTax", "toolCarLoan", "toolElectricVsFuel"],
 	},
 	{
 		key: "propertyCapitalGains",

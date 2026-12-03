@@ -1,0 +1,121 @@
+---
+// Prerendered worked examples, method, scope, tables and sources for the ISV calculator, on the
+// guide building blocks (guideBlocks.ts). Every figure comes from the same calculation and
+// dated tables the calculator uses (isvGuide.ts).
+import ToolGuide from "./ToolGuide.astro";
+import GuideFigures from "./GuideFigures.astro";
+import GuideFormula from "./GuideFormula.astro";
+import GuideTermList from "./GuideTermList.astro";
+import { ISV_GUIDE_IDS, buildIsvGuide } from "./isvGuide";
+import { ISV_SOURCES } from "@/lib/calculators/data/isvTables";
+import { toLocalizedPath, type Lang } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
+
+interface Props {
+  locale: Lang;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const k = (key: string) => `tools.isv.guide.${key}`;
+const guide = buildIsvGuide(locale);
+const { values } = guide;
+
+const sources = [
+  ["sourceCode", ISV_SOURCES.code],
+  ["sourceBudget", ISV_SOURCES.budget2026],
+  ["sourceCircular", ISV_SOURCES.circular2026],
+] as const;
+const head = "px-3 py-2.5 text-left font-medium";
+const headRight = "px-3 py-2.5 text-right font-medium";
+const cell = "px-3 py-2.5 text-left";
+const figure = "px-3 py-2.5 text-right font-mono";
+---
+
+<ToolGuide>
+  <section>
+    <h2>{t(k("exampleTitle"))}</h2>
+    <p>{t(k("example"), values)}</p>
+    <GuideFigures items={guide.newFlow} operators={["+", "="]} />
+    <p>{t(k("exampleImport"), values)}</p>
+    <GuideFigures items={guide.importFlow} operators={["+", "−", "="]} />
+  </section>
+
+  <section>
+    <h2>{t(k("methodTitle"))}</h2>
+    <GuideFormula lines={guide.formulas} label={t(k("formulasLabel"))} />
+    <GuideTermList items={guide.notes} />
+  </section>
+
+  <section>
+    <h2>{t(k("scopeTitle"))}</h2>
+    <GuideTermList items={guide.scope} />
+    <p>
+      <a href={toLocalizedPath("toolVehicleTax", locale)}>{t(k("iucLink"))}</a>
+      {" · "}
+      <a href={toLocalizedPath("toolCarLoan", locale)}>{t(k("loanLink"))}</a>
+    </p>
+  </section>
+
+  <section>
+    <h2 id={ISV_GUIDE_IDS.tables} class="scroll-mt-24">{t(k("tablesTitle"), values)}</h2>
+    <div class="grid gap-6 md:grid-cols-2">
+      {
+        guide.rateTables.map((table) => (
+          <div class="overflow-x-auto rounded-card border border-border">
+            <table id={table.id} class="w-full text-sm">
+              <caption class="px-3 pt-3 pb-1 text-left font-medium text-foreground">{table.title}</caption>
+              <thead class="bg-paper-2 text-muted-foreground">
+                <tr>
+                  <th scope="col" class={head}>{t(k("tableBand"), { unit: table.unit })}</th>
+                  <th scope="col" class={headRight}>{t(k("tableRate"), { unit: table.unit })}</th>
+                  <th scope="col" class={headRight}>{t(k("tableDeduction"))}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {table.rows.map((row) => (
+                  <tr class="border-t border-border">
+                    <th scope="row" class={`${cell} font-normal text-foreground`}>{row.band}</th>
+                    <td class={figure}>{row.rate}</td>
+                    <td class={figure}>{row.deduction}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))
+      }
+      <div class="overflow-x-auto rounded-card border border-border">
+        <table id="isv-table-age" class="w-full text-sm">
+          <caption class="px-3 pt-3 pb-1 text-left font-medium text-foreground">{t(k("tableAge"))}</caption>
+          <thead class="bg-paper-2 text-muted-foreground">
+            <tr>
+              <th scope="col" class={head}>{t(k("tableAgeBand"))}</th>
+              <th scope="col" class={headRight}>{t(k("tableAgeReduction"))}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {guide.ageTable.map((row) => (
+              <tr class="border-t border-border">
+                <th scope="row" class={`${cell} font-normal text-foreground`}>{row.band}</th>
+                <td class={figure}>{row.reduction}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>{t(k("sourcesTitle"))}</h2>
+    <ul class="list-disc space-y-2 pl-6">
+      {sources.map(([key, href]) => (
+        <li>
+          <a href={href} rel="noopener">{t(k(key))}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="text-base text-muted-foreground">{t(k("reviewed"), values)}</p>
+  </section>
+</ToolGuide>

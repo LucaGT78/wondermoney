@@ -131,6 +131,9 @@ describe("tools hub search matching", () => {
 		expect(keysForQuery("de", "steuer")).toContain("irsAnnual");
 		expect(keysForQuery("it", "mutuo")).toContain("mortgage");
 		expect(keysForQuery("pt", "idade da reforma")[0]).toBe("retirementDate");
+		expect(keysForQuery("pt", "ISV")[0]).toBe("isv");
+		expect(keysForQuery("pt", "importar carro")).toContain("isv");
+		expect(keysForQuery("en", "car import tax")).toContain("isv");
 		expect(keysForQuery("en", "retirement age")).toContain("retirementDate");
 		expect(keysForQuery("de", "Renteneintrittsalter")).toContain("retirementDate");
 	});
