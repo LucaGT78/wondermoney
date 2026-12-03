@@ -244,6 +244,17 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			it: ["benzina", "diesel", "gasolio", "distributori più economici"],
 		},
 	},
+	tripCost: {
+		shared: ["Via Verde", "km"],
+		byLocale: {
+			pt: ["custo da viagem", "dividir gasolina", "portagens", "boleia", "custo por pessoa", "viagem de carro"],
+			en: ["trip cost", "road trip cost", "split fuel cost", "tolls", "carpool cost", "cost per person"],
+			es: ["coste del viaje", "dividir gasolina", "peajes", "coste por persona"],
+			fr: ["coût du trajet", "partager les frais d'essence", "péages", "covoiturage"],
+			de: ["Fahrtkosten", "Spritkosten teilen", "Maut", "Kosten pro Person"],
+			it: ["costo del viaggio", "dividere la benzina", "pedaggi", "costo a persona"],
+		},
+	},
 	freeBankAccounts: {
 		byLocale: {
 			pt: ["conta à ordem gratuita", "sem comissões", "manutenção de conta", "banco sem custos", "serviços mínimos bancários"],

@@ -258,6 +258,14 @@ function Cost({ result, input, euro }: { result: FuelCostResult; input: FuelCost
           { label: t(k("result.per100")), value: euro(result.per100Km) },
         ]}
       />
+      <p className="text-sm">
+        <a
+          href={toLocalizedPath("toolTripCost", locale)}
+          className="font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:opacity-80"
+        >
+          {t(k("result.tripCostLink"))}
+        </a>
+      </p>
       {result.monthly === 0 && (
         <p className="rounded-lg bg-paper-2 px-4 py-3 text-sm text-foreground">{t(k("result.nothing"))}</p>
       )}

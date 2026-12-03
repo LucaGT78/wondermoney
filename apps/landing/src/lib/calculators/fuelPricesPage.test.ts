@@ -85,6 +85,7 @@ describe("fuel prices tool page", () => {
 			expect(getToolCatalogEntry(source).routeId).toBe(source)
 		}
 		expect(getToolCatalogEntry("toolFuelPrices").related).toEqual([
+			"toolTripCost",
 			"toolHouseholdBudget",
 			"toolCarLoan",
 			"toolVehicleTax",

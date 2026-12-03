@@ -156,6 +156,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolFuelPrices",
   },
   {
+    sources: ["toolFuelPrices", "toolElectricVsFuel", "toolCarLoan"],
+    destination: "toolTripCost",
+  },
+  {
     sources: ["toolNetWorth", "toolInflation", "toolInvestmentReturn"],
     destination: "toolGoldPrice",
   },

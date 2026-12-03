@@ -6440,7 +6440,8 @@
         "yearly": "Circa dodici mesi così",
         "per100": "Costo per 100 km",
         "nothing": "Senza chilometri percorsi non c'è costo di carburante.",
-        "budget": "{{amount}} al mese è la voce carburante del tuo budget per i trasporti. Aggiungi accanto gli altri costi dell'auto per vedere il quadro completo."
+        "budget": "{{amount}} al mese è la voce carburante del tuo budget per i trasporti. Aggiungi accanto gli altri costi dell'auto per vedere il quadro completo.",
+        "tripCostLink": "Dividere carburante e pedaggi di un viaggio a persona"
       },
       "notes": {
         "assumptions": "Stima: distanza per consumo per prezzo al litro. Presuppone lo stesso consumo in ogni viaggio e lo stesso prezzo per tutto il mese. Non è una consulenza."
@@ -6601,6 +6602,114 @@
           "attribution": "Mostra o nascondi le attribuzioni",
           "popupClose": "Chiudi"
         }
+      }
+    },
+    "tripCost": {
+      "title": "Calcolatore del costo di un viaggio in auto",
+      "shortName": "Costo del viaggio",
+      "description": "Dividi il carburante o l'elettricità e i pedaggi di un viaggio in auto tra chi è in macchina.",
+      "pageTitle": "Costo di un viaggio in auto: carburante e pedaggi",
+      "pageDescription": "Quanto costa a ciascuno un viaggio in auto in Portogallo: carburante al prezzo medio DGEG o elettricità al prezzo ERSE, pedaggi, andata o andata e ritorno.",
+      "subtitle": "Inserisci la distanza, l'auto e i pedaggi per vedere quanto costa il viaggio a ciascuna persona in auto.",
+      "nextStepHeadline": "Metti i tuoi viaggi nel budget",
+      "nextStepDescription": "I viaggi si sommano. Aggiungi carburante e pedaggi a un budget di WonderMoney con le altre spese di trasporto e guarda cosa resta ogni mese.",
+      "nextStepCta": "Mettere a budget le spese di trasporto",
+      "energies": {
+        "diesel": "Gasolio",
+        "gasoline95": "Benzina 95",
+        "lpg": "GPL",
+        "electric": "Elettrica"
+      },
+      "fields": {
+        "energy": "Alimentazione",
+        "direction": "Viaggio",
+        "oneWay": "Solo andata",
+        "return": "Andata e ritorno",
+        "distance": "Distanza solo andata",
+        "consumption": "Consumo",
+        "consumptionPresets": "Consumi suggeriti",
+        "priceLitre": "Prezzo al litro",
+        "priceKwh": "Prezzo al kWh",
+        "resetPrice": {
+          "dgeg": "Usa la media della DGEG ({{price}})",
+          "erse": "Usa il prezzo regolato dell'ERSE ({{price}})"
+        },
+        "tolls": "Pedaggi di tutto il viaggio",
+        "travellers": "Persone, conducente compreso",
+        "travellersPresets": "Numero di persone"
+      },
+      "tollCalculators": {
+        "viaVerde": "Calcolatore dei pedaggi Via Verde",
+        "ip": "Calcolatore dei pedaggi IP"
+      },
+      "errors": {
+        "required": "Inserisci un numero valido.",
+        "negative": "Non può essere negativo.",
+        "tooLarge": "Inserisci {{max}} o meno.",
+        "zero": "Inserisci un valore superiore a zero.",
+        "notWhole": "Inserisci un numero intero di persone.",
+        "summary": "Controlla i campi evidenziati per vedere il costo."
+      },
+      "result": {
+        "perPerson": "Costo a persona",
+        "split": "Ripartizione",
+        "total": "Totale del viaggio",
+        "fuelCost": "Carburante",
+        "electricityCost": "Elettricità",
+        "tolls": "Pedaggi",
+        "distance": "Distanza percorsa",
+        "fuelUsed": "Carburante consumato",
+        "electricityUsed": "Elettricità consumata",
+        "fuelPricesLink": "Vedi i prezzi dei carburanti di oggi e i distributori più economici"
+      },
+      "notes": {
+        "price": {
+          "dgeg": "Prezzo: media nazionale della DGEG del {{date}}.",
+          "erse": "Prezzo: tariffa regolata dell'ERSE dal {{date}}, con IEC e IVA."
+        },
+        "ownPrice": "Prezzo: quello che hai inserito."
+      },
+      "guide": {
+        "exampleTitle": "Esempio",
+        "example": "{{travellers}} persone fanno {{distance}} all'andata e altrettanti al ritorno, in un'auto a gasolio che consuma {{consumption}}, alla media della DGEG di {{price}} del {{asOf}}. I pedaggi di tutto il viaggio, nei due sensi, ammontano a {{tolls}}.",
+        "exampleSplit": "{{total}} non si divide in centesimi uguali tra {{travellers}} persone, quindi le quote sono {{split}}, che fanno esattamente {{total}}.",
+        "exampleEven": "{{total}} si divide in parti uguali: ognuna delle {{travellers}} persone paga {{perPerson}}.",
+        "exampleOneWay": "Con Solo andata il carburante si dimezza, {{oneWayFuel}}, ma i pedaggi restano {{tolls}}: il calcolatore prende i pedaggi come li inserisci, per tutto il viaggio, quindi inserisci solo quelli del senso che percorri.",
+        "methodTitle": "Come si calcola il costo",
+        "formulasLabel": "Formule",
+        "formula": {
+          "used": "carburante o elettricità consumati",
+          "distance": "distanza percorsa",
+          "consumption": "consumo",
+          "cost": "costo del carburante o dell'elettricità",
+          "price": "prezzo",
+          "total": "totale del viaggio",
+          "tolls": "pedaggi",
+          "perPerson": "costo a persona",
+          "travellers": "persone"
+        },
+        "distanceTerm": "Distanza percorsa",
+        "distanceBody": "La distanza di sola andata che inserisci, raddoppiata con Andata e ritorno. Prendila da un pianificatore di percorsi; il costo del carburante la segue in proporzione.",
+        "fuelPriceTerm": "Prezzo del carburante",
+        "fuelPriceBody": "Il prezzo parte dalla media nazionale della DGEG per il carburante, {{price}} per il gasolio il {{asOf}}: la media giornaliera del Portogallo continentale, ponderata per le quantità vendute e con gli sconti dei distributori. Cambialo con quello che paghi alla pompa. I consumi suggeriti sono valori tondi da cui partire, non dati di un modello; il computer di bordo della tua auto ne dà uno più vicino.",
+        "electricPriceTerm": "Prezzo dell'elettricità",
+        "electricPriceBody": "Per un'auto elettrica le unità passano a kWh e il prezzo parte dal prezzo dell'energia della tariffa regolata monoraria dell'ERSE dal {{erseFrom}}, {{energy}}, più l'imposta speciale sul consumo di elettricità (IEC) di {{iec}}, con IVA al {{vat}}: {{electricPrice}}. È il costo della ricarica a casa con quella tariffa, dove i kWh che aggiunge l'auto pagano il {{vat}} dopo che i primi {{reducedKwh}} kWh ogni {{reducedDays}} giorni della casa hanno pagato l'aliquota ridotta del {{reducedVat}}. Una tariffa del mercato libero o indicizzata, o una colonnina pubblica, costa altro: inserisci il tuo prezzo.",
+        "tollsTerm": "Pedaggi",
+        "tollsBody": "Inserisci i pedaggi di tutto il viaggio, nei due sensi se torni. Andata e ritorno non li raddoppia mai, perché il ritorno può passare per un'altra strada, o per una senza pedaggi. I calcolatori dei pedaggi di Via Verde e di Infraestruturas de Portugal danno l'importo di un percorso per una classe di veicolo; la maggior parte delle auto è di classe 1.",
+        "splitTerm": "Costo a persona",
+        "splitBody": "Il totale del viaggio diviso per le persone, conducente compreso, arrotondato al centesimo. Ogni quota è in centesimi interi: tutti pagano il totale diviso per le persone, arrotondato per difetto al centesimo, e i centesimi che avanzano vanno uno a uno alle prime persone. Così le quote fanno esattamente il totale e differiscono al massimo di un centesimo.",
+        "scopeTerm": "Non compreso",
+        "scopeBody": "Usura e manutenzione, parcheggio, traghetti, costi per sessione di ricarica o per tessera di ricarica, e i pedaggi che non inserisci: il calcolatore non calcola i pedaggi di un percorso. Il prezzo resta lo stesso per tutto il viaggio.",
+        "sourcesTitle": "Fonti",
+        "sourceDgeg": "DGEG: prezzo medio giornaliero dei carburanti per autotrazione (Portogallo continentale)",
+        "sourceErse": "ERSE, Diretiva n.º 4/2026: prezzi regolati dell'elettricità dal {{erseFrom}}",
+        "sourceErseCharges": "ERSE: manuale del simulatore di prezzi, con l'IEC e le altre voci della bolletta",
+        "sourceErseVat": "ERSE: applicazione dell'IVA alla bolletta dell'elettricità",
+        "sourceTolls": {
+          "viaVerde": "Via Verde: calcolatore dei pedaggi",
+          "ip": "Infraestruturas de Portugal: calcolatore dei pedaggi"
+        },
+        "reviewed": "Prezzi dei carburanti: dato della DGEG del {{asOf}}. Prezzi dell'elettricità in vigore dal {{erseFrom}}, verificati il {{erseChecked}}. Link ai calcolatori dei pedaggi verificati il {{tollsChecked}}."
       }
     },
     "bankAccountsShared": {
