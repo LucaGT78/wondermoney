@@ -1697,6 +1697,53 @@ self.__WM_TRANSLATIONS__.pt = {
         "scope": "Planeamento por meses inteiros, com essenciais e creche constantes. O exemplo assume subsídio parental do regime geral e direito ao abono; as condições de acesso não são deduzidas do rendimento atual. Não se somam abono pré-natal, deduções fiscais, subsídios de férias e de Natal, inflação ou pagamentos em atraso ou retroativos. Atualiza os valores se as regras do ano mudarem.",
         "sources": "Fontes oficiais verificadas em {{date}}. Os valores do abono vigoram desde 1 de janeiro de 2026; o mês inicial pressupõe um pedido nos seis meses após o nascimento. As regras de gratuitidade da creche vigoram desde 1 de setembro de 2022 e dependem da vaga e dos serviços abrangidos.",
         "nextBody": "Usa as estimativas abaixo para substituir os pressupostos e acompanha as despesas reais da família na app. Introduz os teus valores na app:"
+      },
+      "freelancer": {
+        "heading": "Orçamento com recibos verdes",
+        "plannersLabel": "Planeadores do ano",
+        "intro": "Doze meses de rendimento variável em {{year}}: quanto pôr de lado para a Segurança Social e o IRS, e o colchão para os meses fracos. Os valores ficam no teu navegador.",
+        "reset": "Repor exemplo dos recibos verdes",
+        "quarterly": "Recebimentos por trimestre",
+        "fill": "Preencher os 12 meses",
+        "receiptsLegend": "Recebimentos por mês (brutos, sem IVA)",
+        "previousQuarter": "Out.–dez. {{year}}",
+        "expenses": "Despesas de base / mês",
+        "activity": "Coeficiente de IRS",
+        "activities": {
+          "listed": "Profissão do art. 151.º (0,75)",
+          "other": "Outros serviços (0,35)"
+        },
+        "exempt": "Primeiros 12 meses de atividade (sem Segurança Social)",
+        "setAside": "Pôr de lado por mês",
+        "socialSecurityYear": "Segurança Social em {{year}}",
+        "irsYear": "Reserva de IRS de {{year}}",
+        "openingBuffer": "Colchão para os meses fracos",
+        "yearBalance": "Sobra em {{year}}",
+        "tableCaption": "{{year}}, mês a mês",
+        "monthLabel": "Mês",
+        "receipts": "Recebimentos",
+        "socialSecurity": "Segurança Social",
+        "irs": "Reserva de IRS",
+        "expensesColumn": "Despesas",
+        "balance": "Saldo",
+        "cumulative": "Acumulado",
+        "useHeading": "Orçamento mensal",
+        "use": "Usar",
+        "useMonth": "Usar {{month}} no orçamento mensal",
+        "loaded": "O orçamento mensal acima tem agora os valores de {{month}}.",
+        "rows": {
+          "receipts": "Recebimentos a recibos verdes",
+          "baseline": "Despesas de base",
+          "socialSecurity": "Segurança Social",
+          "irsReserve": "Reserva de IRS"
+        },
+        "estimate": "Estimativa com as regras de {{year}}, não a liquidação do IRS.",
+        "guideLink": "Como se calcula a reserva",
+        "sources": "Fontes:",
+        "socialSecuritySource": "Guia 1009 da Segurança Social",
+        "coefficientsSource": "CIRS, art. 31.º",
+        "bracketsSource": "CIRS, art. 68.º",
+        "recibosLink": "Simular a Segurança Social de um trimestre"
       }
     },
     "mortgage": {
@@ -10710,6 +10757,10 @@ self.__WM_TRANSLATIONS__.pt = {
     "debtPayoff": {
       "title": "Plano para Pagar Dívidas e Recuperar Controlo",
       "description": "Cria uma estratégia simples para reduzir dívida com foco, disciplina e progresso visível."
+    },
+    "freelancerBudget": {
+      "title": "Orçamento com Recibos Verdes: Quanto Pôr de Lado Todos os Meses",
+      "description": "Com rendimento variável, o orçamento começa pelas despesas de base, reserva a Segurança Social e o IRS antes de gastar e guarda um colchão para os meses fracos. Um exemplo com 6 000 € por trimestre, com os valores de 2026."
     }
   },
   "learnGuideNextSteps": {
@@ -10737,6 +10788,11 @@ self.__WM_TRANSLATIONS__.pt = {
       "headline": "Verifica a tua taxa de esforço atual",
       "description": "Soma as prestações mensais face ao rendimento líquido antes de decidires que dívida amortizar primeiro.",
       "ctaText": "Abrir o simulador de taxa de esforço"
+    },
+    "freelancerBudget": {
+      "headline": "Planeia os teus 12 meses",
+      "description": "Escreve o que recebes por trimestre, as despesas de base e o coeficiente para veres quanto pôr de lado por mês e o colchão de que os meses fracos precisam.",
+      "ctaText": "Abrir o planeador para recibos verdes"
     }
   }
 };

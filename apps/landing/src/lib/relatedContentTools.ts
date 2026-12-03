@@ -244,6 +244,11 @@ export const TOOL_LEARN_GUIDES: ReadonlyArray<{
     copyKey: "debtPayoff",
     slugs: { pt: "plano-para-pagar-dividas", en: "debt-payoff-plan" },
   },
+  {
+    sources: ["toolRecibosVerdes"],
+    copyKey: "freelancerBudget",
+    slugs: { pt: "orcamento-com-recibos-verdes", en: "freelancer-variable-income-budget" },
+  },
 ];
 
 export type ToolLearnGuideCopyKey =
@@ -251,7 +256,8 @@ export type ToolLearnGuideCopyKey =
   | "monthlyBudget"
   | "cashToBuyHome"
   | "emergencyFund"
-  | "debtPayoff";
+  | "debtPayoff"
+  | "freelancerBudget";
 
 /** Resolve one learn guide by its registry key for a locale, or null when that locale has no guide. */
 export function resolveLearnGuide(

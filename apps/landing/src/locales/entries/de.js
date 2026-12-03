@@ -1697,6 +1697,53 @@ self.__WM_TRANSLATIONS__.de = {
         "scope": "Planung in ganzen Monaten mit konstantem Grundbedarf und Betreuungsbeitrag. Das Beispiel nimmt Elterngeld im allgemeinen System und Anspruch auf Familienbeihilfe an; der Anspruch wird nicht aus dem aktuellen Einkommen abgeleitet. Vorgeburtliche Beihilfe, Steuerabzüge, Sonderzahlungen, Inflation sowie verspätete oder rückwirkende Zahlungen werden nicht ergänzt. Passen Sie die Werte bei Änderungen der Jahresregeln an.",
         "sources": "Offizielle Quellen geprüft am {{date}}. Die Beihilfebeträge gelten seit dem 1. Januar 2026; der Beginn setzt einen Antrag innerhalb von sechs Monaten nach der Geburt voraus. Die Regeln zur kostenlosen Betreuung gelten seit dem 1. September 2022 und hängen vom Platz und den gedeckten Leistungen ab.",
         "nextBody": "Ersetzen Sie die Annahmen mit diesen Schätzungen und verfolgen Sie Ihre tatsächlichen Familienausgaben in der App. Tragen Sie Ihre Beträge dort erneut ein:"
+      },
+      "freelancer": {
+        "heading": "Budget für Selbstständige (recibos verdes)",
+        "plannersLabel": "Jahresplaner",
+        "intro": "Zwölf Monate mit schwankendem Einkommen in {{year}} nach portugiesischen Regeln: was Sie für Sozialversicherung und IRS zurücklegen und welches Polster Sie für schwache Monate brauchen. Die Zahlen bleiben in Ihrem Browser.",
+        "reset": "Beispiel für Selbstständige wiederherstellen",
+        "quarterly": "Einnahmen pro Quartal",
+        "fill": "Die 12 Monate ausfüllen",
+        "receiptsLegend": "Einnahmen pro Monat (brutto, ohne MwSt.)",
+        "previousQuarter": "Okt.–Dez. {{year}}",
+        "expenses": "Grundausgaben / Monat",
+        "activity": "IRS-Koeffizient",
+        "activities": {
+          "listed": "Beruf nach Art. 151 (0,75)",
+          "other": "Andere Dienstleistungen (0,35)"
+        },
+        "exempt": "Erste 12 Monate der Tätigkeit (keine Sozialversicherung)",
+        "setAside": "Jeden Monat zurücklegen",
+        "socialSecurityYear": "Sozialversicherung {{year}}",
+        "irsYear": "IRS-Rücklage für {{year}}",
+        "openingBuffer": "Polster für schwache Monate",
+        "yearBalance": "Übrig in {{year}}",
+        "tableCaption": "{{year}}, Monat für Monat",
+        "monthLabel": "Monat",
+        "receipts": "Einnahmen",
+        "socialSecurity": "Sozialversicherung",
+        "irs": "IRS-Rücklage",
+        "expensesColumn": "Ausgaben",
+        "balance": "Saldo",
+        "cumulative": "Kumuliert",
+        "useHeading": "Monatsbudget",
+        "use": "Übernehmen",
+        "useMonth": "{{month}} ins Monatsbudget übernehmen",
+        "loaded": "Das Monatsbudget oben enthält jetzt {{month}}.",
+        "rows": {
+          "receipts": "Einnahmen aus Selbstständigkeit",
+          "baseline": "Grundausgaben",
+          "socialSecurity": "Sozialversicherung",
+          "irsReserve": "IRS-Rücklage"
+        },
+        "estimate": "Eine Schätzung nach den portugiesischen Regeln für {{year}}, nicht der IRS-Steuerbescheid.",
+        "guideLink": "So wird die Rücklage berechnet",
+        "sources": "Quellen:",
+        "socialSecuritySource": "Leitfaden 1009 der Segurança Social",
+        "coefficientsSource": "CIRS, Art. 31",
+        "bracketsSource": "CIRS, Art. 68",
+        "recibosLink": "Sozialversicherung für ein Quartal berechnen"
       }
     },
     "mortgage": {
@@ -10710,6 +10757,10 @@ self.__WM_TRANSLATIONS__.de = {
     "debtPayoff": {
       "title": "Plan zum Schuldenabbau: Schrittweise wieder die Kontrolle gewinnen",
       "description": "Erstellen Sie eine klare Strategie aus Mindestraten und gezielten Sondertilgungen."
+    },
+    "freelancerBudget": {
+      "title": "Budget für Selbstständige mit schwankendem Einkommen: Was Sie jeden Monat zurücklegen",
+      "description": "Bei schwankendem Einkommen beginnt das Budget bei den Grundausgaben, legt Sozialversicherung und IRS vor dem Ausgeben zurück und hält ein Polster für schwache Monate. Ein portugiesisches Beispiel mit 6.000 € pro Quartal, mit den Zahlen für 2026."
     }
   },
   "learnGuideNextSteps": {
@@ -10737,6 +10788,11 @@ self.__WM_TRANSLATIONS__.de = {
       "headline": "Prüfen Sie Ihre aktuelle Schuldenquote",
       "description": "Stellen Sie alle monatlichen Kreditraten Ihrem Nettoeinkommen gegenüber, bevor Sie die Tilgungsreihenfolge festlegen.",
       "ctaText": "Schuldenquoten-Rechner öffnen"
+    },
+    "freelancerBudget": {
+      "headline": "Planen Sie Ihre 12 Monate",
+      "description": "Geben Sie Ihre Quartalseinnahmen, Grundausgaben und Ihren Koeffizienten ein und sehen Sie, was Sie monatlich zurücklegen sollten und welches Polster schwache Monate brauchen.",
+      "ctaText": "Planer für Selbstständige öffnen"
     }
   }
 };

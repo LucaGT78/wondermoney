@@ -1695,6 +1695,53 @@
         "scope": "Planificación por meses completos, con gastos básicos y guardería constantes. El ejemplo supone subsidio parental del régimen general y derecho a prestación familiar; no se deduce la elegibilidad de los ingresos actuales. No se añaden prestación prenatal, deducciones fiscales, pagas extras, inflación ni pagos atrasados o retroactivos. Actualiza los importes si cambian las normas del año.",
         "sources": "Fuentes oficiales consultadas el {{date}}. Los importes de la prestación rigen desde el 1 de enero de 2026; el mes inicial supone una solicitud en los seis meses siguientes al nacimiento. Las normas de gratuidad de la guardería rigen desde el 1 de septiembre de 2022 y dependen de la plaza y los servicios cubiertos.",
         "nextBody": "Usa estas estimaciones para sustituir los supuestos y sigue los gastos reales de tu familia en la app. Introduce allí tus importes:"
+      },
+      "freelancer": {
+        "heading": "Presupuesto con recibos verdes",
+        "plannersLabel": "Planificadores del año",
+        "intro": "Doce meses de ingresos variables en {{year}} con las reglas portuguesas: cuánto apartar para la Seguridad Social y el IRS, y el colchón para los meses flojos. Las cifras se quedan en tu navegador.",
+        "reset": "Restablecer ejemplo de recibos verdes",
+        "quarterly": "Cobros por trimestre",
+        "fill": "Rellenar los 12 meses",
+        "receiptsLegend": "Cobros por mes (brutos, sin IVA)",
+        "previousQuarter": "Oct.–dic. {{year}}",
+        "expenses": "Gastos básicos / mes",
+        "activity": "Coeficiente del IRS",
+        "activities": {
+          "listed": "Profesión del art. 151 (0,75)",
+          "other": "Otros servicios (0,35)"
+        },
+        "exempt": "Primeros 12 meses de actividad (sin Seguridad Social)",
+        "setAside": "Apartar cada mes",
+        "socialSecurityYear": "Seguridad Social en {{year}}",
+        "irsYear": "Reserva de IRS para {{year}}",
+        "openingBuffer": "Colchón para los meses flojos",
+        "yearBalance": "Sobrante en {{year}}",
+        "tableCaption": "{{year}}, mes a mes",
+        "monthLabel": "Mes",
+        "receipts": "Cobros",
+        "socialSecurity": "Seguridad Social",
+        "irs": "Reserva de IRS",
+        "expensesColumn": "Gastos",
+        "balance": "Saldo",
+        "cumulative": "Acumulado",
+        "useHeading": "Presupuesto mensual",
+        "use": "Usar",
+        "useMonth": "Usar {{month}} en el presupuesto mensual",
+        "loaded": "El presupuesto mensual de arriba recoge ahora {{month}}.",
+        "rows": {
+          "receipts": "Cobros como autónomo",
+          "baseline": "Gastos básicos",
+          "socialSecurity": "Seguridad Social",
+          "irsReserve": "Reserva de IRS"
+        },
+        "estimate": "Una estimación con las reglas portuguesas de {{year}}, no la liquidación del IRS.",
+        "guideLink": "Cómo se calcula la reserva",
+        "sources": "Fuentes:",
+        "socialSecuritySource": "Guía 1009 de la Segurança Social",
+        "coefficientsSource": "CIRS, art. 31",
+        "bracketsSource": "CIRS, art. 68",
+        "recibosLink": "Simular la Seguridad Social de un trimestre"
       }
     },
     "mortgage": {
@@ -10708,6 +10755,10 @@
     "debtPayoff": {
       "title": "Plan para pagar deudas y recuperar el control",
       "description": "Crea una estrategia clara para reducir tus deudas con pagos mínimos y aportaciones extra."
+    },
+    "freelancerBudget": {
+      "title": "Presupuesto con Recibos Verdes: Cuánto Apartar Cada Mes",
+      "description": "Con ingresos variables, el presupuesto parte de los gastos básicos, aparta la Seguridad Social y el IRS antes de gastar y guarda un colchón para los meses flojos. Un ejemplo portugués con 6000 € por trimestre, con las cifras de 2026."
     }
   },
   "learnGuideNextSteps": {
@@ -10735,6 +10786,11 @@
       "headline": "Comprueba tu tasa de esfuerzo actual",
       "description": "Suma tus cuotas mensuales frente a tus ingresos netos antes de decidir qué deuda amortizar primero.",
       "ctaText": "Abrir la calculadora de tasa de esfuerzo"
+    },
+    "freelancerBudget": {
+      "headline": "Planifica tus 12 meses",
+      "description": "Introduce lo que cobras por trimestre, tus gastos básicos y tu coeficiente para ver cuánto apartar cada mes y el colchón que necesitan los meses flojos.",
+      "ctaText": "Abrir el planificador de recibos verdes"
     }
   }
 }

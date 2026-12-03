@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { useTranslations } from "@/lib/reactTranslations";
 import { formatMoney } from "@/lib/numberFormat";
 import { toLocalizedPath } from "@/lib/routes";
@@ -17,7 +17,7 @@ type Props = {
   onEdit: () => void;
 };
 
-export default function BabyBudgetPlanner({ onUseMonth, onEdit }: Props) {
+function BabyBudgetPlanner({ onUseMonth, onEdit }: Props) {
   const { t, locale } = useTranslations();
   const k = (key: string) => `tools.householdBudget.baby.${key}`;
   const [params, setParams] = useState<BabyBudgetParams>({ ...BABY_BUDGET_EXAMPLE });
@@ -137,3 +137,6 @@ export default function BabyBudgetPlanner({ onUseMonth, onEdit }: Props) {
     </section>
   );
 }
+
+// Memoized: the household budget re-renders on every keystroke in its own rows.
+export default memo(BabyBudgetPlanner);

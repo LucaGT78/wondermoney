@@ -1695,6 +1695,53 @@
         "scope": "Whole-month cash planning with constant essentials and childcare fees. The example assumes general-regime parental subsidy and eligible family allowance; eligibility is not inferred from current income. No prenatal allowance, tax credits, bonuses, inflation or delayed/backdated payments are added. Update inputs if the year’s rules change.",
         "sources": "Official sources checked {{date}}. Allowance amounts apply from 1 January 2026; the start month assumes a request within six months of birth. Free childcare rules apply from 1 September 2022 and depend on the place and services covered.",
         "nextBody": "Use the estimates below to replace the assumptions, then track your actual family spending in the app. Re-enter your amounts there:"
+      },
+      "freelancer": {
+        "heading": "Freelancer budget",
+        "plannersLabel": "Year planners",
+        "intro": "Twelve months of variable income in {{year}}: what to set aside for Social Security and IRS, and the buffer for lean months. The figures stay in your browser.",
+        "reset": "Restore freelancer example",
+        "quarterly": "Receipts per quarter",
+        "fill": "Fill the 12 months",
+        "receiptsLegend": "Receipts per month (gross, without VAT)",
+        "previousQuarter": "Oct–Dec {{year}}",
+        "expenses": "Baseline expenses / month",
+        "activity": "IRS coefficient",
+        "activities": {
+          "listed": "Art. 151 profession (0.75)",
+          "other": "Other services (0.35)"
+        },
+        "exempt": "First 12 months of activity (no Social Security)",
+        "setAside": "Set aside each month",
+        "socialSecurityYear": "Social Security in {{year}}",
+        "irsYear": "IRS reserve for {{year}}",
+        "openingBuffer": "Buffer for lean months",
+        "yearBalance": "Left over in {{year}}",
+        "tableCaption": "{{year}}, month by month",
+        "monthLabel": "Month",
+        "receipts": "Receipts",
+        "socialSecurity": "Social Security",
+        "irs": "IRS reserve",
+        "expensesColumn": "Expenses",
+        "balance": "Balance",
+        "cumulative": "Cumulative",
+        "useHeading": "Monthly budget",
+        "use": "Use",
+        "useMonth": "Use {{month}} in the monthly budget",
+        "loaded": "The monthly budget above now holds {{month}}.",
+        "rows": {
+          "receipts": "Freelance receipts",
+          "baseline": "Baseline expenses",
+          "socialSecurity": "Social Security",
+          "irsReserve": "IRS reserve"
+        },
+        "estimate": "An estimate on the {{year}} rules, not your IRS assessment.",
+        "guideLink": "How the reserve is worked out",
+        "sources": "Sources:",
+        "socialSecuritySource": "Segurança Social guide 1009",
+        "coefficientsSource": "CIRS art. 31",
+        "bracketsSource": "CIRS art. 68",
+        "recibosLink": "Check one quarter's Social Security"
       }
     },
     "mortgage": {
@@ -10708,6 +10755,10 @@
     "debtPayoff": {
       "title": "Debt Payoff Plan: A Simple System to Regain Control",
       "description": "Create a focused debt strategy using minimum payments plus a targeted extra-payment method."
+    },
+    "freelancerBudget": {
+      "title": "A Freelancer Budget for Variable Income: What to Set Aside Each Month",
+      "description": "On variable income, the budget starts from your baseline spending, reserves Social Security and IRS before you spend, and keeps a buffer for lean months. A worked Portuguese example with €6,000 a quarter, on the 2026 figures."
     }
   },
   "learnGuideNextSteps": {
@@ -10735,6 +10786,11 @@
       "headline": "Check your current debt-to-income ratio",
       "description": "Add up your monthly repayments against take-home pay to see where you stand before deciding which loan to tackle first.",
       "ctaText": "Open the debt-to-income calculator"
+    },
+    "freelancerBudget": {
+      "headline": "Plan your own 12 months",
+      "description": "Enter what you receive each quarter, your baseline spending and your coefficient to see what to set aside each month and the buffer your lean months need.",
+      "ctaText": "Open the freelancer planner"
     }
   }
 }

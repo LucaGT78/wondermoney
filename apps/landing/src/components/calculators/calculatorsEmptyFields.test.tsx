@@ -23,8 +23,29 @@ import Porta65CalculatorComp from "./Porta65CalculatorComp";
 import SavingsGoalCalculatorComp from "./SavingsGoalCalculatorComp";
 import SavingsRateCalculatorComp from "./SavingsRateCalculatorComp";
 import TermDepositCalculatorComp from "./TermDepositCalculatorComp";
+import BabyBudgetPlanner from "./BabyBudgetPlanner";
+import FreelancerBudgetPlanner from "./FreelancerBudgetPlanner";
+import { ReactTranslationsProvider } from "@/lib/reactTranslations";
 
-const CALCULATORS: Array<[string, ComponentType<{ locale: Lang }>]> = [
+/** The household budget's year planners, each standalone as the page nests it. */
+const yearPlanner = (Planner: typeof BabyBudgetPlanner) =>
+  function YearPlanner({ locale }: { locale: Lang }) {
+    return (
+      <ReactTranslationsProvider locale={locale}>
+        <Planner onUseMonth={() => {}} onEdit={() => {}} />
+      </ReactTranslationsProvider>
+    );
+  };
+
+/**
+ * Which of the page's number fields a case types into. The household budget's case covers its
+ * monthly rows only: its two year planners (about thirty more fields) have cases of their own,
+ * so no single case types into forty fields one keystroke at a time.
+ */
+type FieldFilter = (field: HTMLInputElement) => boolean;
+const notInYearPlanner: FieldFilter = (field) => !field.closest("#baby-budget, #freelancer-budget");
+
+const CALCULATORS: Array<[string, ComponentType<{ locale: Lang }>, FieldFilter?]> = [
   ["buy versus rent", BuyVsRentCalculatorComp],
   ["borrowing capacity", BorrowingCapacityCalculatorComp],
   ["compound interest", CompoundInterestCalculatorComp],
@@ -32,7 +53,9 @@ const CALCULATORS: Array<[string, ComponentType<{ locale: Lang }>]> = [
   ["early repayment", EarlyRepaymentCalculatorComp],
   ["emergency fund", EmergencyFundCalculatorComp],
   ["FIRE", FireCalculatorComp],
-  ["household budget", HouseholdBudgetCalculatorComp],
+  ["household budget", HouseholdBudgetCalculatorComp, notInYearPlanner],
+  ["baby budget planner", yearPlanner(BabyBudgetPlanner)],
+  ["freelancer budget planner", yearPlanner(FreelancerBudgetPlanner)],
   ["investment return", InvestmentReturnCalculatorComp],
   ["mortgage", MortgageCalculatorComp],
   ["mortgage transfer", MortgageTransferCalculatorComp],
@@ -65,11 +88,13 @@ function expectNoBrokenFigures() {
   expect(document.body.innerHTML).not.toMatch(/NaN|Infinity/);
 }
 
-describe.each(CALCULATORS)("%s calculator", (_name, Calculator) => {
+describe.each(CALCULATORS)("%s calculator", (_name, Calculator, only: FieldFilter = () => true) => {
+  const numberFields = () => (screen.getAllByRole("spinbutton") as HTMLInputElement[]).filter(only);
+
   it("keeps every cleared field empty, one at a time, without a broken figure", async () => {
     const user = userEvent.setup();
     render(<Calculator locale="en" />);
-    const fields = screen.getAllByRole("spinbutton") as HTMLInputElement[];
+    const fields = numberFields();
     expect(fields.length).toBeGreaterThan(0);
 
     for (const field of fields) {
@@ -85,7 +110,7 @@ describe.each(CALCULATORS)("%s calculator", (_name, Calculator) => {
     const user = userEvent.setup();
     render(<Calculator locale="pt" />);
     // Checked as each is cleared: the emergency fund puts its default months back on blur.
-    for (const field of screen.getAllByRole("spinbutton") as HTMLInputElement[]) {
+    for (const field of numberFields()) {
       await user.clear(field);
       expect(field.value).toBe("");
     }
@@ -95,7 +120,7 @@ describe.each(CALCULATORS)("%s calculator", (_name, Calculator) => {
   it("takes a decimal typed with a comma in every field", async () => {
     const user = userEvent.setup();
     render(<Calculator locale="pt" />);
-    for (const field of screen.getAllByRole("spinbutton") as HTMLInputElement[]) {
+    for (const field of numberFields()) {
       await user.clear(field);
       await user.type(field, "3,25");
       expect(field.value).toBe("3,25");

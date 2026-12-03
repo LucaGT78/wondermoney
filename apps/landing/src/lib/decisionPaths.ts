@@ -285,6 +285,16 @@ const GUIDE_DECISION_BY_SLUG: Readonly<Record<string, GuideDecisionConfig>> = {
     ctaRouteId: "toolDebtToIncome",
     nextGuideSlugs: ["como-criar-orcamento-mensal"],
   },
+  "freelancer-variable-income-budget": {
+    copyKey: "freelancerBudget",
+    ctaRouteId: "toolHouseholdBudget",
+    nextGuideSlugs: ["emergency-fund-guide"],
+  },
+  "orcamento-com-recibos-verdes": {
+    copyKey: "freelancerBudget",
+    ctaRouteId: "toolHouseholdBudget",
+    nextGuideSlugs: ["fundo-de-emergencia"],
+  },
 };
 
 /** Contextual closing CTA props for a learn guide, pointing at the next tool in its decision path. */
