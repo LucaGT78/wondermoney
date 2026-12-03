@@ -25,6 +25,7 @@ import { DI } from '@app/database/di';
 import { updateTransaction } from '@controller/account/transactions';
 import { Account } from '@entity/Account';
 import { AccountFinancialInstitution, AccountFinancialInstitutionProvider } from '@entity/AccountFinancialInstitution';
+import { AccountType } from '@entity/AccountType';
 import { BankConnection, BankConnectionStatus } from '@entity/BankConnection';
 import { EnableBankingConnection, EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
 import { Transaction } from '@entity/Transaction';
@@ -505,6 +506,65 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       const result = await sync(household, connection, 5);
 
       expect(result).toMatchObject({ everyAccountRejected: true, failedAt: 'account', status: 'failed' });
+    });
+  });
+
+  describe('on a credit card account', () => {
+    // An issuer that books every purchase on the day the sync fetches it, and dates the purchase
+    // in `transaction_date`.
+    const cardRow = (id: string, purchased: string, amount: string, extra: Record<string, unknown> = {}) => ({ ...booked(id, '2026-11-20', amount, 'DBIT'), transaction_date: purchased, value_date: '2026-11-20', ...extra });
+
+    async function typed(account: Account, description: string) {
+      const em = db.em();
+      const type = await em.findOne(AccountType, { description }) ?? em.create(AccountType, { description }, { partial: true });
+      const stored = await em.findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
+      stored.accountTypeKey = type;
+      await em.flush();
+    }
+
+    const datesOf = async (account: Account) => Object.fromEntries((await rowsOf(account)).filter((row) => row.enableBankingTransactionId !== 'earlier').map((row): [string, string | undefined] => [String(row.enableBankingTransactionId), row.transactionDate ? new Date(row.transactionDate).toISOString().slice(0, 10) : undefined]));
+
+    it('stores each purchase on the day it was made, not the day the issuer booked it', async () => {
+      const { account, connection, household } = await linkedBank();
+      await typed(account, 'CREDIT_CARD');
+      stubEnableBanking({ balances: balancesOk('-38.20'), transactions: () => ({ data: { transactions: [cardRow('card-1', '2026-11-02', '12.50'), cardRow('card-2', '2026-11-09', '25.70'), booked('card-3', '2026-11-20', '30.00', 'CRDT')] }, status: 200 }) });
+
+      await sync(household, connection, 365);
+
+      // A row the issuer sends no purchase date for keeps its booking date.
+      expect(await datesOf(account)).toEqual({ 'card-1': '2026-11-02', 'card-2': '2026-11-09', 'card-3': '2026-11-20' });
+    });
+
+    it('keeps the booking date on an account that is not a credit card', async () => {
+      const { account, connection, household } = await linkedBank();
+      stubEnableBanking({ balances: balancesOk('487.50'), transactions: () => ({ data: { transactions: [cardRow('debit-1', '2026-11-02', '12.50')] }, status: 200 }) });
+
+      await sync(household, connection, 365);
+
+      expect(await datesOf(account)).toEqual({ 'debit-1': '2026-11-20' });
+    });
+
+    it('moves a purchase already stored on its booking date to its purchase date', async () => {
+      const { account, connection, household } = await linkedBank();
+      stubEnableBanking({ balances: balancesOk('-12.50'), transactions: () => ({ data: { transactions: [cardRow('card-1', '2026-11-02', '12.50')] }, status: 200 }) });
+      await sync(household, connection, 365);
+      expect(await datesOf(account)).toEqual({ 'card-1': '2026-11-20' });
+
+      await typed(account, 'CREDIT_CARD');
+      await sync(household, connection, 365);
+
+      expect(await datesOf(account)).toEqual({ 'card-1': '2026-11-02' });
+    });
+
+    it('recognises a row stored under its old id though its purchase was weeks before its booking', async () => {
+      const { account, connection, household } = await linkedBank();
+      await typed(account, 'CREDIT_CARD');
+      await addTransaction(db.em(), household, { account, amount: -12.5, date: new Date('2026-11-20T00:00:00Z'), enableBankingTransactionId: 'tx-legacy', status: 'BOOKED' });
+      stubEnableBanking({ balances: balancesOk('487.50'), transactions: () => ({ data: { transactions: [cardRow('ref-1', '2026-10-30', '12.50', { transaction_id: 'tx-legacy' })] }, status: 200 }) });
+
+      await sync(household, connection, 365);
+
+      expect(await datesOf(account)).toEqual({ 'ref-1': '2026-10-30' });
     });
   });
 

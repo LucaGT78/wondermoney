@@ -11,7 +11,7 @@ import { createEnableBankingSyncAdapter } from '../enable-banking-sync-adapter';
 
 type AdapterEm = NonNullable<NonNullable<Parameters<typeof createEnableBankingSyncAdapter>[1]>['em']>;
 
-interface FakeAccount { accountId: string; accountName?: string; accountNumber?: string; currencyKey?: { code: string }; holderName?: string }
+interface FakeAccount { accountId: string; accountName?: string; accountNumber?: string; accountTypeKey?: { description: string }; currencyKey?: { code: string }; holderName?: string }
 
 const connection = { aspspCountry: 'PT', aspspName: 'Caixa Geral de Depósitos', enableBankingCredentialKey: {} } as unknown as EnableBankingConnection;
 
@@ -284,6 +284,36 @@ describe('createEnableBankingSyncAdapter', () => {
         const adapter = createEnableBankingSyncAdapter(connection, { client: client({ transactionPages: [raw] }) as unknown as EnableBankingClient, em: em([]) as unknown as AdapterEm });
         const { transactions } = await adapter.account('acc-1').getTransactions({});
         expect(transactions?.pending?.[0]?.transactionDate).toBe('2026-03-05');
+      });
+    });
+
+    describe('dates', () => {
+      // A card issuer that books every purchase on the day it is fetched.
+      const raw = { transactions: [
+        { booking_date: '2026-03-20', credit_debit_indicator: 'DBIT', entry_reference: 'e-1', status: 'BOOK', transaction_amount: { amount: '4.20', currency: 'EUR' }, transaction_date: '2026-03-02', value_date: '2026-03-20' },
+        { booking_date: '2026-03-20', credit_debit_indicator: 'DBIT', entry_reference: 'e-2', status: 'PDNG', transaction_amount: { amount: '9.90', currency: 'EUR' }, transaction_date: '2026-03-18' },
+        { booking_date: '2026-03-20', credit_debit_indicator: 'CRDT', entry_reference: 'e-3', status: 'BOOK', transaction_amount: { amount: '50.00', currency: 'EUR' } },
+      ] };
+      const fetchFor = async (account: FakeAccount) => {
+        const adapter = createEnableBankingSyncAdapter(connection, { client: client({ transactionPages: [raw] }) as unknown as EnableBankingClient, em: em([account]) as unknown as AdapterEm });
+        const { transactions } = await adapter.account(account.accountId).getTransactions({});
+        return [...(transactions?.booked ?? []), ...(transactions?.pending ?? [])];
+      };
+
+      it('dates a credit card row by its purchase, keeping the booking date beside it', async () => {
+        const rows = await fetchFor({ accountId: 'card-1', accountTypeKey: { description: 'CREDIT_CARD' } });
+        expect(rows.map((row) => [row.entryReference, row.operationDate, row.bookingDate])).toEqual([
+          ['e-1', '2026-03-02', '2026-03-20'],
+          ['e-3', undefined, '2026-03-20'],
+          ['e-2', '2026-03-18', '2026-03-20'],
+        ]);
+      });
+
+      it('leaves every other account dated by its booking date', async () => {
+        for (const account of [{ accountId: 'acc-1', accountTypeKey: { description: 'CHECKING' } }, { accountId: 'acc-2' }]) {
+          const rows = await fetchFor(account);
+          expect(rows.map((row) => row.operationDate)).toEqual([undefined, undefined, undefined]);
+        }
       });
     });
 

@@ -140,6 +140,12 @@ export interface BankProviderTransaction {
   debtorName?: string;
   entryReference?: string;
   internalTransactionId?: string;
+  /**
+   * The day the operation happened, set when the provider knows it and the booking date says
+   * something else: a purchase on a credit card, which the issuer may book days later or all on one
+   * day. It is the row's date when set. Not part of any id.
+   */
+  operationDate?: string;
   /** The provider's raw status, kept for audit and reporting. Not part of any id. */
   providerStatus?: string;
   remittanceInformationStructured?: string;

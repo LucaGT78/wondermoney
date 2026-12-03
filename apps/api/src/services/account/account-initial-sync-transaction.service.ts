@@ -750,8 +750,12 @@ async function findEnableBankingTransaction(accountId: string, row: BankSyncTran
  */
 function isSameEnableBankingTransaction(stored: Transaction, row: BankSyncTransaction, currency: Currency): boolean {
   if (stored.settlementCurrencyKey?.currencyKey !== currency.currencyKey) return false;
-  const date = rowDate(row);
-  if (!stored.transactionDate || Number.isNaN(date.getTime()) || Math.abs(new Date(stored.transactionDate).getTime() - date.getTime()) > LEGACY_MATCH_WINDOW_DAYS * MS_PER_DAY) return false;
+  if (!stored.transactionDate) return false;
+  const storedTime = new Date(stored.transactionDate).getTime();
+  // A row stored before its purchase date was known carries its booking date instead, which a card
+  // issuer can set days or weeks after the purchase.
+  const dates = [rowDate(row), rowDate({ ...row, operationDate: undefined })].map((date) => date.getTime()).filter((time) => !Number.isNaN(time));
+  if (!dates.some((time) => Math.abs(storedTime - time) <= LEGACY_MATCH_WINDOW_DAYS * MS_PER_DAY)) return false;
   const amount = Number(row.transactionAmount?.amount ?? row.amount);
   const rate = row.currencyExchange?.exchangeRate != null ? Number(row.currencyExchange.exchangeRate) : undefined;
   const incoming = [amount, Number(row.currencyExchange?.instructedAmount?.amount), rate ? amount * rate : Number.NaN].filter(Number.isFinite).map((value) => Math.abs(roundMoney(value, 2)));
@@ -759,7 +763,6 @@ function isSameEnableBankingTransaction(stored: Transaction, row: BankSyncTransa
   return kept.some((value) => incoming.includes(value));
 }
 
-/** A synced row's date. `transactionDate` is only a fallback, for a pending row with no booking or value date yet. */
 /**
  * How far back to ask the bank for an account's transactions: `askedDays`, or the shorter window
  * the bank served the account after refusing a longer one (`Account.historyWindowDays`). An account
@@ -784,7 +787,12 @@ function windowDaysFrom(fetchedFrom: string): number | undefined {
 function isoDate(date: Date) { return date.toISOString().slice(0, 10); }
 function isStillPending(pending: Transaction, seenIdentities: Set<string>): boolean { return [pending.nordigenInternalTransactionId, pending.externalTransactionId, pending.enableBankingTransactionId].some((id) => id != null && seenIdentities.has(id)); }
 function nonEmpty(value?: null | string) { return value?.trim() ? value : undefined; }
-function rowDate(row: Partial<BankSyncTransaction>): Date { return new Date(row.bookingDate ?? row.valueDate ?? row.transactionDate ?? ''); }
+/**
+ * A synced row's date: the day the operation happened when the provider gives one (`operationDate`,
+ * a credit card purchase), otherwise the booking date. `transactionDate` is only a fallback, for a
+ * pending row with no booking or value date yet.
+ */
+function rowDate(row: Partial<BankSyncTransaction>): Date { return new Date(row.operationDate ?? row.bookingDate ?? row.valueDate ?? row.transactionDate ?? ''); }
 function sanitizeDirty(value?: string): string | undefined { if (!value) return undefined; return value.normalize('NFKC').split('').map((char) => { const code = char.charCodeAt(0); return code <= 31 || code === 127 ? ' ' : char; }).join('').replace(/\s+/g, ' ').trim().slice(0, 255) || undefined; }
 function sanitizeError(error: unknown) { if (!error || typeof error !== 'object') return { message: String(error) }; const safe = error as { code?: unknown; message?: unknown; name?: unknown; status?: unknown }; return { code: typeof safe.code === 'string' ? safe.code : undefined, message: typeof safe.message === 'string' ? safe.message : undefined, name: typeof safe.name === 'string' ? safe.name : undefined, providerError: providerErrorInfoOf(error), providerResponse: sanitizeProviderResponse(error), status: typeof safe.status === 'number' || typeof safe.status === 'string' ? safe.status : undefined }; }
 function sanitizeMerchantName(value?: string) { return value ? value.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 255) || undefined : undefined; }

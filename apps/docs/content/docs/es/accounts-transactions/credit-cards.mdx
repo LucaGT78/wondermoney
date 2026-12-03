@@ -35,6 +35,8 @@ Cuando el extracto del banco no coincide con su propia lista de transacciones, s
 
 Cuando el banco indica que una cuenta es una tarjeta, la cuenta sincronizada se marca automáticamente como tarjeta de crédito. Define tú el día de cierre, el día de vencimiento y el límite, porque los bancos rara vez comparten el ciclo.
 
+Las transacciones de una tarjeta de crédito sincronizada llevan la fecha de la compra cuando el banco la envía, y no la fecha en que el emisor de la tarjeta la registró, que puede ser días después o el mismo día para todas las compras. Una tarjeta que el banco no indicó como tal mantiene las fechas de registro hasta que activas **Cuenta de tarjeta de crédito**; la siguiente sincronización pasa entonces sus transacciones recientes a las fechas de compra.
+
 ## Problemas habituales
 
 - El total del extracto parece menor que el saldo de la tarjeta: el extracto cuenta solo su propio período, mientras que el saldo arrastra todo.

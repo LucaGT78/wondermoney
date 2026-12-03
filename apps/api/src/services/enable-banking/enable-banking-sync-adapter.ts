@@ -30,6 +30,7 @@ import { enableBankingErrorOf } from './enable-banking-error';
  * | `booking_date`                                  | `bookingDate`                                       | direct rename |
  * | `value_date`                                    | `valueDate`                                         | direct rename |
  * | `transaction_date`                              | `transactionDate`                                   | last-resort date, for a pending row with no booking or value date yet |
+ * | `transaction_date` (credit card accounts only)  | `operationDate`                                     | the row's date; see "Dates" below |
  * | `transaction_id`                                | `transactionId`                                     | direct rename; not an identity |
  * | `entry_reference`                                | `entryReference`                                    | direct rename; the row's identity when present |
  * | `creditor.name`                                  | `creditorName`                                      | party object → flat name |
@@ -76,6 +77,16 @@ import { enableBankingErrorOf } from './enable-banking-error';
  *     before (see `account-initial-sync-transaction.service.ts`).
  * The status takes no part in the stable id below, so re-classifying a row never changes its
  * identity: a row stored under an earlier classification is found by the same id and updated in place.
+ *
+ * **Dates.** Enable Banking documents `booking_date` as "the date at which the transaction has been
+ * recorded on books" and `transaction_date` as, "for card transaction: date of the transaction"
+ * (https://enablebanking.com/docs/api/reference/#transaction). A card issuer may book every purchase
+ * on one day, so on an account the household holds as a credit card (`AccountType` `CREDIT_CARD`,
+ * which the link sets from `cash_account_type` `CARD`) the purchase date is the row's date:
+ * `transaction_date` goes into `operationDate`, which the sync prefers over the booking date. On
+ * any other account the booking date stays the row's date, because there `transaction_date` may be
+ * a direct debit's "receiving date", days before the money left. `operationDate` is in no id, so an
+ * account's type changing never changes a row's identity; the next sync re-dates the stored row.
  *
  * **Stable-id input stays as it was.** A row with neither `transaction_id` nor `entry_reference`
  * is identified by a hash of its fields (`buildStableId` in the transaction sync service). That
@@ -133,6 +144,8 @@ export interface AdaptedTransaction {
   creditorName?: string;
   debtorName?: string;
   entryReference?: string;
+  /** Enable Banking `transaction_date` on a credit card account: the purchase date. See "Dates" in the module docblock. */
+  operationDate?: string;
   remittanceInformationUnstructured?: string;
   /** Enable Banking's raw `status` (`TransactionStatus`), kept for audit and reporting. Not part of any id. */
   providerStatus?: string;
@@ -261,7 +274,7 @@ export function createEnableBankingSyncAdapter(connection: EnableBankingConnecti
     const where = bankConnectionKey
       ? { bankConnectionKey, deletedAt: undefined }
       : { deletedAt: undefined, enableBankingConnectionKey: connection };
-    accountsPromise ??= em.find<Account>(await loadAccountEntity(), where, { populate: ['currencyKey'] });
+    accountsPromise ??= em.find<Account>(await loadAccountEntity(), where, { populate: ['accountTypeKey', 'currencyKey'] });
     return accountsPromise;
   }
 
@@ -292,8 +305,9 @@ export function createEnableBankingSyncAdapter(connection: EnableBankingConnecti
       },
       getTransactions: async (input) => {
         const { fetchedFrom, rows } = await fetchTransactionHistory(client, accountId, input);
+        const creditCard = isCreditCard(await findAccount(accountId));
         const split: Record<EnableBankingStatusClass, AdaptedTransaction[]> = { booked: [], pending: [], voided: [] };
-        for (const row of rows) split[classifyStatus(row.status)].push(mapTransaction(row));
+        for (const row of rows) split[classifyStatus(row.status)].push(mapTransaction(row, { creditCard }));
         return { ...(fetchedFrom ? { fetchedFrom } : {}), transactions: split };
       },
     }),
@@ -378,12 +392,17 @@ function getDefaultEm(): EnableBankingSyncAdapterEm {
   };
 }
 
+/** Whether the household holds the account as a credit card. See "Dates" in the module docblock. */
+function isCreditCard(account: Account | undefined): boolean {
+  return (account?.accountTypeKey as undefined | { description?: string })?.description === 'CREDIT_CARD';
+}
+
 async function loadAccountEntity() {
   const { Account } = await import('@entity/Account');
   return Account as unknown as new (...args: never[]) => Account;
 }
 
-function mapTransaction(row: RawEnableBankingTransaction): AdaptedTransaction {
+function mapTransaction(row: RawEnableBankingTransaction, account: { creditCard: boolean }): AdaptedTransaction {
   const rawIndicator = row.credit_debit_indicator;
   const direction = rawIndicator ? CREDIT_DEBIT_INDICATOR_MAP[rawIndicator] : undefined;
   return {
@@ -392,6 +411,7 @@ function mapTransaction(row: RawEnableBankingTransaction): AdaptedTransaction {
     creditorName: row.creditor?.name,
     debtorName: row.debtor?.name,
     entryReference: row.entry_reference,
+    ...(account.creditCard && row.transaction_date ? { operationDate: row.transaction_date } : {}),
     providerStatus: row.status,
     remittanceInformationUnstructured: row.remittance_information?.length ? row.remittance_information.join(' ') : undefined,
     stableIdFields: { amount: row.transaction_amount?.amount, creditDebitIndicator: rawIndicator ? STABLE_ID_INDICATOR_MAP[rawIndicator] ?? rawIndicator : undefined },
