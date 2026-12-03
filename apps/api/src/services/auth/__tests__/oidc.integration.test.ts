@@ -96,7 +96,11 @@ function fixture(env: Record<string, string> = {}, { signupMode = 'open' }: { si
     emailAndPassword: { enabled: true },
     plugins: [
       signupPolicy({
-        deps: { hasAnyUser: () => Promise.resolve(db.user.length > 0), hasPendingInvite: (email) => Promise.resolve(invites.has(email)) },
+        deps: {
+          hasAnyUser: () => Promise.resolve(db.user.length > 0),
+          hasPendingInvite: (email) => Promise.resolve(invites.has(email)),
+          lockFirstUserSignup: () => Promise.resolve(),
+        },
         env: { SIGNUP_MODE: signupMode },
         oidc: config,
       }),

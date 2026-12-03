@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'async_hooks';
 import { createHmac, randomUUID } from 'crypto';
 import type { IncomingHttpHeaders } from 'http';
 
@@ -8,6 +9,7 @@ import { hashPassword, makeSignature, verifyPassword } from 'better-auth/crypto'
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import { bearer, jwt, twoFactor } from 'better-auth/plugins';
 import type { JSONWebKeySet } from 'jose';
+import { Kysely, PostgresDialect, sql, type Transaction, type TransactionBuilder } from 'kysely';
 import { Pool, type PoolClient } from 'pg';
 
 import { DI } from '@app/database/di';
@@ -97,6 +99,41 @@ const buildBetterAuthPool = (env: NodeJS.ProcessEnv = process.env): Pool => {
 
 const betterAuthPool = buildBetterAuthPool();
 
+const currentAuthTransaction = new AsyncLocalStorage<Transaction<Record<string, never>>>();
+
+/**
+ * Kysely wrapper that publishes the active transaction to `currentAuthTransaction` for the
+ * duration of every `db.transaction().execute(...)` callback. That lets better-auth database hooks
+ * (such as the first-user signup gate) run queries and transaction-scoped advisory locks on the
+ * same Postgres connection and transaction as the user `INSERT` itself.
+ */
+class TrackedTransactionKysely<DB> extends Kysely<DB> {
+  override transaction(): TransactionBuilder<DB> {
+    const wrap = (builder: TransactionBuilder<DB>): TransactionBuilder<DB> =>
+      new Proxy(builder, {
+        get(target, prop, receiver) {
+          if (prop === 'execute') {
+            return <T>(callback: (trx: Transaction<DB>) => Promise<T>) =>
+              target.execute((trx) => currentAuthTransaction.run(trx as Transaction<Record<string, never>>, () => callback(trx)));
+          }
+          if (prop === 'setAccessMode') {
+            return (accessMode: Parameters<TransactionBuilder<DB>['setAccessMode']>[0]) => wrap(target.setAccessMode(accessMode));
+          }
+          if (prop === 'setIsolationLevel') {
+            return (isolationLevel: Parameters<TransactionBuilder<DB>['setIsolationLevel']>[0]) => wrap(target.setIsolationLevel(isolationLevel));
+          }
+          const value: unknown = Reflect.get(target, prop, receiver);
+          return typeof value === 'function' ? (value as (...args: unknown[]) => unknown).bind(target) : value;
+        },
+      });
+    return wrap(super.transaction());
+  }
+}
+
+const betterAuthKysely = new TrackedTransactionKysely<Record<string, never>>({
+  dialect: new PostgresDialect({ pool: betterAuthPool }),
+});
+
 /** Drain better-auth's dedicated pg pool on graceful shutdown (see server.ts). */
 export const closeBetterAuthPool = async (): Promise<void> => {
   await betterAuthPool.end();
@@ -165,21 +202,35 @@ if (!mcpOAuthResource && isMcpOAuthSwitchOn()) {
 
 const cookiePrefix = resolveAuthCookiePrefix(process.env, { apiUrl: BACKEND_URL, isProduction: IS_PROD });
 
-/** Signup-policy lookups, on the better-auth pool (its search_path is the better_auth schema). */
+/** What first sign-ups take turns on (`pg_advisory_xact_lock(hashtext(...))`). */
+const SIGNUP_FIRST_USER_LOCK = 'wondermoney.signup-first-user';
+
+const authQueryExecutor = () => currentAuthTransaction.getStore() ?? betterAuthKysely;
+
+/**
+ * Signup-policy lookups, on better-auth's active transaction when inside one (so hooks never
+ * borrow a second pool connection and the first-user advisory lock spans the `INSERT` commit).
+ */
 const signupPolicyDeps: SignupPolicyDeps = {
   hasAnyUser: async () => {
-    const { rows } = await betterAuthPool.query<{ exists: boolean }>('select exists(select 1 from "user") as "exists"');
+    const { rows } = await sql<{ exists: boolean }>`select exists(select 1 from "user") as "exists"`.execute(authQueryExecutor());
     return rows[0]?.exists ?? false;
   },
   hasPendingInvite: async (email) => {
-    const { rows } = await betterAuthPool.query<{ exists: boolean }>(
-      `select exists(
+    const { rows } = await sql<{ exists: boolean }>`
+      select exists(
         select 1 from public.household_invite
-        where lower(email_address) = $1 and status = 'pending' and expires_at > now() and deleted_at is null
-      ) as "exists"`,
-      [email],
-    );
+        where lower(email_address) = ${email} and status = 'pending' and expires_at > now() and deleted_at is null
+      ) as "exists"
+    `.execute(authQueryExecutor());
     return rows[0]?.exists ?? false;
+  },
+  lockFirstUserSignup: async () => {
+    const trx = currentAuthTransaction.getStore();
+    if (!trx) {
+      throw new Error('First-user signup lock requires an active better-auth database transaction');
+    }
+    await sql`select pg_advisory_xact_lock(hashtext(${SIGNUP_FIRST_USER_LOCK}))`.execute(trx);
   },
 };
 
@@ -219,13 +270,13 @@ const auth = betterAuth({
   basePath: '/api/auth',
   // Defaults to the API's own address (API_URL): better-auth lives inside the API.
   baseURL: authConfig.betterAuthUrl ?? BACKEND_URL,
-  database: betterAuthPool,
+  database: { db: betterAuthKysely, transaction: true, type: 'postgres' },
   databaseHooks: {
     session: {
       // A session that ends (sign-out, revoke, password change, account deletion) takes its push
       // devices with it, so that phone gets no more notifications (services/push/push-device.service.ts).
       delete: {
-        after: (session) => removePushDevicesForSession(session.id, (sql, params) => betterAuthPool.query(sql, params)),
+        after: (session) => removePushDevicesForSession(session.id, (query, params) => betterAuthPool.query(query, params)),
       },
       update: {
         // A refresh never moves a demo session past its two hours (services/auth/demo-session.ts).
