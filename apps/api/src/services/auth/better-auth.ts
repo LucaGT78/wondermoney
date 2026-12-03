@@ -106,6 +106,13 @@ const currentAuthTransaction = new AsyncLocalStorage<Transaction<Record<string, 
  * duration of every `db.transaction().execute(...)` callback. That lets better-auth database hooks
  * (such as the first-user signup gate) run queries and transaction-scoped advisory locks on the
  * same Postgres connection and transaction as the user `INSERT` itself.
+ *
+ * Every transaction starts at READ COMMITTED, whatever `default_transaction_isolation` the database
+ * or role sets. The first-user gate looks for a user, takes an advisory lock and looks again
+ * (`isSignupAllowed` in signup-policy.ts); only under READ COMMITTED does that second look take a
+ * new snapshot and see the user a racing sign-up committed while this one waited on the lock. Under
+ * REPEATABLE READ or SERIALIZABLE it would reuse the first look's snapshot, and every racer would
+ * find the instance empty.
  */
 class TrackedTransactionKysely<DB> extends Kysely<DB> {
   override transaction(): TransactionBuilder<DB> {
@@ -126,7 +133,7 @@ class TrackedTransactionKysely<DB> extends Kysely<DB> {
           return typeof value === 'function' ? (value as (...args: unknown[]) => unknown).bind(target) : value;
         },
       });
-    return wrap(super.transaction());
+    return wrap(super.transaction().setIsolationLevel('read committed'));
   }
 }
 

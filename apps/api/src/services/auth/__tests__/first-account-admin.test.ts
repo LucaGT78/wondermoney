@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
+import { defaultToRepeatableRead, setDefaultIsolation } from '@app/__tests__/__helpers__/default-isolation';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { Appuser, AppuserAccountType } from '@entity/Appuser';
 import { Currency } from '@entity/Currency';
@@ -81,9 +82,9 @@ describe('the first account on an instance', () => {
     expect(inTheGroups.appuser.accountType).toBe(AppuserAccountType.ADMIN);
   });
 
-  it.runIf(process.env['TEST_POSTGRES_URL'])('goes to exactly one of several sign-ups made at the same moment', async () => {
+  /** Sign up `names` at the same moment on a fresh instance; the account types that result. */
+  const raceSignUps = async (names: string[]) => {
     await freshInstance();
-    const names = ['ada', 'alan', 'grace', 'edsger', 'barbara'];
 
     // Hold every sign-up at the same point: a SHARE lock lets them all read the empty table but
     // blocks each one's insert, so none can see another's account until all of them are waiting.
@@ -101,10 +102,31 @@ describe('the first account on an instance', () => {
     await gate.commit();
 
     const outcomes = await signUps;
-
     expect(outcomes.every(({ created }) => created)).toBe(true);
-    const types = await accountTypes();
+    return accountTypes();
+  };
+
+  it.runIf(process.env['TEST_POSTGRES_URL'])('goes to exactly one of several sign-ups made at the same moment', async () => {
+    const names = ['ada', 'alan', 'grace', 'edsger', 'barbara'];
+
+    const types = await raceSignUps(names);
+
     expect(types).toHaveLength(names.length);
     expect(types.filter((type) => type === AppuserAccountType.ADMIN)).toHaveLength(1);
+  });
+
+  // A self-hoster may set the database's default isolation higher; the sign-up's second look after
+  // the lock must still see the account a racing sign-up committed.
+  it.runIf(process.env['TEST_POSTGRES_URL'])('goes to exactly one of several simultaneous sign-ups on a database that defaults to repeatable read', async () => {
+    const names = ['ada', 'alan', 'grace', 'edsger', 'barbara'];
+    await defaultToRepeatableRead(db);
+    try {
+      const types = await raceSignUps(names);
+
+      expect(types).toHaveLength(names.length);
+      expect(types.filter((type) => type === AppuserAccountType.ADMIN)).toHaveLength(1);
+    } finally {
+      await setDefaultIsolation(db, 'read committed');
+    }
   });
 });

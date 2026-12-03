@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 // imported only once the test database exists.
 vi.unmock('@service/auth/better-auth');
 
+import { defaultToRepeatableRead } from '@app/__tests__/__helpers__/default-isolation';
 import { seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { HouseholdInvite, HouseholdInviteStatus } from '@entity/HouseholdInvite';
@@ -32,6 +33,10 @@ async function waitFor(condition: () => Promise<boolean>, timeoutMs = 10_000): P
  * same moment must serialize across the existence check and the user insert so at most one wins
  * the first-account slot and the rest receive 403 `SIGNUP_DISABLED`.
  * Needs a real server (`TEST_POSTGRES_URL`) so concurrent sessions contend on a pool.
+ *
+ * The database here defaults to REPEATABLE READ, as a self-hoster may set it: the gate looks for a
+ * user again after waiting on its lock, which sees a racing sign-up's committed user only when
+ * better-auth's transactions run at READ COMMITTED whatever the database's default.
  */
 describe.runIf(process.env['TEST_POSTGRES_URL'])('signup policy first-user concurrency in better-auth', () => {
   const db = useTestDatabase({ postgresUrl: process.env['TEST_POSTGRES_URL'], schema: 'migrations' });
@@ -40,6 +45,7 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('signup policy first-user concu
   const originalSignupMode = process.env['SIGNUP_MODE'];
 
   beforeAll(async () => {
+    await defaultToRepeatableRead(db);
     const server = new URL(process.env['TEST_POSTGRES_URL'] ?? '');
     Object.assign(process.env, {
       BETTER_AUTH_SECRET: 'signup-policy-test-secret-'.padEnd(40, '0'),

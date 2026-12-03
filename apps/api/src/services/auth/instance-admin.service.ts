@@ -38,9 +38,13 @@ export async function isInstanceSetUp(em: EntityManager): Promise<boolean> {
  *
  * Atomic: a sign-up that finds the instance not set up takes a transaction-scoped advisory lock
  * and looks again. Concurrent first sign-ups queue on the lock, and each one after the first wakes
- * up once the one ahead of it has committed (or rolled back), so its second look sees that row
- * under READ COMMITTED. Exactly one of them is first. A set-up instance answers from the first
- * look and never takes the lock.
+ * up once the one ahead of it has committed (or rolled back), so its second look sees that row.
+ * Exactly one of them is first. A set-up instance answers from the first look and never takes the
+ * lock.
+ *
+ * The caller opens that transaction at READ COMMITTED explicitly (`recordSignup` does), not at the
+ * database's default: under REPEATABLE READ or SERIALIZABLE the second look reuses the first one's
+ * snapshot, and every racer would be first.
  */
 export async function claimFirstAccount(em: EntityManager): Promise<boolean> {
   if (await isInstanceSetUp(em)) return false;
