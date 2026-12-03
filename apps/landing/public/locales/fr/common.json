@@ -8960,7 +8960,33 @@
       "whoShouldCare": "Qui est concerné",
       "trendChart": "Tendance",
       "chartType": "Type de graphique",
-      "dataSources": "Sources des données"
+      "dataSources": "Sources des données",
+      "edition": {
+        "essentials": "L’essentiel",
+        "sections": {
+          "taxes": "Impôts",
+          "pay": "Salaires et retraites",
+          "housing": "Logement et taux",
+          "savings": "Épargne",
+          "energy": "Énergie",
+          "deadlines": "Échéances"
+        },
+        "pending": "Pas encore publié",
+        "upcoming": "Prochaines dates",
+        "status": {
+          "in-force": "En vigueur",
+          "published": "Publié",
+          "approved": "Adopté",
+          "proposal": "Proposition"
+        },
+        "effectiveDate": "Entrée en vigueur",
+        "before": "Avant",
+        "after": "Après",
+        "source": "Source",
+        "latest": "Dernière édition",
+        "readEdition": "Lire l’édition complète",
+        "previous": "Éditions précédentes"
+      }
     }
   },
   "category": {

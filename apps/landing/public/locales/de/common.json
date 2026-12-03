@@ -8960,7 +8960,33 @@
       "whoShouldCare": "Wen es betrifft",
       "trendChart": "Trend",
       "chartType": "Diagrammtyp",
-      "dataSources": "Datenquellen"
+      "dataSources": "Datenquellen",
+      "edition": {
+        "essentials": "Das Wichtigste",
+        "sections": {
+          "taxes": "Steuern",
+          "pay": "Löhne und Renten",
+          "housing": "Wohnen und Zinsen",
+          "savings": "Sparen",
+          "energy": "Energie",
+          "deadlines": "Fristen"
+        },
+        "pending": "Noch nicht veröffentlicht",
+        "upcoming": "Nächste Termine",
+        "status": {
+          "in-force": "In Kraft",
+          "published": "Veröffentlicht",
+          "approved": "Beschlossen",
+          "proposal": "Vorschlag"
+        },
+        "effectiveDate": "Inkrafttreten",
+        "before": "Vorher",
+        "after": "Nachher",
+        "source": "Quelle",
+        "latest": "Neueste Ausgabe",
+        "readEdition": "Vollständige Ausgabe lesen",
+        "previous": "Frühere Ausgaben"
+      }
     }
   },
   "category": {

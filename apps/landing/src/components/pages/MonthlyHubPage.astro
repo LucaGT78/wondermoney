@@ -4,8 +4,11 @@ import "@/styles/globals.css";
 import ContentLayout from "@/layouts/ContentLayout.astro";
 import ArticleHero from "@/components/shared/ArticleHero.astro";
 import FigureCards from "@/components/shared/FigureCards.astro";
+import { MonthlyEssentials } from "@/components/learning/MonthlyEdition";
+import { buttonVariants } from "@/components/ui/button";
 import { PAGE_FIGURES } from "@/lib/hairline/articleFigures";
 import { getMonthlyItems } from "@/lib/contentCollections";
+import { buildMonthlyEditionView } from "@/lib/monthlyEdition";
 import type { Lang } from "@/lib/i18nLocale";
 import { buildAlternateLinksForPath } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
@@ -38,7 +41,13 @@ const monthYearLabel = (year?: number, month?: number) => {
 const title = t("resources.links.monthly.title");
 const dek = t("resources.links.monthly.description");
 
-const cards = monthlyItems.map((item) => ({
+// The latest edition leads with its "O essencial" when it has items; the others follow as cards.
+const [latest] = monthlyItems;
+const latestView = latest && latest.items.length > 0 ? buildMonthlyEditionView(latest, locale, t) : undefined;
+const latestHref = latest ? `${monthlyPrefix}/${latest.slug}` : "";
+const listed = latestView ? monthlyItems.slice(1) : monthlyItems;
+
+const cards = listed.map((item) => ({
   href: `${monthlyPrefix}/${item.slug}`,
   title: item.title,
   description: item.excerpt,
@@ -79,13 +88,31 @@ const itemListSchema = {
   />
 
   <div class="mx-auto max-w-7xl px-6 pb-16 pt-10 lg:px-8">
+    {latestView && latest && (
+      <section aria-labelledby="monthly-latest" class="mb-14 max-w-[40rem]" data-monthly-latest>
+        <h2 id="monthly-latest" class="text-3xl font-semibold tracking-[-0.02em] text-foreground">
+          <span class="mb-1 block text-base">
+            {t("learn.monthly.edition.latest")} · {monthYearLabel(latest.year, latest.month)}
+          </span>
+          <a href={latestHref} class="underline-offset-4 hover:underline">{latest.title}</a>
+        </h2>
+        {latest.excerpt && <p class="mt-3 text-lg text-ink-2">{latest.excerpt}</p>}
+        <div class="mt-6">
+          <MonthlyEssentials view={latestView} locale={locale} editionHref={latestHref} headingLevel={3} />
+        </div>
+        <a href={latestHref} class:list={[buttonVariants(), "mt-6"]}>{t("learn.monthly.edition.readEdition")}</a>
+      </section>
+    )}
+    {latestView && cards.length > 0 && (
+      <h2 class="mb-6 text-2xl font-semibold tracking-[-0.02em] text-foreground">{t("learn.monthly.edition.previous")}</h2>
+    )}
     {
-      cards.length === 0 ? (
+      latestView && cards.length === 0 ? null : cards.length === 0 ? (
         <p class="max-w-[40rem] rounded-card border border-border bg-paper-2 p-8 text-lg text-muted-foreground">
           {t("learn.monthly.comingSoon")}
         </p>
       ) : (
-        <FigureCards locale={locale} cards={cards} headingLevel={2} />
+        <FigureCards locale={locale} cards={cards} headingLevel={latestView ? 3 : 2} />
       )
     }
   </div>
