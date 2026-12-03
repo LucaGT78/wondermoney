@@ -1,3 +1,4 @@
+import { RequestContext } from '@mikro-orm/core';
 import { describe, expect, it, vi } from 'vitest';
 
 import { seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
@@ -7,10 +8,21 @@ import { FINANCIAL_TRANSACTION_TYPES } from '@app/constants/financial-transactio
 import { ADVISORY_LOCK_NAMESPACE } from '@app/database/advisory-locks';
 import { Appuser } from '@entity/Appuser';
 import { FinancialAsset } from '@entity/FinancialAsset';
+import { FinancialAssetStockAdjustment } from '@entity/FinancialAssetStockAdjustment';
 import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { BadRequestError } from '@utils/errors';
 
-vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }));
+// As in a request, `DI.em` is the EntityManager of the request context the call runs in, so two
+// calls running at once each have their own, on their own connection.
+vi.mock('@app/app', async () => {
+  const { DI } = await import('@app/database/di');
+  const { RequestContext: Context } = await import('@mikro-orm/core');
+  return {
+    DI: new Proxy(DI, {
+      get: (target, property, receiver) => (property === 'em' ? Context.getEntityManager() ?? target.em : Reflect.get(target, property, receiver) as unknown),
+    }),
+  };
+});
 vi.mock('../stock-split-sync.service', async (importOriginal) => ({ ...(await importOriginal<object>()), syncStockSplitsForAsset: vi.fn() }));
 vi.mock('../portfolio-snapshot.service', () => ({ default: { backfillSnapshotsForPortfolio: vi.fn() } }));
 vi.mock('../asset-price.service', async (importOriginal) => {
@@ -21,12 +33,13 @@ vi.mock('../asset-price.service', async (importOriginal) => {
 import portfolioTransactionService from '../portfolio-transaction.service';
 
 /*
- * Two members selling the same shares at once, from two devices: each sale checks the holding
- * and then writes, so without a lock both would pass the check and the portfolio would hold
- * minus ten. Sales on one portfolio take turns on its advisory lock. Two sessions contending need
- * a real server; PGlite is a single backend (see `pg-test-db.ts`).
+ * Two members changing the same holding at once, from two devices: each change checks the
+ * holding and then writes, so without a lock both would pass the check against what was there
+ * before the other, and the portfolio would end up oversold. Changes to one portfolio's trades
+ * take turns on its advisory lock. Two sessions contending need a real server; PGlite is a single
+ * backend (see `pg-test-db.ts`).
  */
-describe.runIf(process.env['TEST_POSTGRES_URL'])('selling the same holding from two places at once', () => {
+describe.runIf(process.env['TEST_POSTGRES_URL'])('changing the same holding from two places at once', () => {
   const db = useTestDatabase({ postgresUrl: process.env['TEST_POSTGRES_URL'] });
 
   const waitingOnPortfolio = async (portfolioKey: number) => {
@@ -38,12 +51,28 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('selling the same holding from 
     return Number(row?.count);
   };
 
-  it('lets one of two sales of the whole holding through and refuses the other', async () => {
+  /** Holds the portfolio's lock until `count` changes are waiting for it, so they overlap for certain. */
+  const overlapping = async <T>(portfolioKey: number, start: () => Promise<T>[]): Promise<PromiseSettledResult<T>[]> => {
+    const blocker = db.em();
+    await blocker.begin();
+    await blocker.getConnection().execute('select pg_advisory_xact_lock(?, ?)', [ADVISORY_LOCK_NAMESPACE.PORTFOLIO_TRADES, portfolioKey], 'all', blocker.getTransactionContext());
+    const pending = start();
+    try {
+      await vi.waitFor(async () => {
+        expect(await waitingOnPortfolio(portfolioKey)).toBe(pending.length);
+      }, { interval: 10, timeout: 5_000 });
+    } finally {
+      await blocker.commit();
+    }
+    return Promise.allSettled(pending);
+  };
+
+  const seed = async () => {
     const household = await seedHousehold(db.em());
     const setup = await seedPortfolio(db.em(), household);
     const portfolioKey = setup.portfolio.portfolioKey;
-    const trade = (type: number) => async () => {
-      // Each sale runs in its own EntityManager, so on its own connection.
+    const trade = (type: number, quantity: number, day: string) => async () => {
+      // Each trade runs in its own EntityManager, so on its own connection.
       const em = db.em();
       const appuser = await em.findOneOrFail(Appuser, { appuserKey: setup.appuser.appuserKey }, { filters: false, populate: ['currencyKey'] });
       const financialAsset = await em.findOneOrFail(FinancialAsset, { financialAssetKey: setup.asset.financialAssetKey });
@@ -52,35 +81,70 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('selling the same holding from 
         financialAsset,
         financialTransactionTypeId: type,
         portfolioId: portfolioKey,
-        quantity: 10,
+        quantity,
         settlementCurrencyId: household.currency.currencyKey,
         skipMaintenance: true,
         tenantId: household.tenant.tenantKey,
-        transactionDate: new Date(type === FINANCIAL_TRANSACTION_TYPES.BUY ? '2026-07-17T00:00:00Z' : '2026-07-20T00:00:00Z'),
+        transactionDate: new Date(`${day}T00:00:00Z`),
         unitPrice: 100,
       }, em);
     };
-    await trade(FINANCIAL_TRANSACTION_TYPES.BUY)();
+    return { household, portfolioKey, setup, trade };
+  };
 
-    // Hold the portfolio's lock until both sales are waiting for it, so they overlap for certain.
-    const blocker = db.em();
-    await blocker.begin();
-    await blocker.getConnection().execute('select pg_advisory_xact_lock(?, ?)', [ADVISORY_LOCK_NAMESPACE.PORTFOLIO_TRADES, portfolioKey], 'all', blocker.getTransactionContext());
-    const pending = [trade(FINANCIAL_TRANSACTION_TYPES.SELL)(), trade(FINANCIAL_TRANSACTION_TYPES.SELL)()];
-    let sales: PromiseSettledResult<void>[];
-    try {
-      await vi.waitFor(async () => {
-        expect(await waitingOnPortfolio(portfolioKey)).toBe(2);
-      }, { interval: 10, timeout: 5_000 });
-    } finally {
-      await blocker.commit();
-      sales = await Promise.allSettled(pending);
-    }
+  it('lets one of two sales of the whole holding through and refuses the other', async () => {
+    const { portfolioKey, trade } = await seed();
+    await trade(FINANCIAL_TRANSACTION_TYPES.BUY, 10, '2026-07-17')();
+
+    const sales = await overlapping(portfolioKey, () => [
+      trade(FINANCIAL_TRANSACTION_TYPES.SELL, 10, '2026-07-20')(),
+      trade(FINANCIAL_TRANSACTION_TYPES.SELL, 10, '2026-07-20')(),
+    ]);
 
     expect(sales.filter((sale) => sale.status === 'fulfilled')).toHaveLength(1);
     const [refused] = sales.filter((sale): sale is PromiseRejectedResult => sale.status === 'rejected');
     expect(refused?.reason).toBeInstanceOf(BadRequestError);
     const sells = await db.em().find(FinancialTransaction, { financialTransactionTypeKey: { financialTransactionTypeKey: FINANCIAL_TRANSACTION_TYPES.SELL } }, { filters: false });
     expect(sells).toHaveLength(1);
+  });
+
+  /*
+   * A buy of 10 before a 2-for-1 split is 20 shares by a later sale of 10. Lowering it to 6 leaves
+   * 12, and moving it after the split leaves 10: each edit alone still covers the sale. Both
+   * together leave 6, so the second edit has to see the first and be refused.
+   */
+  it('checks the second of two edits of one buy against the first', async () => {
+    const { household, portfolioKey, setup, trade } = await seed();
+    setup.em.create(FinancialAssetStockAdjustment, { date: new Date('2026-07-15T00:00:00Z'), denominator: 1, financialAssetKey: setup.asset, name: 'AAPL 2:1', numerator: 2, splitRatio: 2 }, { partial: true });
+    await setup.em.flush();
+    await trade(FINANCIAL_TRANSACTION_TYPES.BUY, 10, '2026-07-10')();
+    await trade(FINANCIAL_TRANSACTION_TYPES.SELL, 10, '2026-07-30')();
+    const buy = await db.em().findOneOrFail(FinancialTransaction, { financialTransactionTypeKey: { financialTransactionTypeKey: FINANCIAL_TRANSACTION_TYPES.BUY } }, { filters: false });
+
+    const edit = (params: { quantity?: number; transactionDate?: Date }) =>
+      RequestContext.create(db.em(), async () => {
+        const appuser = await db.em().findOneOrFail(Appuser, { appuserKey: setup.appuser.appuserKey }, { filters: false, populate: ['currencyKey'] });
+        await portfolioTransactionService.updatePortfolioTransaction(
+          appuser,
+          portfolioKey,
+          buy.transactionKey,
+          params,
+          { enqueue: { send: vi.fn(), sendAfter: vi.fn() } },
+          household.tenant.tenantKey,
+        );
+      });
+    const edits = await overlapping(portfolioKey, () => [
+      edit({ quantity: 6 }),
+      edit({ transactionDate: new Date('2026-07-20T00:00:00Z') }),
+    ]);
+
+    expect(edits.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    const [refused] = edits.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
+    expect(refused?.reason).toBeInstanceOf(BadRequestError);
+    const stored = await db.em().findOneOrFail(FinancialTransaction, { transactionKey: buy.transactionKey }, { filters: false });
+    expect([
+      { quantity: 6, transactionDate: new Date('2026-07-10T00:00:00Z') },
+      { quantity: 10, transactionDate: new Date('2026-07-20T00:00:00Z') },
+    ]).toContainEqual({ quantity: stored.quantity, transactionDate: stored.transactionDate });
   });
 });
