@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { budgetIncomeNameKey } from '@service/budget/budget-incomes';
 import { BUDGET_PERIOD_START_DAY_MAX, BUDGET_PERIOD_START_DAY_MIN } from '@service/budget/budget-period';
 import { BUDGET_VISIBILITIES } from '@service/budget/budget-visibility';
 import { parseMemberFilter } from '@service/household/member-attribution';
@@ -47,28 +48,25 @@ export const deleteBudgetRequestSchema = z.object({
   }),
 });
 
+/**
+ * One income of a budget, on a new budget or an existing one (`budget-incomes.ts`): `amount` is its
+ * monthly equivalent, `recurrency` the frequency it is paid at, required when it recurs.
+ */
+const budgetIncomeSchema = z
+  .object({
+    amount: z.number().nonnegative().max(MAX_BUDGET_CATEGORY_AMOUNT, { message: budgetCategoryAmountErrorMessage })
+      .describe('The income\'s monthly equivalent: 2200 paid once a year is sent as 183.33. The budget adds these up as its monthly income.'),
+    isRecurrent: z.boolean(),
+    name: z.string().trim().min(1).max(100),
+    recurrency: z.enum(Recurrency).optional().describe('The frequency the income is paid at, kept beside its monthly equivalent. Required when `isRecurrent` is true.'),
+  })
+  .refine((data) => !data.isRecurrent || data.recurrency !== undefined, { error: 'A recurring income needs its recurrency', path: ['recurrency'] });
+
 export const createBudgetRequestSchema = z.object({
   body: z.object({
     dependentsNum: z.number().nonnegative().max(50).default(0),
     houseHoldSize: z.number().nonnegative().max(100).default(1),
-    incomes: z
-      .array(
-        z
-          .object({
-            amount: z.number().nonnegative().max(MAX_BUDGET_CATEGORY_AMOUNT, { message: budgetCategoryAmountErrorMessage }),
-            isRecurrent: z.boolean(),
-            name: z.string().min(1).max(100),
-            recurrency: z.enum(Recurrency).optional(),
-          })
-          .refine((data) => {
-            // If isRecurrent is true, recurrency should be defined
-            if (data.isRecurrent) {
-              return data.recurrency !== undefined;
-            }
-            return true;
-          }),
-      )
-      .optional(),
+    incomes: z.array(budgetIncomeSchema).optional(),
     /**
      * `household` (the default) shares the budget with the whole household; `personal` makes it the
      * creator's own, which no other member sees, the household's owner and admins included. Fixed
@@ -184,5 +182,23 @@ export const removeCategoryFromBudgetRequestSchema = z.object({
   }),
   query: z.object({
     deletePreviousMonths: z.coerce.boolean().default(false),
+  }),
+});
+
+/**
+ * `POST /v1/budget/:budgetKey/incomes`: incomes to add to an existing budget. An income named like
+ * one the budget has replaces it, so the names sent must differ from each other (case and
+ * surrounding spaces aside).
+ */
+export const addBudgetIncomesRequestSchema = z.object({
+  body: z.object({
+    incomes: z
+      .array(budgetIncomeSchema)
+      .min(1)
+      .max(20)
+      .refine((incomes) => new Set(incomes.map((income) => budgetIncomeNameKey(income.name))).size === incomes.length, { error: 'Each income needs its own name' }),
+  }),
+  params: z.object({
+    budgetKey: z.coerce.number().int().positive(),
   }),
 });

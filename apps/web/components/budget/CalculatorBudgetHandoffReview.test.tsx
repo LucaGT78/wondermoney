@@ -19,6 +19,7 @@ import { CalculatorBudgetHandoffReview } from "./CalculatorBudgetHandoffReview";
 
 const mocks = vi.hoisted(() => ({
   addCategory: vi.fn(async (_variables: unknown) => ({})),
+  addIncomes: vi.fn(async (_variables: unknown) => ({})),
   clearCookie: vi.fn(async () => undefined),
   createBudget: vi.fn(async (_variables: unknown) => ({
     data: { budgetKey: 99 },
@@ -67,6 +68,12 @@ vi.mock("@/lib/api/budget/useCreateBudget", () => ({
 vi.mock("@/lib/api/budget/useAddBudgetCategory", () => ({
   default: () => ({ mutateAsync: mocks.addCategory }),
 }));
+vi.mock("@/lib/api/budget/useAddBudgetIncomes", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@/lib/api/budget/useAddBudgetIncomes")
+  >()),
+  default: () => ({ mutateAsync: mocks.addIncomes }),
+}));
 vi.mock("@/lib/api/budget/useEditBudgetCategory", () => ({
   default: () => ({ mutateAsync: mocks.editCategory }),
 }));
@@ -89,11 +96,15 @@ beforeAll(() => {
     unobserve() {}
     disconnect() {}
   };
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.releasePointerCapture ??= () => {};
+  Element.prototype.scrollIntoView ??= () => {};
 });
 
 afterEach(() => {
   cleanup();
   mocks.addCategory.mockClear();
+  mocks.addIncomes.mockClear();
   mocks.clearCookie.mockClear();
   mocks.createBudget.mockClear();
   mocks.editCategory.mockClear();
@@ -260,13 +271,23 @@ const NET_SALARY_HANDOFF: CalculatorBudgetHandoffPayload = {
   version: 1,
 };
 
-test("saves a net salary handoff as a new budget's incomes, even beside an existing budget", async () => {
+test("adds a net salary to the existing budget it proposes, replacing the income of the same name", async () => {
   const user = userEvent.setup();
-  renderReview([EXISTING_BUDGET], NET_SALARY_HANDOFF);
+  renderReview(
+    [
+      {
+        ...EXISTING_BUDGET,
+        incomes: [{ amount: 1200, name: "net salary ", recurrency: "MONTHLY" }],
+      },
+    ],
+    NET_SALARY_HANDOFF,
+  );
 
-  // Incomes can only be set on a new budget, so there is no budget to pick.
-  assert.equal(screen.queryByLabelText("Budget to update"), null);
-  screen.getByText(/Saving creates a new budget with these incomes/);
+  // The existing budget is proposed, not a second one.
+  screen.getByLabelText("Budget to update");
+  assert.equal(screen.queryByText(/Saving creates a new budget/), null);
+  screen.getByText("Replaces this budget's current €1,200.00 a month");
+  screen.getByText("Adds this income to the selected budget");
   // 1234.56 a month and 2200.02 a year.
   screen.getByText("Monthly income: €1,417.90");
 
@@ -275,18 +296,58 @@ test("saves a net salary handoff as a new budget's incomes, even beside an exist
   ) as HTMLInputElement;
   await user.clear(amountInput);
   await user.type(amountInput, "1300");
+  await user.click(screen.getByRole("button", { name: "Save selected items" }));
+
+  assert.equal(mocks.createBudget.mock.calls.length, 0);
+  assert.equal(mocks.addIncomes.mock.calls.length, 1);
+  assert.deepEqual(mocks.addIncomes.mock.calls[0]?.[0], {
+    budgetKey: 7,
+    incomes: [
+      {
+        amount: 1300,
+        isRecurrent: true,
+        name: "Net salary",
+        recurrency: "MONTHLY",
+      },
+      // 2200.02 a year, stored as its monthly equivalent beside its frequency.
+      {
+        amount: 183.34,
+        isRecurrent: true,
+        name: "Holiday and Christmas allowances",
+        recurrency: "ANNUALLY",
+      },
+    ],
+  });
+  assert.equal(mocks.editCategory.mock.calls.length, 0);
+  assert.equal(mocks.addCategory.mock.calls.length, 0);
+  assert.equal(mocks.clearCookie.mock.calls.length, 1);
+  assert.deepEqual(mocks.replace.mock.calls[0], ["/budgets/7/2026/5"]);
+});
+
+test("creates a new budget with the incomes when the person chooses one over the existing budget", async () => {
+  const user = userEvent.setup();
+  renderReview([EXISTING_BUDGET], NET_SALARY_HANDOFF);
+
+  await user.click(screen.getByLabelText("Budget to update"));
+  await user.click(screen.getByRole("option", { name: "Create a new budget" }));
+  screen.getByText(/Saving creates a new budget with these incomes/);
+  assert.equal(
+    screen.queryByText("Adds this income to the selected budget"),
+    null,
+  );
   await user.click(
     screen.getByRole("checkbox", { name: "Holiday and Christmas allowances" }),
   );
   await user.click(screen.getByRole("button", { name: "Create budget" }));
 
+  assert.equal(mocks.addIncomes.mock.calls.length, 0);
   assert.equal(mocks.createBudget.mock.calls.length, 1);
   assert.deepEqual(mocks.createBudget.mock.calls[0]?.[0], {
     dependentsNum: 0,
     houseHoldSize: 1,
     incomes: [
       {
-        amount: 1300,
+        amount: 1234.56,
         isRecurrent: true,
         name: "Net salary",
         recurrency: "MONTHLY",
@@ -295,8 +356,6 @@ test("saves a net salary handoff as a new budget's incomes, even beside an exist
     // A salary budget starts personal.
     visibility: "personal",
   });
-  assert.equal(mocks.editCategory.mock.calls.length, 0);
-  assert.equal(mocks.addCategory.mock.calls.length, 0);
   assert.equal(mocks.clearCookie.mock.calls.length, 1);
   assert.match(String(mocks.replace.mock.calls[0]?.[0]), /^\/budgets\/99\//);
 });
@@ -322,7 +381,9 @@ test("stores the allowances as their monthly equivalent beside their frequency, 
   );
   // Together the €1,417.90 a month the screen showed.
   assert.equal(
-    Math.round(body.incomes.reduce((sum, income) => sum + income.amount, 0) * 100) / 100,
+    Math.round(
+      body.incomes.reduce((sum, income) => sum + income.amount, 0) * 100,
+    ) / 100,
     1417.9,
   );
   assert.equal(body.visibility, "household");

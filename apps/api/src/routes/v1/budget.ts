@@ -2,6 +2,7 @@ import express from 'express';
 
 import {
   addBudgetCategory,
+  addBudgetIncomes,
   createBudget,
   deleteBudget,
   deleteBudgetCategory,
@@ -33,6 +34,7 @@ router.get('/:budgetKey/:year/:month', getBudgetTemplateByYearAndMonth);
 router.get('/:budgetKey/:year', getBudgetTemplateByYear);
 router.get('/:budgetKey/:year/until/:month', getBudgetTemplateByYearUntilMonth);
 router.post('/:budgetKey/category', addBudgetCategory);
+router.post('/:budgetKey/incomes', addBudgetIncomes);
 router.delete('/:budgetKey/category/:categoryKey', removeCategoryFromBudget);
 router.patch('/:budgetKey/accounts', updateBudgetAccounts);
 router.patch('/:budgetKey/:budgetTemplateCategoryKey', updateBudgetTemplateAccounts);
