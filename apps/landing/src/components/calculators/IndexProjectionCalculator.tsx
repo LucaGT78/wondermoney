@@ -69,19 +69,39 @@ function IndexProjectionContent() {
         {field("annualRate", 0.1, { suffix: "%" })}
         {field("annualFee", 0.05, { suffix: "%" })}
         {field("years", 1)}
+        {field("inflationRate", 0.1, { suffix: "%" })}
+        <p className="text-sm text-muted-foreground">{t(`${key}.inflationAssumption`)}</p>
+        {field("withdrawalTaxRate", 0.1, { suffix: "%" })}
+        <p className="text-sm text-muted-foreground">{t(`${key}.taxAssumption`)}</p>
       </div>
       <div className="rounded-card border border-border bg-background p-6 lg:sticky lg:top-24" aria-live="polite">
         {projection.status === "ok" ? (
-          <CalculatorResult items={[
-            { label: t(`${key}.contributed`), value: formatMoney(locale, projection.contributed) },
-            { label: t(`${key}.beforeFees`), value: formatMoney(locale, projection.beforeFees) },
-            // The fees' cost before the answer, so the ledger reads as a sum: before − fees = after.
-            {
-              label: t(`${key}.feeImpact`),
-              value: formatMoney(locale, -projection.feeImpact, { sign: projection.feeImpact > 0 ? "always" : "auto" }),
-            },
-            { label: t(`${key}.afterFees`), value: formatMoney(locale, projection.afterFees), highlight: true },
-          ]} />
+          <div className="space-y-6">
+            <CalculatorResult items={[
+              { label: t(`${key}.contributed`), value: formatMoney(locale, projection.contributed) },
+              { label: t(`${key}.beforeFees`), value: formatMoney(locale, projection.beforeFees) },
+              // The fees' cost before the answer, so the ledger reads as a sum: before − fees = after.
+              {
+                label: t(`${key}.feeImpact`),
+                value: formatMoney(locale, 0 - projection.feeImpact, { sign: projection.feeImpact > 0 ? "always" : "auto" }),
+              },
+              { label: t(`${key}.afterFees`), value: formatMoney(locale, projection.afterFees) },
+              { label: t(`${key}.nominalGain`), value: formatMoney(locale, projection.nominalGain) },
+              { label: t(`${key}.withdrawalTax`), value: formatMoney(locale, 0 - projection.withdrawalTax) },
+              { label: t(`${key}.afterTax`), value: formatMoney(locale, projection.afterTax), highlight: true },
+              { label: t(`${key}.afterTaxGain`), value: formatMoney(locale, projection.afterTaxGain) },
+            ]} />
+            <div>
+              <h3 className="mb-2 text-base font-semibold text-foreground">{t(`${key}.realHeading`)}</h3>
+              <CalculatorResult items={[
+                { label: t(`${key}.realContributed`), value: formatMoney(locale, projection.realContributed) },
+                { label: t(`${key}.realAfterFees`), value: formatMoney(locale, projection.realAfterFees) },
+                { label: t(`${key}.realAfterTax`), value: formatMoney(locale, projection.realAfterTax), highlight: true },
+                { label: t(`${key}.realAfterTaxGain`), value: formatMoney(locale, projection.realAfterTaxGain) },
+              ]} />
+            </div>
+            <p className="text-sm text-muted-foreground">{t(`${key}.resultNote`)}</p>
+          </div>
         ) : (
           <p className="text-sm text-muted-foreground">{t(`${key}.${projection.status}`)}</p>
         )}
