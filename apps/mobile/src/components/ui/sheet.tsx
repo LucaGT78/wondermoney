@@ -17,6 +17,8 @@ import {
   type NativeSyntheticEvent,
   type ScrollViewInstance,
 } from 'react-native'
+import { KeyboardEvents, useKeyboardContext } from 'react-native-keyboard-controller'
+import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated'
 
 import { Button } from '@/components/ui/button'
 import { useSheetPanelStyle } from '@/components/ui/content-column'
@@ -26,32 +28,33 @@ import { Text } from '@/components/ui/text'
 import { themeTokens } from '@/theme/tokens'
 import { usePalette } from '@/theme/use-palette'
 
+/** The rule on both platforms: the keyboard counts only while a text field, anywhere in the app, has focus. */
+const hasFocusedField = () => TextInput.State.currentlyFocusedInput() != null
+
 /**
  * How far a bottom sheet rises on iOS: the part of the window the docked
  * keyboard covers while a text field has focus, anywhere in the app (an
  * option sheet opened from a focused field rises with it). That includes the
  * frame iPadOS reports for a hardware keyboard's shortcut bar, about 70pt.
  * It is 0 with nothing focused, once iOS says the keyboard is hiding, and for
- * a floating keyboard, which doesn't reach the bottom edge. Android is
- * unchanged, with no lift: the KeyboardAvoidingView this replaced did nothing
- * there, and with edge-to-edge the modal's window doesn't resize for the
- * keyboard either (`form-scroll-view.tsx`); that gap is tracked separately.
+ * a floating keyboard, which doesn't reach the bottom edge. Android's lift is
+ * `useAndroidKeyboardLift`.
  */
-function useSheetKeyboardInset(visible: boolean): number {
+function useIosKeyboardInset(enabled: boolean): number {
   const { height } = useWindowDimensions()
   // The keyboard of a focused field, in window points; null when it doesn't count.
   const [keyboard, setKeyboard] = useState<{ top: number; bottom: number } | null>(null)
   const last = useRef<string>('null')
 
   useEffect(() => {
-    if (!visible || Platform.OS !== 'ios') return
+    if (!enabled) return
     // Between iOS's "will show" and "will hide". A frame reported outside that span, as iPadOS does
     // for the shortcut bar when a hardware keyboard connects, is not a keyboard showing.
     let shown = Keyboard.isVisible()
     const timers = new Set<ReturnType<typeof setTimeout>>()
     const move = (event: KeyboardEvent) => {
       const frame = event.endCoordinates
-      const next = shown && frame.height > 0 && TextInput.State.currentlyFocusedInput()
+      const next = shown && frame.height > 0 && hasFocusedField()
         ? { top: frame.screenY, bottom: frame.screenY + frame.height }
         : null
       const key = JSON.stringify(next)
@@ -97,7 +100,7 @@ function useSheetKeyboardInset(visible: boolean): number {
       last.current = 'null'
       setKeyboard(null)
     }
-  }, [visible])
+  }, [enabled])
 
   // A docked keyboard reaches the window's bottom edge; a floating one doesn't, and the sheet stays put.
   if (!keyboard || keyboard.bottom < height - 1) return 0
@@ -105,9 +108,81 @@ function useSheetKeyboardInset(visible: boolean): number {
 }
 
 /**
+ * Whether a bottom sheet follows the keyboard on Android: from the keyboard
+ * starting to show while a text field has focus (the same rule as iOS) until
+ * it has hidden. Android draws edge-to-edge, so no window resizes for the
+ * keyboard, and a Modal is a dialog window of its own that React Native's
+ * Keyboard module doesn't follow. keyboard-controller does: when a Modal
+ * shows, `KeyboardProvider` attaches its inset listener to the dialog's
+ * window, so its events and its animated height work inside the sheet. It
+ * also resets the keyboard to hidden then, as Android closes the keyboard
+ * when a dialog opens, so a sheet opened from a focused field rests on the
+ * bottom edge.
+ *
+ * A shared value, written straight from the keyboard's events, so the
+ * panel starts to move with the keyboard's first frame rather than after a
+ * React render.
+ */
+function useAndroidKeyboardLift(): SharedValue<boolean> {
+  const lifted = useSharedValue(false)
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return
+    const timers = new Set<ReturnType<typeof setTimeout>>()
+    const follow = () => {
+      lifted.value = hasFocusedField()
+    }
+    const subscriptions = [
+      KeyboardEvents.addListener('keyboardWillShow', () => {
+        follow()
+        // As on iOS, a tapped field's focus may reach JavaScript after the keyboard starts to move.
+        const timer = setTimeout(() => {
+          timers.delete(timer)
+          follow()
+        }, 0)
+        timers.add(timer)
+      }),
+      // Once more when the keyboard is up, should the focus have come later still.
+      KeyboardEvents.addListener('keyboardDidShow', follow),
+      // While it hides, the panel rides the keyboard's height down to the bottom edge.
+      KeyboardEvents.addListener('keyboardDidHide', () => {
+        lifted.value = false
+      }),
+    ]
+    return () => {
+      subscriptions.forEach((subscription) => subscription.remove())
+      timers.forEach(clearTimeout)
+      lifted.value = false
+    }
+  }, [lifted])
+
+  return lifted
+}
+
+/**
+ * The scrim's padding that lifts the panel onto the keyboard. On Android it
+ * tracks keyboard-controller's animated height frame by frame, as the
+ * keyboard moves: a layout animation set off by the keyboard's events doesn't
+ * run there, and the panel jumped ahead of the keyboard. With the app
+ * edge-to-edge, `KeyboardProvider` counts the navigation bar as translucent,
+ * so that height is the keyboard's whole inset from the window's bottom
+ * edge, navigation bar included. Lifted by it, the panel sits above the bar
+ * and its `SafeAreaView` pads nothing at the bottom, so the panel rests flush
+ * on the keyboard. A floating keyboard has no inset and lifts nothing.
+ */
+function useSheetKeyboardLiftStyle() {
+  const iosInset = useIosKeyboardInset(Platform.OS === 'ios')
+  const androidLifted = useAndroidKeyboardLift()
+  // Negative while the keyboard shows: 0 down to minus its height.
+  const keyboardHeight = useKeyboardContext().reanimated.height
+  const androidStyle = useAnimatedStyle(() => ({ paddingBottom: androidLifted.value ? Math.max(0, -keyboardHeight.value) : 0 }))
+  return Platform.OS === 'android' ? androidStyle : { paddingBottom: iosInset }
+}
+
+/**
  * The modal under every bottom sheet: the scrim over the whole window, a tap
  * anywhere on it closes, and the panel (`children`) rests on the bottom edge,
- * or on the keyboard while a field in it has focus (`useSheetKeyboardInset`).
+ * or on the keyboard while a field in it has focus (`useSheetKeyboardLiftStyle`).
  * The panel is the scrim's own child, so a `maxHeight` percentage is a share
  * of the window above the keyboard: a wrapper sized to the panel's content
  * would shrink the panel by that share and leave a gap under it.
@@ -128,15 +203,38 @@ export function SheetModal({
   dismissRole?: AccessibilityRole
   children: ReactNode
 }) {
-  const palette = usePalette()
-  const keyboardInset = useSheetKeyboardInset(visible)
   return (
     <Modal animationType="slide" onRequestClose={onClose} transparent visible={visible}>
-      <View style={[styles.scrim, { backgroundColor: palette.scrim, paddingBottom: keyboardInset }]}>
-        <Pressable accessibilityLabel={dismissLabel} accessibilityRole={dismissRole} onPress={onClose} style={StyleSheet.absoluteFill} />
+      <SheetScrim dismissLabel={dismissLabel} dismissRole={dismissRole} onClose={onClose}>
         {children}
-      </View>
+      </SheetScrim>
     </Modal>
+  )
+}
+
+/**
+ * Rendered only while the Modal shows, so a hidden sheet (a form keeps
+ * several mounted) neither listens to the keyboard nor runs its animated
+ * style on every keyboard frame.
+ */
+function SheetScrim({
+  onClose,
+  dismissLabel,
+  dismissRole,
+  children,
+}: {
+  onClose: () => void
+  dismissLabel: string
+  dismissRole?: AccessibilityRole
+  children: ReactNode
+}) {
+  const palette = usePalette()
+  const keyboardLift = useSheetKeyboardLiftStyle()
+  return (
+    <Animated.View style={[styles.scrim, { backgroundColor: palette.scrim }, keyboardLift]}>
+      <Pressable accessibilityLabel={dismissLabel} accessibilityRole={dismissRole} onPress={onClose} style={StyleSheet.absoluteFill} />
+      {children}
+    </Animated.View>
   )
 }
 

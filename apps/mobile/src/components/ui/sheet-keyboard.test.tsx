@@ -1,7 +1,20 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
-import { DeviceEventEmitter, Keyboard, ScrollView, StyleSheet, Text, TextInput, type KeyboardEvent } from 'react-native'
+import { DeviceEventEmitter, Keyboard, Platform, ScrollView, StyleSheet, Text, TextInput, type KeyboardEvent } from 'react-native'
+import { KeyboardEvents, useKeyboardContext, type KeyboardEventData } from 'react-native-keyboard-controller'
+import { useAnimatedStyle } from 'react-native-reanimated'
 
 import { OptionSheet, Sheet } from './sheet'
+
+// Reanimated's jest mock makes a new shared value on every render; the sheet keeps its own across renders.
+jest.mock('react-native-reanimated', () => {
+  const reanimated = jest.requireActual('react-native-reanimated/mock')
+  const { useRef } = jest.requireActual('react')
+  return {
+    ...reanimated,
+    useAnimatedStyle: jest.fn(reanimated.useAnimatedStyle),
+    useSharedValue: (init: unknown) => useRef({ value: init }).current,
+  }
+})
 
 const mockWindow = { width: 1032, height: 1376, scale: 2, fontScale: 1 }
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
@@ -180,5 +193,153 @@ describe('a bottom sheet and the keyboard', () => {
     const { y } = scrollTo.mock.calls[0]?.[0] as { y: number }
     expect(y).toBeLessThanOrEqual(field.top)
     expect(y + 450).toBeGreaterThanOrEqual(field.top + field.height)
+  })
+})
+
+type AndroidKeyboardEventName = 'keyboardWillShow' | 'keyboardDidShow' | 'keyboardWillHide' | 'keyboardDidHide'
+
+// The keyboard of a Pixel 8 with gesture navigation, 336dp: with the app edge-to-edge, keyboard-controller's
+// height is the keyboard's whole inset from the bottom edge, navigation bar included.
+const ANDROID_KEYBOARD = 336
+
+describe('a bottom sheet and the keyboard on Android', () => {
+  let listeners: Map<AndroidKeyboardEventName, Set<(event: KeyboardEventData) => void>>
+  // keyboard-controller's animated keyboard height: 0 down to minus the keyboard's height.
+  const keyboardHeight = (useKeyboardContext() as { reanimated: { height: { value: number } } }).reanimated.height
+  // Reanimated's mock works out an animated style only when the component renders.
+  let renderAgain: () => Promise<void>
+
+  /** An event as keyboard-controller sends it. */
+  const androidEvent = (height: number): KeyboardEventData => ({
+    height,
+    duration: 285,
+    timestamp: 0,
+    target: focused ? 1 : -1,
+    type: 'default',
+    appearance: 'light',
+  })
+
+  /**
+   * Sends keyboard-controller's events in order, with its animated height where each one leaves it
+   * (a "will" event's height is where the keyboard is going), lets the sheet read them a tick later,
+   * and renders the sheet again so the mock works out its animated style.
+   */
+  async function androidKeyboard(...events: [AndroidKeyboardEventName, number][]) {
+    await act(async () => {
+      for (const [name, height] of events) {
+        keyboardHeight.value = -height
+        listeners.get(name)?.forEach((listener) => listener(androidEvent(height)))
+      }
+      jest.runOnlyPendingTimers()
+    })
+    await renderAgain()
+  }
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+    jest.replaceProperty(Platform, 'OS', 'android')
+    focused = null
+    keyboardHeight.value = 0
+    listeners = new Map()
+    jest.spyOn(TextInput.State, 'currentlyFocusedInput').mockImplementation(() => focused as never)
+    // The library's mock is already a jest.fn, which spyOn reuses: clear its calls from earlier tests.
+    jest.mocked(KeyboardEvents.addListener).mockClear()
+    jest.mocked(useAnimatedStyle).mockClear()
+    jest.spyOn(KeyboardEvents, 'addListener').mockImplementation((name, listener) => {
+      const set = listeners.get(name as AndroidKeyboardEventName) ?? new Set()
+      set.add(listener)
+      listeners.set(name as AndroidKeyboardEventName, set)
+      return { remove: () => set.delete(listener) } as never
+    })
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+    jest.restoreAllMocks()
+    keyboardHeight.value = 0
+  })
+
+  const sheet = (visible = true) => (
+    <Sheet onClose={() => {}} testID="panel" title="Filters" visible={visible}>
+      <TextInput accessibilityLabel="Merchant" />
+    </Sheet>
+  )
+
+  /** `make` builds a new element each time, so rendering again isn't skipped as unchanged. */
+  async function renderSheet(make = () => sheet()) {
+    const { rerender } = await render(make())
+    renderAgain = async () => {
+      await rerender(make())
+    }
+    return rerender
+  }
+
+  it('rises onto the keyboard while a field in it has focus, and comes back down when it hides', async () => {
+    await renderSheet()
+    focused = { measureLayout: jest.fn() }
+    await androidKeyboard(['keyboardWillShow', ANDROID_KEYBOARD], ['keyboardDidShow', ANDROID_KEYBOARD])
+    expect(liftOf('Filters')).toBe(ANDROID_KEYBOARD)
+
+    // Done on the keyboard: the field loses its focus, then the keyboard hides.
+    focused = null
+    await androidKeyboard(['keyboardWillHide', 0], ['keyboardDidHide', 0])
+    expect(liftOf('Filters')).toBe(0)
+  })
+
+  it('rides the keyboard from its first frame, when the field already has focus as it starts to show', async () => {
+    await renderSheet()
+    focused = { measureLayout: jest.fn() }
+    await act(async () => {
+      keyboardHeight.value = -24
+      listeners.get('keyboardWillShow')?.forEach((listener) => listener(androidEvent(ANDROID_KEYBOARD)))
+    })
+    await renderAgain()
+    expect(liftOf('Filters')).toBe(24)
+  })
+
+  it('stays on the bottom edge while the keyboard shows with nothing focused, and rises once a field has focus', async () => {
+    await renderSheet()
+    await androidKeyboard(['keyboardWillShow', ANDROID_KEYBOARD], ['keyboardDidShow', ANDROID_KEYBOARD])
+    expect(liftOf('Filters')).toBe(0)
+
+    focused = { measureLayout: jest.fn() }
+    await androidKeyboard(['keyboardDidShow', ANDROID_KEYBOARD])
+    expect(liftOf('Filters')).toBe(ANDROID_KEYBOARD)
+  })
+
+  it('comes back down when the keyboard hides while the field keeps its focus', async () => {
+    // The back button closes the keyboard and leaves the field focused.
+    await renderSheet()
+    focused = { measureLayout: jest.fn() }
+    await androidKeyboard(['keyboardWillShow', ANDROID_KEYBOARD], ['keyboardDidShow', ANDROID_KEYBOARD])
+    expect(liftOf('Filters')).toBe(ANDROID_KEYBOARD)
+
+    await androidKeyboard(['keyboardWillHide', 0], ['keyboardDidHide', 0])
+    expect(liftOf('Filters')).toBe(0)
+  })
+
+  it('stays on the bottom edge under a floating keyboard, which takes no height from the window', async () => {
+    await renderSheet()
+    focused = { measureLayout: jest.fn() }
+    await androidKeyboard(['keyboardWillShow', 0], ['keyboardDidShow', 0])
+    expect(liftOf('Filters')).toBe(0)
+  })
+
+  it('keeps an option sheet on the bottom edge while no text field has focus', async () => {
+    await renderSheet(() => <OptionSheet dismissLabel="Close sort" onClose={() => {}} onSelect={() => {}} options={[{ value: 'a', label: 'A' }]} title="Sort" visible />)
+    await androidKeyboard(['keyboardWillShow', ANDROID_KEYBOARD], ['keyboardDidShow', ANDROID_KEYBOARD])
+    expect(liftOf('Close sort')).toBe(0)
+  })
+
+  it('leaves the keyboard alone while the sheet is hidden, and stops listening once it closes', async () => {
+    // Forms keep several sheets mounted and hidden: none follows the keyboard, frame by frame or otherwise.
+    const rerender = await renderSheet(() => sheet(false))
+    expect(KeyboardEvents.addListener).not.toHaveBeenCalled()
+    expect(useAnimatedStyle).not.toHaveBeenCalled()
+
+    await rerender(sheet(true))
+    expect(KeyboardEvents.addListener).toHaveBeenCalled()
+    await rerender(sheet(false))
+    expect([...listeners.values()].every((set) => set.size === 0)).toBe(true)
   })
 })
