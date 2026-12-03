@@ -10,6 +10,8 @@ export interface BudgetIncomeInput {
   amount: number;
   isRecurrent: boolean;
   recurrency?: string;
+  /** The budget's income this one replaces (`budgetTemplateIncomeKey`); without it, it is added. */
+  replaceIncomeKey?: number;
 }
 
 export interface BudgetAddIncomesRequest {
@@ -24,9 +26,8 @@ export interface BudgetAddIncomesResponse {
 export type BudgetAddIncomesClient = Pick<AxiosInstance, "post">;
 
 /**
- * Adds incomes to an existing budget. An income named like one the budget already has (case and
- * surrounding spaces aside) replaces that income's amount and frequency; the API answers with all
- * of the budget's incomes.
+ * Adds incomes to an existing budget. An income with a `replaceIncomeKey` replaces that income's
+ * amount and frequency, and any other is added; the API answers with all of the budget's incomes.
  */
 export function addBudgetIncomes(
   { budgetKey, incomes }: BudgetAddIncomesRequest,
@@ -36,11 +37,6 @@ export function addBudgetIncomes(
     `/v1/budget/${budgetKey}/incomes`,
     { incomes },
   );
-}
-
-/** The API's rule for "the same income": its name, without case or surrounding spaces. */
-export function budgetIncomeNameKey(name: string) {
-  return name.trim().toLocaleLowerCase();
 }
 
 const useAddBudgetIncomes = () => {

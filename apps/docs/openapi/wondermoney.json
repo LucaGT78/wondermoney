@@ -12007,7 +12007,7 @@
     },
     "/v1/budget/{budgetKey}/incomes": {
       "post": {
-        "description": "**Required scope:** `write`.\n\nAdds incomes to an existing budget. Send each income's monthly equivalent as `amount`, in the budget's currency, positive and with at most 2 decimals, beside the frequency it is paid at, as when creating a budget. An income named like one the budget already has (ignoring case and surrounding spaces) replaces that income's amount and frequency instead of adding a second one. Answers with all of the budget's incomes.",
+        "description": "**Required scope:** `write`.\n\nAdds incomes to an existing budget. Send each income's monthly equivalent as `amount`, in the budget's currency, positive and with at most 2 decimals, beside the frequency it is paid at, as when creating a budget. To replace one of the budget's incomes instead of adding a second one, name it in `replaceIncomeKey` (its `budgetTemplateIncomeKey`, as `GET /v1/budget/full` and this route list it): its amount and frequency change, and it keeps its name. An income without `replaceIncomeKey` is added, even beside one of the same name. A key that is not one of this budget's incomes, or named by two incomes, answers 400 and changes nothing. Answers with all of the budget's incomes.",
         "security": [
           {
             "bearerAuth": []
@@ -12067,6 +12067,11 @@
                             "QUARTERLY"
                           ],
                           "description": "The frequency the income is paid at, kept beside its monthly equivalent. Required when `isRecurrent` is true."
+                        },
+                        "replaceIncomeKey": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "description": "The `budgetTemplateIncomeKey` of the budget's income this one replaces: its amount and frequency change and it keeps its name. Without it, the income is added as a new one, whatever its name."
                         }
                       },
                       "required": [

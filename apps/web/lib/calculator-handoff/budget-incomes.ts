@@ -1,0 +1,129 @@
+import type { BudgetIncome } from "@/lib/api/budget/useBudgetTemplateByYearAndMonth";
+
+import type { CalculatorHandoffIncomeKey } from "./schema";
+
+/** The salary word in each of the app's languages (en, pt, es, it), without accents. */
+const SALARY_WORDS = ["salary", "salario", "stipendio"];
+
+/** Words naming holiday and Christmas pay in the app's languages, without accents. */
+const ALLOWANCE_WORDS = [
+  "allowance",
+  "holiday",
+  "christmas",
+  "vacation",
+  "subsidio",
+  "ferias",
+  "natal",
+  "vacaciones",
+  "navidad",
+  "paga extra",
+  "ferie",
+  "tredicesima",
+  "quattordicesima",
+  "indennita",
+];
+
+/** A name in lower case without accents: "Subsídio de Natal" reads as "subsidio de natal". */
+function foldName(name: string) {
+  return name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
+
+const namesAny = (name: string, words: readonly string[]) => {
+  const folded = foldName(name);
+  return words.some((word) => folded.includes(word));
+};
+
+/** A budget's income that can be named to replace: current servers send its key. */
+export type ReplaceableBudgetIncome = BudgetIncome & {
+  budgetTemplateIncomeKey: number;
+};
+
+/** The budget's incomes that can be replaced, oldest first. */
+export function replaceableBudgetIncomes(
+  incomes: readonly BudgetIncome[],
+): ReplaceableBudgetIncome[] {
+  return incomes
+    .filter(
+      (income): income is ReplaceableBudgetIncome =>
+        typeof income.budgetTemplateIncomeKey === "number",
+    )
+    .sort((a, b) => a.budgetTemplateIncomeKey - b.budgetTemplateIncomeKey);
+}
+
+/**
+ * The budget's income each handoff income most likely is, by its key, so saving replaces it
+ * instead of counting a salary twice. Names are matched by word in any of the app's languages,
+ * since a budget made in Portuguese calls its salary "Salário":
+ * - the allowances replace an income naming holiday or Christmas pay;
+ * - the net salary replaces an income naming a salary, or else the budget's only income (the
+ *   budget wizard starts every budget with one, "Salary", paid 14 times a year).
+ * One budget income is proposed for one handoff income at most; with no likely match, the handoff
+ * income is added.
+ */
+export function proposeReplacedIncomes(
+  handoffIncomes: readonly CalculatorHandoffIncomeKey[],
+  budgetIncomes: readonly BudgetIncome[],
+): Partial<Record<CalculatorHandoffIncomeKey, number>> {
+  const candidates = replaceableBudgetIncomes(budgetIncomes);
+  const proposal: Partial<Record<CalculatorHandoffIncomeKey, number>> = {};
+  const taken = new Set<number>();
+  const take = (
+    id: CalculatorHandoffIncomeKey,
+    income: ReplaceableBudgetIncome | undefined,
+  ) => {
+    if (!income) return;
+    proposal[id] = income.budgetTemplateIncomeKey;
+    taken.add(income.budgetTemplateIncomeKey);
+  };
+
+  if (handoffIncomes.includes("salary_allowances")) {
+    take(
+      "salary_allowances",
+      candidates.find((income) => namesAny(income.name, ALLOWANCE_WORDS)),
+    );
+  }
+  if (handoffIncomes.includes("net_salary")) {
+    const free = candidates.filter(
+      (income) => !taken.has(income.budgetTemplateIncomeKey),
+    );
+    take(
+      "net_salary",
+      free.find(
+        (income) =>
+          namesAny(income.name, SALARY_WORDS) &&
+          !namesAny(income.name, ALLOWANCE_WORDS),
+      ) ?? (budgetIncomes.length === 1 ? free[0] : undefined),
+    );
+  }
+  return proposal;
+}
+
+const toCents = (amount: number) => Math.round(Number(amount) * 100);
+
+/**
+ * A budget's monthly income now, and after saving the handoff incomes: each `amount` is a
+ * monthly equivalent, as the budget stores it, and an income that names one of the budget's
+ * replaces that one's amount. Added up in cents.
+ */
+export function budgetIncomeTotals(
+  budgetIncomes: readonly BudgetIncome[],
+  saved: readonly { amount: number; replaceIncomeKey?: number }[],
+): { after: number; current: number } {
+  const current = budgetIncomes.reduce(
+    (sum, income) => sum + toCents(income.amount),
+    0,
+  );
+  const after = saved.reduce((sum, income) => {
+    const replaced =
+      income.replaceIncomeKey === undefined
+        ? undefined
+        : budgetIncomes.find(
+            (existing) =>
+              existing.budgetTemplateIncomeKey === income.replaceIncomeKey,
+          );
+    return (
+      sum + toCents(income.amount) - (replaced ? toCents(replaced.amount) : 0)
+    );
+  }, current);
+  return { after: after / 100, current: current / 100 };
+}

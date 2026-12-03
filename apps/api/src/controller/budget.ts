@@ -106,7 +106,7 @@ export async function addBudgetCategory(req: Request, res: Response, next: NextF
 }
 
 /**
- * Adds incomes to an existing budget; an income named like one it has replaces that one
+ * Adds incomes to an existing budget; an income that names one of its incomes replaces that one
  * (`budget-incomes.ts`). Answers the budget's incomes, each `amount` its monthly equivalent.
  */
 export async function addBudgetIncomes(req: Request, res: Response) {

@@ -67,8 +67,8 @@ export type CalculatorHandoffItemKey =
   (typeof CALCULATOR_HANDOFF_ITEM_KEYS)[number];
 
 /**
- * Incomes a budget handoff proposes. A budget's incomes are set when it is created, so a handoff
- * with incomes is always saved as a new budget.
+ * Incomes a budget handoff proposes: saved with a new budget, or added to an existing one, each
+ * replacing one of its incomes or added beside them (`CalculatorBudgetHandoffReview`).
  */
 export const CALCULATOR_HANDOFF_INCOME_KEYS = [
   "net_salary",

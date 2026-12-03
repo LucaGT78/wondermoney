@@ -279,7 +279,22 @@ const NET_SALARY_HANDOFF: CalculatorBudgetHandoffPayload = {
   version: 1,
 };
 
-test("adds a net salary to the person's own personal budget in its currency, replacing the income of the same name", async () => {
+/** The choice an income's "In this budget" control shows. */
+const incomeChoice = (id: string) =>
+  document.getElementById(`handoff-income-target-${id}`)?.textContent;
+
+async function chooseIncome(
+  user: ReturnType<typeof userEvent.setup>,
+  id: string,
+  option: string,
+) {
+  const trigger = document.getElementById(`handoff-income-target-${id}`);
+  assert.ok(trigger, `no choice for ${id}`);
+  await user.click(trigger);
+  await user.click(screen.getByRole("option", { name: option }));
+}
+
+test("adds a net salary to the person's own personal budget in its currency, replacing its salary", async () => {
   const user = userEvent.setup();
   const queryClient = new QueryClient();
   const invalidated = vi.spyOn(queryClient, "invalidateQueries");
@@ -306,10 +321,13 @@ test("adds a net salary to the person's own personal budget in its currency, rep
   // The personal budget in euros is proposed: not the shared one, not a second budget.
   screen.getByText("My budget · Personal");
   assert.equal(screen.queryByText(/Saving creates a new budget/), null);
-  screen.getByText("Replaces this budget's current €1,200.00 a month");
-  screen.getByText("Adds this income to the selected budget");
-  // 1234.56 a month and 2200.02 a year.
-  screen.getByText("Monthly income: €1,417.90");
+  assert.equal(
+    incomeChoice("net_salary"),
+    "Replace net salary  (€1,200.00 a month)",
+  );
+  assert.equal(incomeChoice("salary_allowances"), "Add as a new income");
+  // 1234.56 a month and 2200.02 a year in place of the 1200 a month.
+  screen.getByText("Monthly income: €1,200.00 now, €1,417.90 after saving");
 
   const amountInput = document.getElementById(
     "handoff-income-amount-net_salary",
@@ -328,6 +346,7 @@ test("adds a net salary to the person's own personal budget in its currency, rep
         isRecurrent: true,
         name: "Net salary",
         recurrency: "MONTHLY",
+        replaceIncomeKey: 4,
       },
       // 2200.02 a year, stored as its monthly equivalent beside its frequency.
       {
@@ -349,6 +368,166 @@ test("adds a net salary to the person's own personal budget in its currency, rep
   for (const key of [["budgets-full"], ["budget"], ["budget-template-year"]]) {
     assert.ok(invalidatedKeys.includes(JSON.stringify(key)), String(key));
   }
+});
+
+/** A budget the budget wizard made: its default "Salary", 1500 paid 14 times a year. */
+const WIZARD_BUDGET: BudgetFull = {
+  ...PERSONAL_BUDGET,
+  incomes: [
+    {
+      amount: 1750,
+      budgetTemplateIncomeKey: 3,
+      name: "Salary",
+      recurrency: "MONTHLY_14",
+    },
+  ],
+};
+
+test("proposes replacing a wizard-made budget's Salary with the net salary, and shows its monthly income before and after", async () => {
+  const user = userEvent.setup();
+  renderReview([WIZARD_BUDGET], NET_SALARY_HANDOFF);
+
+  assert.equal(incomeChoice("net_salary"), "Replace Salary (€1,750.00 a month)");
+  assert.equal(incomeChoice("salary_allowances"), "Add as a new income");
+  // The 1750 a month already counted holiday and Christmas pay; the calculator's 1234.56 a month
+  // and 2200.02 a year take its place.
+  screen.getByText("Monthly income: €1,750.00 now, €1,417.90 after saving");
+
+  await user.click(screen.getByRole("button", { name: "Save selected items" }));
+
+  assert.deepEqual(
+    (
+      mocks.addIncomes.mock.calls[0]?.[0] as {
+        incomes: { name: string; replaceIncomeKey?: number }[];
+      }
+    ).incomes.map(({ name, replaceIncomeKey }) => [name, replaceIncomeKey]),
+    [
+      ["Net salary", 3],
+      ["Holiday and Christmas allowances", undefined],
+    ],
+  );
+});
+
+test("adds the net salary beside the budget's Salary when the person chooses to", async () => {
+  const user = userEvent.setup();
+  renderReview([WIZARD_BUDGET], NET_SALARY_HANDOFF);
+
+  await chooseIncome(user, "net_salary", "Add as a new income");
+
+  assert.equal(incomeChoice("net_salary"), "Add as a new income");
+  screen.getByText("Monthly income: €1,750.00 now, €3,167.90 after saving");
+  await user.click(screen.getByRole("button", { name: "Save selected items" }));
+
+  const sent = mocks.addIncomes.mock.calls[0]?.[0] as {
+    incomes: { replaceIncomeKey?: number }[];
+  };
+  assert.deepEqual(
+    sent.incomes.map((income) => "replaceIncomeKey" in income),
+    [false, false],
+  );
+});
+
+test("replaces the income the person picks, and refuses two incomes replacing the same one", async () => {
+  const user = userEvent.setup();
+  renderReview(
+    [
+      {
+        ...WIZARD_BUDGET,
+        incomes: [
+          ...WIZARD_BUDGET.incomes,
+          {
+            amount: 200,
+            budgetTemplateIncomeKey: 5,
+            name: "Bonus",
+            recurrency: "MONTHLY",
+          },
+        ],
+      },
+    ],
+    NET_SALARY_HANDOFF,
+  );
+
+  await chooseIncome(
+    user,
+    "salary_allowances",
+    "Replace Salary (€1,750.00 a month)",
+  );
+  await user.click(screen.getByRole("button", { name: "Save selected items" }));
+  // Both incomes say so, beside the choice that clashes.
+  assert.equal(
+    screen.getAllByText("Another income already replaces this one.").length,
+    2,
+  );
+  assert.equal(mocks.addIncomes.mock.calls.length, 0);
+
+  await chooseIncome(
+    user,
+    "salary_allowances",
+    "Replace Bonus (€200.00 a month)",
+  );
+  screen.getByText("Monthly income: €1,950.00 now, €1,417.90 after saving");
+  await user.click(screen.getByRole("button", { name: "Save selected items" }));
+
+  assert.deepEqual(
+    (
+      mocks.addIncomes.mock.calls[0]?.[0] as {
+        incomes: { replaceIncomeKey?: number }[];
+      }
+    ).incomes.map((income) => income.replaceIncomeKey),
+    [3, 5],
+  );
+});
+
+test("matches a budget's incomes named in another language", async () => {
+  const user = userEvent.setup();
+  renderReview(
+    [
+      {
+        ...PERSONAL_BUDGET,
+        incomes: [
+          {
+            amount: 300,
+            budgetTemplateIncomeKey: 2,
+            name: "Renda do T1",
+            recurrency: "MONTHLY",
+          },
+          {
+            amount: 1400,
+            budgetTemplateIncomeKey: 3,
+            name: "Salário",
+            recurrency: "MONTHLY",
+          },
+          {
+            amount: 200,
+            budgetTemplateIncomeKey: 6,
+            name: "Subsídio de Natal",
+            recurrency: "ANNUALLY",
+          },
+        ],
+      },
+    ],
+    NET_SALARY_HANDOFF,
+  );
+
+  assert.equal(
+    incomeChoice("net_salary"),
+    "Replace Salário (€1,400.00 a month)",
+  );
+  assert.equal(
+    incomeChoice("salary_allowances"),
+    "Replace Subsídio de Natal (€200.00 a month)",
+  );
+  screen.getByText("Monthly income: €1,900.00 now, €1,717.90 after saving");
+  await user.click(screen.getByRole("button", { name: "Save selected items" }));
+
+  assert.deepEqual(
+    (
+      mocks.addIncomes.mock.calls[0]?.[0] as {
+        incomes: { replaceIncomeKey?: number }[];
+      }
+    ).incomes.map((income) => income.replaceIncomeKey),
+    [3, 6],
+  );
 });
 
 test("proposes a new personal budget for a salary when the person has only shared budgets or budgets in another currency", async () => {
@@ -382,35 +561,6 @@ test("proposes a new personal budget for a salary when the person has only share
   );
 });
 
-test("names the income the budget replaces, the oldest of its name, and the change of frequency", () => {
-  renderReview(
-    [
-      {
-        ...PERSONAL_BUDGET,
-        incomes: [
-          {
-            amount: 1500,
-            budgetTemplateIncomeKey: 9,
-            name: "Net salary",
-            recurrency: "MONTHLY",
-          },
-          {
-            amount: 1400,
-            budgetTemplateIncomeKey: 2,
-            name: "Net salary",
-            recurrency: "MONTHLY_14",
-          },
-        ],
-      },
-    ],
-    NET_SALARY_HANDOFF,
-  );
-
-  screen.getByText(
-    "Replaces this budget's current €1,400.00 a month, and changes its frequency from Monthly 14x to Monthly 12x",
-  );
-});
-
 test("creates a new budget with the incomes when the person chooses one over their personal budget", async () => {
   const user = userEvent.setup();
   renderReview([PERSONAL_BUDGET], NET_SALARY_HANDOFF);
@@ -418,10 +568,7 @@ test("creates a new budget with the incomes when the person chooses one over the
   await user.click(screen.getByLabelText("Budget to update"));
   await user.click(screen.getByRole("option", { name: "Create a new budget" }));
   screen.getByText(/Saving creates a new budget with these incomes/);
-  assert.equal(
-    screen.queryByText("Adds this income to the selected budget"),
-    null,
-  );
+  assert.equal(screen.queryByLabelText("In this budget"), null);
   await user.click(
     screen.getByRole("checkbox", { name: "Holiday and Christmas allowances" }),
   );
