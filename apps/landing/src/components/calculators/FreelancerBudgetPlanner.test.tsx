@@ -28,11 +28,16 @@ it.each(SUPPORTED_LANGS)("leads with the monthly set-aside and shows the year in
   expect(screen.getByRole("heading", { name: label("heading") })).toBeTruthy();
   const result = computeFreelancerBudget(FREELANCER_BUDGET_EXAMPLE);
   const money = (value: number) => formatMoney(locale, value, { decimals: 2 });
-  expect(text("freelancer-setAside")).toBe(money(531.95));
+  // €24,000 a year is above the €15,000 opt-out limit: clients withhold 23% and the reserve is empty.
+  expect(result.withholding).toBe("full");
+  expect(text("freelancer-setAside")).toBe(money(299.6));
   expect(text("freelancer-socialSecurity")).toBe(money(result.socialSecurity));
-  expect(text("freelancer-irs")).toBe(money(result.irs));
-  expect(text("freelancer-openingBuffer")).toBe(money(931.95));
+  expect(text("freelancer-irs")).toBe(money(2536.05));
+  expect(text("freelancer-settlement")).toBe(money(2983.95));
+  expect(screen.getByText(t("tools.householdBudget.freelancer.refund", { year: 2027 }))).toBeTruthy();
+  expect(text("freelancer-openingBuffer")).toBe(money(2525.6));
   expect(text("freelancer-balance")).toBe(money(result.balance));
+  expect((screen.getByRole("radio", { name: label("withholdings.full") }) as HTMLInputElement).checked).toBe(true);
   // The headline is the first figure in the section.
   expect(document.querySelector("#freelancer-budget dd")?.id).toBe("freelancer-setAside");
   expect(document.querySelectorAll("#freelancer-budget tbody tr")).toHaveLength(12);
@@ -44,16 +49,25 @@ it.each(SUPPORTED_LANGS)("leads with the monthly set-aside and shows the year in
   expect(section).not.toMatch(/\{\{?[a-z]+\}?\}/);
 });
 
-it("recomputes on the exemption, the coefficient and the quarterly prefill, then resets", () => {
+it("recomputes on the withholding, the exemption, the coefficient and the quarterly prefill, then resets", () => {
   render(<ReactTranslationsProvider locale="en"><FreelancerBudgetPlanner onUseMonth={vi.fn()} onEdit={vi.fn()} /></ReactTranslationsProvider>);
   const money = (value: number) => formatMoney("en", value, { decimals: 2 });
+  // No withholding: the whole estimate is reserved, and the settlement line goes.
+  fireEvent.click(screen.getByRole("radio", { name: "None" }));
+  expect(text("freelancer-setAside")).toBe(money(510.94));
+  expect(text("freelancer-openingBuffer")).toBe(money(910.94));
+  expect(document.getElementById("freelancer-settlement")).toBeNull();
   fireEvent.click(screen.getByRole("checkbox", { name: "First 12 months of activity (no Social Security)" }));
   expect(text("freelancer-setAside")).toBe(money(232.35));
   expect(text("freelancer-socialSecurity")).toBe(money(0));
   fireEvent.click(screen.getByRole("radio", { name: "Other services (0.35)" }));
   expect(text("freelancer-irs")).toBe(money(1026.54));
+  // 11.5% of €24,000 is €2,760, more than the €1,026.54 estimate.
+  fireEvent.click(screen.getByRole("radio", { name: "11.5%" }));
+  expect(text("freelancer-settlement")).toBe(money(1733.46));
   fireEvent.click(screen.getByRole("button", { name: "Restore freelancer example" }));
-  expect(text("freelancer-setAside")).toBe(money(531.95));
+  expect(text("freelancer-setAside")).toBe(money(299.6));
+  expect((screen.getByRole("radio", { name: "23%" }) as HTMLInputElement).checked).toBe(true);
   // One quarterly figure fills all twelve months and the quarter before the year.
   fireEvent.change(screen.getByRole("spinbutton", { name: "Receipts per quarter" }), { target: { value: "9000" } });
   fireEvent.click(screen.getByRole("button", { name: "Fill the 12 months" }));
@@ -63,17 +77,42 @@ it("recomputes on the exemption, the coefficient and the quarterly prefill, then
   expect(text("freelancer-openingBuffer")).toBe(money(0));
 });
 
+it("follows the €15,000 opt-out limit and the activity until a withholding is chosen", () => {
+  render(<ReactTranslationsProvider locale="en"><FreelancerBudgetPlanner onUseMonth={vi.fn()} onEdit={vi.fn()} /></ReactTranslationsProvider>);
+  const money = (value: number) => formatMoney("en", value, { decimals: 2 });
+  const checked = (name: string) => (screen.getByRole("radio", { name }) as HTMLInputElement).checked;
+  fireEvent.click(screen.getByRole("radio", { name: "Other services (0.35)" }));
+  expect(checked("11.5%")).toBe(true);
+  fireEvent.click(screen.getByRole("radio", { name: "Art. 151 profession (0.75)" }));
+  expect(checked("23%")).toBe(true);
+  // €12,000 a year: below the limit, so no withholding.
+  fireEvent.change(screen.getByRole("spinbutton", { name: "Receipts per quarter" }), { target: { value: "3000" } });
+  fireEvent.click(screen.getByRole("button", { name: "Fill the 12 months" }));
+  expect(checked("None")).toBe(true);
+  expect(document.getElementById("freelancer-settlement")).toBeNull();
+  // A choice made stands whatever the receipts.
+  fireEvent.click(screen.getByRole("radio", { name: "23%" }));
+  fireEvent.click(screen.getByRole("button", { name: "Fill the 12 months" }));
+  expect(checked("23%")).toBe(true);
+  // 23% of €12,000 is €2,760 against a smaller estimate: a refund line for 2027.
+  const result = computeFreelancerBudget({ ...FREELANCER_BUDGET_EXAMPLE, receipts: Array(12).fill(1000), previousQuarter: 3000, withholding: "full" });
+  expect(result.settlement).toBeGreaterThan(0);
+  expect(screen.getByText("Expected IRS refund in 2027")).toBeTruthy();
+  expect(text("freelancer-settlement")).toBe(money(result.settlement));
+});
+
 it("loads a month into the household budget with its contributions as expenses and tracks one event", () => {
   render(<HouseholdBudgetCalculator locale="en" />);
   expect(screen.getByRole("link", { name: "Freelancer budget" }).getAttribute("href")).toBe("#freelancer-budget");
   fireEvent.click(screen.getByRole("button", { name: "Use January in the monthly budget" }));
   expect(screen.getByDisplayValue("Freelance receipts")).toBeTruthy();
   expect(screen.getByDisplayValue("Social Security")).toBeTruthy();
+  expect(screen.getByDisplayValue("IRS withheld")).toBeTruthy();
   expect(screen.getByDisplayValue("IRS reserve")).toBeTruthy();
   expect(screen.getByText("The monthly budget above now holds January.")).toBeTruthy();
   const monthlyTable = screen.getAllByRole("table").find((table) => !table.closest("#freelancer-budget") && !table.closest("#baby-budget"));
-  // January: €1,000 in, €299.60 + €232.35 + €1,400 out, a €931.95 deficit.
-  expect(within(monthlyTable!).getAllByText(/931[.,]95/).length).toBeGreaterThan(0);
+  // January: €1,000 in, €299.60 + €230 withheld + €1,400 out, a €929.60 deficit.
+  expect(within(monthlyTable!).getAllByText(/929[.,]60/).length).toBeGreaterThan(0);
   expect(pushGtmEvent).toHaveBeenCalledExactlyOnceWith({
     event: "tool_used", tool: "household_budget", page_type: "tools/household-budget-calculator",
   });

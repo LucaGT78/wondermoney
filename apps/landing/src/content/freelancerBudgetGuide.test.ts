@@ -5,7 +5,7 @@ import { parseDocument } from "yaml";
 import { getRelatedLearnGuides } from "@/lib/relatedContentTools";
 import { getGuideNextStepCta } from "@/lib/decisionPaths";
 import { computeFreelancerBudget, FREELANCER_BUDGET_EXAMPLE } from "@/lib/calculators/freelancerBudget";
-import { ANNUAL_IRS_BRACKETS_2026, specificDeductionCents } from "@/lib/calculators/payroll";
+import { ANNUAL_IRS_BRACKETS_2026, annualBracketTaxCents, specificDeductionCents } from "@/lib/calculators/payroll";
 import { computeRecibosVerdes, RECIBOS_VERDES_2026, RECIBOS_VERDES_EXAMPLE } from "@/lib/calculators/recibosVerdes";
 import { VAT_EXEMPTION } from "@/lib/calculators/vatExemption";
 import { formatMoney } from "@/lib/numberFormat";
@@ -39,7 +39,11 @@ function guide(path: string) {
 
 const guides = { pt: guide(GUIDES.pt), en: guide(GUIDES.en) } as const;
 
-const plan = computeFreelancerBudget(FREELANCER_BUDGET_EXAMPLE);
+/** The worked example: clients that withhold nothing. */
+const plan = computeFreelancerBudget({ ...FREELANCER_BUDGET_EXAMPLE, withholding: "none" });
+/** The same year with 23% withheld: the planner's default for €24,000 of art. 151 receipts. */
+const withheld = computeFreelancerBudget(FREELANCER_BUDGET_EXAMPLE);
+const deepest = withheld.months.reduce((low, row) => (row.cumulative < low.cumulative ? row : low));
 const quarter = computeRecibosVerdes(RECIBOS_VERDES_EXAMPLE);
 if (!quarter.ok) throw new Error("The guide's quarter is not a valid Recibos Verdes input");
 
@@ -70,18 +74,34 @@ const FIGURE_CASES: ReadonlyArray<{ label: string; cents: number; decimals?: num
   { label: "year's contributions", cents: c(plan.socialSecurity) },
   { label: "baseline", cents: c(FREELANCER_BUDGET_EXAMPLE.expenses) },
   { label: "year's receipts", cents: c(plan.receipts) },
+  { label: "share taxed by the coefficient", cents: c(plan.grossTaxable) },
+  { label: "10% of receipts", cents: Math.round(c(plan.receipts) * 0.1) },
+  { label: "art. 31(2) deduction", cents: c(plan.contributionsDeduction) },
   { label: "taxable income", cents: c(plan.taxableIncome) },
   ...bracketRows.flatMap((row, index) => [
     { label: `bracket ${index + 1} part`, cents: row.partCents },
     { label: `bracket ${index + 1} tax`, cents: row.taxCents },
   ]),
   { label: "IRS reserve", cents: c(plan.irs) },
-  { label: "IRS a month", cents: Math.round(c(plan.irs) / 12) },
+  { label: "IRS without art. 31(2)", cents: annualBracketTaxCents(c(plan.grossTaxable)) },
+  { label: "art. 31(2) saving", cents: annualBracketTaxCents(c(plan.grossTaxable)) - c(plan.irs) },
+  { label: "IRS a month", cents: c(plan.months[0].irs) },
+  { label: "IRS in the short months", cents: Math.min(...plan.months.map((row) => c(row.irs))) },
   { label: "year's set-aside", cents: c(plan.socialSecurity) + c(plan.irs) },
   { label: "monthly set-aside", cents: c(plan.setAside) },
   { label: "January shortfall", cents: -c(plan.months[0].balance) },
   { label: "opening buffer", cents: c(plan.openingBuffer) },
   { label: "year's balance", cents: c(plan.balance) },
+  { label: "23%: withheld in the year", cents: c(withheld.withheld) },
+  { label: "23%: expected refund", cents: c(withheld.settlement) },
+  { label: "23%: monthly set-aside", cents: c(withheld.setAside) },
+  { label: "23%: withheld in January", cents: c(withheld.months[0].withheld) },
+  { label: "23%: January shortfall", cents: -c(withheld.months[0].balance) },
+  { label: "23%: withheld in a quarter", cents: c(withheld.months[0].withheld + withheld.months[1].withheld + withheld.months[2].withheld) },
+  { label: "23%: a quarter's spending", cents: c(FREELANCER_BUDGET_EXAMPLE.expenses) * 3 },
+  { label: "23%: a quarter's shortfall", cents: -c(withheld.months[2].cumulative) },
+  { label: "23%: deepest point", cents: c(withheld.openingBuffer) },
+  { label: "23%: year's shortfall", cents: -c(withheld.balance) },
   { label: "specific deduction", cents: specificDeductionCents(RECIBOS_VERDES_2026.iasCents, 0) },
   { label: "15% of receipts", cents: Math.round(c(plan.receipts) * 0.15) },
   { label: "VAT threshold", cents: VAT_EXEMPTION.thresholdCents, decimals: 0 },
@@ -99,10 +119,32 @@ describe("the freelancer budget guide", () => {
 
   it("tells the planner's story: every quarter at €6,000, January the lowest point", () => {
     expect(plan.months.every((row) => row.socialSecurity === quarter.result.monthlyCents / 100)).toBe(true);
+    // Contributions above 10% of receipts come off (art. 31(2)); the bracket rows add up a cent short.
+    expect(c(plan.contributionsDeduction)).toBe(c(plan.socialSecurity) - Math.round(c(plan.receipts) * 0.1));
+    expect(bracketRows.reduce((sum, row) => sum + row.taxCents, 0)).toBe(c(plan.irs) - 1);
+    expect(plan.months.filter((row) => c(row.irs) < c(plan.months[0].irs))).toHaveLength(3);
     expect(plan.openingBuffer).toBe(-plan.months[0].balance);
     expect(Math.min(...plan.months.map((row) => row.cumulative))).toBe(plan.months[0].cumulative);
     // The art. 31(13) expenses rule does not bite: the specific deduction covers 15% of receipts.
     expect(specificDeductionCents(RECIBOS_VERDES_2026.iasCents, 0)).toBeGreaterThan(Math.round(c(plan.receipts) * 0.15));
+  });
+
+  it("tells the 23% story: no reserve, a refund the year after, a shortfall deepest in November", () => {
+    expect(withheld.withholding).toBe("full");
+    expect(withheld.irs).toBe(plan.irs);
+    expect(withheld.irsReserve).toBe(0);
+    expect(c(withheld.withheld)).toBe(Math.round(c(withheld.receipts) * 0.23));
+    expect(c(withheld.settlement)).toBe(c(withheld.withheld) - c(withheld.irs));
+    expect(withheld.setAside).toBe(quarter.result.monthlyCents / 100);
+    // Each quarter: receipts less withholding, contributions and spending.
+    expect(-c(withheld.months[2].cumulative)).toBe(
+      -(c(FREELANCER_BUDGET_EXAMPLE.previousQuarter) - c(withheld.months.slice(0, 3).reduce((sum, row) => sum + row.withheld, 0))
+        - quarter.result.totalCents - c(FREELANCER_BUDGET_EXAMPLE.expenses) * 3),
+    );
+    expect(deepest.month).toBe(11);
+    expect(c(withheld.openingBuffer)).toBe(-c(deepest.cumulative));
+    // The refund covers the year's shortfall.
+    expect(withheld.settlement).toBeGreaterThan(-withheld.balance);
   });
 
   it("links the Recibos Verdes tool and the freelancer planner in the guide's own language", () => {

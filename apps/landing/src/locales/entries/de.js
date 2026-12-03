@@ -1714,16 +1714,24 @@ self.__WM_TRANSLATIONS__.de = {
           "other": "Andere Dienstleistungen (0,35)"
         },
         "exempt": "Erste 12 Monate der Tätigkeit (keine Sozialversicherung)",
+        "withholding": "IRS-Einbehalt durch Kunden",
+        "withholdings": {
+          "none": "Keiner",
+          "full": "23 %",
+          "reduced": "11,5 %"
+        },
         "setAside": "Jeden Monat zurücklegen",
         "socialSecurityYear": "Sozialversicherung {{year}}",
-        "irsYear": "IRS-Rücklage für {{year}}",
+        "irsYear": "Geschätzte IRS-Steuer für {{year}}",
+        "refund": "Erwartete IRS-Erstattung {{year}}",
+        "toPay": "IRS-Nachzahlung {{year}}",
         "openingBuffer": "Polster für schwache Monate",
         "yearBalance": "Übrig in {{year}}",
         "tableCaption": "{{year}}, Monat für Monat",
         "monthLabel": "Monat",
         "receipts": "Einnahmen",
         "socialSecurity": "Sozialversicherung",
-        "irs": "IRS-Rücklage",
+        "irs": "IRS",
         "expensesColumn": "Ausgaben",
         "balance": "Saldo",
         "cumulative": "Kumuliert",
@@ -1735,6 +1743,7 @@ self.__WM_TRANSLATIONS__.de = {
           "receipts": "Einnahmen aus Selbstständigkeit",
           "baseline": "Grundausgaben",
           "socialSecurity": "Sozialversicherung",
+          "irsWithheld": "Einbehaltene IRS-Steuer",
           "irsReserve": "IRS-Rücklage"
         },
         "estimate": "Eine Schätzung nach den portugiesischen Regeln für {{year}}, nicht der IRS-Steuerbescheid.",
@@ -1743,6 +1752,7 @@ self.__WM_TRANSLATIONS__.de = {
         "socialSecuritySource": "Leitfaden 1009 der Segurança Social",
         "coefficientsSource": "CIRS, Art. 31",
         "bracketsSource": "CIRS, Art. 68",
+        "withholdingSource": "CIRS, Art. 101",
         "recibosLink": "Sozialversicherung für ein Quartal berechnen"
       }
     },

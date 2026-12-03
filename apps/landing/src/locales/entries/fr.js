@@ -1714,16 +1714,24 @@ self.__WM_TRANSLATIONS__.fr = {
           "other": "Autres services (0,35)"
         },
         "exempt": "12 premiers mois d'activité (sans Sécurité sociale)",
+        "withholding": "Retenue d'IRS par les clients",
+        "withholdings": {
+          "none": "Aucune",
+          "full": "23 %",
+          "reduced": "11,5 %"
+        },
         "setAside": "À mettre de côté chaque mois",
         "socialSecurityYear": "Sécurité sociale en {{year}}",
-        "irsYear": "Réserve d'IRS pour {{year}}",
+        "irsYear": "IRS estimé pour {{year}}",
+        "refund": "Remboursement d'IRS prévu en {{year}}",
+        "toPay": "IRS à payer en {{year}}",
         "openingBuffer": "Coussin pour les mois creux",
         "yearBalance": "Reste en {{year}}",
         "tableCaption": "{{year}}, mois par mois",
         "monthLabel": "Mois",
         "receipts": "Encaissements",
         "socialSecurity": "Sécurité sociale",
-        "irs": "Réserve d'IRS",
+        "irs": "IRS",
         "expensesColumn": "Dépenses",
         "balance": "Solde",
         "cumulative": "Cumul",
@@ -1735,6 +1743,7 @@ self.__WM_TRANSLATIONS__.fr = {
           "receipts": "Encaissements d'indépendant",
           "baseline": "Dépenses de base",
           "socialSecurity": "Sécurité sociale",
+          "irsWithheld": "IRS retenu à la source",
           "irsReserve": "Réserve d'IRS"
         },
         "estimate": "Une estimation selon les règles portugaises de {{year}}, pas l'avis d'imposition de l'IRS.",
@@ -1743,6 +1752,7 @@ self.__WM_TRANSLATIONS__.fr = {
         "socialSecuritySource": "Guide 1009 de la Segurança Social",
         "coefficientsSource": "CIRS, art. 31",
         "bracketsSource": "CIRS, art. 68",
+        "withholdingSource": "CIRS, art. 101",
         "recibosLink": "Simuler la Sécurité sociale d'un trimestre"
       }
     },

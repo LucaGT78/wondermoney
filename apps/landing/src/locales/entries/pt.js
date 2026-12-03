@@ -1714,16 +1714,24 @@ self.__WM_TRANSLATIONS__.pt = {
           "other": "Outros serviços (0,35)"
         },
         "exempt": "Primeiros 12 meses de atividade (sem Segurança Social)",
+        "withholding": "Retenção na fonte pelos clientes",
+        "withholdings": {
+          "none": "Nenhuma",
+          "full": "23 %",
+          "reduced": "11,5 %"
+        },
         "setAside": "Pôr de lado por mês",
         "socialSecurityYear": "Segurança Social em {{year}}",
-        "irsYear": "Reserva de IRS de {{year}}",
+        "irsYear": "IRS estimado de {{year}}",
+        "refund": "Reembolso de IRS previsto em {{year}}",
+        "toPay": "IRS a pagar em {{year}}",
         "openingBuffer": "Colchão para os meses fracos",
         "yearBalance": "Sobra em {{year}}",
         "tableCaption": "{{year}}, mês a mês",
         "monthLabel": "Mês",
         "receipts": "Recebimentos",
         "socialSecurity": "Segurança Social",
-        "irs": "Reserva de IRS",
+        "irs": "IRS",
         "expensesColumn": "Despesas",
         "balance": "Saldo",
         "cumulative": "Acumulado",
@@ -1735,6 +1743,7 @@ self.__WM_TRANSLATIONS__.pt = {
           "receipts": "Recebimentos a recibos verdes",
           "baseline": "Despesas de base",
           "socialSecurity": "Segurança Social",
+          "irsWithheld": "IRS retido na fonte",
           "irsReserve": "Reserva de IRS"
         },
         "estimate": "Estimativa com as regras de {{year}}, não a liquidação do IRS.",
@@ -1743,6 +1752,7 @@ self.__WM_TRANSLATIONS__.pt = {
         "socialSecuritySource": "Guia 1009 da Segurança Social",
         "coefficientsSource": "CIRS, art. 31.º",
         "bracketsSource": "CIRS, art. 68.º",
+        "withholdingSource": "CIRS, art. 101.º",
         "recibosLink": "Simular a Segurança Social de um trimestre"
       }
     },

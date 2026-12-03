@@ -196,6 +196,15 @@ export function effectiveCoefficientBp(activity: CategoryBActivity, year: Catego
   };
 }
 
+/**
+ * Art. 31.º, n.º 2, for the b) and c) activities: the compulsory contributions above 10 % of the
+ * gross income come off the income left after the coefficient, never below zero.
+ */
+export function contributionsAboveFloorCents(grossCents: number, netCents: number, contributionsCents: number): number {
+  const floorCents = Math.round((grossCents * CATEGORY_B_RULES.contributionsFloorBp) / 10_000);
+  return Math.min(Math.max(0, netCents), Math.max(0, contributionsCents - floorCents));
+}
+
 /** A year of simplified-regime contributions, revenue spread evenly over four quarters. */
 export function simplifiedContributionsCents(revenueCents: number, activity: CategoryBActivity): number {
   const quarterCents = Math.round(revenueCents / 4);
@@ -251,7 +260,7 @@ function simplifiedRegime(a: Amounts): CategoryBRegimeBreakdown {
   const socialSecurityCents = a.contributionsDeferred ? 0 : simplifiedContributionsCents(a.revenueCents, a.activity);
   const netCents = Math.round((a.revenueCents * a.coefficientBp) / 10_000);
   const contributionsDeductionCents = services
-    ? Math.min(netCents, Math.max(0, socialSecurityCents - Math.round((a.revenueCents * CATEGORY_B_RULES.contributionsFloorBp) / 10_000)))
+    ? contributionsAboveFloorCents(a.revenueCents, netCents, socialSecurityCents)
     : 0;
   const justified = services
     ? specificDeductionCents(CATEGORY_B_RULES.iasCents, socialSecurityCents - contributionsDeductionCents) + a.expensesCents

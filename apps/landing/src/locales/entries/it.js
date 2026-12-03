@@ -1714,16 +1714,24 @@ self.__WM_TRANSLATIONS__.it = {
           "other": "Altri servizi (0,35)"
         },
         "exempt": "Primi 12 mesi di attività (senza previdenza sociale)",
+        "withholding": "Ritenuta IRS dei clienti",
+        "withholdings": {
+          "none": "Nessuna",
+          "full": "23%",
+          "reduced": "11,5%"
+        },
         "setAside": "Da mettere da parte ogni mese",
         "socialSecurityYear": "Previdenza sociale nel {{year}}",
-        "irsYear": "Riserva IRS per il {{year}}",
+        "irsYear": "IRS stimato per il {{year}}",
+        "refund": "Rimborso IRS previsto nel {{year}}",
+        "toPay": "IRS da pagare nel {{year}}",
         "openingBuffer": "Cuscinetto per i mesi magri",
         "yearBalance": "Avanzo nel {{year}}",
         "tableCaption": "{{year}}, mese per mese",
         "monthLabel": "Mese",
         "receipts": "Incassi",
         "socialSecurity": "Previdenza sociale",
-        "irs": "Riserva IRS",
+        "irs": "IRS",
         "expensesColumn": "Spese",
         "balance": "Saldo",
         "cumulative": "Cumulato",
@@ -1735,6 +1743,7 @@ self.__WM_TRANSLATIONS__.it = {
           "receipts": "Incassi da libero professionista",
           "baseline": "Spese di base",
           "socialSecurity": "Previdenza sociale",
+          "irsWithheld": "IRS trattenuto",
           "irsReserve": "Riserva IRS"
         },
         "estimate": "Una stima con le regole portoghesi del {{year}}, non la liquidazione dell'IRS.",
@@ -1743,6 +1752,7 @@ self.__WM_TRANSLATIONS__.it = {
         "socialSecuritySource": "Guida 1009 della Segurança Social",
         "coefficientsSource": "CIRS, art. 31",
         "bracketsSource": "CIRS, art. 68",
+        "withholdingSource": "CIRS, art. 101",
         "recibosLink": "Simula la previdenza sociale di un trimestre"
       }
     },

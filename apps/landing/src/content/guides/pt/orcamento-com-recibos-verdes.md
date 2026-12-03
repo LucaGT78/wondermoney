@@ -60,7 +60,7 @@ Com 6 000,00 € de serviços recebidos entre janeiro e março, o rendimento rel
 
 Nos primeiros 12 meses de atividade não há contribuições: o enquadramento só produz efeitos no 1.º dia do 12.º mês depois do início. No planeador, a opção dos primeiros 12 meses põe a Segurança Social a zero em todo o ano.
 
-## A reserva de IRS: uma regra simples
+## A reserva de IRS: poucas regras simples
 
 No regime simplificado, o IRS não incide sobre tudo o que recebes, mas sobre uma parte, definida pelo coeficiente do artigo 31.º do Código do IRS:
 
@@ -69,37 +69,47 @@ No regime simplificado, o IRS não incide sobre tudo o que recebes, mas sobre um
 | Profissões da tabela do artigo 151.º | 0,75 | 75 % do que recebes |
 | Outras prestações de serviços | 0,35 | 35 % do que recebes |
 
-A reserva usa uma regra só: recebimentos do ano × coeficiente, imposto pelos escalões de 2026 e o resultado dividido por 12. É uma estimativa para pôr de lado, não a liquidação: o IRS final depende das deduções à coleta, dos outros rendimentos do agregado e da tributação conjunta, que ficam de fora.
+A reserva segue quatro passos:
+
+1. Recebimentos do ano × coeficiente.
+2. Menos as contribuições para a Segurança Social que passem de 10 % dos recebimentos, que o n.º 2 do artigo 31.º deduz nos dois tipos de atividade.
+3. Imposto pelos escalões de 2026.
+4. Menos o que os clientes te retêm na fonte; o que sobra divide-se por 12.
+
+É uma estimativa para pôr de lado, não a liquidação: o IRS final depende das deduções à coleta, dos outros rendimentos do agregado e da tributação conjunta, que ficam de fora.
 
 ## Exemplo trabalhado
 
-Uma designer com profissão da tabela do artigo 151.º recebe 6 000,00 € por trimestre, mas de forma desigual: 1 000,00 € no primeiro mês, 2 000,00 € no segundo e 3 000,00 € no terceiro. As despesas de base são 1 400,00 € por mês, e no último trimestre do ano anterior também recebeu 6 000,00 €.
+Uma designer com profissão da tabela do artigo 151.º recebe 6 000,00 € por trimestre, mas de forma desigual: 1 000,00 € no primeiro mês, 2 000,00 € no segundo e 3 000,00 € no terceiro. As despesas de base são 1 400,00 € por mês, e no último trimestre do ano anterior também recebeu 6 000,00 €. Para começar, os clientes não lhe retêm nada, como acontece com particulares e clientes no estrangeiro; a secção seguinte junta a retenção.
 
 **Segurança Social.** Todos os trimestres somam 6 000,00 €, por isso a contribuição é 299,60 € em todos os meses: 3 595,20 € no ano.
 
-**IRS.** No ano recebe 24 000,00 €. Com o coeficiente de 0,75, a parte tributada é 18 000,00 €, e os escalões de 2026 dão:
+**IRS.** No ano recebe 24 000,00 €. Com o coeficiente de 0,75, a parte tributada é 18 000,00 €. Os 3 595,20 € de contribuições passam em 1 195,20 € os 10 % do que recebeu (2 400,00 €), e o n.º 2 do artigo 31.º desconta esses 1 195,20 €: são tributados 16 804,80 €. Os escalões de 2026 dão:
 
-| Escalão | Parte dos 18 000,00 € | Taxa | Imposto |
+| Escalão | Parte dos 16 804,80 € | Taxa | Imposto |
 | --- | --- | --- | --- |
 | Até 8 342 € | 8 342,00 € | 12,2 % | 1 017,72 € |
 | De 8 342 € a 12 587 € | 4 245,00 € | 15,2 % | 645,24 € |
-| De 12 587 € a 17 838 € | 5 251,00 € | 20,7 % | 1 086,96 € |
-| De 17 838 € a 23 089 € | 162,00 € | 23,6 % | 38,23 € |
-| **Total** | **18 000,00 €** | | **2 788,15 €** |
+| De 12 587 € a 17 838 € | 4 217,80 € | 20,7 % | 873,08 € |
+| **Total** | **16 804,80 €** | | **2 536,05 €** |
 
-Dividido por 12, são 232,35 € por mês.
+O imposto arredonda-se uma só vez, no total, por isso as linhas somam menos um cêntimo. Sem a dedução do n.º 2 seriam 2 788,15 €: a dedução poupa 252,10 €. Dividido por 12, o IRS dá 211,34 € por mês (211,33 € em três dos meses, para o ano bater certo).
 
-**O que pôr de lado.** 3 595,20 € de Segurança Social mais 2 788,15 € de IRS dão 6 383,35 € no ano, ou seja **531,95 € por mês**. É esse valor que sai de cada recebimento para uma conta à parte antes de contares com o resto.
+**O que pôr de lado.** 3 595,20 € de Segurança Social mais 2 536,05 € de IRS dão 6 131,25 € no ano, ou seja **510,94 € por mês**. É esse valor que sai de cada recebimento para uma conta à parte antes de contares com o resto.
 
-**Os meses fracos.** Em janeiro entram 1 000,00 €, mas saem 299,60 € de Segurança Social, 232,35 € de IRS e 1 400,00 € de despesas: faltam 931,95 €. Fevereiro deixa uma pequena sobra e março compensa, mas o buraco de janeiro é o mais fundo do ano. Um colchão de **931,95 €** à partida chega para todos os meses, e o ano acaba com 816,65 € de sobra.
+**Os meses fracos.** Em janeiro entram 1 000,00 €, mas saem 299,60 € de Segurança Social, 211,34 € de IRS e 1 400,00 € de despesas: faltam 910,94 €. Fevereiro deixa uma pequena sobra e março compensa, mas o buraco de janeiro é o mais fundo do ano. Um colchão de **910,94 €** à partida chega para todos os meses, e o ano acaba com 1 068,75 € de sobra.
 
 ## Retenção na fonte: a reserva já paga
 
-Quando o cliente tem contabilidade organizada, retém IRS sobre o que te paga: 23 % nas profissões da tabela do artigo 151.º e 11,5 % nas outras prestações de serviços (artigo 101.º do Código do IRS). Essa retenção é IRS pago antecipadamente: conta contra a reserva e o acerto chega com a liquidação do ano seguinte.
+Quando o cliente tem contabilidade organizada, retém IRS em cada recibo que te paga: 23 % nas profissões da tabela do artigo 151.º e 11,5 % nas outras prestações de serviços (artigo 101.º, n.º 1, alíneas b) e c), do Código do IRS). Particulares e clientes no estrangeiro não retêm nada. Essa retenção é IRS pago antecipadamente: conta contra a estimativa e o acerto chega com a liquidação do ano seguinte.
 
 Se prevês receber menos do que o limite de isenção de IVA no ano, 15 000 €, podes pedir para não te reterem, escrevendo no recibo «Sem retenção, nos termos do n.º 1 do artigo 101.º-B do Código do IRS». A dispensa não está disponível se no ano anterior chegaste a esse valor e acaba no mês seguinte àquele em que o atinges. Sem retenção, todo o IRS fica por tua conta, e a reserva mensal é o que te evita uma conta grande de uma só vez.
 
-O planeador assume que ninguém te retém IRS. Se te retêm, compara o total retido no ano com a estimativa e reserva só a diferença.
+No planeador, a «Retenção na fonte pelos clientes» começa na taxa da tua atividade quando os recebimentos do ano chegam aos 15 000 €, onde acaba a dispensa, e em nenhuma abaixo disso; muda-a quando os teus clientes não retêm. O planeador tira a retenção a cada mês, reserva só o que falta da estimativa e mostra o reembolso previsto, ou o que fica por pagar, na liquidação do ano seguinte.
+
+**O exemplo com 23 % de retenção.** Se a designer trabalha para empresas com contabilidade organizada, retêm-lhe 23 % dos 24 000,00 €: 5 520,00 €, contra 2 536,05 € de IRS estimado. Não fica nada para reservar: põe de lado só os 299,60 € por mês da Segurança Social, e pode contar com 5 520,00 € − 2 536,05 € = **2 983,95 €** de reembolso na liquidação de 2027.
+
+Só que a retenção nunca chega à conta. Em janeiro passa recibos de 1 000,00 €, dos quais 230,00 € ficam retidos, e saem 299,60 € de Segurança Social e 1 400,00 € de despesas: faltam 929,60 €. Cada trimestre acaba agora com 478,80 € a menos (6 000,00 € menos 1 380,00 € retidos, 898,80 € de Segurança Social e 4 200,00 € de despesas), e a falta vai-se somando: o ponto mais fundo é novembro, com **2 525,60 €**, e o ano acaba com 1 915,20 € a menos. O reembolso cobre essa diferença, mas só no ano seguinte: até lá, é o colchão que a aguenta.
 
 ## IVA: não é teu
 
@@ -108,10 +118,10 @@ Até 15 000 € de volume de negócios no ano anterior podes ficar isento de IVA
 ## Como usar as duas ferramentas
 
 1. No [simulador da Segurança Social a recibos verdes](/pt/tools/simulador-seguranca-social-recibos-verdes), confirma a contribuição de um trimestre e o calendário de declaração e de pagamento.
-2. No [planeador para recibos verdes](/pt/tools/orcamento-familiar#freelancer-budget), escreve o que recebes por trimestre e preenche os 12 meses, ou escreve mês a mês. Acrescenta as despesas de base e escolhe o coeficiente.
+2. No [planeador para recibos verdes](/pt/tools/orcamento-familiar#freelancer-budget), escreve o que recebes por trimestre e preenche os 12 meses, ou escreve mês a mês. Acrescenta as despesas de base, escolhe o coeficiente e o que os teus clientes retêm.
 3. O valor a pôr de lado por mês é a transferência para a conta da reserva. O colchão é quanto precisas de ter na conta à partida.
 4. Em qualquer linha da tabela, «Usar» passa esse mês para o orçamento mensal, com a Segurança Social e o IRS como despesas.
 
 ## O que este guia não cobre
 
-A estimativa do IRS deixa de fora as deduções à coleta, a dedução das contribuições acima de 10 % dos rendimentos brutos (artigo 31.º, n.º 2), a redução dos coeficientes nos dois primeiros anos de atividade (n.º 10), o mínimo de existência e a tributação conjunta: na maior parte dos casos o imposto final é mais baixo do que a reserva. Também não inclui a regra das despesas do n.º 13 do artigo 31.º, que acrescenta rendimento tributável quando as despesas comprovadas ficam abaixo de 15 % dos recebimentos de prestações de serviços. No exemplo não pesa: conta para esses 15 % a dedução específica (8,54 × IAS, 4 587,09 €), que já cobre os 3 600,00 € de 15 % de 24 000,00 €. A Segurança Social segue o regime trimestral dos trabalhadores independentes, sem a opção de subir ou descer a base em 25 %, a acumulação com trabalho por conta de outrem ou a contabilidade organizada. Para uma decisão com impacto, confirma os valores no Portal das Finanças e na Segurança Social Direta.
+A estimativa do IRS deixa de fora as deduções à coleta, a redução dos coeficientes nos dois primeiros anos de atividade (artigo 31.º, n.º 10, que só se aplica sem rendimentos de trabalho dependente ou de pensões nesses anos), o mínimo de existência e a tributação conjunta: na maior parte dos casos o imposto final é mais baixo do que a reserva. Para o n.º 2 conta as contribuições dos doze meses do ano; a lei conta as pagas no ano, e a de dezembro paga-se em janeiro. Também não inclui a regra das despesas do n.º 13 do artigo 31.º, que acrescenta rendimento tributável quando as despesas comprovadas ficam abaixo de 15 % dos recebimentos de prestações de serviços. No exemplo não pesa: conta para esses 15 % a dedução específica (8,54 × IAS, 4 587,09 €), que já cobre os 3 600,00 € de 15 % de 24 000,00 €. A Segurança Social segue o regime trimestral dos trabalhadores independentes, sem a opção de subir ou descer a base em 25 %, a acumulação com trabalho por conta de outrem ou a contabilidade organizada. Para uma decisão com impacto, confirma os valores no Portal das Finanças e na Segurança Social Direta.
