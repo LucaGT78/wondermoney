@@ -3,7 +3,8 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, expect, it, vi } from "vitest";
 import { ERSE_TARIFFS } from "@/lib/calculators/data/erseTariffs";
 import { FUEL_PRICES_SOURCE } from "@/lib/calculators/data/fuelPrices";
-import { TOLL_CALCULATORS, computeTripCost, latestFuelPrice, regulatedElectricityPrice, tripCostExample } from "@/lib/calculators/fuelCost";
+import { regulatedElectricityPrice } from "@/lib/calculators/electricityTaxes";
+import { TOLL_CALCULATORS, computeTripCost, latestFuelPrice, tripCostExample } from "@/lib/calculators/fuelCost";
 
 const pushGtmEvent = vi.fn();
 vi.mock("@/lib/gtm", () => ({

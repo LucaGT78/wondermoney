@@ -140,6 +140,9 @@ describe("tools hub search matching", () => {
 		expect(keysForQuery("pt", "portagens")).toContain("tripCost");
 		expect(keysForQuery("en", "split fuel cost")[0]).toBe("tripCost");
 		expect(keysForQuery("de", "Maut")).toContain("tripCost");
+		expect(keysForQuery("pt", "consumo de eletrodomésticos")[0]).toBe("applianceCost");
+		expect(keysForQuery("pt", "etiqueta energética")).toContain("applianceCost");
+		expect(keysForQuery("en", "appliance energy cost")[0]).toBe("applianceCost");
 		expect(keysForQuery("en", "retirement age")).toContain("retirementDate");
 		expect(keysForQuery("de", "Renteneintrittsalter")).toContain("retirementDate");
 	});

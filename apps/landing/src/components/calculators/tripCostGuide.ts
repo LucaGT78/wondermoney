@@ -11,11 +11,11 @@ import {
   TOLL_CALCULATORS_CHECKED,
   TRIP_CONSUMPTION_PRESETS,
   computeTripCost,
-  regulatedElectricityPrice,
   tripDefaultPrice,
   type TripCostInput,
   type TripCostResult,
 } from "@/lib/calculators/fuelCost";
+import { regulatedElectricityPrice } from "@/lib/calculators/electricityTaxes";
 import { formatLongDate } from "@/lib/calculators/retirementDateFormat";
 import { formatShares } from "@/lib/calculators/tripCostFormat";
 import { formatMoney, formatNumber, formatPercent } from "@/lib/numberFormat";

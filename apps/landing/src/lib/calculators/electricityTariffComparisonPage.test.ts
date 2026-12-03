@@ -76,7 +76,7 @@ describe("electricity tariff comparison page", () => {
 			expect(tools.indexOf(ROUTE)).toBe(tools.indexOf("toolElectricityIndex") + 1)
 		}
 		expect(toolAnalyticsName("electricityTariffComparison")).toBe("electricity_tariff_comparison")
-		expect(getToolCatalogEntry(ROUTE).related).toEqual(["toolElectricityIndex", "toolHouseholdBudget", "toolEmergencyFund"])
+		expect(getToolCatalogEntry(ROUTE).related).toEqual(["toolApplianceCost", "toolElectricityIndex", "toolHouseholdBudget", "toolEmergencyFund"])
 	})
 
 	it("is linked from the electricity index and household budget content", () => {

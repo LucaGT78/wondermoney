@@ -6714,6 +6714,138 @@ self.__WM_TRANSLATIONS__.pt = {
         "reviewed": "Preços dos combustíveis: valor da DGEG de {{asOf}}. Preços da eletricidade em vigor desde {{erseFrom}}, verificados a {{erseChecked}}. Ligações aos calculadores de portagens verificadas a {{tollsChecked}}."
       }
     },
+    "applianceCost": {
+      "title": "Calculadora do consumo dos eletrodomésticos",
+      "shortName": "Consumo dos eletrodomésticos",
+      "description": "Quanto custa por mês ter um eletrodoméstico a funcionar, pela potência ou pela etiqueta energética.",
+      "pageTitle": "Quanto gasta um eletrodoméstico: custo por mês em € e kWh",
+      "pageDescription": "Quanto custa por mês um aquecedor, frigorífico, máquina de lavar ou televisor, pela potência ou pela etiqueta energética, ao preço do kWh da ERSE.",
+      "subtitle": "Indica a potência e as horas, ou o valor da etiqueta energética, para veres quanto custa o aparelho por mês.",
+      "nextStepHeadline": "Vê para onde vai o dinheiro da eletricidade",
+      "nextStepDescription": "Acompanha a fatura da luz num orçamento WonderMoney com as outras despesas da casa e vê o que sobra todos os meses.",
+      "nextStepCta": "Orçamenta as contas da casa",
+      "modes": {
+        "power": "Potência (W)",
+        "label": "Etiqueta energética"
+      },
+      "fields": {
+        "mode": "Calcular a partir de",
+        "powerPresets": "Exemplos",
+        "labelCategories": "Aparelho",
+        "watts": "Potência",
+        "hoursPerDay": "Horas por dia",
+        "daysPerWeek": "Dias por semana",
+        "figure": "Consumo na etiqueta",
+        "cyclesPerWeek": "Ciclos por semana",
+        "price": "Preço por kWh",
+        "resetPrice": "Usar o preço regulado da ERSE ({{price}})"
+      },
+      "units": {
+        "perYear": "kWh/ano",
+        "per100Cycles": "kWh/100 ciclos",
+        "per1000Hours": "kWh/1000 h"
+      },
+      "powerPresets": {
+        "kettle": "Chaleira",
+        "oven": "Forno",
+        "heater": "Aquecedor",
+        "airConditioner": "Ar condicionado",
+        "computer": "Computador"
+      },
+      "labelCategories": {
+        "fridge": "Frigorífico",
+        "washingMachine": "Máquina de lavar roupa",
+        "dishwasher": "Máquina de lavar loiça",
+        "tumbleDryer": "Máquina de secar",
+        "tv": "Televisor"
+      },
+      "errors": {
+        "required": "Indica um número válido.",
+        "negative": "Não pode ser negativo.",
+        "tooLarge": "Indica {{max}} ou menos.",
+        "zero": "Indica um valor superior a zero.",
+        "summary": "Verifica os campos assinalados para ver o custo."
+      },
+      "result": {
+        "month": "Por mês",
+        "perUse": {
+          "session": "Cada utilização, {{hours}}",
+          "cycle": "Cada ciclo",
+          "day": "Cada dia"
+        },
+        "year": "Por ano",
+        "tariffLink": "Compara tarifários de eletricidade para pagares menos por kWh"
+      },
+      "notes": {
+        "price": "Preço: tarifa regulada simples da ERSE desde {{date}}, com IEC e IVA a {{vat}}.",
+        "ownPrice": "Preço: o que indicaste."
+      },
+      "guide": {
+        "exampleTitle": "Exemplos",
+        "examplePower": "Um aquecedor de {{watts}} ligado {{hours}} por dia, {{days}} dias por semana, gasta {{perUse}} em cada dia em que funciona, {{perUseCost}}: {{yearKwh}} por ano, {{monthKwh}} por mês. Ao preço regulado da ERSE, {{price}}, são {{month}} por mês e {{year}} por ano.",
+        "exampleLabel": "Uma máquina de lavar roupa cuja etiqueta indica {{figure}} gasta {{perCycle}} por ciclo, {{perCycleCost}}. Com {{cycles}} ciclos por semana são {{labelMonthKwh}} por mês: {{labelMonth}} por mês e {{labelYear}} por ano ao mesmo preço.",
+        "flowMonthKwh": "kWh por mês",
+        "methodTitle": "Como se calcula o custo",
+        "formulasLabel": "Fórmulas",
+        "formula": {
+          "yearPower": "kWh por ano, pela potência",
+          "power": "potência em W",
+          "hoursPerDay": "horas por dia",
+          "daysPerWeek": "dias por semana",
+          "yearCycles": "kWh por ano, por 100 ciclos",
+          "labelCycles": "etiqueta em kWh/100 ciclos",
+          "cyclesPerWeek": "ciclos por semana",
+          "yearHours": "kWh por ano, por 1000 h",
+          "labelHours": "etiqueta em kWh/1000 h",
+          "monthCost": "custo por mês",
+          "yearKwh": "kWh por ano",
+          "price": "preço por kWh"
+        },
+        "powerTerm": "Potência",
+        "powerBody": "Os watts da chapa de características do aparelho ou do manual: o máximo que consome. Um aparelho com termóstato, como um forno, um aquecedor ou um ar condicionado, liga e desliga, por isso com a potência máxima o resultado é o mais que pode custar. Os exemplos de potência são valores redondos para começar, não médias: troca-os pelos do teu aparelho.",
+        "labelTerm": "Etiqueta energética",
+        "labelBody": "Cada etiqueta energética da UE indica o consumo numa unidade própria, medido num ensaio normalizado: um frigorífico ou congelador em kWh por ano, que já conta todos os dias; uma máquina de lavar roupa, máquina de lavar e secar, máquina de lavar loiça ou máquina de secar em kWh por 100 ciclos do programa eco; um televisor em kWh por 1000 horas de conteúdo SDR. Escolhe o aparelho e escreve o valor da etiqueta, ou da ficha EPREL a que leva o código QR da etiqueta. A etiqueta de uma máquina de lavar e secar tem dois valores: usa o de lavar e secar quando secas e o de lavar quando só lavas. O valor HDR de um televisor é mais alto do que o SDR.",
+        "typicalTerm": "Valores típicos",
+        "typicalBody": "Cada aparelho começa na média da Comissão Europeia para os aparelhos vendidos na UE em {{labelsYear}}, tirada da contabilidade de impacto da conceção ecológica (Ecodesign Impact Accounting); a tabela abaixo mostra-os com as fontes. A etiqueta do teu aparelho está mais perto. Uma máquina de secar com resistência em vez de bomba de calor gasta muito mais. Os ciclos por semana e as horas por dia do televisor são valores redondos para começar.",
+        "priceTerm": "Preço por kWh",
+        "priceBody": "O preço começa no preço da energia da tarifa regulada simples da ERSE desde {{erseFrom}}, {{energy}}, mais o imposto especial de consumo de eletricidade (IEC) de {{iec}}, com IVA a {{vat}}: {{price}}. O preço por kWh do teu tarifário está na fatura: indica-o com IVA. Uma tarifa do mercado livre ou indexada custa outra coisa.",
+        "periodTerm": "Por utilização, por mês e por ano",
+        "periodBody": "Um ano tem 365 dias, ou seja, 365/7 semanas, e um mês é um duodécimo do ano. Uma utilização é um dia de horas de um aparelho calculado pela potência, um ciclo de uma máquina de lavar ou de secar e um dia de um frigorífico ou televisor. Os custos são arredondados ao cêntimo, ou à décima de cêntimo abaixo de 10 cêntimos.",
+        "labelsTitle": "O que indica a etiqueta",
+        "labelsIntro": "A unidade de cada etiqueta e o regulamento que a define, com o valor em que cada aparelho começa: a média da UE para os aparelhos vendidos em {{labelsYear}}.",
+        "tableAppliance": "Aparelho",
+        "tableUnit": "Unidade da etiqueta",
+        "tableRegulation": "Regulamento",
+        "tableTypical": "Típico ({{labelsYear}})",
+        "tableUse": "Utilização inicial",
+        "regulation": "Regulamento (UE) {{number}}",
+        "use": {
+          "cyclesPerWeek": "{{count}} ciclos por semana",
+          "hoursPerDay": "{{count}} h por dia",
+          "always": "Todo o ano"
+        },
+        "labelsDerived": "* Calculado a partir dos números da Comissão: na máquina de lavar roupa, {{wmKwh}} kWh por ano em {{wmCycles}} ciclos; no televisor, {{tvWatts}} W por dm² de ecrã num ecrã 16:9 de {{tvInches}} polegadas, {{tvArea}} dm².",
+        "scopeTitle": "O que a calculadora deixa de fora",
+        "scope": {
+          "periodsTerm": "Períodos horários",
+          "periodsBody": "As tarifas bi-horárias e tri-horárias têm preços do kWh diferentes conforme a hora; a calculadora usa um só preço para todos os kWh. Indica o teu preço de vazio para veres quanto custa usar um aparelho à noite.",
+          "standbyTerm": "Modo de espera",
+          "standbyBody": "O que um aparelho consome desligado ou em espera fica de fora, exceto quando a etiqueta já o conta: o valor de um frigorífico cobre o dia inteiro.",
+          "powerChargeTerm": "Termo fixo de potência",
+          "powerChargeBody": "O valor diário da potência contratada não muda com um aparelho, por isso fica de fora. O comparador de tarifários de eletricidade conta-o com o resto da fatura.",
+          "vatTerm": "IVA a 6%",
+          "vatBody": "Até 6,9 kVA, os primeiros {{reducedKwh}} kWh por {{reducedDays}} dias pagam IVA a {{reducedVat}} e os restantes a {{vat}}. A calculadora aplica {{vat}} a todos os kWh, porque os kWh de um aparelho costumam somar-se acima desse escalão; numa casa que gasta pouco, os primeiros kWh custam menos."
+        },
+        "tariffLink": "Compara tarifários de eletricidade para todo o teu consumo",
+        "sourcesTitle": "Fontes",
+        "sourceErse": "ERSE, Diretiva n.º 4/2026: preços regulados da eletricidade desde {{erseFrom}}",
+        "sourceErseCharges": "ERSE: manual do simulador de preços, com o IEC",
+        "sourceErseVat": "ERSE: aplicação do IVA na fatura de eletricidade",
+        "sourceLabel": "{{appliance}}:",
+        "sourceCommission": "Comissão Europeia, página do produto ({{report}})",
+        "reviewed": "Preços da eletricidade em vigor desde {{erseFrom}}, verificados a {{erseChecked}}. Unidades das etiquetas e valores típicos verificados a {{labelsChecked}}."
+      }
+    },
     "goldPrice": {
       "title": "Preço do ouro por grama em euros e calculadora do valor do ouro",
       "shortName": "Preço do ouro",

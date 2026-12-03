@@ -6712,6 +6712,138 @@
         "reviewed": "Fuel prices: DGEG's figure of {{asOf}}. Electricity prices in force from {{erseFrom}}, checked on {{erseChecked}}. Toll calculator links checked on {{tollsChecked}}."
       }
     },
+    "applianceCost": {
+      "title": "Appliance running cost calculator",
+      "shortName": "Appliance cost",
+      "description": "What an appliance costs to run each month, from its power or its EU energy label.",
+      "pageTitle": "Appliance running cost calculator: € and kWh a month",
+      "pageDescription": "What a heater, fridge, washing machine or TV costs to run each month in Portugal, from its watts or its EU energy label, at ERSE's price per kWh.",
+      "subtitle": "Enter the power and the hours, or the figure on the energy label, to see what the appliance costs a month.",
+      "nextStepHeadline": "See where your electricity money goes",
+      "nextStepDescription": "Track the electricity bill in a WonderMoney budget with your other household costs and see what is left each month.",
+      "nextStepCta": "Budget your household bills",
+      "modes": {
+        "power": "Power (W)",
+        "label": "Energy label"
+      },
+      "fields": {
+        "mode": "Calculate from",
+        "powerPresets": "Examples",
+        "labelCategories": "Appliance",
+        "watts": "Power",
+        "hoursPerDay": "Hours a day",
+        "daysPerWeek": "Days a week",
+        "figure": "Consumption on the label",
+        "cyclesPerWeek": "Cycles a week",
+        "price": "Price per kWh",
+        "resetPrice": "Use ERSE's regulated price ({{price}})"
+      },
+      "units": {
+        "perYear": "kWh/year",
+        "per100Cycles": "kWh/100 cycles",
+        "per1000Hours": "kWh/1000 h"
+      },
+      "powerPresets": {
+        "kettle": "Kettle",
+        "oven": "Oven",
+        "heater": "Heater",
+        "airConditioner": "Air conditioner",
+        "computer": "Computer"
+      },
+      "labelCategories": {
+        "fridge": "Fridge",
+        "washingMachine": "Washing machine",
+        "dishwasher": "Dishwasher",
+        "tumbleDryer": "Tumble dryer",
+        "tv": "TV"
+      },
+      "errors": {
+        "required": "Enter a valid number.",
+        "negative": "This cannot be negative.",
+        "tooLarge": "Enter {{max}} or less.",
+        "zero": "Enter a value above zero.",
+        "summary": "Check the highlighted fields to see the cost."
+      },
+      "result": {
+        "month": "Per month",
+        "perUse": {
+          "session": "Each use, {{hours}}",
+          "cycle": "Each cycle",
+          "day": "Each day"
+        },
+        "year": "Per year",
+        "tariffLink": "Compare electricity tariffs to pay less per kWh"
+      },
+      "notes": {
+        "price": "Price: ERSE's regulated simple tariff from {{date}}, with IEC and {{vat}} VAT.",
+        "ownPrice": "Price: the one you entered."
+      },
+      "guide": {
+        "exampleTitle": "Worked examples",
+        "examplePower": "A {{watts}} heater on for {{hours}} a day, {{days}} days a week, uses {{perUse}} each day it runs, {{perUseCost}}: {{yearKwh}} a year, {{monthKwh}} a month. At ERSE's regulated price of {{price}} that is {{month}} a month and {{year}} a year.",
+        "exampleLabel": "A washing machine whose label reads {{figure}} uses {{perCycle}} a cycle, {{perCycleCost}}. At {{cycles}} cycles a week that is {{labelMonthKwh}} a month: {{labelMonth}} a month and {{labelYear}} a year at the same price.",
+        "flowMonthKwh": "kWh a month",
+        "methodTitle": "How the cost is worked out",
+        "formulasLabel": "Formulas",
+        "formula": {
+          "yearPower": "kWh a year, from the power",
+          "power": "power in W",
+          "hoursPerDay": "hours a day",
+          "daysPerWeek": "days a week",
+          "yearCycles": "kWh a year, per 100 cycles",
+          "labelCycles": "label in kWh/100 cycles",
+          "cyclesPerWeek": "cycles a week",
+          "yearHours": "kWh a year, per 1000 h",
+          "labelHours": "label in kWh/1000 h",
+          "monthCost": "cost a month",
+          "yearKwh": "kWh a year",
+          "price": "price per kWh"
+        },
+        "powerTerm": "Power",
+        "powerBody": "The watts on the appliance's rating plate or in its manual: the most it draws. An appliance with a thermostat, such as an oven, a heater or an air conditioner, switches on and off, so at its full rating the result is the most it can cost. The power examples are round figures to start from, not averages: replace them with your appliance's.",
+        "labelTerm": "Energy label",
+        "labelBody": "Each EU energy label prints the consumption in its own unit, from a standard test: a fridge or freezer in kWh a year, which already counts every day; a washing machine, washer-dryer, dishwasher or tumble dryer in kWh per 100 cycles of its eco programme; a TV in kWh per 1000 hours of SDR content. Pick the appliance and type the figure from its label, or from its EPREL entry behind the label's QR code. A washer-dryer's label has two figures: take the wash-and-dry one when you dry, the wash one when you only wash. A TV's HDR figure is higher than its SDR one.",
+        "typicalTerm": "Typical figures",
+        "typicalBody": "Each appliance starts at the European Commission's average for appliances sold in the EU in {{labelsYear}}, from its Ecodesign Impact Accounting; the table below lists them and their sources. Your own appliance's label is closer. A tumble dryer with a heating element instead of a heat pump uses far more. The cycles a week and the TV's hours a day are round figures to start from.",
+        "priceTerm": "Price per kWh",
+        "priceBody": "The price starts at ERSE's regulated simple-rate energy price from {{erseFrom}}, {{energy}}, plus the electricity consumption tax (IEC) of {{iec}}, with {{vat}} VAT: {{price}}. Your tariff's price per kWh is on your bill: enter it with VAT. A free-market or indexed tariff costs something else.",
+        "periodTerm": "Per use, month and year",
+        "periodBody": "A year has 365 days, so 365/7 weeks, and a month is a twelfth of a year. A use is one day's hours of an appliance costed from its power, one cycle of a washing machine, dishwasher or dryer, and one day of a fridge or TV. Costs are rounded to the cent, or to a tenth of a cent under 10 cents.",
+        "labelsTitle": "What the label shows",
+        "labelsIntro": "Each label's unit and the regulation that sets it, with the figure each appliance starts from: the EU average for appliances sold in {{labelsYear}}.",
+        "tableAppliance": "Appliance",
+        "tableUnit": "Label unit",
+        "tableRegulation": "Regulation",
+        "tableTypical": "Typical ({{labelsYear}})",
+        "tableUse": "Starting use",
+        "regulation": "Regulation (EU) {{number}}",
+        "use": {
+          "cyclesPerWeek": "{{count}} cycles a week",
+          "hoursPerDay": "{{count}} h a day",
+          "always": "All year"
+        },
+        "labelsDerived": "* Worked out from the Commission's figures: for a washing machine, {{wmKwh}} kWh a year over {{wmCycles}} cycles; for a TV, {{tvWatts}} W per dm² of screen on a {{tvInches}}-inch 16:9 screen, {{tvArea}} dm².",
+        "scopeTitle": "What the calculator leaves out",
+        "scope": {
+          "periodsTerm": "Tariff periods",
+          "periodsBody": "Bi-hourly and tri-hourly tariffs price a kWh by the time of day; the calculator uses one price for every kWh. Enter your off-peak price to see what running an appliance at night costs.",
+          "standbyTerm": "Standby",
+          "standbyBody": "What an appliance draws while off or waiting is left out, except where the label counts it: a fridge's figure covers the whole day.",
+          "powerChargeTerm": "Fixed power charge",
+          "powerChargeBody": "The daily charge for the contracted power does not change with one appliance, so it is left out. The electricity tariff comparison counts it with the rest of the bill.",
+          "vatTerm": "6% VAT",
+          "vatBody": "Up to 6.9 kVA, the first {{reducedKwh}} kWh per {{reducedDays}} days pay {{reducedVat}} VAT and the rest {{vat}}. The calculator prices every kWh at {{vat}}, as an appliance's kWh usually come on top of that band; in a home that uses little, its first kWh cost less."
+        },
+        "tariffLink": "Compare electricity tariffs for your whole consumption",
+        "sourcesTitle": "Sources",
+        "sourceErse": "ERSE, Diretiva n.º 4/2026: regulated electricity prices from {{erseFrom}}",
+        "sourceErseCharges": "ERSE: price simulator manual, with the IEC",
+        "sourceErseVat": "ERSE: how VAT applies to the electricity bill",
+        "sourceLabel": "{{appliance}}:",
+        "sourceCommission": "European Commission, product page ({{report}})",
+        "reviewed": "Electricity prices in force from {{erseFrom}}, checked on {{erseChecked}}. Label units and typical figures checked on {{labelsChecked}}."
+      }
+    },
     "goldPrice": {
       "title": "Gold price per gram in euro and gold value calculator",
       "shortName": "Gold price",

@@ -1,6 +1,6 @@
 import { ERSE_TARIFFS } from "./data/erseTariffs";
 import { FUEL_PRICES, FUEL_PRICES_SOURCE, type FuelPriceRow } from "./data/fuelPrices";
-import { iecNet } from "./electricityTaxes";
+import { regulatedElectricityPrice } from "./electricityTaxes";
 
 export { FUEL_PRICES, FUEL_PRICES_SOURCE };
 
@@ -205,16 +205,6 @@ export const TRIP_CONSUMPTION_PRESETS: Readonly<Record<TripEnergy, readonly [num
   lpg: [7, 8.5, 10],
   electric: [14, 17, 21],
 };
-
-/**
- * ERSE's regulated simple-rate energy price (data/erseTariffs.ts), plus the IEC, with the standard
- * 23% VAT: the rate a kWh pays above the 200 kWh per 30 days that get 6%, as charging adds to a
- * household's use. Euro per kWh, to four decimals, as ERSE publishes its prices.
- */
-export function regulatedElectricityPrice(): number {
-  const net = ERSE_TARIFFS.energyPerKwh.simple + iecNet(1);
-  return Math.round(net * (1 + ERSE_TARIFFS.vat.standard) * 10_000) / 10_000;
-}
 
 export type TripPriceDefault = {
   /** Euro per litre (DGEG's latest daily average) or per kWh (ERSE's regulated price). */
