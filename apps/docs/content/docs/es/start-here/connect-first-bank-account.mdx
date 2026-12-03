@@ -42,7 +42,7 @@ Selecciona **Abrir Enable Banking**, o ve a `enablebanking.com/sign-in/`, e intr
 7. En el Panel de Control, en la generación de claves, elige **Generate outside the browser and import public certificate** y pega el certificado en **Public certificate**. Ignora los comandos de OpenSSL que muestra Enable Banking: el certificado ya contiene la clave.
 8. Envía el formulario para registrar la aplicación y luego selecciona **Siguiente** en el asistente.
 
-WonderMoney crea el par de claves en su servidor y guarda allí la clave privada, cifrada. Nunca la ves ni la guardas; el certificado es solo su parte pública. El certificado espera siete días al ID de la aplicación. Después de eso, o si seleccionas **Crear un certificado nuevo**, se sustituye, y registras el nuevo.
+WonderMoney crea el par de claves en su servidor y guarda allí la clave privada, cifrada. Nunca la ves ni la guardas; el certificado es solo su parte pública. El certificado espera siete días al ID de la aplicación. Hasta entonces, el paso 2 ofrece **Descargar el certificado de nuevo** (en un teléfono, **Copiar certificado** y **Compartir certificado**), para que vuelvas más tarde, o desde otro dispositivo, y registres el mismo certificado. **Crear un certificado nuevo** te pide antes una confirmación: el certificado que ya registraste en Enable Banking deja de funcionar, y tienes que registrar también el nuevo en tu aplicación. Pasados siete días, el certificado en espera caduca y creas uno nuevo.
 
 <Callout type="warn" title="Elige Production, no Sandbox">
   Sandbox solo se conecta a datos bancarios ficticios — nunca podrá vincular tu cuenta real, por muy bien que hayas configurado todo lo demás. Es el paso donde más fácil es equivocarse en toda esta guía, y el que más merece la pena revisar dos veces antes de enviar el formulario. WonderMoney rechaza una aplicación Sandbox cuando la activas.
@@ -76,11 +76,12 @@ Después de enviar el formulario, la página de la aplicación muestra **"Restri
 ## Paso 4: Pegar el ID de la aplicación
 
 1. En la página de la aplicación, copia el **Application ID** — un UUID que aparece cerca de la parte superior.
-2. Pégalo en **ID de la aplicación** en el asistente. WonderMoney lo comprueba en cuanto lo pegas; si lo escribes, selecciona **Activar**.
+2. Pégalo en **ID de la aplicación** en el asistente. WonderMoney lo comprueba en cuanto lo pegas; si lo escribes, selecciona **Activar**. El texto copiado junto con el ID, como su etiqueta, se descarta; si no hay ningún ID en lo que pegaste, el asistente te lo dice antes de comprobar nada.
 
-WonderMoney prueba la aplicación con Enable Banking antes de activar la clave. Cuando no puede, te dice qué corregir, con un botón para volver al paso que debes revisar:
+WonderMoney prueba la aplicación con Enable Banking antes de activar la clave. Cuando no puede, te dice qué corregir, en el paso donde se corrige:
 
-- **Enable Banking no reconoce este ID de aplicación**: el ID está mal copiado, o la aplicación se registró con otro certificado (paso 2).
+- **Enable Banking no reconoce este ID de aplicación con este certificado**: el asistente se queda en este paso y conserva el ID. Comprueba que el ID se copió de la aplicación correcta, que el certificado registrado en ella es el de esta configuración (puedes descargarlo de nuevo ahí mismo) y que es la aplicación de Production que activaste vinculando cuentas.
+- **Enable Banking rechazó esta aplicación**: el asistente vuelve al paso 3. Normalmente la activación aún no ha terminado, se eligió **Request activation** en lugar de **Activate by linking accounts**, o la vinculación de tu cuenta aún está en curso en el banco. Cuando la aplicación esté activa, pega el ID de nuevo: el asistente lo conserva.
 - **Esta es una aplicación Sandbox**: registra una aplicación nueva con **Environment** en **Production** (paso 2).
 - **Esta aplicación aún no está activada**: termina de [activarla vinculando una cuenta](#paso-3-activar-la-aplicación) (paso 3) y vuelve a pegar el ID.
 - **Este certificado ha caducado o se ha sustituido**: crea un certificado nuevo y regístralo (paso 2).
@@ -116,7 +117,7 @@ Para eliminar tu clave, selecciona **Eliminar clave** en **Configuración → Pr
 - El formulario de la aplicación no se envió porque **Privacy URL** o **Terms URL** quedaron vacías.
 - Se pulsó **Request activation** en lugar de **Activate by linking accounts**, iniciando por error el camino de verificación empresarial.
 - El archivo `.pem` descargado se perdió antes de copiarlo en WonderMoney.
-- El ID de la aplicación se pegó con un certificado distinto del registrado con ella, por ejemplo después de **Crear un certificado nuevo**. Registra el certificado más reciente, o crea uno nuevo y regístralo.
+- El ID de la aplicación se pegó con un certificado distinto del registrado con ella, por ejemplo después de **Crear un certificado nuevo**. Registra en la aplicación el certificado en espera (el paso 2 lo descarga de nuevo), en lugar de crear otro.
 
 Para ayuda con cualquiera de estos casos, consulta [Problemas de conexión bancaria](/es/docs/troubleshooting/bank-connection-problems).
 
