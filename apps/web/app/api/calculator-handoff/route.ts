@@ -1,9 +1,11 @@
+import { getSessionCookie } from "better-auth/cookies";
 import { NextRequest, NextResponse } from "next/server";
 
 import {
   buildSafeAuthOrigin,
   resolveAuthLocale,
 } from "@/lib/auth/auth-error-redirect";
+import { BETTER_AUTH_COOKIE_PREFIX } from "@/lib/auth/stale-session";
 import {
   CALCULATOR_HANDOFF_COOKIE_NAME,
   CALCULATOR_HANDOFF_MAX_AGE_SECONDS,
@@ -12,6 +14,11 @@ import {
   encodeCalculatorHandoffCookie,
   parseCalculatorHandoffPayload,
 } from "@/lib/calculator-handoff/schema";
+import {
+  type CalculatorHandoffAttribution,
+  calculatorHandoffSignupPath,
+  readCalculatorHandoffAttribution,
+} from "@/lib/calculator-handoff/signup-redirect";
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "no-store, private",
@@ -42,33 +49,52 @@ function setClearedHandoffCookie(
   });
 }
 
-async function readPayloadFromRequest(
-  request: NextRequest,
-): Promise<{ isJson: boolean; raw: unknown }> {
+async function readPayloadFromRequest(request: NextRequest): Promise<{
+  attribution: CalculatorHandoffAttribution;
+  isJson: boolean;
+  raw: unknown;
+}> {
   const contentType = request.headers.get("content-type") ?? "";
   const isJson = contentType.includes("application/json");
   const rawBody = await request.text();
 
   if (Buffer.byteLength(rawBody, "utf8") > CALCULATOR_HANDOFF_MAX_PAYLOAD_BYTES * 2) {
-    return { isJson, raw: null };
+    return { attribution: {}, isJson, raw: null };
   }
 
   if (isJson) {
-    return { isJson: true, raw: rawBody };
+    return { attribution: {}, isJson: true, raw: rawBody };
   }
 
   const params = new URLSearchParams(rawBody);
-  return { isJson: false, raw: params.get("payload") };
+  return {
+    attribution: readCalculatorHandoffAttribution(params),
+    isJson: false,
+    raw: params.get("payload"),
+  };
+}
+
+/**
+ * Whether the browser sent a session cookie: the middleware's optimistic check, with no network
+ * call. A stale cookie still reaches the review screen, whose server check sends it to login with
+ * the review screen as `next`.
+ */
+function hasSessionCookie(request: NextRequest): boolean {
+  return Boolean(
+    getSessionCookie(request, { cookiePrefix: BETTER_AUTH_COOKIE_PREFIX }),
+  );
 }
 
 /**
  * Receives a user-initiated calculator handoff POST from `wonder.money`, validates the payload,
  * stores it in a short-lived `HttpOnly; SameSite=Lax` cookie, and responds with `303 See Other`
- * to a clean review URL containing no personal figures or query parameters.
+ * to a clean review URL containing no personal figures. A signed-out visitor goes to signup
+ * instead, with the review URL as `next` and the website's signup attribution, so the new account
+ * is credited to the calculator and finds the handoff waiting.
  */
 export async function POST(request: NextRequest) {
   const secure = isSecureRequest(request);
-  const { isJson, raw } = await readPayloadFromRequest(request);
+  const { attribution, isJson, raw } = await readPayloadFromRequest(request);
   const payload = parseCalculatorHandoffPayload(raw);
 
   if (!payload) {
@@ -97,7 +123,9 @@ export async function POST(request: NextRequest) {
   }
 
   const destinationUrl = new URL(
-    calculatorHandoffDestinationPath(payload),
+    hasSessionCookie(request)
+      ? calculatorHandoffDestinationPath(payload)
+      : calculatorHandoffSignupPath(payload, attribution),
     getRedirectOrigin(request),
   );
   const response = NextResponse.redirect(destinationUrl, {

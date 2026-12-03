@@ -163,11 +163,14 @@ const EXISTING_BUDGET: BudgetFull = {
   year: 2026,
 };
 
-function renderReview(budgets: BudgetFull[] = [EXISTING_BUDGET]) {
+function renderReview(
+  budgets: BudgetFull[] = [EXISTING_BUDGET],
+  handoff: CalculatorBudgetHandoffPayload = HANDOFF,
+) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <NextIntlClientProvider locale="en" messages={MESSAGES}>
-        <CalculatorBudgetHandoffReview handoff={HANDOFF} budgets={budgets} />
+        <CalculatorBudgetHandoffReview handoff={handoff} budgets={budgets} />
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
@@ -242,4 +245,57 @@ test("discarding clears the handoff cookie without saving anything", async () =>
   assert.equal(mocks.createBudget.mock.calls.length, 0);
   assert.equal(mocks.clearCookie.mock.calls.length, 1);
   assert.deepEqual(mocks.replace.mock.calls[0], ["/budgets"]);
+});
+
+const NET_SALARY_HANDOFF: CalculatorBudgetHandoffPayload = {
+  currency: "EUR",
+  incomes: [
+    { amount: 1234.56, id: "net_salary", recurrency: "MONTHLY" },
+    { amount: 2200.02, id: "salary_allowances", recurrency: "ANNUALLY" },
+  ],
+  items: [],
+  locale: "en",
+  source: "toolNetSalary",
+  target: "budget",
+  version: 1,
+};
+
+test("saves a net salary handoff as a new budget's incomes, even beside an existing budget", async () => {
+  const user = userEvent.setup();
+  renderReview([EXISTING_BUDGET], NET_SALARY_HANDOFF);
+
+  // Incomes can only be set on a new budget, so there is no budget to pick.
+  assert.equal(screen.queryByLabelText("Budget to update"), null);
+  screen.getByText(/Saving creates a new budget with these incomes/);
+  // 1234.56 a month and 2200.02 a year.
+  screen.getByText("Monthly income: €1,417.90");
+
+  const amountInput = document.getElementById(
+    "handoff-income-amount-net_salary",
+  ) as HTMLInputElement;
+  await user.clear(amountInput);
+  await user.type(amountInput, "1300");
+  await user.click(
+    screen.getByRole("checkbox", { name: "Holiday and Christmas allowances" }),
+  );
+  await user.click(screen.getByRole("button", { name: "Create budget" }));
+
+  assert.equal(mocks.createBudget.mock.calls.length, 1);
+  assert.deepEqual(mocks.createBudget.mock.calls[0]?.[0], {
+    dependentsNum: 0,
+    houseHoldSize: 1,
+    incomes: [
+      {
+        amount: 1300,
+        isRecurrent: true,
+        name: "Net salary",
+        recurrency: "MONTHLY",
+      },
+    ],
+    visibility: "household",
+  });
+  assert.equal(mocks.editCategory.mock.calls.length, 0);
+  assert.equal(mocks.addCategory.mock.calls.length, 0);
+  assert.equal(mocks.clearCookie.mock.calls.length, 1);
+  assert.match(String(mocks.replace.mock.calls[0]?.[0]), /^\/budgets\/99\//);
 });
