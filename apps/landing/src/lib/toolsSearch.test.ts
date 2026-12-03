@@ -130,6 +130,9 @@ describe("tools hub search matching", () => {
 		expect(keysForQuery("de", "Effektivzins")).toEqual(expect.arrayContaining(["mortgage", "carLoan", "personalLoan"]));
 		expect(keysForQuery("de", "steuer")).toContain("irsAnnual");
 		expect(keysForQuery("it", "mutuo")).toContain("mortgage");
+		expect(keysForQuery("pt", "idade da reforma")[0]).toBe("retirementDate");
+		expect(keysForQuery("en", "retirement age")).toContain("retirementDate");
+		expect(keysForQuery("de", "Renteneintrittsalter")).toContain("retirementDate");
 	});
 
 	it("matches by task group name and comparator keyword", () => {

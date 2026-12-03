@@ -5124,6 +5124,79 @@
         }
       }
     },
+    "retirementDate": {
+      "title": "Edad y fecha de jubilación en Portugal",
+      "shortName": "Edad de jubilación",
+      "description": "Descubre qué día alcanzas la edad normal de jubilación en Portugal a partir de tu fecha de nacimiento.",
+      "pageTitle": "Edad de jubilación en Portugal: calcula tu fecha",
+      "pageDescription": "Indica tu fecha de nacimiento y mira cuándo alcanzas la edad normal de acceso a la pensión de jubilación, con la portaria que la fija o una estimación señalada.",
+      "subtitle": "Indica tu fecha de nacimiento y mira el día en que alcanzas la edad normal de acceso a la pensión de jubilación.",
+      "nextStepHeadline": "Planifica los años hasta entonces",
+      "nextStepDescription": "WonderMoney reúne tus cuentas, inversiones y patrimonio en un solo lugar, para que veas a qué distancia estás de los ingresos que necesitarás cuando dejes de trabajar.",
+      "nextStepCta": "Empieza a planificar tu jubilación",
+      "fields": {
+        "birth": "Fecha de nacimiento"
+      },
+      "status": {
+        "portaria": "Fijada por portaria",
+        "estimate": "Estimación"
+      },
+      "result": {
+        "date": "Fecha normal de jubilación",
+        "age": "Edad normal en {{year}}",
+        "remaining": "Tiempo restante",
+        "reached": "Ya alcanzada",
+        "rule": "Fuente",
+        "ruleProjection": "Fórmula con los {{value}} años del INE ({{period}})",
+        "ruleHeld": "Proyección de {{year}}, mantenida",
+        "confirmBy": "La portaria de {{year}} se publica en diciembre de {{published}}.",
+        "pensionLink": "Estima tu pensión de jubilación"
+      },
+      "errors": {
+        "required": "Indica tu fecha de nacimiento.",
+        "invalid": "Indica una fecha válida.",
+        "tooEarly": "Esta calculadora cubre fechas de nacimiento desde el {{date}}. Quien nació antes alcanzó la edad normal antes de 2014.",
+        "future": "Indica una fecha de nacimiento que no sea futura.",
+        "summary": "Indica tu fecha de nacimiento para ver la fecha."
+      },
+      "guide": {
+        "exampleTitle": "Ejemplo",
+        "example": "Nacimiento el {{birth}}. En {{previousYear}} la edad normal es {{previousAge}}, que esta persona solo alcanza el {{previousDate}}, así que la edad de {{previousYear}} nunca se aplica. En {{year}} es {{age}} ({{act}}), alcanzada el {{date}}.",
+        "exampleEstimate": "Para quien nació el {{estimateBirth}}, la fecha cae en {{estimateYear}}, un año que ninguna portaria ha fijado todavía. La calculadora mantiene la edad proyectada para {{projectedYear}}, {{estimateAge}}, y muestra el {{estimateDate}} como estimación.",
+        "figureBirth": "Fecha de nacimiento",
+        "methodTitle": "Cómo se calcula la fecha",
+        "formulasLabel": "Fórmula",
+        "formula": {
+          "normalAge": "Edad normal en el año n",
+          "age2014": "edad en 2014 (66 años)",
+          "months": "meses añadidos",
+          "lifeExpectancy": "esperanza de vida a los 65 años en el año n − 2"
+        },
+        "ageTerm": "Edad normal",
+        "ageBody": "La edad a partir de la cual el régimen general de la Seguridad Social portuguesa paga la pensión de jubilación sin penalización. Fue de 66 años en 2014 y 2015 y desde entonces sigue la esperanza de vida a los 65 años (Decreto-Lei n.º 187/2007, art. 20.º): por cada año de esperanza de vida ganado desde 2012 ({{base}} años), suma 8 meses, dos tercios de la ganancia, redondeados al mes más cercano.",
+        "yearTerm": "El año que cuenta",
+        "yearBody": "Se aplica la edad vigente en el año en que empieza la pensión (art. 21.º). La fecha es, por tanto, el primer día en que tienes al menos la edad de ese año. Como la edad bajó en 2023, quien nació el {{januaryBirth}} ya tenía los {{januaryAge}} de 2023 el {{januaryDate}}.",
+        "birthdayTerm": "Nacimientos a final de mes",
+        "birthdayBody": "Cuando el mes en que alcanzas la edad no tiene el día correspondiente, como el 29 de febrero en un año no bisiesto o el día 31 en un mes de 30 días, la fecha es el último día de ese mes (Código Civil portugués, art. 279.º).",
+        "estimateTerm": "Estimación",
+        "estimateBody": "Cada edad se fija por portaria con dos años de antelación, después de que el INE publique la esperanza de vida a los 65 años provisional. La última edad publicada es la de {{lastYear}}. Para {{projectedYear}}, la calculadora aplica la fórmula a los {{value}} años provisionales del INE para {{period}}, lo que da {{projectedAge}}. Los años siguientes mantienen esa edad; en la práctica sigue a la esperanza de vida, así que una fecha en esos años es solo orientativa.",
+        "updateTerm": "Actualización anual",
+        "updateBody": "Cada diciembre el Gobierno publica la portaria con la edad de dentro de dos años. Cuando sale, su edad sustituye aquí a la estimación, y la siguiente cifra del INE adelanta la estimación un año. La portaria de {{projectedYear}} se publica en diciembre de {{publishYear}}.",
+        "scopeTerm": "Fuera del cálculo",
+        "scopeBody": "La edad personal, 4 meses menor por cada año cotizado por encima de 40, pero nunca antes de los 60; la jubilación anticipada y sus penalizaciones; los funcionarios de la CGA y los regímenes especiales. La fecha es cuando alcanzas la edad normal, no una decisión de la Seguridad Social, que exige además 15 años cotizados.",
+        "tableTitle": "Edad normal por año",
+        "tableYear": "Año",
+        "tableAge": "Edad normal",
+        "tableSource": "Fijada por",
+        "tableEstimate": "Estimación (INE, {{period}})",
+        "sourcesTitle": "Fuentes",
+        "sourceLaw": "Decreto-Lei n.º 187/2007, consolidado: artículos 20.º y 21.º (Diário da República)",
+        "sourceAmendment": "Decreto-Lei n.º 167-E/2013: la fórmula de la esperanza de vida (Diário da República)",
+        "sourceIne": "INE: esperanza de vida a los 65 años provisional, {{period}}",
+        "sourceCivilCode": "Código Civil portugués, artículo 279.º (Diário da República)",
+        "reviewed": "Edades, cifras y enlaces comprobados el {{reviewed}} en el Diário da República y en el sitio del INE. Cada portaria está enlazada en la tabla de arriba."
+      }
+    },
     "sp500History": {
       "title": "Calculadora de rentabilidad histórica del S&P 500",
       "shortName": "S&P 500 histórico",

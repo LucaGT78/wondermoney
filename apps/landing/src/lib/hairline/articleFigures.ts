@@ -152,6 +152,7 @@ const TOOL_FIGURES: Readonly<Record<string, FigureName>> = {
   toolSickPay: "payslip",
   toolDismissalCompensation: "payslip",
   toolStatePension: "payslip",
+  toolRetirementDate: "calendar",
   toolSp500History: "easelchart",
   toolInvestmentReturn: "easelchart",
   toolEuribor: "easelchart",

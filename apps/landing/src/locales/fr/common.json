@@ -5124,6 +5124,79 @@
         }
       }
     },
+    "retirementDate": {
+      "title": "Âge et date de départ à la retraite au Portugal",
+      "shortName": "Âge de la retraite",
+      "description": "Découvrez à quelle date vous atteignez l'âge normal de la retraite au Portugal, à partir de votre date de naissance.",
+      "pageTitle": "Âge de la retraite au Portugal : calculez votre date",
+      "pageDescription": "Saisissez votre date de naissance : voyez quand vous atteignez l'âge normal de la pension de vieillesse, fixé par portaria ou estimé.",
+      "subtitle": "Saisissez votre date de naissance pour voir le jour où vous atteignez l'âge normal d'accès à la pension de vieillesse.",
+      "nextStepHeadline": "Préparez les années d'ici là",
+      "nextStepDescription": "WonderMoney réunit vos comptes, vos investissements et votre patrimoine au même endroit, pour voir à quelle distance vous êtes du revenu dont vous aurez besoin en arrêtant de travailler.",
+      "nextStepCta": "Commencez à préparer votre retraite",
+      "fields": {
+        "birth": "Date de naissance"
+      },
+      "status": {
+        "portaria": "Fixé par portaria",
+        "estimate": "Estimation"
+      },
+      "result": {
+        "date": "Date normale de départ",
+        "age": "Âge normal en {{year}}",
+        "remaining": "Temps restant",
+        "reached": "Déjà atteint",
+        "rule": "Source",
+        "ruleProjection": "Formule sur les {{value}} ans de l'INE ({{period}})",
+        "ruleHeld": "Projection de {{year}}, maintenue",
+        "confirmBy": "La portaria de {{year}} est attendue en décembre {{published}}.",
+        "pensionLink": "Estimez votre pension de retraite"
+      },
+      "errors": {
+        "required": "Saisissez votre date de naissance.",
+        "invalid": "Saisissez une date valide.",
+        "tooEarly": "Ce simulateur couvre les dates de naissance à partir du {{date}}. Les personnes nées avant ont atteint l'âge normal avant 2014.",
+        "future": "Saisissez une date de naissance qui n'est pas dans le futur.",
+        "summary": "Saisissez votre date de naissance pour voir la date."
+      },
+      "guide": {
+        "exampleTitle": "Exemple",
+        "example": "Naissance le {{birth}}. En {{previousYear}}, l'âge normal est de {{previousAge}}, que cette personne n'atteint que le {{previousDate}} : l'âge de {{previousYear}} ne s'applique donc jamais. En {{year}}, il est de {{age}} ({{act}}), atteint le {{date}}.",
+        "exampleEstimate": "Pour une naissance le {{estimateBirth}}, la date tombe en {{estimateYear}}, une année qu'aucune portaria n'a encore fixée. Le simulateur conserve l'âge projeté pour {{projectedYear}}, {{estimateAge}}, et affiche le {{estimateDate}} comme estimation.",
+        "figureBirth": "Date de naissance",
+        "methodTitle": "Comment la date est calculée",
+        "formulasLabel": "Formule",
+        "formula": {
+          "normalAge": "Âge normal l'année n",
+          "age2014": "âge en 2014 (66 ans)",
+          "months": "mois ajoutés",
+          "lifeExpectancy": "espérance de vie à 65 ans l'année n − 2"
+        },
+        "ageTerm": "Âge normal",
+        "ageBody": "L'âge à partir duquel le régime général de la Sécurité sociale portugaise verse la pension de vieillesse sans pénalité. Il était de 66 ans en 2014 et 2015 et suit depuis l'espérance de vie à 65 ans (Decreto-Lei n.º 187/2007, art. 20.º) : pour chaque année d'espérance de vie gagnée depuis 2012 ({{base}} ans), il augmente de 8 mois, les deux tiers du gain, arrondis au mois le plus proche.",
+        "yearTerm": "L'année qui compte",
+        "yearBody": "L'âge applicable est celui en vigueur l'année où la pension commence (art. 21.º). La date est donc le premier jour où vous avez au moins l'âge de cette année. Comme l'âge a baissé en 2023, une personne née le {{januaryBirth}} avait déjà les {{januaryAge}} de 2023 le {{januaryDate}}.",
+        "birthdayTerm": "Naissances en fin de mois",
+        "birthdayBody": "Quand le mois où vous atteignez l'âge n'a pas le jour correspondant, comme le 29 février hors année bissextile ou le 31 dans un mois de 30 jours, la date est le dernier jour de ce mois (Código Civil portugais, art. 279.º).",
+        "estimateTerm": "Estimation",
+        "estimateBody": "Chaque âge est fixé par portaria deux ans à l'avance, une fois que l'INE publie l'espérance de vie provisoire à 65 ans. Le dernier âge publié est celui de {{lastYear}}. Pour {{projectedYear}}, le simulateur applique la formule aux {{value}} ans provisoires de l'INE pour {{period}}, ce qui donne {{projectedAge}}. Les années suivantes conservent cet âge ; en pratique, il suit l'espérance de vie, donc une date dans ces années n'est qu'indicative.",
+        "updateTerm": "Mise à jour annuelle",
+        "updateBody": "Chaque décembre, le gouvernement publie la portaria fixant l'âge de dans deux ans. Dès sa parution, son âge remplace ici l'estimation, et le chiffre suivant de l'INE décale l'estimation d'un an. La portaria de {{projectedYear}} est attendue en décembre {{publishYear}}.",
+        "scopeTerm": "Non couvert",
+        "scopeBody": "L'âge personnel, inférieur de 4 mois par année de cotisation au-delà de 40, mais jamais avant 60 ans ; la retraite anticipée et ses pénalités ; les fonctionnaires de la CGA et les régimes spéciaux. La date est celle où vous atteignez l'âge normal, pas une décision de la Sécurité sociale, qui exige aussi 15 ans de cotisations.",
+        "tableTitle": "Âge normal par année",
+        "tableYear": "Année",
+        "tableAge": "Âge normal",
+        "tableSource": "Fixé par",
+        "tableEstimate": "Estimation (INE, {{period}})",
+        "sourcesTitle": "Sources",
+        "sourceLaw": "Decreto-Lei n.º 187/2007, version consolidée : articles 20.º et 21.º (Diário da República)",
+        "sourceAmendment": "Decreto-Lei n.º 167-E/2013 : la formule de l'espérance de vie (Diário da República)",
+        "sourceIne": "INE : espérance de vie provisoire à 65 ans, {{period}}",
+        "sourceCivilCode": "Código Civil portugais, article 279.º (Diário da República)",
+        "reviewed": "Âges, chiffres et liens vérifiés le {{reviewed}} dans le Diário da República et sur le site de l'INE. Chaque portaria est liée dans le tableau ci-dessus."
+      }
+    },
     "sp500History": {
       "title": "Calculateur du rendement historique du S&P 500",
       "shortName": "S&P 500 historique",

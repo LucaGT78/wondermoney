@@ -104,6 +104,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolStatePension",
   },
   {
+    sources: ["toolStatePension", "toolPprComparison"],
+    destination: "toolRetirementDate",
+  },
+  {
     sources: ["toolCompoundInterest", "toolInvestmentReturn", "toolInvestorProfile"],
     destination: "toolSp500History",
   },

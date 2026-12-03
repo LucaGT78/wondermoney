@@ -5126,6 +5126,79 @@ self.__WM_TRANSLATIONS__.pt = {
         }
       }
     },
+    "retirementDate": {
+      "title": "Idade e data da reforma",
+      "shortName": "Idade da reforma",
+      "description": "Descobre em que dia atinges a idade normal da reforma em Portugal, a partir da tua data de nascimento.",
+      "pageTitle": "Idade da reforma em Portugal: calcula a tua data",
+      "pageDescription": "Indica a tua data de nascimento e vê quando atinges a idade normal de acesso à pensão de velhice, com a portaria que a fixa ou uma estimativa assinalada.",
+      "subtitle": "Indica a tua data de nascimento e vê o dia em que atinges a idade normal de acesso à pensão de velhice.",
+      "nextStepHeadline": "Planeia os anos até lá",
+      "nextStepDescription": "O WonderMoney junta as tuas contas, investimentos e património num só lugar, para veres a que distância estás do rendimento de que vais precisar quando deixares de trabalhar.",
+      "nextStepCta": "Começa a planear a reforma",
+      "fields": {
+        "birth": "Data de nascimento"
+      },
+      "status": {
+        "portaria": "Fixada por portaria",
+        "estimate": "Estimativa"
+      },
+      "result": {
+        "date": "Data normal da reforma",
+        "age": "Idade normal em {{year}}",
+        "remaining": "Tempo que falta",
+        "reached": "Já atingida",
+        "rule": "Fonte",
+        "ruleProjection": "Fórmula com os {{value}} anos do INE ({{period}})",
+        "ruleHeld": "Projeção de {{year}}, mantida",
+        "confirmBy": "A portaria de {{year}} sai em dezembro de {{published}}.",
+        "pensionLink": "Estima a tua pensão de reforma"
+      },
+      "errors": {
+        "required": "Indica a tua data de nascimento.",
+        "invalid": "Indica uma data válida.",
+        "tooEarly": "Este simulador cobre datas de nascimento a partir de {{date}}. Quem nasceu antes atingiu a idade normal antes de 2014.",
+        "future": "Indica uma data de nascimento que não seja no futuro.",
+        "summary": "Indica a tua data de nascimento para veres a data."
+      },
+      "guide": {
+        "exampleTitle": "Exemplo",
+        "example": "Nascimento a {{birth}}. Em {{previousYear}} a idade normal é {{previousAge}}, que esta pessoa só atinge a {{previousDate}}, por isso a idade de {{previousYear}} nunca se aplica. Em {{year}} é {{age}} ({{act}}), atingida a {{date}}.",
+        "exampleEstimate": "Para quem nasceu a {{estimateBirth}}, a data cai em {{estimateYear}}, um ano que nenhuma portaria fixou ainda. O simulador mantém a idade projetada para {{projectedYear}}, {{estimateAge}}, e mostra {{estimateDate}} como estimativa.",
+        "figureBirth": "Data de nascimento",
+        "methodTitle": "Como se calcula a data",
+        "formulasLabel": "Fórmula",
+        "formula": {
+          "normalAge": "Idade normal no ano n",
+          "age2014": "idade em 2014 (66 anos)",
+          "months": "meses a acrescer",
+          "lifeExpectancy": "esperança de vida aos 65 anos no ano n − 2"
+        },
+        "ageTerm": "Idade normal",
+        "ageBody": "A idade a partir da qual o regime geral da Segurança Social paga a pensão de velhice sem penalização. Foi de 66 anos em 2014 e 2015 e desde então acompanha a esperança de vida aos 65 anos (Decreto-Lei n.º 187/2007, art. 20.º): por cada ano de esperança de vida ganho desde 2012 ({{base}} anos), soma 8 meses, dois terços do ganho, arredondados ao mês mais próximo.",
+        "yearTerm": "O ano que conta",
+        "yearBody": "Aplica-se a idade em vigor no ano em que a pensão começa (art. 21.º). A data é, por isso, o primeiro dia em que tens pelo menos a idade desse ano. Como a idade desceu em 2023, quem nasceu a {{januaryBirth}} já tinha os {{januaryAge}} de 2023 a {{januaryDate}}.",
+        "birthdayTerm": "Nascimentos no fim do mês",
+        "birthdayBody": "Quando o mês em que atinges a idade não tem o dia correspondente, como 29 de fevereiro num ano que não é bissexto ou o dia 31 num mês de 30 dias, a data é o último dia desse mês (Código Civil, art. 279.º).",
+        "estimateTerm": "Estimativa",
+        "estimateBody": "Cada idade é fixada por portaria com dois anos de antecedência, depois de o INE publicar a esperança de vida aos 65 anos provisória. A última idade publicada é a de {{lastYear}}. Para {{projectedYear}}, o simulador aplica a fórmula aos {{value}} anos provisórios do INE para {{period}}, o que dá {{projectedAge}}. Os anos seguintes mantêm essa idade; na prática, ela acompanha a esperança de vida, por isso uma data nesses anos é apenas indicativa.",
+        "updateTerm": "Atualização anual",
+        "updateBody": "Todos os anos, em dezembro, o Governo publica a portaria com a idade de daqui a dois anos. Quando sai, a sua idade substitui aqui a estimativa, e o valor seguinte do INE faz avançar a estimativa um ano. A portaria de {{projectedYear}} sai em dezembro de {{publishYear}}.",
+        "scopeTerm": "Fora do cálculo",
+        "scopeBody": "A idade pessoal, 4 meses mais baixa por cada ano de descontos além dos 40, mas nunca antes dos 60; a reforma antecipada e as suas penalizações; os funcionários públicos da CGA e os regimes especiais. A data é aquela em que atinges a idade normal, não uma decisão da Segurança Social, que exige também 15 anos de descontos.",
+        "tableTitle": "Idade normal por ano",
+        "tableYear": "Ano",
+        "tableAge": "Idade normal",
+        "tableSource": "Fixada por",
+        "tableEstimate": "Estimativa (INE, {{period}})",
+        "sourcesTitle": "Fontes",
+        "sourceLaw": "Decreto-Lei n.º 187/2007, consolidado: artigos 20.º e 21.º (Diário da República)",
+        "sourceAmendment": "Decreto-Lei n.º 167-E/2013: a fórmula da esperança de vida (Diário da República)",
+        "sourceIne": "INE: esperança de vida aos 65 anos provisória, {{period}}",
+        "sourceCivilCode": "Código Civil, artigo 279.º (Diário da República)",
+        "reviewed": "Idades, valores e ligações verificados a {{reviewed}} no Diário da República e no site do INE. Cada portaria está ligada na tabela acima."
+      }
+    },
     "sp500History": {
       "title": "Simulador de rentabilidade histórica do S&P 500",
       "shortName": "S&P 500 histórico",
