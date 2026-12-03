@@ -5,7 +5,6 @@ vi.mock('../enable-banking-credential.service', () => ({ enableBankingCredential
 vi.mock('../enable-banking-client.service', () => ({ createEnableBankingClient: vi.fn() }));
 
 import type { EnableBankingConnection } from '@entity/EnableBankingConnection';
-import { syncedTransactionDate } from '@service/bank-sync/synced-transaction-date';
 
 import type { EnableBankingClient } from '../enable-banking-client.service';
 import { createEnableBankingSyncAdapter } from '../enable-banking-sync-adapter';
@@ -334,20 +333,15 @@ describe('createEnableBankingSyncAdapter', () => {
         return { booked: transactions?.booked ?? [], pending: transactions?.pending ?? [] };
       }
 
-      it('dates every row by the day of the card operation, not the day the bank booked it', async () => {
+      // The sync dates a card row by `transaction_date`, and an id-less row's identity is hashed from
+      // the booking and value dates, so all three must arrive as sent, on booked rows as on pending ones.
+      it('passes every date through as sent, booked or pending', async () => {
         const { booked, pending } = await cardRows();
 
-        const stored = [...booked, ...pending].map((row) => syncedTransactionDate(row, { card: true }).toISOString().slice(0, 10));
-
-        expect(stored).toEqual(['2026-11-03', '2026-11-12', '2026-11-27']);
-      });
-
-      it('passes the booking and value dates through unchanged, since an id-less row\'s identity is built from them', async () => {
-        const { booked } = await cardRows();
-
-        expect(booked.map((row) => [row.bookingDate, row.valueDate, row.transactionDate])).toEqual([
+        expect([...booked, ...pending].map((row) => [row.bookingDate, row.valueDate, row.transactionDate])).toEqual([
           ['2026-11-28', '2026-12-10', '2026-11-03'],
           ['2026-11-28', undefined, '2026-11-12'],
+          [undefined, undefined, '2026-11-27'],
         ]);
       });
     });

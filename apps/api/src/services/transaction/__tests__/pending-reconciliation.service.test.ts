@@ -50,6 +50,39 @@ describe('planPromotions', () => {
     ]);
   });
 
+  describe('a booked row with a fallback date (a card row whose pending was stored under its booking date)', () => {
+    const purchase = new Date('2026-07-06T00:00:00.000Z');
+    const bookedOn = new Date('2026-07-15T00:00:00.000Z');
+
+    it('promotes the pending its fallback date matches when its own date matches none', () => {
+      const plan = planPromotions(
+        [{ ...booked({ settlementAmount: -20, transactionDate: purchase }), fallbackTransactionDate: bookedOn }],
+        [pending({ settlementAmount: -20, transactionDate: bookedOn, transactionKey: 7 })],
+      );
+      expect(plan).toEqual([{ amountDifference: 0, bookedIndex: 0, matchPass: 'exact', pendingKey: 7 }]);
+    });
+
+    it('promotes nothing without the fallback date', () => {
+      expect(planPromotions([booked({ settlementAmount: -20, transactionDate: purchase })], [pending({ settlementAmount: -20, transactionDate: bookedOn, transactionKey: 7 })])).toEqual([]);
+    });
+
+    it('never takes a pending another booked row matched on its own date', () => {
+      const plan = planPromotions(
+        [{ ...booked({ settlementAmount: -20, transactionDate: purchase }), fallbackTransactionDate: bookedOn }, booked({ settlementAmount: -20, transactionDate: bookedOn })],
+        [pending({ settlementAmount: -20, transactionDate: bookedOn, transactionKey: 7 })],
+      );
+      expect(plan).toEqual([{ amountDifference: 0, bookedIndex: 1, matchPass: 'exact', pendingKey: 7 }]);
+    });
+
+    it('leaves a row its own date already matched as it is', () => {
+      const plan = planPromotions(
+        [{ ...booked({ settlementAmount: -20, transactionDate: purchase }), fallbackTransactionDate: bookedOn }],
+        [pending({ settlementAmount: -20, transactionDate: purchase, transactionKey: 7 }), pending({ settlementAmount: -20, transactionDate: bookedOn, transactionKey: 8 })],
+      );
+      expect(plan).toEqual([{ amountDifference: 0, bookedIndex: 0, matchPass: 'exact', pendingKey: 7 }]);
+    });
+  });
+
   it('plans a loose promotion when the amount changed but the merchant normalises the same', () => {
     const plan = planPromotions(
       [booked({ counterparty: 'Cafe Central', settlementAmount: -22 })],

@@ -8,6 +8,7 @@ import { currencyFor, type Household, seedHousehold } from '@app/__tests__/__hel
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { Account } from '@entity/Account';
 import { AccountFinancialInstitutionProvider } from '@entity/AccountFinancialInstitution';
+import { AccountType } from '@entity/AccountType';
 import { BankConnection, BankConnectionStatus } from '@entity/BankConnection';
 import { SimplefinConnection } from '@entity/SimplefinConnection';
 import { Transaction } from '@entity/Transaction';
@@ -138,6 +139,28 @@ describe('SimpleFIN syncs through the provider interface', () => {
       ['simplefin:TRN-1002', 'BOOKED'],
       ['simplefin:TRN-1003-POSTED', 'BOOKED'],
     ]);
+  });
+
+  it('re-dates a card\'s rows by the purchase (transacted_at) once the account is a credit card, without storing them twice', async () => {
+    const household = await seedHousehold(db.em());
+    const connection = await linkSimplefin(household);
+    const set = accountSetV1();
+    const card = set.accounts[1] as { transactions: Record<string, unknown>[] };
+    card.transactions = [{ amount: '-310.00', description: 'Online Store', id: 'TRN-2001', posted: at('2026-11-05'), transacted_at: at('2026-11-01') }];
+    const server = () => fakeSimplefinServer({ accounts: () => set });
+    await sync(connection, providerFor(server()));
+    const [before] = await storedRows('ACT-CARD-1');
+    // Not yet a card: dated by `posted`, as every SimpleFIN row is.
+    expect(before?.transactionDate?.toISOString().slice(0, 10)).toBe('2026-11-05');
+
+    const em = db.em();
+    const creditCard = (await em.findOne(AccountType, { description: 'CREDIT_CARD' })) ?? em.create(AccountType, { description: 'CREDIT_CARD' }, { partial: true });
+    await em.flush();
+    await em.nativeUpdate(Account, { accountId: 'ACT-CARD-1' }, { accountTypeKey: creditCard });
+    await sync(connection, providerFor(server(), new Date('2026-11-12T09:00:00Z')), 5);
+
+    const rows = await storedRows('ACT-CARD-1');
+    expect(rows.map((row) => [row.transactionKey, row.nordigenInternalTransactionId, row.transactionDate?.toISOString().slice(0, 10)])).toEqual([[before?.transactionKey, 'simplefin:TRN-2001', '2026-11-01']]);
   });
 
   it('moves the connection to revoked on a 403 and fails the run as an ended consent', async () => {
