@@ -1,0 +1,30 @@
+/**
+ * The namespaces of the two-argument advisory locks, `pg_advisory_xact_lock(namespace, key)`.
+ *
+ * Every two-argument lock takes its namespace from here, and each value belongs to one lock. The
+ * second argument is an integer id from the owner's own table, so two locks on one namespace
+ * would make person 5's work wait for household 5's or account 5's. Add a new lock with the next
+ * free value; never reuse one.
+ *
+ * The values are not stored anywhere, so changing one needs no migration. During a rolling
+ * deploy, though, replicas on the old and the new value do not exclude each other until the
+ * old ones stop.
+ *
+ * One-argument locks live in a separate key space from these: `recurring-detection.service.ts`
+ * (a household's detection runs, key `tenantKey`) and the string keys locked through
+ * `hashtext(...)` (`migrate.ts`, the first-account sign-up gate, portfolio import parser specs).
+ */
+export const ADVISORY_LOCK_NAMESPACE = {
+  /** `data-export.service.ts`: a person's export starts; key `appuserKey`. */
+  DATA_EXPORT_START: 650_065,
+  /** `rule-run.service.ts`: a household's rule-run starts; key `tenantKey`. */
+  RULE_RUN_START: 650_066,
+  /** `household-restore.ts`: restores into one household; key `tenantKey`. */
+  HOUSEHOLD_RESTORE: 650_067,
+  /** `data-restore.service.ts`: a person's restore starts; key `appuserKey`. */
+  DATA_RESTORE_START: 650_068,
+  /** `account-recalculation.service.ts`: an account's recalculation starts; key `accountKey`. */
+  ACCOUNT_RECALCULATION_START: 650_069,
+  /** `portfolio-transaction.service.ts`: sell checks and edits of one portfolio's trades; key `portfolioKey`. */
+  PORTFOLIO_TRADES: 650_070,
+} as const;

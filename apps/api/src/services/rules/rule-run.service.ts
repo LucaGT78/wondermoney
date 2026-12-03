@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { EntityManager } from '@mikro-orm/postgresql';
 
+import { ADVISORY_LOCK_NAMESPACE } from '@app/database/advisory-locks';
 import { HIDDEN_FILTER } from '@app/database/filters/tenant-filter';
 import { enqueueRuleApplyJob } from '@app/jobs/rule-apply.queue';
 import { BackgroundOperation, BackgroundOperationStatus } from '@entity/BackgroundOperation';
@@ -37,8 +38,6 @@ import type { EvaluableRule } from './rule-engine';
 
 const RULE_RUN_OPERATION = 'rule.apply';
 const BATCH_SIZE = 500;
-/** Advisory-lock namespace that serialises a household's run starts (any constant int4). */
-const START_LOCK_NAMESPACE = 650_066;
 
 export interface RuleRunScope {
   /** The member applying the rules. */
@@ -101,7 +100,7 @@ export async function startRuleRun(em: EntityManager, scope: RuleRunScope, deps:
 
   const correlationId = await em.transactional(async (tx) => {
     const connection = tx.getConnection();
-    await connection.execute('select pg_advisory_xact_lock(?, ?)', [START_LOCK_NAMESPACE, scope.tenantKey], 'all', tx.getTransactionContext());
+    await connection.execute('select pg_advisory_xact_lock(?, ?)', [ADVISORY_LOCK_NAMESPACE.RULE_RUN_START, scope.tenantKey], 'all', tx.getTransactionContext());
     const running = await connection.execute<{ correlation_id: string }[]>(
       `select correlation_id from background_operation
        where operation_type = ? and tenant_key = ? and status in ('queued', 'running') and deleted_at is null limit 1`,

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { EntityManager } from '@mikro-orm/postgresql';
 import * as Sentry from '@sentry/node';
 
+import { ADVISORY_LOCK_NAMESPACE } from '@app/database/advisory-locks';
 import { type DataRestoreMode, enqueueDataRestoreCleanupJob, enqueueDataRestoreJob } from '@app/jobs/data-restore.queue';
 import { enqueueFxReconvertJob } from '@app/jobs/fx-reconvert.queue';
 import { enqueuePortfolioSnapshotManualJob } from '@app/jobs/portfolio-snapshot.queue';
@@ -61,8 +62,6 @@ const HEARTBEAT_MS = 60 * 1000;
 const UPLOAD_URL_TTL_SECONDS = 15 * 60;
 /** How long the password is kept between validate and commit. */
 const PASSWORD_TTL_MS = 60 * 60 * 1000;
-/** Advisory-lock namespace that serialises a person's restore starts (any constant int4). */
-const START_LOCK_NAMESPACE = 650_066;
 const ZIP = 'application/zip';
 
 export interface DataRestoreAvailability {
@@ -182,7 +181,7 @@ export class DataRestoreService {
     let superseded: string[] = [];
     const correlationId = await this.em.transactional(async (tx) => {
       const connection = tx.getConnection();
-      await connection.execute('select pg_advisory_xact_lock(?, ?)', [START_LOCK_NAMESPACE, scope.appuserKey], 'all', tx.getTransactionContext());
+      await connection.execute('select pg_advisory_xact_lock(?, ?)', [ADVISORY_LOCK_NAMESPACE.DATA_RESTORE_START, scope.appuserKey], 'all', tx.getTransactionContext());
       const recent = await connection.execute<{ correlation_id: string; created_at: Date | string; phase: null | string; queued_at: Date | null | string; status: BackgroundOperationStatus }[]>(
         `select correlation_id, created_at, queued_at, status, progress->>'phase' as phase from background_operation
          where operation_type = ? and appuser_key = ? and deleted_at is null and created_at > ? order by created_at asc`,
