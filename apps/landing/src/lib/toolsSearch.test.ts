@@ -134,6 +134,9 @@ describe("tools hub search matching", () => {
 		expect(keysForQuery("pt", "ISV")[0]).toBe("isv");
 		expect(keysForQuery("pt", "importar carro")).toContain("isv");
 		expect(keysForQuery("en", "car import tax")).toContain("isv");
+		expect(keysForQuery("pt", "portagens")).toContain("tripCost");
+		expect(keysForQuery("en", "split fuel cost")[0]).toBe("tripCost");
+		expect(keysForQuery("de", "Maut")).toContain("tripCost");
 		expect(keysForQuery("en", "retirement age")).toContain("retirementDate");
 		expect(keysForQuery("de", "Renteneintrittsalter")).toContain("retirementDate");
 	});

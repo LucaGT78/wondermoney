@@ -6440,7 +6440,8 @@
         "yearly": "About twelve such months",
         "per100": "Cost per 100 km",
         "nothing": "With no distance driven there is no fuel cost.",
-        "budget": "{{amount}} a month is the fuel line of your transport budget. Add the other car costs next to it to see the whole picture."
+        "budget": "{{amount}} a month is the fuel line of your transport budget. Add the other car costs next to it to see the whole picture.",
+        "tripCostLink": "Split a trip's fuel and tolls per person"
       },
       "notes": {
         "assumptions": "Estimate: distance times consumption times price per litre. It assumes the same consumption on every trip and the same price all month. Not advice."
@@ -6601,6 +6602,114 @@
           "attribution": "Show or hide the attribution",
           "popupClose": "Close"
         }
+      }
+    },
+    "tripCost": {
+      "title": "Car trip cost calculator",
+      "shortName": "Trip cost",
+      "description": "Split a car trip's fuel or electricity and its tolls between the people in the car.",
+      "pageTitle": "Car trip cost calculator: fuel, tolls, per person",
+      "pageDescription": "What a car trip in Portugal costs each person: fuel at DGEG's average price or electricity at ERSE's, plus tolls, one way or return.",
+      "subtitle": "Enter the distance, the car and the tolls to see what the trip costs each person in the car.",
+      "nextStepHeadline": "Put your trips in your budget",
+      "nextStepDescription": "Trips add up. Add fuel and tolls to a WonderMoney budget with your other transport costs and see what is left each month.",
+      "nextStepCta": "Budget your transport costs",
+      "energies": {
+        "diesel": "Diesel",
+        "gasoline95": "Petrol 95",
+        "lpg": "LPG",
+        "electric": "Electric"
+      },
+      "fields": {
+        "energy": "Fuel type",
+        "direction": "Trip",
+        "oneWay": "One way",
+        "return": "Return",
+        "distance": "Distance one way",
+        "consumption": "Consumption",
+        "consumptionPresets": "Consumption presets",
+        "priceLitre": "Price per litre",
+        "priceKwh": "Price per kWh",
+        "resetPrice": {
+          "dgeg": "Use DGEG's average ({{price}})",
+          "erse": "Use ERSE's regulated price ({{price}})"
+        },
+        "tolls": "Tolls for the whole trip",
+        "travellers": "Travellers, driver included",
+        "travellersPresets": "Number of travellers"
+      },
+      "tollCalculators": {
+        "viaVerde": "Via Verde toll calculator",
+        "ip": "IP toll calculator"
+      },
+      "errors": {
+        "required": "Enter a valid number.",
+        "negative": "This cannot be negative.",
+        "tooLarge": "Enter {{max}} or less.",
+        "zero": "Enter a value above zero.",
+        "notWhole": "Enter a whole number of people.",
+        "summary": "Check the highlighted fields to see the cost."
+      },
+      "result": {
+        "perPerson": "Cost per person",
+        "split": "Split",
+        "total": "Trip total",
+        "fuelCost": "Fuel",
+        "electricityCost": "Electricity",
+        "tolls": "Tolls",
+        "distance": "Distance driven",
+        "fuelUsed": "Fuel used",
+        "electricityUsed": "Electricity used",
+        "fuelPricesLink": "See today's fuel prices and the cheapest stations"
+      },
+      "notes": {
+        "price": {
+          "dgeg": "Price: DGEG's national average on {{date}}.",
+          "erse": "Price: ERSE's regulated tariff from {{date}}, with IEC and VAT."
+        },
+        "ownPrice": "Price: the one you entered."
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "{{travellers}} people drive {{distance}} each way and back in a diesel car that uses {{consumption}}, at DGEG's average of {{price}} on {{asOf}}. The tolls for the whole trip, both ways, come to {{tolls}}.",
+        "exampleSplit": "{{total}} does not split into equal cents between {{travellers}} people, so the shares are {{split}}, which add up to {{total}} exactly.",
+        "exampleEven": "{{total}} splits evenly: each of the {{travellers}} pays {{perPerson}}.",
+        "exampleOneWay": "With One way, the fuel halves to {{oneWayFuel}} but the tolls stay at {{tolls}}: the calculator takes the tolls as you enter them, for the whole trip, so enter only those of the way you drive.",
+        "methodTitle": "How the cost is worked out",
+        "formulasLabel": "Formulas",
+        "formula": {
+          "used": "fuel or electricity used",
+          "distance": "distance driven",
+          "consumption": "consumption",
+          "cost": "fuel or electricity cost",
+          "price": "price",
+          "total": "trip total",
+          "tolls": "tolls",
+          "perPerson": "cost per person",
+          "travellers": "travellers"
+        },
+        "distanceTerm": "Distance driven",
+        "distanceBody": "The one-way distance you enter, twice with Return. Take it from a route planner; the fuel cost follows it in proportion.",
+        "fuelPriceTerm": "Fuel price",
+        "fuelPriceBody": "The price starts at DGEG's national average for the fuel, {{price}} for diesel on {{asOf}}: the daily average of mainland Portugal, weighted by the quantities sold and including station discounts. Change it to what you pay at the pump. The consumption presets are round figures to start from, not any model's data; your car's trip computer gives a closer one.",
+        "electricPriceTerm": "Electricity price",
+        "electricPriceBody": "For an electric car the units switch to kWh, and the price starts at ERSE's regulated simple-rate energy price from {{erseFrom}}, {{energy}}, plus the electricity consumption tax (IEC) of {{iec}}, with {{vat}} VAT: {{electricPrice}}. That is charging at home on that tariff, where the kWh a car adds pay {{vat}} once the home's first {{reducedKwh}} kWh per {{reducedDays}} days have had the reduced {{reducedVat}}. A free-market or indexed tariff, or a public charger, costs something else: enter your price.",
+        "tollsTerm": "Tolls",
+        "tollsBody": "Enter the tolls of the whole trip, both ways if you come back. Return never doubles them, since the way back may take another road, or one without tolls. Via Verde's and Infraestruturas de Portugal's toll calculators give the amount for a route and a vehicle class; most cars are class 1.",
+        "splitTerm": "Cost per person",
+        "splitBody": "The trip total divided by the travellers, the driver included, rounded to the cent. Each share is in whole cents: everyone pays the total divided by the travellers, rounded down to the cent, and the cents left over go one each to the first travellers. The shares then add up to the total exactly and differ by a cent at most.",
+        "scopeTerm": "Not included",
+        "scopeBody": "Wear and maintenance, parking, ferries, charging session or charging card fees, and any toll you do not enter: the calculator does not work tolls out for a route. The price stays the same for the whole trip.",
+        "sourcesTitle": "Sources",
+        "sourceDgeg": "DGEG: daily average price of road fuels (mainland Portugal)",
+        "sourceErse": "ERSE, Diretiva n.º 4/2026: regulated electricity prices from {{erseFrom}}",
+        "sourceErseCharges": "ERSE: price simulator manual, with the IEC and the bill's other charges",
+        "sourceErseVat": "ERSE: how VAT applies to the electricity bill",
+        "sourceTolls": {
+          "viaVerde": "Via Verde: toll calculator",
+          "ip": "Infraestruturas de Portugal: toll calculator"
+        },
+        "reviewed": "Fuel prices: DGEG's figure of {{asOf}}. Electricity prices in force from {{erseFrom}}, checked on {{erseChecked}}. Toll calculator links checked on {{tollsChecked}}."
       }
     },
     "goldPrice": {

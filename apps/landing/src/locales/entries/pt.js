@@ -6442,7 +6442,8 @@ self.__WM_TRANSLATIONS__.pt = {
         "yearly": "Cerca de doze meses assim",
         "per100": "Custo por 100 km",
         "nothing": "Sem distância percorrida, não há custo de combustível.",
-        "budget": "{{amount}} por mês é a linha do combustível no teu orçamento de transportes. Junta ao lado os outros custos do carro para ver o quadro todo."
+        "budget": "{{amount}} por mês é a linha do combustível no teu orçamento de transportes. Junta ao lado os outros custos do carro para ver o quadro todo.",
+        "tripCostLink": "Dividir o combustível e as portagens de uma viagem por pessoa"
       },
       "notes": {
         "assumptions": "Estimativa: distância vezes consumo vezes preço por litro. Assume o mesmo consumo em todas as viagens e o mesmo preço durante o mês. Não é aconselhamento."
@@ -6603,6 +6604,114 @@ self.__WM_TRANSLATIONS__.pt = {
           "attribution": "Mostrar ou esconder as atribuições",
           "popupClose": "Fechar"
         }
+      }
+    },
+    "tripCost": {
+      "title": "Calculadora do custo de uma viagem de carro",
+      "shortName": "Custo da viagem",
+      "description": "Divide o combustível ou a eletricidade e as portagens de uma viagem de carro por quem vai no carro.",
+      "pageTitle": "Custo de uma viagem de carro: combustível e portagens",
+      "pageDescription": "Quanto custa a cada pessoa uma viagem de carro: combustível ao preço médio da DGEG ou eletricidade ao da ERSE, mais portagens, só ida ou ida e volta.",
+      "subtitle": "Indica a distância, o carro e as portagens para veres quanto custa a viagem a cada pessoa no carro.",
+      "nextStepHeadline": "Põe as viagens no teu orçamento",
+      "nextStepDescription": "As viagens somam-se. Junta o combustível e as portagens a um orçamento no WonderMoney, com os outros custos de transporte, e vê o que sobra em cada mês.",
+      "nextStepCta": "Orçamentar os custos de transporte",
+      "energies": {
+        "diesel": "Gasóleo",
+        "gasoline95": "Gasolina 95",
+        "lpg": "GPL",
+        "electric": "Elétrico"
+      },
+      "fields": {
+        "energy": "Combustível",
+        "direction": "Viagem",
+        "oneWay": "Só ida",
+        "return": "Ida e volta",
+        "distance": "Distância só de ida",
+        "consumption": "Consumo",
+        "consumptionPresets": "Consumos sugeridos",
+        "priceLitre": "Preço por litro",
+        "priceKwh": "Preço por kWh",
+        "resetPrice": {
+          "dgeg": "Usar a média da DGEG ({{price}})",
+          "erse": "Usar o preço regulado da ERSE ({{price}})"
+        },
+        "tolls": "Portagens da viagem toda",
+        "travellers": "Pessoas, condutor incluído",
+        "travellersPresets": "Número de pessoas"
+      },
+      "tollCalculators": {
+        "viaVerde": "Calculador de portagens da Via Verde",
+        "ip": "Calculador de portagens da IP"
+      },
+      "errors": {
+        "required": "Indica um número válido.",
+        "negative": "Não pode ser negativo.",
+        "tooLarge": "Indica {{max}} ou menos.",
+        "zero": "Indica um valor superior a zero.",
+        "notWhole": "Indica um número inteiro de pessoas.",
+        "summary": "Verifica os campos assinalados para ver o custo."
+      },
+      "result": {
+        "perPerson": "Custo por pessoa",
+        "split": "Divisão",
+        "total": "Total da viagem",
+        "fuelCost": "Combustível",
+        "electricityCost": "Eletricidade",
+        "tolls": "Portagens",
+        "distance": "Distância percorrida",
+        "fuelUsed": "Combustível gasto",
+        "electricityUsed": "Eletricidade gasta",
+        "fuelPricesLink": "Ver os preços dos combustíveis hoje e os postos mais baratos"
+      },
+      "notes": {
+        "price": {
+          "dgeg": "Preço: média nacional da DGEG a {{date}}.",
+          "erse": "Preço: tarifa regulada da ERSE desde {{date}}, com IEC e IVA."
+        },
+        "ownPrice": "Preço: o que indicaste."
+      },
+      "guide": {
+        "exampleTitle": "Exemplo",
+        "example": "{{travellers}} pessoas fazem {{distance}} para cada lado, ida e volta, num carro a gasóleo que gasta {{consumption}}, à média da DGEG de {{price}} a {{asOf}}. As portagens da viagem toda, nos dois sentidos, somam {{tolls}}.",
+        "exampleSplit": "{{total}} não se divide em cêntimos iguais por {{travellers}} pessoas, por isso as partes são {{split}}, que somam exatamente {{total}}.",
+        "exampleEven": "{{total}} divide-se por igual: cada uma das {{travellers}} pessoas paga {{perPerson}}.",
+        "exampleOneWay": "Com Só ida, o combustível desce para metade, {{oneWayFuel}}, mas as portagens ficam em {{tolls}}: a calculadora usa as portagens tal como as indicas, para a viagem toda, por isso indica só as do sentido que fazes.",
+        "methodTitle": "Como se calcula o custo",
+        "formulasLabel": "Fórmulas",
+        "formula": {
+          "used": "combustível ou eletricidade gastos",
+          "distance": "distância percorrida",
+          "consumption": "consumo",
+          "cost": "custo do combustível ou da eletricidade",
+          "price": "preço",
+          "total": "total da viagem",
+          "tolls": "portagens",
+          "perPerson": "custo por pessoa",
+          "travellers": "pessoas"
+        },
+        "distanceTerm": "Distância percorrida",
+        "distanceBody": "A distância só de ida que indicas, a dobrar com Ida e volta. Tira-a de um planeador de rotas; o custo do combustível acompanha-a na mesma proporção.",
+        "fuelPriceTerm": "Preço do combustível",
+        "fuelPriceBody": "O preço começa na média nacional da DGEG para o combustível, {{price}} para o gasóleo a {{asOf}}: a média diária de Portugal continental, ponderada pelas quantidades vendidas e com os descontos dos postos. Muda-o para o que pagas na bomba. Os consumos sugeridos são valores redondos para começar, não dados de nenhum modelo; o computador de bordo do teu carro dá um mais próximo.",
+        "electricPriceTerm": "Preço da eletricidade",
+        "electricPriceBody": "Num carro elétrico as unidades passam a kWh e o preço começa no preço da energia da tarifa regulada simples da ERSE desde {{erseFrom}}, {{energy}}, mais o imposto especial de consumo de eletricidade (IEC) de {{iec}}, com IVA a {{vat}}: {{electricPrice}}. É o custo de carregar em casa nessa tarifa, onde os kWh que o carro acrescenta pagam {{vat}} depois de os primeiros {{reducedKwh}} kWh por {{reducedDays}} dias da casa terem pago a taxa reduzida de {{reducedVat}}. Uma tarifa do mercado livre ou indexada, ou um posto público, custa outra coisa: indica o teu preço.",
+        "tollsTerm": "Portagens",
+        "tollsBody": "Indica as portagens da viagem toda, nos dois sentidos se voltas. Ida e volta nunca as duplica, porque o regresso pode ser por outra estrada, ou por uma sem portagens. Os calculadores de portagens da Via Verde e da Infraestruturas de Portugal dão o valor de um percurso para uma classe de veículo; a maioria dos carros é classe 1.",
+        "splitTerm": "Custo por pessoa",
+        "splitBody": "O total da viagem a dividir pelas pessoas, condutor incluído, arredondado ao cêntimo. Cada parte é em cêntimos inteiros: todos pagam o total a dividir pelas pessoas, arredondado ao cêntimo para baixo, e os cêntimos que sobram vão um a um para as primeiras pessoas. Assim as partes somam exatamente o total e diferem no máximo um cêntimo.",
+        "scopeTerm": "Fora das contas",
+        "scopeBody": "Desgaste e manutenção, estacionamento, travessias de barco, taxas de carregamento ou de cartão de carregamento, e portagens que não indiques: a calculadora não calcula as portagens de um percurso. O preço fica igual durante a viagem toda.",
+        "sourcesTitle": "Fontes",
+        "sourceDgeg": "DGEG: preço médio diário dos combustíveis rodoviários (Portugal continental)",
+        "sourceErse": "ERSE, Diretiva n.º 4/2026: preços regulados da eletricidade desde {{erseFrom}}",
+        "sourceErseCharges": "ERSE: manual do simulador de preços, com o IEC e as outras parcelas da fatura",
+        "sourceErseVat": "ERSE: aplicação do IVA na fatura de eletricidade",
+        "sourceTolls": {
+          "viaVerde": "Via Verde: calculador de portagens",
+          "ip": "Infraestruturas de Portugal: calculador de portagens"
+        },
+        "reviewed": "Preços dos combustíveis: valor da DGEG de {{asOf}}. Preços da eletricidade em vigor desde {{erseFrom}}, verificados a {{erseChecked}}. Ligações aos calculadores de portagens verificadas a {{tollsChecked}}."
       }
     },
     "goldPrice": {

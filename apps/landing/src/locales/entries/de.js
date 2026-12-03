@@ -6442,7 +6442,8 @@ self.__WM_TRANSLATIONS__.de = {
         "yearly": "Hochgerechnet auf zwölf Monate",
         "per100": "Kosten pro 100 km",
         "nothing": "Ohne gefahrene Strecke fallen keine Tankkosten an.",
-        "budget": "{{amount}} im Monat ist der Spritposten Ihres Verkehrsbudgets. Stellen Sie die übrigen Autokosten daneben, um das ganze Bild zu sehen."
+        "budget": "{{amount}} im Monat ist der Spritposten Ihres Verkehrsbudgets. Stellen Sie die übrigen Autokosten daneben, um das ganze Bild zu sehen.",
+        "tripCostLink": "Kraftstoff und Maut einer Fahrt pro Person aufteilen"
       },
       "notes": {
         "assumptions": "Schätzung: Strecke mal Verbrauch mal Literpreis. Sie nimmt auf jeder Fahrt denselben Verbrauch und den ganzen Monat denselben Preis an. Keine Beratung."
@@ -6603,6 +6604,114 @@ self.__WM_TRANSLATIONS__.de = {
           "attribution": "Quellenangaben ein- oder ausblenden",
           "popupClose": "Schließen"
         }
+      }
+    },
+    "tripCost": {
+      "title": "Fahrtkostenrechner für Autofahrten",
+      "shortName": "Fahrtkosten",
+      "description": "Teilen Sie Kraftstoff oder Strom und die Maut einer Autofahrt unter den Mitfahrenden auf.",
+      "pageTitle": "Fahrtkosten mit dem Auto: Kraftstoff, Maut, pro Person",
+      "pageDescription": "Was eine Autofahrt in Portugal jede Person kostet: Kraftstoff zum DGEG-Durchschnittspreis oder Strom zum ERSE-Preis, plus Maut, einfach oder hin und zurück.",
+      "subtitle": "Geben Sie Strecke, Auto und Maut ein, um zu sehen, was die Fahrt jede Person im Auto kostet.",
+      "nextStepHeadline": "Nehmen Sie Ihre Fahrten ins Budget",
+      "nextStepDescription": "Fahrten summieren sich. Erfassen Sie Kraftstoff und Maut mit Ihren anderen Mobilitätskosten in einem WonderMoney-Budget und sehen Sie, was jeden Monat übrig bleibt.",
+      "nextStepCta": "Mobilitätskosten budgetieren",
+      "energies": {
+        "diesel": "Diesel",
+        "gasoline95": "Benzin 95",
+        "lpg": "Autogas",
+        "electric": "Elektro"
+      },
+      "fields": {
+        "energy": "Antrieb",
+        "direction": "Fahrt",
+        "oneWay": "Einfach",
+        "return": "Hin und zurück",
+        "distance": "Strecke einfach",
+        "consumption": "Verbrauch",
+        "consumptionPresets": "Vorgeschlagene Verbrauchswerte",
+        "priceLitre": "Preis pro Liter",
+        "priceKwh": "Preis pro kWh",
+        "resetPrice": {
+          "dgeg": "DGEG-Durchschnitt verwenden ({{price}})",
+          "erse": "Regulierten ERSE-Preis verwenden ({{price}})"
+        },
+        "tolls": "Maut für die ganze Fahrt",
+        "travellers": "Personen, Fahrer eingeschlossen",
+        "travellersPresets": "Anzahl der Personen"
+      },
+      "tollCalculators": {
+        "viaVerde": "Mautrechner von Via Verde",
+        "ip": "Mautrechner von IP"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "negative": "Das darf nicht negativ sein.",
+        "tooLarge": "Geben Sie {{max}} oder weniger ein.",
+        "zero": "Geben Sie einen Wert über null ein.",
+        "notWhole": "Geben Sie eine ganze Zahl an Personen ein.",
+        "summary": "Prüfen Sie die markierten Felder, um die Kosten zu sehen."
+      },
+      "result": {
+        "perPerson": "Kosten pro Person",
+        "split": "Aufteilung",
+        "total": "Kosten der Fahrt",
+        "fuelCost": "Kraftstoff",
+        "electricityCost": "Strom",
+        "tolls": "Maut",
+        "distance": "Gefahrene Strecke",
+        "fuelUsed": "Kraftstoffverbrauch",
+        "electricityUsed": "Stromverbrauch",
+        "fuelPricesLink": "Aktuelle Kraftstoffpreise und die günstigsten Tankstellen ansehen"
+      },
+      "notes": {
+        "price": {
+          "dgeg": "Preis: landesweiter DGEG-Durchschnitt vom {{date}}.",
+          "erse": "Preis: regulierter ERSE-Tarif seit dem {{date}}, mit IEC und Mehrwertsteuer."
+        },
+        "ownPrice": "Preis: Ihr eingegebener Wert."
+      },
+      "guide": {
+        "exampleTitle": "Beispiel",
+        "example": "{{travellers}} Personen fahren {{distance}} hin und ebenso viel zurück, in einem Dieselauto mit {{consumption}}, zum DGEG-Durchschnitt von {{price}} vom {{asOf}}. Die Maut für die ganze Fahrt, in beide Richtungen, beträgt {{tolls}}.",
+        "exampleSplit": "{{total}} lässt sich nicht in gleiche Cent-Beträge für {{travellers}} Personen teilen, daher sind die Anteile {{split}}, die zusammen genau {{total}} ergeben.",
+        "exampleEven": "{{total}} lässt sich gleich aufteilen: Jede der {{travellers}} Personen zahlt {{perPerson}}.",
+        "exampleOneWay": "Mit Einfach halbiert sich der Kraftstoff auf {{oneWayFuel}}, die Maut bleibt aber bei {{tolls}}: Der Rechner übernimmt die Maut so, wie Sie sie eingeben, für die ganze Fahrt. Geben Sie also nur die Maut der Richtung ein, die Sie fahren.",
+        "methodTitle": "So werden die Kosten berechnet",
+        "formulasLabel": "Formeln",
+        "formula": {
+          "used": "verbrauchter Kraftstoff oder Strom",
+          "distance": "gefahrene Strecke",
+          "consumption": "Verbrauch",
+          "cost": "Kosten für Kraftstoff oder Strom",
+          "price": "Preis",
+          "total": "Kosten der Fahrt",
+          "tolls": "Maut",
+          "perPerson": "Kosten pro Person",
+          "travellers": "Personen"
+        },
+        "distanceTerm": "Gefahrene Strecke",
+        "distanceBody": "Die einfache Strecke, die Sie eingeben, bei Hin und zurück doppelt. Nehmen Sie sie aus einem Routenplaner; die Kraftstoffkosten folgen ihr im gleichen Verhältnis.",
+        "fuelPriceTerm": "Kraftstoffpreis",
+        "fuelPriceBody": "Der Preis beginnt beim landesweiten DGEG-Durchschnitt für den Kraftstoff, {{price}} für Diesel am {{asOf}}: der Tagesdurchschnitt für das portugiesische Festland, gewichtet nach verkauften Mengen und einschließlich der Rabatte der Tankstellen. Ändern Sie ihn auf das, was Sie an der Zapfsäule zahlen. Die vorgeschlagenen Verbrauchswerte sind runde Zahlen zum Start, keine Daten eines Modells; der Bordcomputer Ihres Autos liefert einen genaueren Wert.",
+        "electricPriceTerm": "Strompreis",
+        "electricPriceBody": "Bei einem Elektroauto wechseln die Einheiten zu kWh, und der Preis beginnt beim Energiepreis des regulierten ERSE-Einheitstarifs seit dem {{erseFrom}}, {{energy}}, plus der Stromverbrauchsteuer (IEC) von {{iec}}, mit {{vat}} Mehrwertsteuer: {{electricPrice}}. Das entspricht dem Laden zu Hause in diesem Tarif, wo die kWh des Autos {{vat}} zahlen, sobald die ersten {{reducedKwh}} kWh pro {{reducedDays}} Tage des Haushalts den ermäßigten Satz von {{reducedVat}} hatten. Ein Tarif des freien Markts, ein indexierter Tarif oder eine öffentliche Ladesäule kostet etwas anderes: Geben Sie Ihren Preis ein.",
+        "tollsTerm": "Maut",
+        "tollsBody": "Geben Sie die Maut der ganzen Fahrt ein, in beide Richtungen, wenn Sie zurückfahren. Hin und zurück verdoppelt sie nie, da die Rückfahrt über eine andere Straße führen kann oder über eine ohne Maut. Die Mautrechner von Via Verde und Infraestruturas de Portugal nennen den Betrag für eine Strecke und eine Fahrzeugklasse; die meisten Autos sind Klasse 1.",
+        "splitTerm": "Kosten pro Person",
+        "splitBody": "Die Kosten der Fahrt geteilt durch die Personen, Fahrer eingeschlossen, auf den Cent gerundet. Jeder Anteil ist in ganzen Cent: Alle zahlen die Kosten geteilt durch die Personen, auf den Cent abgerundet, und die übrigen Cent gehen einzeln an die ersten Personen. So ergeben die Anteile genau die Gesamtkosten und unterscheiden sich um höchstens einen Cent.",
+        "scopeTerm": "Nicht enthalten",
+        "scopeBody": "Verschleiß und Wartung, Parken, Fähren, Gebühren für einen Ladevorgang oder eine Ladekarte und Maut, die Sie nicht eingeben: Der Rechner ermittelt keine Maut für eine Strecke. Der Preis bleibt während der ganzen Fahrt gleich.",
+        "sourcesTitle": "Quellen",
+        "sourceDgeg": "DGEG: täglicher Durchschnittspreis der Kraftstoffe (portugiesisches Festland)",
+        "sourceErse": "ERSE, Diretiva n.º 4/2026: regulierte Strompreise seit dem {{erseFrom}}",
+        "sourceErseCharges": "ERSE: Handbuch des Preissimulators, mit der IEC und den übrigen Posten der Rechnung",
+        "sourceErseVat": "ERSE: Anwendung der Mehrwertsteuer auf die Stromrechnung",
+        "sourceTolls": {
+          "viaVerde": "Via Verde: Mautrechner",
+          "ip": "Infraestruturas de Portugal: Mautrechner"
+        },
+        "reviewed": "Kraftstoffpreise: DGEG-Wert vom {{asOf}}. Strompreise gültig seit dem {{erseFrom}}, geprüft am {{erseChecked}}. Links zu den Mautrechnern geprüft am {{tollsChecked}}."
       }
     },
     "bankAccountsShared": {

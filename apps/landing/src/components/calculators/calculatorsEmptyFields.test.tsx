@@ -23,6 +23,7 @@ import Porta65CalculatorComp from "./Porta65CalculatorComp";
 import SavingsGoalCalculatorComp from "./SavingsGoalCalculatorComp";
 import SavingsRateCalculatorComp from "./SavingsRateCalculatorComp";
 import TermDepositCalculatorComp from "./TermDepositCalculatorComp";
+import TripCostCalculatorComp from "./TripCostCalculatorComp";
 import BabyBudgetPlanner from "./BabyBudgetPlanner";
 import FreelancerBudgetPlanner from "./FreelancerBudgetPlanner";
 import { ReactTranslationsProvider } from "@/lib/reactTranslations";
@@ -66,6 +67,7 @@ const CALCULATORS: Array<[string, ComponentType<{ locale: Lang }>, FieldFilter?]
   ["savings goal", SavingsGoalCalculatorComp],
   ["savings rate", SavingsRateCalculatorComp],
   ["term deposit", TermDepositCalculatorComp],
+  ["trip cost", TripCostCalculatorComp],
 ];
 
 beforeAll(() => {
@@ -568,4 +570,26 @@ describe("rate revision calculator", () => {
       expect((button as HTMLButtonElement).disabled).toBe(true);
     }
   });
+});
+
+describe("trip cost calculator", () => {
+  it("counts empty tolls as none", async () => {
+    const user = userEvent.setup();
+    render(<TripCostCalculatorComp locale="en" />);
+    await user.clear(screen.getByLabelText("Tolls for the whole trip"));
+    expect(document.getElementById("trip-tolls-total")?.textContent).toBe("€0.00");
+    expect(document.getElementById("trip-per-person")).toBeTruthy();
+  });
+
+  it.each(["Distance one way", "Consumption", "Price per litre", "Travellers, driver included"])(
+    "asks for a value instead of a result while %s is empty",
+    async (label) => {
+      const user = userEvent.setup();
+      render(<TripCostCalculatorComp locale="en" />);
+      await user.clear(screen.getByLabelText(label));
+      expect(document.getElementById("trip-per-person")).toBeNull();
+      expect(screen.getByText("Check the highlighted fields to see the cost.")).toBeTruthy();
+      expectNoBrokenFigures();
+    },
+  );
 });

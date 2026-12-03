@@ -1,0 +1,60 @@
+---
+// Prerendered worked example, formulas, notes and sources for the trip cost tool, on the guide
+// building blocks (guideBlocks.ts). Every figure comes from the same calculation and dated prices
+// the calculator uses (tripCostGuide.ts).
+import ToolGuide from "./ToolGuide.astro";
+import GuideFigures from "./GuideFigures.astro";
+import GuideFormula from "./GuideFormula.astro";
+import GuideTermList from "./GuideTermList.astro";
+import { buildTripCostGuide } from "./tripCostGuide";
+import { ERSE_TARIFFS } from "@/lib/calculators/data/erseTariffs";
+import { FUEL_PRICES_SOURCE } from "@/lib/calculators/data/fuelPrices";
+import { TOLL_CALCULATORS } from "@/lib/calculators/fuelCost";
+import type { Lang } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
+
+interface Props {
+  locale: Lang;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const k = (key: string) => `tools.tripCost.guide.${key}`;
+const guide = buildTripCostGuide(locale);
+
+const sources = [
+  ["sourceDgeg", FUEL_PRICES_SOURCE.url],
+  ["sourceErse", ERSE_TARIFFS.sources.tariffs.url],
+  ["sourceErseCharges", ERSE_TARIFFS.sources.charges.url],
+  ["sourceErseVat", ERSE_TARIFFS.sources.vat.url],
+  ...TOLL_CALCULATORS.map((calculator) => [`sourceTolls.${calculator.key}`, calculator.url] as const),
+] as const;
+---
+
+<ToolGuide>
+  <section>
+    <h2>{t(k("exampleTitle"))}</h2>
+    <p>{t(k("example"), guide.values)}</p>
+    <GuideFigures items={guide.flow} operators={guide.operators} />
+    <p>{t(k(guide.even ? "exampleEven" : "exampleSplit"), guide.values)}</p>
+    <p>{t(k("exampleOneWay"), guide.values)}</p>
+  </section>
+
+  <section>
+    <h2>{t(k("methodTitle"))}</h2>
+    <GuideFormula lines={guide.formulas} label={t(k("formulasLabel"))} />
+    <GuideTermList items={guide.notes} />
+  </section>
+
+  <section>
+    <h2>{t(k("sourcesTitle"))}</h2>
+    <ul class="list-disc space-y-2 pl-6">
+      {sources.map(([key, href]) => (
+        <li>
+          <a href={href} rel="noopener">{t(k(key), guide.values)}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="text-base text-muted-foreground">{t(k("reviewed"), guide.values)}</p>
+  </section>
+</ToolGuide>

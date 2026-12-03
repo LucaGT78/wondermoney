@@ -750,6 +750,14 @@ const ROUTE_SLUGS = {
 		de: "kraftstoffpreise-portugal",
 		it: "prezzi-carburanti-portogallo",
 	},
+	toolTripCost: {
+		pt: "calculadora-custo-viagem-carro",
+		en: "car-trip-cost-calculator-portugal",
+		es: "calculadora-coste-viaje-coche-portugal",
+		fr: "calculateur-cout-trajet-voiture-portugal",
+		de: "fahrtkostenrechner-auto-portugal",
+		it: "calcolatore-costo-viaggio-auto-portogallo",
+	},
 	toolGoldPrice: {
 	
 		pt: "preco-do-ouro",
@@ -1091,6 +1099,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolElectricityIndex",
 	"toolElectricityTariffComparison",
 	"toolFuelPrices",
+	"toolTripCost",
 	"toolGoldPrice",
 	"toolFreeBankAccounts",
 	"toolRemuneratedAccounts",
@@ -1522,6 +1531,10 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	"toolfuelprices": "toolFuelPrices",
 	"fuel-prices": "toolFuelPrices",
 	"preco-dos-combustiveis": "toolFuelPrices",
+	"tooltripcost": "toolTripCost",
+	"trip-cost-calculator": "toolTripCost",
+	"trip-cost": "toolTripCost",
+	"custo-da-viagem": "toolTripCost",
 	"toolgoldprice": "toolGoldPrice",
 	"gold-price": "toolGoldPrice",
 	"preco-do-ouro": "toolGoldPrice",
