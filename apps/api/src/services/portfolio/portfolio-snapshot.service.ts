@@ -4,6 +4,7 @@ import { isAfter } from 'date-fns';
 
 import { FINANCIAL_TRANSACTION_TYPES } from '@app/constants/financial-transaction-types';
 import { PortfolioCostBasisMethod } from '@app/constants/portfolio-cost-basis';
+import { ADVISORY_LOCK_NAMESPACE } from '@app/database/advisory-locks';
 import { DI } from '@app/database/di';
 import { anyOf, toDate as parseDatabaseDate, sqlQuery } from '@app/database/sql';
 import { Appuser } from '@entity/Appuser';
@@ -26,13 +27,27 @@ class PortfolioSnapshotService {
    * Rebuilds a portfolio's daily snapshots from `fromDate` (default: its first trade) to `toDate`
    * (default: today). `em` defaults to the request's; code that runs outside one (a seeder under
    * the MikroORM CLI, which sets no `DI.em`) passes its own.
+   *
+   * Rebuilds of one portfolio take turns: each holds the portfolio's snapshot lock from reading
+   * the trades to committing the rows, so one that waited reads every trade committed before it
+   * and is the last to write. Without it, a rebuild that read before a trade change committed
+   * could write after that change's own rebuild and leave it out of the history. Inside a caller's
+   * transaction the lock lasts until that transaction ends; other portfolios never wait.
    */
   async backfillSnapshotsForPortfolio(portfolioId: number, fromDate?: Date, toDate?: Date, em: EntityManager = DI.em): Promise<void> {
-    const plan = await this.computeSnapshotsForPortfolio(portfolioId, fromDate, toDate, em);
-    if (!plan) return;
-    const { endDate, snapshots, startDate } = plan;
-
+    // `clear: true`: the fork reads the trades again instead of reusing copies the caller's
+    // EntityManager loaded before another change committed.
     await em.transactional(async (tx) => {
+      await tx.getConnection().execute(
+        'select pg_advisory_xact_lock(?, ?)',
+        [ADVISORY_LOCK_NAMESPACE.PORTFOLIO_SNAPSHOTS, portfolioId],
+        'run',
+        tx.getTransactionContext(),
+      );
+      const plan = await this.computeSnapshotsForPortfolio(portfolioId, fromDate, toDate, tx);
+      if (!plan) return;
+      const { endDate, snapshots, startDate } = plan;
+
       await tx.nativeDelete(PortfolioSnapshot, {
         portfolioKey: { portfolioKey: portfolioId },
         snapshotDate: { $gte: startDate, $lte: endDate },
@@ -43,7 +58,7 @@ class PortfolioSnapshotService {
       }
 
       await tx.flush();
-    });
+    }, { clear: true });
   }
 
   /**

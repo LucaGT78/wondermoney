@@ -29,7 +29,10 @@ describe('portfolio aggregation scenarios', () => {
     vi.useRealTimers();
     vi.clearAllMocks();
     Object.assign(DI.em, {
+      // The snapshot rebuild's advisory lock; one EntityManager double has no one to wait for.
+      getConnection: () => ({ execute: vi.fn().mockResolvedValue([]) }),
       getKysely: makeDatabaseMock([]),
+      getTransactionContext: vi.fn(),
       nativeDelete: portfolioSnapshotDeleteMock,
       transactional: vi.fn(runTransaction),
     });
