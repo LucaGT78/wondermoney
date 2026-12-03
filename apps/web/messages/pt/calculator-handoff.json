@@ -9,6 +9,8 @@
     "createNewBudgetOption": "Criar um novo orçamento",
     "noExistingBudgetHint": "Ainda não tens nenhum orçamento. Ao guardar, será criado um novo orçamento familiar com as categorias selecionadas.",
     "incomesNewBudgetHint": "Ao guardar, é criado um novo orçamento com estes rendimentos. Depois podes acrescentar-lhe as categorias de despesa.",
+    "visibilityFixed": "Escolhes isto uma vez.",
+    "currencyMismatch": "Os valores da calculadora estão em {handoffCurrency} e este orçamento está em {budgetCurrency}. Confirma os montantes antes de guardar.",
     "categoryLabel": "Categoria",
     "categoryPlaceholder": "Escolher uma categoria",
     "amountLabel": "Montante",

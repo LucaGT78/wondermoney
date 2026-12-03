@@ -292,10 +292,45 @@ test("saves a net salary handoff as a new budget's incomes, even beside an exist
         recurrency: "MONTHLY",
       },
     ],
-    visibility: "household",
+    // A salary budget starts personal.
+    visibility: "personal",
   });
   assert.equal(mocks.editCategory.mock.calls.length, 0);
   assert.equal(mocks.addCategory.mock.calls.length, 0);
   assert.equal(mocks.clearCookie.mock.calls.length, 1);
   assert.match(String(mocks.replace.mock.calls[0]?.[0]), /^\/budgets\/99\//);
+});
+
+test("stores the allowances as their monthly equivalent beside their frequency, as the budget reads them", async () => {
+  const user = userEvent.setup();
+  renderReview([], NET_SALARY_HANDOFF);
+
+  await user.click(screen.getByRole("radio", { name: "Household" }));
+  await user.click(screen.getByRole("button", { name: "Create budget" }));
+
+  const body = mocks.createBudget.mock.calls[0]?.[0] as {
+    incomes: { amount: number; recurrency: string }[];
+    visibility: string;
+  };
+  assert.deepEqual(
+    body.incomes.map(({ amount, recurrency }) => [amount, recurrency]),
+    [
+      [1234.56, "MONTHLY"],
+      // 2200.02 a year: what the budget adds up as monthly income.
+      [183.34, "ANNUALLY"],
+    ],
+  );
+  // Together the €1,417.90 a month the screen showed.
+  assert.equal(
+    Math.round(body.incomes.reduce((sum, income) => sum + income.amount, 0) * 100) / 100,
+    1417.9,
+  );
+  assert.equal(body.visibility, "household");
+});
+
+test("says so when the chosen budget is in another currency than the calculator's figures", () => {
+  renderReview([{ ...EXISTING_BUDGET, currencyCode: "USD" }]);
+  screen.getByText(
+    "The calculator's figures are in EUR, and this budget is in USD. Check the amounts before saving.",
+  );
 });

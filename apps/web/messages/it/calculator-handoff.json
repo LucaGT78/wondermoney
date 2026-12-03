@@ -9,6 +9,8 @@
     "createNewBudgetOption": "Crea un nuovo budget",
     "noExistingBudgetHint": "Non hai ancora un budget. Salvando verrà creato un nuovo budget familiare con le categorie selezionate.",
     "incomesNewBudgetHint": "Salvando verrà creato un nuovo budget con queste entrate. Potrai aggiungere le categorie di spesa in seguito.",
+    "visibilityFixed": "Lo scegli una sola volta.",
+    "currencyMismatch": "Le cifre del calcolatore sono in {handoffCurrency} e questo budget è in {budgetCurrency}. Controlla gli importi prima di salvare.",
     "categoryLabel": "Categoria",
     "categoryPlaceholder": "Scegli una categoria",
     "amountLabel": "Importo",

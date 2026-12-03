@@ -9,6 +9,8 @@
     "createNewBudgetOption": "Create a new budget",
     "noExistingBudgetHint": "You do not have a budget yet. Saving will create a new household budget with the selected categories.",
     "incomesNewBudgetHint": "Saving creates a new budget with these incomes. You can add its spending categories afterwards.",
+    "visibilityFixed": "You choose this once.",
+    "currencyMismatch": "The calculator's figures are in {handoffCurrency}, and this budget is in {budgetCurrency}. Check the amounts before saving.",
     "categoryLabel": "Category",
     "categoryPlaceholder": "Choose a category",
     "amountLabel": "Amount",

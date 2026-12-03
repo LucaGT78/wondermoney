@@ -12,6 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/Label";
 import { MoneyInput } from "@/components/ui/MoneyInput";
+import { SegmentedRadioGroup } from "@/components/ui/radio";
 import {
   Select,
   SelectContent,
@@ -27,6 +28,10 @@ import useCreateBudget from "@/lib/api/budget/useCreateBudget";
 import useEditBudgetCategory from "@/lib/api/budget/useEditBudgetCategory";
 import useCategories from "@/lib/api/category/useCategories";
 import { isDemoReadOnlyError } from "@/lib/api/errors";
+import {
+  BUDGET_VISIBILITIES,
+  type BudgetVisibility,
+} from "@/lib/budget/visibility";
 import { clearCalculatorHandoffCookie } from "@/lib/calculator-handoff/client";
 import {
   CALCULATOR_HANDOFF_RECURRENCIES,
@@ -135,6 +140,10 @@ export function CalculatorBudgetHandoffReview({
         recurrency: income.recurrency,
         selected: true,
       })),
+  );
+  // Fixed once the budget exists. A salary is personal, so a budget made for incomes starts personal.
+  const [visibility, setVisibility] = useState<BudgetVisibility>(() =>
+    createsBudgetForIncomes ? "personal" : "household",
   );
   const [isSaving, setIsSaving] = useState(false);
   const [isDiscarding, setIsDiscarding] = useState(false);
@@ -298,12 +307,18 @@ export function CalculatorBudgetHandoffReview({
         const created = await createBudget.mutateAsync({
           dependentsNum: 0,
           houseHoldSize: 1,
+          // A budget stores each income as its monthly equivalent beside its frequency, as the
+          // wizard sends it (`toBudgetCreateIncomes`), so the budget shows the monthly income
+          // this screen showed.
           incomes: incomeRows.flatMap((row, index) => {
             const amount = incomeAmounts[index];
             return row.selected && amount !== null && amount !== undefined
               ? [
                   {
-                    amount,
+                    amount: calculatorHandoffMonthlyEquivalent(
+                      amount,
+                      row.recurrency,
+                    ),
                     isRecurrent: true,
                     name: t(`calculatorHandoff.incomes.${row.id}`),
                     recurrency: row.recurrency,
@@ -311,7 +326,7 @@ export function CalculatorBudgetHandoffReview({
                 ]
               : [];
           }),
-          visibility: "household",
+          visibility,
         });
         targetBudgetKey = created.data.budgetKey;
         try {
@@ -457,6 +472,32 @@ export function CalculatorBudgetHandoffReview({
                   {t("calculatorHandoff.noExistingBudgetHint")}
                 </p>
               )}
+              {selectedBudget === null ? (
+                <div className="space-y-1">
+                  <SegmentedRadioGroup<BudgetVisibility>
+                    name="calculator-handoff-budget-visibility"
+                    legend={t("budgetVisibility.wizard-title")}
+                    value={visibility}
+                    onChange={setVisibility}
+                    options={BUDGET_VISIBILITIES.map((option) => ({
+                      label: t(`budgetVisibility.${option}`),
+                      value: option,
+                    }))}
+                  />
+                  <p className="text-muted-foreground text-xs">
+                    {t(`budgetVisibility.${visibility}-description`)}{" "}
+                    {t("calculatorHandoff.visibilityFixed")}
+                  </p>
+                </div>
+              ) : null}
+              {selectedBudget && selectedBudget.currencyCode !== handoff.currency ? (
+                <p role="status" className="text-warning-text text-sm">
+                  {t("calculatorHandoff.currencyMismatch", {
+                    budgetCurrency: selectedBudget.currencyCode,
+                    handoffCurrency: handoff.currency,
+                  })}
+                </p>
+              ) : null}
               <p className="text-muted-foreground text-xs">
                 {t("calculatorHandoff.reviewNote")}
               </p>
