@@ -3538,6 +3538,10 @@
     }
   },
   "portfolioSettings": {
+    "delete": "Eliminar portefólio",
+    "deleteConfirm": "Eliminar {{name}}?",
+    "deleteDescription": "O portefólio e as suas transações deixam de aparecer nas vistas do agregado, incluindo no histórico do património líquido. A conta associada é mantida.",
+    "deleteFailed": "Não foi possível eliminar o portefólio. Tenta novamente.",
     "back": "Voltar ao portefólio",
     "title": "Definições do portefólio",
     "helper": "Altera o nome, a descrição, o benchmark, a alocação-alvo e a visibilidade no painel do portefólio",

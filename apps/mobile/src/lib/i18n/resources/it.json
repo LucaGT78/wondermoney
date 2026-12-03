@@ -3538,6 +3538,10 @@
     }
   },
   "portfolioSettings": {
+    "delete": "Elimina portafoglio",
+    "deleteConfirm": "Eliminare {{name}}?",
+    "deleteDescription": "Il portafoglio e le sue transazioni vengono rimossi dalle viste del nucleo familiare, compreso lo storico del patrimonio netto. Il conto collegato viene mantenuto.",
+    "deleteFailed": "Impossibile eliminare il portafoglio. Riprova.",
     "back": "Torna al portafoglio",
     "title": "Impostazioni del portafoglio",
     "helper": "Modifica il nome, la descrizione, il benchmark, l'allocazione obiettivo e la visibilità nella dashboard del portafoglio",

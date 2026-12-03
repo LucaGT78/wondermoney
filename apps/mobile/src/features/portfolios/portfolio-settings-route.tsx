@@ -5,12 +5,14 @@ import { useColorScheme } from 'react-native'
 
 import { useProductRuntime } from '@/components/providers/product-runtime-provider'
 import { useAccounts } from '@/features/accounts/use-accounts'
+import { useHouseholdMembers } from '@/features/household/use-household-members'
 import { themeTokens } from '@/theme/tokens'
 
 import { PortfolioFailure, PortfolioLoading } from './portfolio-screen-parts'
 import { reconcilePortfolioSettings, type PortfolioSettingsReconciliation } from './portfolio-settings-reconciliation'
 import { PortfolioSettingsScreen } from './portfolio-settings-screen'
 import { parsePortfolioId, type PortfolioResponseDto, type PortfolioSettingsWrite } from './portfolios-contract'
+import { useDeletePortfolio } from './use-delete-portfolio'
 import { classifyPortfolioLinkFailure } from './use-portfolio-account-link'
 import { classifyPortfolioSettingsFailure, usePortfolioSettings, type PortfolioSettingsFailure } from './use-portfolio-settings'
 import { usePortfolioMetadata } from './use-portfolio-metadata'
@@ -20,6 +22,8 @@ export function PortfolioSettingsRoute() {
   const portfolioId = parsePortfolioId(params.portfolioId)
   const detail = usePortfolioMetadata(portfolioId)
   const mutation = usePortfolioSettings(portfolioId ?? 1)
+  const deletion = useDeletePortfolio()
+  const { readOnly } = useHouseholdMembers()
   // The accounts this member can see, for the link picker. The form opens without them.
   const accounts = useAccounts()
   const router = useRouter()
@@ -34,7 +38,7 @@ export function PortfolioSettingsRoute() {
   const [reconciling, setReconciling] = useState(false)
   const [reconciliation, setReconciliation] = useState<PortfolioSettingsReconciliation | null>(null)
 
-  const disablePrevention = usePreventRemove(mutation.isPending && !navigationUnlocked)
+  const disablePrevention = usePreventRemove((mutation.isPending || deletion.isPending) && !navigationUnlocked)
   const unlockNavigation = () => { setNavigationUnlocked(true); disablePrevention() }
 
   const back = () => {
@@ -91,7 +95,12 @@ export function PortfolioSettingsRoute() {
       key={`${portfolio.name}:${portfolio.description ?? ''}:${portfolio.benchmarkSymbol ?? ''}:${portfolio.excluded ?? false}:${JSON.stringify(portfolio.targetAllocation ?? null)}:${JSON.stringify(portfolio.accountLink ?? null)}:${mutation.unknownOutcome ? 'unknown' : 'authoritative'}`}
       model={{ id: portfolio.portfolioKey, name: portfolio.name, description: portfolio.description ?? null, currency: portfolio.currencyKey.code, benchmarkSymbol: portfolio.benchmarkSymbol ?? null, excluded: portfolio.excluded ?? false, targetAllocation: portfolio.targetAllocation ?? null, accountLink: portfolio.accountLink ?? null }}
       accounts={accounts.data?.accounts ?? []}
-      pending={mutation.isPending}
+      pending={mutation.isPending || deletion.isPending}
+      deleteFailed={deletion.isError}
+      onDelete={readOnly ? undefined : () => deletion.mutate(portfolio.portfolioKey, { onSuccess: () => {
+        unlockNavigation()
+        router.replace('/portfolio' as Href)
+      } })}
       failure={failure}
       linkHolder={linkHolder}
       unknownPayload={mutation.unknownOutcome?.payload ?? null}

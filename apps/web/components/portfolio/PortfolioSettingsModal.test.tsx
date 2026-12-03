@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import assert from "node:assert/strict";
 
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeAll, test, vi } from "vitest";
@@ -47,7 +53,10 @@ const portfolio: Portfolio = {
   portfolioKey: 7,
 };
 
-function renderModal(shown: Portfolio = portfolio) {
+function renderModal(
+  shown: Portfolio = portfolio,
+  onDelete?: () => Promise<void>,
+) {
   vi.mocked(useUpdatePortfolio).mockReturnValue({
     isPending: false,
     mutateAsync,
@@ -55,10 +64,39 @@ function renderModal(shown: Portfolio = portfolio) {
 
   return render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <PortfolioSettingsModal closeModal={vi.fn()} isOpen portfolio={shown} />
+      <PortfolioSettingsModal
+        closeModal={vi.fn()}
+        isOpen
+        portfolio={shown}
+        onDelete={onDelete}
+      />
     </NextIntlClientProvider>,
   );
 }
+
+test("deletes the named portfolio only after confirmation", async () => {
+  const user = userEvent.setup();
+  const onDelete = vi.fn().mockResolvedValue(undefined);
+  renderModal(portfolio, onDelete);
+
+  await user.click(screen.getByRole("button", { name: "Delete portfolio" }));
+  const confirmation = screen.getByRole("alertdialog", {
+    name: "Delete Shares?",
+  });
+  assert.equal(onDelete.mock.calls.length, 0);
+  await user.click(
+    within(confirmation).getByRole("button", { name: "Cancel" }),
+  );
+  assert.equal(onDelete.mock.calls.length, 0);
+
+  await user.click(screen.getByRole("button", { name: "Delete portfolio" }));
+  await user.click(
+    within(screen.getByRole("alertdialog")).getByRole("button", {
+      name: "Delete portfolio",
+    }),
+  );
+  await waitFor(() => assert.equal(onDelete.mock.calls.length, 1));
+});
 
 test("saves a changed cost basis method", async () => {
   const user = userEvent.setup();

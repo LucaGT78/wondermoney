@@ -98,6 +98,33 @@ describe('GET /v1/portfolio/realized-gains', () => {
     expect(response.status).toBe(404);
   });
 
+  it('removes a deleted portfolio and its trades from the household views', async () => {
+    const client = http.as(partner);
+    const portfolioPath = `/v1/portfolio/${setup.portfolio.portfolioKey}`;
+
+    await portfolioTransactionService.createPortfolioTransaction(setup.appuser, {
+      assetSymbol: setup.asset.symbol,
+      financialAsset: setup.asset,
+      financialTransactionTypeId: FINANCIAL_TRANSACTION_TYPES.BUY,
+      portfolioId: setup.portfolio.portfolioKey,
+      quantity: 1,
+      settlementCurrencyId: setup.usd.currencyKey,
+      skipMaintenance: true,
+      transactionDate: new Date('2026-04-10'),
+      unitPrice: 100,
+    }, setup.em);
+    expect((await http.as(outsider.appuser).delete(portfolioPath)).status).toBe(404);
+    expect((await client.get('/v1/portfolio/transactions')).body.transactions).toHaveLength(4);
+    expect((await client.get('/v1/portfolio/holdings')).body.holdings).toHaveLength(1);
+    expect((await client.delete(portfolioPath)).status).toBe(204);
+
+    expect((await client.get(portfolioPath)).status).toBe(404);
+    expect((await client.get(`${portfolioPath}/transactions`)).body.transactions).toEqual([]);
+    expect((await client.get('/v1/portfolio/transactions')).body.transactions).toEqual([]);
+    expect((await client.get('/v1/portfolio/holdings')).body.holdings).toEqual([]);
+    expect((await client.get(path())).body.totals.sales).toBe(0);
+  });
+
   it.each(['?year=25', '?year=abcd', '?portfolioId=0'])('rejects a malformed query %s', async (query) => {
     const response = await http.as(household.appuser).get(path(query));
 

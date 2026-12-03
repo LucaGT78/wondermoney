@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native'
+import { Alert, BackHandler, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { EntityMark, portfolioMark } from '@/components/ui/entity-mark'
@@ -63,6 +63,8 @@ type PortfolioSettingsScreenProps = {
   reconciliation: PortfolioSettingsReconciliation | null
   onBack: () => void
   onSave: (value: PortfolioSettingsWrite) => Promise<void>
+  onDelete?: () => void
+  deleteFailed?: boolean
   onReconcile: () => Promise<void>
   onAcknowledgeReconciliation: () => void
   onDismissApplied: () => void
@@ -79,6 +81,8 @@ export function PortfolioSettingsScreen({
   reconciliation,
   onBack,
   onSave,
+  onDelete,
+  deleteFailed,
   onReconcile,
   onAcknowledgeReconciliation,
   onDismissApplied,
@@ -270,6 +274,13 @@ export function PortfolioSettingsScreen({
               </View>
 
               {failureMessage ? <Notice message={failureMessage} tone="destructive" /> : null}
+              {deleteFailed ? <Notice message={t('portfolioSettings.deleteFailed')} tone="destructive" /> : null}
+              {onDelete ? <Button disabled={pending} icon="trash" label={t('portfolioSettings.delete')} variant="destructive-quiet" onPress={() => {
+                Alert.alert(t('portfolioSettings.deleteConfirm', { name: model.name }), t('portfolioSettings.deleteDescription'), [
+                  { text: t('common.cancel'), style: 'cancel' },
+                  { text: t('portfolioSettings.delete'), style: 'destructive', onPress: onDelete },
+                ])
+              }} /> : null}
             </View>
           )}
         </View>
