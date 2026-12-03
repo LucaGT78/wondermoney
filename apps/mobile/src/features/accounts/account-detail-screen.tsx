@@ -6,6 +6,7 @@ import { Amount } from '@/components/ui/amount'
 import { BackControl } from '@/components/ui/back-control'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { accountMark, EntityMark, type EntityMarkSource } from '@/components/ui/entity-mark'
 import { FLOATING_ACTION_SIZE, FloatingActionButton } from '@/components/ui/floating-action-button'
 import { describeFxState, FxStatusLabel } from '@/components/ui/fx-status-label'
@@ -356,7 +357,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
   contentUnderButton: { paddingBottom: FLOATING_ACTION_SIZE + themeTokens.spacing[8] },
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[10] },
+  page: { ...pageColumn, gap: themeTokens.spacing[10] },
   back: { alignItems: 'flex-start' },
   headerBlock: { gap: themeTokens.spacing[4] },
   badges: { flexDirection: 'row', alignItems: 'center', gap: themeTokens.spacing[2] },

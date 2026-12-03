@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 
+import { pageColumn } from '@/components/ui/content-column'
 import { FormScrollView } from '@/components/ui/form-scroll-view'
 import { BackControl } from '@/components/ui/back-control'
 import { Button } from '@/components/ui/button'
@@ -107,9 +108,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding },
   page: {
-    width: '100%',
-    maxWidth: 680,
-    alignSelf: 'center',
+    ...pageColumn,
     gap: themeTokens.layout.blockGap,
   },
   explainer: { gap: themeTokens.spacing[2], alignItems: 'flex-start' },

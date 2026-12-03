@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Image, Pressable, ScrollView, StyleSheet, useColorScheme, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { Icon, type IconName } from '@/components/ui/icon'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { Text } from '@/components/ui/text'
@@ -249,7 +250,7 @@ const styles = StyleSheet.create({
   },
   logo: { width: 87, height: 32 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingTop: themeTokens.spacing[6] },
-  page: { width: '100%', maxWidth: 672, alignSelf: 'center', gap: themeTokens.spacing[6] },
+  page: { ...pageColumn, gap: themeTokens.spacing[6] },
   progress: { gap: themeTokens.spacing[2] },
   segmentRail: { flexDirection: 'row', gap: themeTokens.spacing[1] },
   segment: { flex: 1, height: 2 },

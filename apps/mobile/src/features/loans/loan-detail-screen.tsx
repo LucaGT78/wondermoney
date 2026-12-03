@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Amount } from '@/components/ui/amount'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { EntityMark } from '@/components/ui/entity-mark'
 import { HeadlineFigure } from '@/components/ui/headline-figure'
 import { IconButton } from '@/components/ui/icon-button'
@@ -262,7 +263,7 @@ function Allocation({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[10] },
+  page: { ...pageColumn, gap: themeTokens.spacing[10] },
   header: { gap: themeTokens.spacing[6] },
   figure: { paddingTop: themeTokens.spacing[4] },
   overflow: { marginRight: -11, marginVertical: -6 },

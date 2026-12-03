@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { BackHandler, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { FormBar } from '@/components/ui/form-bar'
 import { FormGroup, FormSelectRow, FormTextRow } from '@/components/ui/form-row'
 import { Notice } from '@/components/ui/notice'
@@ -124,7 +125,7 @@ export function PortfolioCreateScreen({ currencies, defaultCurrencyId, pending, 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[10] },
-  page: { width: '100%', maxWidth: 720, alignSelf: 'center' },
+  page: { ...pageColumn },
   form: { gap: themeTokens.spacing[4], paddingTop: themeTokens.spacing[4] },
   reviewHead: { gap: themeTokens.spacing[2] },
   state: { gap: themeTokens.spacing[3] },

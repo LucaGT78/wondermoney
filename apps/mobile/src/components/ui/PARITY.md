@@ -57,7 +57,8 @@ own overflow glyph).
 ### `FloatingActionButton` (`floating-action-button`)
 `FloatingActionButton({ accessibilityLabel, onPress, icon? = plus, disabled?, aboveTabBar? })`:
 56pt, violet, 16pt from the bottom-right, plus the bottom safe-area inset (pass `aboveTabBar`
-inside the tab group, where the bar already sits on the inset). Render it as a sibling of the
+inside the tab group, where the bar already sits on the inset). On a screen wider than the
+content column it keeps to the column's corner. Render it as a sibling of the
 `SafeAreaView` inside a `flex: 1` View, and pad the list by `FLOATING_ACTION_SIZE + 32`. Hide it
 while a selection bar is up.
 ```tsx

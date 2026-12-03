@@ -11,6 +11,7 @@ import {
 import { Amount } from '@/components/ui/amount'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { DataProvenance } from '@/components/ui/data-provenance'
 import type { EntityMarkSource } from '@/components/ui/entity-mark'
 import { HeadlineFigure } from '@/components/ui/headline-figure'
@@ -439,7 +440,7 @@ const styles = StyleSheet.create({
   memberFilter: { flexDirection: 'row' },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
   // Space, not rules, between Home's sections: 40pt and a strong heading.
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[10] },
+  page: { ...pageColumn, gap: themeTokens.spacing[10] },
   lead: { gap: themeTokens.spacing[6] },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: themeTokens.spacing[1] },
   chartBlock: { gap: themeTokens.spacing[3] },

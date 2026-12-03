@@ -6,6 +6,7 @@ import { Amount } from '@/components/ui/amount'
 import { BackControl } from '@/components/ui/back-control'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { FormGroup, FormTextRow } from '@/components/ui/form-row'
 import { List, ListRow } from '@/components/ui/list-row'
 import { Notice } from '@/components/ui/notice'
@@ -437,7 +438,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[8] },
+  page: { ...pageColumn, gap: themeTokens.spacing[8] },
   header: { gap: themeTokens.spacing[3] },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: themeTokens.spacing[2] },
   stack: { gap: themeTokens.spacing[3] },

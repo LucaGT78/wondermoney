@@ -4,6 +4,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Amount } from '@/components/ui/amount'
 import { Button } from '@/components/ui/button'
+import { paddedPageColumn } from '@/components/ui/content-column'
 import { DateField, formatIsoDate } from '@/components/ui/date-field'
 import { FormBar } from '@/components/ui/form-bar'
 import { FormGroup, FormSelectRow, FormTextRow } from '@/components/ui/form-row'
@@ -252,7 +253,7 @@ export function RecordSettlementScreen({ group, locale, prefill = null, currenci
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1, gap: 2 },
-  content: { padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8], gap: themeTokens.spacing[4], width: '100%', maxWidth: 760, alignSelf: 'center' },
+  content: { padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8], gap: themeTokens.spacing[4], ...paddedPageColumn },
   section: { gap: themeTokens.spacing[3] },
   group: { borderWidth: 1, borderRadius: themeTokens.radius.lg, overflow: 'hidden' },
   line: { minHeight: themeTokens.touchTarget.minimum, flexDirection: 'row', alignItems: 'center', gap: themeTokens.spacing[3], paddingHorizontal: themeTokens.spacing[4], paddingVertical: themeTokens.spacing[3] },

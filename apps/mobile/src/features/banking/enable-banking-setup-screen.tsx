@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { BackControl } from '@/components/ui/back-control'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { PageHeader } from '@/components/ui/page-header'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { Text } from '@/components/ui/text'
@@ -437,9 +438,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding },
   page: {
-    width: '100%',
-    maxWidth: 680,
-    alignSelf: 'center',
+    ...pageColumn,
     gap: themeTokens.layout.blockGap,
   },
   stepHead: { gap: themeTokens.spacing[1] },

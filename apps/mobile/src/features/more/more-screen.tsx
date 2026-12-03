@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import type { IconName } from '@/components/ui/icon'
 import { Notice } from '@/components/ui/notice'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
@@ -314,7 +315,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
   // Groups are separated by space, not rules.
-  page: { width: '100%', maxWidth: 680, alignSelf: 'center', gap: themeTokens.spacing[8] },
+  page: { ...pageColumn, gap: themeTokens.spacing[8] },
   lead: { gap: themeTokens.spacing[4] },
   accountHeader: { flexDirection: 'row', alignItems: 'center', gap: themeTokens.spacing[3] },
   accountEmail: { flex: 1 },

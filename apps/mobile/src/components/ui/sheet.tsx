@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
+import { useSheetPanelStyle } from '@/components/ui/content-column'
 import { Icon } from '@/components/ui/icon'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { Text } from '@/components/ui/text'
@@ -32,13 +33,14 @@ export function Sheet({
   testID?: string
 }) {
   const palette = usePalette()
+  const panel = useSheetPanelStyle()
   return (
     <Modal animationType="slide" onRequestClose={onClose} transparent visible={visible}>
       <Pressable accessibilityLabel={closeLabel ?? title} accessibilityRole="button" onPress={onClose} style={[styles.backdrop, { backgroundColor: palette.scrim }]} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <SafeAreaView
           edges={['bottom']}
-          style={[styles.sheet, styles.sheetTall, { backgroundColor: palette.popover, borderColor: palette.border }, themeTokens.shadow.overlay]}
+          style={[styles.sheet, styles.sheetTall, panel, { backgroundColor: palette.popover, borderColor: palette.border }, themeTokens.shadow.overlay]}
           testID={testID}
         >
           <View style={styles.titleRow}>
@@ -96,12 +98,13 @@ export function OptionSheet<T extends string | number>({
   const palette = usePalette()
   const runs: readonly OptionGroup<T>[] = groups ?? [{ options: options ?? [] }]
   const choice = mode === 'choice'
+  const panel = useSheetPanelStyle()
   return (
     <Modal animationType="slide" onRequestClose={onClose} transparent visible={visible}>
       <Pressable accessibilityLabel={dismissLabel ?? title} onPress={onClose} style={[styles.backdrop, { backgroundColor: palette.scrim }]} />
       <SafeAreaView
         edges={['bottom']}
-        style={[styles.sheet, { backgroundColor: palette.popover, borderColor: palette.border }, themeTokens.shadow.overlay]}
+        style={[styles.sheet, panel, { backgroundColor: palette.popover, borderColor: palette.border }, themeTokens.shadow.overlay]}
         testID={testID}
       >
         <Text accessibilityRole="header" style={styles.optionTitle} variant="section">{title}</Text>

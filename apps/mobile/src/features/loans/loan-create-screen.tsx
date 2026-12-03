@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 
+import { pageColumn } from '@/components/ui/content-column'
 import { FormScrollView } from '@/components/ui/form-scroll-view'
 import { AmountEntry } from '@/components/ui/amount-entry'
 import { DateField } from '@/components/ui/date-field'
@@ -168,6 +169,6 @@ function StatePage({ palette, title, onBack, progress = false }: { palette: Retu
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[10] },
-  page: { width: '100%', maxWidth: 720, alignSelf: 'center', gap: themeTokens.spacing[4] },
+  page: { ...pageColumn, gap: themeTokens.spacing[4] },
   state: { flex: 1, alignItems: 'flex-start', padding: themeTokens.layout.screenPadding },
 })

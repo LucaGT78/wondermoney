@@ -5,6 +5,7 @@ import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-nat
 import { Amount } from '@/components/ui/amount'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { paddedPageColumn } from '@/components/ui/content-column'
 import { FormBar } from '@/components/ui/form-bar'
 import { FormGroup, FormTextRow } from '@/components/ui/form-row'
 import { Icon } from '@/components/ui/icon'
@@ -345,7 +346,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1, gap: 2 },
   shrink: { flexShrink: 1 },
-  content: { padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8], gap: themeTokens.spacing[6], width: '100%', maxWidth: 760, alignSelf: 'center' },
+  content: { padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8], gap: themeTokens.spacing[6], ...paddedPageColumn },
   summary: { gap: themeTokens.spacing[2] },
   figureRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: themeTokens.spacing[3] },
   section: { gap: themeTokens.spacing[3] },

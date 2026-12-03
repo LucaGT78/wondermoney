@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ScrollView, StyleSheet, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
+import { paddedPageColumn } from '@/components/ui/content-column'
 import { FormBar } from '@/components/ui/form-bar'
 import { FormGroup, FormSelectRow, FormSwitchRow, FormTextRow } from '@/components/ui/form-row'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
@@ -174,7 +175,7 @@ export function ExpenseGroupCreateScreen({ currencies, defaultCurrency, candidat
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12], gap: themeTokens.spacing[6], width: '100%', maxWidth: 760, alignSelf: 'center' },
+  content: { padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12], gap: themeTokens.spacing[6], ...paddedPageColumn },
   section: { gap: themeTokens.spacing[3] },
   person: { gap: themeTokens.spacing[1], alignItems: 'stretch' },
   hug: { alignSelf: 'flex-start' },

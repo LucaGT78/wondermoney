@@ -4,6 +4,7 @@ import { BackHandler, ScrollView, StyleSheet, View } from 'react-native'
 
 import { AmountEntry } from '@/components/ui/amount-entry'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { DateField, formatIsoDate } from '@/components/ui/date-field'
 import { FormBar } from '@/components/ui/form-bar'
 import { FormGroup, FormTextRow } from '@/components/ui/form-row'
@@ -196,7 +197,7 @@ function ReviewRow({ label, value, data = false, first = false }: { label: strin
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[10] },
-  page: { width: '100%', maxWidth: 720, alignSelf: 'center' },
+  page: { ...pageColumn },
   form: { gap: themeTokens.spacing[4] },
   reviewHead: { gap: themeTokens.spacing[2], paddingTop: themeTokens.spacing[4] },
   reviewList: { borderWidth: 1, borderRadius: themeTokens.radius.xl },

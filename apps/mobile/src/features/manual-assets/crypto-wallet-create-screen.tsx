@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 
+import { pageColumn } from '@/components/ui/content-column'
 import { FormScrollView } from '@/components/ui/form-scroll-view'
 import { Button } from '@/components/ui/button'
 import { FormBar } from '@/components/ui/form-bar'
@@ -203,7 +204,7 @@ export function AddressFields({ chains, value, onChange, error, disabled, number
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[10] },
-  page: { width: '100%', maxWidth: 720, alignSelf: 'center', gap: themeTokens.spacing[4] },
+  page: { ...pageColumn, gap: themeTokens.spacing[4] },
   address: { gap: themeTokens.spacing[2] },
   addressHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: themeTokens.spacing[8] },
   hug: { alignSelf: 'flex-start' },

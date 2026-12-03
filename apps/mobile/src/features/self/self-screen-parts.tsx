@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 
 import { BackControl } from '@/components/ui/back-control'
 import { Button } from '@/components/ui/button'
+import { paddedPageColumn, pageColumn } from '@/components/ui/content-column'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { Text } from '@/components/ui/text'
 import { SettingsLoading, SettingsNotice, SettingsPage, type SettingsSectionId } from '@/features/more/settings-ui'
@@ -149,7 +150,7 @@ export function ReadOnlyRow({ label, value, palette, separated = false }: {
 export const selfStyles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding },
-  page: { width: '100%', maxWidth: 680, alignSelf: 'center', gap: themeTokens.layout.blockGap },
+  page: { ...pageColumn, gap: themeTokens.layout.blockGap },
   heading: { gap: themeTokens.spacing[2] },
   title: { ...textStyles.title },
   helper: { ...textStyles.body },
@@ -163,7 +164,7 @@ const styles = StyleSheet.create({
   actionLabel: { ...textStyles.action },
   pressed: { opacity: 0.72 },
   loadingHeader: { padding: themeTokens.layout.screenPadding, alignItems: 'flex-start' },
-  loading: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center', padding: themeTokens.layout.screenPadding },
+  loading: { flex: 1, ...paddedPageColumn, padding: themeTokens.layout.screenPadding },
   skeleton: { width: '100%', height: 56, borderRadius: themeTokens.radius.md },
   centered: { flexGrow: 1, justifyContent: 'center', padding: themeTokens.layout.screenPadding },
   failure: { alignItems: 'flex-start', gap: themeTokens.spacing[3] },

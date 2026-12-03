@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet } from 'react-native'
 
+import { useContentGutter } from '@/components/ui/content-column'
 import { Icon, type IconName } from '@/components/ui/icon'
 import { useBottomInset } from '@/components/ui/screen-safe-area'
 import { themeTokens } from '@/theme/tokens'
@@ -12,7 +13,8 @@ const OFFSET = themeTokens.layout.screenPadding
 
 /**
  * A list screen's add action, always in the same place: a 56pt violet circle
- * with a plus, 16pt in from the bottom-right corner.
+ * with a plus, 16pt in from the bottom-right corner. On a screen wider than
+ * the content column it keeps to the column's corner instead of the window's.
  *
  * Render it as the last child of a `flex: 1` container that holds the screen
  * (a sibling of the `SafeAreaView`, not inside the `ScrollView`). It adds the
@@ -41,6 +43,7 @@ export function FloatingActionButton({
 }) {
   const palette = usePalette()
   const inset = useBottomInset()
+  const gutter = useContentGutter()
   const [focused, setFocused] = useState(false)
   return (
     <Pressable
@@ -53,7 +56,7 @@ export function FloatingActionButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: palette.primary, bottom: OFFSET + (aboveTabBar ? 0 : inset) },
+        { backgroundColor: palette.primary, bottom: OFFSET + (aboveTabBar ? 0 : inset), right: OFFSET + gutter },
         themeTokens.shadow.overlay,
         focused && { borderWidth: 2, borderColor: palette.ring },
         pressed && styles.pressed,
@@ -69,7 +72,6 @@ export function FloatingActionButton({
 const styles = StyleSheet.create({
   button: {
     position: 'absolute',
-    right: OFFSET,
     width: FLOATING_ACTION_SIZE,
     height: FLOATING_ACTION_SIZE,
     borderRadius: FLOATING_ACTION_SIZE / 2,
