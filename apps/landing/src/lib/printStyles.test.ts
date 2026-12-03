@@ -43,6 +43,8 @@ const HIDDEN_REGIONS = [
   ["[data-cta-banner]", "components/shared/CTABanner.tsx", "data-cta-banner"],
   ["[data-related-content]", "components/pages/ToolDetailPage.astro", "data-related-content"],
   ["[data-analytics-panel]", "components/shared/AnalyticsSettings.tsx", "data-analytics-panel"],
+  // The block after the article (the CTA and the related cards), padding and all.
+  ["[data-tool-after]", "components/pages/ToolDetailPage.astro", "data-tool-after"],
 ] as const;
 
 describe("calculator print styles", () => {
@@ -55,6 +57,11 @@ describe("calculator print styles", () => {
   it.each(HIDDEN_REGIONS)("hides %s on a calculator page, a hook its component carries", (selector, file, hook) => {
     expect(hides(`body:has(.tool-calculator) ${selector}`)).toBe(true);
     expect(read(file)).toContain(hook);
+  });
+
+  it("drops the room kept for the sticky mobile bar, so a full page never spills onto a blank one", () => {
+    expect(read("layouts/Layout.astro")).toContain("data-page-body");
+    expect(print.get("[data-page-body]")).toContain("padding-bottom: 0 !important");
   });
 
   it("keeps the hero's title on a calculator page and hides the rest of the hero", () => {
@@ -74,6 +81,8 @@ describe("calculator print styles", () => {
     // The summary carries the title, so the hero goes whole.
     expect(hides("body:has(.print-summary) [data-article-hero]")).toBe(true);
     expect(hides(".calculator-layout:has(> .print-summary) > :not(.print-summary)")).toBe(true);
+    // What a calculator renders after its panels, such as the mortgage's yearly schedule.
+    expect(hides(".calculator-layout:has(> .print-summary) ~ *")).toBe(true);
     expect(hides("body:has(.print-summary) [data-tool-disclaimer]")).toBe(true);
     expect(read("components/pages/ToolDetailPage.astro")).toContain("data-tool-disclaimer");
     expect(print.get(".print-summary")).toContain("display: block !important");

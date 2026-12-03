@@ -3,7 +3,9 @@ import CalculatorInput from "./CalculatorInput";
 import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
+import CalculatorPrintSummary, { type PrintSummaryContent } from "./CalculatorPrintSummary";
 import CalculatorResult from "./CalculatorResult";
+import { rentUpdateSources } from "./calculatorSources";
 import { buildRentUpdateBudgetHandoff } from "@/lib/calculatorHandoff";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldMessage } from "@/components/ui/fieldMessage";
@@ -72,6 +74,116 @@ function RentUpdateCalculator() {
   const single = result?.applied.length === 1;
   const period = result ? t(k(`periodUnits.${result.periodicity}`)) : "";
   const values = { period, year: String(result?.year ?? input.year) };
+
+  /** The result ledger, shown in the result panel and printed in the summary. */
+  const resultItems = result
+    ? [
+        { label: t(k("result.newRent"), values), value: money(result.newRentCents), highlight: true },
+        ...(single
+          ? [
+              {
+                label: t(k("result.coefficient"), values),
+                value: coefficient(result.applied[0].rateBp),
+                id: "rentUpdate-coefficient",
+              },
+              { label: t(k("result.change")), value: percent(result.applied[0].rateBp) },
+            ]
+          : [
+              { label: t(k("result.multiplier")), value: formatNumber(locale, result.multiplier, 6), id: "rentUpdate-multiplier" },
+              { label: t(k("result.accumulatedChange")), value: percent(result.changeBp) },
+            ]),
+        ...(result.periodicity === "monthly"
+          ? []
+          : [{ label: t(k("result.monthlyRent")), value: money(result.monthlyRentCents) }]),
+        { label: t(k("result.increase"), values), value: change(result.increaseCents) },
+        { label: t(k("result.annualIncrease")), value: change(result.annualIncreaseCents) },
+        { label: t(k("result.annualCost")), value: money(result.annualCostCents) },
+        ...(result.withholding && !result.withholding.dispensed
+          ? [
+              { label: t(k("result.withholdingRate")), value: percent(result.withholding.rateBp) },
+              {
+                label: t(k("result.withholdingAmount"), values),
+                value: `−${money(result.withholding.amountCents)}`,
+              },
+              { label: t(k("result.netRent"), values), value: money(result.withholding.netCents) },
+            ]
+          : []),
+        ...(single ? [{ label: t(k("result.act")), value: result.applied[0].act, text: true }] : []),
+      ]
+    : [];
+
+  /** The panel's notes under the ledger, also printed in the summary. */
+  const dispensedNote = result?.withholding?.dispensed
+    ? t(k("result.withholdingDispensed"), {
+        threshold: money(RENT_UPDATE_LIMITS_2026.withholdingDispensationUnderCents),
+        amount: money(result.withholding.rateAmountCents),
+      })
+    : null;
+  const moderateNote = result?.withholding?.aboveModerateLimit
+    ? t(k("result.moderateAboveLimit"), {
+        limit: money(result.withholding.moderateLimitCents),
+        rate: percent(result.withholding.rateBp),
+      })
+    : null;
+  const oldRentNote = result?.oldRent
+    ? `${t(k("result.oldRentReference"), { reference: money(result.oldRent.referenceCents) })} ${
+        result.oldRent.belowReference
+          ? t(k("result.oldRentBelow"), {
+              rent: money(result.oldRent.rentInForceCents),
+              compensation: money(result.oldRent.compensationCents),
+            })
+          : t(k("result.oldRentAbove"), { rent: money(result.oldRent.rentInForceCents) })
+      }`
+    : null;
+  const resultNotes = [dispensedNote, moderateNote, t(k("result.rounding")), oldRentNote, t(k("result.coverage"), values)].filter(
+    (note): note is string => note !== null,
+  );
+
+  const printSummary = ((): PrintSummaryContent | null => {
+    if (!result) return null;
+    const euros = (value: number) => formatMoney(locale, Number.isFinite(value) ? value : 0, { decimals: 2 });
+    const yesNo = (value: boolean) => t(`tools.printSummary.${value ? "yes" : "no"}`);
+    return {
+      title: t(k("title")),
+      // The coefficients, the minimum wage and the withholding rules were all read on this day.
+      reviewed: [{ date: RENT_UPDATE_LIMITS_2026.reviewed }],
+      inputs: [
+        {
+          rows: [
+            { label: t(k("fields.rent")), value: euros(input.rent) },
+            { label: t(k("fields.periodicity")), value: t(k(`periodicities.${input.periodicity}`)) },
+            { label: t(k("fields.mode")), value: t(k(`modeOptions.${input.mode}`)) },
+            ...(input.mode === "accumulated"
+              ? [{ label: t(k("fields.lastUpdateYear")), value: String(input.lastUpdateYear) }]
+              : []),
+            { label: t(k("fields.year")), value: String(input.year) },
+            { label: t(k("fields.tenant")), value: t(k(`tenantOptions.${input.tenant}`)) },
+            { label: t(k("fields.pre1990")), value: yesNo(input.pre1990) },
+            ...(input.pre1990 ? [{ label: t(k("fields.vpt")), value: euros(input.vpt) }] : []),
+          ],
+        },
+      ],
+      results: [
+        {
+          rows: resultItems.map(({ label, value, highlight }) => ({ label, value, total: highlight })),
+          notes: resultNotes,
+        },
+        ...(result.accumulation
+          ? [
+              {
+                title: t(k("result.yearsTitle")),
+                rows: result.applied.map((entry) => ({
+                  label: `${entry.year} · ${entry.act}`,
+                  value: coefficient(entry.rateBp),
+                })),
+                notes: result.accumulation.overThreeYears ? [t(k("result.overThreeYears"))] : [],
+              },
+            ]
+          : []),
+      ],
+      sources: rentUpdateSources(t),
+    };
+  })();
 
   return (
     <CalculatorLayout>
@@ -165,41 +277,7 @@ function RentUpdateCalculator() {
       <div className="space-y-5 rounded-card border border-border bg-background p-6 lg:sticky lg:top-24">
         <div aria-live="polite">
           {result ? (
-            <CalculatorResult
-              items={[
-                { label: t(k("result.newRent"), values), value: money(result.newRentCents), highlight: true },
-                ...(single
-                  ? [
-                      {
-                        label: t(k("result.coefficient"), values),
-                        value: coefficient(result.applied[0].rateBp),
-                        id: "rentUpdate-coefficient",
-                      },
-                      { label: t(k("result.change")), value: percent(result.applied[0].rateBp) },
-                    ]
-                  : [
-                      { label: t(k("result.multiplier")), value: formatNumber(locale, result.multiplier, 6), id: "rentUpdate-multiplier" },
-                      { label: t(k("result.accumulatedChange")), value: percent(result.changeBp) },
-                    ]),
-                ...(result.periodicity === "monthly"
-                  ? []
-                  : [{ label: t(k("result.monthlyRent")), value: money(result.monthlyRentCents) }]),
-                { label: t(k("result.increase"), values), value: change(result.increaseCents) },
-                { label: t(k("result.annualIncrease")), value: change(result.annualIncreaseCents) },
-                { label: t(k("result.annualCost")), value: money(result.annualCostCents) },
-                ...(result.withholding && !result.withholding.dispensed
-                  ? [
-                      { label: t(k("result.withholdingRate")), value: percent(result.withholding.rateBp) },
-                      {
-                        label: t(k("result.withholdingAmount"), values),
-                        value: `−${money(result.withholding.amountCents)}`,
-                      },
-                      { label: t(k("result.netRent"), values), value: money(result.withholding.netCents) },
-                    ]
-                  : []),
-                ...(single ? [{ label: t(k("result.act")), value: result.applied[0].act, text: true }] : []),
-              ]}
-            />
+            <CalculatorResult items={resultItems} />
           ) : (
             <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>
           )}
@@ -219,32 +297,20 @@ function RentUpdateCalculator() {
                 {result.accumulation.overThreeYears && <p className="mt-2">{t(k("result.overThreeYears"))}</p>}
               </div>
             )}
-            {result.withholding?.dispensed && (
+            {dispensedNote && (
               <p id="rentUpdate-dispensation" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
-                {t(k("result.withholdingDispensed"), {
-                  threshold: money(RENT_UPDATE_LIMITS_2026.withholdingDispensationUnderCents),
-                  amount: money(result.withholding.rateAmountCents),
-                })}
+                {dispensedNote}
               </p>
             )}
-            {result.withholding?.aboveModerateLimit && (
+            {moderateNote && (
               <p id="rentUpdate-moderate" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
-                {t(k("result.moderateAboveLimit"), {
-                  limit: money(result.withholding.moderateLimitCents),
-                  rate: percent(result.withholding.rateBp),
-                })}
+                {moderateNote}
               </p>
             )}
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("result.rounding"))}</p>
-            {result.oldRent && (
+            {oldRentNote && (
               <p id="rentUpdate-oldRent" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
-                {t(k("result.oldRentReference"), { reference: money(result.oldRent.referenceCents) })}{" "}
-                {result.oldRent.belowReference
-                  ? t(k("result.oldRentBelow"), {
-                      rent: money(result.oldRent.rentInForceCents),
-                      compensation: money(result.oldRent.compensationCents),
-                    })
-                  : t(k("result.oldRentAbove"), { rent: money(result.oldRent.rentInForceCents) })}
+                {oldRentNote}
               </p>
             )}
             <p className="text-sm text-muted-foreground">{t(k("result.coverage"), values)}</p>
@@ -257,6 +323,7 @@ function RentUpdateCalculator() {
           </>
         )}
       </div>
+      {printSummary && <CalculatorPrintSummary routeId="toolRentUpdate" {...printSummary} />}
     </CalculatorLayout>
   );
 }

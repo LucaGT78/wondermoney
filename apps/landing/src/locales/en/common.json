@@ -962,7 +962,7 @@
         "sourceRates": "Código do IMI, article 112: rates (consulted 19 November 2026)",
         "sourcePayment": "Código do IMI, article 120: payment in instalments (consulted 19 November 2026)",
         "sourceExemption": "Código do IMI, article 11-A: low-income exemption (consulted 20 November 2026)",
-        "reviewed": "Rules reviewed on 20 November 2026 for the IMI payable in 2026 and 2027. The IMI Familiar amounts come from article 112-A of the Código do IMI (Portal das Finanças).",
+        "reviewed": "Rules reviewed on {{reviewed}} for the IMI payable in 2026 and 2027. The IMI Familiar amounts come from article 112-A of the Código do IMI (Portal das Finanças).",
         "methodMinimum": "If the tax to collect, after any IMI Familiar reduction, is below €10, no IMI is assessed and the calculator shows €0 with a note (article 113(6) of the Código do IMI).",
         "sourceMinimum": "Código do IMI, article 113: assessment, no IMI below €10 (consulted 19 November 2026)",
         "sourceEbf": "Tax benefits statute (EBF), article 46: own-home exemption, in the wording of Lei n.º 82/2023, the same as the Diário da República consolidated text (consulted 20 November 2026)",
@@ -8601,6 +8601,18 @@
       "purchaseTaxes": {
         "reviewedTaxes": "taxes",
         "reviewedCharges": "registration and bank charges"
+      },
+      "mortgage": {
+        "scheduleTitle": "Year by year"
+      },
+      "netSalary": {
+        "irsJovem": "IRS Jovem",
+        "irsJovemValue": "Income year {{year}}, age {{age}}",
+        "reviewedTables": "withholding tables",
+        "reviewedJovem": "IRS Jovem"
+      },
+      "savingsCertificates": {
+        "reviewedRate": "Série F base rate for {{month}}"
       }
     },
     "irsJovem": {

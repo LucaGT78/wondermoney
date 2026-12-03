@@ -2,19 +2,23 @@ import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
+import CalculatorPrintSummary, { type PrintSummaryContent } from "./CalculatorPrintSummary";
 import CalculatorResult from "./CalculatorResult";
+import { irsJovemSources, netSalarySources } from "./calculatorSources";
 import {
   HOLDER_STATUSES,
   MEAL_ALLOWANCE_EXEMPT_PER_DAY_CENTS,
   NET_SALARY_EXAMPLE,
   PAYROLL_LIMITS,
   PAYROLL_REGIONS,
+  WITHHOLDING_TABLES_REVIEWED,
   computeNetSalary,
   type AllowanceSchedule,
   type HolderStatus,
   type MealAllowanceKind,
   type PayrollRegion,
 } from "@/lib/calculators/payroll";
+import { IRS_JOVEM_2026 } from "@/lib/calculators/irsJovem";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney } from "@/lib/numberFormat";
@@ -55,6 +59,83 @@ function NetSalaryCalculator() {
     setInput((current) => ({ ...current, [key]: value }));
   const err = (field: keyof typeof errors, params?: Record<string, string>) =>
     errors[field] ? t(k(`errors.${errors[field]}`), params) : undefined;
+
+  /** The result ledger, shown in the result panel and printed in the summary. */
+  const resultItems = result
+    ? [
+        { label: t(k("result.netMonthly")), value: money(result.monthly.netCents), highlight: true },
+        { label: t(k("result.withholding")), value: `−${money(result.monthly.withholdingCents)}` },
+        { label: t(k("result.socialSecurity")), value: `−${money(result.monthly.socialSecurityCents)}` },
+        ...(result.allowancePayment
+          ? [{ label: t(k("result.allowanceNet")), value: money(result.allowancePayment.netCents) }]
+          : []),
+        { label: t(k("result.annualNet")), value: money(result.annual.netCents) },
+      ]
+    : [];
+
+  const printSummary = ((): PrintSummaryContent | null => {
+    if (!result) return null;
+    const p = (key: string, values?: Record<string, string>) => t(`tools.printSummary.netSalary.${key}`, values);
+    const jovem = (key: string) => t(`tools.irsJovem.${key}`);
+    const euros = (value: number, decimals = 2) =>
+      formatMoney(locale, Number.isFinite(value) ? value : 0, { decimals });
+    const young = input.irsJovem;
+    return {
+      title: t(k("title")),
+      reviewed: [
+        { date: WITHHOLDING_TABLES_REVIEWED, label: young ? p("reviewedTables") : undefined },
+        ...(young ? [{ date: IRS_JOVEM_2026.reviewed, label: p("reviewedJovem") }] : []),
+      ],
+      inputs: [
+        {
+          rows: [
+            { label: t(k("fields.grossMonthly")), value: euros(input.grossMonthly) },
+            { label: t(k("fields.region")), value: t(k(`regions.${input.region}`)) },
+            { label: t(k("fields.status")), value: t(k(`statuses.${input.status}`)) },
+            { label: t(k("fields.dependants")), value: String(input.dependants) },
+            { label: t(k("fields.allowances")), value: t(k(`allowanceOptions.${input.allowances}`)) },
+            {
+              label: p("irsJovem"),
+              value: young
+                ? p("irsJovemValue", { year: String(young.year), age: String(young.age) })
+                : t("tools.printSummary.no"),
+            },
+          ],
+        },
+        {
+          title: t(k("fields.mealGroup")),
+          rows: [
+            { label: t(k("fields.mealDaily")), value: euros(input.mealDaily) },
+            { label: t(k("fields.mealDays")), value: String(input.mealDays) },
+            { label: t(k("fields.mealKind")), value: t(k(`mealKinds.${input.mealKind}`)) },
+          ],
+        },
+      ],
+      results: [
+        {
+          rows: resultItems.map(({ label, value, highlight }) => ({ label, value, total: highlight })),
+          notes: [t(k("result.notFinalTax"))],
+        },
+        ...(young && standard.ok
+          ? [
+              {
+                title: jovem("payrollTitle"),
+                rows: [
+                  { label: jovem("without"), value: money(standard.result.monthly.withholdingCents) },
+                  { label: jovem("with"), value: money(result.monthly.withholdingCents) },
+                  {
+                    label: jovem("difference"),
+                    value: money(result.monthly.withholdingCents - standard.result.monthly.withholdingCents),
+                  },
+                ],
+                notes: [jovem("payrollNote")],
+              },
+            ]
+          : []),
+      ],
+      sources: [...netSalarySources(t), ...(young ? irsJovemSources("payroll") : [])],
+    };
+  })();
 
   return (
     <CalculatorLayout>
@@ -143,17 +224,7 @@ function NetSalaryCalculator() {
       <div className="space-y-5 rounded-card border border-border bg-background p-6 lg:sticky lg:top-24">
         <div aria-live="polite">
           {result ? (
-            <CalculatorResult
-              items={[
-                { label: t(k("result.netMonthly")), value: money(result.monthly.netCents), highlight: true },
-                { label: t(k("result.withholding")), value: `−${money(result.monthly.withholdingCents)}` },
-                { label: t(k("result.socialSecurity")), value: `−${money(result.monthly.socialSecurityCents)}` },
-                ...(result.allowancePayment
-                  ? [{ label: t(k("result.allowanceNet")), value: money(result.allowancePayment.netCents) }]
-                  : []),
-                { label: t(k("result.annualNet")), value: money(result.annual.netCents) },
-              ]}
-            />
+            <CalculatorResult items={resultItems} />
           ) : (
             <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>
           )}
@@ -167,6 +238,7 @@ function NetSalaryCalculator() {
           </>
         )}
       </div>
+      {printSummary && <CalculatorPrintSummary routeId="toolNetSalary" {...printSummary} />}
     </CalculatorLayout>
   );
 }

@@ -962,7 +962,7 @@
         "sourceRates": "Código do IMI, Artikel 112: Sätze (abgerufen am 19. November 2026)",
         "sourcePayment": "Código do IMI, Artikel 120: Zahlung in Raten (abgerufen am 19. November 2026)",
         "sourceExemption": "Código do IMI, Artikel 11-A: Befreiung bei niedrigem Einkommen (abgerufen am 20. November 2026)",
-        "reviewed": "Regeln geprüft am 20. November 2026 für die 2026 und 2027 zu zahlende IMI. Die Beträge der IMI Familiar stammen aus Artikel 112-A des Código do IMI (Portal das Finanças).",
+        "reviewed": "Regeln geprüft am {{reviewed}} für die 2026 und 2027 zu zahlende IMI. Die Beträge der IMI Familiar stammen aus Artikel 112-A des Código do IMI (Portal das Finanças).",
         "methodMinimum": "Liegt die einzuziehende Steuer nach einer etwaigen IMI-Familiar-Ermäßigung unter 10 €, wird keine IMI festgesetzt, und der Rechner zeigt 0 € mit einem Hinweis (Artikel 113 Nr. 6 des Código do IMI).",
         "sourceMinimum": "Código do IMI, Artikel 113: Festsetzung, keine IMI unter 10 € (abgerufen am 19. November 2026)",
         "sourceEbf": "Steuervergünstigungsstatut (EBF), Artikel 46: Befreiung für den Hauptwohnsitz, in der Fassung der Lei n.º 82/2023, gleichlautend mit dem konsolidierten Text im Diário da República (abgerufen am 20. November 2026)",
@@ -8601,6 +8601,18 @@
       "purchaseTaxes": {
         "reviewedTaxes": "Steuern",
         "reviewedCharges": "Registrierung und Bankgebühren"
+      },
+      "mortgage": {
+        "scheduleTitle": "Jahr für Jahr"
+      },
+      "netSalary": {
+        "irsJovem": "IRS Jovem",
+        "irsJovemValue": "Einkommensjahr {{year}}, Alter {{age}}",
+        "reviewedTables": "Quellensteuertabellen",
+        "reviewedJovem": "IRS Jovem"
+      },
+      "savingsCertificates": {
+        "reviewedRate": "Basiszins der Série F für {{month}}"
       }
     },
     "irsJovem": {

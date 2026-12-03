@@ -13,6 +13,11 @@ export const MINIMUM_COLLECTED = 10;
 /** CIMI art. 120(1): instalment thresholds in euros of tax owed. */
 export const SINGLE_PAYMENT_MAX = 100;
 export const TWO_PAYMENTS_MAX = 500;
+/**
+ * The day the rates, instalments, IMI Familiar amounts and the EBF exemption were checked against the
+ * Portal das Finanças, for the IMI payable in 2026 and 2027. The guide and the printable summary print it.
+ */
+export const PROPERTY_TAX_REVIEWED = "2026-11-20";
 
 /**
  * EBF art. 46, the own-home exemption the page describes (the calculator applies no exemption). Wording of
