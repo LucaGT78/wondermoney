@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
@@ -24,6 +24,12 @@ import { closeCommandPalette, openCommandPalette } from "./command-palette-store
 import CommandPalette from "./CommandPalette";
 
 const routerMock = vi.hoisted(() => ({ push: vi.fn() }));
+const offlineAccountDialog = vi.hoisted(() => ({
+  props: null as null | {
+    isOpen: boolean;
+    onSuccess?: (account: { accountKey: number } | null) => void;
+  },
+}));
 const route = vi.hoisted(() => ({ pathname: "/" }));
 const themeMock = vi.hoisted(() => ({
   resolvedTheme: "light",
@@ -65,14 +71,29 @@ vi.mock("@/components/account/AccountTransactionImportModal", () => ({
     isOpen ? <div data-testid="account-transaction-import-modal" /> : null,
 }));
 vi.mock("@/components/account/AccountCreateModal", () => ({
-  default: ({ isOpen }: { isOpen: boolean }) =>
-    isOpen ? <div data-testid="account-add-modal" /> : null,
+  default: ({
+    isOpen,
+    onAddOfflineAccountClick,
+  }: {
+    isOpen: boolean;
+    onAddOfflineAccountClick: () => void;
+  }) =>
+    isOpen ? (
+      <div data-testid="account-add-modal">
+        <button type="button" onClick={onAddOfflineAccountClick}>
+          Manual account
+        </button>
+      </div>
+    ) : null,
 }));
 vi.mock("@/components/account/AccountCreateSyncModal", () => ({
   default: () => null,
 }));
 vi.mock("@/components/account/AccountCreateOfflineModal", () => ({
-  default: () => null,
+  default: (props: NonNullable<typeof offlineAccountDialog.props>) => {
+    offlineAccountDialog.props = props;
+    return null;
+  },
 }));
 vi.mock("@/components/goals/GoalCreateDialog", () => ({
   default: ({ isOpen }: { isOpen: boolean }) =>
@@ -100,6 +121,7 @@ beforeAll(() => {
 beforeEach(() => {
   route.pathname = "/";
   routerMock.push.mockReset();
+  offlineAccountDialog.props = null;
   themeMock.setTheme.mockReset();
   themeMock.resolvedTheme = "light";
 });
@@ -351,6 +373,23 @@ test("the add-transaction action opens the same dialog the accounts page opens",
     assert.ok(screen.getByTestId("account-transaction-add-modal")),
   );
   assert.equal(screen.queryByRole("dialog"), null);
+});
+
+test("an account added by hand from the add-account action opens on its own page", async () => {
+  renderPalette();
+  openWithHotkey();
+  typeInPalette("add account");
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+
+  fireEvent.click(await screen.findByRole("button", { name: "Manual account" }));
+  assert.equal(offlineAccountDialog.props?.isOpen, true);
+
+  act(() => offlineAccountDialog.props!.onSuccess!({ accountKey: 19 }));
+  assert.deepEqual(routerMock.push.mock.calls, [["/accounts/19"]]);
+
+  // Should the list not tell which account is new, the person stays where they are.
+  act(() => offlineAccountDialog.props!.onSuccess!(null));
+  assert.deepEqual(routerMock.push.mock.calls, [["/accounts/19"]]);
 });
 
 test("the create-budget action routes to the wizard, like its button", () => {

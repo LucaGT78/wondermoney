@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { HelpHint } from "@/components/ui/help-hint";
 import { PreviewBadge } from "@/components/ui/PreviewBadge";
 import { useRouter } from "@/i18n/navigation";
-import { createdAccountHref } from "@/lib/account/offline-account-success";
+import { useOpenCreatedAccount } from "@/lib/account/useOpenCreatedAccount";
 import type { Account } from "@/lib/api/account/useAccounts";
 import { useUser } from "@/lib/auth/user-context";
 import { getDocsLink } from "@/lib/docs-links";
@@ -50,6 +50,7 @@ export default function AccountsEmptyStateV2({
   const locale = useLocale();
   const t = useTranslations();
   const router = useRouter();
+  const openCreatedAccount = useOpenCreatedAccount();
   const searchParams = useSearchParams();
   const user = useUser();
   const firstRunMode = searchParams.get("firstRun");
@@ -89,9 +90,9 @@ export default function AccountsEmptyStateV2({
         router.replace(getFirstRunStepRoute("sync_value"));
         return;
       }
-      if (account) router.push(createdAccountHref(account));
+      openCreatedAccount(account);
     },
-    [router, user?.id],
+    [openCreatedAccount, router, user?.id],
   );
 
   const handleFirstRunAccountCancel = useCallback(() => {

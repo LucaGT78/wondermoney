@@ -38,6 +38,7 @@ import {
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useRouter } from "@/i18n/navigation";
 import { writableAccounts } from "@/lib/account/account-access";
+import { useOpenCreatedAccount } from "@/lib/account/useOpenCreatedAccount";
 import useAccounts from "@/lib/api/account/useAccounts";
 import useBudgetsFull from "@/lib/api/budget/useBudgetsFull";
 import useGoals from "@/lib/api/goals/useGoals";
@@ -204,6 +205,8 @@ export default function CommandPalette() {
   const [addAccountOpen, setAddAccountOpen] = useState(false);
   const [addSyncOpen, setAddSyncOpen] = useState(false);
   const [addOfflineOpen, setAddOfflineOpen] = useState(false);
+  // A manual account opens on its own page, which offers its first transactions.
+  const openCreatedAccount = useOpenCreatedAccount();
   const [createGoalOpen, setCreateGoalOpen] = useState(false);
   const [search, setSearch] = useState("");
   // The query state lives here while the dialog content unmounts on close, so
@@ -556,6 +559,7 @@ export default function CommandPalette() {
       <AccountAddOfflineModal
         isOpen={addOfflineOpen}
         closeModal={() => setAddOfflineOpen(false)}
+        onSuccess={openCreatedAccount}
       />
       <GoalCreateDialog isOpen={createGoalOpen} setOpen={setCreateGoalOpen} />
     </>

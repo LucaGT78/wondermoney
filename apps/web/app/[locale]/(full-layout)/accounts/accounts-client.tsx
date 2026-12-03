@@ -44,8 +44,8 @@ import {
   getAccountsCashflowFromDate,
   getAccountsOverviewCurrencyCode,
 } from "@/lib/account/accounts-overview-state";
-import { createdAccountHref } from "@/lib/account/offline-account-success";
 import { useBankConnectionResult } from "@/lib/account/useBankConnectionResult";
+import { useOpenCreatedAccount } from "@/lib/account/useOpenCreatedAccount";
 import type {
   Account,
   GetAccountsResponse,
@@ -99,6 +99,7 @@ export default function AccountsClient({
   const t = useTranslations();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const openCreatedAccount = useOpenCreatedAccount();
   const queryClient = useQueryClient();
   const user = useUser();
   // Back from a bank connection this page started.
@@ -243,7 +244,7 @@ export default function AccountsClient({
       return;
     }
 
-    if (account) router.push(createdAccountHref(account));
+    openCreatedAccount(account);
   };
 
   const handleCsvImportSuccess = () => {
