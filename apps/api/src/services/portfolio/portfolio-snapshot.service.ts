@@ -33,6 +33,10 @@ class PortfolioSnapshotService {
    * and is the last to write. Without it, a rebuild that read before a trade change committed
    * could write after that change's own rebuild and leave it out of the history. Inside a caller's
    * transaction the lock lasts until that transaction ends; other portfolios never wait.
+   *
+   * The rebuild reads in a cleared fork, and when its transaction ends MikroORM merges what it read
+   * (the portfolio, its owner, trades, assets, currencies) back over the same entities in `em`: a
+   * caller flushes its pending changes to those entities before calling, or they are overwritten.
    */
   async backfillSnapshotsForPortfolio(portfolioId: number, fromDate?: Date, toDate?: Date, em: EntityManager = DI.em): Promise<void> {
     // `clear: true`: the fork reads the trades again instead of reusing copies the caller's

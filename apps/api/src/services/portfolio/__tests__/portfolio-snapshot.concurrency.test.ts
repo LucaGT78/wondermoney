@@ -98,6 +98,22 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('refreshing one portfolio\'s sn
     return { computed, release };
   };
 
+  /** Waits for the paused refresh to have computed, or fails with its own error if it threw first. */
+  const untilComputed = async (paused: { computed: Promise<void> }, refreshing: Promise<void>) => {
+    await Promise.race([paused.computed, refreshing]);
+  };
+
+  /** `promise`, or a failure saying `message` after `ms`: a refresh stuck on a lock fails instead of hanging the test. */
+  const within = async <T>(promise: Promise<T>, ms: number, message: string): Promise<T> => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_resolve, reject) => { timer = setTimeout(() => { reject(new Error(message)); }, ms); });
+    try {
+      return await Promise.race([promise, timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
   it('ends with snapshots that include a trade committed while an earlier refresh was computing', async () => {
     const { buy, portfolioKey } = await seed();
     await buy(portfolioKey, 2, '2026-01-01');
@@ -106,7 +122,7 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('refreshing one portfolio\'s sn
     const first = refresh(portfolioKey);
     let second: Promise<void> | undefined;
     try {
-      await paused.computed;
+      await untilComputed(paused, first);
       // The first refresh has read the trades. A second change commits and starts its own refresh.
       await buy(portfolioKey, 3, '2026-01-02');
       let secondSettled = false;
@@ -117,6 +133,8 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('refreshing one portfolio\'s sn
       }, { interval: 10, timeout: 5_000 });
     } finally {
       paused.release();
+      // Settled whatever happened above, so a refresh failing late is never an unhandled rejection.
+      await Promise.allSettled([first, second]);
     }
     await Promise.all([first, second]);
 
@@ -140,6 +158,7 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('refreshing one portfolio\'s sn
       }, { interval: 10, timeout: 5_000 });
     } finally {
       await outer.commit();
+      await Promise.allSettled([other]);
     }
     await other;
     expect(await values(portfolioKey)).toEqual([20, 22, 24]);
@@ -154,13 +173,16 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('refreshing one portfolio\'s sn
 
     const paused = pauseNextRefreshBeforeWriting();
     const first = refresh(portfolioKey);
+    let otherRefresh: Promise<void> | undefined;
     try {
-      await paused.computed;
+      await untilComputed(paused, first);
       // The other portfolio's refresh completes while the first one still holds its turn.
-      await refresh(other.portfolioKey);
+      otherRefresh = refresh(other.portfolioKey);
+      await within(otherRefresh, 5_000, 'The other portfolio\'s refresh waited for the first portfolio\'s');
       expect(await values(other.portfolioKey)).toEqual([40, 44, 48]);
     } finally {
       paused.release();
+      await Promise.allSettled([first, otherRefresh]);
     }
     await first;
     expect(await values(portfolioKey)).toEqual([20, 22, 24]);
