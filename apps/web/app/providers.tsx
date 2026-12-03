@@ -24,7 +24,11 @@ import { isAnalyticsEnabled } from "@/lib/utils/analytics-enabled";
 
 countries.registerLocale(require("i18n-iso-countries/langs/en.json"));
 
-export function Providers(props: { children: React.ReactNode }) {
+export function Providers(props: {
+  children: React.ReactNode;
+  /** The Content-Security-Policy's nonce, for next-themes' inline script. */
+  nonce?: string;
+}) {
   // NOTE: Avoid useState when initializing the query client if you don't
   //       have a suspense boundary between this and the code that may
   //       suspend because React will throw away the client on the initial
@@ -51,6 +55,7 @@ export function Providers(props: { children: React.ReactNode }) {
             // defaultTheme="system"
             // enableSystem
             disableTransitionOnChange
+            nonce={props.nonce}
           >
             <ProgressProvider
               height="2px"

@@ -94,3 +94,9 @@ Déjalo vacío cuando no hay proxy: si no, cualquiera puede escribir su propio `
 ## Mantener los puertos privados
 
 Cuando el proxy se ejecuta en la misma máquina, define `BIND_ADDRESS=127.0.0.1` en `.env` y ejecuta `docker compose up -d`. Los puertos publicados (la aplicación web, la API y, si los usas, el almacenamiento y Mailpit) pasan a escuchar solo en localhost, y solo son accesibles a través del proxy. `WEB_PORT`, `API_PORT`, `S3_PORT` y `MAILPIT_PORT` cambian esos puertos en la máquina (por defecto, `3000`, `3001`, `9000` y `8025`).
+
+## Cabeceras de seguridad
+
+La aplicación web envía sus propias cabeceras de seguridad, sea cual sea el proxy que tenga delante: una Content-Security-Policy con un nonce nuevo en cada página, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y `Permissions-Policy`. El proxy no necesita ninguna configuración para ellas.
+
+No añadas una `Content-Security-Policy` en el proxy. El navegador aplica todas las políticas que recibe, y una escrita en el proxy no puede llevar el nonce de la página, así que una regla para scripts en ella bloquearía los scripts de la aplicación. Los navegadores ignoran `Strict-Transport-Security` en HTTP simple, así que no afecta a una instancia en `http://`.

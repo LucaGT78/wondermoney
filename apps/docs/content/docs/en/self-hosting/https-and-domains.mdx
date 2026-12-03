@@ -94,3 +94,9 @@ Leave it empty when there is no proxy: otherwise anyone can write their own `X-F
 ## Keep the ports private
 
 When the proxy runs on the same machine, set `BIND_ADDRESS=127.0.0.1` in `.env` and run `docker compose up -d`. The published ports (the web app, the API, and the optional storage and Mailpit) then listen on localhost only, so they are reachable only through the proxy. `WEB_PORT`, `API_PORT`, `S3_PORT` and `MAILPIT_PORT` change those ports on the machine (`3000`, `3001`, `9000` and `8025` by default).
+
+## Security headers
+
+The web app sends its own security headers, whichever proxy is in front of it: a Content-Security-Policy with a new nonce on every page, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`. The proxy needs no header settings for them.
+
+Don't add a `Content-Security-Policy` in the proxy. A browser enforces every policy it receives, and one written in the proxy cannot carry the page's nonce, so a script rule in it would block the app's scripts. Browsers ignore `Strict-Transport-Security` over plain HTTP, so an instance on `http://` is not affected by it.
