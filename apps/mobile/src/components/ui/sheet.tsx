@@ -28,11 +28,14 @@ import { usePalette } from '@/theme/use-palette'
 
 /**
  * How far a bottom sheet rises on iOS: the part of the window the docked
- * keyboard covers while a text field has focus. It is 0 with nothing focused,
- * whatever keyboard frame iOS reports (iPadOS reports a hardware keyboard's
- * shortcut bar as a keyboard about 70pt tall), once iOS says the keyboard is
- * hiding, and for a floating keyboard, which doesn't reach the bottom edge.
- * Android needs nothing: the modal's window already resizes for the keyboard.
+ * keyboard covers while a text field has focus, anywhere in the app (an
+ * option sheet opened from a focused field rises with it). That includes the
+ * frame iPadOS reports for a hardware keyboard's shortcut bar, about 70pt.
+ * It is 0 with nothing focused, once iOS says the keyboard is hiding, and for
+ * a floating keyboard, which doesn't reach the bottom edge. Android is
+ * unchanged, with no lift: the KeyboardAvoidingView this replaced did nothing
+ * there, and with edge-to-edge the modal's window doesn't resize for the
+ * keyboard either (`form-scroll-view.tsx`); that gap is tracked separately.
  */
 function useSheetKeyboardInset(visible: boolean): number {
   const { height } = useWindowDimensions()
@@ -71,6 +74,9 @@ function useSheetKeyboardInset(visible: boolean): number {
       }, 0)
       timers.add(timer)
     }
+    // Opened over a keyboard that is already up: start from its frame rather than wait for the next event.
+    const metrics = Keyboard.metrics()
+    if (shown && metrics) move({ duration: 0, easing: 'keyboard', endCoordinates: metrics, startCoordinates: metrics })
     const subscriptions = [
       Keyboard.addListener('keyboardWillShow', (event) => {
         shown = true

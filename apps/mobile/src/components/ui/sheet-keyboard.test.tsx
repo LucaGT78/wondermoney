@@ -129,6 +129,21 @@ describe('a bottom sheet and the keyboard', () => {
     expect(liftOf('Filters')).toBe(0)
   })
 
+  it('rises at once when it opens over a keyboard that is already up for a focused field', async () => {
+    jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true)
+    jest.spyOn(Keyboard, 'metrics').mockReturnValue(keyboardEvent(IPAD_KEYBOARD).endCoordinates)
+    focused = { measureLayout: jest.fn() }
+    await renderSheet()
+    expect(liftOf('Filters')).toBe(IPAD_KEYBOARD)
+  })
+
+  it('stays on the bottom edge when it opens over a keyboard that is up with nothing focused', async () => {
+    jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true)
+    jest.spyOn(Keyboard, 'metrics').mockReturnValue(keyboardEvent(IPAD_KEYBOARD).endCoordinates)
+    await renderSheet()
+    expect(liftOf('Filters')).toBe(0)
+  })
+
   it('stays on the bottom edge under a floating keyboard', async () => {
     await renderSheet()
     focused = { measureLayout: jest.fn() }
@@ -137,7 +152,7 @@ describe('a bottom sheet and the keyboard', () => {
     expect(liftOf('Filters')).toBe(0)
   })
 
-  it('keeps an option sheet on the bottom edge whatever the keyboard does', async () => {
+  it('keeps an option sheet on the bottom edge under a shortcut bar while no text field has focus', async () => {
     await render(<OptionSheet dismissLabel="Close sort" onClose={() => {}} onSelect={() => {}} options={[{ value: 'a', label: 'A' }]} title="Sort" visible />)
     await showKeyboard(SHORTCUT_BAR)
     expect(liftOf('Close sort')).toBe(0)
