@@ -235,7 +235,12 @@ const signupPolicyDeps: SignupPolicyDeps = {
   lockFirstUserSignup: async () => {
     const trx = currentAuthTransaction.getStore();
     if (!trx) {
-      throw new Error('First-user signup lock requires an active better-auth database transaction');
+      // Fails closed: the gate cannot hold the lock until the user row commits, so it refuses.
+      throw new Error(
+        'A better-auth user was created outside a better-auth database transaction, so the first-user signup lock '
+        + '(SIGNUP_MODE closed or invite) cannot be held until it commits. Every user-creation path, including one a '
+        + 'new better-auth plugin adds, must create the user inside better-auth\'s transaction (`runWithTransaction`).',
+      );
     }
     await sql`select pg_advisory_xact_lock(hashtext(${SIGNUP_FIRST_USER_LOCK}))`.execute(trx);
   },
@@ -335,6 +340,13 @@ const auth = betterAuth({
   onAPIError: { errorURL: new URL('auth/auth-code-error', FRONTEND_URL.endsWith('/') ? FRONTEND_URL : `${FRONTEND_URL}/`).toString() },
   // Plugin order matters for the after-hooks on the OAuth callback: the OIDC policy records the
   // admin claim before twoFactorOAuthGuard takes the new session away from a 2FA account.
+  //
+  // A plugin that creates users must create them inside a better-auth transaction
+  // (`runWithTransaction`, as sign-up, social and OIDC sign-in do). The signup policy's first-user
+  // gate takes its advisory lock on that transaction (`lockFirstUserSignup` above) and holds it
+  // until the user row commits; outside one it throws, so on an empty server with SIGNUP_MODE
+  // closed or invite the first sign-up through that plugin fails. In better-auth 1.7, magic-link,
+  // email-otp, anonymous and phone-number create users outside one: check before adding a plugin.
   plugins: [
     // Every way of creating an account (email/password, Google, Apple, OIDC) goes through here,
     // so this is where SIGNUP_MODE is enforced (services/auth/signup-policy.ts).
