@@ -69,6 +69,12 @@ subdomains when `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` is set.
 - Product analytics: `track()` from `lib/analytics/track.ts`, with an event from the catalogue in
   `@wondermoney/shared/analytics` (`packages/shared/lib/analytics/README.md`); lint bans
   `posthog.capture` elsewhere.
+- Security headers come from the app itself (`lib/security/`): `next.config.ts` sets the static
+  ones, `proxy.ts` a nonce-based Content-Security-Policy per page. Scripts run only when nonced
+  or loaded by a nonced script, so an inline `<script>` you render needs the nonce (`x-nonce`,
+  read in `app/[locale]/layout.tsx`), and `eval`/`new Function` is refused. A new third-party
+  frame needs its host in `frame-src`. Cypress does not enforce the policy in the page it drives;
+  `security-headers.cy.ts` checks the headers and the nonce on every server-rendered script.
 - `pnpm lint` is check-only with zero warnings; `pnpm lint:fix` and `pnpm format` write files.
 
 ## Households

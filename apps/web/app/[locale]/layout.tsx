@@ -2,6 +2,7 @@ import "../../theme/globals.css";
 
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -13,6 +14,7 @@ import PivotBanner from "@/components/layout/PivotBanner";
 import { TailwindIndicator } from "@/components/ui/TailwindIndicator";
 import { routing } from "@/i18n/routing";
 import { getInstanceName } from "@/lib/instance-name.server";
+import { NONCE_HEADER } from "@/lib/security/content-security-policy";
 import { cn } from "@/lib/utils";
 
 import FeatureScreenView from "../FeatureScreenView";
@@ -39,6 +41,8 @@ export default async function RootLayout(props: {
 
   setRequestLocale(locale);
   const instanceName = await getInstanceName();
+  // The Content-Security-Policy's nonce (proxy.ts), for the scripts rendered here.
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
 
   return (
     <html lang={locale} className="overflow-x-clip" suppressHydrationWarning>
@@ -49,11 +53,13 @@ export default async function RootLayout(props: {
               src="https://unpkg.com/react-grab/dist/index.global.js"
               crossOrigin="anonymous"
               strategy="beforeInteractive"
+              nonce={nonce}
             />
             <Script
               src="https://unpkg.com/react-scan/dist/auto.global.js"
               crossOrigin="anonymous"
               strategy="beforeInteractive"
+              nonce={nonce}
             />
           </>
         ) : null}
@@ -67,7 +73,7 @@ export default async function RootLayout(props: {
       >
         <NextIntlClientProvider>
           <InstanceNameProvider name={instanceName}>
-            <Providers>
+            <Providers nonce={nonce}>
               <FeatureScreenView />
               <PivotBanner />
               {props.children}
