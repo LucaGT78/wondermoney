@@ -1,5 +1,22 @@
-import { Fragment, type ReactNode } from 'react'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type AccessibilityRole } from 'react-native'
+import { Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import {
+  Keyboard,
+  LayoutAnimation,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
+  type AccessibilityRole,
+  type KeyboardEvent,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollViewInstance,
+} from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { useSheetPanelStyle } from '@/components/ui/content-column'
@@ -10,8 +27,90 @@ import { themeTokens } from '@/theme/tokens'
 import { usePalette } from '@/theme/use-palette'
 
 /**
+ * How far a bottom sheet rises on iOS: the part of the window the docked
+ * keyboard covers while a text field has focus, anywhere in the app (an
+ * option sheet opened from a focused field rises with it). That includes the
+ * frame iPadOS reports for a hardware keyboard's shortcut bar, about 70pt.
+ * It is 0 with nothing focused, once iOS says the keyboard is hiding, and for
+ * a floating keyboard, which doesn't reach the bottom edge. Android is
+ * unchanged, with no lift: the KeyboardAvoidingView this replaced did nothing
+ * there, and with edge-to-edge the modal's window doesn't resize for the
+ * keyboard either (`form-scroll-view.tsx`); that gap is tracked separately.
+ */
+function useSheetKeyboardInset(visible: boolean): number {
+  const { height } = useWindowDimensions()
+  // The keyboard of a focused field, in window points; null when it doesn't count.
+  const [keyboard, setKeyboard] = useState<{ top: number; bottom: number } | null>(null)
+  const last = useRef<string>('null')
+
+  useEffect(() => {
+    if (!visible || Platform.OS !== 'ios') return
+    // Between iOS's "will show" and "will hide". A frame reported outside that span, as iPadOS does
+    // for the shortcut bar when a hardware keyboard connects, is not a keyboard showing.
+    let shown = Keyboard.isVisible()
+    const timers = new Set<ReturnType<typeof setTimeout>>()
+    const move = (event: KeyboardEvent) => {
+      const frame = event.endCoordinates
+      const next = shown && frame.height > 0 && TextInput.State.currentlyFocusedInput()
+        ? { top: frame.screenY, bottom: frame.screenY + frame.height }
+        : null
+      const key = JSON.stringify(next)
+      if (key === last.current) return
+      last.current = key
+      if (event.duration) {
+        // As React Native's KeyboardAvoidingView does: the panel moves with the keyboard.
+        LayoutAnimation.configureNext({
+          duration: event.duration,
+          update: { duration: event.duration, type: LayoutAnimation.Types[event.easing] ?? LayoutAnimation.Types.keyboard },
+        })
+      }
+      setKeyboard(next)
+    }
+    // A tapped field's focus reaches JavaScript just after the keyboard's frame, so the frame is read a tick later.
+    const moveSoon = (event: KeyboardEvent) => {
+      const timer = setTimeout(() => {
+        timers.delete(timer)
+        move(event)
+      }, 0)
+      timers.add(timer)
+    }
+    // Opened over a keyboard that is already up: start from its frame rather than wait for the next event.
+    const metrics = Keyboard.metrics()
+    if (shown && metrics) move({ duration: 0, easing: 'keyboard', endCoordinates: metrics, startCoordinates: metrics })
+    const subscriptions = [
+      Keyboard.addListener('keyboardWillShow', (event) => {
+        shown = true
+        moveSoon(event)
+      }),
+      // The keyboard changing size while it shows: the predictive bar, rotation, a hardware keyboard connecting.
+      Keyboard.addListener('keyboardWillChangeFrame', moveSoon),
+      // Once more when the keyboard is up, should the focus have come later still.
+      Keyboard.addListener('keyboardDidShow', move),
+      Keyboard.addListener('keyboardWillHide', (event) => {
+        shown = false
+        move(event)
+      }),
+    ]
+    return () => {
+      subscriptions.forEach((subscription) => subscription.remove())
+      timers.forEach(clearTimeout)
+      last.current = 'null'
+      setKeyboard(null)
+    }
+  }, [visible])
+
+  // A docked keyboard reaches the window's bottom edge; a floating one doesn't, and the sheet stays put.
+  if (!keyboard || keyboard.bottom < height - 1) return 0
+  return Math.max(0, height - keyboard.top)
+}
+
+/**
  * The modal under every bottom sheet: the scrim over the whole window, a tap
- * anywhere on it closes, and the panel (`children`) rests on the bottom edge.
+ * anywhere on it closes, and the panel (`children`) rests on the bottom edge,
+ * or on the keyboard while a field in it has focus (`useSheetKeyboardInset`).
+ * The panel is the scrim's own child, so a `maxHeight` percentage is a share
+ * of the window above the keyboard: a wrapper sized to the panel's content
+ * would shrink the panel by that share and leave a gap under it.
  * Where the panel is narrower than the window (iPad, `useSheetPanelStyle`),
  * the strips beside it dim and dismiss too.
  */
@@ -30,14 +129,43 @@ export function SheetModal({
   children: ReactNode
 }) {
   const palette = usePalette()
+  const keyboardInset = useSheetKeyboardInset(visible)
   return (
     <Modal animationType="slide" onRequestClose={onClose} transparent visible={visible}>
-      <View style={[styles.scrim, { backgroundColor: palette.scrim }]}>
+      <View style={[styles.scrim, { backgroundColor: palette.scrim, paddingBottom: keyboardInset }]}>
         <Pressable accessibilityLabel={dismissLabel} accessibilityRole={dismissRole} onPress={onClose} style={StyleSheet.absoluteFill} />
         {children}
       </View>
     </Modal>
   )
+}
+
+/**
+ * Keeps a sheet's focused field in view when the keyboard shortens the panel:
+ * the panel then fits in the window above the keyboard, and a field low in a
+ * long form would otherwise be scrolled out of the shorter view.
+ */
+function useFocusedFieldInView(ref: RefObject<ScrollViewInstance | null>) {
+  const offset = useRef(0)
+  const viewport = useRef(0)
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    offset.current = event.nativeEvent.contentOffset.y
+  }
+  const onLayout = (event: LayoutChangeEvent) => {
+    const height = event.nativeEvent.layout.height
+    const shrank = height < viewport.current
+    viewport.current = height
+    const field = TextInput.State.currentlyFocusedInput()
+    const content = ref.current?.getInnerViewRef()
+    if (!shrank || !field || !content) return
+    // Fails, and nothing scrolls, when the focused field isn't in this sheet.
+    field.measureLayout(content, (_x, y, _width, fieldHeight) => {
+      const margin = themeTokens.spacing[4]
+      if (y + fieldHeight + margin > offset.current + height) ref.current?.scrollTo({ y: y + fieldHeight + margin - height })
+      else if (y - margin < offset.current) ref.current?.scrollTo({ y: Math.max(0, y - margin) })
+    }, () => {})
+  }
+  return { onScroll, onLayout }
 }
 
 /**
@@ -65,24 +193,32 @@ export function Sheet({
 }) {
   const palette = usePalette()
   const panel = useSheetPanelStyle()
+  const scroll = useRef<ScrollViewInstance>(null)
+  const { onScroll, onLayout } = useFocusedFieldInView(scroll)
   return (
     <SheetModal dismissLabel={closeLabel ?? title} dismissRole="button" onClose={onClose} visible={visible}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <SafeAreaView
-          edges={['bottom']}
-          style={[styles.sheet, styles.sheetTall, panel, { backgroundColor: palette.popover, borderColor: palette.border }, themeTokens.shadow.overlay]}
-          testID={testID}
+      <SafeAreaView
+        edges={['bottom']}
+        style={[styles.sheet, styles.sheetTall, panel, { backgroundColor: palette.popover, borderColor: palette.border }, themeTokens.shadow.overlay]}
+        testID={testID}
+      >
+        <View style={styles.titleRow}>
+          <Text accessibilityRole="header" style={styles.title} variant="section">{title}</Text>
+          {closeLabel ? <Button icon="x" label={closeLabel} onPress={onClose} size="icon" variant="ghost" /> : null}
+        </View>
+        <ScrollView
+          contentContainerStyle={styles.body}
+          keyboardShouldPersistTaps="handled"
+          onLayout={onLayout}
+          onScroll={onScroll}
+          ref={scroll}
+          scrollEventThrottle={16}
+          style={styles.scroll}
         >
-          <View style={styles.titleRow}>
-            <Text accessibilityRole="header" style={styles.title} variant="section">{title}</Text>
-            {closeLabel ? <Button icon="x" label={closeLabel} onPress={onClose} size="icon" variant="ghost" /> : null}
-          </View>
-          <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" style={styles.scroll}>
-            {children}
-          </ScrollView>
-          {footer ? <View style={[styles.footer, { borderTopColor: palette.border }]}>{footer}</View> : null}
-        </SafeAreaView>
-      </KeyboardAvoidingView>
+          {children}
+        </ScrollView>
+        {footer ? <View style={[styles.footer, { borderTopColor: palette.border }]}>{footer}</View> : null}
+      </SafeAreaView>
     </SheetModal>
   )
 }
@@ -181,7 +317,7 @@ export function OptionSheet<T extends string | number>({
 }
 
 const styles = StyleSheet.create({
-  // Fills the modal; the panel rests on its bottom edge.
+  // Fills the modal; the panel rests on its bottom edge, or on the keyboard (`paddingBottom`).
   scrim: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
     maxHeight: '75%',

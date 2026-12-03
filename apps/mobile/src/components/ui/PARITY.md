@@ -373,8 +373,11 @@ dismissLabel?, onSelect, onClose })`: `choice` (radio rows, current value violet
 `menu` (menu items). Choosing closes the sheet, then calls `onSelect`. On a wide screen the panel
 is no wider than the content column and sits under it, right of the tab rail on a tab screen
 (`useSheetPanelStyle`); the scrim still covers the whole window, and a tap anywhere outside the
-panel closes it. A hand-built sheet uses `SheetModal` for the scrim and `useSheetPanelStyle` for
-its panel.
+panel closes it. The panel rests on the bottom edge; on iOS it rises onto whatever docked frame iOS
+reports while a text field has focus, and `Sheet` scrolls the focused field back into view when that
+shortens it. A hand-built sheet uses `SheetModal` for
+the scrim and `useSheetPanelStyle` for its panel, as the scrim's direct child: a wrapper sized to
+the panel turns its `maxHeight` percentage into a gap under it.
 
 #### `pageColumn`, `paddedPageColumn`, `useContentGutter`, `useSheetPanelStyle` (`content-column`): web's capped content column
 The one content width, `layout.contentMaxWidth` (760pt inside the 16pt screen padding;
