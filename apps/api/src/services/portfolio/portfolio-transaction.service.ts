@@ -909,8 +909,9 @@ class PortfolioTransactionService {
     // committed by then, so this one applies its changes to that edit's result and checks the
     // combination it will write. Read before the lock, two edits of one trade would each pass the
     // check against the row as it was, and the flush, writing only the fields each changed, would
-    // store a combination nobody checked. A clear fork leaves nothing loaded earlier in the request
-    // to stand in for the fresh row.
+    // store a combination nobody checked. `clear: true` is required: the ownership check above
+    // loaded the trade into the request's entity manager, and an uncleared fork would hand back
+    // that stale copy instead of reading the row again.
     const { originalTransactionDate, originalTransactionTypeName, transaction } = await DI.em.transactional(async (entityManager) => {
       await this.lockPortfolioTrades(entityManager, portfolioId);
       const transaction = await entityManager.findOne(FinancialTransaction, criteria, {
