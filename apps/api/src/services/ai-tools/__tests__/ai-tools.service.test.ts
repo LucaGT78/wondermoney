@@ -1,4 +1,3 @@
-import { startOfMonth } from 'date-fns';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { addAccount, addCategory, addPartner, addTransaction, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
@@ -42,14 +41,16 @@ describe('shared read-only tools', () => {
     const groceries = await addCategory(em, a, 'Groceries');
     const bCategory = await addCategory(em, b, 'B category');
 
-    const now = startOfMonth(new Date());
-    await addTransaction(em, a, { account: shared, amount: -20, category: groceries, date: now, status: 'BOOKED' });
-    await addTransaction(em, a, { account: partnerPrivate, amount: -50, appuser: partner, date: now, status: 'BOOKED' });
-    await addTransaction(em, b, { account: bAccount, amount: -30, date: now, status: 'BOOKED' });
+    // A bank booking is stored at UTC midnight of its date. The 2nd keeps it in July in every
+    // timezone, so the test does not depend on the machine's.
+    const bookingDate = new Date('2026-07-02T00:00:00Z');
+    await addTransaction(em, a, { account: shared, amount: -20, category: groceries, date: bookingDate, status: 'BOOKED' });
+    await addTransaction(em, a, { account: partnerPrivate, amount: -50, appuser: partner, date: bookingDate, status: 'BOOKED' });
+    await addTransaction(em, b, { account: bAccount, amount: -30, date: bookingDate, status: 'BOOKED' });
 
     const budget = em.create(Budget, { appuserKey: a.appuser, currencyKey: a.currency, name: 'A budget', tenantKey: a.tenant }, { partial: true });
     await em.flush();
-    em.create(BudgetTemplateCategory, { amountBudgeted: 100, budgetKey: budget, categoryKey: groceries, month: now.getMonth() + 1, year: now.getFullYear() }, { partial: true });
+    em.create(BudgetTemplateCategory, { amountBudgeted: 100, budgetKey: budget, categoryKey: groceries, month: 7, year: 2026 }, { partial: true });
     em.create(Budget, { appuserKey: b.appuser, currencyKey: b.currency, name: 'B budget', tenantKey: b.tenant }, { partial: true });
     em.create(Goal, { appuserKey: a.appuser, currencyKey: a.currency, name: 'Holiday', targetAmount: 2000, tenantKey: a.tenant, type: GoalType.SAVE_UP }, { partial: true });
     await em.flush();
