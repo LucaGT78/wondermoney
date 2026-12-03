@@ -5124,6 +5124,79 @@
         }
       }
     },
+    "retirementDate": {
+      "title": "Età e data della pensione in Portogallo",
+      "shortName": "Età pensionabile",
+      "description": "Scopri in che giorno raggiungi l'età pensionabile normale in Portogallo, a partire dalla tua data di nascita.",
+      "pageTitle": "Età pensionabile in Portogallo: calcola la tua data",
+      "pageDescription": "Inserisci la tua data di nascita e scopri quando raggiungi l'età normale della pensione di vecchiaia, fissata per portaria o stimata.",
+      "subtitle": "Inserisci la tua data di nascita e scopri il giorno in cui raggiungi l'età normale di accesso alla pensione di vecchiaia.",
+      "nextStepHeadline": "Pianifica gli anni che mancano",
+      "nextStepDescription": "WonderMoney riunisce conti, investimenti e patrimonio in un unico posto, per vedere quanto sei lontano dal reddito che ti servirà quando smetterai di lavorare.",
+      "nextStepCta": "Inizia a pianificare la pensione",
+      "fields": {
+        "birth": "Data di nascita"
+      },
+      "status": {
+        "portaria": "Fissata per portaria",
+        "estimate": "Stima"
+      },
+      "result": {
+        "date": "Data normale della pensione",
+        "age": "Età normale nel {{year}}",
+        "remaining": "Tempo rimanente",
+        "reached": "Già raggiunta",
+        "rule": "Fonte",
+        "ruleProjection": "Formula sui {{value}} anni dell'INE ({{period}})",
+        "ruleHeld": "Proiezione del {{year}}, mantenuta",
+        "confirmBy": "La portaria del {{year}} è attesa a dicembre {{published}}.",
+        "pensionLink": "Stima la tua pensione di vecchiaia"
+      },
+      "errors": {
+        "required": "Inserisci la tua data di nascita.",
+        "invalid": "Inserisci una data valida.",
+        "tooEarly": "Questo calcolatore copre le date di nascita dal {{date}}. Chi è nato prima ha raggiunto l'età normale prima del 2014.",
+        "future": "Inserisci una data di nascita che non sia nel futuro.",
+        "summary": "Inserisci la tua data di nascita per vedere la data."
+      },
+      "guide": {
+        "exampleTitle": "Esempio",
+        "example": "Nascita il {{birth}}. Nel {{previousYear}} l'età normale è {{previousAge}}, che questa persona raggiunge solo il {{previousDate}}, quindi l'età del {{previousYear}} non si applica mai. Nel {{year}} è {{age}} ({{act}}), raggiunta il {{date}}.",
+        "exampleEstimate": "Per chi è nato il {{estimateBirth}}, la data cade nel {{estimateYear}}, un anno che nessuna portaria ha ancora fissato. Il calcolatore mantiene l'età proiettata per il {{projectedYear}}, {{estimateAge}}, e mostra il {{estimateDate}} come stima.",
+        "figureBirth": "Data di nascita",
+        "methodTitle": "Come si calcola la data",
+        "formulasLabel": "Formula",
+        "formula": {
+          "normalAge": "Età normale nell'anno n",
+          "age2014": "età nel 2014 (66 anni)",
+          "months": "mesi aggiunti",
+          "lifeExpectancy": "speranza di vita a 65 anni nell'anno n − 2"
+        },
+        "ageTerm": "Età normale",
+        "ageBody": "L'età da cui il regime generale della previdenza sociale portoghese paga la pensione di vecchiaia senza penalità. Era di 66 anni nel 2014 e nel 2015 e da allora segue la speranza di vita a 65 anni (Decreto-Lei n.º 187/2007, art. 20.º): per ogni anno di speranza di vita guadagnato dal 2012 ({{base}} anni) aggiunge 8 mesi, due terzi del guadagno, arrotondati al mese più vicino.",
+        "yearTerm": "L'anno che conta",
+        "yearBody": "Si applica l'età in vigore nell'anno in cui la pensione inizia (art. 21.º). La data è quindi il primo giorno in cui hai almeno l'età di quell'anno. Poiché l'età è scesa nel 2023, chi è nato il {{januaryBirth}} aveva già i {{januaryAge}} del 2023 il {{januaryDate}}.",
+        "birthdayTerm": "Nati a fine mese",
+        "birthdayBody": "Quando il mese in cui raggiungi l'età non ha il giorno corrispondente, come il 29 febbraio in un anno non bisestile o il 31 in un mese di 30 giorni, la data è l'ultimo giorno di quel mese (Código Civil portoghese, art. 279.º).",
+        "estimateTerm": "Stima",
+        "estimateBody": "Ogni età è fissata per portaria con due anni di anticipo, dopo che l'INE pubblica la speranza di vita provvisoria a 65 anni. L'ultima età pubblicata è quella del {{lastYear}}. Per il {{projectedYear}} il calcolatore applica la formula ai {{value}} anni provvisori dell'INE per il {{period}}, che danno {{projectedAge}}. Gli anni successivi mantengono questa età; in pratica segue la speranza di vita, quindi una data in quegli anni è solo indicativa.",
+        "updateTerm": "Aggiornamento annuale",
+        "updateBody": "Ogni dicembre il governo pubblica la portaria con l'età di due anni dopo. Quando esce, la sua età sostituisce qui la stima, e il dato successivo dell'INE sposta la stima di un anno. La portaria del {{projectedYear}} è attesa a dicembre {{publishYear}}.",
+        "scopeTerm": "Non incluso",
+        "scopeBody": "L'età personale, più bassa di 4 mesi per ogni anno di contributi oltre i 40, ma mai prima dei 60; la pensione anticipata e le sue penalità; i dipendenti pubblici della CGA e i regimi speciali. La data è quella in cui raggiungi l'età normale, non una decisione della Segurança Social, che richiede anche 15 anni di contributi.",
+        "tableTitle": "Età normale per anno",
+        "tableYear": "Anno",
+        "tableAge": "Età normale",
+        "tableSource": "Fissata da",
+        "tableEstimate": "Stima (INE, {{period}})",
+        "sourcesTitle": "Fonti",
+        "sourceLaw": "Decreto-Lei n.º 187/2007, versione consolidata: articoli 20.º e 21.º (Diário da República)",
+        "sourceAmendment": "Decreto-Lei n.º 167-E/2013: la formula della speranza di vita (Diário da República)",
+        "sourceIne": "INE: speranza di vita provvisoria a 65 anni, {{period}}",
+        "sourceCivilCode": "Código Civil portoghese, articolo 279.º (Diário da República)",
+        "reviewed": "Età, dati e link verificati il {{reviewed}} sul Diário da República e sul sito dell'INE. Ogni portaria è collegata nella tabella qui sopra."
+      }
+    },
     "sp500History": {
       "title": "Calcolatore del rendimento storico dell'S&P 500",
       "shortName": "S&P 500 storico",

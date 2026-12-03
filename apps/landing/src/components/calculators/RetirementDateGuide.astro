@@ -1,0 +1,86 @@
+---
+// Prerendered worked examples, rule, dated ages table and sources for the retirement date
+// tool, on the guide building blocks (guideBlocks.ts). Every date and age comes from the same
+// calculation and table the calculator uses (retirementDateGuide.ts).
+import ToolGuide from "./ToolGuide.astro";
+import GuideFigures from "./GuideFigures.astro";
+import GuideFormula from "./GuideFormula.astro";
+import GuideTermList from "./GuideTermList.astro";
+import { RETIREMENT_DATE_GUIDE_IDS, buildRetirementDateGuide } from "./retirementDateGuide";
+import { LATEST_LIFE_EXPECTANCY, RETIREMENT_AGE_LAW } from "@/lib/calculators/data/retirementAges";
+import type { Lang } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
+
+interface Props {
+  locale: Lang;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const k = (key: string) => `tools.retirementDate.guide.${key}`;
+const guide = buildRetirementDateGuide(locale);
+
+const sources = [
+  ["sourceLaw", RETIREMENT_AGE_LAW.decreeLaw],
+  ["sourceAmendment", RETIREMENT_AGE_LAW.amendment],
+  ["sourceIne", LATEST_LIFE_EXPECTANCY.url],
+  ["sourceCivilCode", RETIREMENT_AGE_LAW.civilCode],
+] as const;
+const head = "px-3 py-2.5 text-left font-medium";
+const cell = "px-3 py-2.5 text-left";
+---
+
+<ToolGuide>
+  <section>
+    <h2>{t(k("exampleTitle"))}</h2>
+    <p>{t(k("example"), guide.values)}</p>
+    <GuideFigures items={guide.flow} operators={guide.operators} />
+    <p>{t(k("exampleEstimate"), guide.values)}</p>
+  </section>
+
+  <section>
+    <h2>{t(k("methodTitle"))}</h2>
+    <GuideFormula lines={guide.formulas} label={t(k("formulasLabel"))} />
+    <GuideTermList items={guide.notes} />
+  </section>
+
+  <section>
+    <h2 id={RETIREMENT_DATE_GUIDE_IDS.table} class="scroll-mt-24">{t(k("tableTitle"))}</h2>
+    <div class="overflow-x-auto rounded-card border border-border">
+      <table class="w-full text-sm">
+        <thead class="bg-paper-2 text-muted-foreground">
+          <tr>
+            <th scope="col" class={head}>{t(k("tableYear"))}</th>
+            <th scope="col" class={head}>{t(k("tableAge"))}</th>
+            <th scope="col" class={head}>{t(k("tableSource"))}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            guide.table.map((row) => (
+              <tr class="border-t border-border">
+                <th scope="row" class="px-3 py-2.5 text-left font-mono font-normal text-foreground">{row.year}</th>
+                <td class={cell}>{row.age}</td>
+                <td class={cell}>
+                  <a href={row.url} rel="noopener">{row.act ?? t(k("tableEstimate"), guide.values)}</a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>{t(k("sourcesTitle"))}</h2>
+    <ul class="list-disc space-y-2 pl-6">
+      {sources.map(([key, href]) => (
+        <li>
+          <a href={href} rel="noopener">{t(k(key), guide.values)}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="text-base text-muted-foreground">{t(k("reviewed"), guide.values)}</p>
+  </section>
+</ToolGuide>

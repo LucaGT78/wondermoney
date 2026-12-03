@@ -540,6 +540,17 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			it: ["pensione di vecchiaia Portogallo", "età pensionabile"],
 		},
 	},
+	retirementDate: {
+		shared: ["Segurança Social", "Portaria"],
+		byLocale: {
+			pt: ["idade da reforma", "idade legal da reforma", "data da reforma", "idade normal de acesso à pensão"],
+			en: ["retirement age Portugal", "retirement date", "state pension age"],
+			es: ["edad de jubilación Portugal", "fecha de jubilación"],
+			fr: ["âge légal de la retraite Portugal", "date de départ à la retraite"],
+			de: ["Renteneintrittsalter Portugal", "Rentenbeginn"],
+			it: ["età pensionabile Portogallo", "data della pensione"],
+		},
+	},
 	termDeposit: {
 		shared: ["TANB", "TANL"],
 		byLocale: {

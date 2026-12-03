@@ -5124,6 +5124,79 @@
         }
       }
     },
+    "retirementDate": {
+      "title": "Portugal retirement age and date",
+      "shortName": "Retirement age",
+      "description": "Find the day you reach Portugal's normal retirement age from your date of birth.",
+      "pageTitle": "Retirement age in Portugal: your retirement date",
+      "pageDescription": "Enter your date of birth to see when you reach the normal age of access to the old-age pension, with the portaria that sets it or a labelled estimate.",
+      "subtitle": "Enter your date of birth to see the day you reach the normal age of access to the old-age pension.",
+      "nextStepHeadline": "Plan the years until then",
+      "nextStepDescription": "WonderMoney tracks your accounts, investments and net worth in one place, so you can see how far you are from the income you will need when you stop working.",
+      "nextStepCta": "Start planning for retirement",
+      "fields": {
+        "birth": "Date of birth"
+      },
+      "status": {
+        "portaria": "Set by portaria",
+        "estimate": "Estimate"
+      },
+      "result": {
+        "date": "Normal retirement date",
+        "age": "Normal age in {{year}}",
+        "remaining": "Time left",
+        "reached": "Already reached",
+        "rule": "Source",
+        "ruleProjection": "Formula on INE's {{value}} years ({{period}})",
+        "ruleHeld": "{{year}} projection, held",
+        "confirmBy": "The portaria for {{year}} is due in December {{published}}.",
+        "pensionLink": "Estimate your state pension"
+      },
+      "errors": {
+        "required": "Enter your date of birth.",
+        "invalid": "Enter a valid date.",
+        "tooEarly": "This calculator covers dates of birth from {{date}}. Anyone born earlier reached the normal age before 2014.",
+        "future": "Enter a date of birth that is not in the future.",
+        "summary": "Enter your date of birth to see the date."
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "Born on {{birth}}. The normal age in {{previousYear}} is {{previousAge}}, which this person only reaches on {{previousDate}}, so {{previousYear}}'s age never applies. In {{year}} it is {{age}} ({{act}}), reached on {{date}}.",
+        "exampleEstimate": "For someone born on {{estimateBirth}}, the date falls in {{estimateYear}}, a year no portaria has set yet. The calculator keeps the age projected for {{projectedYear}}, {{estimateAge}}, and shows {{estimateDate}} as an estimate.",
+        "figureBirth": "Date of birth",
+        "methodTitle": "How the date is worked out",
+        "formulasLabel": "Formula",
+        "formula": {
+          "normalAge": "Normal age in year n",
+          "age2014": "age in 2014 (66 years)",
+          "months": "months added",
+          "lifeExpectancy": "life expectancy at 65 in year n − 2"
+        },
+        "ageTerm": "Normal age",
+        "ageBody": "The age at which the general Social Security regime pays the old-age pension without a penalty. It was 66 in 2014 and 2015 and has since followed life expectancy at 65 (Decreto-Lei n.º 187/2007, art. 20.º): for each year of life expectancy gained since 2012 ({{base}} years), it adds 8 months, two thirds of the gain, rounded to the nearest month.",
+        "yearTerm": "The year that counts",
+        "yearBody": "The age that applies is the one in force in the year the pension starts (art. 21.º). So the date is the first day on which you are at least that year's age. Because the age fell in 2023, someone born on {{januaryBirth}} already had 2023's {{januaryAge}} on {{januaryDate}}.",
+        "birthdayTerm": "Births at the end of a month",
+        "birthdayBody": "When the month you reach the age has no matching day, such as 29 February outside a leap year or the 31st in a 30-day month, the date is that month's last day (Código Civil, art. 279.º).",
+        "estimateTerm": "Estimate",
+        "estimateBody": "Each age is set by portaria two years ahead, once INE publishes its provisional life expectancy at 65. The last published age is for {{lastYear}}. For {{projectedYear}}, the calculator applies the formula to INE's provisional {{value}} years for {{period}}, which gives {{projectedAge}}. Later years keep that age; in practice it moves with life expectancy, so take a date in those years as a guide only.",
+        "updateTerm": "Yearly update",
+        "updateBody": "Each December the government publishes the portaria with the age for two years later. Once it is out, its age replaces the estimate here, and INE's next figure moves the estimate on by a year. The portaria for {{projectedYear}} is due in December {{publishYear}}.",
+        "scopeTerm": "Not covered",
+        "scopeBody": "The personal age, 4 months lower for each year of contributions beyond 40 but never below 60; early retirement and its penalties; civil servants in the CGA and special regimes. The date is when you reach the normal age, not a decision by Segurança Social, which also requires 15 years of contributions.",
+        "tableTitle": "Normal age by year",
+        "tableYear": "Year",
+        "tableAge": "Normal age",
+        "tableSource": "Set by",
+        "tableEstimate": "Estimate (INE, {{period}})",
+        "sourcesTitle": "Sources",
+        "sourceLaw": "Decreto-Lei n.º 187/2007, consolidated: articles 20.º and 21.º (Diário da República)",
+        "sourceAmendment": "Decreto-Lei n.º 167-E/2013: the life expectancy formula (Diário da República)",
+        "sourceIne": "INE: provisional life expectancy at 65, {{period}}",
+        "sourceCivilCode": "Código Civil, article 279.º (Diário da República)",
+        "reviewed": "Ages, figures and links checked on {{reviewed}} in the Diário da República and on INE's site. Each portaria is linked in the table above."
+      }
+    },
     "sp500History": {
       "title": "S&P 500 historical returns calculator",
       "shortName": "S&P 500 history",

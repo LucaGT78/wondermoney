@@ -1,5 +1,6 @@
 import { EMPLOYEE_SOCIAL_SECURITY_BP, computePensionWithholdingCents, computeWithholdingCents } from "./payroll";
 import { IAS_2026_CENTS } from "./unemploymentBenefit";
+import { publishedNormalAgeMonths, publishedRetirementAge } from "./retirementDate";
 
 export { IAS_2026_CENTS };
 
@@ -10,17 +11,22 @@ export const STATE_PENSION_REVIEWED = "2026-11-19";
 export const STATE_PENSION_SOURCES = {
   guide: "https://www.seg-social.pt/ptss/pssd/documento/cmc1zt9ae00lskl2ye2zwphdb",
   law: "https://data.dre.pt/eli/dec-lei/187/2007/05/10/p/dre/pt/html",
-  ages: "https://data.dre.pt/eli/port/476/2025/12/29/p/dre/pt/html",
+  /** Portaria n.º 476/2025/1 (the 2027 age and the 2026 factor), from the ages table (`data/retirementAges.ts`). */
+  ages: publishedRetirementAge(2027).url,
   minimum: "https://data.dre.pt/eli/port/480-B/2025/12/30/p/dre/pt/html",
   /** Despacho n.º 233-A/2026: the 2026 withholding tables, including pension table VIII. */
   withholding: "https://diariodarepublica.pt/dr/detalhe/despacho/233-a-2026-998488151",
   simulator: "https://www.seg-social.pt/ptss/pssd/menu/simuladores/simulador-pensoes",
 } as const;
 
-/** Normal age of access to the old-age pension in the general regime, in months (Portaria n.º 358/2024/1: 66 years and 9 months). */
-export const NORMAL_AGE_2026_MONTHS = 66 * 12 + 9;
+/**
+ * Normal age of access to the old-age pension in the general regime, in months, from the dated
+ * ages table shared with the retirement date tool (`data/retirementAges.ts`): 66 years and
+ * 9 months in 2026 (Portaria n.º 358/2024/1).
+ */
+export const NORMAL_AGE_2026_MONTHS = publishedNormalAgeMonths(2026);
 /** The 2027 value, already published (Portaria n.º 476/2025/1: 66 years and 11 months). Shown, not used. */
-export const NORMAL_AGE_2027_MONTHS = 66 * 12 + 11;
+export const NORMAL_AGE_2027_MONTHS = publishedNormalAgeMonths(2027);
 /** Sustainability factor for pensions starting in 2026, in basis points (Portaria n.º 476/2025/1: 0.8237). */
 export const SUSTAINABILITY_FACTOR_2026_BP = 8237;
 /** Penalty for each month of retirement before the normal age, in basis points (0.5%). */

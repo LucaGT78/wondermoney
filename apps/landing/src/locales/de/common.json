@@ -5124,6 +5124,79 @@
         }
       }
     },
+    "retirementDate": {
+      "title": "Renteneintrittsalter und Rentenbeginn in Portugal",
+      "shortName": "Rentenalter",
+      "description": "Finden Sie anhand Ihres Geburtsdatums heraus, an welchem Tag Sie das Regelalter für die Rente in Portugal erreichen.",
+      "pageTitle": "Rentenalter in Portugal: Ihr Rentenbeginn",
+      "pageDescription": "Geben Sie Ihr Geburtsdatum ein und sehen Sie, wann Sie das Regelalter für die Altersrente erreichen – per Portaria festgelegt oder geschätzt.",
+      "subtitle": "Geben Sie Ihr Geburtsdatum ein und sehen Sie den Tag, an dem Sie das Regelalter für die Altersrente erreichen.",
+      "nextStepHeadline": "Planen Sie die Jahre bis dahin",
+      "nextStepDescription": "WonderMoney bündelt Ihre Konten, Investitionen und Ihr Vermögen an einem Ort, damit Sie sehen, wie weit Sie von dem Einkommen entfernt sind, das Sie nach dem Berufsleben brauchen.",
+      "nextStepCta": "Ruhestand planen",
+      "fields": {
+        "birth": "Geburtsdatum"
+      },
+      "status": {
+        "portaria": "Per Portaria festgelegt",
+        "estimate": "Schätzung"
+      },
+      "result": {
+        "date": "Regulärer Rentenbeginn",
+        "age": "Regelalter {{year}}",
+        "remaining": "Verbleibende Zeit",
+        "reached": "Bereits erreicht",
+        "rule": "Quelle",
+        "ruleProjection": "Formel mit dem INE-Wert von {{value}} Jahren ({{period}})",
+        "ruleHeld": "Projektion für {{year}}, beibehalten",
+        "confirmBy": "Die Portaria für {{year}} erscheint im Dezember {{published}}.",
+        "pensionLink": "Altersrente schätzen"
+      },
+      "errors": {
+        "required": "Geben Sie Ihr Geburtsdatum ein.",
+        "invalid": "Geben Sie ein gültiges Datum ein.",
+        "tooEarly": "Dieser Rechner deckt Geburtsdaten ab dem {{date}} ab. Wer früher geboren ist, hat das Regelalter vor 2014 erreicht.",
+        "future": "Geben Sie ein Geburtsdatum ein, das nicht in der Zukunft liegt.",
+        "summary": "Geben Sie Ihr Geburtsdatum ein, um das Datum zu sehen."
+      },
+      "guide": {
+        "exampleTitle": "Beispiel",
+        "example": "Geburt am {{birth}}. {{previousYear}} beträgt das Regelalter {{previousAge}}; diese Person erreicht es erst am {{previousDate}}, das Alter von {{previousYear}} gilt also nie. {{year}} sind es {{age}} ({{act}}), erreicht am {{date}}.",
+        "exampleEstimate": "Bei Geburt am {{estimateBirth}} fällt das Datum ins Jahr {{estimateYear}}, für das noch keine Portaria ein Alter festgelegt hat. Der Rechner behält das für {{projectedYear}} projizierte Alter von {{estimateAge}} bei und zeigt den {{estimateDate}} als Schätzung.",
+        "figureBirth": "Geburtsdatum",
+        "methodTitle": "So wird das Datum berechnet",
+        "formulasLabel": "Formel",
+        "formula": {
+          "normalAge": "Regelalter im Jahr n",
+          "age2014": "Alter 2014 (66 Jahre)",
+          "months": "hinzukommende Monate",
+          "lifeExpectancy": "Lebenserwartung mit 65 im Jahr n − 2"
+        },
+        "ageTerm": "Regelalter",
+        "ageBody": "Das Alter, ab dem das allgemeine System der portugiesischen Sozialversicherung die Altersrente ohne Abschlag zahlt. Es lag 2014 und 2015 bei 66 Jahren und folgt seither der Lebenserwartung mit 65 (Decreto-Lei n.º 187/2007, Art. 20.º): Für jedes seit 2012 ({{base}} Jahre) gewonnene Jahr Lebenserwartung kommen 8 Monate hinzu, zwei Drittel des Zugewinns, auf den nächsten Monat gerundet.",
+        "yearTerm": "Das maßgebliche Jahr",
+        "yearBody": "Es gilt das Regelalter des Jahres, in dem die Rente beginnt (Art. 21.º). Das Datum ist daher der erste Tag, an dem Sie mindestens das Alter dieses Jahres haben. Weil das Alter 2023 gesunken ist, hatte jemand mit Geburtsdatum {{januaryBirth}} die {{januaryAge}} von 2023 schon am {{januaryDate}}.",
+        "birthdayTerm": "Geburtstage am Monatsende",
+        "birthdayBody": "Hat der Monat, in dem Sie das Alter erreichen, keinen entsprechenden Tag – etwa den 29. Februar außerhalb eines Schaltjahres oder den 31. in einem Monat mit 30 Tagen –, ist das Datum der letzte Tag dieses Monats (portugiesisches Código Civil, Art. 279.º).",
+        "estimateTerm": "Schätzung",
+        "estimateBody": "Jedes Alter wird zwei Jahre im Voraus per Portaria festgelegt, sobald das INE die vorläufige Lebenserwartung mit 65 veröffentlicht. Das letzte veröffentlichte Alter gilt für {{lastYear}}. Für {{projectedYear}} wendet der Rechner die Formel auf den vorläufigen INE-Wert von {{value}} Jahren für {{period}} an; das ergibt {{projectedAge}}. Spätere Jahre behalten dieses Alter bei; tatsächlich folgt es der Lebenserwartung, ein Datum in diesen Jahren ist daher nur ein Richtwert.",
+        "updateTerm": "Jährliche Aktualisierung",
+        "updateBody": "Jeden Dezember veröffentlicht die Regierung die Portaria mit dem Alter für das übernächste Jahr. Sobald sie erscheint, ersetzt ihr Alter hier die Schätzung, und der nächste INE-Wert schiebt die Schätzung um ein Jahr weiter. Die Portaria für {{projectedYear}} erscheint im Dezember {{publishYear}}.",
+        "scopeTerm": "Nicht berücksichtigt",
+        "scopeBody": "Das persönliche Rentenalter, das für jedes Beitragsjahr über 40 hinaus um 4 Monate sinkt, aber nie unter 60; der vorgezogene Ruhestand und seine Abschläge; Beamte in der CGA und Sondersysteme. Das Datum ist der Tag, an dem Sie das Regelalter erreichen, keine Entscheidung der Segurança Social, die außerdem 15 Beitragsjahre verlangt.",
+        "tableTitle": "Regelalter nach Jahr",
+        "tableYear": "Jahr",
+        "tableAge": "Regelalter",
+        "tableSource": "Festgelegt durch",
+        "tableEstimate": "Schätzung (INE, {{period}})",
+        "sourcesTitle": "Quellen",
+        "sourceLaw": "Decreto-Lei n.º 187/2007, konsolidierte Fassung: Artikel 20.º und 21.º (Diário da República)",
+        "sourceAmendment": "Decreto-Lei n.º 167-E/2013: die Formel zur Lebenserwartung (Diário da República)",
+        "sourceIne": "INE: vorläufige Lebenserwartung mit 65, {{period}}",
+        "sourceCivilCode": "Portugiesisches Código Civil, Artikel 279.º (Diário da República)",
+        "reviewed": "Alter, Werte und Links am {{reviewed}} im Diário da República und auf der Website des INE geprüft. Jede Portaria ist in der Tabelle oben verlinkt."
+      }
+    },
     "sp500History": {
       "title": "S&P-500-Rendite-Rechner: historische Wertentwicklung",
       "shortName": "S&P 500 historisch",
