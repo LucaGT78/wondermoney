@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
 import CalculatorLayout from "./CalculatorLayout";
@@ -70,11 +70,11 @@ function HouseholdBudgetCalculatorContent() {
   // One "tool_used" event per page view, on the visitor's first edit. It carries
   // no figures: what people type stays in the browser.
   const reportedUse = useRef(false);
-  const markUsed = () => {
+  const markUsed = useCallback(() => {
     if (reportedUse.current) return;
     reportedUse.current = true;
     pushGtmEvent({ event: "tool_used", tool: "household_budget", page_type: getPageType() });
-  };
+  }, []);
 
   const result = useMemo(() => computeHouseholdBudget({ incomes, expenses }), [incomes, expenses]);
 
@@ -109,18 +109,17 @@ function HouseholdBudgetCalculatorContent() {
   };
 
   const categoryName = (category: BudgetCategory) => t(k(`categories.${category}`));
-  const useBabyMonth = (budget: HouseholdBudgetParams) => {
-    setIncomes(budget.incomes.map((row) => ({ ...row, label: t(k(`baby.${row.id}`)) })));
-    setExpenses(budget.expenses.map((row) => ({ ...row, label: t(k(`baby.${row.id}`)) })));
+  // Stable handlers, so typing in the monthly budget does not re-render the year planners
+  // (memoized components with twelve-row tables) on every keystroke.
+  const loadMonth = useCallback((budget: HouseholdBudgetParams, labels: "baby" | "freelancer.rows") => {
+    const label = (id: string) => t(`tools.householdBudget.${labels}.${id}`);
+    setIncomes(budget.incomes.map((row) => ({ ...row, label: label(row.id) })));
+    setExpenses(budget.expenses.map((row) => ({ ...row, label: label(row.id) })));
     document.getElementById("household-monthly-budget")?.scrollIntoView?.({ behavior: "instant", block: "start" });
     document.getElementById("hbIncomeHeading")?.focus();
-  };
-  const useFreelancerMonth = (budget: HouseholdBudgetParams) => {
-    setIncomes(budget.incomes.map((row) => ({ ...row, label: t(k(`freelancer.rows.${row.id}`)) })));
-    setExpenses(budget.expenses.map((row) => ({ ...row, label: t(k(`freelancer.rows.${row.id}`)) })));
-    document.getElementById("household-monthly-budget")?.scrollIntoView?.({ behavior: "instant", block: "start" });
-    document.getElementById("hbIncomeHeading")?.focus();
-  };
+  }, [t]);
+  const loadBabyMonth = useCallback((budget: HouseholdBudgetParams) => loadMonth(budget, "baby"), [loadMonth]);
+  const loadFreelancerMonth = useCallback((budget: HouseholdBudgetParams) => loadMonth(budget, "freelancer.rows"), [loadMonth]);
   const incomeName = (row: IncomeEntry) => row.label.trim() || t(k("newIncomeLabel"));
   const expenseName = (row: ExpenseEntry) => row.label.trim() || t(k("newExpenseLabel"));
 
@@ -277,8 +276,8 @@ function HouseholdBudgetCalculatorContent() {
         percent={percent}
         categoryName={categoryName}
       />
-      <BabyBudgetPlanner onUseMonth={useBabyMonth} onEdit={markUsed} />
-      <FreelancerBudgetPlanner onUseMonth={useFreelancerMonth} onEdit={markUsed} />
+      <BabyBudgetPlanner onUseMonth={loadBabyMonth} onEdit={markUsed} />
+      <FreelancerBudgetPlanner onUseMonth={loadFreelancerMonth} onEdit={markUsed} />
     </div>
   );
 }

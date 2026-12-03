@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslations } from "@/lib/reactTranslations";
-import { formatMoney, toIntlLocale } from "@/lib/numberFormat";
+import { toIntlLocale } from "@/lib/numberFormat";
+import type { Lang } from "@/lib/routes";
 import { toLocalizedPath } from "@/lib/routes";
 import { resolveLearnGuide } from "@/lib/relatedContentTools";
 import {
@@ -27,18 +28,34 @@ type Props = {
 };
 
 const EXAMPLE_QUARTER = FREELANCER_BUDGET_EXAMPLE.previousQuarter;
+const year = FREELANCER_BUDGET_YEAR;
+const k = (key: string) => `tools.householdBudget.freelancer.${key}`;
 
-export default function FreelancerBudgetPlanner({ onUseMonth, onEdit }: Props) {
+type Month = ReturnType<typeof computeFreelancerBudget>["months"][number];
+type Formats = { money: (value: number) => string; short: readonly string[]; long: readonly string[] };
+
+/** One money format and the month names per locale, built once rather than on every render. */
+function useFormats(locale: Lang): Formats {
+  return useMemo(() => {
+    const intl = toIntlLocale(locale);
+    const number = new Intl.NumberFormat(intl, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const names = (month: "short" | "long") => {
+      const format = new Intl.DateTimeFormat(intl, { month, timeZone: "UTC" });
+      return Array.from({ length: 12 }, (_, index) => format.format(new Date(Date.UTC(year, index, 1))));
+    };
+    return { money: (value: number) => number.format(value), short: names("short"), long: names("long") };
+  }, [locale]);
+}
+
+function FreelancerBudgetPlanner({ onUseMonth, onEdit }: Props) {
   const { t, locale } = useTranslations();
-  const k = (key: string) => `tools.householdBudget.freelancer.${key}`;
   const [params, setParams] = useState<FreelancerBudgetParams>({ ...FREELANCER_BUDGET_EXAMPLE });
   const [quarterly, setQuarterly] = useState(EXAMPLE_QUARTER);
   const [loaded, setLoaded] = useState<number | null>(null);
-  const result = computeFreelancerBudget(params);
-  const year = FREELANCER_BUDGET_YEAR;
-  const money = (value: number) => formatMoney(locale, value, { decimals: 2 });
-  const monthName = (month: number, style: "short" | "long") =>
-    new Intl.DateTimeFormat(toIntlLocale(locale), { month: style, timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
+  const result = useMemo(() => computeFreelancerBudget(params), [params]);
+  const formats = useFormats(locale);
+  const { money } = formats;
+  const monthName = (month: number, style: "short" | "long") => formats[style][month - 1];
   const guide = resolveLearnGuide("freelancerBudget", locale);
 
   const change = (patch: Partial<FreelancerBudgetParams>) => {
@@ -46,8 +63,12 @@ export default function FreelancerBudgetPlanner({ onUseMonth, onEdit }: Props) {
     setLoaded(null);
     setParams((previous) => ({ ...previous, ...patch }));
   };
-  const setReceipt = (index: number, value: number) =>
-    change({ receipts: params.receipts.map((amount, month) => (month === index ? value : amount)) });
+  const setReceipt = (index: number, value: number) => {
+    onEdit();
+    setLoaded(null);
+    setParams((previous) => ({ ...previous, receipts: previous.receipts.map((amount, month) => (month === index ? value : amount)) }));
+  };
+  const useMonth = useCallback((row: Month) => { onEdit(); onUseMonth(row.budget); setLoaded(row.month); }, [onEdit, onUseMonth]);
   const amountInput = (id: string, value: number, onChange: (value: number) => void, max = FREELANCER_MAX_MONTHLY) => (
     <NumericInput id={id} value={value} min={0} max={max} step={10} prefix="€" onChange={onChange} />
   );
@@ -110,29 +131,7 @@ export default function FreelancerBudgetPlanner({ onUseMonth, onEdit }: Props) {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <caption className="mb-3 text-left font-semibold">{t(k("tableCaption"), { year })}</caption>
-          <thead><tr className="border-b border-border text-left">
-            {["monthLabel", "receipts", "socialSecurity", "irs", "expensesColumn", "balance", "cumulative", "useHeading"].map((key) => (
-              <th key={key} scope="col" className="px-2 py-2 font-medium">{t(k(key))}</th>
-            ))}
-          </tr></thead>
-          <tbody>{result.months.map((row) => (
-            <tr key={row.month} id={`freelancer-row-${row.month}`} className="border-b border-border-2">
-              <th scope="row" className="whitespace-nowrap px-2 py-3 text-left font-normal">{monthName(row.month, "short")}</th>
-              {[row.receipts, row.socialSecurity, row.irs, row.expenses, row.balance, row.cumulative].map((value, index) => (
-                <td key={index} className={`whitespace-nowrap px-2 py-3 text-right font-mono${index === 5 && value < 0 ? " text-destructive-text" : ""}`}>{money(value)}</td>
-              ))}
-              <td className="px-2 py-3"><button type="button" className="whitespace-nowrap text-primary underline underline-offset-4"
-                aria-label={t(k("useMonth"), { month: monthName(row.month, "long") })}
-                onClick={() => { onEdit(); onUseMonth(row.budget); setLoaded(row.month); }}>
-                {t(k("use"))}
-              </button></td>
-            </tr>
-          ))}</tbody>
-        </table>
-      </div>
+      <MonthTable months={result.months} formats={formats} onUse={useMonth} />
       <p role="status" className="text-sm text-muted-foreground">{loaded === null ? "" : t(k("loaded"), { month: monthName(loaded, "long") })}</p>
 
       <div className="space-y-2 text-sm text-muted-foreground">
@@ -150,3 +149,42 @@ export default function FreelancerBudgetPlanner({ onUseMonth, onEdit }: Props) {
     </section>
   );
 }
+
+// Memoized: the planner re-renders on every keystroke, but the twelve rows change only when the
+// figures do (a quarterly figure being typed, before "Fill", leaves them alone).
+const MonthTable = memo(function MonthTable({ months, formats, onUse }: {
+  months: readonly Month[];
+  formats: Formats;
+  onUse: (row: Month) => void;
+}) {
+  const { t } = useTranslations();
+  const { money } = formats;
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <caption className="mb-3 text-left font-semibold">{t(k("tableCaption"), { year })}</caption>
+        <thead><tr className="border-b border-border text-left">
+          {["monthLabel", "receipts", "socialSecurity", "irs", "expensesColumn", "balance", "cumulative", "useHeading"].map((key) => (
+            <th key={key} scope="col" className="px-2 py-2 font-medium">{t(k(key))}</th>
+          ))}
+        </tr></thead>
+        <tbody>{months.map((row) => (
+          <tr key={row.month} id={`freelancer-row-${row.month}`} className="border-b border-border-2">
+            <th scope="row" className="whitespace-nowrap px-2 py-3 text-left font-normal">{formats.short[row.month - 1]}</th>
+            {[row.receipts, row.socialSecurity, row.irs, row.expenses, row.balance, row.cumulative].map((value, index) => (
+              <td key={index} className={`whitespace-nowrap px-2 py-3 text-right font-mono${index === 5 && value < 0 ? " text-destructive-text" : ""}`}>{money(value)}</td>
+            ))}
+            <td className="px-2 py-3"><button type="button" className="whitespace-nowrap text-primary underline underline-offset-4"
+              aria-label={t(k("useMonth"), { month: formats.long[row.month - 1] })}
+              onClick={() => onUse(row)}>
+              {t(k("use"))}
+            </button></td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+});
+
+// Memoized: the household budget re-renders on every keystroke in its own rows.
+export default memo(FreelancerBudgetPlanner);
