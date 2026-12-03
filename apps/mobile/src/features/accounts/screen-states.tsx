@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ScrollView, StyleSheet, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
+import { paddedPageColumn } from '@/components/ui/content-column'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { Text } from '@/components/ui/text'
 import { themeTokens } from '@/theme/tokens'
@@ -71,7 +72,7 @@ export function SectionMessage({ loading = false, message }: { loading?: boolean
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
-  loading: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center', padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[6] },
+  loading: { flex: 1, ...paddedPageColumn, padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[6] },
   bars: { gap: themeTokens.spacing[4] },
   bar: { borderRadius: themeTokens.radius.sm, maxWidth: '100%' },
   barTitle: { width: 220, height: 32 },

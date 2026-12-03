@@ -176,6 +176,13 @@ export const themeTokens = {
     rowMinHeight: 52,
     /** Inside a data card. Standalone units may still take `spacing[5]`. */
     cardPadding: 12,
+    /**
+     * The widest a screen's content draws, inside the screen padding. Wider
+     * screens (iPad, landscape, split view) centre it on the background;
+     * every phone in portrait is narrower, so nothing there changes. Applied
+     * through `components/ui/content-column`, never as a number at a call site.
+     */
+    contentMaxWidth: 760,
   },
   /**
    * Base 8px, matching `--radius: 0.5rem`. Badges take `sm`, controls take

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { AmountEntry } from '@/components/ui/amount-entry'
+import { pageColumn } from '@/components/ui/content-column'
 import { DateField } from '@/components/ui/date-field'
 import { assetMark, EntityMark } from '@/components/ui/entity-mark'
 import { FormBar } from '@/components/ui/form-bar'
@@ -273,7 +274,7 @@ function StatePage({ palette, title, onBack, progress = false }: { palette: Port
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[10] },
-  page: { width: '100%', maxWidth: 720, alignSelf: 'center', gap: themeTokens.spacing[4] },
+  page: { ...pageColumn, gap: themeTokens.spacing[4] },
   note: { paddingHorizontal: themeTokens.spacing[4], paddingBottom: themeTokens.spacing[3] },
   result: { minHeight: themeTokens.touchTarget.minimum + themeTokens.spacing[2], flexDirection: 'row', alignItems: 'center', gap: themeTokens.spacing[3], paddingHorizontal: themeTokens.spacing[4], paddingVertical: themeTokens.spacing[2] },
   resultText: { flex: 1, minWidth: 0 },

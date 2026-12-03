@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from 'react-native'
 
 import { BackControl } from '@/components/ui/back-control'
+import { pageColumn } from '@/components/ui/content-column'
 import { PageHeader } from '@/components/ui/page-header'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { themeTokens, type Palette } from '@/theme/tokens'
@@ -194,9 +195,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding },
   page: {
-    width: '100%',
-    maxWidth: 680,
-    alignSelf: 'center',
+    ...pageColumn,
     gap: themeTokens.layout.blockGap,
   },
   back: {

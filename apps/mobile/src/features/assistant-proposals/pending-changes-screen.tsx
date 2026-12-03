@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 
 import { BackControl } from '@/components/ui/back-control'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { PageHeader } from '@/components/ui/page-header'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { Text } from '@/components/ui/text'
@@ -155,7 +156,7 @@ function ProposalBlock({ proposal, busy, inert, onApply, onDismiss }: {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
-  page: { width: '100%', maxWidth: 680, alignSelf: 'center', gap: themeTokens.spacing[6] },
+  page: { ...pageColumn, gap: themeTokens.spacing[6] },
   head: { gap: themeTokens.spacing[2] },
   list: { gap: themeTokens.spacing[4] },
   proposal: { padding: themeTokens.spacing[4], gap: themeTokens.spacing[3] },

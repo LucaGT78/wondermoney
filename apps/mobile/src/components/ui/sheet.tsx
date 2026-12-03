@@ -1,12 +1,44 @@
-import { Fragment } from 'react'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Fragment, type ReactNode } from 'react'
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type AccessibilityRole } from 'react-native'
 
 import { Button } from '@/components/ui/button'
+import { useSheetPanelStyle } from '@/components/ui/content-column'
 import { Icon } from '@/components/ui/icon'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { Text } from '@/components/ui/text'
 import { themeTokens } from '@/theme/tokens'
 import { usePalette } from '@/theme/use-palette'
+
+/**
+ * The modal under every bottom sheet: the scrim over the whole window, a tap
+ * anywhere on it closes, and the panel (`children`) rests on the bottom edge.
+ * Where the panel is narrower than the window (iPad, `useSheetPanelStyle`),
+ * the strips beside it dim and dismiss too.
+ */
+export function SheetModal({
+  visible,
+  onClose,
+  dismissLabel,
+  dismissRole,
+  children,
+}: {
+  visible: boolean
+  onClose: () => void
+  /** The scrim's accessible name. */
+  dismissLabel: string
+  dismissRole?: AccessibilityRole
+  children: ReactNode
+}) {
+  const palette = usePalette()
+  return (
+    <Modal animationType="slide" onRequestClose={onClose} transparent visible={visible}>
+      <View style={[styles.scrim, { backgroundColor: palette.scrim }]}>
+        <Pressable accessibilityLabel={dismissLabel} accessibilityRole={dismissRole} onPress={onClose} style={StyleSheet.absoluteFill} />
+        {children}
+      </View>
+    </Modal>
+  )
+}
 
 /**
  * Web's `DrawerDialog` / `Sheet` at phone width: a bottom sheet with its title
@@ -32,13 +64,13 @@ export function Sheet({
   testID?: string
 }) {
   const palette = usePalette()
+  const panel = useSheetPanelStyle()
   return (
-    <Modal animationType="slide" onRequestClose={onClose} transparent visible={visible}>
-      <Pressable accessibilityLabel={closeLabel ?? title} accessibilityRole="button" onPress={onClose} style={[styles.backdrop, { backgroundColor: palette.scrim }]} />
+    <SheetModal dismissLabel={closeLabel ?? title} dismissRole="button" onClose={onClose} visible={visible}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <SafeAreaView
           edges={['bottom']}
-          style={[styles.sheet, styles.sheetTall, { backgroundColor: palette.popover, borderColor: palette.border }, themeTokens.shadow.overlay]}
+          style={[styles.sheet, styles.sheetTall, panel, { backgroundColor: palette.popover, borderColor: palette.border }, themeTokens.shadow.overlay]}
           testID={testID}
         >
           <View style={styles.titleRow}>
@@ -51,7 +83,7 @@ export function Sheet({
           {footer ? <View style={[styles.footer, { borderTopColor: palette.border }]}>{footer}</View> : null}
         </SafeAreaView>
       </KeyboardAvoidingView>
-    </Modal>
+    </SheetModal>
   )
 }
 
@@ -96,12 +128,12 @@ export function OptionSheet<T extends string | number>({
   const palette = usePalette()
   const runs: readonly OptionGroup<T>[] = groups ?? [{ options: options ?? [] }]
   const choice = mode === 'choice'
+  const panel = useSheetPanelStyle()
   return (
-    <Modal animationType="slide" onRequestClose={onClose} transparent visible={visible}>
-      <Pressable accessibilityLabel={dismissLabel ?? title} onPress={onClose} style={[styles.backdrop, { backgroundColor: palette.scrim }]} />
+    <SheetModal dismissLabel={dismissLabel ?? title} onClose={onClose} visible={visible}>
       <SafeAreaView
         edges={['bottom']}
-        style={[styles.sheet, { backgroundColor: palette.popover, borderColor: palette.border }, themeTokens.shadow.overlay]}
+        style={[styles.sheet, panel, { backgroundColor: palette.popover, borderColor: palette.border }, themeTokens.shadow.overlay]}
         testID={testID}
       >
         <Text accessibilityRole="header" style={styles.optionTitle} variant="section">{title}</Text>
@@ -144,12 +176,13 @@ export function OptionSheet<T extends string | number>({
           ))}
         </ScrollView>
       </SafeAreaView>
-    </Modal>
+    </SheetModal>
   )
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1 },
+  // Fills the modal; the panel rests on its bottom edge.
+  scrim: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
     maxHeight: '75%',
     borderTopWidth: 1,

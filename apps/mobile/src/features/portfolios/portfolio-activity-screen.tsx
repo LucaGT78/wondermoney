@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { BackControl } from '@/components/ui/back-control'
+import { pageColumn } from '@/components/ui/content-column'
 import { assetMark, EntityMark } from '@/components/ui/entity-mark'
 import { Button } from '@/components/ui/button'
 import { DateField } from '@/components/ui/date-field'
@@ -274,7 +275,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
   contentUnderButton: { paddingBottom: FLOATING_ACTION_SIZE + themeTokens.spacing[8] },
-  page: { width: '100%', maxWidth: 800, alignSelf: 'center', gap: themeTokens.spacing[6] },
+  page: { ...pageColumn, gap: themeTokens.spacing[6] },
   title: { ...textStyles.title }, body: { ...textStyles.body },
   // The ledger: months under a 20/600 heading with space above, hairlines between rows, no rules.
   list: { width: '100%' },

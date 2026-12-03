@@ -8,6 +8,7 @@ import { Amount } from '@/components/ui/amount'
 import { BackControl } from '@/components/ui/back-control'
 import { Badge } from '@/components/ui/badge'
 import { Button as UiButton } from '@/components/ui/button'
+import { paddedPageColumn } from '@/components/ui/content-column'
 import { DateField } from '@/components/ui/date-field'
 import { EntityMark } from '@/components/ui/entity-mark'
 import { FLOATING_ACTION_SIZE, FloatingActionButton } from '@/components/ui/floating-action-button'
@@ -1655,7 +1656,7 @@ function Loading({ palette, label, onBack, perAccount, accountName }: { palette:
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
-  content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8], width: '100%', maxWidth: 760, alignSelf: 'center' },
+  content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8], ...paddedPageColumn },
   // Title, figures and the control row sit close: the list is the page.
   headerGroup: { width: '100%', gap: themeTokens.spacing[3], paddingBottom: themeTokens.spacing[2] },
   titleBlock: { gap: themeTokens.spacing[3] },

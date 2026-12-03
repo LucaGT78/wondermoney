@@ -131,6 +131,18 @@ maps to, in `src/components/ui/PARITY.md`. Build screens from them; don't restyl
   open with a "← Parent" back link above the title. The top bar owns the top safe area; screens use
   `SafeAreaView` from `components/ui/screen-safe-area` and add no top padding, so every title sits
   16pt under the shell. Flow routes (create, edit, import, scan, connect) hide the bar.
+- **Wide screens (iPad).** The phone layout, in a centred column. A screen's content is at most
+  `layout.contentMaxWidth` (760pt) wide inside the 16pt screen padding, centred on the page
+  background; every phone in portrait is narrower, so nothing changes there. It follows the
+  window, so rotation and split view need nothing more. Take it from `components/ui/content-column`,
+  never as a number: `pageColumn` for the page inside padded scroll content, `paddedPageColumn` for
+  a block that carries the padding itself. The scroll view stays full width, so it scrolls from the
+  gutters too. The floating action button keeps to the column's corner (`useContentGutter`), and
+  bottom sheets (`Sheet`, `OptionSheet`, `useSheetPanelStyle`) are no wider than the column and sit
+  under it; both account for the tab rail. The top bar, its section tabs, the rail and the bottom
+  bar stay full width.
+  Narrow state blocks (a centred error or empty message) may be narrower than the column. A screen
+  that needs two panes is a new layout, not a wider column.
 - **Type.** Web's scale at phone width (frontmatter): 16px body, 14px data text, 12px helper,
   24/600 page title, Mono 48/36/24/18/16/14/12 figures. All sizes come from `textStyles` /
   `<Text variant>`; a size that isn't listed is a missing role, not a reason to hand-roll one.

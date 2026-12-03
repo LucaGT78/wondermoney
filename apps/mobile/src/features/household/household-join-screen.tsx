@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 
 import { BackControl } from '@/components/ui/back-control'
 import { Button } from '@/components/ui/button'
+import { paddedPageColumn } from '@/components/ui/content-column'
 import { Notice } from '@/components/ui/notice'
 import { PageHeader } from '@/components/ui/page-header'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
@@ -148,7 +149,7 @@ function JoinConfirmation({ invite, failure, joining, onJoin, onCancel }: {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[4] },
+  content: { ...paddedPageColumn, padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[4] },
   body: { gap: themeTokens.spacing[6] },
   lines: { gap: themeTokens.spacing[2] },
   bullet: { flexDirection: 'row', gap: themeTokens.spacing[2] },

@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
+import { pageColumn, useSheetPanelStyle } from '@/components/ui/content-column'
 import { accountMark, EntityMark } from '@/components/ui/entity-mark'
 import { FormBar } from '@/components/ui/form-bar'
 import { FormGroup, FormRow, FormSelectRow, FormTextRow } from '@/components/ui/form-row'
 import { Icon } from '@/components/ui/icon'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
+import { SheetModal } from '@/components/ui/sheet'
 import { Text as UiText } from '@/components/ui/text'
 import { FormNotice } from '@/features/transactions/form-field'
 import { formatNumberInput } from '@/lib/formatters/decimal-input'
@@ -258,14 +260,14 @@ function InstitutionSheet({ visible, institutions, query, selected, onQuery, onS
   const { t } = useTranslation()
   const palette = usePalette()
   const choose = (value: number | null) => { onSelect(value); onClose() }
+  const panel = useSheetPanelStyle()
   const options: { value: number | null; label: string }[] = [
     { value: null, label: t('offlineAccount.none') },
     ...institutions.slice(0, INSTITUTION_RESULT_LIMIT).map((item) => ({ value: item.accountFinancialInstitutionKey, label: item.label })),
   ]
   return (
-    <Modal animationType="slide" onRequestClose={onClose} transparent visible={visible}>
-      <Pressable accessibilityLabel={t('offlineAccount.institution')} onPress={onClose} style={[styles.backdrop, { backgroundColor: palette.scrim }]} />
-      <SafeAreaView edges={['bottom']} style={[styles.sheet, { backgroundColor: palette.popover, borderColor: palette.border }, themeTokens.shadow.overlay]}>
+    <SheetModal dismissLabel={t('offlineAccount.institution')} onClose={onClose} visible={visible}>
+      <SafeAreaView edges={['bottom']} style={[styles.sheet, panel, { backgroundColor: palette.popover, borderColor: palette.border }, themeTokens.shadow.overlay]}>
         <UiText accessibilityRole="header" variant="section">{t('offlineAccount.institution')}</UiText>
         <TextInput
           accessibilityLabel={t('banking.connect.searchLabel')}
@@ -300,16 +302,15 @@ function InstitutionSheet({ visible, institutions, query, selected, onQuery, onS
           ) : null}
         </ScrollView>
       </SafeAreaView>
-    </Modal>
+    </SheetModal>
   )
 }
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[10] },
-  page: { width: '100%', maxWidth: 680, alignSelf: 'center', gap: themeTokens.spacing[4] },
+  page: { ...pageColumn, gap: themeTokens.spacing[4] },
   input: { ...textStyles.body, minHeight: themeTokens.size.control, borderWidth: 1, borderRadius: themeTokens.radius.md, paddingHorizontal: themeTokens.spacing[3] },
-  backdrop: { flex: 1 },
   sheet: { maxHeight: '80%', borderTopWidth: 1, borderTopLeftRadius: themeTokens.radius.xl, borderTopRightRadius: themeTokens.radius.xl, paddingTop: themeTokens.spacing[4], paddingHorizontal: themeTokens.layout.screenPadding, gap: themeTokens.spacing[3] },
   sheetList: { flexGrow: 0 },
   sheetNote: { paddingVertical: themeTokens.spacing[3] },

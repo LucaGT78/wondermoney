@@ -7,6 +7,7 @@ import { BackControl } from '@/components/ui/back-control'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { pageColumn } from '@/components/ui/content-column'
 import { EntityMark } from '@/components/ui/entity-mark'
 import { HeadlineFigure } from '@/components/ui/headline-figure'
 import { Icon, type IconName } from '@/components/ui/icon'
@@ -708,7 +709,7 @@ function FailureState({ state, onBack, onRetry, onLogout }: { state: 'error' | '
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[10] },
+  page: { ...pageColumn, gap: themeTokens.spacing[10] },
   overflow: { marginRight: -11, marginVertical: -6 },
   flex: { flex: 1 },
   header: { gap: themeTokens.spacing[4] },

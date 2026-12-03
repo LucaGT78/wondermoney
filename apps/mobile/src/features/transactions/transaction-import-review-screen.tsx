@@ -6,6 +6,7 @@ import { Amount } from '@/components/ui/amount'
 import { BackControl } from '@/components/ui/back-control'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { Icon } from '@/components/ui/icon'
 import { List, ListRow } from '@/components/ui/list-row'
 import { PageHeader } from '@/components/ui/page-header'
@@ -337,7 +338,7 @@ function AccountMapping({ mapping, disabled, onSave }: { mapping: TransactionImp
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8] },
-  page: { width: '100%', maxWidth: 680, alignSelf: 'center', gap: themeTokens.spacing[6] },
+  page: { ...pageColumn, gap: themeTokens.spacing[6] },
   block: { gap: themeTokens.spacing[4] },
   actions: { gap: themeTokens.spacing[2] },
   inlineActions: { flexDirection: 'row', flexWrap: 'wrap', gap: themeTokens.spacing[2] },

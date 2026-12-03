@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 
+import { pageColumn } from '@/components/ui/content-column'
 import { HeadlineFigure } from '@/components/ui/headline-figure'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { Section } from '@/components/ui/section'
@@ -129,7 +130,7 @@ function YearStat({ label, value, currency, locale }: { label: string; value: nu
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8] },
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[10] },
+  page: { ...pageColumn, gap: themeTokens.spacing[10] },
   lead: { gap: themeTokens.spacing[4] },
   stats: { flexDirection: 'row', gap: themeTokens.spacing[4] },
   stat: { flex: 1, minWidth: 0, justifyContent: 'space-between' },

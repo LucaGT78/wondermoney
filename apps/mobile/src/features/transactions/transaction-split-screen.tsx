@@ -4,6 +4,7 @@ import { Alert, Modal, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Amount } from '@/components/ui/amount'
 import { Button } from '@/components/ui/button'
+import { paddedPageColumn } from '@/components/ui/content-column'
 import { FormBar } from '@/components/ui/form-bar'
 import { FormSelectRow, FormTextRow } from '@/components/ui/form-row'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
@@ -258,7 +259,7 @@ export function TransactionSplitScreen({
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8], gap: themeTokens.spacing[4], width: '100%', maxWidth: 760, alignSelf: 'center' },
+  content: { padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8], gap: themeTokens.spacing[4], ...paddedPageColumn },
   totalRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: themeTokens.spacing[3] },
   lines: { gap: themeTokens.spacing[3] },
   line: { borderWidth: 1, borderRadius: themeTokens.radius.lg, paddingVertical: themeTokens.spacing[2], overflow: 'hidden' },

@@ -5,6 +5,7 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Badge, type BadgeTone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { paddedPageColumn, pageColumn } from '@/components/ui/content-column'
 import { EntityMark } from '@/components/ui/entity-mark'
 import { FormBar } from '@/components/ui/form-bar'
 import { FormGroup, FormRow, FormSelectRow, FormTextRow } from '@/components/ui/form-row'
@@ -727,7 +728,7 @@ function EditorForm({ row, categories, categoriesUnavailable, pending, onCancel,
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[10] },
+  page: { ...pageColumn, gap: themeTokens.spacing[10] },
   overflow: { marginRight: -11, marginVertical: -6 },
   notices: { gap: themeTokens.spacing[2] },
   quiet: { borderWidth: 1, borderRadius: themeTokens.radius.lg, padding: themeTokens.spacing[4] },
@@ -758,5 +759,5 @@ const styles = StyleSheet.create({
   scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 20, justifyContent: 'center', padding: themeTokens.spacing[6] },
   dialog: { width: '100%', maxWidth: 520, alignSelf: 'center', borderWidth: 1, borderRadius: themeTokens.radius.xl, padding: themeTokens.spacing[6], gap: themeTokens.spacing[3] },
   dialogActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: themeTokens.spacing[2], marginTop: themeTokens.spacing[2] },
-  editor: { width: '100%', maxWidth: 680, alignSelf: 'center', padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[6] },
+  editor: { ...paddedPageColumn, padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[6] },
 })
