@@ -7041,7 +7041,7 @@
         },
         "redemption": {
           "title": "When you can redeem, and what an early redemption costs",
-          "intro": "Decreto-Lei n.º 158/2002, article 4, sets out the cases in which you can redeem a PPR without penalty:",
+          "intro": "Decreto-Lei n.º 158/2002, article 4, defines the permitted reasons for withdrawing from a PPR:",
           "cases": {
             "retirement": "old-age retirement;",
             "unemployment": "long-term unemployment of the saver or a member of the household;",
@@ -7070,7 +7070,7 @@
           "items": {
             "closed": "PPR no longer on sale, which may still hold savers' money, and pan-European personal pension products (PEPP).",
             "fees": "Entry and exit fees of the funds (in each IFI), and taxes, which the returns do not include.",
-            "future": "Any forecast. Past returns, risk classes and costs can change, and the supervisors take no responsibility for the figures the managers report.",
+            "future": "Future market returns: the personal projection uses your constant assumptions, not a prediction. Current tax rules are held fixed over the chosen horizon.",
             "personal": "Your situation: how long until you retire, your other savings and how much risk you can take. The investor profile quiz can help with the last one."
           }
         },
@@ -7083,7 +7083,8 @@
             "asfRule": "ASF, Norma Regulamentar n.º 11/2024-R: how the ASF figures are calculated",
             "ebf": "Portal das Finanças: Estatuto dos Benefícios Fiscais, article 21 (consolidated text)",
             "cirs": "Portal das Finanças: Código do IRS, articles 5 and 78 (consolidated text)",
-            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, the legal regime of PPR (consolidated)"
+            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, the legal regime of PPR (consolidated)",
+            "at": "AT: binding information 25012, decision of 13 December 2024 (withdrawal, 35% condition and reversal)"
           }
         },
         "related": {
@@ -7097,6 +7098,54 @@
           "brokersLink": "Broker fees comparison",
           "brokersBody": "The costs of investing for retirement outside a PPR, with ETFs."
         }
+      },
+      "projection": {
+        "title": "Project your PPR and compare withdrawals",
+        "intro": "Set your contributions, assumed return, fees and horizon for a new PPR. Compare the same projected balance under different withdrawal conditions. These are assumptions, not a return forecast.",
+        "fields": {
+          "initial": "Initial contribution",
+          "monthly": "Monthly contribution",
+          "years": "Horizon in whole years",
+          "age": "Age on 1 January at opening",
+          "returnPct": "Assumed gross annual return",
+          "yearlyFeePct": "Annual ongoing fee",
+          "entryFeePct": "Entry fee on contributions",
+          "exitFeePct": "Exit fee on capital",
+          "deductionUsedPct": "Share of available IRS deduction used"
+        },
+        "returnHelp": "Enter a return before ongoing fees. The historical returns in the comparison already include those fees; do not subtract them twice.",
+        "feesAndDeductions": "Entry, exit and IRS assumptions",
+        "retired": "Already retired before opening the plan",
+        "deductionHelp": "0% means no deductions used. 100% assumes the full age-based deduction each year, with enough IRS tax and room under the overall cap. An intermediate share applies the same proportion every year. Prior tax savings are kept outside the PPR.",
+        "error": "Enter a value from {{min}} to {{max}}.",
+        "integerError": "Enter a whole number from {{min}} to {{max}}.",
+        "invalid": "Correct the fields and enter at least one positive contribution to see the projection.",
+        "capital": "Capital before exit fee and tax",
+        "contributions": "Total contributions",
+        "fees": "Total fees charged",
+        "deductions": "IRS deductions used, separately",
+        "scenarioCaption": "Full withdrawal at the end of the projection",
+        "scenario": "Scenario",
+        "tax": "Tax on gain",
+        "reversal": "Deduction reversal",
+        "net": "Net proceeds",
+        "scenarios": {
+          "age60": "Age 60 or over",
+          "retirement": "Old-age retirement at withdrawal",
+          "death": "Death of the saver",
+          "outside": "Outside legal conditions"
+        },
+        "ineligible": "Conditions for a full legal withdrawal are not met.",
+        "netHelp": "Net proceeds = capital − exit fee − tax on positive gain − deduction reversal. Reversal includes the original deduction and a simple {{clawback}} increase per year since each contribution year; it is due through IRS, not necessarily withheld by the provider. Earlier tax savings are not added to proceeds.",
+        "holding": "At the end: {{age}} years old; {{share}} of contributions in the first half of the plan. The horizon is {{years}} years; when the initial payment is zero the plan starts with the first monthly payment.",
+        "annual": "Annual growth and contributions",
+        "year": "Year",
+        "conditions": "Age 60 and old-age retirement require each contribution to be at least {{years}} years old, or at least {{years}} years from the first payment with {{firstHalf}} of payments in the first half of the plan. Retirement is conditional on actual old-age retirement then. Death has no holding requirement. Qualifying lump sums pay {{legalEffective}} on positive gains. Outside legal conditions, gains pay {{otherRate}}, reduced to {{reducedRate}} after {{reducedAfter}} years and {{lowestRate}} after {{lowestAfter}} years only with the {{firstHalf}} condition; used deductions are still reversed. The {{firstHalf}} rule allows a full withdrawal but does not waive EBF article 21(4): deductions used on contributions younger than {{years}} years are still reversed, with the yearly increase. Death waives deduction reversal.",
+        "method": "New plan opened on 1 January; initial payment at opening and fixed monthly payments at month end, including the final month. Gross return and the fee on assets compound monthly using their annual effective factors. Entry fees reduce each payment, exit fees reduce proceeds and taxable gain. Deductions use gross contributions and age on each 1 January; figures are rounded to cents at output. Nominal euros, with no inflation or reinvestment of tax savings.",
+        "scope": "Mainland Portuguese tax resident, full lump sum only, under rules checked on {{date}} and held constant for this illustration. Existing plans and transfers need their original histories. Partial withdrawals, mortgage instalments, unemployment, incapacity, illness, pensions, temporary exceptional regimes and inheritance taxes are not calculated. The guide below links the official laws.",
+        "appLink": "Track your PPR in your portfolio",
+        "exampleTitle": "A personal projection example",
+        "example": "At age {{age}}, put in {{initial}} at opening and {{monthly}} at each month end for {{years}} years, assuming {{gross}} gross return and {{fee}} ongoing fees, with no entry or exit fee. Use the full available IRS deduction each year. Contributions total {{contributions}} and capital reaches {{capital}}. Outside legal conditions, tax is {{tax}} and deductions to repay, including increases, are {{reversal}}, leaving {{net}}. A qualifying withdrawal from age 60 has {{legalReversal}} of deduction reversal on recent contributions and leaves {{legalNet}}. The earlier IRS savings of {{deductions}} are separate."
       }
     },
     "rentUpdate": {

@@ -17,6 +17,7 @@ import {
   type PprProduct,
 } from "@/lib/calculators/pprComparison";
 import { createPprFormat } from "@/lib/calculators/pprFormat";
+import { PPR_PROJECTION_EXAMPLE, projectPpr } from "@/lib/calculators/pprProjection";
 import type { Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
 import type { GuideFigure, GuideFlowOperator, GuideTerm } from "./guideBlocks";
@@ -57,6 +58,7 @@ export type PprComparisonGuideContent = {
   comparison: GuideFigure[];
   deduction: GuideFigure[];
   deductionOperators: GuideFlowOperator[];
+  projectionExample: string;
 };
 
 export function buildPprComparisonGuide(locale: Lang): PprComparisonGuideContent {
@@ -146,5 +148,17 @@ export function buildPprComparisonGuide(locale: Lang): PprComparisonGuideContent
     },
   ];
 
-  return { values, forms, comparison, deduction, deductionOperators: ["→"] };
+  const projection = projectPpr(PPR_PROJECTION_EXAMPLE);
+  if (!projection) throw new Error("The PPR projection example must be valid");
+  const projectionExample = tool("projection.example", {
+    age: String(PPR_PROJECTION_EXAMPLE.age), initial: format.eur(PPR_PROJECTION_EXAMPLE.initial),
+    monthly: format.eur(PPR_PROJECTION_EXAMPLE.monthly), years: String(PPR_PROJECTION_EXAMPLE.years),
+    gross: format.rate(PPR_PROJECTION_EXAMPLE.returnPct), fee: format.rate(PPR_PROJECTION_EXAMPLE.yearlyFeePct),
+    contributions: format.eur(projection.contributions), capital: format.eur(projection.capital),
+    tax: format.eur(projection.scenarios.outside.tax), reversal: format.eur(projection.scenarios.outside.reversal),
+    net: format.eur(projection.scenarios.outside.net), legalNet: format.eur(projection.scenarios.age60.net),
+    legalReversal: format.eur(projection.scenarios.age60.reversal),
+    deductions: format.eur(projection.deductions),
+  });
+  return { values, forms, comparison, deduction, deductionOperators: ["→"], projectionExample };
 }

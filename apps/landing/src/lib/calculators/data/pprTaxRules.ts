@@ -7,8 +7,7 @@
  *   matching the Diário da República's consolidated Decreto-Lei n.º 215/89:
  *   n.º 2 (20% deduction and its limits by age), n.º 3 (tax on payouts), n.º 4 (deduction lost on an
  *   early redemption, plus 10% a year), n.º 5 (21.5% on the gain outside the legal cases, set by
- *   Lei n.º 64-B/2011, artigo 144.º, from 1 January 2012; it was 20% before, and the Portal's
- *   per-article page bf-artigo-21-ordm-.aspx still shows that earlier wording), n.º 9 (age on
+ *   Lei n.º 64-B/2011, artigo 144.º, from 1 January 2012; it was 20% before), n.º 9 (age on
  *   1 January) and n.º 10 (no deduction after retirement).
  * - Código do IRS, artigo 5.º, n.º 3, which n.º 5 applies: a fifth of the gain left out after five
  *   years and three fifths after eight, under the 35% rule; and artigo 78.º, n.º 7: the overall cap
@@ -21,7 +20,13 @@
  * quotes these numbers through the module, so a change here reaches every locale.
  */
 
-export const PPR_TAX_RULES_REVIEWED = "2026-11-20"
+// Rechecked 3 December 2026: EBF consolidated through DL 167/2026 (17 August), CIRS through
+// DL 212/2026 (4 November), DL 158/2002 art. 4 as amended by Lei 44/2013 (effective 4 July 2013).
+// AT PIV 25012 (decision 13 December 2024) confirms the 35% rule alone is not a legal reason
+// and reversal is proportional to the deduction used, with simple yearly 10% increases.
+// EBF art. 21(4)'s five years per deducted payment is distinct from full reimbursement
+// under DL 158/2002 art. 4(3); the death exception expressly waives deduction reversal.
+export const PPR_TAX_RULES_REVIEWED = "2026-12-03"
 
 export const PPR_TAX_RULES = {
 	/** Share of the year's contributions deductible from the IRS tax, in percent (EBF art. 21.º, n.º 2). */
@@ -63,4 +68,5 @@ export const PPR_TAX_SOURCES = {
 	/** CIRS art. 5.º, n.º 3 and art. 78.º, n.º 7. */
 	cirs: "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/Cod_download/Documents/CIRS.pdf",
 	dl158: "https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2002-34431475",
+	at: "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/beneficios_fiscais/Documents/PIV_25012.pdf",
 } as const

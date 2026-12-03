@@ -6870,7 +6870,7 @@ self.__WM_TRANSLATIONS__.it = {
         },
         "redemption": {
           "title": "Quando puoi riscattare e quanto costa un riscatto anticipato",
-          "intro": "Il Decreto-Lei n.º 158/2002, articolo 4, stabilisce i casi in cui puoi riscattare un PPR senza penalità:",
+          "intro": "Il Decreto-Lei n.º 158/2002, articolo 4, definisce i motivi legali per riscattare un PPR:",
           "cases": {
             "retirement": "pensione di vecchiaia;",
             "unemployment": "disoccupazione di lunga durata del risparmiatore o di un membro del nucleo familiare;",
@@ -6899,7 +6899,7 @@ self.__WM_TRANSLATIONS__.it = {
           "items": {
             "closed": "I PPR non più in commercializzazione, che possono ancora detenere risparmi, e il prodotto pensionistico individuale paneuropeo (PEPP).",
             "fees": "Le commissioni di sottoscrizione e riscatto dei fondi (in ciascun IFI) e le imposte, che i rendimenti non includono.",
-            "future": "Qualsiasi previsione. Rendimenti passati, classi di rischio e costi possono cambiare, e le autorità non rispondono dei dati che gli operatori comunicano.",
+            "future": "Rendimenti futuri: la proiezione personale usa le tue ipotesi costanti, non una previsione. Le regole fiscali attuali restano fisse per la durata scelta.",
             "personal": "La tua situazione: quanto manca alla pensione, i tuoi altri risparmi e quanto rischio puoi correre. Il questionario sul profilo d'investitore aiuta con l'ultimo punto."
           }
         },
@@ -6912,7 +6912,8 @@ self.__WM_TRANSLATIONS__.it = {
             "asfRule": "ASF, Norma Regulamentar n.º 11/2024-R: come sono calcolati i dati ASF",
             "ebf": "Portal das Finanças: Estatuto dos Benefícios Fiscais, articolo 21 (testo consolidato)",
             "cirs": "Portal das Finanças: Código do IRS, articoli 5 e 78 (testo consolidato)",
-            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, regime giuridico dei PPR (consolidato)"
+            "dl158": "Diário da República: Decreto-Lei n.º 158/2002, regime giuridico dei PPR (consolidato)",
+            "at": "AT: informazione vincolante 25012, decisione del 13 dicembre 2024 (riscatto, regola del 35% e restituzione)"
           }
         },
         "related": {
@@ -6926,6 +6927,54 @@ self.__WM_TRANSLATIONS__.it = {
           "brokersLink": "Confronto broker",
           "brokersBody": "I costi di investire per la pensione fuori da un PPR, con gli ETF."
         }
+      },
+      "projection": {
+        "title": "Proiettare il tuo PPR e confrontare i riscatti",
+        "intro": "Imposta versamenti, rendimento ipotizzato, commissioni e durata di un nuovo PPR. Confronta lo stesso saldo proiettato in diverse condizioni di riscatto. Sono ipotesi, non previsioni di rendimento.",
+        "fields": {
+          "initial": "Versamento iniziale",
+          "monthly": "Versamento mensile",
+          "years": "Durata in anni interi",
+          "age": "Età al 1° gennaio all’apertura",
+          "returnPct": "Rendimento annuo lordo ipotizzato",
+          "yearlyFeePct": "Costi correnti annui",
+          "entryFeePct": "Commissione d’ingresso sui versamenti",
+          "exitFeePct": "Commissione d’uscita sul capitale",
+          "deductionUsedPct": "Quota della detrazione IRS disponibile utilizzata"
+        },
+        "returnHelp": "Inserisci un rendimento prima dei costi annui. I rendimenti storici del comparatore li includono già; evita di sottrarli due volte.",
+        "feesAndDeductions": "Ingresso, uscita e ipotesi IRS",
+        "retired": "Già in pensione prima dell’apertura",
+        "deductionHelp": "0% significa nessuna detrazione utilizzata. 100% presuppone la detrazione completa per età ogni anno, con IRS sufficiente e margine nel limite globale. Una quota intermedia si applica uguale ogni anno. Il precedente risparmio fiscale resta fuori dal PPR.",
+        "error": "Inserisci un valore tra {{min}} e {{max}}.",
+        "integerError": "Inserisci un numero intero tra {{min}} e {{max}}.",
+        "invalid": "Correggi i campi e inserisci almeno un versamento positivo per vedere la proiezione.",
+        "capital": "Capitale prima di commissione d’uscita e imposte",
+        "contributions": "Versamenti totali",
+        "fees": "Commissioni totali addebitate",
+        "deductions": "Detrazioni IRS utilizzate, a parte",
+        "scenarioCaption": "Riscatto totale alla fine della proiezione",
+        "scenario": "Scenario",
+        "tax": "Imposta sul guadagno",
+        "reversal": "Restituzione delle detrazioni",
+        "net": "Ricavo netto",
+        "scenarios": {
+          "age60": "Dai 60 anni",
+          "retirement": "Pensione di vecchiaia al riscatto",
+          "death": "Decesso del titolare",
+          "outside": "Fuori dalle condizioni legali"
+        },
+        "ineligible": "Le condizioni per un riscatto totale legale non sono soddisfatte.",
+        "netHelp": "Ricavo netto = capitale − commissione d’uscita − imposta sul guadagno positivo − restituzione delle detrazioni. La restituzione include la detrazione originaria e un aumento semplice del {{clawback}} annuo dall’anno di ciascun versamento; si paga tramite IRS, non necessariamente con ritenuta del gestore. Il precedente risparmio fiscale non si aggiunge al riscatto.",
+        "holding": "Alla fine: {{age}} anni di età; {{share}} dei versamenti nella prima metà del piano. La durata è di {{years}} anni; con versamento iniziale zero il piano parte dal primo versamento mensile.",
+        "annual": "Evoluzione annuale e versamenti",
+        "year": "Anno",
+        "conditions": "I 60 anni e la pensione di vecchiaia richiedono {{years}} anni per ogni versamento, oppure almeno {{years}} anni dal primo con il {{firstHalf}} dei versamenti nella prima metà del piano. La pensione presuppone l’effettivo pensionamento per vecchiaia a quella data. Il decesso non richiede una durata minima. I riscatti legali in capitale pagano l’{{legalEffective}} sul guadagno positivo. Fuori dalle condizioni legali, l’aliquota è del {{otherRate}}, ridotta al {{reducedRate}} dopo {{reducedAfter}} anni e all’{{lowestRate}} dopo {{lowestAfter}} anni solo con la regola del {{firstHalf}}; le detrazioni utilizzate restano da restituire. La regola del {{firstHalf}} consente il riscatto totale, ma non esonera dall’articolo 21, comma 4, dell’EBF: le detrazioni utilizzate sui versamenti con meno di {{years}} anni si restituiscono, con l’aumento annuo. Il decesso esonera dalla restituzione delle detrazioni.",
+        "method": "Nuovo piano aperto il 1° gennaio; versamento iniziale all’apertura e mensili fissi a fine mese, ultimo mese incluso. Rendimento lordo e costi sul patrimonio si capitalizzano mensilmente con i rispettivi fattori annui effettivi. L’ingresso riduce ogni versamento; l’uscita riduce il pagamento e il guadagno imponibile. Le detrazioni usano i versamenti lordi e l’età ogni 1° gennaio; i risultati sono arrotondati ai centesimi. Euro nominali, senza inflazione né reinvestimento del risparmio fiscale.",
+        "scope": "Residente fiscale nel Portogallo continentale, solo riscatto totale in capitale, secondo le regole verificate il {{date}} e mantenute costanti in questa illustrazione. Piani esistenti e trasferimenti richiedono la loro storia originale. Non si calcolano riscatti parziali, rate ipotecarie, disoccupazione, incapacità, malattia, pensioni, regimi eccezionali temporanei né imposte successorie. La guida seguente rimanda alle leggi ufficiali.",
+        "appLink": "Seguire il tuo PPR nel portafoglio",
+        "exampleTitle": "Esempio di proiezione personale",
+        "example": "A {{age}} anni, versi {{initial}} all’apertura e {{monthly}} a fine mese per {{years}} anni, ipotizzando {{gross}} di rendimento lordo e {{fee}} di costi annui, senza commissioni d’ingresso o uscita. Utilizzi tutta la detrazione IRS disponibile ogni anno. I versamenti totalizzano {{contributions}} e il capitale raggiunge {{capital}}. Fuori dalle condizioni legali, l’imposta è {{tax}} e le detrazioni da restituire, aumenti inclusi, {{reversal}}, lasciando {{net}} netti. Un riscatto legale dai 60 anni richiede {{legalReversal}} di restituzione delle detrazioni sui versamenti recenti e lascia {{legalNet}}. Il precedente risparmio IRS di {{deductions}} resta separato."
       }
     },
     "goldPrice": {
