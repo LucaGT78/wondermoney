@@ -7,7 +7,7 @@ import { SqlHighlighter } from '@mikro-orm/sql-highlighter';
 
 import { type ConfigurationSource, loadConfiguration } from '@app/config/configuration';
 import { loadDotenv } from '@app/config/load-dotenv';
-import { READ_COMMITTED_STARTUP_OPTION } from '@app/database/read-committed';
+import { readCommittedStartupOptions } from '@app/database/read-committed';
 
 import { NamingStrategy } from './database/naming-strategy.js';
 import { ExtendedEntityRepository } from './database/repositories/_ExtendedEntityRepository.js';
@@ -22,13 +22,6 @@ import { ExtendedEntityRepository } from './database/repositories/_ExtendedEntit
  * `MIKRO_ORM_MIGRATIONS_SNAPSHOT=false` (CI checks the snapshot survives a fresh migrate).
  */
 const MIGRATION_SNAPSHOT_NAME = '.snapshot-wmdb';
-
-/**
- * The `pg` options MikroORM's pool opens every connection with, beside the target: transactions at
- * READ COMMITTED whatever the database's default (`database/read-committed.ts`). The test harness
- * opens its server databases with the same `driverOptions`, so concurrency tests run as the API does.
- */
-const MIKRO_ORM_POOL_OPTIONS = { options: READ_COMMITTED_STARTUP_OPTION } as const;
 
 /**
  * Build a MikroORM options object from a pre-validated configuration source.
@@ -115,7 +108,7 @@ function connectionTarget(
     return {
       clientUrl: database.connectionString,
       dbName: database.database ?? undefined,
-      driverOptions: { ...MIKRO_ORM_POOL_OPTIONS, connectionString: database.connectionString },
+      driverOptions: { ...poolOptions(database), connectionString: database.connectionString },
       host: database.host ?? undefined,
       port: database.port ?? undefined,
       user: database.username ?? undefined,
@@ -123,12 +116,22 @@ function connectionTarget(
   }
   return {
     dbName: database.database ?? undefined,
-    driverOptions: { ...MIKRO_ORM_POOL_OPTIONS },
+    driverOptions: poolOptions(database),
     host: database.host ?? undefined,
     password: database.password ?? undefined,
     port: database.port ?? undefined,
     user: database.username ?? undefined,
   };
+}
+
+/**
+ * The `pg` options MikroORM's pool opens every connection with, beside the target: the operator's
+ * `PGOPTIONS`, then transactions at READ COMMITTED whatever the database's default
+ * (`database/read-committed.ts`). The test harness opens its server databases with the same
+ * `driverOptions`, so concurrency tests run as the API does.
+ */
+function poolOptions(database: ReturnType<typeof loadConfiguration<'migration' | 'orm-cli'>>['database']): { options: string } {
+  return { options: readCommittedStartupOptions(undefined, { PGOPTIONS: database.pgOptions ?? undefined }) };
 }
 
 /**

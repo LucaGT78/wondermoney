@@ -56,6 +56,26 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('the isolation level of every A
       }
     });
 
+    // `pg` reads PGOPTIONS only for a connection given no options of its own, so ours carry it.
+    it("MikroORM's, keeping the operator's PGOPTIONS but not an isolation level they set", async () => {
+      const pgOptions = '-c statement_timeout=1234 -c default_transaction_isolation=serializable';
+      const config = new Configuration(createMikroOrmOptions(loadConfiguration('orm-cli', { ...targets[given], PGOPTIONS: pgOptions })), false);
+      const connection = new PostgreSqlConnection(config);
+      await connection.connect();
+      try {
+        const rows = await connection.transactional((trx) => connection.execute<{ level: string; timeout: string }[]>(
+          `${LEVEL_SQL}, current_setting('statement_timeout') as timeout`,
+          [],
+          'all',
+          trx,
+        ));
+
+        expect(rows[0]).toEqual({ level: 'read committed', timeout: '1234ms' });
+      } finally {
+        await connection.close(true);
+      }
+    });
+
     it("better-auth's, which still looks for its tables in the better_auth schema", async () => {
       const pool = buildBetterAuthPool(targets[given]);
       const client = await pool.connect();

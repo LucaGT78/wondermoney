@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 
-import { READ_COMMITTED_STARTUP_OPTION } from '@app/database/read-committed';
+import { readCommittedStartupOptions } from '@app/database/read-committed';
 import { databaseUrlOrThrow } from '@config/database-target';
 
 /**
@@ -14,11 +14,11 @@ export const BETTER_AUTH_SCHEMA = 'better_auth';
  * Build a dedicated pg Pool for better-auth from the same database settings the app and pg-boss
  * use (`DATABASE_URL`, or `DB_*`: `config/database-target.ts`). Its connections pin `search_path`
  * to the `better_auth` schema, so every query (and better-auth's own CLI-generated schema) resolves
- * there instead of `public`, and start their transactions at READ COMMITTED
- * (`database/read-committed.ts`).
+ * there instead of `public`, and start their transactions at READ COMMITTED, after the operator's
+ * `PGOPTIONS` (`database/read-committed.ts`).
  */
 export const buildBetterAuthPool = (env: NodeJS.ProcessEnv = process.env): Pool => {
-  const options = `-c search_path=${BETTER_AUTH_SCHEMA} ${READ_COMMITTED_STARTUP_OPTION}`;
+  const options = readCommittedStartupOptions(`-c search_path=${BETTER_AUTH_SCHEMA}`, env);
   const url = databaseUrlOrThrow(env);
   if (url) return new Pool({ connectionString: url, options });
 
