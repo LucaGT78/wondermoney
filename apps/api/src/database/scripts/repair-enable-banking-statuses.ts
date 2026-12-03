@@ -32,7 +32,7 @@ import { EnableBankingConnection, EnableBankingConnectionStatus } from '@entity/
 import { Transaction } from '@entity/Transaction';
 import { TransactionAuditActorType, TransactionAuditEventType } from '@entity/TransactionAuditLog';
 import { TransactionStatus } from '@entity/TransactionStatus';
-import { type BankSyncTransaction, enableBankingTransactionIdFor, legacyEnableBankingTransactionIdFor, otherSchemeStableId, withStableIdOccurrences } from '@service/account/account-initial-sync-transaction.service';
+import { type BankSyncTransaction, enableBankingTransactionIdFor, legacyEnableBankingTransactionIdFor, otherSchemeStableId, pendingNotListedAsBooked, withStableIdOccurrences } from '@service/account/account-initial-sync-transaction.service';
 import { isCardAccount } from '@service/bank-sync/synced-transaction-date';
 import { type AdaptedTransactionsResponse, classifyStatus, createEnableBankingSyncAdapter } from '@service/enable-banking/enable-banking-sync-adapter';
 import { loadChainRows, recalculateChainFromAccountBalance } from '@service/transaction/balance-chain.service';
@@ -126,9 +126,12 @@ async function repairAccount(em: EntityManager, accountKey: number, response: Ad
   const card = isCardAccount(account);
   const report: AccountReport = { accountKey, balanceRowsMoved: 0, byChange: {}, changed: 0, coverageFrom: null, review: [], skipped: 0, tenantKey: account.tenantKey.tenantKey };
 
-  // Repeats of an id-less row are numbered per list, exactly as the sync numbers them.
-  const lists = [response.transactions?.booked ?? [], response.transactions?.pending ?? [], response.transactions?.voided ?? []] as BankSyncTransaction[][];
-  const providerRows = lists.flatMap((rows) => withStableIdOccurrences(accountId, rows, { card }));
+  // Repeats of an id-less row are numbered per list, exactly as the sync numbers them, and a card's
+  // pending copy of a booked row is left out as the sync leaves it out: it shares the booked row's id,
+  // and the last report of an id wins.
+  const booked = withStableIdOccurrences(accountId, (response.transactions?.booked ?? []) as BankSyncTransaction[], { card });
+  const pending = pendingNotListedAsBooked(accountId, withStableIdOccurrences(accountId, (response.transactions?.pending ?? []) as BankSyncTransaction[], { card }), booked, 'enable_banking', { card });
+  const providerRows = [...booked, ...pending, ...withStableIdOccurrences(accountId, (response.transactions?.voided ?? []) as BankSyncTransaction[], { card })];
   // Nothing reported means nothing covered: no row can be judged missing.
   const reportedDates = providerRows.map((row) => row.bookingDate ?? row.valueDate ?? row.transactionDate).filter((date): date is string => Boolean(date)).sort();
   if (reportedDates.length === 0) return report;

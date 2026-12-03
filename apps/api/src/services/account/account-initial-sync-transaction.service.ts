@@ -167,10 +167,7 @@ class AccountInitialSyncTransactionService {
             await logDryRunExpirations(em, { account, pendingStatus: txnStatusPending, seenIdentities: seenPendingIdentities });
           }
         }
-        // On a card, an id-less pending row and its booked version hash alike (the purchase day, not the
-        // booking, is hashed), so a bank listing both at once lists one transaction: the booked row stands.
-        const bookedIdless = card ? new Set(booked.filter((row) => !hasProviderId(row)).map((row) => buildStableId(accountStableId, row, transactionIdentity.prefix, { card }))) : undefined;
-        const listedPending = bookedIdless ? pending.filter((row) => hasProviderId(row) || !bookedIdless.has(buildStableId(accountStableId, row, transactionIdentity.prefix, { card }))) : pending;
+        const listedPending = pendingNotListedAsBooked(accountStableId, pending, booked, transactionIdentity.prefix, { card });
         const rows: { pending: boolean; row: BankSyncTransaction }[] = [...listedPending.map((row) => ({ pending: true, row })), ...booked.map((row) => ({ pending: false, row }))];
         transactionsFetched += pending.length + booked.length;
         const accountTransactionsStart = createdTransactions.length;
@@ -418,13 +415,25 @@ class AccountInitialSyncTransactionService {
     // `findEnableBankingTransaction`, which checks that the stored row is the same transaction.
     //
     // An id-less row stored under its other hash (`otherSchemeStableId`) is found by that and re-keyed
-    // in place by the write below, as a legacy `transaction_id` row is.
+    // in place by the write below, as a legacy `transaction_id` row is. That lookup sees deleted rows
+    // too (`findDeletedOrLiveByOtherHash`): a deleted row is kept deleted below, never stored again.
     const otherHashId = otherSchemeStableId(accountId, row, 'nordigen', { card });
     const existingMatch: null | { existing: Transaction; matchedOn: string } = enableBanking
-      ? await findEnableBankingTransaction(accountId, row, currency, card, (id) => findExistingTransaction(em, { accountKey: account, enableBankingTransactionId: id, internalTransactionId: generatedInternalTransactionId }, INCLUDE_HIDDEN))
+      ? await findEnableBankingTransaction(accountId, row, currency, card, (id) => findExistingTransaction(em, { accountKey: account, enableBankingTransactionId: id, internalTransactionId: generatedInternalTransactionId }, INCLUDE_HIDDEN), (id) => findDeletedOrLiveByOtherHash(em, account, { enableBankingTransactionId: id }))
       : await findExistingTransactionWithProvenance(em, { accountKey: account, externalTransactionId, internalTransactionId: generatedInternalTransactionId, nordigenInternalTransactionId }, INCLUDE_HIDDEN)
-        ?? (otherHashId ? await findExistingTransaction(em, { accountKey: account, nordigenInternalTransactionId: otherHashId }, INCLUDE_HIDDEN).then((found) => (found ? { existing: found, matchedOn: OTHER_HASH_MATCH } : null)) : null);
+        ?? (otherHashId ? await findDeletedOrLiveByOtherHash(em, account, { nordigenInternalTransactionId: otherHashId }).then((found) => (found ? { existing: found, matchedOn: OTHER_HASH_MATCH } : null)) : null);
     const existing = existingMatch?.existing ?? null;
+    if (existing?.deletedAt && existingMatch?.matchedOn === OTHER_HASH_MATCH) {
+      // The user deleted it. A deleted row found under its own id stays deleted because the unique id
+      // it holds refuses the insert; this one takes the id this sync gives it, still deleted, so that
+      // holds on every later sync too.
+      try {
+        await writeIsolated(em, existing, enableBanking ? { enableBankingTransactionId } : { nordigenInternalTransactionId });
+      } catch (error) {
+        return isDuplicate(error) ? { created: 0, failed: 0, skipped: 1 } : { created: 0, failed: 1, skipped: 0 };
+      }
+      return { created: 0, failed: 0, skipped: 1 };
+    }
     const appuser = tenant.appuserKey;
     const appuserCurrency = appuser.currencyKey;
     const appuserCurrencyCode = appuserCurrency.code;
@@ -716,15 +725,29 @@ export function otherSchemeStableId(accountId: string, row: BankSyncTransaction,
  * provider id are returned as they are.
  */
 export function withStableIdOccurrences<T extends BankSyncTransaction>(accountId: string, rows: T[], { card = false }: StableIdScheme = {}): T[] {
+  // One count per hash, whichever role it plays: a card row without a purchase day is numbered under the
+  // booking-dated hash it shares with the other card rows' other hash, so the booking-dated numbers are
+  // exactly the ones that hash was always given, and no two rows claim one id.
   const seen = new Map<string, number>();
-  const seenOther = new Map<string, number>();
-  const count = (counts: Map<string, number>, hash: string) => { const occurrence = counts.get(hash) ?? 0; counts.set(hash, occurrence + 1); return occurrence; };
+  const count = (hash: string) => { const occurrence = seen.get(hash) ?? 0; seen.set(hash, occurrence + 1); return occurrence; };
   return rows.map((row) => {
     if (hasProviderId(row)) return row;
-    const occurrence = count(seen, stableContentHash(accountId, row, card));
+    const occurrence = count(stableContentHash(accountId, row, card));
     const other = otherStableContentHash(accountId, row, card);
-    return other === undefined ? { ...row, stableIdOccurrence: occurrence } : { ...row, otherSchemeStableIdOccurrence: count(seenOther, other), stableIdOccurrence: occurrence };
+    return other === undefined ? { ...row, stableIdOccurrence: occurrence } : { ...row, otherSchemeStableIdOccurrence: count(other), stableIdOccurrence: occurrence };
   });
+}
+
+/**
+ * The pending rows of a fetch the sync stores, in order. On a card an id-less pending row and its
+ * booked version hash alike (the purchase day, not the booking, is hashed), so a pending row whose id
+ * a booked row of the same fetch carries is that booked row: the booked one stands. Exported for the
+ * status repair, which must read a fetch as the sync does.
+ */
+export function pendingNotListedAsBooked<T extends BankSyncTransaction>(accountId: string, pending: T[], booked: BankSyncTransaction[], prefix: 'enable_banking' | 'nordigen', { card = false }: StableIdScheme = {}): T[] {
+  if (!card) return pending;
+  const bookedIds = new Set(booked.filter((row) => !hasProviderId(row)).map((row) => buildStableId(accountId, row, prefix, { card })));
+  return pending.filter((row) => hasProviderId(row) || !bookedIds.has(buildStableId(accountId, row, prefix, { card })));
 }
 
 /** Whether an id-less row is hashed as a card row (`stableContentHash`): `card` is `isCardAccount`. */
@@ -801,19 +824,29 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
  * `transaction_id` to another transaction since. The caller writes the new id onto it, which re-keys it
  * in place: every row still in the fetch window migrates on its next sync, and nothing is created twice.
  */
-async function findEnableBankingTransaction(accountId: string, row: BankSyncTransaction, currency: Currency, card: boolean, lookup: (id: string) => Promise<null | Transaction>): Promise<null | { existing: Transaction; matchedOn: 'enableBankingTransactionId' | typeof LEGACY_MATCH | typeof OTHER_HASH_MATCH }> {
+async function findEnableBankingTransaction(accountId: string, row: BankSyncTransaction, currency: Currency, card: boolean, lookup: (id: string) => Promise<null | Transaction>, lookupOtherHash = lookup): Promise<null | { existing: Transaction; matchedOn: 'enableBankingTransactionId' | typeof LEGACY_MATCH | typeof OTHER_HASH_MATCH }> {
   const id = enableBankingTransactionIdFor(accountId, row, { card });
   const current = await lookup(id);
   if (current) return { existing: current, matchedOn: 'enableBankingTransactionId' };
   // The other hash covers the same content (amount, currency, counterparty, description), so a row
   // under it is this transaction: unlike a `transaction_id`, it can never name another one.
   const otherHashId = otherSchemeStableId(accountId, row, 'enable_banking', { card });
-  const rehashed = otherHashId ? await lookup(otherHashId) : null;
+  const rehashed = otherHashId ? await lookupOtherHash(otherHashId) : null;
   if (rehashed) return { existing: rehashed, matchedOn: OTHER_HASH_MATCH };
   const legacyId = legacyEnableBankingTransactionIdFor(accountId, row, { card });
   if (legacyId === id) return null;
   const legacy = await lookup(legacyId);
   return legacy && isSameEnableBankingTransaction(legacy, row, currency, card) ? { existing: legacy, matchedOn: LEGACY_MATCH } : null;
+}
+
+/**
+ * The row on `account` stored under an id-less row's other hash, hidden and deleted rows included. The
+ * unique provider id covers deleted rows, and it is what keeps a synced row a user deleted deleted:
+ * the sync's lookup by a row's own id skips deleted rows and its insert is refused. A row the other hash
+ * finds has not that id yet, so a lookup that skipped it would store it again.
+ */
+function findDeletedOrLiveByOtherHash(em: EntityManager, account: Account, id: { enableBankingTransactionId: string } | { nordigenInternalTransactionId: string }): Promise<null | Transaction> {
+  return em.findOne(Transaction, { accountKey: account, ...id }, { filters: { [HIDDEN_FILTER]: false } });
 }
 
 /**

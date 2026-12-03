@@ -98,6 +98,8 @@ describe('syncing id-less rows on a card account', () => {
   }
 
   const storedRows = async () => (await db.em().fork().find(Transaction, { deletedAt: undefined }, { filters: false, orderBy: { transactionKey: 'ASC' }, populate: ['transactionStatusKey'] }));
+  const allRows = async () => (await db.em().fork().find(Transaction, {}, { filters: false, orderBy: { transactionKey: 'ASC' } })).map((row) => ({ deleted: row.deletedAt != null, id: row.enableBankingTransactionId, key: row.transactionKey }));
+  const dedupAudits = async (transactionKey: number | undefined) => (await db.em().fork().find(TransactionAuditLog, { eventType: TransactionAuditEventType.DEDUP_SKIPPED, transactionKey: { transactionKey } }, { filters: false })).length;
   const summary = async () => (await storedRows()).map((row) => ({ date: row.transactionDate?.toISOString().slice(0, 10), id: row.enableBankingTransactionId, key: row.transactionKey, status: row.transactionStatusKey?.name }));
 
   it('stores a card row once when the bank books it again on a later day', async () => {
@@ -183,11 +185,68 @@ describe('syncing id-less rows on a card account', () => {
     const [pending] = await summary();
     expect(pending).toMatchObject({ date: '2026-11-25', id: CARD_ID, status: 'PENDING' });
 
+    const auditsBefore = await dedupAudits(pending?.key);
     const both = await sync(connection.enableBankingConnectionKey, { booked: [purchase()], pending: [hold] });
+    // Only the booked row was matched and written: the pending copy, written first, would have set
+    // the row back to PENDING and logged a match of its own.
+    expect(await dedupAudits(pending?.key)).toBe(auditsBefore + 1);
     const booked = await sync(connection.enableBankingConnectionKey, { booked: [purchase({ bookingDate: '2026-11-29' })] });
+    const auditsBooked = await dedupAudits(pending?.key);
+    const bothAgain = await sync(connection.enableBankingConnectionKey, { booked: [purchase()], pending: [hold] });
 
-    expect([both.transactionsCreated, booked.transactionsCreated]).toEqual([0, 0]);
+    expect(await dedupAudits(pending?.key)).toBe(auditsBooked + 1);
+    expect([both.transactionsCreated, booked.transactionsCreated, bothAgain.transactionsCreated]).toEqual([0, 0, 0]);
     expect(await summary()).toEqual([{ date: '2026-11-25', id: CARD_ID, key: pending?.key, status: 'BOOKED' }]);
+  });
+
+  it('keeps a card row the user deleted deleted when the bank lists it again under its booking-dated hash', async () => {
+    const { connection, em, household } = await linkedHousehold({ card: true });
+    const deleted = await addTransaction(em, household, { amount: -42.1, date: new Date('2026-11-28T00:00:00Z'), enableBankingTransactionId: BOOKED_1128_ID, status: 'BOOKED' });
+    deleted.deletedAt = new Date();
+    await em.flush();
+
+    const first = await sync(connection.enableBankingConnectionKey, { booked: [purchase()] });
+    const moved = await sync(connection.enableBankingConnectionKey, { booked: [purchase({ bookingDate: '2026-11-29' })] });
+
+    expect([first.transactionsCreated, moved.transactionsCreated]).toEqual([0, 0]);
+    // It takes the card identity, still deleted, so the unique id keeps refusing the insert.
+    expect(await allRows()).toEqual([{ deleted: true, id: CARD_ID, key: deleted.transactionKey }]);
+  });
+
+  it('keeps a row the user deleted deleted on an account that is not a card, as before', async () => {
+    const { connection, em, household } = await linkedHousehold({ card: false });
+    const deleted = await addTransaction(em, household, { amount: -42.1, date: new Date('2026-11-28T00:00:00Z'), enableBankingTransactionId: BOOKED_1128_ID, status: 'BOOKED' });
+    deleted.deletedAt = new Date();
+    await em.flush();
+
+    const result = await sync(connection.enableBankingConnectionKey, { booked: [purchase()] });
+
+    expect(result.transactionsCreated).toBe(0);
+    expect(await allRows()).toEqual([{ deleted: true, id: BOOKED_1128_ID, key: deleted.transactionKey }]);
+  });
+
+  it('keeps a row the user deleted while the account was a card deleted once it is not a card', async () => {
+    const { connection, em, household } = await linkedHousehold({ card: false });
+    const deleted = await addTransaction(em, household, { amount: -42.1, date: new Date('2026-11-25T00:00:00Z'), enableBankingTransactionId: CARD_ID, status: 'BOOKED' });
+    deleted.deletedAt = new Date();
+    await em.flush();
+
+    const result = await sync(connection.enableBankingConnectionKey, { booked: [purchase()] });
+
+    expect(result.transactionsCreated).toBe(0);
+    expect(await allRows()).toEqual([{ deleted: true, id: BOOKED_1128_ID, key: deleted.transactionKey }]);
+  });
+
+  it('numbers a card row without a purchase day among the booking-dated twins it was stored with', async () => {
+    const { connection, em, household } = await linkedHousehold({ card: true });
+    // Booked the same day, one without a purchase day: the booking-dated hash numbered them `H` and `H:1`.
+    const first = await addTransaction(em, household, { amount: -42.1, date: new Date('2026-11-28T00:00:00Z'), enableBankingTransactionId: BOOKED_1128_ID, status: 'BOOKED' });
+    const second = await addTransaction(em, household, { amount: -42.1, date: new Date('2026-11-28T00:00:00Z'), enableBankingTransactionId: `${BOOKED_1128_ID}:1`, status: 'BOOKED' });
+
+    const result = await sync(connection.enableBankingConnectionKey, { booked: [purchase(), purchase({ transactionDate: undefined })] });
+
+    expect(result.transactionsCreated).toBe(0);
+    expect((await summary()).map((row) => [row.key, row.id])).toEqual([[first.transactionKey, CARD_ID], [second.transactionKey, `${BOOKED_1128_ID}:1`]]);
   });
 
   it('keeps a pending card row stored under its booking-dated hash pending, not expired, while the bank still lists it', async () => {
