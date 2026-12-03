@@ -725,6 +725,21 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       expect((await rowsOf(account)).map((row) => row.transactionKey)).toEqual(keysBefore);
     });
 
+    it('stores a purchase the bank sends without any id once, though the bank books it again on a later day', async () => {
+      const { account, connection, household } = await linkedCard();
+      const withoutIds = (bookedOn: string) => ({ data: { transactions: [{ ...cardPurchase('card-1', '2026-11-03', bookedOn, '42.10'), entry_reference: undefined }] }, status: 200 });
+      stubEnableBanking({ balances: balancesOk('-42.10'), transactions: () => withoutIds('2026-11-28') });
+      await sync(household, connection, 90);
+      const keysBefore = (await rowsOf(account)).map((row) => row.transactionKey);
+
+      stubEnableBanking({ balances: balancesOk('-42.10'), transactions: () => withoutIds('2026-11-29') });
+      await sync(household, connection, 90);
+
+      expect((await rowsOf(account)).map((row) => row.transactionKey)).toEqual(keysBefore);
+      const purchases = (await rowsOf(account)).filter((row) => row.enableBankingTransactionId !== 'earlier');
+      expect(purchases.map((row) => row.transactionDate?.toISOString().slice(0, 10))).toEqual(['2026-11-03']);
+    });
+
     it('corrects, in place, a row an earlier sync dated by the day it was booked', async () => {
       const { account, connection, household } = await linkedCard();
       const misdated = await addTransaction(db.em(), household, { account, amount: -42.1, date: new Date('2026-11-25T00:00:00Z'), enableBankingTransactionId: 'card-1', status: 'BOOKED' });

@@ -20,10 +20,11 @@ import type { BankProviderTransaction } from '@service/bank-providers/types';
  *   transaction date the earlier of the booking and value dates stands in: nothing on a card is
  *   booked or settled before it happened.
  *
- * The date is no part of a row's identity (`buildStableId` hashes the booking and value dates the
- * bank sent, never this choice), so re-dating a stored row never re-keys it, and the sync rewrites a
- * stored row's date from the bank on every fetch: synced dates cannot be edited by a user
- * (`canEditTransactionDate`), so there is no user date to keep.
+ * The date is no part of a row's identity (`buildStableId` hashes the dates the bank sent, never this
+ * choice: on a card account the transaction date, elsewhere the booking and value dates), so re-dating
+ * a stored row never re-keys it, and the sync rewrites a stored row's date from the bank on every
+ * fetch: synced dates cannot be edited by a user (`canEditTransactionDate`), so there is no user date
+ * to keep.
  */
 export type SyncedDateFields = Pick<BankProviderTransaction, 'bookingDate' | 'transactionDate' | 'valueDate'>;
 
