@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }));
 
+import { defaultToRepeatableRead, setDefaultIsolation } from '@app/__tests__/__helpers__/default-isolation';
 import { addAccount, addPartner, addTransaction, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
+import { ADVISORY_LOCK_NAMESPACE } from '@app/database/advisory-locks';
 import { BackgroundOperation } from '@entity/BackgroundOperation';
 import { Transaction } from '@entity/Transaction';
 import { type AccountRecalculationResult, runAccountRecalculation, startAccountRecalculation } from '@service/account/account-recalculation.service';
@@ -41,6 +43,47 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('recalculating one account from
     expect(send).toHaveBeenCalledTimes(1);
     await expect(db.em().count(BackgroundOperation, { resourceId: `account:${account.accountKey}` })).resolves.toBe(1);
   });
+
+  // A self-hoster may set the database's default isolation to repeatable read. A start's look for a
+  // queued operation follows its lock wait, and sees one a racing start committed during that wait
+  // only because every connection runs its transactions at read committed whatever the default.
+  it('queues one operation from simultaneous starts on a database that defaults to repeatable read', async () => {
+    const { account, owner } = await corruptedAccount();
+    const send = vi.fn().mockResolvedValue('job-1');
+    await defaultToRepeatableRead(db);
+    try {
+      // Hold the start lock until every start waits on it, so each one's first statement (where a
+      // repeatable-read snapshot is taken) runs before any of them commits.
+      const gate = db.em();
+      await gate.begin();
+      let starts: Promise<{ operationId: string }[]>;
+      try {
+        await gate.getConnection().execute('select pg_advisory_xact_lock(?, ?)', [ADVISORY_LOCK_NAMESPACE.ACCOUNT_RECALCULATION_START, account.accountKey], 'all', gate.getTransactionContext());
+        starts = Promise.all(Array.from({ length: 4 }, () => startAccountRecalculation(db.em(), owner, { enqueue: { send, sendAfter: vi.fn() } }, { rateLimited: false })));
+        await waitForAdvisoryLockWaiters(4);
+      } finally {
+        await gate.commit();
+      }
+
+      expect(new Set((await starts).map((start) => start.operationId)).size).toBe(1);
+      expect(send).toHaveBeenCalledTimes(1);
+      await expect(db.em().count(BackgroundOperation, { resourceId: `account:${account.accountKey}` })).resolves.toBe(1);
+    } finally {
+      await setDefaultIsolation(db, 'read committed');
+    }
+  });
+
+  async function waitForAdvisoryLockWaiters(count: number, timeoutMs = 10_000): Promise<void> {
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+      const [row] = await db.em().getConnection().execute<{ waiting: number }[]>(
+        `select count(*)::int as waiting from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock' and wait_event = 'advisory'`,
+      );
+      if (row?.waiting === count) return;
+      if (Date.now() > deadline) throw new Error(`Timed out waiting for ${count} starts to wait on the start lock`);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+  }
 
   it('runs two recalculations of one account one after the other', async () => {
     const { account, owner, partner } = await corruptedAccount();

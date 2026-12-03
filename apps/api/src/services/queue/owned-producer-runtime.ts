@@ -48,6 +48,7 @@ export const createOwnedProducerRuntime = (dependencies: OwnedProducerRuntimeDep
   const poolConfig: ProducerPoolConfig = {
     connectionString: config.connectionString,
     connectionTimeoutMillis: 5000,
+    options: config.options,
   };
   const poolFactory: PoolFactory = dependencies.createPool ?? ((options) => new Pool(options));
   const pool = poolFactory(poolConfig);
