@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest"
 import { formatMoney } from "@/lib/numberFormat"
 import { SUPPORTED_LANGS } from "@/lib/routes"
-import { buildRemuneratedAccountsGuide, remuneratedAccountsExample } from "./remuneratedAccountsGuide"
+import { buildRemuneratedAccountsGuide, remuneratedAccountsExample, recurringAccountsExample } from "./remuneratedAccountsGuide"
 
 const { plain, standard, ultra } = remuneratedAccountsExample()
 
 describe("remunerated accounts guide content", () => {
+  it("reproduces the recurring example with its cap and second-year rate", () => {
+    expect(recurringAccountsExample()).toMatchObject({ gross: 687.5, net: 495, deposited: 13_800, endingBalance: 14_295 });
+  });
 	it.each(SUPPORTED_LANGS)("takes the example's figures from the table's own computation in %s", (lang) => {
 		const guide = buildRemuneratedAccountsGuide(lang)
 		const eur = (value: number) => formatMoney(lang, value, { currency: "EUR", decimals: 2 })

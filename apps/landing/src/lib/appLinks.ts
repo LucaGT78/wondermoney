@@ -36,6 +36,11 @@ export function appPortfolioUrl(locale: Lang): string {
   return appUrl(locale, "/portfolio");
 }
 
+/** Savings goals, where a regular contribution can become a personal plan. */
+export function appGoalsUrl(locale: Lang): string {
+  return appUrl(locale, "/goals");
+}
+
 /**
  * POST target on the hosted web app for carrying calculator results into a budget or goal review.
  * Receives a form POST body so personal tax and housing amounts never appear in URLs or analytics.

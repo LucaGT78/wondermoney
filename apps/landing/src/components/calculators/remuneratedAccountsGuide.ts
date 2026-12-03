@@ -15,6 +15,7 @@ import { formatMoney, formatPercent } from "@/lib/numberFormat";
 import type { Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
 import type { GuideFigure, GuideFlowOperator } from "./guideBlocks";
+import { DEFAULT_CONTRIBUTION_SCHEDULE, projectContributions } from "@/lib/calculators/accountContributions";
 
 const find = (id: string) => {
   const account = REMUNERATED_ACCOUNTS.find((item) => item.id === id);
@@ -29,6 +30,14 @@ const net = (id: string, amount: number) => {
 
 /** The amount of the example's second step, above the capped account's maximum. */
 export const REMUNERATED_ACCOUNTS_CAPPED_AMOUNT = 50_000;
+
+export function recurringAccountsExample() {
+  const projection = projectContributions(find("bankinter-conta-mais-ordenado"), 9_000, {
+    ...DEFAULT_CONTRIBUTION_SCHEDULE, contribution: 200, months: 24,
+  });
+  if (!projection?.single) throw new Error("Invalid recurring savings example");
+  return projection.single;
+}
 
 /** The worked example's three steps: a plain account, a capped one and one priced by plan. */
 export function remuneratedAccountsExample() {
@@ -58,7 +67,13 @@ export function buildRemuneratedAccountsGuide(locale: Lang): RemuneratedAccounts
 
   const eur = (value: number, decimals = 0) => formatMoney(locale, value, { currency: "EUR", decimals });
   const percent = (value: number) => formatPercent(locale, value, { decimals: 2 });
+  const recurring = recurringAccountsExample();
   const values = {
+    initial: eur(9_000),
+    deposit: eur(200),
+    deposited: eur(recurring.deposited, 2),
+    interest: eur(recurring.net, 2),
+    ending: eur(recurring.endingBalance, 2),
     amount: eur(BANK_INTEREST_EXAMPLE_AMOUNT),
     product: find("bankinter-conta-online").product,
     bank: find("bankinter-conta-online").entity,

@@ -6516,14 +6516,19 @@
       "pageTitle": "Savings accounts in Portugal: rates and net interest",
       "pageDescription": "A dated table of remunerated and savings accounts, certificates and savings insurance in Portugal: gross rate, limits, IBAN and net interest after 28% IRS.",
       "calculator": {
-        "title": "Net interest over 12 months",
-        "intro": "Enter an amount to see the interest each account would pay over 12 months after {{tax}}% IRS, counting interest only up to the account's maximum. Rows with several plans show each plan."
+        "title": "Savings with regular deposits",
+        "intro": "Compare net interest and ending savings for your opening balance, deposits and selected period, after {{tax}}% IRS. Plans include their regular monthly fee."
       },
       "fields": {
-        "amount": "Amount saved"
+        "amount": "Amount saved",
+        "contribution": "Regular deposit",
+        "period": "Period (months)",
+        "frequency": "Deposit schedule",
+        "timing": "Deposit timing",
+        "startMonth": "Opening month"
       },
       "help": {
-        "amount": "Held for 12 months, at the rate in the table."
+        "amount": "Opening balance, before the first scheduled deposit."
       },
       "errors": {
         "amount": {
@@ -6565,7 +6570,7 @@
         "netDesc": "Net interest, highest first"
       },
       "count": "Showing {{shown}} of {{total}} accounts",
-      "assumptions": "Net interest is simple interest over 12 months at the table's gross rate (TANB), minus {{tax}}% IRS and any monthly fee the notes state. Promotional discounts and later rate changes in the notes are not applied.",
+      "assumptions": "Equal-month estimate (TANB ÷ 12), after {{tax}}% mainland Portuguese tax and regular monthly fees. Interest and fees are held aside: no compounding. Caps apply each month; excess savings earn nothing. Future variable rates stay at the recorded rate except for the documented changes below. Eligibility conditions are assumed met. Temporary fee discounts are excluded.",
       "empty": "No account matches these filters.",
       "caption": "Remunerated and savings accounts with rate, limits and net interest",
       "columns": {
@@ -6578,7 +6583,7 @@
         "instant": "Instant transfer",
         "holders": "Two holders",
         "tax": "IRS",
-        "net": "Net interest in 12 months after {{tax}}% IRS",
+        "net": "Net interest after {{tax}}% IRS and fees",
         "notes": "Notes (in Portuguese)"
       },
       "rateRange": "{{from}} to {{to}}",
@@ -6587,14 +6592,14 @@
       "noLimit": "none",
       "holdersPaidPlan": "On a paid plan",
       "result": {
-        "belowMinimum": "Below the minimum of {{min}}: no interest.",
+        "belowMinimum": "Months below the minimum of {{min}} earn no interest.",
         "capped": "Interest is paid only up to {{max}}.",
-        "shortTerm": "The rate runs for {{count}} months; the figure assumes it for 12. Check the notes.",
+        "shortTerm": "The projection applies a documented rate or threshold change.",
         "termNotes": "The term is explained in the notes."
       },
       "plans": {
         "title": "By plan, with its monthly fee",
-        "line": "{{plan}}: {{rate}}, {{fee}}, net {{net}} a year",
+        "line": "{{plan}}: {{rate}}, {{fee}}, net {{net}} over the period",
         "fee": "fee {{fee}} a month",
         "noFee": "no fee"
       },
@@ -6624,16 +6629,16 @@
           "intro": "The calculator works the same way for every row:",
           "steps": {
             "a": "Only the part of the amount up to the account's maximum earns interest. Where the notes give rates by balance band, each band earns its own rate.",
-            "b": "Gross interest is that part times the TANB, over 12 months, without compounding.",
+            "b": "Each month, scheduled deposits enter at the chosen time and eligible balances earn one twelfth of the annual nominal rate. Interest is held aside.",
             "c": "IRS of 28% is taken off the interest. For foreign banks that tax is yours to declare; the calculator shows the same 28% so rows compare.",
-            "d": "Where the notes state a monthly plan fee, twelve months of it are subtracted. Other costs, promotions and later rate changes are not applied."
+            "d": "Regular monthly fees are deducted for the selected number of months. Documented promotional rate expiry and calendar thresholds are applied; temporary fee discounts are excluded."
           }
         },
         "limits": {
           "title": "What the table leaves out",
           "items": {
             "a": "Rates, limits and conditions change; the table is a photograph of one date.",
-            "b": "Some rates fall after an introductory period or when conditions such as a salary payment stop being met.",
+            "b": "After the documented rate changes, future variable rates are held constant; there is no prediction of market rates.",
             "c": "Compounding, withholding on early withdrawal and the option to add interest to your other income for IRS.",
             "d": "Deposit protection is the same in every row only as a rule: check each bank's scheme."
           }
@@ -6649,6 +6654,28 @@
           "budgetLink": "Household budget",
           "budgetBody": "Work out how much you can leave in savings."
         }
+      },
+      "projection": {
+        "ending": "Ending savings: {{amount}}",
+        "sources": "Projection terms checked {{date}}",
+        "effective": "Document dated {{date}}",
+        "undated": "Undated offer; checked on the date above",
+        "rules": "Bankinter: 5% for 12 months, 2% for the next 12, then 0%. Openbank welcome: 2.5% for 6 months, then 1% without qualifying salary transfers. Advanzia: first qualifying €5,000 deposit by 31 December 2026 earns 3.60% nominal for 3 months, then 1.50%; later qualification uses 1.50%. bunq starts with a zero threshold, reset in January/July to the previous half-year’s highest balance: 1.61% on the first €10,000 below it, 1.51% on the rest below it, 3.11% above it, up to €100,000. MeMax schedules must respect €4,000 per month and €100,000 total.",
+        "rateChanged": "The projection applies a documented rate or threshold change.",
+        "depositLimit": "This schedule exceeds MeMax’s €4,000 monthly deposit limit or €100,000 account limit. Adjust the opening balance or deposits; no projection is shown.",
+        "errors": {
+          "contribution": "Enter a deposit from zero to {{max}}.",
+          "period": "Enter a whole number of months from 1 to 120."
+        },
+        "example": "Recurring example: {{initial}} in Conta Mais Ordenado plus {{deposit}} at each month-end for 24 months. Total deposited: {{deposited}}. With its cap and second-year rate, net interest is {{interest}} and ending savings are {{ending}}.",
+        "scope": "This is accrued net interest, which may be paid later. Certificates and insurance remain constant-rate illustrations; their specific reinvestment, lock-up periods and tax relief are outside this comparison. Use the dedicated savings certificates tool for its product rules.",
+        "frequency": {
+          "1": "Monthly",
+          "3": "Every 3 months",
+          "12": "Yearly"
+        },
+        "start": "Beginning of each period",
+        "end": "End of each period"
       }
     },
     "brokerFees": {

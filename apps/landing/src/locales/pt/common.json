@@ -6516,14 +6516,19 @@
       "pageTitle": "Contas remuneradas e poupança: taxas e juros líquidos",
       "pageDescription": "Tabela datada de contas remuneradas, contas poupança, certificados e seguros de poupança em Portugal: taxa bruta, limites, IBAN e juros após 28% de IRS.",
       "calculator": {
-        "title": "Juros líquidos em 12 meses",
-        "intro": "Indica um montante para veres os juros que cada conta pagaria em 12 meses depois de {{tax}}% de IRS, contando juros só até ao máximo da conta. As linhas com vários planos mostram cada plano."
+        "title": "Poupança com reforços regulares",
+        "intro": "Compara os juros líquidos e a poupança final para o saldo inicial, os reforços e o período que escolheres, após {{tax}}% de IRS. Os planos incluem a comissão mensal normal."
       },
       "fields": {
-        "amount": "Montante poupado"
+        "amount": "Montante poupado",
+        "contribution": "Reforço regular",
+        "period": "Período (meses)",
+        "frequency": "Frequência dos reforços",
+        "timing": "Momento do reforço",
+        "startMonth": "Mês de abertura"
       },
       "help": {
-        "amount": "Mantido durante 12 meses, à taxa da tabela."
+        "amount": "Saldo inicial, antes do primeiro reforço programado."
       },
       "errors": {
         "amount": {
@@ -6565,7 +6570,7 @@
         "netDesc": "Juros líquidos, do maior para o menor"
       },
       "count": "A mostrar {{shown}} de {{total}} contas",
-      "assumptions": "Os juros líquidos são juros simples em 12 meses à taxa bruta (TANB) da tabela, menos {{tax}}% de IRS e qualquer mensalidade que as notas indiquem. Descontos promocionais e alterações posteriores de taxa indicadas nas notas não são aplicados.",
+      "assumptions": "Estimativa por meses iguais (TANB ÷ 12), após {{tax}}% de IRS no continente e comissões mensais normais. Juros e comissões ficam à parte: sem capitalização. Os limites aplicam-se em cada mês; o excedente não rende. As taxas variáveis futuras mantêm-se, salvo as alterações documentadas abaixo. Assume-se o cumprimento das condições de acesso. Não se aplicam descontos temporários nas comissões.",
       "empty": "Nenhuma conta corresponde a estes filtros.",
       "caption": "Contas remuneradas e de poupança com taxa, limites e juros líquidos",
       "columns": {
@@ -6578,7 +6583,7 @@
         "instant": "Transferência imediata",
         "holders": "2 titulares",
         "tax": "IRS",
-        "net": "Juros líquidos em 12 meses após {{tax}}% de IRS",
+        "net": "Juros líquidos após {{tax}}% de IRS e comissões",
         "notes": "Notas"
       },
       "rateRange": "{{from}} a {{to}}",
@@ -6587,14 +6592,14 @@
       "noLimit": "sem limite",
       "holdersPaidPlan": "Em plano pago",
       "result": {
-        "belowMinimum": "Abaixo do mínimo de {{min}}: sem juros.",
+        "belowMinimum": "Os meses abaixo do mínimo de {{min}} não rendem juros.",
         "capped": "Só pagam juros até {{max}}.",
-        "shortTerm": "A taxa vigora durante {{count}} meses; o valor assume-a durante 12. Vê as notas.",
+        "shortTerm": "A projeção aplica uma alteração documentada de taxa ou limiar.",
         "termNotes": "O prazo está explicado nas notas."
       },
       "plans": {
         "title": "Por plano, com a respetiva mensalidade",
-        "line": "{{plan}}: {{rate}}, {{fee}}, líquido {{net}} por ano",
+        "line": "{{plan}}: {{rate}}, {{fee}}, líquido {{net}} no período",
         "fee": "custo {{fee}} por mês",
         "noFee": "sem custo"
       },
@@ -6624,16 +6629,16 @@
           "intro": "A calculadora funciona da mesma forma para todas as linhas:",
           "steps": {
             "a": "Só a parte do montante até ao máximo da conta rende juros. Quando as notas indicam taxas por escalão de saldo, cada escalão rende a taxa respetiva.",
-            "b": "Os juros brutos são essa parte vezes a TANB, em 12 meses, sem capitalização.",
+            "b": "Em cada mês, os reforços entram no momento escolhido e o saldo elegível rende um duodécimo da TANB. Os juros ficam à parte.",
             "c": "Retira-se 28% de IRS aos juros. Nos bancos estrangeiros esse imposto é para declarares tu; a calculadora mostra os mesmos 28% para as linhas serem comparáveis.",
-            "d": "Quando as notas indicam uma mensalidade do plano, subtraem-se doze meses dela. Outros custos, promoções e alterações posteriores de taxa não são aplicados."
+            "d": "Deduzem-se as comissões mensais normais durante o período escolhido. Aplicam-se os fins de taxas promocionais e os limiares de calendário documentados; excluem-se descontos temporários nas comissões."
           }
         },
         "limits": {
           "title": "O que a tabela não inclui",
           "items": {
             "a": "Taxas, limites e condições mudam; a tabela é uma fotografia de uma data.",
-            "b": "Algumas taxas descem depois de um período inicial ou quando deixam de se cumprir condições como o ordenado domiciliado.",
+            "b": "Depois das alterações documentadas, as taxas variáveis futuras mantêm-se constantes; não se prevê a evolução das taxas de mercado.",
             "c": "Capitalização, retenção em levantamentos antecipados e a opção de englobar os juros com os outros rendimentos no IRS.",
             "d": "A proteção dos depósitos só é igual em todas as linhas como regra: confirma o sistema de cada banco."
           }
@@ -6649,6 +6654,28 @@
           "budgetLink": "Orçamento familiar",
           "budgetBody": "Calcula quanto podes deixar na poupança."
         }
+      },
+      "projection": {
+        "ending": "Poupança final: {{amount}}",
+        "sources": "Condições da projeção verificadas em {{date}}",
+        "effective": "Documento de {{date}}",
+        "undated": "Oferta sem data; verificada na data acima",
+        "rules": "Bankinter: 5% durante 12 meses, 2% nos 12 seguintes e depois 0%. Openbank Boas-vindas: 2,5% durante 6 meses e depois 1%, sem assumir transferências de ordenado elegíveis. Advanzia: o primeiro depósito elegível de 5 000 € até 31 de dezembro de 2026 rende 3,60% nominais durante 3 meses e depois 1,50%; se só atingir o mínimo depois, usa-se 1,50%. O bunq começa com limiar zero, revisto em janeiro/julho pelo saldo máximo do semestre anterior: 1,61% nos primeiros 10 000 € abaixo do limiar, 1,51% no restante abaixo e 3,11% acima, até 100 000 €. O MeMax exige reforços até 4 000 €/mês e saldo até 100 000 €.",
+        "rateChanged": "A projeção aplica uma alteração documentada de taxa ou limiar.",
+        "depositLimit": "Este plano ultrapassa o limite do MeMax de 4 000 € de depósitos mensais ou de 100 000 € de saldo. Ajusta o saldo inicial ou os reforços; não se apresenta uma projeção.",
+        "errors": {
+          "contribution": "Introduz um reforço entre zero e {{max}}.",
+          "period": "Introduz um número inteiro de meses entre 1 e 120."
+        },
+        "example": "Exemplo com reforços: {{initial}} na Conta Mais Ordenado e {{deposit}} no fim de cada mês durante 24 meses. Total depositado: {{deposited}}. Com o limite e a taxa do segundo ano, os juros líquidos são {{interest}} e a poupança final é {{ending}}.",
+        "scope": "São juros líquidos vencidos, que podem ser pagos mais tarde. Certificados e seguros mantêm-se como exemplos a taxa constante; a capitalização, os prazos de imobilização e os benefícios fiscais específicos ficam fora desta comparação. Usa a ferramenta de certificados para as regras desse produto.",
+        "frequency": {
+          "1": "Mensal",
+          "3": "Trimestral",
+          "12": "Anual"
+        },
+        "start": "Início de cada período",
+        "end": "Fim de cada período"
       }
     },
     "brokerFees": {
