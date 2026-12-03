@@ -755,36 +755,20 @@ class PortfolioTransactionService {
   }
 
   /**
-   * Update an existing portfolio transaction. With `tenantKey` (request paths) any household
-   * member may edit a transaction on any of the tenant's portfolios; without it, only on
-   * portfolios the user owns.
+   * Apply an edit to a trade read inside the caller's transaction, resolving every reference
+   * through that transaction's `entityManager`. Throws before changing anything on a type change
+   * the trade does not allow.
    */
-  async updatePortfolioTransaction(
+  private async applyTransactionUpdate(
+    entityManager: EntityManager,
     appuser: Appuser,
-    portfolioId: number,
-    transactionId: number,
+    transaction: FinancialTransaction,
     params: UpdateTransactionParams,
-    deps: { enqueue: Enqueue },
-    tenantKey?: number,
   ): Promise<void> {
-    // Fetch existing transaction
-    const transaction = await DI.em.findOne(
-      FinancialTransaction,
-      this.writableTransactionCriteria(appuser, portfolioId, transactionId, tenantKey),
-      { populate: ['appuserKey.currencyKey', 'financialAssetKey', 'financialTransactionTypeKey', 'portfolioKey'] },
-    );
-
-    if (!transaction) {
-      throw new NotFoundError('Transaction not found');
-    }
-
-    const originalTransactionDate = transaction.transactionDate;
-    const originalTransactionTypeName = transaction.financialTransactionTypeKey?.name;
-
     // Resolve and check the new type before touching the row, so a rejected edit changes nothing.
     let transactionType: FinancialTransactionType | undefined;
     if (params.financialTransactionTypeId !== undefined) {
-      transactionType = (await DI.em.findOne(FinancialTransactionType, {
+      transactionType = (await entityManager.findOne(FinancialTransactionType, {
         financialTransactionTypeKey: params.financialTransactionTypeId,
       })) ?? undefined;
       if (!transactionType) {
@@ -808,7 +792,7 @@ class PortfolioTransactionService {
       if (params.brokerId === null) {
         transaction.financialBrokerKey = undefined;
       } else {
-        const broker = await DI.em.findOne(FinancialBroker, { financialBrokerKey: params.brokerId });
+        const broker = await entityManager.findOne(FinancialBroker, { financialBrokerKey: params.brokerId });
         if (!broker) {
           throw new NotFoundError('Broker not found');
         }
@@ -830,7 +814,7 @@ class PortfolioTransactionService {
     // edited to `{quantity: 1, unitPrice: 5000}`, reproducing the same silent-wrong-valuation bug
     // via the update path.
     if (params.unitPrice !== undefined && transaction.financialAssetKey) {
-      await DI.em.populate(transaction.financialAssetKey, ['financialAssetTypeKey']);
+      await entityManager.populate(transaction.financialAssetKey, ['financialAssetTypeKey']);
       const isSavingsCertificate = transaction.financialAssetKey.financialAssetTypeKey?.name === SAVINGS_CERTIFICATE_TYPE_NAME;
       if (isSavingsCertificate && params.unitPrice !== 1) {
         throw new BadRequestError(
@@ -849,7 +833,7 @@ class PortfolioTransactionService {
     }
 
     if (params.settlementCurrencyId !== undefined) {
-      const currency = await DI.em.findOne(Currency, { currencyKey: params.settlementCurrencyId });
+      const currency = await entityManager.findOne(Currency, { currencyKey: params.settlementCurrencyId });
       if (!currency) {
         throw new NotFoundError('Settlement currency not found');
       }
@@ -864,7 +848,7 @@ class PortfolioTransactionService {
       if (params.feeCurrencyId === null) {
         transaction.feeCurrencyKey = undefined;
       } else {
-        const feeCurrency = await DI.em.findOne(Currency, { currencyKey: params.feeCurrencyId });
+        const feeCurrency = await entityManager.findOne(Currency, { currencyKey: params.feeCurrencyId });
         if (!feeCurrency) {
           throw new NotFoundError('Fee currency not found');
         }
@@ -889,7 +873,7 @@ class PortfolioTransactionService {
       if (params.originalCurrencyId === null) {
         transaction.originalCurrencyKey = undefined;
       } else {
-        const originalCurrency = await DI.em.findOne(Currency, { currencyKey: params.originalCurrencyId });
+        const originalCurrency = await entityManager.findOne(Currency, { currencyKey: params.originalCurrencyId });
         if (!originalCurrency) {
           throw new NotFoundError('Original currency not found');
         }
@@ -912,15 +896,54 @@ class PortfolioTransactionService {
     // user's currency) or no rate, the converted amounts are cleared rather than left over from
     // the transaction's previous currency, price or date. The amounts are in the currency of
     // the row's own app user (holdings read them against it), not the editor's.
-    applyUserCurrencyConversion(transaction, await resolveUserCurrencyConversion(DI.em, transaction, transaction.appuserKey?.currencyKey ?? appuser.currencyKey));
+    applyUserCurrencyConversion(transaction, await resolveUserCurrencyConversion(entityManager, transaction, transaction.appuserKey?.currencyKey ?? appuser.currencyKey));
+  }
 
-    if (transaction.financialAssetKey) {
-      await DI.em.transactional(async (entityManager) => {
-        await this.lockPortfolioTrades(entityManager, portfolioId);
+  /**
+   * Update an existing portfolio transaction. With `tenantKey` (request paths) any household
+   * member may edit a transaction on any of the tenant's portfolios; without it, only on
+   * portfolios the user owns.
+   */
+  async updatePortfolioTransaction(
+    appuser: Appuser,
+    portfolioId: number,
+    transactionId: number,
+    params: UpdateTransactionParams,
+    deps: { enqueue: Enqueue },
+    tenantKey?: number,
+  ): Promise<void> {
+    const criteria = this.writableTransactionCriteria(appuser, portfolioId, transactionId, tenantKey);
+    // Who may edit the trade depends on nothing an edit changes, so it is checked before waiting
+    // for the lock.
+    if (!(await DI.em.findOne(FinancialTransaction, criteria))) {
+      throw new NotFoundError('Transaction not found');
+    }
+
+    // Take the portfolio's trade lock, then read the trade: an edit that held the lock first has
+    // committed by then, so this one applies its changes to that edit's result and checks the
+    // combination it will write. Read before the lock, two edits of one trade would each pass the
+    // check against the row as it was, and the flush, writing only the fields each changed, would
+    // store a combination nobody checked. `clear: true` is required: the ownership check above
+    // loaded the trade into the request's entity manager, and an uncleared fork would hand back
+    // that stale copy instead of reading the row again.
+    const { originalTransactionDate, originalTransactionTypeName, transaction } = await DI.em.transactional(async (entityManager) => {
+      await this.lockPortfolioTrades(entityManager, portfolioId);
+      const transaction = await entityManager.findOne(FinancialTransaction, criteria, {
+        populate: ['appuserKey.currencyKey', 'financialAssetKey', 'financialTransactionTypeKey', 'portfolioKey'],
+      });
+      if (!transaction) {
+        throw new NotFoundError('Transaction not found');
+      }
+      const originalTransactionDate = transaction.transactionDate;
+      const originalTransactionTypeName = transaction.financialTransactionTypeKey?.name;
+
+      await this.applyTransactionUpdate(entityManager, appuser, transaction, params);
+
+      if (transaction.financialAssetKey) {
         await this.validateTransactionTimelineDoesNotOversell(
           entityManager,
           portfolioId,
-          transaction.financialAssetKey!,
+          transaction.financialAssetKey,
           {
             financialTransactionTypeKey: transaction.financialTransactionTypeKey,
             quantity: transaction.quantity,
@@ -928,11 +951,10 @@ class PortfolioTransactionService {
             transactionKey: transaction.transactionKey,
           },
         );
-        await entityManager.flush();
-      });
-    } else {
-      await DI.em.flush();
-    }
+      }
+      await entityManager.flush();
+      return { originalTransactionDate, originalTransactionTypeName, transaction };
+    }, { clear: true });
 
     // Ensure recent asset price is available
     if (transaction.financialAssetKey) {
