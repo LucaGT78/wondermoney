@@ -5,8 +5,13 @@ import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { addAssetPrice, addExchangeRate, seedPortfolio } from '@app/__tests__/__helpers__/portfolio-fixtures';
 import { FINANCIAL_TRANSACTION_TYPES } from '@app/constants/financial-transaction-types';
 import { DI } from '@app/database/di';
+import { ensureCertificadoAforroReferenceData } from '@app/database/seeders/CertificadoAforroReferenceSeeder';
 import { Account } from '@entity/Account';
 import { Appuser } from '@entity/Appuser';
+import { Currency } from '@entity/Currency';
+import { FinancialAsset } from '@entity/FinancialAsset';
+import { FinancialAssetType } from '@entity/FinancialAssetType';
+import { PortfolioSnapshot } from '@entity/PortfolioSnapshot';
 
 vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }));
 vi.mock('../stock-split-sync.service', async (importOriginal) => ({ ...(await importOriginal<object>()), syncStockSplitsForAsset: vi.fn() }));
@@ -17,6 +22,8 @@ vi.mock('../asset-price.service', async (importOriginal) => {
 
 import { NetWorthService } from '@service/net-worth/net-worth.service';
 
+import { SAVINGS_CERTIFICATE_TYPE_NAME } from '../certificado-aforro-holdings.service';
+import portfolioHoldingsService from '../portfolio-holdings.service';
 import portfolioSnapshotService from '../portfolio-snapshot.service';
 import portfolioTransactionService from '../portfolio-transaction.service';
 
@@ -62,5 +69,54 @@ describe('today\'s portfolio snapshot in net worth', () => {
     await portfolioSnapshotService.updateSnapshotForToday(portfolio.portfolioKey);
 
     await expect(netWorthPortfolios(household.appuser.appuserKey)).resolves.toBe(990);
+  });
+
+  /*
+   * The update reads every holding inside its one transaction, on one connection, and some of
+   * those reads run side by side: a savings certificate's rates, premiums and subscription details,
+   * and each fee's exchange rate when the fee is in a third currency.
+   */
+  it('values a savings certificate lot and fees in a third currency', async () => {
+    const household = await seedHousehold(db.em());
+    const { appuser, asset, em, portfolio, usd } = await seedPortfolio(DI.em, household);
+    await em.nativeUpdate(Account, { accountKey: household.account.accountKey }, { appuserCurrencyBalance: 0, balance: 0 });
+    const eur = await em.findOneOrFail(Currency, { currencyKey: household.currency.currencyKey });
+    const gbp = em.create(Currency, { code: 'GBP', num: '826' }, { partial: true });
+    const savingsCertificate = em.create(FinancialAssetType, { name: SAVINGS_CERTIFICATE_TYPE_NAME }, { partial: true });
+    const serieF = em.create(FinancialAsset, { currencyKey: eur, financialAssetTypeKey: savingsCertificate, name: 'Certificado de Aforro — Série F', symbol: 'CA-SERIE-F' }, { partial: true });
+    await em.flush();
+    await ensureCertificadoAforroReferenceData(em);
+    await addExchangeRate(em, usd, eur, '2026-07-01', 0.9);
+    await addExchangeRate(em, gbp, eur, '2026-07-01', 1.2);
+    await addAssetPrice(em, asset, ymd(-1), 110);
+
+    const trade = { financialTransactionTypeId: FINANCIAL_TRANSACTION_TYPES.BUY, portfolioId: portfolio.portfolioKey, skipMaintenance: true };
+    for (const transactionDate of ['2026-07-17', '2026-07-20']) {
+      await portfolioTransactionService.createPortfolioTransaction(appuser, {
+        ...trade, assetSymbol: asset.symbol, feeAmount: 5, feeCurrencyId: gbp.currencyKey, financialAsset: asset,
+        quantity: 5, settlementCurrencyId: usd.currencyKey, transactionDate: new Date(`${transactionDate}T00:00:00Z`), unitPrice: 100,
+      }, em);
+    }
+    await portfolioTransactionService.createPortfolioTransaction(appuser, {
+      ...trade, assetSymbol: serieF.symbol, financialAsset: serieF,
+      quantity: 1000, settlementCurrencyId: eur.currencyKey, transactionDate: new Date('2024-01-15T00:00:00Z'), unitPrice: 1,
+    }, em);
+
+    const snapshot = await portfolioSnapshotService.updateSnapshotForToday(portfolio.portfolioKey);
+
+    // The same holdings read outside any transaction: the update values them the same way.
+    const holdings = await portfolioHoldingsService.getPortfolioHoldings(appuser, portfolio.portfolioKey, undefined, household.tenant.tenantKey);
+    const certificate = holdings.find((holding) => holding.financialAssetSymbol === 'CA-SERIE-F');
+    const shares = holdings.find((holding) => holding.financialAssetSymbol === asset.symbol);
+    // Série F accrues from its subscription: worth more than the €1,000 paid nearly three years on.
+    expect(certificate?.currentValue).toBeGreaterThan(1000);
+    // 10 shares at $110 is $1,100, €990 at 0.9; each £5 fee adds €6 to their cost.
+    expect(shares?.currentValue).toBe(990);
+    expect(shares?.feeConversionIncomplete).toBeFalsy();
+    expect(shares && shares.averageBuyPrice * shares.quantity).toBeCloseTo(10 * 100 * 0.9 + 2 * 5 * 1.2, 6);
+    expect(Number(snapshot.appuserCurrencyTotalValue)).toBeCloseTo(990 + (certificate?.currentValue ?? 0), 2);
+
+    const stored = await db.em().findOneOrFail(PortfolioSnapshot, { portfolioKey: { portfolioKey: portfolio.portfolioKey } }, { filters: false });
+    expect(Number(stored.totalValue)).toBeCloseTo(990 + (certificate?.currentValue ?? 0), 2);
   });
 });

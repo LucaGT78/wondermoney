@@ -20,6 +20,15 @@ import logger from '@utils/logger';
 import { big, roundDisplay } from '@utils/money';
 
 /**
+ * How long the nightly update waits for a portfolio's snapshot lock. A rebuild left holding it in
+ * a transaction nobody closes would otherwise stall the job's whole page until the job expires.
+ */
+const NIGHTLY_SNAPSHOT_LOCK_TIMEOUT_MS = 30_000;
+
+/** Postgres's `lock_not_available`: a lock wait ran past `lock_timeout`. */
+const LOCK_NOT_AVAILABLE = '55P03';
+
+/**
  * Service for managing portfolio snapshots (daily value records)
  */
 class PortfolioSnapshotService {
@@ -293,10 +302,6 @@ class PortfolioSnapshotService {
     return { endDate, snapshots: snapshotsToPersist, startDate };
   }
 
-  /**
-   * Waits for the portfolio's snapshot lock and holds it until `tx`'s transaction ends. Every
-   * write of a portfolio's snapshots takes it before reading the trades it values.
-   */
   private getCarryForwardRate(exchangeRates: Map<string, number>, date: Date): null | number {
     for (const [rateDate, value] of exchangeRates) {
       if (rateDate <= startOfUtcDay(date).toISOString()) return value;
@@ -373,6 +378,10 @@ class PortfolioSnapshotService {
     }, new Map<number, { date: Date; price: number }[]>());
   }
 
+  /**
+   * Waits for the portfolio's snapshot lock and holds it until `tx`'s transaction ends. Every
+   * write of a portfolio's snapshots takes it before reading the trades it values.
+   */
   private async takeSnapshotTurn(tx: EntityManager, portfolioId: number): Promise<void> {
     await tx.getConnection().execute(
       'select pg_advisory_xact_lock(?, ?)',
@@ -438,14 +447,33 @@ class PortfolioSnapshotService {
    * both could write today's row at once: a duplicate-key failure, or a row valued from trades
    * read before a change committed.
    *
+   * It waits at most `lockTimeoutMs` for the lock (rebuilds wait as long as it takes), then fails
+   * this portfolio alone with an error that says so; the job goes on to the next one.
+   *
    * Every read inside goes through the transaction. The cleared fork's reads are merged back into
    * `DI.em` when it commits, as for a rebuild.
    */
-  async updateSnapshotForToday(portfolioId: number): Promise<PortfolioSnapshot> {
+  async updateSnapshotForToday(portfolioId: number, lockTimeoutMs = NIGHTLY_SNAPSHOT_LOCK_TIMEOUT_MS): Promise<PortfolioSnapshot> {
     await this.ensureFreshPricesForPortfolio(portfolioId);
 
     return DI.em.transactional(async (tx) => {
-      await this.takeSnapshotTurn(tx, portfolioId);
+      // For this transaction only: it also bounds the wait for today's row, which only a writer
+      // that skipped the lock could hold.
+      await tx.getConnection().execute(
+        'select set_config(\'lock_timeout\', ?, true)',
+        [`${Math.max(1, Math.trunc(lockTimeoutMs))}ms`],
+        'run',
+        tx.getTransactionContext(),
+      );
+      try {
+        await this.takeSnapshotTurn(tx, portfolioId);
+      } catch (error) {
+        if ((error as { code?: unknown }).code !== LOCK_NOT_AVAILABLE) throw error;
+        throw new Error(
+          `Portfolio ${portfolioId}'s snapshot lock was still taken after ${lockTimeoutMs} ms: a rebuild of it is running or stuck, so today's snapshot was left for the next run`,
+          { cause: error },
+        );
+      }
       const today = startOfUtcDay(new Date());
       const portfolio = await this.getPortfolio(tx, portfolioId);
 

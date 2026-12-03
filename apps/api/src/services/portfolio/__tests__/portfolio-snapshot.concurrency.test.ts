@@ -298,6 +298,32 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('refreshing one portfolio\'s sn
       expect(await values(portfolioKey)).toEqual([20, 55, 60]);
     });
 
+    it('gives up on a portfolio whose turn stays taken past its wait, with an error that says so', async () => {
+      const { buy, portfolioKey } = await seed(RECENT_PRICES);
+      await buy(portfolioKey, 2, daysAgo(2));
+
+      // A refresh inside a transaction left open: it holds the portfolio's turn until that commits.
+      const stuck = db.em();
+      await stuck.begin();
+      let nightly: Promise<PortfolioSnapshot> | undefined;
+      try {
+        await refreshThroughToday(portfolioKey, stuck);
+        nightly = portfolioSnapshotService.updateSnapshotForToday(portfolioKey, 200);
+        const error = await within(nightly.then(() => undefined, (rejection: unknown) => rejection), 5_000, 'The nightly update kept waiting past its lock timeout');
+        expect(error).toBeInstanceOf(Error);
+        expect((error as Error).message).toMatch(new RegExp(`^Portfolio ${portfolioKey}'s snapshot lock was still taken after 200 ms`));
+        expect((error as Error).cause).toMatchObject({ code: '55P03' });
+      } finally {
+        await stuck.commit();
+        await Promise.allSettled([nightly]);
+      }
+
+      // The refresh's rows stand, and the turn is free again for the next run.
+      expect(await values(portfolioKey)).toEqual([20, 22, 24]);
+      await within(portfolioSnapshotService.updateSnapshotForToday(portfolioKey, 200), 5_000, 'The next nightly update could not take the turn');
+      expect(await values(portfolioKey)).toEqual([20, 22, 24]);
+    });
+
     it('updates another portfolio while one portfolio\'s refresh holds its turn', async () => {
       const { buy, household, portfolioKey, setup } = await seed(RECENT_PRICES);
       const other = setup.em.create(Portfolio, { currencyKey: household.currency, name: 'Other shares', portfolioOwnerAppuserKey: setup.appuser, tenantKey: household.tenant }, { partial: true });
