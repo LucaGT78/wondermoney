@@ -38,7 +38,6 @@ const hides = (selector: string) => print.get(selector)?.includes("display: none
 const HIDDEN_REGIONS = [
   ["[data-site-header]", "components/shared/Header.tsx", "data-site-header"],
   ["[data-site-footer]", "components/shared/Footer.tsx", "data-site-footer"],
-  ["[data-article-hero]", "components/shared/ArticleHero.astro", "data-article-hero"],
   ["#guide", "components/pages/ToolDetailPage.astro", 'id="guide"'],
   ["[data-result-cta]", "components/shared/CTABanner.tsx", "data-result-cta"],
   ["[data-cta-banner]", "components/shared/CTABanner.tsx", "data-cta-banner"],
@@ -58,7 +57,22 @@ describe("calculator print styles", () => {
     expect(read(file)).toContain(hook);
   });
 
+  it("keeps the hero's title on a calculator page and hides the rest of the hero", () => {
+    const hero = read("components/shared/ArticleHero.astro");
+    expect(hero).toContain("data-article-hero");
+    expect(hero).toMatch(/<h1\s+data-article-title/);
+    // Everything in the hero that is neither the title nor holds it: breadcrumb, dek, chips, figure.
+    expect(
+      hides("body:has(.tool-calculator) [data-article-hero] :not([data-article-title]):not(:has([data-article-title]))"),
+    ).toBe(true);
+    expect(hides("body:has(.tool-calculator) [data-article-hero]")).toBe(false);
+    expect(hides("body:has(.tool-calculator) [data-article-title]")).toBe(false);
+    expect(print.get("body:has(.tool-calculator) [data-article-title]")).toContain("font-size");
+  });
+
   it("prints a calculator's summary alone when it has one", () => {
+    // The summary carries the title, so the hero goes whole.
+    expect(hides("body:has(.print-summary) [data-article-hero]")).toBe(true);
     expect(hides(".calculator-layout:has(> .print-summary) > :not(.print-summary)")).toBe(true);
     expect(hides("body:has(.print-summary) [data-tool-disclaimer]")).toBe(true);
     expect(read("components/pages/ToolDetailPage.astro")).toContain("data-tool-disclaimer");
