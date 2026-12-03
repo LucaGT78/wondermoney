@@ -18,6 +18,10 @@
  * itself is served over HTTP (a self-hosted instance on a LAN with the store on another port);
  * an HTTPS page could not reach an HTTP origin anyway.
  *
+ * Google Tag Manager's Custom JavaScript variables need `eval` and are not supported under this
+ * policy: no `'unsafe-eval'` is added for them. Custom HTML tags work (Tag Manager hands them the
+ * nonce).
+ *
  * There is no `upgrade-insecure-requests`: it would rewrite a plain-HTTP instance's API and
  * store addresses to HTTPS and break it. There is no report endpoint either: a violation report
  * carries the page address, and it would leave without the crash-report consent Sentry honours.
@@ -36,6 +40,9 @@ const RECAPTCHA_FRAME_SOURCES = [
   "https://recaptcha.google.com/recaptcha/",
 ];
 
+/** Google Tag Manager and GA4 run a service worker from a frame on this host. */
+const GTM_FRAME_SOURCES = ["https://www.googletagmanager.com"];
+
 export interface CspConfig {
   /** The API's origin, which the browser calls for data and sign-in. */
   apiOrigin: null | string;
@@ -43,6 +50,8 @@ export interface CspConfig {
   allowPlainHttp: boolean;
   /** Whether reCAPTCHA is configured, which needs its frame. */
   recaptcha: boolean;
+  /** Whether a Google Tag Manager container is configured, which needs its frame. */
+  googleTagManager: boolean;
   /** `next dev`: React's dev tooling needs `eval`, and hot reloading a WebSocket. */
   development: boolean;
 }
@@ -69,6 +78,8 @@ export function resolveCspConfig(env: Env): CspConfig {
     // Unset (local development, CI) counts as HTTP.
     allowPlainHttp: !appUrl || appUrl.toLowerCase().startsWith("http:"),
     recaptcha: read(env, "NEXT_PUBLIC_RECAPTCHA_SITE_KEY") !== null,
+    // The container AnalyticsInit loads (`lib/utils/analytics-enabled.ts`).
+    googleTagManager: read(env, "NEXT_PUBLIC_GTM_ID") !== null,
     development: env.NODE_ENV === "development",
   };
 }
@@ -80,6 +91,7 @@ export function resolveCspConfig(env: Env): CspConfig {
 export const cspConfig: CspConfig = resolveCspConfig({
   NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+  NEXT_PUBLIC_GTM_ID: process.env.NEXT_PUBLIC_GTM_ID,
   NEXT_PUBLIC_RECAPTCHA_SITE_KEY: process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY,
   NODE_ENV: process.env.NODE_ENV,
 });
@@ -95,6 +107,10 @@ export function buildContentSecurityPolicy(
   nonce: string,
 ): string {
   const http = config.allowPlainHttp ? ["http:"] : [];
+  const frames = [
+    ...(config.recaptcha ? RECAPTCHA_FRAME_SOURCES : []),
+    ...(config.googleTagManager ? GTM_FRAME_SOURCES : []),
+  ];
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     // `'self'` is ignored next to `'strict-dynamic'` by current browsers; it is the fallback
@@ -118,7 +134,7 @@ export function buildContentSecurityPolicy(
     ],
     // Sentry's session replay compresses in a worker it starts from a blob.
     "worker-src": ["'self'", "blob:"],
-    "frame-src": config.recaptcha ? RECAPTCHA_FRAME_SOURCES : ["'none'"],
+    "frame-src": frames.length > 0 ? frames : ["'none'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

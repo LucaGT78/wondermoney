@@ -21,11 +21,8 @@ test("every response forbids sniffing, framing and full cross-origin referrers",
   );
 });
 
-test("a production build pins browsers to HTTPS for two years", () => {
-  assert.equal(
-    asMap(true).get("Strict-Transport-Security"),
-    "max-age=63072000; includeSubDomains",
-  );
+test("a production build pins its own host to HTTPS for two years, not its subdomains", () => {
+  assert.equal(asMap(true).get("Strict-Transport-Security"), "max-age=63072000");
   assert.equal(asMap(false).has("Strict-Transport-Security"), false);
 });
 

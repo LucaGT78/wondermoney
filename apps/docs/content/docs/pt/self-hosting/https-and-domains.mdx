@@ -99,4 +99,8 @@ Quando o proxy corre na mesma máquina, define `BIND_ADDRESS=127.0.0.1` no `.env
 
 A aplicação web envia os seus próprios cabeçalhos de segurança, seja qual for o proxy à frente dela: uma Content-Security-Policy com um nonce novo em cada página, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy`. O proxy não precisa de nenhuma configuração para eles.
 
-Não acrescentes uma `Content-Security-Policy` no proxy. O navegador aplica todas as políticas que recebe, e uma escrita no proxy não pode levar o nonce da página, por isso uma regra para scripts nela bloquearia os scripts da aplicação. Os navegadores ignoram o `Strict-Transport-Security` em HTTP simples, por isso não afeta uma instância em `http://`.
+Não acrescentes uma `Content-Security-Policy` no proxy. O navegador aplica todas as políticas que recebe, e uma escrita no proxy não pode levar o nonce da página, por isso uma regra para scripts nela bloquearia os scripts da aplicação.
+
+Desliga, para o domínio da aplicação, as funcionalidades do proxy ou da CDN que injetam os seus próprios scripts nas páginas, como o Rocket Loader ou a ofuscação de endereços de email da Cloudflare: a política bloqueia esses scripts.
+
+O `Strict-Transport-Security` cobre só o domínio da própria aplicação, não os seus subdomínios. Os navegadores ignoram-no em HTTP simples, por isso não afeta uma instância em `http://`. Depois de o receber por HTTPS, um navegador recusa HTTP simples nesse domínio durante dois anos, por isso voltar a servir o mesmo domínio em `http://` não funciona nesse navegador.

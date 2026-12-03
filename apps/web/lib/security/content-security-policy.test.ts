@@ -59,6 +59,34 @@ test("reCAPTCHA's frame is allowed only when a site key is configured", () => {
   ]);
 });
 
+test("Tag Manager's frame is allowed only when a container is configured", () => {
+  const config = resolveCspConfig({
+    NEXT_PUBLIC_APP_URL: "https://app.example.com",
+    NEXT_PUBLIC_GTM_ID: "GTM-TEST",
+  });
+
+  assert.deepEqual(parse(buildContentSecurityPolicy(config, "n")).get("frame-src"), [
+    "https://www.googletagmanager.com",
+  ]);
+  assert.deepEqual(parse(buildContentSecurityPolicy(hosted, "n")).get("frame-src"), [
+    "'none'",
+  ]);
+});
+
+test("reCAPTCHA and Tag Manager together allow both frames", () => {
+  const config = resolveCspConfig({
+    NEXT_PUBLIC_APP_URL: "https://app.example.com",
+    NEXT_PUBLIC_GTM_ID: "GTM-TEST",
+    NEXT_PUBLIC_RECAPTCHA_SITE_KEY: "site-key",
+  });
+
+  assert.deepEqual(parse(buildContentSecurityPolicy(config, "n")).get("frame-src"), [
+    "https://www.google.com/recaptcha/",
+    "https://recaptcha.google.com/recaptcha/",
+    "https://www.googletagmanager.com",
+  ]);
+});
+
 test("the browser may call the configured API, by its origin", () => {
   const policy = parse(buildContentSecurityPolicy(hosted, "n"));
 

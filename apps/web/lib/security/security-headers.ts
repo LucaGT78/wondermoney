@@ -42,16 +42,14 @@ export function securityHeaders({
       key: "Permissions-Policy",
       value: DENIED_FEATURES.map((feature) => `${feature}=()`).join(", "),
     },
-    // Two years. Browsers ignore it over plain HTTP, and on a connection with certificate
-    // errors, so a self-hosted instance on http:// or with a self-signed certificate is not
-    // affected. Left out of `next dev`, where an HTTPS localhost would pin itself to HTTPS.
+    // Two years, for this host only. Browsers ignore it over plain HTTP, and on a connection
+    // with certificate errors, so a self-hosted instance on http:// or with a self-signed
+    // certificate is not affected. No `includeSubDomains`: an instance served at a parent domain
+    // would force HTTPS on every plain-HTTP service under it (a NAS or router dashboard) for two
+    // years, with no way to undo it. Left out of `next dev`, where an HTTPS localhost would pin
+    // itself to HTTPS.
     ...(production
-      ? [
-          {
-            key: "Strict-Transport-Security",
-            value: "max-age=63072000; includeSubDomains",
-          },
-        ]
+      ? [{ key: "Strict-Transport-Security", value: "max-age=63072000" }]
       : []),
   ];
 }
