@@ -13,8 +13,7 @@ import StatementImportFlow, {
 } from "@/components/account/StatementImportFlow";
 import EnableBankingSetupWizard from "@/components/settings/BankProvider/EnableBankingSetupWizard";
 import { useSimplefinAvailable } from "@/components/settings/Connections/SimplefinConnectButton";
-import { useRouter } from "@/i18n/navigation";
-import { createdAccountHref } from "@/lib/account/offline-account-success";
+import { useOpenCreatedAccount } from "@/lib/account/useOpenCreatedAccount";
 import useAccounts from "@/lib/api/account/useAccounts";
 import { useFeature, useInstanceKnown } from "@/lib/api/instance/useInstance";
 import useBankLinkCredential from "@/lib/api/user/useBankLinkCredential";
@@ -43,7 +42,7 @@ import { NoAccountOptionList } from "./NoAccountOptions";
  */
 export function NoAccountsCard() {
   const t = useTranslations("homeOverview.noAccounts");
-  const router = useRouter();
+  const openCreatedAccount = useOpenCreatedAccount();
   const visible = useNoAccountsCardShown();
   const headingId = useId();
   const importAvailable = useStatementImportAvailable();
@@ -164,9 +163,7 @@ export function NoAccountsCard() {
       <AccountAddOfflineModal
         isOpen={manualOpen}
         closeModal={() => setManualOpen(false)}
-        onSuccess={(account) => {
-          if (account) router.push(createdAccountHref(account));
-        }}
+        onSuccess={openCreatedAccount}
       />
       {importAvailable ? (
         <StatementImportFlow

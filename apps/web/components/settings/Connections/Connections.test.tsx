@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeAll, test, vi } from "vitest";
@@ -21,7 +21,8 @@ import Connections from "./Connections";
  * Settings → Bank connections, starting empty: connecting SimpleFIN from the Add account dialog
  * swaps the empty state for the connections table as soon as the new connection is listed. The
  * connect flow has to finish anyway, and the account lists have to refresh once the first sync
- * has brought the accounts in.
+ * has brought the accounts in. An account added by hand from the same dialog opens on its own
+ * page, which offers its first transactions.
  */
 
 const server = vi.hoisted(() => ({
@@ -29,6 +30,11 @@ const server = vi.hoisted(() => ({
   connections: [] as BankConnection[],
   post: vi.fn(),
   toastSuccess: vi.fn(),
+  push: vi.fn(),
+  offline: null as null | {
+    isOpen: boolean;
+    onSuccess?: (account: { accountKey: number } | null) => void;
+  },
 }));
 
 vi.mock("@/lib/api/api", () => ({
@@ -57,14 +63,18 @@ vi.mock("@/i18n/navigation", () => ({
     <a href={href}>{children}</a>
   ),
   usePathname: () => "/settings",
-  useRouter: () => ({ push: () => {}, refresh: () => {}, replace: () => {} }),
+  useRouter: () => ({ push: server.push, refresh: () => {}, replace: () => {} }),
 }));
-// The Enable Banking and manual-account dialogs are not part of this flow.
+// The Enable Banking dialog is not part of these flows; the manual-account one is read for where
+// it leads once the account exists.
 vi.mock("@/components/account/AccountCreateSyncModal", () => ({
   default: () => null,
 }));
 vi.mock("@/components/account/AccountCreateOfflineModal", () => ({
-  default: () => null,
+  default: (props: NonNullable<typeof server.offline>) => {
+    server.offline = props;
+    return null;
+  },
 }));
 
 beforeAll(() => {
@@ -90,6 +100,8 @@ afterEach(() => {
   server.connections = [];
   server.post.mockReset();
   server.toastSuccess.mockReset();
+  server.push.mockReset();
+  server.offline = null;
 });
 
 const m = enCommon.simplefin;
@@ -176,4 +188,23 @@ test("connecting SimpleFIN from an empty Settings page finishes, and the account
   await waitFor(() =>
     assert.equal(server.accountsFetches, readsBeforeFirstSync + 1),
   );
+});
+
+test("an account added by hand from an empty Settings page opens on its own page", async () => {
+  renderSettings();
+  const user = userEvent.setup();
+
+  await screen.findByText(enCommon["no-connections"]);
+  await user.click(screen.getByRole("button", { name: enCommon["add-account"] }));
+  await user.click(
+    await screen.findByRole("button", { name: new RegExp(enCommon.unlinked) }),
+  );
+  assert.equal(server.offline?.isOpen, true);
+
+  act(() => server.offline!.onSuccess!({ accountKey: 17 }));
+  assert.deepEqual(server.push.mock.calls, [["/accounts/17"]]);
+
+  // Should the list not tell which account is new, Settings stays as it is.
+  act(() => server.offline!.onSuccess!(null));
+  assert.deepEqual(server.push.mock.calls, [["/accounts/17"]]);
 });
