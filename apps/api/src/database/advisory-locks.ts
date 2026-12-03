@@ -1,7 +1,8 @@
 /**
  * The namespaces of the two-argument advisory locks, `pg_advisory_xact_lock(namespace, key)`.
  *
- * Every two-argument lock takes its namespace from here, and each value belongs to one lock. The
+ * Every two-argument lock in application code takes its namespace from here (tests that lock
+ * inside their own database may use their own), and each value belongs to one lock. The
  * second argument is an integer id from the owner's own table, so two locks on one namespace
  * would make person 5's work wait for household 5's or account 5's. Add a new lock with the next
  * free value; never reuse one.
@@ -25,6 +26,10 @@ export const ADVISORY_LOCK_NAMESPACE = {
   DATA_RESTORE_START: 650_068,
   /** `account-recalculation.service.ts`: an account's recalculation starts; key `accountKey`. */
   ACCOUNT_RECALCULATION_START: 650_069,
-  /** `portfolio-transaction.service.ts`: sell checks and edits of one portfolio's trades; key `portfolioKey`. */
+  /**
+   * `portfolio-transaction.service.ts`: sell checks and edits of one portfolio's trades; key
+   * `portfolioKey`. An import finalizes in one transaction, so from its first sell row it holds
+   * this lock until it commits, and other trade edits on that portfolio wait for it.
+   */
   PORTFOLIO_TRADES: 650_070,
 } as const;
