@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { EntityManager } from '@mikro-orm/postgresql';
 import { type Kysely, sql } from 'kysely';
 
+import { ADVISORY_LOCK_NAMESPACE } from '@app/database/advisory-locks';
 import { type SqlDatabase, sqlQuery } from '@app/database/sql';
 import { SupportedLanguages } from '@entity/Appuser';
 import { ExchangeRateOverrideAuditAction } from '@entity/ExchangeRateOverrideAuditLog';
@@ -128,8 +129,6 @@ type Row = Record<string, unknown>;
 
 const BATCH = 500;
 const MAX_WARNING_VALUES = 10;
-/** Advisory-lock namespace that serialises restores into one household (any constant int4). */
-const RESTORE_LOCK_NAMESPACE = 650_067;
 /** Every account language. An older export carries EN or PT; one this server cannot hold keeps the member's own. */
 const LANGUAGES = new Set<string>(Object.values(SupportedLanguages));
 
@@ -151,7 +150,7 @@ export async function restoreHousehold(em: EntityManager, target: RestoreTarget,
   try {
     return await em.transactional(async (tx) => {
       const db = sqlQuery(tx);
-      await sql`select pg_advisory_xact_lock(${RESTORE_LOCK_NAMESPACE}, ${target.tenantKey})`.execute(db);
+      await sql`select pg_advisory_xact_lock(${ADVISORY_LOCK_NAMESPACE.HOUSEHOLD_RESTORE}, ${target.tenantKey})`.execute(db);
       await assertHouseholdEmpty(db, target.tenantKey);
       const outcome = await new HouseholdRestore(db, target, parsed, deps, catalogued, options.dryRun).run();
       if (options.dryRun) throw new DryRunRollback(outcome);

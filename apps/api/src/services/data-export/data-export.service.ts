@@ -8,6 +8,7 @@ import type { Writable } from 'node:stream';
 import type { EntityManager } from '@mikro-orm/postgresql';
 import * as Sentry from '@sentry/node';
 
+import { ADVISORY_LOCK_NAMESPACE } from '@app/database/advisory-locks';
 import { enqueueDataExportCleanupJob, enqueueDataExportJob } from '@app/jobs/data-export.queue';
 import { Appuser } from '@entity/Appuser';
 import { BackgroundOperation, BackgroundOperationStatus } from '@entity/BackgroundOperation';
@@ -53,8 +54,6 @@ const STREAM_DOWNLOAD_WINDOW_MS = 30 * 60 * 1000;
 const DOWNLOAD_URL_TTL_SECONDS = 15 * 60;
 /** How long a stored export may stay queued or running before it counts as abandoned (the job expires after an hour). */
 const STORED_JOB_WINDOW_MS = 2 * 60 * 60 * 1000;
-/** Advisory-lock namespace that serialises a person's export starts (any constant int4). */
-const START_LOCK_NAMESPACE = 650_065;
 
 export type DataExportDelivery = 'storage' | 'stream';
 export interface DataExportDeps {
@@ -137,7 +136,7 @@ export class DataExportService {
       const secrets = new OperationSecretService(tx, { now: () => now });
       const connection = tx.getConnection();
       // Serialise concurrent starts for this person so two clicks cannot pass the checks together.
-      await connection.execute('select pg_advisory_xact_lock(?, ?)', [START_LOCK_NAMESPACE, scope.appuserKey], 'all', tx.getTransactionContext());
+      await connection.execute('select pg_advisory_xact_lock(?, ?)', [ADVISORY_LOCK_NAMESPACE.DATA_EXPORT_START, scope.appuserKey], 'all', tx.getTransactionContext());
       const recent = await connection.execute<{ correlation_id: string; created_at: Date | string; delivery: null | string; encrypted: null | string; status: string }[]>(
         `select correlation_id, created_at, status, progress->>'delivery' as delivery, progress->>'encrypted' as encrypted from background_operation
          where operation_type = ? and appuser_key = ? and deleted_at is null and created_at > ?
