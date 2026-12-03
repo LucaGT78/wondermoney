@@ -1,0 +1,63 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { formatMoney, toIntlLocale } from "@/lib/numberFormat";
+import { getTranslations } from "@/lib/translations";
+import { SUPPORTED_LANGS } from "@/lib/routes";
+
+const pushGtmEvent = vi.fn();
+vi.mock("@/lib/gtm", () => ({ pushGtmEvent: (value: unknown) => pushGtmEvent(value), getPageType: () => "tools/vat" }));
+const { default: Calculator } = await import("./VatExemptionCalculatorComp");
+afterEach(() => { cleanup(); pushGtmEvent.mockClear(); });
+
+const en = getTranslations("en");
+const verdict = () => document.getElementById("vatExemption-verdict")?.textContent;
+
+it.each(SUPPORTED_LANGS)("shows the worked example in %s", (locale) => {
+  render(<Calculator locale={locale} />);
+  const t = getTranslations(locale);
+  expect(verdict()).toBe(t("tools.vatExemption.verdicts.exemptUntilYearEnd.title", { year: "2026", next: "2027" }));
+  expect(document.getElementById("vatExemption-headroomCeiling")!.textContent).toBe(formatMoney(locale, 1350, { decimals: 0 }));
+  expect(document.body.textContent).toContain(new Intl.DateTimeFormat(toIntlLocale(locale), { dateStyle: "long", timeZone: "UTC" }).format(new Date("2027-01-22T00:00:00Z")));
+  expect(document.body.textContent).not.toContain("{{");
+  expect(pushGtmEvent).not.toHaveBeenCalled();
+});
+
+it("ends the exemption above €18,750 and sends only tool metadata once", () => {
+  render(<Calculator locale="en" />);
+  const current = screen.getByLabelText("Turnover in 2026, billed or expected");
+  fireEvent.change(current, { target: { value: "18751" } });
+  expect(verdict()).toBe("The exemption ends during 2026");
+  expect(document.getElementById("vatExemption-condition-currentYear")!.textContent).toContain("above €18,750");
+  fireEvent.change(current, { target: { value: "9000" } });
+  expect(verdict()).toBe("Exempt in 2026");
+  expect(pushGtmEvent.mock.calls).toEqual([[{ event: "tool_used", tool: "vat_exemption", page_type: "tools/vat" }]]);
+});
+
+it("moves the year and its dates together", () => {
+  render(<Calculator locale="en" />);
+  fireEvent.click(screen.getByRole("button", { name: "2027" }));
+  expect(screen.getByLabelText("Turnover in 2026")).toBeTruthy();
+  expect(verdict()).toBe("Exempt in 2027, VAT from 2028");
+  expect(document.body.textContent).toContain("21 January 2028");
+});
+
+it("asks only the questions that fit the situation", () => {
+  render(<Calculator locale="en" />);
+  fireEvent.click(screen.getByRole("button", { name: en("tools.vatExemption.statuses.normal") }));
+  expect(screen.queryByLabelText("Turnover in 2025")).toBeNull();
+  expect(screen.getByLabelText(en("tools.vatExemption.circumstances.optedWithinFiveYears", { optionYears: "5" }))).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Expected turnover in 2026"), { target: { value: "12000" } });
+  expect(verdict()).toBe("You can be exempt from 2027");
+  fireEvent.click(screen.getByRole("button", { name: en("tools.vatExemption.statuses.starting") }));
+  expect(screen.queryByLabelText(en("tools.vatExemption.circumstances.optedWithinFiveYears", { optionYears: "5" }))).toBeNull();
+  fireEvent.click(screen.getByLabelText(en("tools.vatExemption.circumstances.restartedWithin12Months", { months: "12" })));
+  expect(verdict()).toBe("Charge VAT after the restart");
+});
+
+it("hides the verdict while an amount is missing", () => {
+  render(<Calculator locale="en" />);
+  fireEvent.change(screen.getByLabelText("Turnover in 2025"), { target: { value: "" } });
+  expect(verdict()).toBeUndefined();
+  expect(screen.getByRole("alert").textContent).toBe(en("tools.vatExemption.errors.summary"));
+});

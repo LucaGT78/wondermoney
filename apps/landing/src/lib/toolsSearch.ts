@@ -146,6 +146,17 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			it: ["dichiarazione dei redditi Portogallo", "rimborso IRS", "lavoratore autonomo", "detrazioni fiscali"],
 		},
 	},
+	vatExemption: {
+		shared: ["IVA", "VAT", "artigo 53", "recibos verdes"],
+		byLocale: {
+			pt: ["isenção de IVA", "regime de isenção", "15 000 euros", "trabalhador independente", "volume de negócios"],
+			en: ["VAT exemption", "small business VAT", "self-employed", "freelancer VAT", "turnover threshold"],
+			es: ["exención de IVA", "autónomos", "umbral de facturación", "régimen de franquicia"],
+			fr: ["franchise de TVA", "exonération de TVA", "indépendant", "seuil de chiffre d'affaires"],
+			de: ["Mehrwertsteuerbefreiung", "Kleinunternehmerregelung", "Selbstständige", "Umsatzgrenze"],
+			it: ["esenzione IVA", "franchigia IVA", "lavoratore autonomo", "soglia di fatturato"],
+		},
+	},
 	unemploymentBenefit: {
 		shared: ["IAS", "Segurança Social"],
 		byLocale: {

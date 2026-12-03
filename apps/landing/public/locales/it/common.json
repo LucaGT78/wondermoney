@@ -400,6 +400,7 @@
       "subgroups": {
         "planAndSave": "Pianificare e risparmiare",
         "salaryAndBenefits": "Stipendio e sussidi",
+        "selfEmployed": "Lavoro autonomo",
         "pricesAndInflation": "Prezzi e inflazione",
         "homeLoan": "Mutui",
         "buyingAndTaxes": "Acquisto casa e imposte",
@@ -8050,7 +8051,10 @@
         "debtPayoffGuide": "Leggi la guida: un sistema semplice per estinguere i debiti",
         "electricityToBudget": "Porta la bolletta elettrica aggiornata nel tuo bilancio familiare",
         "electricityToIndex": "Confronta con l’andamento dei prezzi dell’elettricità in Portogallo",
-        "electricityToEmergencyFund": "Verifica come bollette più basse riducono il fondo di emergenza"
+        "electricityToEmergencyFund": "Verifica come bollette più basse riducono il fondo di emergenza",
+        "vatExemptionToIrs": "Stima l'IRS annuale sui tuoi redditi da lavoro autonomo",
+        "vatExemptionToBudget": "Metti da parte IVA e imposte nel budget familiare",
+        "vatExemptionToRecibosVerdes": "Stima i contributi dei recibos verdes e una riserva mensile"
       }
     },
     "irsJovem": {
@@ -8175,6 +8179,229 @@
       },
       "description": "Stima l’IRS 2026 sulle vendite in euro, con spese ed esclusione a 365 giorni.",
       "shortName": "Imposte sulle crypto"
+    },
+    "vatExemption": {
+      "title": "Verifica dell'esenzione IVA per lavoratori autonomi",
+      "shortName": "Esenzione IVA (art. 53)",
+      "description": "Verifica se hai diritto all'esenzione IVA dell'articolo 53 in Portogallo e quando il fatturato ti obbliga ad applicare l'IVA.",
+      "subtitle": "Inserisci il fatturato in Portogallo dell'anno scorso e di quest'anno. Vedi se fatturi senza IVA, quanto margine ti resta e le date per la dichiarazione.",
+      "pageTitle": "Verifica esenzione IVA in Portogallo (articolo 53) 2026",
+      "pageDescription": "Verifica l'esenzione IVA dell'articolo 53 in Portogallo: 15.000 € l'anno prima, 18.750 € quest'anno, esportazioni, riprese e scadenze.",
+      "nextStepHeadline": "Prevedi IVA e imposte nel tuo budget",
+      "nextStepDescription": "Usa il risultato per pianificare una riserva per le imposte in WonderMoney insieme alle altre spese di casa.",
+      "nextStepCta": "Pianifica il budget nell'app",
+      "fields": {
+        "status": "La tua situazione oggi",
+        "year": "Anno da verificare",
+        "previousTurnover": "Fatturato {{previous}}",
+        "currentTurnover": {
+          "exempt": "Fatturato {{year}}, emesso o previsto",
+          "normal": "Fatturato previsto {{year}}",
+          "starting": "Fatturato previsto dall'inizio al 31 dicembre {{year}}"
+        }
+      },
+      "statuses": {
+        "exempt": "Esente (art. 53)",
+        "normal": "Applico l'IVA",
+        "starting": "Sto iniziando"
+      },
+      "circumstances": {
+        "title": "La tua situazione",
+        "domiciledInPortugal": "Ho domicilio o sede in Portogallo",
+        "exports": "Esporto beni o svolgo attività connesse",
+        "optedWithinFiveYears": "Ho scelto di applicare l'IVA meno di {{optionYears}} anni fa",
+        "restartedWithin12Months": "Ho cessato un'attività negli ultimi {{months}} mesi mentre applicavo l'IVA",
+        "ceasedLastYearOverThreshold": "Ho cessato un'attività nel {{previous}} dopo aver fatturato più di {{threshold}} quell'anno"
+      },
+      "errors": {
+        "amount": "Inserisci un importo di 0 € o più.",
+        "year": "Scegli un anno coperto dalla verifica.",
+        "summary": "Correggi i campi segnalati per vedere il risultato."
+      },
+      "verdicts": {
+        "exempt": {
+          "title": "Esente nel {{year}}",
+          "body": "Il tuo fatturato resta entro {{threshold}}: fatturi senza IVA quest'anno e, a questo livello, anche il prossimo."
+        },
+        "exemptUntilYearEnd": {
+          "title": "Esente nel {{year}}, IVA dal {{next}}",
+          "body": "Il {{year}} supera {{threshold}} ma non {{ceiling}}: resti esente fino al 31 dicembre e applichi l'IVA dal 1° gennaio {{next}}."
+        },
+        "lostDuringYear": {
+          "title": "L'esenzione finisce nel {{year}}",
+          "body": "La fattura che porta il totale dell'anno oltre {{ceiling}} ha già l'IVA, come tutte quelle successive."
+        },
+        "lostFromJanuary": {
+          "title": "Non esente nel {{year}}",
+          "body": "Il {{previous}} ha superato {{threshold}}, quindi l'IVA è dovuta sulle tue operazioni dal 1° gennaio {{year}}."
+        },
+        "exportExcluded": {
+          "title": "Le esportazioni chiudono l'esenzione",
+          "body": "Esportazioni e attività connesse ti escludono dal regime dal giorno in cui le effettui."
+        },
+        "canSwitch": {
+          "title": "Puoi essere esente dal {{next}}",
+          "body": "Con il {{year}} entro {{threshold}}, puoi tornare all'esenzione presentando una dichiarazione di variazione a gennaio {{next}}."
+        },
+        "staysNormal": {
+          "title": "Continui ad applicare l'IVA",
+          "body": "L'esenzione richiede un anno entro {{threshold}} e nessuna esportazione, quindi resti nel regime ordinario."
+        },
+        "optionLocked": {
+          "title": "Per ora continui con l'IVA",
+          "body": "Dopo aver scelto il regime ordinario ci resti almeno {{optionYears}} anni, poi puoi tornare in un mese di gennaio."
+        },
+        "startExempt": {
+          "title": "Esente fin dall'inizio",
+          "body": "Una stima fino a {{threshold}} per il resto del {{year}} ti permette di iniziare senza IVA. La stima non viene più riportata a un anno intero."
+        },
+        "startNormal": {
+          "title": "IVA fin dall'inizio",
+          "body": "Con una stima oltre {{threshold}}, o con esportazioni, inizi nel regime ordinario."
+        },
+        "restartBlocked": {
+          "title": "IVA dopo la ripresa",
+          "body": "Riprendere poco dopo aver cessato un'attività ti tiene per ora nel regime ordinario. Dopo un anno che rispetta le condizioni puoi cambiare a gennaio."
+        },
+        "outOfScope": {
+          "title": "Fuori da questa verifica",
+          "body": "L'esenzione nazionale vale solo per chi ha domicilio o sede in Portogallo. Chi è stabilito in un altro Paese UE usa il regime transfrontaliero, che questa verifica non copre."
+        }
+      },
+      "result": {
+        "thisYear": "Nel {{year}}",
+        "nextYear": "Nel {{next}}",
+        "thisYearValues": {
+          "exempt": "Senza IVA (esente)",
+          "normal": "Con IVA",
+          "partial": "Esente, poi IVA",
+          "unknown": "Non valutato"
+        },
+        "nextYearValues": {
+          "exempt": "Senza IVA (esente)",
+          "normal": "Con IVA",
+          "canSwitch": "Esente se dichiari a gennaio",
+          "unknown": "Non valutato"
+        },
+        "headroomThreshold": "Margine fino a {{threshold}}",
+        "headroomCeiling": "Margine fino a {{ceiling}}",
+        "stepsTitle": "Date da ricordare",
+        "conditionsTitle": "Condizioni",
+        "scope": "Stima secondo gli articoli da 53 a 58 del CIVA per il fatturato in Portogallo al netto dell'IVA, nella versione in vigore alla data indicata nella guida. Non sostituisce l'inquadramento dell'AT né il parere di un commercialista."
+      },
+      "steps": {
+        "reviewYearEnd": "Somma il {{year}}: oltre {{threshold}} significa IVA dal 1° gennaio {{next}}; oltre {{ceiling}} durante l'anno significa IVA da quella fattura.",
+        "chargeFromJanuary": "Inizia ad applicare l'IVA in fattura.",
+        "declareByDeadline": "Ultimo giorno per la dichiarazione di variazione ({{days}} giorni lavorativi dopo il 31 dicembre).",
+        "chargeSinceJanuary": "L'IVA è dovuta sulle tue operazioni da questa data.",
+        "declareSinceJanuary": "Scadenza della dichiarazione di variazione ({{days}} giorni lavorativi dopo il 31 dicembre {{previous}}). Se è passata, presentala ora.",
+        "chargeFromInvoice": "La fattura che porta il {{year}} oltre {{ceiling}} ha già l'IVA.",
+        "declareAfterInvoice": "Presenta la dichiarazione di variazione entro {{days}} giorni lavorativi da quella fattura.",
+        "chargeFromExport": "Dalla prima esportazione applichi l'IVA sulle fatture imponibili. L'esportazione in sé resta senza IVA.",
+        "declareAfterExport": "Presenta la dichiarazione di variazione entro {{days}} giorni lavorativi dall'esportazione.",
+        "switchWindowOpens": "Si apre la finestra di gennaio: presenta la dichiarazione di variazione per essere esente dal 1° gennaio {{next}}.",
+        "switchWindowCloses": "Ultimo giorno della finestra. Fuori da gennaio il passaggio non è possibile.",
+        "optionEnds": "Compiuti {{optionYears}} anni nel regime ordinario, presenta la dichiarazione in un gennaio successivo. Se la tua attività è cambiata in modo sostanziale, puoi chiederlo prima all'ufficio delle imposte.",
+        "chargeFromStart": "Applichi l'IVA in fattura dalla data di inizio."
+      },
+      "conditions": {
+        "domicile": {
+          "met": "Domicilio o sede in Portogallo",
+          "unmet": "Nessun domicilio o sede in Portogallo"
+        },
+        "exports": {
+          "met": "Nessuna esportazione o attività connessa",
+          "unmet": "Esportazioni o attività connesse"
+        },
+        "previousYear": {
+          "met": "{{previous}} entro {{threshold}}",
+          "unmet": "{{previous}} oltre {{threshold}}"
+        },
+        "currentYear": {
+          "met": "{{year}} entro {{threshold}}",
+          "warning": "{{year}} oltre {{threshold}}, entro {{ceiling}}",
+          "unmet": "{{year}} oltre {{ceiling}}"
+        },
+        "switchYear": {
+          "met": "{{year}} entro {{threshold}}",
+          "unmet": "{{year}} oltre {{threshold}}"
+        },
+        "estimate": {
+          "met": "Stima entro {{threshold}}",
+          "unmet": "Stima oltre {{threshold}}"
+        },
+        "option": {
+          "met": "Non vincolato dall'opzione di {{optionYears}} anni",
+          "unmet": "Entro {{optionYears}} anni dalla scelta dell'IVA"
+        },
+        "restart": {
+          "met": "Nessun impedimento per ripresa",
+          "unmet": "Si applica un impedimento per ripresa"
+        }
+      },
+      "guide": {
+        "exampleTitle": "Esempio pratico",
+        "example": "Una designer autonoma in regime di esenzione ha fatturato {{previousTurnover}} nel {{previous}} e prevede {{currentTurnover}} nel {{year}}. Il {{previous}} è rimasto sotto {{threshold}}, quindi il {{year}} inizia esente. Il {{year}} supera {{threshold}} ma resta {{headroom}} sotto {{ceiling}}, quindi tutte le fatture del {{year}} escono senza IVA. Dal 1° gennaio {{next}} le fatture hanno l'IVA e la dichiarazione di variazione va presentata entro il {{deadline}}.",
+        "figureHeadroom": "Margine fino a {{ceiling}}",
+        "figureDeadline": "Scadenza della dichiarazione di variazione",
+        "rulesTitle": "Soglie e date di controllo",
+        "rulesRule": "Regola",
+        "rulesFigure": "Valore",
+        "rulesWhen": "Cosa succede e quando controllare",
+        "rules": {
+          "threshold": {
+            "rule": "Fatturato dell'anno precedente (art. 53, c. 1, e 58, c. 2, a)",
+            "figure": "{{threshold}}",
+            "when": "Entro questo importo, esente quest'anno. Oltre, IVA dal 1° gennaio dell'anno successivo, con dichiarazione entro {{days}} giorni lavorativi dopo il 31 dicembre."
+          },
+          "ceiling": {
+            "rule": "Totale progressivo dell'anno in corso (art. 58, c. 2, b)",
+            "figure": "{{ceiling}}",
+            "when": "{{threshold}} più il {{tolerance}}. Controllalo prima di ogni fattura: quella che lo supera ha già l'IVA, con dichiarazione entro {{days}} giorni lavorativi."
+          },
+          "switch": {
+            "rule": "Tornare dal regime ordinario (art. 54)",
+            "figure": "Gennaio",
+            "when": "Dopo un anno entro {{threshold}}, presenta la dichiarazione di variazione a gennaio. Ha effetto dal 1° gennaio."
+          },
+          "option": {
+            "rule": "Dopo aver scelto l'IVA (art. 55)",
+            "figure": "{{optionYears}} anni",
+            "when": "Permanenza minima nel regime ordinario prima di tornare in un mese di gennaio."
+          },
+          "restart": {
+            "rule": "Riprendere dopo la cessazione (art. 56)",
+            "figure": "{{months}} mesi",
+            "when": "Riprendere entro {{months}} mesi da una cessazione con IVA, o l'anno dopo aver cessato in un anno oltre {{threshold}}, fa iniziare nel regime ordinario."
+          }
+        },
+        "deadlinesIntro": "Dopo un anno oltre {{threshold}}, la dichiarazione di variazione scade {{days}} giorni lavorativi dopo il 31 dicembre:",
+        "deadlineRow": "dopo il {{year}}: entro il {{date}}",
+        "methodTitle": "Come funziona la verifica",
+        "terms": {
+          "turnover": "Cosa conta come fatturato",
+          "turnoverText": "Cessioni e servizi in Portogallo, al netto dell'IVA, che sarebbero tassati fuori dall'esenzione, più le operazioni esenti indicate nell'articolo 52-B, come le operazioni finanziarie e immobiliari non accessorie. La vendita della tua attrezzatura di lavoro non conta.",
+          "excluded": "Attività esente per l'articolo 9",
+          "excludedText": "Se parte del tuo lavoro è esente per l'articolo 9, come le prestazioni sanitarie, conta solo la parte imponibile. L'esempio dell'AT: un medico con 50.000 € di visite e 7.500 € di formazione resta esente sulla formazione.",
+          "starting": "Iniziare a metà anno",
+          "startingText": "Inserisci il fatturato previsto dalla data di inizio al 31 dicembre. Dalla riforma del 2025 non viene più riportato a un anno intero.",
+          "transition": "Da quando valgono queste regole",
+          "transitionText": "Il Decreto-Lei 35/2025 ha riscritto gli articoli da 53 a 59. Il nuovo regime si applica dal {{regimeFrom}}. Ha aperto l'esenzione a chi tiene la contabilità ordinaria, a chi importa e alle attività dell'allegato E, e ha aggiunto il limite di {{ceiling}} durante l'anno.",
+          "workingDays": "Giorni lavorativi",
+          "workingDaysText": "Le scadenze escludono fine settimana e festività nazionali. Le festività comunali non sono considerate, quindi presenta prima se ne cade una nel periodo.",
+          "invoices": "Fatturare in esenzione",
+          "invoicesText": "Le fatture esenti devono riportare la dicitura “IVA - regime de isenção” e non puoi detrarre l'IVA sui tuoi acquisti."
+        },
+        "limitsTitle": "Cosa la verifica non copre",
+        "limitsText": "L'esenzione in altri Paesi UE, o imprese di un altro Paese UE che la usano in Portogallo; le operazioni occasionali (ato isolado); i mezzi di trasporto nuovi spediti in altri Paesi UE; il fatturato determinato dall'AT con metodi indiretti; e la rettifica dell'IVA detratta su attrezzature e scorte al ritorno all'esenzione. I risultati seguono la legge in vigore il {{reviewed}}; una legge di bilancio successiva può cambiare la soglia.",
+        "sourcesTitle": "Fonti ufficiali",
+        "sourceCode": "Codice IVA (CIVA), testo consolidato, articoli da 52-A a 59",
+        "sourceCessation": "Articolo 58 del CIVA: quando finisce l'esenzione",
+        "sourceEntry": "Articolo 54 del CIVA: tornare all'esenzione",
+        "sourceDecree": "Decreto-Lei 35/2025 del 24 marzo",
+        "sourceCircular": "Ofício-Circulado 25062/2025 dell'AT, con esempi",
+        "reviewed": "Regole verificate il {{reviewed}}."
+      }
     },
     "treasuryBonds": {
       "title": "Rendimento dei titoli di Stato portoghesi",

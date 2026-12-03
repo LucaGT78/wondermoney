@@ -105,7 +105,7 @@ describe("tools hub search matching", () => {
 			expect(keysForQuery(lang, "Porta65")[0]).toBe("porta65");
 			expect(keysForQuery(lang, "ERSE")).toEqual(expect.arrayContaining(["electricityIndex", "electricityTariffComparison"]));
 			expect(keysForQuery(lang, "OMIE")).toEqual(["electricityTariffComparison"]);
-			expect(keysForQuery(lang, "recibos verdes")).toEqual(["recibosVerdes", "irsAnnual", "porta65"]);
+			expect(keysForQuery(lang, "recibos verdes")).toEqual(["recibosVerdes", "irsAnnual", "vatExemption", "porta65"]);
 			expect(keysForQuery(lang, "Creche Feliz")).toEqual(["childcare"]);
 			expect(keysForQuery(lang, "SP500")[0]).toBe("sp500History");
 		}
