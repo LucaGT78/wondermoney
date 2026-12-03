@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import CalculatorInput from "./CalculatorInput";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   BANK_INTEREST_EXAMPLE_AMOUNT,
   BANK_INTEREST_MAX_AMOUNT,
@@ -242,6 +243,7 @@ function RemuneratedAccounts() {
           </tbody>
         </table>
       </div>
+      {!invalid && rows.length > 0 && <ResultSignupLink topic="savings" className="mt-4" />}
       <section className="mt-8 text-sm text-muted-foreground">
         <h3 className="font-semibold text-foreground">{t(k("projection.sources"), { date: ACCOUNT_CONTRIBUTION_REVIEWED })}</h3>
         <ul className="mt-2 space-y-1">

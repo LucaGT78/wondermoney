@@ -16,6 +16,10 @@ export const CALCULATOR_HANDOFF_TOOLS = [
   "toolRentUpdate",
   "toolPropertyTax",
   "toolIrsAnnual",
+  "toolNetSalary",
+  "toolChristmasAllowance",
+  "toolHolidayAllowance",
+  "toolSavingsGoal",
 ] as const;
 
 export type CalculatorHandoffToolId = (typeof CALCULATOR_HANDOFF_TOOLS)[number];
@@ -48,11 +52,22 @@ export const CALCULATOR_HANDOFF_ITEM_KEYS = [
 
 export type CalculatorHandoffItemKey = (typeof CALCULATOR_HANDOFF_ITEM_KEYS)[number];
 
+/**
+ * Incomes a budget handoff proposes. The app sets a budget's incomes when it creates the budget, so
+ * a handoff with incomes is saved as a new budget.
+ */
+export const CALCULATOR_HANDOFF_INCOME_KEYS = ["net_salary", "salary_allowances"] as const;
+
+export type CalculatorHandoffIncomeKey = (typeof CALCULATOR_HANDOFF_INCOME_KEYS)[number];
+
 export const CALCULATOR_HANDOFF_GOAL_PRESETS = [
   "home_purchase_cash",
   "property_tax",
   "irs_payable",
   "irs_refund",
+  "christmas_allowance",
+  "holiday_allowance",
+  "savings_goal",
 ] as const;
 
 export type CalculatorHandoffGoalPresetKey = (typeof CALCULATOR_HANDOFF_GOAL_PRESETS)[number];
@@ -64,13 +79,21 @@ export interface CalculatorBudgetHandoffItem {
   readonly recurrency: CalculatorHandoffRecurrency;
 }
 
+export interface CalculatorBudgetHandoffIncome {
+  readonly id: CalculatorHandoffIncomeKey;
+  readonly amount: number;
+  readonly recurrency: CalculatorHandoffRecurrency;
+}
+
 export interface CalculatorBudgetHandoffPayload {
   readonly version: typeof CALCULATOR_HANDOFF_VERSION;
   readonly source: CalculatorHandoffToolId;
   readonly locale: AppLang;
   readonly target: "budget";
   readonly currency: "EUR";
+  /** Spending lines; empty when the handoff carries only incomes. */
   readonly items: readonly CalculatorBudgetHandoffItem[];
+  readonly incomes?: readonly CalculatorBudgetHandoffIncome[];
 }
 
 export interface CalculatorGoalHandoffPayload {
@@ -83,6 +106,8 @@ export interface CalculatorGoalHandoffPayload {
     readonly presetKey: CalculatorHandoffGoalPresetKey;
     readonly targetAmount: number;
     readonly monthlyContributionTarget?: number;
+    /** Months from the day the goal is saved to its target date. */
+    readonly targetMonths?: number;
   };
 }
 
@@ -98,7 +123,14 @@ const ANALYTICS_TOOL_NAMES: Record<CalculatorHandoffToolId, string> = {
   toolRentUpdate: "rent_update",
   toolPropertyTax: "property_tax",
   toolIrsAnnual: "irs_annual",
+  toolNetSalary: "net_salary",
+  toolChristmasAllowance: "christmas_allowance",
+  toolHolidayAllowance: "holiday_allowance",
+  toolSavingsGoal: "savings_goal",
 };
+
+/** The longest goal period a handoff carries: 100 years. */
+const MAX_HANDOFF_TARGET_MONTHS = 1200;
 
 function normalizeAmount(value: number): number | null {
   if (!Number.isFinite(value)) return null;
@@ -341,6 +373,107 @@ export function buildIrsAnnualHandoffs(
   return { budget, goal };
 }
 
+/**
+ * Net salary calculator -> a new budget's incomes: the monthly net pay, and the two allowances'
+ * net once a year when they are paid on their own (not in twelfths, which the monthly pay
+ * already includes). Together they make the year's net pay.
+ */
+export function buildNetSalaryBudgetHandoff(
+  locale: Lang,
+  result: Readonly<{
+    monthly: Readonly<{ netCents: number }>;
+    allowancePayment: Readonly<{ netCents: number }> | null;
+  }>,
+): CalculatorBudgetHandoffPayload | null {
+  const monthlyNet = normalizeAmount(result.monthly.netCents / 100);
+  if (monthlyNet === null) return null;
+  const incomes: CalculatorBudgetHandoffIncome[] = [
+    { id: "net_salary", amount: monthlyNet, recurrency: "MONTHLY" },
+  ];
+  const allowances = result.allowancePayment
+    ? normalizeAmount((2 * result.allowancePayment.netCents) / 100)
+    : null;
+  if (allowances !== null) {
+    incomes.push({ id: "salary_allowances", amount: allowances, recurrency: "ANNUALLY" });
+  }
+  return {
+    version: CALCULATOR_HANDOFF_VERSION,
+    source: "toolNetSalary",
+    locale: appLang(locale),
+    target: "budget",
+    currency: "EUR",
+    items: [],
+    incomes,
+  };
+}
+
+/** Christmas or holiday allowance calculator -> a goal to save the allowance's net amount. */
+export function buildAllowanceGoalHandoff(
+  locale: Lang,
+  kind: "christmas" | "holiday",
+  result: Readonly<{ total: Readonly<{ netCents: number }> }>,
+): CalculatorGoalHandoffPayload | null {
+  const targetAmount = normalizeAmount(result.total.netCents / 100);
+  if (targetAmount === null) return null;
+  return {
+    version: CALCULATOR_HANDOFF_VERSION,
+    source: kind === "christmas" ? "toolChristmasAllowance" : "toolHolidayAllowance",
+    locale: appLang(locale),
+    target: "goal",
+    currency: "EUR",
+    goal: {
+      presetKey: kind === "christmas" ? "christmas_allowance" : "holiday_allowance",
+      targetAmount,
+    },
+  };
+}
+
+/**
+ * Savings goal calculator -> a goal with its target, monthly contribution and period, once the
+ * calculator reached an answer (solved, or reached by growth or by the savings already made).
+ * Solving for the final amount, the goal's target is that final balance.
+ */
+export function buildSavingsGoalHandoff(
+  locale: Lang,
+  result: Readonly<{
+    status: string;
+    solveFor: string;
+    goalAmount: number;
+    finalBalance: number;
+    monthlyContribution: number;
+    months: number | null;
+    balanceTooLarge: boolean;
+  }>,
+): CalculatorGoalHandoffPayload | null {
+  if (!["solved", "growthAlone", "reached"].includes(result.status)) return null;
+  if (result.solveFor === "finalAmount" && result.balanceTooLarge) return null;
+  const targetAmount = normalizeAmount(
+    result.solveFor === "finalAmount" ? result.finalBalance : result.goalAmount,
+  );
+  if (targetAmount === null) return null;
+  const monthly = normalizeAmount(result.monthlyContribution);
+  const months =
+    result.months !== null &&
+    Number.isInteger(result.months) &&
+    result.months > 0 &&
+    result.months <= MAX_HANDOFF_TARGET_MONTHS
+      ? result.months
+      : null;
+  return {
+    version: CALCULATOR_HANDOFF_VERSION,
+    source: "toolSavingsGoal",
+    locale: appLang(locale),
+    target: "goal",
+    currency: "EUR",
+    goal: {
+      presetKey: "savings_goal",
+      targetAmount,
+      ...(monthly !== null ? { monthlyContributionTarget: monthly } : {}),
+      ...(months !== null ? { targetMonths: months } : {}),
+    },
+  };
+}
+
 /** Compact JSON serialization sent inside a hidden POST form field (never in a URL). */
 export function serializeCalculatorHandoff(payload: CalculatorHandoffPayload): string {
   return JSON.stringify(payload);
@@ -348,22 +481,26 @@ export function serializeCalculatorHandoff(payload: CalculatorHandoffPayload): s
 
 /**
  * Coarse, privacy-safe analytics payload for a user-initiated handoff click.
- * Contains ONLY the tool name, target kind (`budget` | `goal`), and page type —
- * never amounts, categories, or personal tax/housing inputs.
+ * Contains ONLY the tool name, target kind (`budget` | `goal`), page type and the page's
+ * landing source (its route id, `landingSource.ts`) — never amounts, categories, or personal
+ * tax/housing inputs.
  */
 export function buildHandoffAnalyticsPayload(
   payload: CalculatorHandoffPayload,
   pageType: string,
+  landingSource?: string,
 ): {
   readonly event: "calculator_handoff_started";
   readonly tool: string;
   readonly target: "budget" | "goal";
   readonly page_type: string;
+  readonly landing_source?: string;
 } {
   return {
     event: "calculator_handoff_started",
     tool: ANALYTICS_TOOL_NAMES[payload.source],
     target: payload.target,
     page_type: pageType,
+    ...(landingSource ? { landing_source: landingSource } : {}),
   };
 }

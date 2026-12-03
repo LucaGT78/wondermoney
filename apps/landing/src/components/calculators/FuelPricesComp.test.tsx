@@ -28,7 +28,7 @@ it("shows the dated latest prices, the worked example, edge cases and metadata-o
   expect(screen.getAllByText(`${eur(latestFuelPrice("diesel"), 3)}/L`).length).toBeGreaterThan(0);
   expect(screen.getByText(/this page does not predict next week's price/)).toBeTruthy();
   expect(screen.getAllByText(eur(outcome.result.monthly)).length).toBeGreaterThan(0);
-  expect(screen.getByRole("link", { name: "Review the transport allowance in your budget" }).getAttribute("href")).toMatch(/^\/en\//);
+  expect(screen.getByRole("link", { name: "Review the transport allowance in your budget" }).getAttribute("href")).toBe("https://app.wonder.money/en/auth/signup");
   expect(pushGtmEvent).not.toHaveBeenCalled();
 
   // The price follows the fuel until the visitor types one.
@@ -80,7 +80,8 @@ it("shows the dated latest prices, the worked example, edge cases and metadata-o
   fireEvent.click(cta);
   expect(pushGtmEvent).toHaveBeenCalledExactlyOnceWith({
     event: "cta_click",
-    cta_position: "tool_result",
+    cta_position: "result",
     page_type: "tools/fuel-prices-portugal",
+    landing_source: undefined,
   });
 });

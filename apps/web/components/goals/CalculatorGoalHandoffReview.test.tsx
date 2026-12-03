@@ -74,11 +74,13 @@ const GOAL_HANDOFF: CalculatorGoalHandoffPayload = {
   version: 1,
 };
 
-function renderGoalReview() {
+function renderGoalReview(
+  handoff: CalculatorGoalHandoffPayload = GOAL_HANDOFF,
+) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <NextIntlClientProvider locale="en" messages={MESSAGES}>
-        <CalculatorGoalHandoffReview handoff={GOAL_HANDOFF} />
+        <CalculatorGoalHandoffReview handoff={handoff} />
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
@@ -127,4 +129,59 @@ test("discarding clears the handoff cookie without creating a goal", async () =>
   assert.equal(mocks.createGoal.mock.calls.length, 0);
   assert.equal(mocks.clearCookie.mock.calls.length, 1);
   assert.deepEqual(mocks.replace.mock.calls[0], ["/goals"]);
+});
+
+test("pre-fills a savings goal's target date from the calculator's period, counted from today", async () => {
+  vi.useFakeTimers({ now: new Date(2026, 0, 31, 12), toFake: ["Date"] });
+  try {
+    const user = userEvent.setup();
+    renderGoalReview({
+      currency: "EUR",
+      goal: {
+        monthlyContributionTarget: 151.23,
+        presetKey: "savings_goal",
+        targetAmount: 10000,
+        targetMonths: 13,
+      },
+      locale: "en",
+      source: "toolSavingsGoal",
+      target: "goal",
+      version: 1,
+    });
+
+    const nameInput = screen.getByLabelText(
+      commonMessages.goals.name,
+    ) as HTMLInputElement;
+    assert.equal(nameInput.value, "Savings goal");
+
+    await user.click(screen.getByRole("button", { name: "Save goal" }));
+
+    assert.deepEqual(mocks.createGoal.mock.calls[0]?.[0], {
+      description: undefined,
+      monthlyContributionTarget: 151.23,
+      name: "Savings goal",
+      priority: 0,
+      targetAmount: 10000,
+      // 31 January 2026 plus 13 months: February 2027 has 28 days.
+      targetDate: "2027-02-28",
+      type: "save_up",
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("names an allowance goal after the allowance", () => {
+  renderGoalReview({
+    currency: "EUR",
+    goal: { presetKey: "christmas_allowance", targetAmount: 987.65 },
+    locale: "en",
+    source: "toolChristmasAllowance",
+    target: "goal",
+    version: 1,
+  });
+  const nameInput = screen.getByLabelText(
+    commonMessages.goals.name,
+  ) as HTMLInputElement;
+  assert.equal(nameInput.value, "Christmas allowance savings");
 });

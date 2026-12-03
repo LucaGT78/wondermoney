@@ -9,6 +9,8 @@ import {
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { getTranslations } from "@/lib/translations";
+import { ReactTranslationsProvider } from "@/lib/reactTranslations";
+import ResultSignupLink from "./ResultSignupLink";
 import { FieldMessage } from "@/components/ui/fieldMessage";
 
 export default function InvestorProfileQuiz({ locale }: { locale: Lang }) {
@@ -103,6 +105,9 @@ export default function InvestorProfileQuiz({ locale }: { locale: Lang }) {
           <Button type="button" variant="outline" onClick={() => goToStep(0)}>
             {copy("review")}
           </Button>
+          <ReactTranslationsProvider locale={locale}>
+            <ResultSignupLink topic="investments" />
+          </ReactTranslationsProvider>
         </div>
       ) : (
         <>

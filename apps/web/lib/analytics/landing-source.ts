@@ -1,9 +1,11 @@
-import {
-  ANALYTICS_REFERRER_CLASSES,
-  type AnalyticsReferrerClass,
-} from "@wondermoney/shared/analytics";
+import { type AnalyticsReferrerClass } from "@wondermoney/shared/analytics";
 
 import { getAnalyticsConsent } from "./consent";
+import {
+  isLandingSource,
+  isLandingVisitorId,
+  isReferrerClass,
+} from "./landing-attribution";
 
 /**
  * The query parameter the wonder.money website adds to its signup links on a landing tool or
@@ -11,9 +13,6 @@ import { getAnalyticsConsent } from "./consent";
  * analytics consent. Its value is that page's route id.
  */
 export const LANDING_SOURCE_PARAM = "landing_source";
-
-// The API's `LANDING_SOURCE_PATTERN` (apps/api/src/validators/auth.ts): a camelCase route id.
-const LANDING_SOURCE_PATTERN = /^[a-z][A-Za-z0-9]{1,63}$/u;
 
 /**
  * The landing source to send with a signup, or undefined. The app's own analytics consent
@@ -24,7 +23,7 @@ export function getConsentedLandingSource(searchParams: {
 }): string | undefined {
   if (getAnalyticsConsent() !== "granted") return undefined;
   const value = searchParams.get(LANDING_SOURCE_PARAM);
-  return value && LANDING_SOURCE_PATTERN.test(value) ? value : undefined;
+  return isLandingSource(value) ? value : undefined;
 }
 
 /**
@@ -43,9 +42,7 @@ export function getConsentedReferrerClass(searchParams: {
 }): AnalyticsReferrerClass | undefined {
   if (getAnalyticsConsent() !== "granted") return undefined;
   const value = searchParams.get(REFERRER_CLASS_PARAM);
-  return (ANALYTICS_REFERRER_CLASSES as readonly (null | string)[]).includes(value)
-    ? (value as AnalyticsReferrerClass)
-    : undefined;
+  return isReferrerClass(value) ? value : undefined;
 }
 
 /**
@@ -54,11 +51,6 @@ export function getConsentedReferrerClass(searchParams: {
  * the new account, so the website visit and the account are one person in PostHog.
  */
 export const LANDING_VISITOR_PARAM = "landing_visitor";
-
-// The API's `LANDING_VISITOR_ID_PATTERN` (apps/api/src/services/analytics/analytics-ids.ts):
-// posthog-js's anonymous id, a lowercase UUID version 7, which no account id can be.
-const LANDING_VISITOR_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
 
 /**
  * The website visitor's PostHog id on a signup page's address, whatever the consent, or undefined
@@ -69,7 +61,7 @@ export function readLandingVisitorId(searchParams: {
   get(name: string): null | string;
 }): string | undefined {
   const value = searchParams.get(LANDING_VISITOR_PARAM);
-  return value && LANDING_VISITOR_PATTERN.test(value) ? value : undefined;
+  return isLandingVisitorId(value) ? value : undefined;
 }
 
 /** A kept visitor id to send with a signup, only with the app's analytics consent at that moment. */

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BadgeCheck, CalendarClock, Hourglass, ScrollText, TrendingUp, type LucideIcon } from "lucide-react";
 import CalculatorLayout from "./CalculatorLayout";
+import ResultSignupLink from "./ResultSignupLink";
 import { DateField } from "@/components/ui/dateField";
 import { LATEST_LIFE_EXPECTANCY } from "@/lib/calculators/data/retirementAges";
 import {
@@ -60,6 +61,7 @@ function RetirementDateCalculator() {
           ? <RetirementDateResultView result={result} today={today} text={text} locale={locale} />
           : <p className="text-sm text-muted-foreground">{text("errors.summary")}</p>}
       </div>
+      {result && <ResultSignupLink className="mt-5" />}
     </div>
   </CalculatorLayout>;
 }

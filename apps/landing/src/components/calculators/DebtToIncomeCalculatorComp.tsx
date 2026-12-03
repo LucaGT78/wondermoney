@@ -5,6 +5,7 @@ import { RadioGroup } from "@/components/ui/radioGroup";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorNextSteps from "./CalculatorNextSteps";
+import ResultSignupLink from "./ResultSignupLink";
 import NumericInput from "./NumericInput";
 import CalculatorResult from "./CalculatorResult";
 import {
@@ -443,6 +444,7 @@ function DebtToIncomeCalculatorContent() {
         <p className="border-t border-border pt-4 text-xs text-muted-foreground">
           {t(k("limitsNote"))}
         </p>
+        {current.status === "ok" && <ResultSignupLink topic="loans" />}
         <CalculatorNextSteps routeId="toolDebtToIncome" />
       </div>
     </CalculatorLayout>

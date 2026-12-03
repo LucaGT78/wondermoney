@@ -13,6 +13,7 @@ import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   EURIBOR_EXAMPLE,
   EURIBOR_LIMITS,
@@ -243,6 +244,7 @@ function EuriborContent() {
               {input.change === 0 && (
                 <p className="text-sm text-muted-foreground">{t(k("result.noChange"))}</p>
               )}
+              <ResultSignupLink topic="loans" />
               <CalculatorNextSteps routeId="toolEuribor" />
             </>
           ) : (

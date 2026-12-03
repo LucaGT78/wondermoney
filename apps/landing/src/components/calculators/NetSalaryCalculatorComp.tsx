@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
@@ -19,6 +20,7 @@ import {
   type PayrollRegion,
 } from "@/lib/calculators/payroll";
 import { IRS_JOVEM_2026 } from "@/lib/calculators/irsJovem";
+import { buildNetSalaryBudgetHandoff } from "@/lib/calculatorHandoff";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney } from "@/lib/numberFormat";
@@ -234,6 +236,7 @@ function NetSalaryCalculator() {
             {input.irsJovem && standard.ok && <IrsJovemComparison id="netSalary-young" kind="payroll"
               standardCents={standard.result.monthly.withholdingCents} jovemCents={result.monthly.withholdingCents} />}
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{t(k("result.notFinalTax"))}</p>
+            <CalculatorHandoffCard budget={buildNetSalaryBudgetHandoff(locale, result)} />
             <CalculatorNextSteps routeId="toolNetSalary" />
           </>
         )}

@@ -12,6 +12,7 @@ import {
 } from "@/components/shared/charts";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
+import ResultSignupLink from "./ResultSignupLink";
 import { Disclosure } from "@/components/ui/disclosure";
 import {
   COMPARISON_FALLBACK,
@@ -156,6 +157,7 @@ function CompoundInterestCalculatorContent() {
         {result.status === "ok" && (
           <GrowthChart schedule={result.schedule} money={money} locale={locale} t={t} />
         )}
+        {result.status === "ok" && <ResultSignupLink topic="investments" />}
       </div>
 
       <ComparisonCard

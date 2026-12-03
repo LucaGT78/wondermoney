@@ -4,6 +4,7 @@ import CalculatorLayout from "./CalculatorLayout";
 import CalculatorPrintSummary, { formatSummaryRate, type PrintSummaryContent } from "./CalculatorPrintSummary";
 import CalculatorResult from "./CalculatorResult";
 import { formatSourceMonth, savingsCertificatesSources } from "./calculatorSources";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   SAVINGS_CERTIFICATES_EXAMPLE,
   SAVINGS_CERTIFICATES_RULES,
@@ -211,6 +212,7 @@ function SavingsCertificatesCalculator() {
                 </tbody>
               </table>
             </div>
+            <ResultSignupLink topic="savings" />
           </>
         )}
       </div>

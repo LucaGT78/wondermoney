@@ -37,7 +37,8 @@ it("shows the dated price, the worked example, the buyers' note and metadata-onl
   expect(screen.getByText(/Gold buyers pay less than this/)).toBeTruthy();
   expect(screen.getByText(/this page does not predict where gold goes next/)).toBeTruthy();
   const cta = screen.getByRole("link", { name: "Include physical assets in your net worth" });
-  expect(cta.getAttribute("href")).toMatch(/^\/en\//);
+  expect(cta.getAttribute("href")).toBe("https://app.wonder.money/en/auth/signup");
+  cta.addEventListener("click", (event) => event.preventDefault());
   expect(pushGtmEvent).not.toHaveBeenCalled();
 
   // Purity drives the value.
@@ -53,7 +54,7 @@ it("shows the dated price, the worked example, the buyers' note and metadata-onl
   expect(screen.getByText(/The offer is \d+% of the metal value, .* below it\./)).toBeTruthy();
 
   fireEvent.click(cta);
-  expect(pushGtmEvent).toHaveBeenLastCalledWith({ event: "cta_click", cta_position: "tool_result", page_type: "tools/gold-price-per-gram" });
+  expect(pushGtmEvent).toHaveBeenLastCalledWith({ event: "cta_click", cta_position: "result", page_type: "tools/gold-price-per-gram", landing_source: undefined });
 });
 
 it("handles zero, empty and very large weights, and a changed price", () => {

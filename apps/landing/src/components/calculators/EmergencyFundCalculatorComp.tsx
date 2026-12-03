@@ -3,6 +3,7 @@ import { ToggleGroup } from "@/components/ui/toggleGroup";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorNextSteps from "./CalculatorNextSteps";
+import ResultSignupLink from "./ResultSignupLink";
 import CalculatorResult from "./CalculatorResult";
 import {
   EXAMPLE_INPUTS,
@@ -190,6 +191,7 @@ function EmergencyFundCalculatorContent() {
           )}
         </div>
 
+        {result.status !== "noExpenses" && <ResultSignupLink topic="savings" />}
         <CalculatorNextSteps routeId="toolEmergencyFund" />
       </div>
     </CalculatorLayout>

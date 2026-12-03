@@ -80,11 +80,12 @@ describe("gold price tool page", () => {
 		}
 	})
 
-	it("renders the component and the guide from the tool detail page, with the net worth next step", () => {
+	it("renders the component and the guide from the tool detail page, with the net worth next step through signup", () => {
 		const page = readSource("../../components/pages/ToolDetailPage.astro")
 		expect(page).toContain('routeId === "toolGoldPrice" && <GoldPriceComp locale={locale} client:load />')
 		expect(page).toContain('routeId === "toolGoldPrice" && <GoldPriceGuide locale={locale} />')
-		expect(page).toMatch(/toolGoldPrice: \{[^}]*ctaHref: toLocalizedPath\("featureNetWorth", locale\)/)
+		expect(page).toMatch(/toolGoldPrice: \{[^}]*nextStepCta[^}]*\}/)
+		expect(page).not.toMatch(/toolGoldPrice: \{[^}]*ctaHref/)
 		const guide = readSource("../../components/calculators/GoldPriceGuide.astro")
 		for (const routeId of ["toolNetWorth", "toolInflation", "toolInvestmentReturn"]) {
 			expect(guide).toContain(`toLocalizedPath("${routeId}", locale)`)

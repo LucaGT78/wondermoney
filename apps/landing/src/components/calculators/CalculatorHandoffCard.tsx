@@ -8,6 +8,14 @@ import {
   type CalculatorHandoffPayload,
 } from "@/lib/calculatorHandoff";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
+import {
+  LANDING_SOURCE_PARAM,
+  LANDING_VISITOR_PARAM,
+  consentedSignupAttribution,
+  getLandingSource,
+} from "@/lib/landingSource";
+import { getPostHogVisitorId } from "@/lib/posthog";
+import { REFERRER_CLASS_PARAM } from "@/lib/referrerClass";
 import { useTranslations } from "@/lib/reactTranslations";
 
 interface CalculatorHandoffCardProps {
@@ -15,6 +23,30 @@ interface CalculatorHandoffCardProps {
   readonly goal?: CalculatorGoalHandoffPayload | null;
   /** Which action is primary when both budget and goal are available. Defaults to `"budget"`. */
   readonly primaryTarget?: "budget" | "goal";
+}
+
+/**
+ * The signup attribution fields the form sends beside its payload, filled as it is submitted while
+ * the visitor has analytics on, as a signup link would be (`landingSource.ts`). The app passes them
+ * to its signup page when the visitor is signed out.
+ */
+const ATTRIBUTION_FIELDS = [LANDING_SOURCE_PARAM, REFERRER_CLASS_PARAM, LANDING_VISITOR_PARAM] as const;
+
+function fillAttribution(form: HTMLFormElement): void {
+  const attribution = consentedSignupAttribution(document, { visitorId: getPostHogVisitorId });
+  const values: Record<(typeof ATTRIBUTION_FIELDS)[number], string | undefined> = {
+    [LANDING_SOURCE_PARAM]: attribution.landingSource,
+    [REFERRER_CLASS_PARAM]: attribution.referrerClass,
+    [LANDING_VISITOR_PARAM]: attribution.visitorId,
+  };
+  for (const name of ATTRIBUTION_FIELDS) {
+    const field = form.elements.namedItem(name);
+    if (field instanceof HTMLInputElement) {
+      field.value = values[name] ?? "";
+      // An empty field is left out of the request.
+      field.disabled = !field.value;
+    }
+  }
 }
 
 /**
@@ -33,9 +65,10 @@ export default function CalculatorHandoffCard({
 
   const actionUrl = appCalculatorHandoffUrl();
 
-  const handleSubmit = (payload: CalculatorHandoffPayload) => {
+  const handleSubmit = (form: HTMLFormElement, payload: CalculatorHandoffPayload) => {
+    fillAttribution(form);
     // Metadata only: never amounts, tax figures, or personal details.
-    pushGtmEvent(buildHandoffAnalyticsPayload(payload, getPageType()));
+    pushGtmEvent(buildHandoffAnalyticsPayload(payload, getPageType(), getLandingSource()));
   };
 
   const actions: Array<{
@@ -92,13 +125,16 @@ export default function CalculatorHandoffCard({
             key={payload.target}
             method="POST"
             action={actionUrl}
-            onSubmit={() => handleSubmit(payload)}
+            onSubmit={(event) => handleSubmit(event.currentTarget, payload)}
           >
             <input
               type="hidden"
               name="payload"
               value={serializeCalculatorHandoff(payload)}
             />
+            {ATTRIBUTION_FIELDS.map((name) => (
+              <input key={name} type="hidden" name={name} defaultValue="" disabled />
+            ))}
             <Button type="submit" variant={variant} size="sm">
               {label}
             </Button>

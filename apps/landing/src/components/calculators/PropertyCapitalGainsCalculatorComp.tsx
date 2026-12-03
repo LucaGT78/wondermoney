@@ -3,6 +3,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   CAPITAL_GAINS_EXAMPLE,
   CAPITAL_GAINS_LIMITS,
@@ -209,6 +210,7 @@ function PropertyCapitalGainsCalculator() {
                 <p className="text-xs text-muted-foreground">{t(k("checklist.note"))}</p>
               </div>
             )}
+            <ResultSignupLink />
           </>
         )}
         <p className="sr-only" aria-live="polite" aria-atomic="true">

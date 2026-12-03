@@ -520,6 +520,16 @@ self.__WM_TRANSLATIONS__.es = {
       "carryToGoal": "Llevar a un objetivo",
       "privacyNote": "Tus cifras se envían de forma privada al continuar y nunca aparecen en URLs ni en analítica."
     },
+    "resultSignup": {
+      "default": "Sigue esto en WonderMoney",
+      "budget": "Planifícalo en un presupuesto de WonderMoney",
+      "dividends": "Sigue tus dividendos en WonderMoney",
+      "electricity": "Sigue tus facturas de luz en WonderMoney",
+      "investments": "Sigue tus inversiones en WonderMoney",
+      "loans": "Sigue tus préstamos en WonderMoney",
+      "netWorth": "Sigue tu patrimonio en WonderMoney",
+      "savings": "Sigue tus ahorros en WonderMoney"
+    },
     "familyAllowance": {
       "title": "Calculadora del abono de familia",
       "shortName": "Abono de familia",

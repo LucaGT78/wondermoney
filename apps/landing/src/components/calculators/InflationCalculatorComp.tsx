@@ -3,6 +3,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   computeInflation,
   INFLATION_EXAMPLE,
@@ -116,6 +117,7 @@ function InflationCalculator() {
         aria-live="polite"
       >
         {result ? (
+          <>
           <CalculatorResult items={[
               { label: t(key("equivalent"), { year: input.to }), value: money(result.equivalent), highlight: true },
               { label: t(key("priceChange")), value: formatPercent(locale, result.priceChange, { decimals: 2, sign: "always" }) },
@@ -125,6 +127,8 @@ function InflationCalculator() {
                 { label: t(key("realChange")), value: moneyChange(result.realChange) },
               ] : []),
             ]} />
+          <ResultSignupLink topic="savings" />
+          </>
         ) : <p className="text-sm text-muted-foreground">{t(key("invalid"))}</p>}
       </div>
     </CalculatorLayout>

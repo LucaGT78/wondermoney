@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import { trackResultSignupClick } from "./ResultSignupLink";
 import { SelectField } from "@/components/ui/selectField";
 import { appSignupUrl } from "@/lib/appLinks";
 import { computeRecibosVerdes, RECIBOS_VERDES_EXAMPLE, RECIBOS_VERDES_SITUATIONS, type RecibosVerdesInput } from "@/lib/calculators/recibosVerdes";
@@ -82,7 +83,7 @@ function Calculator() {
       {result && <div className="space-y-2 border-t border-border pt-4">
         <h2 className="text-sm font-semibold">{text("nextStepHeadline")}</h2>
         <p className="text-sm text-muted-foreground">{text("nextStepDescription")}</p>
-        <a href={appSignupUrl(locale)} className="text-sm font-medium text-primary underline underline-offset-4">{text("nextStepCta")}</a>
+        <a href={appSignupUrl(locale)} onClick={trackResultSignupClick} className="text-sm font-medium text-primary underline underline-offset-4">{text("nextStepCta")}</a>
       </div>}
     </div>
   </CalculatorLayout>;

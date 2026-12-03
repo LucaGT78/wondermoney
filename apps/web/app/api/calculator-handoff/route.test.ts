@@ -10,7 +10,10 @@ import {
 
 import { DELETE, POST } from "./route";
 
-test("POST stores a validated budget handoff in an HttpOnly cookie and redirects to a clean URL with no amounts", async () => {
+// The browser of a signed-in person sends better-auth's session cookie.
+const SIGNED_IN = { cookie: "better-auth.session_token=t" } as const;
+
+test("POST stores a validated budget handoff in an HttpOnly cookie and redirects a signed-in person to a clean URL with no amounts", async () => {
   const payload = {
     currency: "EUR",
     items: [
@@ -30,7 +33,7 @@ test("POST stores a validated budget handoff in an HttpOnly cookie and redirects
   const body = new URLSearchParams({ payload: JSON.stringify(payload) });
   const request = new NextRequest("https://app.wonder.money/api/calculator-handoff", {
     body: body.toString(),
-    headers: { "content-type": "application/x-www-form-urlencoded" },
+    headers: { "content-type": "application/x-www-form-urlencoded", ...SIGNED_IN },
     method: "POST",
   });
 
@@ -74,7 +77,7 @@ test("POST redirects goal handoffs to /goals/from-calculator without amounts in 
 
   const request = new NextRequest("https://app.wonder.money/api/calculator-handoff", {
     body: new URLSearchParams({ payload: JSON.stringify(payload) }).toString(),
-    headers: { "content-type": "application/x-www-form-urlencoded" },
+    headers: { "content-type": "application/x-www-form-urlencoded", ...SIGNED_IN },
     method: "POST",
   });
 
@@ -84,6 +87,91 @@ test("POST redirects goal handoffs to /goals/from-calculator without amounts in 
   assert.equal(new URL(location).pathname, "/en/goals/from-calculator");
   assert.equal(new URL(location).search, "");
   assert.equal(location.includes("1500"), false);
+});
+
+const NET_SALARY_HANDOFF = {
+  currency: "EUR",
+  incomes: [
+    { amount: 1234.56, id: "net_salary", recurrency: "MONTHLY" },
+    { amount: 2200.02, id: "salary_allowances", recurrency: "ANNUALLY" },
+  ],
+  items: [],
+  locale: "pt",
+  source: "toolNetSalary",
+  target: "budget",
+  version: 1,
+};
+const VISITOR_ID = "01938a6e-7c1f-7a3b-9d2e-4f5a6b7c8d9e";
+
+function signedOutHandoff(fields: Record<string, string>) {
+  return new NextRequest("https://app.wonder.money/api/calculator-handoff", {
+    body: new URLSearchParams(fields).toString(),
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    method: "POST",
+  });
+}
+
+test("POST sends a signed-out visitor to signup with the review screen as next, the website's attribution and the handoff kept", async () => {
+  const response = await POST(
+    signedOutHandoff({
+      landing_source: "toolNetSalary",
+      landing_visitor: VISITOR_ID,
+      payload: JSON.stringify(NET_SALARY_HANDOFF),
+      referrer_class: "search",
+    }),
+  );
+
+  assert.equal(response.status, 303);
+  const location = new URL(response.headers.get("location") ?? "");
+  assert.equal(location.pathname, "/pt/auth/signup");
+  assert.equal(location.searchParams.get("next"), "/pt/budgets/from-calculator");
+  assert.equal(location.searchParams.get("landing_source"), "toolNetSalary");
+  assert.equal(location.searchParams.get("referrer_class"), "search");
+  assert.equal(location.searchParams.get("landing_visitor"), VISITOR_ID);
+  // The figures stay in the cookie.
+  assert.equal(location.toString().includes("1234"), false);
+  assert.equal(location.toString().includes("2200"), false);
+  const cookie = response.cookies.get(CALCULATOR_HANDOFF_COOKIE_NAME);
+  assert.deepEqual(decodeCalculatorHandoffCookie(cookie?.value), NET_SALARY_HANDOFF);
+});
+
+test("POST sends a signed-out visitor to signup for a goal, dropping attribution that is malformed or missing", async () => {
+  const goal = {
+    currency: "EUR",
+    goal: { presetKey: "savings_goal", targetAmount: 10000, targetMonths: 60 },
+    locale: "es",
+    source: "toolSavingsGoal",
+    target: "goal",
+    version: 1,
+  };
+  const response = await POST(
+    signedOutHandoff({
+      landing_source: "https://evil.example",
+      landing_visitor: "not-an-id",
+      payload: JSON.stringify(goal),
+      referrer_class: "newsletter",
+    }),
+  );
+
+  const location = new URL(response.headers.get("location") ?? "");
+  assert.equal(location.pathname, "/es/auth/signup");
+  assert.deepEqual([...location.searchParams.keys()], ["next"]);
+  assert.equal(location.searchParams.get("next"), "/es/goals/from-calculator");
+});
+
+test("POST ignores the website's attribution for a signed-in person", async () => {
+  const request = new NextRequest("https://app.wonder.money/api/calculator-handoff", {
+    body: new URLSearchParams({
+      landing_source: "toolNetSalary",
+      payload: JSON.stringify(NET_SALARY_HANDOFF),
+    }).toString(),
+    headers: { "content-type": "application/x-www-form-urlencoded", ...SIGNED_IN },
+    method: "POST",
+  });
+
+  const location = new URL((await POST(request)).headers.get("location") ?? "");
+  assert.equal(location.pathname, "/pt/budgets/from-calculator");
+  assert.equal(location.search, "");
 });
 
 test("POST rejects invalid JSON payloads with 400 and clears any handoff cookie", async () => {

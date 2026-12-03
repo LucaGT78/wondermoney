@@ -4,6 +4,7 @@ import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   YOUTH_GUARANTEE,
   YOUTH_MORTGAGE_EXAMPLE,
@@ -168,6 +169,7 @@ function YouthMortgageCalculator() {
               {result.loan === 0 && <p className="text-sm text-muted-foreground">{t(k("result.noLoan"))}</p>}
               <p className="text-xs text-muted-foreground">{t(k("result.exemptionNote"), values)}</p>
               <p className="text-xs text-muted-foreground">{t(k("result.bankNote"))}</p>
+              <ResultSignupLink topic="loans" />
               <CalculatorNextSteps routeId="toolYouthMortgage" />
             </>
           )}

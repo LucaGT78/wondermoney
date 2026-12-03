@@ -5,7 +5,9 @@ import { ReactTranslationsProvider } from "@/lib/reactTranslations";
 import {
   buildIrsAnnualHandoffs,
   buildMortgageBudgetHandoff,
+  buildNetSalaryBudgetHandoff,
 } from "@/lib/calculatorHandoff";
+import { createConsentDecision, writeConsentDecision } from "@/lib/consent";
 
 const pushGtmEvent = vi.fn();
 vi.mock("@/lib/gtm", () => ({
@@ -13,12 +15,34 @@ vi.mock("@/lib/gtm", () => ({
   getPageType: () => "tools/mortgage-calculator",
 }));
 
+const VISITOR_ID = "01938a6e-7c1f-7a3b-9d2e-4f5a6b7c8d9e";
+const posthog = vi.hoisted(() => ({ visitorId: undefined as string | undefined }));
+vi.mock("@/lib/posthog", () => ({ getPostHogVisitorId: () => posthog.visitorId }));
+
 const { default: CalculatorHandoffCard } = await import("./CalculatorHandoffCard");
+
+const allowAnalytics = (analytics: boolean) =>
+  writeConsentDecision(window.localStorage, createConsentDecision({ analytics, ads: false }));
 
 afterEach(() => {
   cleanup();
   pushGtmEvent.mockClear();
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+  delete document.body.dataset.landingSource;
+  posthog.visitorId = undefined;
 });
+
+/** The fields the form would send, as the browser builds them on submit. */
+function submittedFields(form: HTMLFormElement): Record<string, string> {
+  form.addEventListener("submit", (event) => event.preventDefault());
+  fireEvent.submit(form);
+  return Object.fromEntries(
+    [...form.querySelectorAll<HTMLInputElement>("input")]
+      .filter((input) => !input.disabled && input.name !== "payload")
+      .map((input) => [input.name, input.value]),
+  );
+}
 
 describe("CalculatorHandoffCard", () => {
   it("submits via POST with amounts only in the hidden form field, never in the URL or analytics", () => {
@@ -85,5 +109,47 @@ describe("CalculatorHandoffCard", () => {
 
     expect(screen.getByRole("button", { name: "Levar para o orçamento" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Levar para um objetivo" })).toBeTruthy();
+  });
+
+  it("sends the page's signup attribution with the handoff while analytics is on", () => {
+    allowAnalytics(true);
+    document.body.dataset.landingSource = "toolNetSalary";
+    posthog.visitorId = VISITOR_ID;
+    const budget = buildNetSalaryBudgetHandoff("pt", { monthly: { netCents: 123456 }, allowancePayment: null });
+
+    const { container } = render(
+      <ReactTranslationsProvider locale="pt">
+        <CalculatorHandoffCard budget={budget} />
+      </ReactTranslationsProvider>,
+    );
+    const fields = submittedFields(container.querySelector("form")!);
+
+    expect(fields).toEqual({
+      landing_source: "toolNetSalary",
+      referrer_class: "direct",
+      landing_visitor: VISITOR_ID,
+    });
+    expect(pushGtmEvent).toHaveBeenCalledExactlyOnceWith({
+      event: "calculator_handoff_started",
+      tool: "net_salary",
+      target: "budget",
+      page_type: "tools/mortgage-calculator",
+      landing_source: "toolNetSalary",
+    });
+  });
+
+  it("sends no attribution while analytics is off", () => {
+    allowAnalytics(false);
+    document.body.dataset.landingSource = "toolNetSalary";
+    posthog.visitorId = VISITOR_ID;
+    const budget = buildNetSalaryBudgetHandoff("pt", { monthly: { netCents: 123456 }, allowancePayment: null });
+
+    const { container } = render(
+      <ReactTranslationsProvider locale="pt">
+        <CalculatorHandoffCard budget={budget} />
+      </ReactTranslationsProvider>,
+    );
+
+    expect(submittedFields(container.querySelector("form")!)).toEqual({});
   });
 });

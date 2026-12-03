@@ -3,6 +3,7 @@ import { Plus, X } from "lucide-react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import { Co2Fields, EngineSizeField } from "./VehicleFields";
 import {
   computeVehicleTaxes,
@@ -272,6 +273,7 @@ function VehicleTaxCalculator() {
             )}
           </>
         )}
+        {summary && <ResultSignupLink />}
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           {summary ? `${t(k(multiple ? "result.annualTaxAll" : "result.annualTax"))}: ${money(summary.annualTax)}` : ""}
         </p>

@@ -99,13 +99,13 @@ describe("broker fees tool page", () => {
 		}
 	})
 
-	it("offers the portfolio next step and addresses the pt reader as tu", () => {
+	it("offers the portfolio next step through signup and addresses the pt reader as tu", () => {
 		expect(readLocale("src/locales", "en").tools.brokerFees.nextStepHeadline).toBe(
 			"Keep investments from different brokers in one overview",
 		)
 		const page = readSource("../../components/pages/ToolDetailPage.astro")
 		expect(page).toContain('t("tools.brokerFees.nextStepHeadline")')
-		expect(page).toContain('toLocalizedPath("featurePortfolio", locale)')
+		expect(page).not.toMatch(/toolBrokerFees: \{[^}]*ctaHref/)
 		const pt = JSON.stringify(readLocale("src/locales", "pt").tools.brokerFees)
 		expect(pt).not.toMatch(/(?<!\p{L})(?:você|seu|sua|seus|suas)(?!\p{L})/iu)
 	})

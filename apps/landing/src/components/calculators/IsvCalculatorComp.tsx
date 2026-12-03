@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import ResultSignupLink from "./ResultSignupLink";
 import { Co2Fields, EngineSizeField } from "./VehicleFields";
 import { CheckboxField } from "@/components/ui/checkbox";
 import { DateField } from "@/components/ui/dateField";
@@ -236,6 +237,7 @@ function IsvCalculator() {
           ? <IsvResultView result={calculation.result} input={input} text={text} locale={locale} />
           : <p className="text-sm text-muted-foreground">{text("errors.summary")}</p>}
       </div>
+      {calculation.ok && <ResultSignupLink className="mt-5" />}
     </div>
   </CalculatorLayout>;
 }

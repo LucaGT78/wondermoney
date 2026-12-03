@@ -19,6 +19,7 @@ export const CALCULATOR_HANDOFF_MAX_AGE_SECONDS = 30 * 60;
 export const CALCULATOR_HANDOFF_MAX_PAYLOAD_BYTES = 4096;
 export const CALCULATOR_HANDOFF_VERSION = 1 as const;
 const MAX_HANDOFF_AMOUNT = 999_999_999;
+const MAX_HANDOFF_TARGET_MONTHS = 1200;
 
 export const CALCULATOR_HANDOFF_TOOLS = [
   "toolMortgage",
@@ -26,6 +27,10 @@ export const CALCULATOR_HANDOFF_TOOLS = [
   "toolRentUpdate",
   "toolPropertyTax",
   "toolIrsAnnual",
+  "toolNetSalary",
+  "toolChristmasAllowance",
+  "toolHolidayAllowance",
+  "toolSavingsGoal",
 ] as const;
 
 export type CalculatorHandoffToolId = (typeof CALCULATOR_HANDOFF_TOOLS)[number];
@@ -61,11 +66,26 @@ export const CALCULATOR_HANDOFF_ITEM_KEYS = [
 export type CalculatorHandoffItemKey =
   (typeof CALCULATOR_HANDOFF_ITEM_KEYS)[number];
 
+/**
+ * Incomes a budget handoff proposes. A budget's incomes are set when it is created, so a handoff
+ * with incomes is always saved as a new budget.
+ */
+export const CALCULATOR_HANDOFF_INCOME_KEYS = [
+  "net_salary",
+  "salary_allowances",
+] as const;
+
+export type CalculatorHandoffIncomeKey =
+  (typeof CALCULATOR_HANDOFF_INCOME_KEYS)[number];
+
 export const CALCULATOR_HANDOFF_GOAL_PRESETS = [
   "home_purchase_cash",
   "property_tax",
   "irs_payable",
   "irs_refund",
+  "christmas_allowance",
+  "holiday_allowance",
+  "savings_goal",
 ] as const;
 
 export type CalculatorHandoffGoalPresetKey =
@@ -94,14 +114,26 @@ export const calculatorBudgetHandoffItemSchema = z.object({
   recurrency: z.enum(CALCULATOR_HANDOFF_RECURRENCIES),
 });
 
-export const calculatorBudgetHandoffSchema = z.object({
-  version: z.literal(CALCULATOR_HANDOFF_VERSION),
-  source: z.enum(CALCULATOR_HANDOFF_TOOLS),
-  locale: z.enum(CALCULATOR_HANDOFF_LOCALES),
-  target: z.literal("budget"),
-  currency: currencySchema,
-  items: z.array(calculatorBudgetHandoffItemSchema).min(1).max(10),
+export const calculatorBudgetHandoffIncomeSchema = z.object({
+  id: z.enum(CALCULATOR_HANDOFF_INCOME_KEYS),
+  amount: positiveAmountSchema,
+  recurrency: z.enum(CALCULATOR_HANDOFF_RECURRENCIES),
 });
+
+export const calculatorBudgetHandoffSchema = z
+  .object({
+    version: z.literal(CALCULATOR_HANDOFF_VERSION),
+    source: z.enum(CALCULATOR_HANDOFF_TOOLS),
+    locale: z.enum(CALCULATOR_HANDOFF_LOCALES),
+    target: z.literal("budget"),
+    currency: currencySchema,
+    items: z.array(calculatorBudgetHandoffItemSchema).max(10),
+    incomes: z.array(calculatorBudgetHandoffIncomeSchema).max(4).optional(),
+  })
+  .refine(
+    (payload) => payload.items.length + (payload.incomes?.length ?? 0) > 0,
+    { message: "A budget handoff proposes at least one item or income" },
+  );
 
 export const calculatorGoalHandoffSchema = z.object({
   version: z.literal(CALCULATOR_HANDOFF_VERSION),
@@ -113,6 +145,8 @@ export const calculatorGoalHandoffSchema = z.object({
     presetKey: z.enum(CALCULATOR_HANDOFF_GOAL_PRESETS),
     targetAmount: positiveAmountSchema,
     monthlyContributionTarget: positiveAmountSchema.optional(),
+    /** Months from the day the goal is saved to its target date. */
+    targetMonths: z.number().int().min(1).max(MAX_HANDOFF_TARGET_MONTHS).optional(),
   }),
 });
 
@@ -123,6 +157,9 @@ export const calculatorHandoffSchema = z.discriminatedUnion("target", [
 
 export type CalculatorBudgetHandoffItem = z.infer<
   typeof calculatorBudgetHandoffItemSchema
+>;
+export type CalculatorBudgetHandoffIncome = z.infer<
+  typeof calculatorBudgetHandoffIncomeSchema
 >;
 export type CalculatorBudgetHandoffPayload = z.infer<
   typeof calculatorBudgetHandoffSchema

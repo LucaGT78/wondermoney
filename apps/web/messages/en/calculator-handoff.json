@@ -8,6 +8,9 @@
     "targetBudgetLabel": "Budget to update",
     "createNewBudgetOption": "Create a new budget",
     "noExistingBudgetHint": "You do not have a budget yet. Saving will create a new household budget with the selected categories.",
+    "incomesNewBudgetHint": "Saving creates a new budget with these incomes. You can add its spending categories afterwards.",
+    "visibilityFixed": "You choose this once.",
+    "currencyMismatch": "The calculator's figures are in {handoffCurrency}, and this budget is in {budgetCurrency}. Check the amounts before saving.",
     "categoryLabel": "Category",
     "categoryPlaceholder": "Choose a category",
     "amountLabel": "Amount",
@@ -18,11 +21,13 @@
     "addsCategory": "Adds this category to the selected budget",
     "selectedSummary": "{count, plural, =0 {No items selected} one {1 item selected} other {# items selected}}",
     "monthlyTotal": "Monthly impact: {amount}",
+    "monthlyIncomeTotal": "Monthly income: {amount}",
     "selectAtLeastOne": "Select at least one item to save, or discard this proposal.",
     "amountInvalid": "Enter a positive amount.",
     "categoryRequired": "Choose a category for this item.",
     "duplicateCategory": "Each selected item must use a different category.",
     "saveBudgetItems": "Save selected items",
+    "saveBudgetWithIncome": "Create budget",
     "saveGoal": "Save goal",
     "discard": "Discard",
     "budgetSaved": "Budget updated with the selected calculator items.",
@@ -35,7 +40,11 @@
       "toolPurchaseTaxes": "Home purchase cash calculator",
       "toolRentUpdate": "Rent update calculator",
       "toolPropertyTax": "Property tax (IMI) calculator",
-      "toolIrsAnnual": "Annual IRS calculator"
+      "toolIrsAnnual": "Annual IRS calculator",
+      "toolNetSalary": "Net salary calculator",
+      "toolChristmasAllowance": "Christmas allowance calculator",
+      "toolHolidayAllowance": "Holiday allowance calculator",
+      "toolSavingsGoal": "Savings goal calculator"
     },
     "items": {
       "mortgage_payment": "Monthly mortgage payment",
@@ -47,11 +56,18 @@
       "irs_health": "Monthly health expenses (from IRS)",
       "irs_education": "Monthly education expenses (from IRS)"
     },
+    "incomes": {
+      "net_salary": "Net salary",
+      "salary_allowances": "Holiday and Christmas allowances"
+    },
     "goalPresets": {
       "home_purchase_cash": "Home purchase cash",
       "property_tax": "Annual property tax (IMI)",
       "irs_payable": "Annual IRS settlement",
-      "irs_refund": "IRS refund savings"
+      "irs_refund": "IRS refund savings",
+      "christmas_allowance": "Christmas allowance savings",
+      "holiday_allowance": "Holiday allowance savings",
+      "savings_goal": "Savings goal"
     }
   }
 }

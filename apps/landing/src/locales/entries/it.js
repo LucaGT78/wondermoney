@@ -520,6 +520,16 @@ self.__WM_TRANSLATIONS__.it = {
       "carryToGoal": "Porta in un obiettivo",
       "privacyNote": "Le tue cifre vengono inviate in modo privato quando continui e non compaiono mai negli URL né nelle analisi."
     },
+    "resultSignup": {
+      "default": "Segui tutto in WonderMoney",
+      "budget": "Pianificalo in un budget WonderMoney",
+      "dividends": "Segui i tuoi dividendi in WonderMoney",
+      "electricity": "Segui le tue bollette della luce in WonderMoney",
+      "investments": "Segui i tuoi investimenti in WonderMoney",
+      "loans": "Segui i tuoi prestiti in WonderMoney",
+      "netWorth": "Segui il tuo patrimonio in WonderMoney",
+      "savings": "Segui i tuoi risparmi in WonderMoney"
+    },
     "familyAllowance": {
       "title": "Calcolatore dell'assegno familiare",
       "shortName": "Assegno familiare",

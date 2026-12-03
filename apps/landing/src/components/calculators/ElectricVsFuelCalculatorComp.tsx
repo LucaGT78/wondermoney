@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import ResultSignupLink from "./ResultSignupLink";
 import { Disclosure } from "@/components/ui/disclosure";
 import {
   COMPARISON_LIMITS, ELECTRIC_VS_FUEL_EXAMPLE, computeElectricVsFuel,
@@ -137,6 +138,7 @@ function ElectricVsFuelCalculator() {
           </table>
           <p className="border-t border-border pt-4 font-medium">{summary}</p>
           <p className="text-sm text-muted-foreground">{t(k("cashNote"))}</p>
+          <ResultSignupLink topic="budget" />
         </>}
         <p className="sr-only" aria-live="polite" aria-atomic="true">{summary}</p>
       </div>
