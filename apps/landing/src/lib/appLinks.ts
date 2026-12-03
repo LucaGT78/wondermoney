@@ -31,6 +31,11 @@ export function appSignupUrl(locale: Lang): string {
   return appUrl(locale, SIGNUP_PATH);
 }
 
+/** Family budgets on the hosted app; signed-out visitors authenticate there. */
+export function appBudgetUrl(locale: Lang): string {
+  return appUrl(locale, "/budgets");
+}
+
 /** Existing portfolio sales, where the local tax-review file is downloaded. */
 export function appPortfolioUrl(locale: Lang): string {
   return appUrl(locale, "/portfolio");
