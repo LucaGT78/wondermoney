@@ -915,9 +915,6 @@
       "Attachment": {
         "type": "object",
         "properties": {
-          "attachmentId": {
-            "type": "integer"
-          },
           "contentType": {
             "type": "string"
           },
@@ -927,16 +924,24 @@
           "fileName": {
             "type": "string"
           },
-          "size": {
+          "sizeBytes": {
             "type": "integer"
+          },
+          "transactionAttachmentKey": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string",
+            "description": "A short-lived link to view the file."
           }
         },
         "required": [
-          "attachmentId",
           "contentType",
           "createdAt",
           "fileName",
-          "size"
+          "sizeBytes",
+          "transactionAttachmentKey",
+          "url"
         ],
         "additionalProperties": {}
       },
@@ -952,6 +957,28 @@
         },
         "required": [
           "attachments"
+        ],
+        "additionalProperties": {}
+      },
+      "AvailableToAssign": {
+        "type": "object",
+        "properties": {
+          "availableToAssign": {
+            "type": "number",
+            "description": "The household’s open account balances less the money its goals hold, in the reader’s currency; never below 0."
+          },
+          "isComplete": {
+            "type": "boolean"
+          },
+          "unconvertedAccounts": {
+            "type": "integer",
+            "description": "Accounts left out because no rate converts them into the reader’s currency."
+          }
+        },
+        "required": [
+          "availableToAssign",
+          "isComplete",
+          "unconvertedAccounts"
         ],
         "additionalProperties": {}
       },
@@ -1286,33 +1313,40 @@
       "Category": {
         "type": "object",
         "properties": {
+          "bgColor": {
+            "type": "string"
+          },
           "categoryKey": {
             "type": "integer"
           },
-          "color": {
+          "countsAsSpending": {
+            "type": "boolean",
+            "description": "The household’s value: whether money out in this category counts as spending."
+          },
+          "icon": {
             "type": [
               "string",
               "null"
             ]
           },
-          "isIncome": {
+          "isSystemCategory": {
             "type": "boolean"
           },
           "name": {
             "type": "string"
           },
-          "parentCategoryKey": {
-            "type": [
-              "number",
-              "null"
-            ]
+          "textColor": {
+            "type": "string"
           }
         },
         "required": [
+          "bgColor",
           "categoryKey",
-          "color",
+          "countsAsSpending",
+          "icon",
+          "isSystemCategory",
           "name",
-          "parentCategoryKey"
+          "textColor"
         ],
         "additionalProperties": {}
       },
@@ -1322,7 +1356,7 @@
           "categories": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Category"
+              "$ref": "#/components/schemas/CategoryWithChildren"
             }
           }
         },
@@ -1331,17 +1365,150 @@
         ],
         "additionalProperties": {}
       },
-      "CategoryResponse": {
+      "CategorySpending": {
         "type": "object",
         "properties": {
-          "category": {
-            "$ref": "#/components/schemas/Category"
+          "categorySpending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategorySpendingEntry"
+            },
+            "description": "Largest first, at most `limit`."
+          },
+          "completeness": {
+            "$ref": "#/components/schemas/ReportCompleteness"
           }
         },
         "required": [
-          "category"
+          "categorySpending",
+          "completeness"
         ],
         "additionalProperties": {}
+      },
+      "CategorySpendingChild": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "Money out, positive, in `currency`."
+          },
+          "bgColor": {
+            "type": "string"
+          },
+          "categoryKey": {
+            "type": "integer",
+            "description": "-1 for uncategorized spending."
+          },
+          "currency": {
+            "type": "string",
+            "description": "The reader’s currency code."
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isSystemCategory": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "numTransactions": {
+            "type": "integer"
+          },
+          "textColor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "bgColor",
+          "categoryKey",
+          "isSystemCategory",
+          "name",
+          "numTransactions",
+          "textColor"
+        ],
+        "additionalProperties": {}
+      },
+      "CategorySpendingEntry": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "Money out, positive, in `currency`."
+          },
+          "bgColor": {
+            "type": "string"
+          },
+          "categoryKey": {
+            "type": "integer",
+            "description": "-1 for uncategorized spending."
+          },
+          "currency": {
+            "type": "string",
+            "description": "The reader’s currency code."
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isSystemCategory": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "numTransactions": {
+            "type": "integer"
+          },
+          "textColor": {
+            "type": "string"
+          },
+          "childCategories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategorySpendingChild"
+            }
+          }
+        },
+        "required": [
+          "amount",
+          "bgColor",
+          "categoryKey",
+          "isSystemCategory",
+          "name",
+          "numTransactions",
+          "textColor",
+          "childCategories"
+        ],
+        "additionalProperties": {}
+      },
+      "CategoryWithChildren": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Category"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "childCategory": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Category"
+                }
+              }
+            },
+            "required": [
+              "childCategory"
+            ],
+            "additionalProperties": {}
+          }
+        ]
       },
       "ClosedPosition": {
         "type": "object",
@@ -1519,7 +1686,7 @@
           "categories": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Category"
+              "$ref": "#/components/schemas/ConfigCategory"
             }
           },
           "currencies": {
@@ -1560,6 +1727,83 @@
           "financialInstitutions",
           "financialTransactionTypes",
           "transactionTypes"
+        ],
+        "additionalProperties": {}
+      },
+      "ConfigCategory": {
+        "type": "object",
+        "properties": {
+          "bgColor": {
+            "type": "string"
+          },
+          "categoryKey": {
+            "type": "integer"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isSystemCategory": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "textColor": {
+            "type": "string"
+          },
+          "childCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConfigChildCategory"
+            }
+          }
+        },
+        "required": [
+          "bgColor",
+          "categoryKey",
+          "icon",
+          "isSystemCategory",
+          "name",
+          "textColor",
+          "childCategory"
+        ],
+        "additionalProperties": {}
+      },
+      "ConfigChildCategory": {
+        "type": "object",
+        "properties": {
+          "bgColor": {
+            "type": "string"
+          },
+          "categoryKey": {
+            "type": "integer"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isSystemCategory": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "textColor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bgColor",
+          "categoryKey",
+          "icon",
+          "isSystemCategory",
+          "name",
+          "textColor"
         ],
         "additionalProperties": {}
       },
@@ -1974,6 +2218,112 @@
           "overrides"
         ],
         "additionalProperties": {}
+      },
+      "DebtStrategy": {
+        "type": "object",
+        "properties": {
+          "avalanche": {
+            "$ref": "#/components/schemas/DebtStrategyResult"
+          },
+          "debts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "annualInterestRateBps": {
+                  "type": "integer"
+                },
+                "balance": {
+                  "type": "number"
+                },
+                "id": {
+                  "type": "integer",
+                  "description": "The goal’s key."
+                },
+                "minimumPayment": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "annualInterestRateBps",
+                "balance",
+                "id",
+                "minimumPayment",
+                "name"
+              ]
+            },
+            "description": "The active debt goals with a balance and a minimum payment; both results are null without any."
+          },
+          "extraBudget": {
+            "type": "number",
+            "description": "The debt goals’ extra payments, added up and shared between them."
+          },
+          "snowball": {
+            "$ref": "#/components/schemas/DebtStrategyResult"
+          }
+        },
+        "required": [
+          "avalanche",
+          "debts",
+          "extraBudget",
+          "snowball"
+        ],
+        "additionalProperties": {}
+      },
+      "DebtStrategyResult": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "months": {
+            "type": "integer"
+          },
+          "order": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Goal keys, in the order the strategy pays them off."
+          },
+          "perDebt": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "months": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "totalInterest": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "months",
+                "totalInterest"
+              ]
+            }
+          },
+          "totalInterest": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "months",
+          "order",
+          "perDebt",
+          "totalInterest"
+        ]
       },
       "DividendIncome": {
         "type": "object",
@@ -2524,47 +2874,253 @@
       "Goal": {
         "type": "object",
         "properties": {
-          "accounts": {
+          "accountLinks": {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": {}
-            }
+              "properties": {
+                "accountKey": {
+                  "type": "object",
+                  "properties": {
+                    "accountKey": {
+                      "type": "integer"
+                    },
+                    "accountName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "accountKey",
+                    "accountName"
+                  ]
+                },
+                "goalAccountLinkKey": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "accountKey",
+                "goalAccountLinkKey"
+              ]
+            },
+            "description": "The accounts linked to the goal, for display: a link reserves no balance."
           },
-          "currentAmount": {
+          "annualInterestRateBps": {
             "type": [
               "number",
               "null"
+            ],
+            "description": "A debt’s annual interest rate in basis points (19.99% is 1999)."
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "currentBalance": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "A debt’s outstanding balance, as the person last entered it."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
             ]
+          },
+          "extraPayment": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "A debt’s extra monthly payment on top of the minimum."
           },
           "goalKey": {
             "type": "integer"
           },
-          "name": {
-            "type": "string"
+          "loanKey": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The loan a debt goal follows, if any."
           },
-          "status": {
-            "type": "string"
-          },
-          "targetAmount": {
+          "minimumPayment": {
             "type": [
               "number",
               "null"
             ]
+          },
+          "monthlyContributionTarget": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer",
+            "description": "0 (low) to 2 (high)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived",
+              "completed",
+              "paused"
+            ]
+          },
+          "targetAmount": {
+            "type": "number",
+            "description": "For a debt, the balance to pay off."
           },
           "targetDate": {
             "type": [
               "string",
               "null"
             ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "debt_paydown",
+              "save_up"
+            ]
           }
         },
         "required": [
-          "currentAmount",
+          "accountLinks",
+          "annualInterestRateBps",
+          "currencyCode",
+          "currentBalance",
+          "description",
+          "extraPayment",
           "goalKey",
+          "loanKey",
+          "minimumPayment",
+          "monthlyContributionTarget",
           "name",
+          "priority",
+          "status",
           "targetAmount",
-          "targetDate"
+          "targetDate",
+          "type"
+        ],
+        "additionalProperties": {}
+      },
+      "GoalAccountLinkRecord": {
+        "type": "object",
+        "properties": {
+          "accountKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "accountKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "accountKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `accountKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "deletedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "goalAccountLinkKey": {
+            "type": "integer"
+          },
+          "goalKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "goalKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "goalKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `goalKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "tenantKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tenantKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "tenantKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `tenantKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountKey",
+          "createdAt",
+          "goalAccountLinkKey",
+          "goalKey",
+          "tenantKey",
+          "updatedAt"
         ],
         "additionalProperties": {}
       },
@@ -2572,8 +3128,7 @@
         "type": "object",
         "properties": {
           "link": {
-            "type": "object",
-            "additionalProperties": {}
+            "$ref": "#/components/schemas/GoalAccountLinkRecord"
           }
         },
         "required": [
@@ -2584,16 +3139,504 @@
       "GoalActivity": {
         "type": "object",
         "properties": {
-          "activity": {
+          "activities": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": {}
-            }
+              "$ref": "#/components/schemas/GoalActivityEntry"
+            },
+            "description": "Newest first."
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
           }
         },
         "required": [
-          "activity"
+          "activities",
+          "limit",
+          "offset",
+          "total"
+        ],
+        "additionalProperties": {}
+      },
+      "GoalActivityEntry": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Positive; null for an entry that moves no money."
+          },
+          "appuserKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "appuserKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "appuserKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `appuserKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "categoryKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "categoryKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "categoryKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The referenced row's `categoryKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "createdByAppuserKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "appuserKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "appuserKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The referenced row's `appuserKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "currencyKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "currencyKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "currencyKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The referenced row's `currencyKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "deletedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "destinationKey": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "destinationType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "goalActivityKey": {
+            "type": "integer"
+          },
+          "goalKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "goalKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "goalKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `goalKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string"
+          },
+          "sourceKey": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sourceType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tenantKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tenantKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "tenantKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `tenantKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "transactionExpired": {
+            "type": "boolean",
+            "description": "On a `spent_from_goal` entry: the transaction has since expired (the bank retracted it) while the goal still pays for it."
+          },
+          "transactionKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "transactionKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "transactionKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The referenced row's `transactionKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "archived",
+              "assigned",
+              "completed",
+              "goal_created",
+              "goal_updated",
+              "manual_adjustment",
+              "moved_in",
+              "moved_out",
+              "paused",
+              "resumed",
+              "spent_from_goal",
+              "transaction_funding_reversed"
+            ]
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "appuserKey",
+          "categoryKey",
+          "createdAt",
+          "createdByAppuserKey",
+          "currencyKey",
+          "deletedAt",
+          "destinationKey",
+          "destinationType",
+          "goalActivityKey",
+          "goalKey",
+          "note",
+          "occurredAt",
+          "sourceKey",
+          "sourceType",
+          "tenantKey",
+          "transactionExpired",
+          "transactionKey",
+          "type",
+          "updatedAt"
+        ],
+        "additionalProperties": {}
+      },
+      "GoalDetail": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/Goal"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/GoalSummary"
+          }
+        },
+        "required": [
+          "goal",
+          "summary"
+        ],
+        "additionalProperties": {}
+      },
+      "GoalFundingRecord": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "currencyKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "currencyKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "currencyKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `currencyKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "deletedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fundingType": {
+            "type": "string",
+            "enum": [
+              "funded_expense"
+            ]
+          },
+          "goalKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "goalKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "goalKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `goalKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "goalTransactionFundingKey": {
+            "type": "integer"
+          },
+          "reversedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tenantKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tenantKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "tenantKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `tenantKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "transactionKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "transactionKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "transactionKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `transactionKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "createdAt",
+          "currencyKey",
+          "fundingType",
+          "goalKey",
+          "goalTransactionFundingKey",
+          "tenantKey",
+          "transactionKey",
+          "updatedAt"
         ],
         "additionalProperties": {}
       },
@@ -2601,8 +3644,7 @@
         "type": "object",
         "properties": {
           "funding": {
-            "type": "object",
-            "additionalProperties": {}
+            "$ref": "#/components/schemas/GoalFundingRecord"
           }
         },
         "required": [
@@ -2616,7 +3658,7 @@
           "goals": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Goal"
+              "$ref": "#/components/schemas/GoalWithSummary"
             }
           }
         },
@@ -2625,17 +3667,412 @@
         ],
         "additionalProperties": {}
       },
-      "GoalResponse": {
+      "GoalMoneyMoved": {
         "type": "object",
         "properties": {
           "goal": {
-            "$ref": "#/components/schemas/Goal"
+            "$ref": "#/components/schemas/GoalRecord"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/GoalSummary"
+          }
+        },
+        "required": [
+          "goal",
+          "summary"
+        ],
+        "additionalProperties": {}
+      },
+      "GoalRecord": {
+        "type": "object",
+        "properties": {
+          "accountLinks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "annualInterestRateBps": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "appuserKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "appuserKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "appuserKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `appuserKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "currencyKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "currencyKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "currencyKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `currencyKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "currentBalance": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "deletedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "extraPayment": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "goalKey": {
+            "type": "integer"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loanKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "loanKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "loanKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The referenced row's `loanKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "minimumPayment": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "monthlyContributionTarget": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived",
+              "completed",
+              "paused"
+            ]
+          },
+          "targetAmount": {
+            "type": "number"
+          },
+          "targetDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tenantKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tenantKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "tenantKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `tenantKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "transactionFundings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "debt_paydown",
+              "save_up"
+            ]
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "appuserKey",
+          "createdAt",
+          "currencyKey",
+          "goalKey",
+          "name",
+          "priority",
+          "status",
+          "targetAmount",
+          "tenantKey",
+          "type",
+          "updatedAt"
+        ],
+        "additionalProperties": {}
+      },
+      "GoalRecordResponse": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/GoalRecord"
           }
         },
         "required": [
           "goal"
         ],
         "additionalProperties": {}
+      },
+      "GoalSummary": {
+        "type": "object",
+        "properties": {
+          "assignedThisMonth": {
+            "type": "number"
+          },
+          "availableAmount": {
+            "type": "number",
+            "description": "The money the goal holds now."
+          },
+          "debtProjection": {
+            "type": "object",
+            "properties": {
+              "currentBalance": {
+                "type": "number"
+              },
+              "monthlyPayment": {
+                "type": "number"
+              },
+              "months": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Months to pay it off; null when the payment never does."
+              },
+              "originalBalance": {
+                "type": "number"
+              },
+              "paidOffAmount": {
+                "type": "number"
+              },
+              "payoffDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "paysOff": {
+                "type": "boolean"
+              },
+              "progressPercentage": {
+                "type": "number"
+              },
+              "totalInterest": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "currentBalance",
+              "monthlyPayment",
+              "months",
+              "originalBalance",
+              "paidOffAmount",
+              "payoffDate",
+              "paysOff",
+              "progressPercentage",
+              "totalInterest"
+            ],
+            "description": "A debt goal’s payoff projection; absent for a savings goal."
+          },
+          "fundedHistorically": {
+            "type": "number"
+          },
+          "monthlyShortfall": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "progressPercentage": {
+            "type": "number"
+          },
+          "remainingToTarget": {
+            "type": "number"
+          },
+          "requiredMonthlyContribution": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The monthly target, else what reaching the target by its date takes; null with neither."
+          },
+          "spentAmount": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "behind",
+              "funded",
+              "on_track",
+              "paused"
+            ]
+          }
+        },
+        "required": [
+          "assignedThisMonth",
+          "availableAmount",
+          "fundedHistorically",
+          "monthlyShortfall",
+          "progressPercentage",
+          "remainingToTarget",
+          "requiredMonthlyContribution",
+          "spentAmount",
+          "status"
+        ],
+        "additionalProperties": {}
+      },
+      "GoalWithSummary": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Goal"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "summary": {
+                "$ref": "#/components/schemas/GoalSummary"
+              }
+            },
+            "required": [
+              "summary"
+            ],
+            "additionalProperties": {}
+          }
+        ]
       },
       "GroupBalances": {
         "type": "object",
@@ -3958,13 +5395,133 @@
         ],
         "additionalProperties": {}
       },
+      "LoanRepaymentCandidate": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "The payment, positive."
+          },
+          "candidateScore": {
+            "type": "number"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "HIGH",
+              "LOW",
+              "MEDIUM"
+            ]
+          },
+          "outstandingPrincipal": {
+            "type": "number"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "suggestedAllocation": {
+            "type": "object",
+            "properties": {
+              "feeAmount": {
+                "type": "number"
+              },
+              "interestAmount": {
+                "type": "number"
+              },
+              "needsReview": {
+                "type": "boolean"
+              },
+              "negativeAmortization": {
+                "type": "boolean"
+              },
+              "principalAmount": {
+                "type": "number"
+              },
+              "totalPaymentAmount": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "feeAmount",
+              "interestAmount",
+              "needsReview",
+              "negativeAmortization",
+              "principalAmount",
+              "totalPaymentAmount"
+            ]
+          },
+          "transaction": {
+            "type": "object",
+            "properties": {
+              "accountName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "currencyCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "merchantName": {
+                "type": "string",
+                "description": "Absent without a merchant."
+              },
+              "settlementAmount": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "transactionDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "transactionKey": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "accountName",
+              "currencyCode",
+              "description",
+              "settlementAmount",
+              "transactionDate",
+              "transactionKey"
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "candidateScore",
+          "confidence",
+          "outstandingPrincipal",
+          "reasons",
+          "suggestedAllocation",
+          "transaction"
+        ],
+        "additionalProperties": {}
+      },
       "LoanRepaymentCandidateList": {
         "type": "object",
         "properties": {
           "candidates": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Transaction"
+              "$ref": "#/components/schemas/LoanRepaymentCandidate"
             }
           }
         },
@@ -5028,6 +6585,104 @@
         ],
         "additionalProperties": {}
       },
+      "RecentTransaction": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Signed, in `currencyCode`; the person’s edit when there is one."
+          },
+          "category": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "bgColor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "icon": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "textColor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "bgColor",
+              "icon",
+              "textColor"
+            ],
+            "description": "The category’s icon and colours; null when uncategorized, absent on an opening-balance row."
+          },
+          "currencyCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The merchant, else the cleaned description."
+          },
+          "entryType": {
+            "type": "string",
+            "enum": [
+              "persisted_transaction",
+              "synthetic_initial_balance"
+            ],
+            "description": "`synthetic_initial_balance` is the one row of a manual account with no transaction yet, carrying its balance."
+          },
+          "occurredAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transfer": {
+            "type": "boolean",
+            "description": "One side of a transfer between two accounts; absent on an opening-balance row."
+          }
+        },
+        "required": [
+          "amount",
+          "currencyCode",
+          "displayName",
+          "entryType",
+          "occurredAt"
+        ],
+        "additionalProperties": {}
+      },
+      "RecentTransactionList": {
+        "type": "object",
+        "properties": {
+          "transactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecentTransaction"
+            }
+          }
+        },
+        "required": [
+          "transactions"
+        ],
+        "additionalProperties": {}
+      },
       "RecurringInstallment": {
         "type": "object",
         "properties": {
@@ -5288,6 +6943,32 @@
         ],
         "additionalProperties": {}
       },
+      "ReportCompleteness": {
+        "type": "object",
+        "properties": {
+          "currencyCode": {
+            "type": "string"
+          },
+          "isComplete": {
+            "type": "boolean"
+          },
+          "unconvertedCurrencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unconvertedTransactions": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currencyCode",
+          "isComplete",
+          "unconvertedTransactions"
+        ],
+        "additionalProperties": {}
+      },
       "Rule": {
         "type": "object",
         "properties": {
@@ -5545,6 +7226,49 @@
         ],
         "additionalProperties": {}
       },
+      "SavedCategory": {
+        "type": "object",
+        "properties": {
+          "bgColor": {
+            "type": "string"
+          },
+          "categoryKey": {
+            "type": "integer"
+          },
+          "countsAsSpending": {
+            "type": "boolean"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Absent when a category is created without one."
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bgColor",
+          "categoryKey",
+          "countsAsSpending",
+          "name"
+        ],
+        "additionalProperties": {}
+      },
+      "SavedCategoryResponse": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/SavedCategory"
+          }
+        },
+        "required": [
+          "category"
+        ],
+        "additionalProperties": {}
+      },
       "SettlementSuggestion": {
         "allOf": [
           {
@@ -5666,9 +7390,146 @@
         ],
         "additionalProperties": {}
       },
+      "SplitLineCategory": {
+        "type": "object",
+        "properties": {
+          "bgColor": {
+            "type": "string"
+          },
+          "categoryKey": {
+            "type": "integer"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isSystemCategory": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentCategory": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "categoryKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "categoryKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The parent category, null for a top-level one. Only its `categoryKey` is stable: the whole category row comes along when the server had it loaded."
+          },
+          "textColor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bgColor",
+          "categoryKey",
+          "icon",
+          "isSystemCategory",
+          "name",
+          "parentCategory",
+          "textColor"
+        ],
+        "additionalProperties": {}
+      },
+      "SplitTransaction": {
+        "type": "object",
+        "properties": {
+          "appuserSettlementAmount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "appuserTransactionCategories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SplitLineCategory"
+            },
+            "description": "The largest line’s category, as a list of at most one."
+          },
+          "fxStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "exact",
+              "missing",
+              "provisional",
+              null
+            ]
+          },
+          "reviewed": {
+            "type": "boolean"
+          },
+          "settlementAmount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The amount the lines add up to: the person’s edit when there is one."
+          },
+          "splits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionSplit"
+            }
+          },
+          "transactionKey": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "appuserSettlementAmount",
+          "appuserTransactionCategories",
+          "fxStatus",
+          "reviewed",
+          "settlementAmount",
+          "splits",
+          "transactionKey"
+        ],
+        "additionalProperties": {}
+      },
+      "SplitTransactionResponse": {
+        "type": "object",
+        "properties": {
+          "transaction": {
+            "$ref": "#/components/schemas/SplitTransaction"
+          }
+        },
+        "required": [
+          "transaction"
+        ],
+        "additionalProperties": {}
+      },
       "Tag": {
         "type": "object",
         "properties": {
+          "color": {
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -5677,6 +7538,7 @@
           }
         },
         "required": [
+          "color",
           "name",
           "tagKey"
         ],
@@ -5781,60 +7643,61 @@
         "type": "object",
         "properties": {
           "accountKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "object",
+            "type": "object",
+            "properties": {
+              "accountFinancialInstitutionKey": {
+                "type": [
+                  "object",
+                  "null"
+                ],
                 "properties": {
-                  "accountKey": {
-                    "type": "integer"
+                  "logoUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
-                  "accountKey"
-                ]
-              }
-            ]
-          },
-          "amount": {
-            "type": "number"
-          },
-          "attribution": {
-            "type": "object",
-            "properties": {
-              "appuserKey": {
-                "type": [
-                  "number",
-                  "null"
+                  "logoUrl"
                 ],
-                "description": "The member the money is attributed to; null for Shared (a joint account, or someone no longer in the household)."
+                "description": "The bank’s logo; absent for an account with no bank, null on an opening-balance row."
               },
-              "displayName": {
+              "accountKey": {
+                "type": "integer"
+              },
+              "accountName": {
                 "type": [
                   "string",
                   "null"
                 ]
               },
-              "overridden": {
-                "type": "boolean",
-                "description": "True when the transaction sets its own attribution (\"Spent by\"); false when it follows its account."
+              "currencyKey": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code"
+                ]
               }
             },
             "required": [
-              "appuserKey",
-              "displayName",
-              "overridden"
+              "accountKey",
+              "accountName",
+              "currencyKey"
             ]
           },
-          "categoryKey": {
+          "appuserCurrencyBalance": {
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "description": "The running balance after this row, in its owner’s currency."
           },
-          "currencyKey": {
+          "appuserCurrencyKey": {
             "type": "object",
             "properties": {
               "code": {
@@ -5843,13 +7706,104 @@
             },
             "required": [
               "code"
+            ],
+            "description": "The owner’s currency."
+          },
+          "appuserSettlementAmount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The amount in its owner’s currency; null when no rate converted it."
+          },
+          "appuserTransactionCategories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionCategory"
+            },
+            "description": "The category, as a list of at most one. A split row carries its largest line’s; show `splits` instead."
+          },
+          "attachmentCount": {
+            "type": "integer"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/TransactionAttribution"
+          },
+          "balance": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The running balance after this row, in the account’s currency."
+          },
+          "bankSynced": {
+            "type": "boolean",
+            "description": "The bank sent it, so it cannot be deleted."
+          },
+          "categorizationConfidence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "high",
+              "low",
+              "medium",
+              "none",
+              null
             ]
+          },
+          "categorizationReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dateEditable": {
+            "type": "boolean"
           },
           "description": {
             "type": [
               "string",
               "null"
             ]
+          },
+          "descriptionDirty": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The description as the bank sent it."
+          },
+          "editedSettlementAmount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The person’s edit of the amount, null when unedited."
+          },
+          "fxRateDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For a `provisional` conversion, the day (`YYYY-MM-DD`) of the old rate it used; null otherwise."
+          },
+          "fxStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "exact",
+              "missing",
+              "provisional",
+              null
+            ],
+            "description": "How `appuserSettlementAmount` was converted: `missing` has no converted amount (show the original), `provisional` used an old rate. Null for a legacy row."
+          },
+          "hidden": {
+            "type": "boolean"
           },
           "installment": {
             "type": [
@@ -5871,19 +7825,91 @@
               "installmentCount",
               "installmentNumber",
               "installmentPlanKey"
-            ],
-            "additionalProperties": {}
-          },
-          "notes": {
-            "type": [
-              "string",
-              "null"
             ]
           },
-          "settlementAmount": {
+          "loanRepayment": {
+            "type": "object",
+            "properties": {
+              "feeAmount": {
+                "type": "number"
+              },
+              "interestAmount": {
+                "type": "number"
+              },
+              "loanKey": {
+                "type": "integer"
+              },
+              "loanKeys": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "loanName": {
+                "type": "string"
+              },
+              "principalAmount": {
+                "type": "number"
+              },
+              "spendingAmount": {
+                "type": "number",
+                "description": "Interest plus fees: the part that counts as spending."
+              }
+            },
+            "required": [
+              "feeAmount",
+              "interestAmount",
+              "loanKey",
+              "loanKeys",
+              "loanName",
+              "principalAmount",
+              "spendingAmount"
+            ],
+            "description": "How the payment splits between the loans it repays; absent when it repays none."
+          },
+          "recurringSeries": {
             "type": [
-              "number",
+              "object",
               "null"
+            ],
+            "properties": {
+              "amountType": {
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "variable"
+                ]
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "recurringSeriesKey": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "candidate",
+                  "confirmed",
+                  "dismissed",
+                  "ended",
+                  "paused"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "bill",
+                  "subscription"
+                ]
+              }
+            },
+            "required": [
+              "amountType",
+              "displayName",
+              "recurringSeriesKey",
+              "status",
+              "type"
             ]
           },
           "reimbursements": {
@@ -5892,14 +7918,33 @@
               "$ref": "#/components/schemas/ReimbursementLink"
             }
           },
+          "reviewed": {
+            "type": "boolean"
+          },
+          "settlementAmount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Signed, in the settlement currency; the person’s edit when there is one."
+          },
+          "settlementCurrencyKey": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
           "splits": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TransactionSplit"
-            }
-          },
-          "status": {
-            "type": "string"
+            },
+            "description": "The lines of a split transaction; empty when it is not split."
           },
           "tags": {
             "type": "array",
@@ -5908,45 +7953,280 @@
             }
           },
           "transactionDate": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "transactionKey": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Negative on an opening-balance row: the account’s key, negated."
           },
           "transactionMerchantKey": {
-            "$ref": "#/components/schemas/TransactionMerchant"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionMerchant"
+              },
+              {
+                "description": "The merchant; absent without one."
+              }
+            ]
           },
-          "transactionType": {
-            "type": "string"
+          "transactionTypeKey": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "description": "The transaction type; absent on an opening-balance row."
           },
           "transferDestination": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "additionalProperties": {}
+            "$ref": "#/components/schemas/TransferDestination"
           }
         },
         "required": [
-          "amount",
-          "categoryKey",
+          "accountKey",
+          "appuserCurrencyBalance",
+          "appuserSettlementAmount",
+          "appuserTransactionCategories",
+          "attachmentCount",
+          "attribution",
+          "balance",
+          "bankSynced",
+          "dateEditable",
           "description",
-          "notes",
+          "descriptionDirty",
+          "fxRateDate",
+          "fxStatus",
+          "hidden",
+          "installment",
+          "recurringSeries",
+          "reimbursements",
+          "reviewed",
           "settlementAmount",
+          "splits",
+          "tags",
           "transactionDate",
-          "transactionKey"
+          "transactionKey",
+          "transferDestination"
+        ],
+        "additionalProperties": {}
+      },
+      "TransactionAttribution": {
+        "type": "object",
+        "properties": {
+          "appuserKey": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The member the money is attributed to; null for Shared (a joint account, or someone no longer in the household)."
+          },
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "overridden": {
+            "type": "boolean",
+            "description": "True when the transaction sets its own attribution (\"Spent by\"); false when it follows its account."
+          }
+        },
+        "required": [
+          "appuserKey",
+          "displayName",
+          "overridden"
+        ]
+      },
+      "TransactionCategory": {
+        "type": "object",
+        "properties": {
+          "bgColor": {
+            "type": "string"
+          },
+          "categoryKey": {
+            "type": "integer"
+          },
+          "countsAsSpending": {
+            "type": "boolean",
+            "description": "The household’s value, the parent’s included."
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isSystemCategory": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentCategory": {
+            "type": "integer",
+            "description": "The parent category’s key; absent for a top-level category."
+          },
+          "textColor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bgColor",
+          "categoryKey",
+          "countsAsSpending",
+          "icon",
+          "isSystemCategory",
+          "name",
+          "textColor"
+        ],
+        "additionalProperties": {}
+      },
+      "TransactionCategoryAssignment": {
+        "type": "object",
+        "properties": {
+          "appuserKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "appuserKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "appuserKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `appuserKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "appuserTransactionCategoryKey": {
+            "type": "integer"
+          },
+          "categoryKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "categoryKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "categoryKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `categoryKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "deletedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "transactionKey": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "transactionKey": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "transactionKey"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            ],
+            "description": "The referenced row's `transactionKey`, or the row itself when the server had loaded it; only its key is stable."
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "appuserKey",
+          "appuserTransactionCategoryKey",
+          "categoryKey",
+          "createdAt",
+          "deletedAt",
+          "source",
+          "transactionKey",
+          "updatedAt"
         ],
         "additionalProperties": {}
       },
       "TransactionHistoryEntry": {
         "type": "object",
         "properties": {
+          "actorAppuserKey": {
+            "type": "object",
+            "properties": {
+              "appuserKey": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "appuserKey"
+            ],
+            "description": "The member who made the change; absent for a system change."
+          },
           "actorType": {
             "type": "string"
           },
           "changes": {
-            "type": "object",
-            "additionalProperties": {}
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {},
+            "description": "Each changed field as `{ from, to }`."
           },
           "createdAt": {
             "type": "string"
@@ -5954,8 +8234,30 @@
           "eventType": {
             "type": "string"
           },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "ruleKey": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "ruleKey"
+              ]
+            },
+            "description": "The rules that made the change, when a rule did and still exists by that key."
+          },
           "source": {
             "type": "string"
+          },
+          "transactionAuditLogKey": {
+            "type": "integer"
           }
         },
         "required": [
@@ -5963,7 +8265,8 @@
           "changes",
           "createdAt",
           "eventType",
-          "source"
+          "source",
+          "transactionAuditLogKey"
         ],
         "additionalProperties": {}
       },
@@ -5979,21 +8282,6 @@
         },
         "required": [
           "history"
-        ],
-        "additionalProperties": {}
-      },
-      "TransactionList": {
-        "type": "object",
-        "properties": {
-          "transactions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Transaction"
-            }
-          }
-        },
-        "required": [
-          "transactions"
         ],
         "additionalProperties": {}
       },
@@ -6059,11 +8347,18 @@
         "type": "object",
         "properties": {
           "completeness": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "additionalProperties": {}
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportCompleteness"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "The first page’s; null on later pages."
+              }
+            ]
           },
           "hasMore": {
             "type": "boolean"
@@ -6165,18 +8460,6 @@
         ],
         "additionalProperties": {}
       },
-      "TransactionResponse": {
-        "type": "object",
-        "properties": {
-          "transaction": {
-            "$ref": "#/components/schemas/Transaction"
-          }
-        },
-        "required": [
-          "transaction"
-        ],
-        "additionalProperties": {}
-      },
       "TransactionReviewSummary": {
         "type": "object",
         "properties": {
@@ -6205,12 +8488,27 @@
         "type": "object",
         "properties": {
           "amount": {
-            "type": "number"
+            "type": "number",
+            "description": "Signed, in the transaction’s settlement currency."
           },
-          "categoryKey": {
+          "appuserAmount": {
             "type": [
               "number",
               "null"
+            ],
+            "description": "The line’s share of the transaction’s amount in its owner’s currency; null when that has none."
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SplitLineCategory"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
             ]
           },
           "expenseGroupMember": {
@@ -6240,28 +8538,34 @@
             ],
             "description": "The person whose share this line is, for a transaction shared in an expense group."
           },
-          "description": {
+          "notes": {
             "type": [
               "string",
               "null"
             ]
           },
-          "splitKey": {
+          "position": {
+            "type": "integer"
+          },
+          "transactionSplitKey": {
             "type": "integer"
           }
         },
         "required": [
           "amount",
-          "categoryKey",
-          "description",
-          "splitKey"
+          "appuserAmount",
+          "category",
+          "expenseGroupMember",
+          "notes",
+          "position",
+          "transactionSplitKey"
         ],
         "additionalProperties": {}
       },
       "TransactionType": {
         "type": "object",
         "properties": {
-          "description": {
+          "name": {
             "type": "string"
           },
           "transactionTypeKey": {
@@ -6269,7 +8573,7 @@
           }
         },
         "required": [
-          "description",
+          "name",
           "transactionTypeKey"
         ]
       },
@@ -6295,12 +8599,193 @@
             "$ref": "#/components/schemas/RuleSuggestion"
           },
           "transaction": {
-            "$ref": "#/components/schemas/Transaction"
+            "$ref": "#/components/schemas/UpdatedTransaction"
           }
         },
         "required": [
           "ruleSuggestion",
           "transaction"
+        ],
+        "additionalProperties": {}
+      },
+      "TransferDestination": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "key": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "account",
+              "portfolio",
+              "goal"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "type"
+        ],
+        "description": "Where an outgoing transfer went, when the person said so; null otherwise."
+      },
+      "UpdatedTransaction": {
+        "type": "object",
+        "properties": {
+          "accountKey": {
+            "type": "object",
+            "properties": {
+              "accountKey": {
+                "type": "integer"
+              },
+              "accountName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "accountKey",
+              "accountName"
+            ]
+          },
+          "appuserCurrencyBalance": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "appuserCurrencyKey": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "appuserSettlementAmount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "appuserTransactionCategories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionCategoryAssignment"
+            },
+            "description": "The stored category assignment, at most one. Only `categoryKey`’s key is stable: read the category from `GET /v1/category`."
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/TransactionAttribution"
+          },
+          "balance": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "descriptionDirty": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewed": {
+            "type": "boolean"
+          },
+          "settlementAmount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "settlementCurrencyKey": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "statementDateOverride": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transactionDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transactionKey": {
+            "type": "integer"
+          },
+          "transactionMerchantKey": {
+            "$ref": "#/components/schemas/TransactionMerchant"
+          },
+          "transactionTypeKey": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "transferDestination": {
+            "$ref": "#/components/schemas/TransferDestination"
+          }
+        },
+        "required": [
+          "appuserCurrencyBalance",
+          "appuserSettlementAmount",
+          "appuserTransactionCategories",
+          "attribution",
+          "balance",
+          "description",
+          "descriptionDirty",
+          "hidden",
+          "notes",
+          "reviewed",
+          "settlementAmount",
+          "statementDateOverride",
+          "transactionDate",
+          "transactionKey",
+          "transferDestination"
         ],
         "additionalProperties": {}
       },
@@ -8374,28 +10859,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "categorySpending": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "additionalProperties": {}
-                      }
-                    },
-                    "completeness": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "additionalProperties": {}
-                    }
-                  },
-                  "required": [
-                    "categorySpending",
-                    "completeness"
-                  ],
-                  "additionalProperties": {}
+                  "$ref": "#/components/schemas/CategorySpending"
                 }
               }
             }
@@ -9221,7 +11685,7 @@
     },
     "/v1/account/transaction/{transactionId}/splits": {
       "put": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers the transaction’s amounts, category and lines, not a full list row: read that from `GET /v1/account/transaction`.",
         "security": [
           {
             "bearerAuth": []
@@ -9310,7 +11774,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TransactionResponse"
+                  "$ref": "#/components/schemas/SplitTransactionResponse"
                 }
               }
             }
@@ -9901,7 +12365,7 @@
     },
     "/v1/account/{accountId}/recent-transactions": {
       "get": {
-        "description": "**Required scope:** any of `read`, `write`.",
+        "description": "**Required scope:** any of `read`, `write`.\n\nAt most the five newest rows of an account the caller owns, without keys: what an account summary shows. A manual account with no transaction yet answers one opening-balance row. Read full rows from `GET /v1/account/{accountId}/transaction`.",
         "security": [
           {
             "bearerAuth": []
@@ -9939,7 +12403,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TransactionList"
+                  "$ref": "#/components/schemas/RecentTransactionList"
                 }
               }
             }
@@ -12781,7 +15245,7 @@
     },
     "/v1/category": {
       "get": {
-        "description": "**Required scope:** any of `read`, `write`.",
+        "description": "**Required scope:** any of `read`, `write`.\n\nThe top-level categories, built-in and the household’s own, each with its children.",
         "security": [
           {
             "bearerAuth": []
@@ -12849,7 +15313,7 @@
         }
       },
       "post": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers the new category’s key, name, colour, icon and \"counts as spending\". Read it whole from `GET /v1/category`.",
         "security": [
           {
             "bearerAuth": []
@@ -12899,7 +15363,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CategoryResponse"
+                  "$ref": "#/components/schemas/SavedCategoryResponse"
                 }
               }
             }
@@ -13011,7 +15475,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CategoryResponse"
+                  "$ref": "#/components/schemas/SavedCategoryResponse"
                 }
               }
             }
@@ -14830,7 +17294,7 @@
         }
       },
       "post": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers the stored goal row (`GoalRecord`), not the goal `GET /v1/goals/{goalKey}` answers. Read the goal from there.",
         "security": [
           {
             "bearerAuth": []
@@ -14990,7 +17454,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoalResponse"
+                  "$ref": "#/components/schemas/GoalRecordResponse"
                 }
               }
             }
@@ -15060,16 +17524,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "availableToAssign": {
-                      "type": "number"
-                    }
-                  },
-                  "required": [
-                    "availableToAssign"
-                  ],
-                  "additionalProperties": {}
+                  "$ref": "#/components/schemas/AvailableToAssign"
                 }
               }
             }
@@ -15139,17 +17594,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "strategy": {
-                      "type": "object",
-                      "additionalProperties": {}
-                    }
-                  },
-                  "required": [
-                    "strategy"
-                  ],
-                  "additionalProperties": {}
+                  "$ref": "#/components/schemas/DebtStrategy"
                 }
               }
             }
@@ -15237,7 +17682,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoalResponse"
+                  "$ref": "#/components/schemas/GoalDetail"
                 }
               }
             }
@@ -15285,7 +17730,7 @@
         }
       },
       "patch": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers the stored goal row (`GoalRecord`), not the goal `GET /v1/goals/{goalKey}` answers. Read the goal from there.",
         "security": [
           {
             "bearerAuth": []
@@ -15460,7 +17905,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoalResponse"
+                  "$ref": "#/components/schemas/GoalRecordResponse"
                 }
               }
             }
@@ -15745,7 +18190,7 @@
     },
     "/v1/goals/{goalKey}/assign": {
       "post": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers the stored goal row (`GoalRecord`) with the goal’s new summary. Read the goal from `GET /v1/goals/{goalKey}`.",
         "security": [
           {
             "bearerAuth": []
@@ -15809,7 +18254,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoalResponse"
+                  "$ref": "#/components/schemas/GoalMoneyMoved"
                 }
               }
             }
@@ -15984,7 +18429,7 @@
     },
     "/v1/goals/{goalKey}/move-out": {
       "post": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers the stored goal row (`GoalRecord`) with the goal’s new summary. Read the goal from `GET /v1/goals/{goalKey}`.",
         "security": [
           {
             "bearerAuth": []
@@ -16048,7 +18493,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoalResponse"
+                  "$ref": "#/components/schemas/GoalMoneyMoved"
                 }
               }
             }
@@ -16098,7 +18543,7 @@
     },
     "/v1/goals/{goalKey}/restore": {
       "post": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nAnswers the stored goal row (`GoalRecord`), not the goal `GET /v1/goals/{goalKey}` answers. Read the goal from there.",
         "security": [
           {
             "bearerAuth": []
@@ -16135,7 +18580,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoalResponse"
+                  "$ref": "#/components/schemas/GoalRecordResponse"
                 }
               }
             }
