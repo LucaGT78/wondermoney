@@ -261,7 +261,9 @@ test("a browser without WebAuthn lists passkeys but cannot add one", async () =>
 });
 
 /** What the API answers to the registration, and the code each attempt was sent with. */
-function answerAddWith(...results: { code?: string; status?: number }[]) {
+function answerAddWith(
+  ...results: { code?: string; family?: string; status?: number }[]
+) {
   const sent: (null | string)[] = [];
   let attempt = 0;
   authClient.passkey.addPasskey.mockImplementation(() => {
@@ -274,6 +276,7 @@ function answerAddWith(...results: { code?: string; status?: number }[]) {
             data: null,
             error: {
               code: result.code,
+              family: result.family,
               message: "refused",
               status: result.status ?? 403,
             },
@@ -367,7 +370,11 @@ test("too many wrong codes are reported as such", async () => {
   session.twoFactorEnabled = true;
   renderPanel([]);
   await screen.findByText(enCommon["passkeys-empty"]);
-  answerAddWith({ code: "RATE_LIMITED", status: 429 });
+  answerAddWith({
+    code: "RATE_LIMITED",
+    family: "sensitiveTotpFailure",
+    status: 429,
+  });
 
   await userEvent.click(
     screen.getByRole("button", { name: enCommon["passkeys-add"] }),
@@ -385,5 +392,19 @@ test("too many wrong codes are reported as such", async () => {
       toast.error.mock.calls[0]![0],
       enCommon["passkeys-error-too-many-codes"],
     ),
+  );
+});
+
+test("any other 429 gets the general too-many-requests message", async () => {
+  renderPanel([]);
+  await screen.findByText(enCommon["passkeys-empty"]);
+  answerAddWith({ code: "RATE_LIMITED", family: "authRead", status: 429 });
+
+  await userEvent.click(
+    screen.getByRole("button", { name: enCommon["passkeys-add"] }),
+  );
+
+  await waitFor(() =>
+    assert.equal(toast.error.mock.calls[0]![0], enCommon["rate-limited-title"]),
   );
 });
