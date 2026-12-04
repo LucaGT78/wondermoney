@@ -7,32 +7,10 @@ import type { AxiosInstance } from "axios";
 
 import api from "../api";
 
+/** An account a bank connection brought in. */
 export interface Account {
   accountKey: number;
-  createdAt: string; // date
-  updatedAt: string; // date
-  deletedAt: string | null;
-  tenantKey: number;
-  accountOwnerAppuserKey: number;
-  accountExclusion?: any;
-  accountNumber: string;
-  balance: string;
-  closed: boolean;
-  currencyDenominatedBalance: number | null;
-  excluded: boolean;
-  favored: boolean;
-  flags?: any;
-  holderName: string;
-  accountId: string;
-  identifiers?: any;
-  ownership?: any;
   accountName: string;
-  refreshedAt: string; // date
-  accountFinancialInstitutionKey: number;
-  accountTypeKey: number | null;
-  accountCredentialsKey: number | null;
-  currencyKey: number;
-  nordigenRequisitionKey: number;
 }
 
 // Fields common to both requisition shapes. `expiresAt` is the one
@@ -43,7 +21,6 @@ export interface Account {
 interface RequisitionBase {
   createdAt: string; // date
   updatedAt: string; // date
-  deletedAt?: string | null;
   status: string;
   accounts: Account[];
   expiresAt?: string; // date
@@ -54,8 +31,6 @@ export interface GoCardlessRequisition extends RequisitionBase {
   provider: "GoCardless";
   nordigenRequisitionKey: number;
   requisitionId: string;
-  appuserKey: number;
-  internalReference: string;
 }
 
 export interface EnableBankingInstitution {
@@ -79,7 +54,6 @@ export type EnableBankingConsentStatus =
 export interface EnableBankingRequisition extends RequisitionBase {
   provider: "EnableBanking";
   enableBankingConnectionKey: number;
-  state: string;
   aspspName: string;
   aspspCountry: string;
   status: "created" | "authorized" | "linked" | "error" | "expired";

@@ -41,7 +41,8 @@ const mocked = vi.hoisted(() => ({
 vi.mock('@service/account/account-access', async (importOriginal) => (await import('@app/__tests__/__helpers__/account-access-double')).allAccountsWritable(await importOriginal()));
 vi.mock('@validators/parser', () => ({ zParse: mocked.zParse }));
 vi.mock('@app/app', () => ({ DI: { em: { getReference: vi.fn(), getRepository: vi.fn(() => mocked.appuserTenantRepo) } } }));
-vi.mock('@service/goal/goal.service', () => ({
+vi.mock('@service/goal/goal.service', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   GoalService: vi.fn(function GoalService() {
     return mocked.goalService;
   }),
@@ -60,6 +61,7 @@ describe('goal controller scenarios', () => {
     mocked.zParse.mockResolvedValueOnce({ body: { currencyId: 3, name: 'Trip', targetAmount: 1000 } });
     mocked.appuserTenantRepo.getAppuserTenantByAppuser.mockResolvedValueOnce({ tenantKey: { tenantKey: 22 } });
     mocked.goalService.createGoal.mockResolvedValueOnce({ goalKey: 1 });
+    mocked.goalService.getGoal.mockResolvedValueOnce({ goal: { goalKey: 1, name: 'Trip' }, summary: {} });
     const res = mockRes();
     res.status = vi.fn().mockReturnValue(res);
     await createGoal({ user: { appuserKey: 11, currencyKey: { currencyKey: 3 } } } as Parameters<typeof createGoal>[0], res);
@@ -70,7 +72,9 @@ describe('goal controller scenarios', () => {
     // unbound-method rule flags. The mock is a test double; lint suppresses it via a narrow allowlist.
     // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(res.status).toHaveBeenCalledWith(201);
-    expect(res.json).toHaveBeenCalledWith({ goal: { goalKey: 1 } });
+    // The goal as the detail route reads it, not the stored row.
+    expect(mocked.goalService.getGoal).toHaveBeenCalledWith({ appuserKey: 11, goalKey: 1, tenantKey: 22 });
+    expect(res.json).toHaveBeenCalledWith({ goal: { goalKey: 1, name: 'Trip' } });
   });
 
   it('passes priority through on create and update', async () => {
@@ -80,6 +84,7 @@ describe('goal controller scenarios', () => {
     mocked.appuserTenantRepo.getAppuserTenantByAppuser.mockResolvedValue({ tenantKey: { tenantKey: 22 } });
     mocked.goalService.createGoal.mockResolvedValueOnce({ goalKey: 1 });
     mocked.goalService.updateGoal.mockResolvedValueOnce({ goalKey: 7 });
+    mocked.goalService.getGoal.mockResolvedValue({ goal: { goalKey: 7 }, summary: {} });
 
     const createRes = mockRes();
     createRes.status = vi.fn().mockReturnValue(createRes);
@@ -126,16 +131,21 @@ describe('goal controller scenarios', () => {
     mocked.goalService.archiveGoal.mockResolvedValueOnce({ goalKey: 7 });
     mocked.goalService.assignMoneyToGoal.mockResolvedValueOnce({ assigned: true });
     mocked.goalService.moveMoneyOutOfGoal.mockResolvedValueOnce({ moved: true });
-    mocked.goalService.fundTransactionFromGoal.mockResolvedValueOnce({ fundingKey: 44 });
-    mocked.goalService.undoTransactionFunding.mockResolvedValueOnce({ fundingKey: 44 });
+    const funding = { amount: 8, createdAt: new Date(0), currencyKey: { code: 'EUR' }, goalKey: { goalKey: 7 }, goalTransactionFundingKey: 44, transactionKey: { transactionKey: 99 } };
+    mocked.goalService.fundTransactionFromGoal.mockResolvedValueOnce(funding);
+    mocked.goalService.undoTransactionFunding.mockResolvedValueOnce({ ...funding, reversedAt: new Date(1) });
+    mocked.goalService.getGoal.mockResolvedValue({ goal: { goalKey: 7 }, summary: { availableAmount: 5 } });
 
     mocked.appuserTenantRepo.getAppuserTenantByAppuser.mockResolvedValue({ tenantKey: { tenantKey: 22 } });
     await updateGoal({ user: { appuserKey: 11, currencyKey: { currencyKey: 2 } } } as Parameters<typeof updateGoal>[0], mockRes({ json: vi.fn() }));
     await archiveGoal({ user: { appuserKey: 11, currencyKey: { currencyKey: 2 } } } as Parameters<typeof archiveGoal>[0], mockRes({ json: vi.fn() }));
-    await assignGoalMoney({ user: { appuserKey: 11, currencyKey: { currencyKey: 55 } } } as Parameters<typeof assignGoalMoney>[0], mockRes({ json: vi.fn() }));
+    const assignRes = mockRes({ json: vi.fn() });
+    await assignGoalMoney({ user: { appuserKey: 11, currencyKey: { currencyKey: 55 } } } as Parameters<typeof assignGoalMoney>[0], assignRes);
     await moveGoalMoneyOut({ user: { appuserKey: 11, currencyKey: { currencyKey: 55 } } } as Parameters<typeof moveGoalMoneyOut>[0], mockRes({ json: vi.fn() }));
-    await fundGoalTransaction({ user: { appuserKey: 11, currencyKey: { currencyKey: 55 } } } as Parameters<typeof fundGoalTransaction>[0], mockRes({ json: vi.fn() }));
-    await undoGoalTransactionFunding({ user: { appuserKey: 11, currencyKey: { currencyKey: 55 } } } as Parameters<typeof undoGoalTransactionFunding>[0], mockRes({ json: vi.fn() }));
+    const fundRes = mockRes({ json: vi.fn() });
+    const undoRes = mockRes({ json: vi.fn() });
+    await fundGoalTransaction({ user: { appuserKey: 11, currencyKey: { currencyKey: 55 } } } as Parameters<typeof fundGoalTransaction>[0], fundRes);
+    await undoGoalTransactionFunding({ user: { appuserKey: 11, currencyKey: { currencyKey: 55 } } } as Parameters<typeof undoGoalTransactionFunding>[0], undoRes);
 
     expect(mocked.zParse).toHaveBeenNthCalledWith(1, updateGoalRequestSchema, expect.anything());
     expect(mocked.zParse).toHaveBeenNthCalledWith(2, goalParamsRequestSchema, expect.anything());
@@ -148,11 +158,16 @@ describe('goal controller scenarios', () => {
     expect(mocked.goalService.moveMoneyOutOfGoal).toHaveBeenCalledWith(expect.objectContaining({ amount: 5, currencyKey: 55, goalKey: 7 }));
     expect(mocked.goalService.fundTransactionFromGoal).toHaveBeenCalledWith(expect.objectContaining({ amount: 8, goalKey: 7, transactionKey: 99 }));
     expect(mocked.goalService.undoTransactionFunding).toHaveBeenCalledWith(expect.objectContaining({ goalKey: 7, goalTransactionFundingKey: 44 }));
+    expect(assignRes.json).toHaveBeenCalledWith({ goal: { goalKey: 7 }, summary: { availableAmount: 5 } });
+    const fundingDto = { amount: 8, createdAt: new Date(0), currencyCode: 'EUR', goalKey: 7, goalTransactionFundingKey: 44, transactionKey: 99 };
+    expect(fundRes.json).toHaveBeenCalledWith({ funding: { ...fundingDto, reversedAt: null } });
+    expect(undoRes.json).toHaveBeenCalledWith({ funding: { ...fundingDto, reversedAt: new Date(1) } });
   });
 
   it('restores an archived goal through the service', async () => {
     mocked.zParse.mockResolvedValueOnce({ params: { goalKey: 7 } });
     mocked.goalService.restoreGoal.mockResolvedValueOnce({ goalKey: 7, status: 'active' });
+    mocked.goalService.getGoal.mockResolvedValueOnce({ goal: { goalKey: 7, status: 'active' }, summary: {} });
 
     mocked.appuserTenantRepo.getAppuserTenantByAppuser.mockResolvedValue({ tenantKey: { tenantKey: 22 } });
     const res = mockRes({ json: vi.fn() });
@@ -165,7 +180,7 @@ describe('goal controller scenarios', () => {
 
   it('links and unlinks goal accounts through the service', async () => {
     mocked.zParse.mockResolvedValueOnce({ body: { accountKey: 9 }, params: { goalKey: 1 } }).mockResolvedValueOnce({ params: { accountKey: 9, goalKey: 1 } });
-    mocked.goalService.linkGoalAccount.mockResolvedValueOnce({ goalAccountLinkKey: 1 });
+    mocked.goalService.linkGoalAccount.mockResolvedValueOnce({ accountKey: { accountKey: 9, accountName: 'Savings' }, goalAccountLinkKey: 1, goalKey: { goalKey: 1 } });
     mocked.goalService.unlinkGoalAccount.mockResolvedValueOnce(undefined);
 
     mocked.appuserTenantRepo.getAppuserTenantByAppuser.mockResolvedValue({ tenantKey: { tenantKey: 22 } });
@@ -180,6 +195,7 @@ describe('goal controller scenarios', () => {
     expect(mocked.goalService.linkGoalAccount).toHaveBeenCalledWith(expect.objectContaining({ accountKey: 9, appuserKey: 11, goalKey: 1, tenantKey: 22 }));
     // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(res.status).toHaveBeenCalledWith(201);
+    expect(res.json).toHaveBeenCalledWith({ link: { accountKey: { accountKey: 9, accountName: 'Savings' }, goalAccountLinkKey: 1, goalKey: 1 } });
     // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(res.sendStatus).toHaveBeenCalledWith(204);
   });

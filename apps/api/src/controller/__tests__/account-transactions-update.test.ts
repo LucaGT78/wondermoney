@@ -12,6 +12,7 @@ const mocked = vi.hoisted(() => ({
   flush: vi.fn(),
   nativeUpdate: vi.fn(),
   persist: vi.fn().mockReturnThis(),
+  populate: vi.fn(),
 }));
 
 // Splits are covered by transaction-split.test.ts; none of these transactions is split.
@@ -35,6 +36,7 @@ vi.mock('../../app.js', () => ({
       flush: mocked.flush,
       nativeUpdate: mocked.nativeUpdate,
       persist: mocked.persist,
+      populate: mocked.populate,
     },
   },
 }));
@@ -46,6 +48,8 @@ describe('account transaction update regressions', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocked.persist.mockReturnThis();
+    // The household's category settings, which the response's category reads.
+    mocked.find.mockResolvedValue([]);
   });
 
   it('updates transaction category without cloning MikroORM entities', async () => {

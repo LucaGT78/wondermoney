@@ -483,20 +483,7 @@ export async function listLoanRepayments(req: Request, res: Response) {
   const loan = await loadOwnedLoan(loanId, appuser, tenant);
   if (!loan) return res.sendStatus(404);
   const repayments = await DI.em.find(LoanRepaymentLink, { deletedAt: undefined, loanKey: loan }, { populate: ['transactionKey'] });
-  return res.json({
-    repayments: repayments.map((repayment) => ({
-      allocationSource: repayment.allocationSource,
-      feeAmount: repayment.feeAmount,
-      interestAmount: repayment.interestAmount,
-      loanRepaymentLinkKey: repayment.loanRepaymentLinkKey,
-      needsReview: repayment.needsReview,
-      notes: repayment.notes,
-      paymentDate: repayment.paymentDate,
-      principalAmount: repayment.principalAmount,
-      totalPaymentAmount: repayment.totalPaymentAmount,
-      transaction: summarizeTransaction(repayment.transactionKey as Transaction),
-    })),
-  });
+  return res.json({ repayments: repayments.map((repayment) => serializeRepayment(repayment, repayment.transactionKey as Transaction)) });
 }
 
 export async function listLoans(req: Request, res: Response) {
@@ -767,22 +754,19 @@ function loanViewer(appuser: Appuser, tenant: Tenant): LoanViewer {
   return { appuserKey: appuser.appuserKey, tenantKey: tenant.tenantKey };
 }
 
+/** A repayment as the loan's repayment list shows it; linking and editing one answer the same. */
 function serializeRepayment(repayment: LoanRepaymentLink, transaction: Transaction) {
   return {
     allocationSource: repayment.allocationSource,
     feeAmount: repayment.feeAmount,
     interestAmount: repayment.interestAmount,
-    linkedByAppuserKey: repayment.linkedByAppuserKey,
-    loanKey: repayment.loanKey,
     loanRepaymentLinkKey: repayment.loanRepaymentLinkKey,
     needsReview: repayment.needsReview,
-    notes: repayment.notes,
+    notes: repayment.notes ?? null,
     paymentDate: repayment.paymentDate,
     principalAmount: repayment.principalAmount,
-    tenantKey: repayment.tenantKey,
     totalPaymentAmount: repayment.totalPaymentAmount,
     transaction: summarizeTransaction(transaction),
-    transactionKey: repayment.transactionKey,
   };
 }
 

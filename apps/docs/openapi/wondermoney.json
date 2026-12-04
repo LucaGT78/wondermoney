@@ -3014,113 +3014,38 @@
         ],
         "additionalProperties": {}
       },
-      "GoalAccountLinkRecord": {
+      "GoalAccountLink": {
         "type": "object",
         "properties": {
           "accountKey": {
-            "anyOf": [
-              {
+            "type": "object",
+            "properties": {
+              "accountKey": {
                 "type": "integer"
               },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "accountKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "accountKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
+              "accountName": {
+                "type": [
+                  "string",
+                  "null"
                 ]
               }
-            ],
-            "description": "The referenced row's `accountKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "createdAt": {
-            "type": "string"
-          },
-          "deletedAt": {
-            "type": [
-              "string",
-              "null"
+            },
+            "required": [
+              "accountKey",
+              "accountName"
             ]
           },
           "goalAccountLinkKey": {
             "type": "integer"
           },
           "goalKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "goalKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "goalKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `goalKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "tenantKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "tenantKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "tenantKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `tenantKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "updatedAt": {
-            "type": "string"
+            "type": "integer"
           }
         },
         "required": [
           "accountKey",
-          "createdAt",
           "goalAccountLinkKey",
-          "goalKey",
-          "tenantKey",
-          "updatedAt"
+          "goalKey"
         ],
         "additionalProperties": {}
       },
@@ -3128,7 +3053,7 @@
         "type": "object",
         "properties": {
           "link": {
-            "$ref": "#/components/schemas/GoalAccountLinkRecord"
+            "$ref": "#/components/schemas/GoalAccountLink"
           }
         },
         "required": [
@@ -3175,130 +3100,31 @@
             "description": "Positive; null for an entry that moves no money."
           },
           "appuserKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "appuserKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "appuserKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `appuserKey`, or the row itself when the server had loaded it; only its key is stable."
+            "type": "integer",
+            "description": "The member the entry is recorded for."
           },
           "categoryKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "categoryKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "categoryKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The referenced row's `categoryKey`, or the row itself when the server had loaded it; only its key is stable."
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "createdAt": {
             "type": "string"
           },
           "createdByAppuserKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "appuserKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "appuserKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "number",
+              "null"
             ],
-            "description": "The referenced row's `appuserKey`, or the row itself when the server had loaded it; only its key is stable."
+            "description": "The member who made the change, when recorded."
           },
-          "currencyKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "currencyKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "currencyKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The referenced row's `currencyKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "deletedAt": {
+          "currencyCode": {
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "The currency of `amount`; null for an entry that moves no money."
           },
           "destinationKey": {
             "type": [
@@ -3316,31 +3142,7 @@
             "type": "integer"
           },
           "goalKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "goalKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "goalKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `goalKey`, or the row itself when the server had loaded it; only its key is stable."
+            "type": "integer"
           },
           "note": {
             "type": [
@@ -3363,66 +3165,16 @@
               "null"
             ]
           },
-          "tenantKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "tenantKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "tenantKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `tenantKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
           "transactionExpired": {
             "type": "boolean",
             "description": "On a `spent_from_goal` entry: the transaction has since expired (the bank retracted it) while the goal still pays for it."
           },
           "transactionKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "transactionKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "transactionKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "number",
+              "null"
             ],
-            "description": "The referenced row's `transactionKey`, or the row itself when the server had loaded it; only its key is stable."
+            "description": "The transaction a `spent_from_goal` or `transaction_funding_reversed` entry is about."
           },
           "type": {
             "type": "string",
@@ -3440,9 +3192,6 @@
               "spent_from_goal",
               "transaction_funding_reversed"
             ]
-          },
-          "updatedAt": {
-            "type": "string"
           }
         },
         "required": [
@@ -3451,8 +3200,7 @@
           "categoryKey",
           "createdAt",
           "createdByAppuserKey",
-          "currencyKey",
-          "deletedAt",
+          "currencyCode",
           "destinationKey",
           "destinationType",
           "goalActivityKey",
@@ -3461,11 +3209,9 @@
           "occurredAt",
           "sourceKey",
           "sourceType",
-          "tenantKey",
           "transactionExpired",
           "transactionKey",
-          "type",
-          "updatedAt"
+          "type"
         ],
         "additionalProperties": {}
       },
@@ -3485,80 +3231,22 @@
         ],
         "additionalProperties": {}
       },
-      "GoalFundingRecord": {
+      "GoalFunding": {
         "type": "object",
         "properties": {
           "amount": {
-            "type": "number"
+            "type": "number",
+            "description": "Positive, in `currencyCode`."
           },
           "createdAt": {
             "type": "string"
           },
-          "currencyKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "currencyKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "currencyKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `currencyKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "deletedAt": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "fundingType": {
+          "currencyCode": {
             "type": "string",
-            "enum": [
-              "funded_expense"
-            ]
+            "description": "The goal’s currency."
           },
           "goalKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "goalKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "goalKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `goalKey`, or the row itself when the server had loaded it; only its key is stable."
+            "type": "integer"
           },
           "goalTransactionFundingKey": {
             "type": "integer"
@@ -3567,76 +3255,21 @@
             "type": [
               "string",
               "null"
-            ]
-          },
-          "tenantKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "tenantKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "tenantKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
             ],
-            "description": "The referenced row's `tenantKey`, or the row itself when the server had loaded it; only its key is stable."
+            "description": "When the funding was undone; null while it stands."
           },
           "transactionKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "transactionKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "transactionKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `transactionKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "updatedAt": {
-            "type": "string"
+            "type": "integer"
           }
         },
         "required": [
           "amount",
           "createdAt",
-          "currencyKey",
-          "fundingType",
+          "currencyCode",
           "goalKey",
           "goalTransactionFundingKey",
-          "tenantKey",
-          "transactionKey",
-          "updatedAt"
+          "reversedAt",
+          "transactionKey"
         ],
         "additionalProperties": {}
       },
@@ -3644,7 +3277,7 @@
         "type": "object",
         "properties": {
           "funding": {
-            "$ref": "#/components/schemas/GoalFundingRecord"
+            "$ref": "#/components/schemas/GoalFunding"
           }
         },
         "required": [
@@ -3667,278 +3300,11 @@
         ],
         "additionalProperties": {}
       },
-      "GoalMoneyMoved": {
+      "GoalResponse": {
         "type": "object",
         "properties": {
           "goal": {
-            "$ref": "#/components/schemas/GoalRecord"
-          },
-          "summary": {
-            "$ref": "#/components/schemas/GoalSummary"
-          }
-        },
-        "required": [
-          "goal",
-          "summary"
-        ],
-        "additionalProperties": {}
-      },
-      "GoalRecord": {
-        "type": "object",
-        "properties": {
-          "accountLinks": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": {}
-            }
-          },
-          "activities": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": {}
-            }
-          },
-          "annualInterestRateBps": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "appuserKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "appuserKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "appuserKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `appuserKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "archivedAt": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "completedAt": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "createdAt": {
-            "type": "string"
-          },
-          "currencyKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "currencyKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "currencyKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `currencyKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "currentBalance": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "deletedAt": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "extraPayment": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "goalKey": {
-            "type": "integer"
-          },
-          "icon": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "loanKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "loanKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "loanKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The referenced row's `loanKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "minimumPayment": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "monthlyContributionTarget": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "name": {
-            "type": "string"
-          },
-          "priority": {
-            "type": "integer"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "archived",
-              "completed",
-              "paused"
-            ]
-          },
-          "targetAmount": {
-            "type": "number"
-          },
-          "targetDate": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "tenantKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "tenantKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "tenantKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `tenantKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "transactionFundings": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": {}
-            }
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "debt_paydown",
-              "save_up"
-            ]
-          },
-          "updatedAt": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "appuserKey",
-          "createdAt",
-          "currencyKey",
-          "goalKey",
-          "name",
-          "priority",
-          "status",
-          "targetAmount",
-          "tenantKey",
-          "type",
-          "updatedAt"
-        ],
-        "additionalProperties": {}
-      },
-      "GoalRecordResponse": {
-        "type": "object",
-        "properties": {
-          "goal": {
-            "$ref": "#/components/schemas/GoalRecord"
+            "$ref": "#/components/schemas/Goal"
           }
         },
         "required": [
@@ -7412,31 +6778,19 @@
             "type": "string"
           },
           "parentCategory": {
-            "anyOf": [
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "categoryKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "categoryKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "object",
+              "null"
             ],
-            "description": "The parent category, null for a top-level one. Only its `categoryKey` is stable: the whole category row comes along when the server had it loaded."
+            "properties": {
+              "categoryKey": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "categoryKey"
+            ],
+            "description": "The parent category by its key; null for a top-level one."
           },
           "textColor": {
             "type": "string"
@@ -8087,121 +7441,6 @@
         ],
         "additionalProperties": {}
       },
-      "TransactionCategoryAssignment": {
-        "type": "object",
-        "properties": {
-          "appuserKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "appuserKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "appuserKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `appuserKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "appuserTransactionCategoryKey": {
-            "type": "integer"
-          },
-          "categoryKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "categoryKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "categoryKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `categoryKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "createdAt": {
-            "type": "string"
-          },
-          "deletedAt": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "source": {
-            "type": "string"
-          },
-          "transactionKey": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "transactionKey": {
-                        "type": "integer"
-                      }
-                    },
-                    "required": [
-                      "transactionKey"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {}
-                  }
-                ]
-              }
-            ],
-            "description": "The referenced row's `transactionKey`, or the row itself when the server had loaded it; only its key is stable."
-          },
-          "updatedAt": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "appuserKey",
-          "appuserTransactionCategoryKey",
-          "categoryKey",
-          "createdAt",
-          "deletedAt",
-          "source",
-          "transactionKey",
-          "updatedAt"
-        ],
-        "additionalProperties": {}
-      },
       "TransactionHistoryEntry": {
         "type": "object",
         "properties": {
@@ -8683,9 +7922,9 @@
           "appuserTransactionCategories": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TransactionCategoryAssignment"
+              "$ref": "#/components/schemas/TransactionCategory"
             },
-            "description": "The stored category assignment, at most one. Only `categoryKey`’s key is stable: read the category from `GET /v1/category`."
+            "description": "The category, as a list of at most one, as `GET /v1/account/transaction` lists it."
           },
           "attribution": {
             "$ref": "#/components/schemas/TransactionAttribution"
@@ -17294,7 +16533,7 @@
         }
       },
       "post": {
-        "description": "**Required scope:** `write`.\n\nAnswers the stored goal row (`GoalRecord`), not the goal `GET /v1/goals/{goalKey}` answers. Read the goal from there.",
+        "description": "**Required scope:** `write`.\n\nAnswers the new goal as `GET /v1/goals/{goalKey}` reads it.",
         "security": [
           {
             "bearerAuth": []
@@ -17454,7 +16693,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoalRecordResponse"
+                  "$ref": "#/components/schemas/GoalResponse"
                 }
               }
             }
@@ -17730,7 +16969,7 @@
         }
       },
       "patch": {
-        "description": "**Required scope:** `write`.\n\nAnswers the stored goal row (`GoalRecord`), not the goal `GET /v1/goals/{goalKey}` answers. Read the goal from there.",
+        "description": "**Required scope:** `write`.\n\nAnswers the goal as `GET /v1/goals/{goalKey}` reads it.",
         "security": [
           {
             "bearerAuth": []
@@ -17905,7 +17144,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoalRecordResponse"
+                  "$ref": "#/components/schemas/GoalResponse"
                 }
               }
             }
@@ -18190,7 +17429,7 @@
     },
     "/v1/goals/{goalKey}/assign": {
       "post": {
-        "description": "**Required scope:** `write`.\n\nAnswers the stored goal row (`GoalRecord`) with the goal’s new summary. Read the goal from `GET /v1/goals/{goalKey}`.",
+        "description": "**Required scope:** `write`.\n\nAnswers the goal and its new summary as `GET /v1/goals/{goalKey}` reads them.",
         "security": [
           {
             "bearerAuth": []
@@ -18254,7 +17493,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoalMoneyMoved"
+                  "$ref": "#/components/schemas/GoalDetail"
                 }
               }
             }
@@ -18429,7 +17668,7 @@
     },
     "/v1/goals/{goalKey}/move-out": {
       "post": {
-        "description": "**Required scope:** `write`.\n\nAnswers the stored goal row (`GoalRecord`) with the goal’s new summary. Read the goal from `GET /v1/goals/{goalKey}`.",
+        "description": "**Required scope:** `write`.\n\nAnswers the goal and its new summary as `GET /v1/goals/{goalKey}` reads them.",
         "security": [
           {
             "bearerAuth": []
@@ -18493,7 +17732,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoalMoneyMoved"
+                  "$ref": "#/components/schemas/GoalDetail"
                 }
               }
             }
@@ -18543,7 +17782,7 @@
     },
     "/v1/goals/{goalKey}/restore": {
       "post": {
-        "description": "**Required scope:** `write`.\n\nAnswers the stored goal row (`GoalRecord`), not the goal `GET /v1/goals/{goalKey}` answers. Read the goal from there.",
+        "description": "**Required scope:** `write`.\n\nAnswers the goal as `GET /v1/goals/{goalKey}` reads it.",
         "security": [
           {
             "bearerAuth": []
@@ -18580,7 +17819,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoalRecordResponse"
+                  "$ref": "#/components/schemas/GoalResponse"
                 }
               }
             }

@@ -33,7 +33,7 @@ import { transactionCreationService } from '@service/transaction/transaction-cre
 import { canEditTransactionDate, editTransactionDate } from '@service/transaction/transaction-date-edit.service';
 import { findManualDuplicate } from '@service/transaction/transaction-dedup.service';
 import { deleteTransactions as deleteTransactionRows } from '@service/transaction/transaction-deletion.service';
-import { listTransactions } from '@service/transaction/transaction-list.service';
+import { listTransactions, toTransactionCategoryDtos } from '@service/transaction/transaction-list.service';
 import { updateTransactionNote } from '@service/transaction/transaction-note.service';
 import { getTransactionReviewSummary as getReviewSummary } from '@service/transaction/transaction-review-summary.service';
 import { dashboardScope, transactionScopeWhere } from '@service/transaction/transaction-scope';
@@ -610,18 +610,23 @@ export async function updateTransaction(req: Request, res: Response, next: NextF
     'appuserCurrencyKey.code',
     'balance',
     'appuserCurrencyBalance',
-    'categories',
     'hidden',
     'notes',
     'reviewed',
-    'appuserTransactionCategories',
-    'appuserTransactionCategories.categoryKey',
   ]);
+  // The category as the transaction list shows it: the category's own fields, not the stored assignment.
+  const appuserTransactionCategories = transaction.appuserTransactionCategories.getItems().length === 0 ? [] : await categoryRowsOf(transaction, tenant.tenantKey);
 
   const merchant = transaction.transactionMerchantKey ? { transactionMerchantKey: toMerchantDto(transaction.transactionMerchantKey) } : {};
   const sharedAccountKeys = await loadSharedAccountKeys(DI.em, { appuserKey: user.appuserKey, tenantKey: authedContext(req).tenantKey });
   const attribution = transactionAttributionDto(transaction, await loadActiveMembers(DI.em, tenant.tenantKey));
-  return res.json({ ruleSuggestion, transaction: { ...transformedData, ...merchant, attribution, transferDestination: transferDestinationOf(transaction, user.appuserKey, sharedAccountKeys) } });
+  return res.json({ ruleSuggestion, transaction: { ...transformedData, ...merchant, appuserTransactionCategories, attribution, transferDestination: transferDestinationOf(transaction, user.appuserKey, sharedAccountKeys) } });
+}
+
+/** The transaction's category as a list row carries it; its parent is loaded for the household's spending flag. */
+async function categoryRowsOf(transaction: Transaction, tenantKey: number) {
+  await DI.em.populate(transaction, ['appuserTransactionCategories.categoryKey.parentCategory']);
+  return toTransactionCategoryDtos(transaction, await loadCategorySpendingFlags(DI.em, tenantKey));
 }
 
 /**

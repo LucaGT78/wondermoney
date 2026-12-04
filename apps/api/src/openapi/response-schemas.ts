@@ -47,19 +47,6 @@ const open = <T extends z.ZodRawShape>(name: string, shape: T) =>
 const nullableString = z.string().nullable();
 const nullableNumber = z.number().nullable();
 
-/**
- * An object with at least these fields. For a stored row a response passes through as the
- * database holds it, whose other columns are not part of the contract.
- */
-const atLeast = <T extends z.ZodRawShape>(shape: T) => z.intersection(z.object(shape), z.record(z.string(), z.unknown()));
-
-/**
- * A reference inside a stored row: the referenced row's key, or that row itself (at least its key)
- * when the request had loaded it. Read the referenced row from its own route instead.
- */
-const rowReference = (key: string) =>
-  z.union([id, atLeast({ [key]: id })]).openapi({ description: `The referenced row's \`${key}\`, or the row itself when the server had loaded it; only its key is stable.` });
-
 export const tagSchema = open('Tag', {
   color: z.string(),
   name: z.string(),
@@ -203,7 +190,7 @@ export const splitLineCategorySchema = open('SplitLineCategory', {
   icon: nullableString,
   isSystemCategory: z.boolean(),
   name: z.string(),
-  parentCategory: atLeast({ categoryKey: id }).nullable().openapi({ description: 'The parent category, null for a top-level one. Only its `categoryKey` is stable: the whole category row comes along when the server had it loaded.' }),
+  parentCategory: z.object({ categoryKey: id }).nullable().openapi({ description: 'The parent category by its key; null for a top-level one.' }),
   textColor: z.string(),
 });
 
@@ -446,24 +433,16 @@ export const transactionPageSchema = open('TransactionPage', {
 });
 
 /**
- * The transaction `PATCH /v1/account/transaction/{transactionId}` answers. It is not a list row:
- * read the row from `GET /v1/account/transaction` for its splits, tags and the rest.
+ * The transaction `PATCH /v1/account/transaction/{transactionId}` answers: its own fields and its
+ * category as the list shows it. It is not a whole list row: read the row from
+ * `GET /v1/account/transaction` for its splits, tags and the rest.
  */
 export const updatedTransactionSchema = open('UpdatedTransaction', {
   accountKey: z.object({ accountKey: id, accountName: nullableString }).optional(),
   appuserCurrencyBalance: nullableNumber,
   appuserCurrencyKey: currencyCodeSchema.optional(),
   appuserSettlementAmount: nullableNumber,
-  appuserTransactionCategories: z.array(open('TransactionCategoryAssignment', {
-    appuserKey: rowReference('appuserKey'),
-    appuserTransactionCategoryKey: id,
-    categoryKey: rowReference('categoryKey'),
-    createdAt: dateTime,
-    deletedAt: dateTime.nullable(),
-    source: z.string(),
-    transactionKey: rowReference('transactionKey'),
-    updatedAt: dateTime,
-  })).openapi({ description: 'The stored category assignment, at most one. Only `categoryKey`\u2019s key is stable: read the category from `GET /v1/category`.' }),
+  appuserTransactionCategories: z.array(transactionCategorySchema).openapi({ description: 'The category, as a list of at most one, as `GET /v1/account/transaction` lists it.' }),
   attribution: transactionAttributionSchema,
   balance: nullableNumber,
   description: nullableString,
@@ -689,89 +668,46 @@ export const goalSummarySchema = open('GoalSummary', {
 /** A goal in `GET /v1/goals`, with its summary. */
 export const goalWithSummarySchema = goalSchema.extend({ summary: goalSummarySchema }).openapi('GoalWithSummary');
 
-/**
- * The stored goal row the goal writes answer (create, update, restore, assign, move out). It is
- * not the goal `GET /v1/goals/{goalKey}` answers: its references may be keys or whole rows,
- * fields the request left unset may be absent, and the related rows it happens to carry are not
- * part of the contract. Read the goal from `GET /v1/goals/{goalKey}`.
- */
-export const goalRecordSchema = open('GoalRecord', {
-  accountLinks: z.array(z.record(z.string(), z.unknown())).optional(),
-  activities: z.array(z.record(z.string(), z.unknown())).optional(),
-  annualInterestRateBps: nullableNumber.optional(),
-  appuserKey: rowReference('appuserKey'),
-  archivedAt: dateTime.nullable().optional(),
-  completedAt: dateTime.nullable().optional(),
+/** A goal with where it stands, as `GET /v1/goals/{goalKey}` answers it; assigning money and moving it out answer it too. */
+export const goalDetailSchema = z.object({ goal: goalSchema, summary: goalSummarySchema }).passthrough().openapi('GoalDetail');
+
+/** Money a goal paid toward a transaction. */
+export const goalFundingSchema = open('GoalFunding', {
+  amount: money.openapi({ description: 'Positive, in `currencyCode`.' }),
   createdAt: dateTime,
-  currencyKey: rowReference('currencyKey'),
-  currentBalance: nullableNumber.optional(),
-  deletedAt: dateTime.nullable().optional(),
-  description: nullableString.optional(),
-  extraPayment: nullableNumber.optional(),
+  currencyCode: z.string().openapi({ description: 'The goal\u2019s currency.' }),
   goalKey: id,
-  icon: nullableString.optional(),
-  loanKey: rowReference('loanKey').nullable().optional(),
-  minimumPayment: nullableNumber.optional(),
-  monthlyContributionTarget: nullableNumber.optional(),
-  name: z.string(),
-  priority: z.number().int(),
-  status: goalStatusSchema,
-  targetAmount: money,
-  targetDate: dateTime.nullable().optional(),
-  tenantKey: rowReference('tenantKey'),
-  transactionFundings: z.array(z.record(z.string(), z.unknown())).optional(),
-  type: goalTypeSchema,
-  updatedAt: dateTime,
-});
-
-/** The stored row of money a goal paid toward a transaction. */
-export const goalFundingRecordSchema = open('GoalFundingRecord', {
-  amount: money,
-  createdAt: dateTime,
-  currencyKey: rowReference('currencyKey'),
-  deletedAt: dateTime.nullable().optional(),
-  fundingType: z.enum(['funded_expense']),
-  goalKey: rowReference('goalKey'),
   goalTransactionFundingKey: id,
-  reversedAt: dateTime.nullable().optional(),
-  tenantKey: rowReference('tenantKey'),
-  transactionKey: rowReference('transactionKey'),
-  updatedAt: dateTime,
+  reversedAt: dateTime.nullable().openapi({ description: 'When the funding was undone; null while it stands.' }),
+  transactionKey: id,
 });
 
-/** The stored row linking an account to a goal. */
-export const goalAccountLinkRecordSchema = open('GoalAccountLinkRecord', {
-  accountKey: rowReference('accountKey'),
-  createdAt: dateTime,
-  deletedAt: dateTime.nullable().optional(),
+/** An account linked to a goal, as the goal’s `accountLinks` list it, with the goal’s key. */
+export const goalAccountLinkSchema = open('GoalAccountLink', {
+  accountKey: z.object({ accountKey: id, accountName: nullableString }),
   goalAccountLinkKey: id,
-  goalKey: rowReference('goalKey'),
-  tenantKey: rowReference('tenantKey'),
-  updatedAt: dateTime,
+  goalKey: id,
 });
 
-/** One stored entry of a goal's activity. */
+/** One entry of a goal's activity. */
 export const goalActivityEntrySchema = open('GoalActivityEntry', {
   amount: nullableNumber.openapi({ description: 'Positive; null for an entry that moves no money.' }),
-  appuserKey: rowReference('appuserKey'),
-  categoryKey: rowReference('categoryKey').nullable(),
+  appuserKey: id.openapi({ description: 'The member the entry is recorded for.' }),
+  categoryKey: nullableNumber,
   createdAt: dateTime,
-  createdByAppuserKey: rowReference('appuserKey').nullable(),
-  currencyKey: rowReference('currencyKey').nullable(),
-  deletedAt: dateTime.nullable(),
+  createdByAppuserKey: nullableNumber.openapi({ description: 'The member who made the change, when recorded.' }),
+  currencyCode: nullableString.openapi({ description: 'The currency of `amount`; null for an entry that moves no money.' }),
   destinationKey: nullableNumber,
   destinationType: nullableString,
   goalActivityKey: id,
-  goalKey: rowReference('goalKey'),
+  goalKey: id,
   note: nullableString,
   occurredAt: dateTime,
   sourceKey: nullableNumber,
   sourceType: nullableString,
-  tenantKey: rowReference('tenantKey'),
   transactionExpired: z.boolean().openapi({ description: 'On a `spent_from_goal` entry: the transaction has since expired (the bank retracted it) while the goal still pays for it.' }),
-  transactionKey: rowReference('transactionKey').nullable(),
+  transactionKey: nullableNumber.openapi({ description: 'The transaction a `spent_from_goal` or `transaction_funding_reversed` entry is about.' }),
   type: z.enum(['archived', 'assigned', 'completed', 'goal_created', 'goal_updated', 'manual_adjustment', 'moved_in', 'moved_out', 'paused', 'resumed', 'spent_from_goal', 'transaction_funding_reversed']),
-  updatedAt: dateTime,
 });
 
 export const goalActivitySchema = open('GoalActivity', {
@@ -779,12 +715,6 @@ export const goalActivitySchema = open('GoalActivity', {
   limit: z.number().int(),
   offset: z.number().int(),
   total: z.number().int(),
-});
-
-/** What assigning money to a goal, or moving it out, answers. */
-export const goalMoneyMovedSchema = open('GoalMoneyMoved', {
-  goal: goalRecordSchema,
-  summary: goalSummarySchema,
 });
 
 const debtStrategyResultSchema = z.object({

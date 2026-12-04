@@ -114,17 +114,17 @@ describe('goals contract', () => {
     expect(() => createGoalActivityEndpoint(3, -1)).toThrow()
   })
 
-  it('pins write paths, accepts the minimal link identity plus raw relation extras, and requires undefined 204', () => {
+  it('pins write paths, accepts the minimal link identity plus the link fields, and requires undefined 204', () => {
     const patch = createGoalMetadataEndpoint(3)
     const link = createGoalAccountLinkEndpoint(3, 42)
     const unlink = createGoalAccountUnlinkEndpoint(3, 42)
     expect(patch).toMatchObject({ method: 'PATCH', path: '/v1/goals/3' })
     expect(link).toMatchObject({ method: 'POST', path: '/v1/goals/3/accounts' })
     expect(unlink).toMatchObject({ method: 'DELETE', path: '/v1/goals/3/accounts/42' })
-    expect(patch.schema.safeParse({ goal: { goalKey: 3, name: 'raw entity' } }).success).toBe(true)
+    expect(patch.schema.safeParse({ goal: { goalKey: 3, name: 'Reserve', currencyCode: 'EUR' } }).success).toBe(true)
     expect(patch.schema.safeParse({ goal: { goalKey: 4 } }).success).toBe(false)
     expect(link.schema.parse({ link: { goalAccountLinkKey: 9 } })).toEqual({ link: { goalAccountLinkKey: 9 } })
-    expect(link.schema.safeParse({ link: { goalAccountLinkKey: 9, goalKey: { goalKey: 999, private: true }, accountKey: { accountKey: 777, balance: 'ignored' } } }).success).toBe(true)
+    expect(link.schema.safeParse({ link: { goalAccountLinkKey: 9, goalKey: 3, accountKey: { accountKey: 42, accountName: 'Savings' } } }).success).toBe(true)
     expect(link.schema.safeParse({ link: {} }).success).toBe(false)
     expect(link.schema.safeParse({ link: { goalAccountLinkKey: 0 } }).success).toBe(false)
     expect(unlink.schema.safeParse(undefined).success).toBe(true)
@@ -163,7 +163,7 @@ describe('goals contract', () => {
     expect(body).not.toHaveProperty('currencyId')
     expect(body).not.toHaveProperty('description')
     expect(body).not.toHaveProperty('monthlyContributionTarget')
-    expect(createGoalEndpoint.schema.parse({ goal: { goalKey: 42, currencyKey: { private: true }, tenantKey: 9 } })).toEqual({ goalId: 42 })
+    expect(createGoalEndpoint.schema.parse({ goal: { goalKey: 42, name: 'Home', currencyCode: 'EUR', accountLinks: [] } })).toEqual({ goalId: 42 })
     expect(createGoalEndpoint.schema.parse({ goal: { goalKey: 42 }, additiveEnvelopeField: true })).toEqual({ goalId: 42 })
     for (const response of [{ goal: { goalKey: 0 } }, { goal: { goalKey: -1 } }, { goal: { goalKey: 1.5 } }, { goal: { goalKey: Number.MAX_SAFE_INTEGER + 1 } }, { goal: {} }]) {
       expect(createGoalEndpoint.schema.safeParse(response).success).toBe(false)
@@ -188,7 +188,7 @@ describe('goals contract', () => {
     expect(assign).toMatchObject({ method: 'POST', path: '/v1/goals/3/assign' })
     expect(moveOut).toMatchObject({ method: 'POST', path: '/v1/goals/3/move-out' })
     expect(goalReserveWriteSchema.parse({ amount: 12.3456 })).toEqual({ amount: 12.3456 })
-    const response = { goal: { goalKey: 3, currencyKey: { code: 'EUR' }, privateRelation: true }, summary: goalFixture.summary }
+    const response = { goal: { goalKey: 3, name: 'Reserve', currencyCode: 'EUR', accountLinks: [] }, summary: goalFixture.summary }
     expect(assign.schema.safeParse(response).success).toBe(true)
     expect(moveOut.schema.safeParse(response).success).toBe(true)
     expect(assign.schema.safeParse({ goal: { goalKey: 4 }, summary: goalFixture.summary }).success).toBe(false)
@@ -268,7 +268,35 @@ describe('goals contract', () => {
     expect(parsed.activities.map((activity) => activity.transactionExpired)).toEqual([true, undefined])
   })
 
-  it('keeps only safe raw activity fields and normalizes the populated currency code', () => {
+  it('keeps the activity fields the app shows, with the entry currency code', () => {
+    const parsed = goalActivityResponseSchema.parse({
+      activities: [{
+        goalActivityKey: 4,
+        type: 'assigned',
+        amount: 25,
+        occurredAt: '2026-07-19T10:00:00.000Z',
+        note: null,
+        currencyCode: 'EUR',
+        appuserKey: 2,
+        createdByAppuserKey: 2,
+        goalKey: 3,
+        transactionKey: null,
+      }],
+      limit: 25,
+      offset: 0,
+      total: 1,
+    })
+    expect(parsed.activities[0]).toEqual({
+      goalActivityKey: 4,
+      type: 'assigned',
+      amount: 25,
+      occurredAt: '2026-07-19T10:00:00.000Z',
+      note: null,
+      currencyCode: 'EUR',
+    })
+  })
+
+  it('reads an older server activity, taking the code from its currency reference', () => {
     const parsed = goalActivityResponseSchema.parse({
       activities: [{
         goalActivityKey: 4,
@@ -302,7 +330,8 @@ describe('goals contract', () => {
     ['missing type', { goalActivityKey: 1, occurredAt: '2026-07-19T10:00:00.000Z' }],
     ['nonfinite amount', { goalActivityKey: 1, type: 'assigned', amount: Infinity, occurredAt: '2026-07-19T10:00:00.000Z' }],
     ['invalid date', { goalActivityKey: 1, type: 'assigned', occurredAt: '19 July' }],
-    ['lowercase currency', { goalActivityKey: 1, type: 'assigned', occurredAt: '2026-07-19T10:00:00.000Z', currencyKey: { code: 'eur' } }],
+    ['lowercase currency', { goalActivityKey: 1, type: 'assigned', occurredAt: '2026-07-19T10:00:00.000Z', currencyCode: 'eur' }],
+    ['lowercase currency from an older server', { goalActivityKey: 1, type: 'assigned', occurredAt: '2026-07-19T10:00:00.000Z', currencyKey: { code: 'eur' } }],
   ])('rejects %s in activity', (_label, activity) => {
     expect(goalActivityResponseSchema.safeParse({ activities: [activity], limit: 25, offset: 0, total: 1 }).success).toBe(false)
   })

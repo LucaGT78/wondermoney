@@ -6,6 +6,7 @@ import { pick } from 'lodash-es';
 import { sqlQuery } from '@app/database/sql';
 import { zParse } from '@app/validators/parser';
 import { completeOnboardingStepSchema, getRequisitionRequestSchema, updateUserDataRequestSchema } from '@app/validators/user';
+import type { Account } from '@entity/Account';
 import { AccountFinancialInstitution, AccountFinancialInstitutionProvider } from '@entity/AccountFinancialInstitution';
 import { Appuser, AppuserAccountType } from '@entity/Appuser';
 import { EnableBankingConnection } from '@entity/EnableBankingConnection';
@@ -192,18 +193,20 @@ export async function getRequisitions(req: Request, res: Response) {
     : [];
   const institutionByRecordId = new Map(enableBankingInstitutions.map((institution) => [institution.id, institution]));
 
-  // eslint-disable-next-line @typescript-eslint/no-misused-spread
-  const nordigenItems = nordigenRequisitions.map((r) => ({ ...r, provider: 'GoCardless' as const }));
+  const nordigenItems = nordigenRequisitions.map(toGoCardlessRequisitionDto);
   const enableBankingItems = enableBankingConnections.map((connection) => {
     const institution = institutionByRecordId.get(buildEnableBankingInstitutionRecordId({ country: connection.aspspCountry, name: connection.aspspName }));
     // The consent's state (`expiring` within 14 days, `revoked` when the bank ended it early) is
     // decided here, once, so the web never recomputes the reconnect window itself.
     const consent = enableBankingConsentOf(connection);
     return {
-      // eslint-disable-next-line @typescript-eslint/no-misused-spread
-      ...connection,
+      accounts: connectedAccountsOf(connection.accounts.getItems()),
+      aspspCountry: connection.aspspCountry,
+      aspspName: connection.aspspName,
       consentStatus: consent.state,
+      createdAt: connection.createdAt,
       daysUntilExpiry: consent.daysUntilExpiry,
+      enableBankingConnectionKey: connection.enableBankingConnectionKey,
       expiresAt: connection.accessValidUntil,
       institution: {
         country: connection.aspspCountry,
@@ -211,10 +214,31 @@ export async function getRequisitions(req: Request, res: Response) {
         name: connection.aspspName,
       },
       provider: 'EnableBanking' as const,
+      status: connection.status,
+      updatedAt: connection.updatedAt,
     };
   });
 
   return res.json({ requisitions: [...nordigenItems, ...enableBankingItems] });
+}
+
+/** The accounts a bank connection brought in, by key and name. */
+function connectedAccountsOf(accounts: Account[]) {
+  return accounts.map((account) => ({ accountKey: account.accountKey, accountName: account.accountName ?? null }));
+}
+
+/** A legacy GoCardless requisition: its keys, status and expiry, and its accounts. Populate `accounts` first. */
+function toGoCardlessRequisitionDto(requisition: NordigenRequisition) {
+  return {
+    accounts: connectedAccountsOf(requisition.accounts.getItems()),
+    createdAt: requisition.createdAt,
+    expiresAt: requisition.expiresAt,
+    nordigenRequisitionKey: requisition.nordigenRequisitionKey,
+    provider: 'GoCardless' as const,
+    requisitionId: requisition.requisitionId,
+    status: requisition.status,
+    updatedAt: requisition.updatedAt,
+  };
 }
 
 /**
@@ -289,6 +313,6 @@ export async function getRequisition(req: Request, res: Response) {
     },
     { populate: ['accounts'] },
   );
-  // eslint-disable-next-line @typescript-eslint/no-misused-spread
-  return res.json({ requisition: { ...requisition, provider: 'GoCardless' } });
+  if (!requisition) throw new NotFoundError('Requisition not found');
+  return res.json({ requisition: toGoCardlessRequisitionDto(requisition) });
 }

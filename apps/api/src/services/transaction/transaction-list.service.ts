@@ -232,12 +232,7 @@ function pickTransactionRow(transaction: Transaction, spendingFlags: CategorySpe
     {
       // eslint-disable-next-line @typescript-eslint/no-misused-spread
       ...transaction,
-      // `countsAsSpending` is the household's value, the parent's included (`category-spending.ts`).
-      appuserTransactionCategories: transaction.appuserTransactionCategories.map((assignment) => ({
-        ...pick(assignment.categoryKey, ['categoryKey', 'name', 'icon', 'bgColor', 'textColor', 'isSystemCategory']),
-        countsAsSpending: spendingFlags.countsAsSpending(assignment.categoryKey),
-        parentCategory: assignment.categoryKey.parentCategory?.categoryKey,
-      })),
+      appuserTransactionCategories: toTransactionCategoryDtos(transaction, spendingFlags),
       // The merchant with its website and the logo to show (`merchant-logo.ts`); absent without one.
       transactionMerchantKey: transaction.transactionMerchantKey ? toMerchantDto(transaction.transactionMerchantKey) : undefined,
     },
@@ -266,6 +261,19 @@ function pickTransactionRow(transaction: Transaction, spendingFlags: CategorySpe
       'appuserTransactionCategories',
     ],
   );
+}
+
+/**
+ * The row's category, as a list of at most one: the category's own fields and its parent's key,
+ * never the stored assignment. `countsAsSpending` is the household's value, the parent's included
+ * (`category-spending.ts`). Populate `appuserTransactionCategories.categoryKey` first.
+ */
+export function toTransactionCategoryDtos(transaction: Transaction, spendingFlags: CategorySpendingFlags) {
+  return transaction.appuserTransactionCategories.getItems().map((assignment) => ({
+    ...pick(assignment.categoryKey, ['categoryKey', 'name', 'icon', 'bgColor', 'textColor', 'isSystemCategory']),
+    countsAsSpending: spendingFlags.countsAsSpending(assignment.categoryKey),
+    parentCategory: assignment.categoryKey.parentCategory?.categoryKey,
+  }));
 }
 
 /**

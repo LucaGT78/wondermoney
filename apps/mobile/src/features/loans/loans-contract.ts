@@ -195,26 +195,8 @@ export const loanRepaymentCandidatesResponseSchema = z.object({
   candidates: z.array(loanRepaymentCandidateSchema),
 })
 
-// Mutation responses include these relation fields because the current controller serializes
-// the newly persisted entity as well as the stable repayment fields used by the app.
-export const loanRepaymentMutationResponseSchema = z.object({
-  repayment: z.object({
-    allocationSource: loanAllocationSourceSchema,
-    loanKey: z.unknown(),
-    loanRepaymentLinkKey: positiveSafeId,
-    feeAmount: finiteMoney,
-    interestAmount: finiteMoney,
-    linkedByAppuserKey: z.unknown(),
-    needsReview: z.boolean(),
-    notes: optionalNullableString,
-    paymentDate: date,
-    principalAmount: finiteMoney,
-    tenantKey: z.unknown(),
-    totalPaymentAmount: finiteMoney,
-    transaction: loanRepaymentTransactionSchema,
-    transactionKey: z.unknown(),
-  }),
-})
+// Linking and editing a repayment answer it as the repayment list shows it.
+export const loanRepaymentMutationResponseSchema = z.object({ repayment: loanRepaymentSchema })
 
 export type LoanType = z.infer<typeof loanTypeSchema>
 export type LoanDto = z.infer<typeof loanSchema>
