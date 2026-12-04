@@ -478,17 +478,48 @@ describe('adding a passkey to a two-factor account', () => {
 
   it('does not let one session finish a registration with another session\'s step-up', async () => {
     const f = fixture();
-    const jar = await twoFactorSession(f);
-    const other = await f.signInWithPassword('bea@example.test');
-    expect((await f.call(other.jar, '/two-factor/verify-totp', { code: totp() })).status).toBe(200);
-    expect((await f.call(jar, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp() })).status).toBe(200);
+    const first = await f.signUp('bea@example.test');
+    const second = await f.signInWithPassword('bea@example.test');
+    // The second session's challenge, from before two-factor: no step-up recorded for it.
+    const options = await f.call(second.jar, '/passkey/generate-register-options');
+    expect(options.status).toBe(200);
+    const challenge = await options.json() as RegistrationOptions;
+    await f.enableTotp('bea@example.test');
+    expect((await f.call(first, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp() })).status).toBe(200);
 
-    const options = await (await f.call(other.jar, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp() })).json() as RegistrationOptions;
-    // The second session's own step-up is used up by its first verification...
-    expect((await f.call(other.jar, '/passkey/verify-registration', { response: softAuthenticator({ origin: appOrigin }).register(options) })).status).toBe(200);
-    // ...and the first session's step-up does not carry over to it.
-    const again = await f.call(other.jar, '/passkey/verify-registration', { response: softAuthenticator({ origin: appOrigin }).register(options) });
-    expect(again.status).toBe(403);
+    const verification = await f.call(second.jar, '/passkey/verify-registration', { response: softAuthenticator({ origin: appOrigin }).register(challenge) });
+    expect(verification.status).toBe(403);
+    expect(await errorCode(verification)).toBe('totp_required');
+    expect(f.db['passkey']).toEqual([]);
+  });
+
+  it('records no step-up when the options request itself fails', async () => {
+    const f = fixture();
+    // A challenge from before two-factor, so only a recorded step-up could let it through.
+    const { jar, options } = await optionsBeforeTwoFactor(f);
+
+    const refused = await f.call(jar, '/passkey/generate-register-options?authenticatorAttachment=nonsense', undefined, { 'x-totp-code': totp() });
+    expect(refused.status).toBe(400);
+    expect((f.db['verification'] ?? []).filter((row) => String(row['identifier']).startsWith('passkey-registration-step-up:'))).toEqual([]);
+
+    const verification = await f.call(jar, '/passkey/verify-registration', { response: softAuthenticator({ origin: appOrigin }).register(options) });
+    expect(verification.status).toBe(403);
+    expect(await errorCode(verification)).toBe('totp_required');
+    expect(f.db['passkey']).toEqual([]);
+  });
+
+  it('lets only one of two concurrent verifications use a passed step-up', async () => {
+    const f = fixture();
+    const jar = await twoFactorSession(f);
+    const options = await f.call(jar, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp() });
+    const challenge = await options.json() as RegistrationOptions;
+
+    const responses = await Promise.all([0, 1].map(() => f.call(jar, '/passkey/verify-registration', {
+      response: softAuthenticator({ origin: appOrigin }).register(challenge),
+    })));
+
+    expect(responses.map((response) => response.status).toSorted()).toEqual([200, 403]);
+    expect(f.db['passkey']).toHaveLength(1);
   });
 
   it('counts wrong codes against the step-up budget, then answers 429 even to the right code', async () => {
@@ -511,7 +542,7 @@ describe('adding a passkey to a two-factor account', () => {
     expect(verification?.status).toBe(200);
   });
 
-  it('keys the per-address budget on the client address the API resolved', async () => {
+  it('keeps a per-address budget for each client address header, not one shared bucket', async () => {
     const f = fixture();
     const fromAddress = (address: string) => ({ 'x-wondermoney-client-ip': address });
     // Six people, five wrong codes each, from one address: its budget of 30 is spent.

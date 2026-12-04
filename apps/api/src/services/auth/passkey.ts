@@ -1,3 +1,4 @@
+import { defineRequestState } from '@better-auth/core/context';
 import { passkey, PASSKEY_ERROR_CODES } from '@better-auth/passkey';
 import type { BetterAuthPlugin } from 'better-auth';
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
@@ -142,6 +143,9 @@ const STEP_UP_LIFETIME_MS = 5 * 60 * 1000;
 /** The verification row that records a passed step-up, one per session. */
 const stepUpIdentifier = (sessionId: string) => `passkey-registration-step-up:${sessionId}`;
 
+/** Within one options request: the session whose code the before-hook accepted, for the after-hook. */
+const passedStepUp = defineRequestState<null | { sessionId: string; userId: string }>(() => null);
+
 /** What the registration step-up reads of a session. */
 export interface PasskeyStepUpSession {
   session: { createdAt: Date | string; id: string };
@@ -177,8 +181,9 @@ const TOTP_REQUIRED = { code: 'totp_required', message: 'Enter your authenticato
  * The code is checked once, on the options request (`x-totp-code`): a missing one answers 403
  * `totp_required`, a wrong one 403 `invalid_totp`, and wrong codes count against the same
  * per-person and per-address budgets (`services/auth/totp-step-up.ts`), past which the request
- * answers 429 with `Retry-After`. A right one is recorded for the session, in better-auth's
- * verification table (so any API replica sees it), for as long as the plugin's challenge lives.
+ * answers 429 with `Retry-After`. A right one is recorded for the session, once the plugin has
+ * issued the challenge, in better-auth's verification table (so any API replica sees it), for as
+ * long as that challenge lives.
  * The verification request then needs that record and uses it up: without it, or after it
  * expired, it answers 403 `totp_required`. It asks for no second code, so a passkey prompt that
  * outlives the code's 30 seconds does not fail after the device already stored the credential.
@@ -188,6 +193,26 @@ const TOTP_REQUIRED = { code: 'totp_required', message: 'Enter your authenticato
  */
 const passkeyRegistrationStepUp = (deps: PasskeyStepUpDeps): BetterAuthPlugin => ({
   hooks: {
+    after: [
+      {
+        // Only an options request that issued a challenge records the step-up: one the plugin
+        // refused (bad parameters) leaves nothing a verification could use.
+        handler: createAuthMiddleware(async (ctx) => {
+          const passed = await passedStepUp.get();
+          if (!passed) return;
+          const returned = ctx.context.returned;
+          if (returned instanceof Error || (returned instanceof Response && !returned.ok)) return;
+          const identifier = stepUpIdentifier(passed.sessionId);
+          await ctx.context.internalAdapter.deleteVerificationByIdentifier(identifier);
+          await ctx.context.internalAdapter.createVerificationValue({
+            expiresAt: new Date(Date.now() + STEP_UP_LIFETIME_MS),
+            identifier,
+            value: passed.userId,
+          });
+        }),
+        matcher: (context) => context.path === REGISTRATION_OPTIONS_PATH,
+      },
+    ],
     before: [
       {
         handler: createAuthMiddleware(async (ctx) => {
@@ -221,12 +246,8 @@ const passkeyRegistrationStepUp = (deps: PasskeyStepUpDeps): BetterAuthPlugin =>
             refuse('TOO_MANY_REQUESTS', outcome.refusal.body, { 'Retry-After': String(outcome.refusal.retryAfter) });
           }
           if (outcome.status === 'invalid') refuse('FORBIDDEN', { code: 'invalid_totp', message: 'That authenticator code is not valid.' });
-          await internalAdapter.deleteVerificationByIdentifier(identifier);
-          await internalAdapter.createVerificationValue({
-            expiresAt: new Date(Date.now() + STEP_UP_LIFETIME_MS),
-            identifier,
-            value: session.user.id,
-          });
+          // Recorded by the after-hook, once the plugin has issued the challenge.
+          await passedStepUp.set({ sessionId: session.session.id, userId: session.user.id });
         }),
         matcher: (context) => context.path === REGISTRATION_OPTIONS_PATH || context.path === REGISTRATION_VERIFY_PATH,
       },
