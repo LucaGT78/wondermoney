@@ -57,6 +57,14 @@ describe('transactions endpoint contracts', () => {
     expect(accountTransactionsResponseSchema.parse({ transactions: [{ ...transactionFixture, transactionMerchantKey: merchant }] }).transactions[0]!.transactionMerchantKey).toEqual(merchant)
   })
 
+  it('reads a bank-imported merchant name up to the 255-character column, and rejects a longer one', () => {
+    // Sentry MOBILE-8: names typed in the app stop at 200, but synced ones fill varchar(255).
+    const longName = 'M'.repeat(255)
+    const parsed = accountTransactionsResponseSchema.parse({ transactions: [{ ...transactionFixture, transactionMerchantKey: { name: longName } }] })
+    expect(parsed.transactions[0]!.transactionMerchantKey).toEqual({ name: longName })
+    expect(() => accountTransactionsResponseSchema.parse({ transactions: [{ ...transactionFixture, transactionMerchantKey: { name: 'M'.repeat(256) } }] })).toThrow()
+  })
+
   it('keeps the list parsing when the API adds fields or recurring values this build does not know', () => {
     const recurringSeries = { recurringSeriesKey: 4, displayName: 'Gym', type: 'membership', amountType: 'tiered', status: 'snoozed', cadence: 'monthly' }
     const [row] = aggregateTransactionsResponseSchema.parse({ transactions: [{ ...transactionFixture, recurringSeries, sentiment: 'positive' }] }).transactions

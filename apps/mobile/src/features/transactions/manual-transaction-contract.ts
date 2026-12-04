@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { MERCHANT_NAME_READ_MAX_LENGTH } from '@/features/merchants/merchant-contract'
 import { freezeTagIds } from '@/features/tags/tags-contract'
 import { readEndpoint, writeEndpoint } from '@/lib/api/runtime-schema'
 
@@ -28,7 +29,7 @@ export const settlementCurrenciesResponseSchema = z.object({
 
 export const transactionMerchantSchema = z.object({
   transactionMerchantKey: positiveId,
-  name: boundedName,
+  name: z.string().trim().min(1).max(MERCHANT_NAME_READ_MAX_LENGTH),
 })
 
 export const transactionMerchantsResponseSchema = z.object({
