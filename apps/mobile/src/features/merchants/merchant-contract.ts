@@ -22,10 +22,17 @@ export const merchantLogoFields = {
   resolvedLogoUrl: optionalUrl,
 } as const
 
+/**
+ * The longest merchant name the API can return: `transaction_merchant.name` is varchar(255).
+ * Names typed in the app are capped at 200 when written, but bank sync and statement imports
+ * store up to 255, so reading must accept the column's full width (Sentry MOBILE-8).
+ */
+export const MERCHANT_NAME_READ_MAX_LENGTH = 255
+
 /** The merchant on a transaction row (`transactionMerchantKey`), absent when the row has none. */
 export const transactionRowMerchantSchema = z.object({
   transactionMerchantKey: z.number().int().positive().optional().catch(undefined),
-  name: z.string().min(1).max(200),
+  name: z.string().min(1).max(MERCHANT_NAME_READ_MAX_LENGTH),
   ...merchantLogoFields,
 })
 
