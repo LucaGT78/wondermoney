@@ -154,6 +154,12 @@ export type PasskeyAddOutcome =
   | { status: 'cancelled' }
   /** The server wants a recent sign-in before a passkey is added (`SESSION_NOT_FRESH`). */
   | { status: 'session-not-fresh' }
+  /** A two-factor account adds a passkey with its authenticator code, and none was sent (`totp_required`). */
+  | { status: 'totp-required' }
+  /** The authenticator code was wrong (`invalid_totp`). */
+  | { status: 'invalid-totp' }
+  /** Too many wrong codes: the server answers 429 for a while. */
+  | { status: 'too-many-codes' }
   | { status: 'unavailable' }
 
 export type PasskeyDeleteOutcome =
@@ -197,8 +203,11 @@ export type AppAuthAdapter = AuthSessionPort<AuthSession>
      * to sign in again before the person starts one.
      */
     sessionStartedAt: () => Promise<string | null>
-    /** Creates a passkey on this device for the signed-in user. */
-    addPasskey: () => Promise<PasskeyAddOutcome>
+    /**
+     * Creates a passkey on this device for the signed-in user. A two-factor account sends its
+     * authenticator code (`totpCode`), as for its other sensitive actions.
+     */
+    addPasskey: (input?: { totpCode?: string }) => Promise<PasskeyAddOutcome>
     /** Removes one of the signed-in user's passkeys from the server (the device keeps its copy). */
     deletePasskey: (id: string) => Promise<PasskeyDeleteOutcome>
     /**

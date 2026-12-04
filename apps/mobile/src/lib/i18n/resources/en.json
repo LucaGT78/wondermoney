@@ -4089,6 +4089,8 @@
       "adding": "Adding…",
       "added": "Passkey added.",
       "unsupported": "This device can't use passkeys here. You can add one on the web app.",
+      "totpLabel": "Authenticator code",
+      "totpHint": "From your authenticator app, because two-factor authentication is on.",
       "delete": "Delete",
       "deleteNamed": "Delete {{name}}",
       "deleteTitle": "Delete this passkey?",
@@ -4098,6 +4100,9 @@
       "errors": {
         "add": "The passkey couldn't be added. Try again.",
         "sessionNotFresh": "Sign out and sign in again before adding a passkey.",
+        "totpRequired": "Enter your authenticator code to add a passkey.",
+        "invalidTotp": "That authenticator code is not valid.",
+        "tooManyCodes": "Too many wrong codes. Wait a few minutes and try again.",
         "delete": "The passkey couldn't be deleted. Try again."
       }
     }

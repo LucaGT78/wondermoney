@@ -4089,6 +4089,8 @@
       "adding": "A adicionar…",
       "added": "Chave de acesso adicionada.",
       "unsupported": "Este dispositivo não pode usar chaves de acesso aqui. Podes adicionar uma na aplicação web.",
+      "totpLabel": "Código do autenticador",
+      "totpHint": "Da tua app de autenticação, porque tens a autenticação de dois fatores ativa.",
       "delete": "Eliminar",
       "deleteNamed": "Eliminar {{name}}",
       "deleteTitle": "Eliminar esta chave de acesso?",
@@ -4098,6 +4100,9 @@
       "errors": {
         "add": "Não foi possível adicionar a chave de acesso. Tenta novamente.",
         "sessionNotFresh": "Termina sessão e volta a iniciar sessão antes de adicionares uma chave de acesso.",
+        "totpRequired": "Introduz o código do teu autenticador para adicionares uma chave de acesso.",
+        "invalidTotp": "Esse código do autenticador não é válido.",
+        "tooManyCodes": "Demasiados códigos errados. Espera alguns minutos e tenta novamente.",
         "delete": "Não foi possível eliminar a chave de acesso. Tenta novamente."
       }
     }

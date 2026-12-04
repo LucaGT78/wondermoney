@@ -16,6 +16,7 @@ async function renderSection(overrides: Partial<PasskeysSectionProps> = {}) {
     status: 'ready',
     passkeys: [],
     canAdd: true,
+    askForCode: false,
     adding: false,
     deletingId: null,
     notice: null,
@@ -87,6 +88,40 @@ describe('PasskeysSection', () => {
     expect(view.getByRole('alert')).toHaveTextContent("Your passkeys couldn't be loaded. Try again later.")
     await fireEvent.press(view.getByRole('button', { name: 'Retry' }))
     expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+
+  it('takes a two-factor account\'s authenticator code with Add, and clears it afterwards', async () => {
+    const onAdd = jest.fn()
+    const { view } = await renderSection({ askForCode: true, onAdd })
+    const add = view.getByRole('button', { name: 'Add a passkey' })
+
+    expect(add).toBeDisabled()
+    await fireEvent.changeText(view.getByLabelText('Authenticator code'), ' 123 456 ')
+    await fireEvent.press(view.getByRole('button', { name: 'Add a passkey' }))
+
+    expect(onAdd).toHaveBeenCalledWith('123456')
+    expect(view.getByLabelText('Authenticator code')).toHaveDisplayValue('')
+  })
+
+  it('asks no code of an account without two-factor', async () => {
+    const onAdd = jest.fn()
+    const { view } = await renderSection({ onAdd })
+
+    expect(view.queryByLabelText('Authenticator code')).toBeNull()
+    await fireEvent.press(view.getByRole('button', { name: 'Add a passkey' }))
+    expect(onAdd).toHaveBeenCalledWith(undefined)
+  })
+
+  it('reports a missing, wrong or too often wrong code', async () => {
+    for (const [notice, message] of [
+      ['totp-required', 'Enter your authenticator code to add a passkey.'],
+      ['invalid-totp', 'That authenticator code is not valid.'],
+      ['too-many-codes', 'Too many wrong codes. Wait a few minutes and try again.'],
+    ] as const) {
+      const { view } = await renderSection({ askForCode: true, notice })
+      expect(view.getByRole('alert')).toHaveTextContent(message)
+      await view.unmount()
+    }
   })
 
   it('reports the last action', async () => {

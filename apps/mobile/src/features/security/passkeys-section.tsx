@@ -1,19 +1,28 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, StyleSheet, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
-import { SettingsNotice, SettingsSection } from '@/features/more/settings-ui'
+import { SettingsField, SettingsInput, SettingsNotice, SettingsSection } from '@/features/more/settings-ui'
 import type { PasskeySummary } from '@/lib/auth/app-auth'
+import { normalizeTotpCode } from '@/lib/auth/mfa-code'
 import { passkeyLabel } from '@/lib/auth/passkey-label'
 import { formatTransactionDate } from '@/lib/dates/transaction-date'
 import { themeTokens } from '@/theme/tokens'
 import { usePalette } from '@/theme/use-palette'
 
 export type PasskeysSectionStatus = 'loading' | 'error' | 'ready'
-export type PasskeyAddFailure = 'session-not-fresh' | 'unavailable'
 /** The last action's result, shown under the list until the next one. */
-export type PasskeysNotice = 'added' | 'deleted' | 'add-failed' | 'session-not-fresh' | 'delete-failed'
+export type PasskeysNotice =
+  | 'added'
+  | 'deleted'
+  | 'add-failed'
+  | 'session-not-fresh'
+  | 'totp-required'
+  | 'invalid-totp'
+  | 'too-many-codes'
+  | 'delete-failed'
 
 export type PasskeysSectionProps = Readonly<{
   status: PasskeysSectionStatus
@@ -23,13 +32,15 @@ export type PasskeysSectionProps = Readonly<{
    * Delete work everywhere; Add only where the device will hand the app the server's passkeys.
    */
   canAdd: boolean
+  /** Two-factor is on (or the server asked for a code): Add takes the authenticator code. */
+  askForCode: boolean
   adding: boolean
   /** The passkey whose deletion is in flight. */
   deletingId: string | null
   notice: PasskeysNotice | null
   locale: string
   onRetry: () => void
-  onAdd: () => void | Promise<void>
+  onAdd: (totpCode?: string) => void | Promise<void>
   onDelete: (id: string) => void | Promise<void>
 }>
 
@@ -38,18 +49,23 @@ const NOTICE_KEYS: Record<PasskeysNotice, { key: string; tone: 'default' | 'dest
   deleted: { key: 'security.passkeys.deleted', tone: 'default' },
   'add-failed': { key: 'security.passkeys.errors.add', tone: 'destructive' },
   'session-not-fresh': { key: 'security.passkeys.errors.sessionNotFresh', tone: 'destructive' },
+  'totp-required': { key: 'security.passkeys.errors.totpRequired', tone: 'destructive' },
+  'invalid-totp': { key: 'security.passkeys.errors.invalidTotp', tone: 'destructive' },
+  'too-many-codes': { key: 'security.passkeys.errors.tooManyCodes', tone: 'destructive' },
   'delete-failed': { key: 'security.passkeys.errors.delete', tone: 'destructive' },
 }
 
 /**
  * Settings, Security, Passkeys: web's section at phone width. Each passkey with its name (or its
  * password manager's), when it was added and last used, and Delete behind a confirmation. Web's
- * Rename stays on the web app.
+ * Rename stays on the web app. A two-factor account adds one with its authenticator code, typed
+ * above Add.
  */
 export function PasskeysSection({
   status,
   passkeys,
   canAdd,
+  askForCode,
   adding,
   deletingId,
   notice,
@@ -60,6 +76,7 @@ export function PasskeysSection({
 }: PasskeysSectionProps) {
   const { t } = useTranslation()
   const palette = usePalette()
+  const [totpCode, setTotpCode] = useState('')
   const label = (passkey: PasskeySummary) => passkeyLabel(passkey) ?? t('security.passkeys.defaultName')
   const date = (value: string) => formatTransactionDate(value, locale)
 
@@ -132,12 +149,36 @@ export function PasskeysSection({
 
       {shownNotice ? <SettingsNotice alert={shownNotice.tone === 'destructive'} message={t(shownNotice.key)} tone={shownNotice.tone} /> : null}
 
+      {canAdd && askForCode ? (
+        <SettingsField label={t('security.passkeys.totpLabel')}>
+          <SettingsInput
+            accessibilityHint={t('security.passkeys.totpHint')}
+            accessibilityLabel={t('security.passkeys.totpLabel')}
+            autoComplete="one-time-code"
+            editable={!adding}
+            inputMode="numeric"
+            keyboardType="number-pad"
+            maxLength={8}
+            onChangeText={setTotpCode}
+            placeholder="123456"
+            textContentType="oneTimeCode"
+            value={totpCode}
+          />
+          <Text tone="muted" variant="label">{t('security.passkeys.totpHint')}</Text>
+        </SettingsField>
+      ) : null}
+
       {canAdd ? (
         <Button
-          disabled={adding}
+          disabled={adding || (askForCode && normalizeTotpCode(totpCode).length === 0)}
           label={adding ? t('security.passkeys.adding') : t('security.passkeys.add')}
           loading={adding}
-          onPress={() => void onAdd()}
+          onPress={() => {
+            // The code is used once: whatever the answer, the next attempt asks for a fresh one.
+            const code = askForCode ? normalizeTotpCode(totpCode) : ''
+            setTotpCode('')
+            void onAdd(code.length > 0 ? code : undefined)
+          }}
         />
       ) : (
         <Text tone="muted" variant="meta">{t('security.passkeys.unsupported')}</Text>

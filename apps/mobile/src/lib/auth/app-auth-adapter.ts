@@ -1,3 +1,5 @@
+import { TOTP_CODE_HEADER } from '@/lib/api/client'
+
 import {
   TOTP_FACTOR_ID,
   type AppAuthAdapter,
@@ -91,6 +93,7 @@ export type BetterAuthClientPort = Readonly<{
   $fetch?: (path: string, options: {
     method: 'GET' | 'POST'
     body?: Record<string, unknown>
+    headers?: Record<string, string>
     query?: Record<string, string>
     throw: false
   }) => Promise<AuthResult<unknown>>
@@ -205,6 +208,16 @@ const asText = (value: unknown): string | null => {
   if (typeof value === 'string' && value) return value
   if (value instanceof Date) return value.toISOString()
   return null
+}
+
+/** Why the server refused to add a passkey, as the Security screen tells it. */
+const passkeyAddRefusal = (error: unknown): PasskeyAddOutcome => {
+  const code = errorCode(error)
+  if (code === 'SESSION_NOT_FRESH') return { status: 'session-not-fresh' }
+  if (code === 'totp_required') return { status: 'totp-required' }
+  if (code === 'invalid_totp') return { status: 'invalid-totp' }
+  if (errorStatus(error) === 429) return { status: 'too-many-codes' }
+  return { status: 'unavailable' }
 }
 
 const toPasskeySummary = (row: unknown): PasskeySummary | null => {
@@ -462,14 +475,15 @@ export function createAppAuthAdapter(
       }
     },
 
-    addPasskey: async (): Promise<PasskeyAddOutcome> => {
+    addPasskey: async (input): Promise<PasskeyAddOutcome> => {
       const request = client.$fetch
       if (!request || !passkeys.isSupported()) return { status: 'unavailable' }
+      // A two-factor account's code goes on both registration requests, as the API asks for it.
+      const totpCode = input?.totpCode?.trim()
+      const stepUp = totpCode ? { headers: { [TOTP_CODE_HEADER]: totpCode } } : {}
       try {
-        const options = await request('/passkey/generate-register-options', { method: 'GET', throw: false })
-        if (options.error) {
-          return errorCode(options.error) === 'SESSION_NOT_FRESH' ? { status: 'session-not-fresh' } : { status: 'unavailable' }
-        }
+        const options = await request('/passkey/generate-register-options', { method: 'GET', ...stepUp, throw: false })
+        if (options.error) return passkeyAddRefusal(options.error)
         if (typeof options.data !== 'object' || options.data === null) return { status: 'unavailable' }
         let credential: WebAuthnJson | null
         try {
@@ -482,11 +496,10 @@ export function createAppAuthAdapter(
         const verified = await request('/passkey/verify-registration', {
           method: 'POST',
           body: { response: credentialBody(credential) },
+          ...stepUp,
           throw: false,
         })
-        if (verified.error) {
-          return errorCode(verified.error) === 'SESSION_NOT_FRESH' ? { status: 'session-not-fresh' } : { status: 'unavailable' }
-        }
+        if (verified.error) return passkeyAddRefusal(verified.error)
         return verified.data ? { status: 'added' } : { status: 'unavailable' }
       } catch {
         return { status: 'unavailable' }
