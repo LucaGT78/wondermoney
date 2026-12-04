@@ -177,7 +177,6 @@ async function getGoalContext(req: Request) {
   return { appuserKey: user.appuserKey, tenantKey: appuserTenant.tenantKey.tenantKey };
 }
 
-/** The goal as `GET /v1/goals/:goalKey` answers it: every write answers the goal it changed this way. */
 function getGoalService() {
   return new GoalService(DI.em);
 }
@@ -190,6 +189,7 @@ function percentToBps(percent?: number): number | undefined {
   return percent === undefined ? undefined : Math.round(percent * 100);
 }
 
+/** The goal as `GET /v1/goals/:goalKey` answers it: every write answers the goal it changed this way. */
 async function readGoal(context: GoalContext, goalKey: number) {
   return (await getGoalService().getGoal({ ...context, goalKey })).goal;
 }

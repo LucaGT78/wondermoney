@@ -10,7 +10,7 @@ import api from "../api";
 /** An account a bank connection brought in. */
 export interface Account {
   accountKey: number;
-  accountName: string;
+  accountName: string | null;
 }
 
 // Fields common to both requisition shapes. `expiresAt` is the one

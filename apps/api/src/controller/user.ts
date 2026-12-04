@@ -180,8 +180,7 @@ export async function getRequisitions(req: Request, res: Response) {
   // institution is deterministically derived from {country, name} by the same helper
   // used when the row is first created during account sync (see
   // `account-initial-sync-account.service.ts`), so this look-up needs no extra
-  // population of `accounts.accountFinancialInstitutionKey` (which would change the
-  // serialized shape of nested `accounts` on both provider paths).
+  // population of `accounts.accountFinancialInstitutionKey`.
   const institutionRecordIds = [
     ...new Set(enableBankingConnections.map((connection) => buildEnableBankingInstitutionRecordId({ country: connection.aspspCountry, name: connection.aspspName }))),
   ];

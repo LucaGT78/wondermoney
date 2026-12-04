@@ -22,14 +22,15 @@ function walk(value: unknown, visit: (key: string, child: unknown) => void) {
 }
 
 /**
- * What in `body` belongs to a stored row: a member's or household's row field, a `tenantKey` (a data
- * response never names the household), or a member field that is an object rather than a key.
+ * What in `body` belongs to a stored row: a member's or household's row field, a `tenantKey` that is
+ * not null (a data response never names the household), or a member field that is an object rather
+ * than a key.
  * Empty when the body is clean.
  */
 export function storedRowFieldsIn(body: unknown): string[] {
   const found = new Set<string>();
   walk(body, (key, child) => {
-    if (ROW_ONLY_KEYS.includes(key) || key === 'tenantKey') found.add(key);
+    if (ROW_ONLY_KEYS.includes(key) || (key === 'tenantKey' && child !== null)) found.add(key);
     if (MEMBER_KEY_FIELDS.includes(key) && child !== null && child !== undefined && typeof child !== 'number') found.add(`${key} (an object)`);
   });
   return [...found].sort();

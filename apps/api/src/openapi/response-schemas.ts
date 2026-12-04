@@ -591,6 +591,12 @@ export const budgetSchema = open('Budget', {
   visibility: budgetVisibility,
 });
 
+/** An account linked to a budget, by key and name. */
+export const budgetAccountSchema = open('BudgetAccount', {
+  accountKey: id,
+  accountName: nullableString,
+});
+
 export const budgetTemplateSchema = open('BudgetTemplate', {
   budgetKey: id,
   categories: z.array(z.record(z.string(), z.unknown())),

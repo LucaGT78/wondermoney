@@ -112,6 +112,7 @@ import {
   assistantProposalSchema,
   attachmentSchema,
   budgetCreatedSchema,
+  budgetAccountSchema,
   budgetIncomeSchema,
   budgetSchema,
   budgetSuggestionSchema,
@@ -536,7 +537,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
     tag: 'Budgets',
     summary: 'List the accounts linked to a budget',
     request: getBudgetRequestSchema,
-    response: listResponse('BudgetAccountList', 'accounts', accountSchema),
+    response: listResponse('BudgetAccountList', 'accounts', budgetAccountSchema),
   },
   'GET /v1/budget/:budgetKey/forecast': {
     tag: 'Budgets',

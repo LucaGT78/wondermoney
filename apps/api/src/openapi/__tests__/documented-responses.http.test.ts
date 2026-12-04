@@ -348,6 +348,14 @@ describe('documented responses match the API', () => {
     },
     {
       call: async (household) => {
+        const { budget } = await budgetWithOneCategory(household);
+        await budgets.as(household.appuser).patch(`/v1/budget/${budget.budgetKey}/accounts`).send({ accountKeys: [household.account.accountKey] }).expect(200);
+        return budgets.as(household.appuser).get(`/v1/budget/${budget.budgetKey}/accounts`);
+      },
+      route: 'GET /v1/budget/:budgetKey/accounts',
+    },
+    {
+      call: async (household) => {
         const { budget, january } = await budgetWithOneCategory(household);
         return budgets.as(household.appuser).patch(`/v1/budget/${budget.budgetKey}/${january.budgetTemplateCategoryKey}`).send({ accountKeys: [household.account.accountKey] });
       },

@@ -408,7 +408,7 @@ export async function linkLoanRepayment(req: Request, res: Response) {
     transactionKey: transaction,
   } as RequiredEntityData<LoanRepaymentLink>);
   await DI.em.persist(repayment).flush();
-  return res.status(201).json({ repayment: serializeRepayment(repayment, transaction) });
+  return res.status(201).json({ repayment: serializeWrittenRepayment(repayment, transaction, loan) });
 }
 
 export async function listLoanAdjustments(req: Request, res: Response) {
@@ -573,7 +573,7 @@ export async function updateLoanRepayment(req: Request, res: Response) {
   DI.em.assign(repayment, body);
   repayment.linkedByAppuserKey = appuser;
   await DI.em.persist(repayment).flush();
-  return res.json({ repayment: serializeRepayment(repayment, repayment.transactionKey) });
+  return res.json({ repayment: serializeWrittenRepayment(repayment, repayment.transactionKey, loan) });
 }
 
 export function validateMergedLoanUpdate(
@@ -767,6 +767,21 @@ function serializeRepayment(repayment: LoanRepaymentLink, transaction: Transacti
     principalAmount: repayment.principalAmount,
     totalPaymentAmount: repayment.totalPaymentAmount,
     transaction: summarizeTransaction(transaction),
+  };
+}
+
+/**
+ * What linking and editing a repayment answer: the list's repayment, plus its loan, transaction
+ * and member by key. The keys are kept for mobile app versions that expect them on these two
+ * routes; `tenantKey` is always null.
+ */
+function serializeWrittenRepayment(repayment: LoanRepaymentLink, transaction: Transaction, loan: Loan) {
+  return {
+    ...serializeRepayment(repayment, transaction),
+    linkedByAppuserKey: repayment.linkedByAppuserKey.appuserKey,
+    loanKey: loan.loanKey,
+    tenantKey: null,
+    transactionKey: transaction.transactionKey,
   };
 }
 

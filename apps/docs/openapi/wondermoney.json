@@ -1080,13 +1080,32 @@
         ],
         "additionalProperties": {}
       },
+      "BudgetAccount": {
+        "type": "object",
+        "properties": {
+          "accountKey": {
+            "type": "integer"
+          },
+          "accountName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "accountKey",
+          "accountName"
+        ],
+        "additionalProperties": {}
+      },
       "BudgetAccountList": {
         "type": "object",
         "properties": {
           "accounts": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Account"
+              "$ref": "#/components/schemas/BudgetAccount"
             }
           }
         },
