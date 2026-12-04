@@ -102,7 +102,7 @@ describe("tool page structured data", () => {
 		})
 	})
 
-	it("describes exactly the fourteen data-snapshot tools, each with a date and a creator", () => {
+	it("describes exactly the fifteen data-snapshot tools, each with a date and a creator", () => {
 		expect(Object.keys(TOOL_DATASETS).sort()).toEqual(
 			[
 				"toolBrokerFees",
@@ -110,6 +110,7 @@ describe("tool page structured data", () => {
 				"toolElectricityIndex",
 				"toolElectricityTariffComparison",
 				"toolEuribor",
+				"toolFinancialInsurance",
 				"toolFreeBankAccounts",
 				"toolFuelPrices",
 				"toolGoldPrice",

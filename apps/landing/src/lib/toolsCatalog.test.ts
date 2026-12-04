@@ -76,7 +76,7 @@ describe("tools catalog", () => {
 		expect(groups).toEqual({
 			budgetAndSave: ["toolHouseholdBudget", "toolSavingsRate", "toolEmergencyFund", "toolSavingsGoal", "toolInflation", "toolNetSalary", "toolChristmasAllowance", "toolHolidayAllowance", "toolWithholdingTables", "toolIrsAnnual", "toolVatExemption", "toolCategoryBRegime", "toolUnemploymentBenefit", "toolSickPay", "toolParentalLeave", "toolDismissalCompensation", "toolFamilyAllowance", "toolElectricityIndex", "toolElectricityTariffComparison", "toolApplianceCost", "toolFuelPrices", "toolTripCost", "toolFreeBankAccounts", "toolChildcare", "toolRecibosVerdes"],
 			borrowAndBuyHome: ["toolMortgage", "toolDebtToIncome", "toolBorrowingCapacity", "toolEarlyRepayment", "toolMortgageTransfer", "toolBuyVsRent", "toolRateRevision", "toolEuribor", "toolElectricVsFuel", "toolCarLoan", "toolPropertyTax", "toolPurchaseTaxes", "toolYouthMortgage", "toolVehicleTax", "toolIsv", "toolPropertyCapitalGains", "toolPersonalLoan", "toolRentUpdate", "toolPorta65"],
-			investAndGrow: ["toolCompoundInterest", "toolInvestmentReturn", "toolSp500History", "toolInvestorProfile", "pageFireCalculator", "toolDividendIncome", "toolStatePension", "toolRetirementDate", "toolTermDeposit", "toolSavingsCertificates", "toolTreasuryBonds", "toolDepositRateIndex", "toolTermDepositOffers", "toolRemuneratedAccounts", "toolBrokerFees", "toolPprComparison", "toolInvestmentTax", "toolCryptoTax"],
+			investAndGrow: ["toolCompoundInterest", "toolInvestmentReturn", "toolSp500History", "toolInvestorProfile", "pageFireCalculator", "toolDividendIncome", "toolStatePension", "toolRetirementDate", "toolTermDeposit", "toolSavingsCertificates", "toolTreasuryBonds", "toolDepositRateIndex", "toolTermDepositOffers", "toolRemuneratedAccounts", "toolFinancialInsurance", "toolBrokerFees", "toolPprComparison", "toolInvestmentTax", "toolCryptoTax"],
 			trackWealth: ["toolNetWorth", "toolGoldPrice"],
 		})
 	})
@@ -118,6 +118,7 @@ const COMPARATOR_ROUTE_IDS = [
 	"toolFreeBankAccounts",
 	"toolTermDepositOffers",
 	"toolRemuneratedAccounts",
+	"toolFinancialInsurance",
 	"toolBrokerFees",
 	"toolPprComparison",
 	"toolFuelPrices",

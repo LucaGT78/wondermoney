@@ -417,6 +417,7 @@
         "freeBankAccounts": "Free current accounts and the conditions of each",
         "termDepositOffers": "Term deposit offers by term and amount, with interest after tax",
         "remuneratedAccounts": "Remunerated and savings accounts, with net interest after IRS",
+        "financialInsurance": "Insurance with a guaranteed rate, year by year, with fees and redemption terms",
         "brokerFees": "Custody, trading and currency fees at brokers available in Portugal",
         "pprComparison": "PPR funds, insurance and pension funds by risk, costs and returns",
         "fuelPrices": "Official average prices and the cheapest stations in your district and municipality"
@@ -7290,6 +7291,134 @@
         },
         "start": "Beginning of each period",
         "end": "End of each period"
+      }
+    },
+    "financialInsurance": {
+      "title": "Financial insurance comparison: guaranteed-rate savings insurance in Portugal",
+      "shortName": "Financial insurance",
+      "subtitle": "Compare capitalisation insurance and PPR sold as insurance in Portugal by their guaranteed rate each year, minimum, fees and redemption terms, with the interest of the first year.",
+      "description": "Guaranteed-rate savings insurance and PPR by rate, fees and redemption terms.",
+      "pageTitle": "Financial insurance Portugal: guaranteed-rate savings",
+      "pageDescription": "Compare guaranteed-rate capitalisation and PPR insurance in Portugal: rate each year, term, minimum, subscription and redemption fees, first-year interest.",
+      "list": {
+        "title": "Financial insurance, highest first-year rate first",
+        "caption": "Financial insurance by first-year rate, later rates, first-year interest and conditions"
+      },
+      "filters": {
+        "amount": "Single premium",
+        "ppr": "Product",
+        "pprOptions": {
+          "all": "All",
+          "ppr": "PPR",
+          "notPpr": "Not PPR"
+        },
+        "conditions": "Conditions",
+        "topUps": "Accepts top-ups",
+        "noSubscriptionFee": "No subscription fee"
+      },
+      "errors": {
+        "amountRequired": "Enter a premium above zero to see the interest.",
+        "amountPositive": "The premium must be above zero.",
+        "amountTooLarge": "Enter {{max}} or less."
+      },
+      "count": "Showing {{count}} of {{total}} products.",
+      "none": "No product matches these filters. Try a larger premium or relax a condition.",
+      "columns": {
+        "firstYear": "Year 1",
+        "product": "Insurer and product",
+        "nextYears": "Following years",
+        "interest": "Year 1 interest",
+        "conditions": "Conditions",
+        "term": "Term",
+        "minimum": "Minimum",
+        "subscription": "Subscription fee",
+        "redemption": "Redemption fees"
+      },
+      "rates": {
+        "year": "Year {{year}}",
+        "years": "Years {{from}}–{{to}}",
+        "fromYear": "From year {{year}}"
+      },
+      "noTerm": "No fixed term",
+      "termYears": "{{years}} years",
+      "minimum": "From {{amount}}",
+      "topUps": {
+        "yes": "Top-ups accepted",
+        "no": "No top-ups"
+      },
+      "noFee": "No subscription fee",
+      "feeMax": "Subscription up to {{fee}}",
+      "pprBadge": "PPR",
+      "belowMinimum": "Below the minimum",
+      "redemptionNone": "No redemption fee stated",
+      "originalLabel": "Original conditions in Portuguese",
+      "notices": {
+        "asOf": "Conditions compiled as of {{date}}.",
+        "assumptions": "Year 1 interest: the premium, less the maximum subscription fee, at the year 1 rate, which is already net of the management fee. It is before IRS.",
+        "guarantee": "These are insurance contracts: the capital and rate are guaranteed by the insurer, not by the deposit guarantee fund.",
+        "tax": "The gain is taxed only when you redeem, at a lower rate the longer you keep the contract.",
+        "taxLink": "See how in the savings guide",
+        "ppr": "A PPR has its own tax rules and redemption conditions.",
+        "pprLink": "Compare every PPR",
+        "confirm": "Rates after the first years change; confirm every condition with the insurer before you subscribe.",
+        "educational": "Educational only: not a recommendation or financial advice, and no insurer is endorsed. No affiliate links."
+      },
+      "sourceNote": "Conditions compiled by WonderMoney from the insurers' published offers. Rates after the fixed years and redemption fees are shown in Portuguese, as published.",
+      "nextStepHeadline": "Track your insurance with your other savings",
+      "nextStepDescription": "Add your capitalisation insurance or PPR to WonderMoney to see it next to your accounts and deposits.",
+      "nextStepCta": "Track my savings",
+      "guide": {
+        "read": {
+          "title": "How to read the comparison",
+          "what": "The table lists {{count}} financial insurance products with a guaranteed rate, sold in Portugal as of {{date}}: capitalisation insurance and PPR sold as insurance. Each row shows the rate for the first year, the rates or rules for the years after, and the interest the first year would credit on the premium you enter.",
+          "noRecommendation": "The list is sorted by the first-year rate, not by quality. A higher first year can come with lower rates after, a long term or a redemption fee that takes the interest back. Read the conditions and compare current offers yourself."
+        },
+        "example": {
+          "title": "Worked example",
+          "body": "{{entity}} {{product}} charges up to {{fee}} on subscription. On {{amount}}, that is {{feeAmount}}, so {{invested}} is invested. At {{rate}} in the first year, it earns {{interest}} of interest before IRS."
+        },
+        "columns": {
+          "title": "What each column means",
+          "rateTerm": "Year 1 rate",
+          "rateBody": "The TANB for the first year of the contract, net of the management fee: the rate actually credited.",
+          "laterTerm": "Following years",
+          "laterBody": "A fixed rate where the insurer has set one. Otherwise, the insurer's rule in Portuguese: a rate updated each January, a share of Euribor, often with a minimum.",
+          "interestTerm": "Year 1 interest",
+          "interestBody": "Premium less the maximum subscription fee, times the year 1 rate. A product whose minimum is above your premium shows none.",
+          "subscriptionTerm": "Subscription fee",
+          "subscriptionBody": "A percentage taken off each premium. The table gives the maximum; the figure uses it.",
+          "redemptionTerm": "Redemption fees",
+          "redemptionBody": "What you pay to take the money out early, as a percentage or as the interest earned so far. Usually it falls to zero after a few years.",
+          "topUpsTerm": "Top-ups",
+          "topUpsBody": "Whether you can add further premiums after the first one."
+        },
+        "tax": {
+          "title": "Tax",
+          "body": "Insurance does not withhold tax on the interest each year: the gain is taxed when you redeem, at 28%. If you held the contract for more than 5 and up to 8 years, a fifth of the gain is excluded (22.4%), and after 8 years three fifths are (11.2%), if at least 35% of the premiums were paid in the first half of the contract (CIRS art. 5(3)). A PPR follows its own rules, explained in the PPR comparison."
+        },
+        "data": {
+          "title": "Data and sources",
+          "source": "Conditions compiled by WonderMoney from the insurers' published offers, as of {{date}}. Rate rules and redemption fees are the original Portuguese text and are not translated, so no condition is lost in translation.",
+          "refresh": "The list is updated by hand when the conditions are compiled again, and the date above always shows when. Nothing is fetched while you use the page: check the date."
+        },
+        "limits": {
+          "title": "What the comparison leaves out",
+          "items": {
+            "a": "Rates after the fixed years depend on Euribor or on the insurer's decision, so only the first year is computed.",
+            "b": "Interest is shown before IRS; the tax depends on how long you keep the contract.",
+            "c": "Campaigns end and series close to new subscriptions: the figures are a snapshot, not a quote.",
+            "d": "The insurer's financial strength and the contract's other clauses are not compared. This is not financial or tax advice."
+          }
+        },
+        "related": {
+          "title": "Keep going",
+          "pprComparisonLink": "PPR comparison",
+          "pprComparisonBody": "Every PPR fund, insurance and pension fund by risk, costs and returns, with the IRS deduction.",
+          "termDepositOffersLink": "Term deposit comparison",
+          "termDepositOffersBody": "Bank deposits by term and amount, with the interest after IRS.",
+          "savingsGuideLink": "Where to keep your savings",
+          "savingsGuideBody": "Certificates, accounts, deposits, insurance and PPR side by side: guarantee, withdrawals and tax."
+        }
       }
     },
     "brokerFees": {

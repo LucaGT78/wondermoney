@@ -793,6 +793,14 @@ const ROUTE_SLUGS = {
 		de: "verzinste-konten-portugal",
 		it: "conti-remunerati-portogallo",
 	},
+	toolFinancialInsurance: {
+		pt: "seguros-financeiros",
+		en: "savings-insurance-portugal-comparison",
+		es: "seguros-de-ahorro-portugal",
+		fr: "assurances-epargne-portugal",
+		de: "kapitalversicherungen-portugal",
+		it: "assicurazioni-risparmio-portogallo",
+	},
 	toolBrokerFees: {
 	
 		pt: "comparador-de-corretoras",
@@ -1120,6 +1128,7 @@ export const TOOL_ROUTE_IDS = [
 	"toolGoldPrice",
 	"toolFreeBankAccounts",
 	"toolRemuneratedAccounts",
+	"toolFinancialInsurance",
 	"toolBrokerFees",
 	"toolPprComparison",
 	"toolRentUpdate",
@@ -1534,6 +1543,9 @@ const LEGACY_TOOL_ROUTE_ID_BY_KEY: Record<string, ToolRouteId> = {
 	"toolremuneratedaccounts": "toolRemuneratedAccounts",
 	"savings-accounts": "toolRemuneratedAccounts",
 	"contas-poupanca": "toolRemuneratedAccounts",
+	"toolfinancialinsurance": "toolFinancialInsurance",
+	"financial-insurance": "toolFinancialInsurance",
+	"seguros-financeiros": "toolFinancialInsurance",
 	"toolbrokerfees": "toolBrokerFees",
 	"broker-fees": "toolBrokerFees",
 	"comparador-corretoras": "toolBrokerFees",

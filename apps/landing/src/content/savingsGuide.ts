@@ -139,6 +139,7 @@ export const SAVINGS_GUIDE_RELATED_ROUTE_IDS = [
 	"toolTermDeposit",
 	"toolTermDepositOffers",
 	"toolRemuneratedAccounts",
+	"toolFinancialInsurance",
 	"toolFreeBankAccounts",
 	"toolPprComparison",
 ] as const satisfies ReadonlyArray<RouteId>

@@ -419,6 +419,7 @@ self.__WM_TRANSLATIONS__.de = {
         "freeBankAccounts": "Kostenlose Girokonten und die Bedingungen jedes Kontos",
         "termDepositOffers": "Festgeldangebote nach Laufzeit und Betrag, mit Zinsen nach Steuern",
         "remuneratedAccounts": "Verzinste Konten und Sparkonten, mit Nettozinsen nach IRS",
+        "financialInsurance": "Versicherungen mit Garantiezins, Jahr für Jahr, mit Gebühren und Rückkaufbedingungen",
         "brokerFees": "Depot-, Handels- und Währungsgebühren der Broker in Portugal",
         "pprComparison": "PPR-Fonds, -Versicherungen und -Pensionsfonds nach Risiko, Kosten und Rendite",
         "fuelPrices": "Offizielle Durchschnittspreise und die günstigsten Tankstellen in Ihrer Nähe"
@@ -7119,6 +7120,134 @@ self.__WM_TRANSLATIONS__.de = {
         },
         "start": "Zu Beginn jedes Zeitraums",
         "end": "Am Ende jedes Zeitraums"
+      }
+    },
+    "financialInsurance": {
+      "title": "Vergleich von Kapitalversicherungen: Sparversicherungen mit Garantiezins in Portugal",
+      "shortName": "Kapitalversicherungen",
+      "subtitle": "Vergleichen Sie Kapitalisierungsversicherungen und PPR als Versicherung in Portugal nach ihrem Garantiezins für jedes Jahr, Mindestbetrag, Gebühren und Rückkaufbedingungen, mit den Zinsen des ersten Jahres.",
+      "description": "Sparversicherungen und PPR mit Garantiezins nach Zins, Gebühren und Rückkauf.",
+      "pageTitle": "Kapitalversicherungen Portugal mit Garantiezins",
+      "pageDescription": "Kapitalisierungsversicherungen und PPR mit Garantiezins in Portugal: Zins je Jahr, Laufzeit, Mindestbetrag, Gebühren und Zinsen im ersten Jahr.",
+      "list": {
+        "title": "Kapitalversicherungen, höchster Zins im 1. Jahr zuerst",
+        "caption": "Kapitalversicherungen nach Zins im 1. Jahr, Folgezinsen, Zinsen im 1. Jahr und Bedingungen"
+      },
+      "filters": {
+        "amount": "Einmalprämie",
+        "ppr": "Produkt",
+        "pprOptions": {
+          "all": "Alle",
+          "ppr": "PPR",
+          "notPpr": "Andere"
+        },
+        "conditions": "Bedingungen",
+        "topUps": "Zuzahlungen möglich",
+        "noSubscriptionFee": "Ohne Abschlussgebühr"
+      },
+      "errors": {
+        "amountRequired": "Geben Sie eine Prämie über null ein, um die Zinsen zu sehen.",
+        "amountPositive": "Die Prämie muss über null liegen.",
+        "amountTooLarge": "Geben Sie {{max}} oder weniger ein."
+      },
+      "count": "{{count}} von {{total}} Produkten.",
+      "none": "Kein Produkt passt zu diesen Filtern. Versuchen Sie eine höhere Prämie oder lockern Sie eine Bedingung.",
+      "columns": {
+        "firstYear": "1. Jahr",
+        "product": "Versicherer und Produkt",
+        "nextYears": "Folgejahre",
+        "interest": "Zinsen im 1. Jahr",
+        "conditions": "Bedingungen",
+        "term": "Laufzeit",
+        "minimum": "Mindestbetrag",
+        "subscription": "Abschlussgebühr",
+        "redemption": "Rückkaufgebühren"
+      },
+      "rates": {
+        "year": "{{year}}. Jahr",
+        "years": "Jahre {{from}}–{{to}}",
+        "fromYear": "Ab dem {{year}}. Jahr"
+      },
+      "noTerm": "Keine feste Laufzeit",
+      "termYears": "{{years}} Jahre",
+      "minimum": "Ab {{amount}}",
+      "topUps": {
+        "yes": "Zuzahlungen möglich",
+        "no": "Keine Zuzahlungen"
+      },
+      "noFee": "Ohne Abschlussgebühr",
+      "feeMax": "Abschluss bis {{fee}}",
+      "pprBadge": "PPR",
+      "belowMinimum": "Unter dem Mindestbetrag",
+      "redemptionNone": "Keine Rückkaufgebühr angegeben",
+      "originalLabel": "Originalbedingungen auf Portugiesisch",
+      "notices": {
+        "asOf": "Bedingungen zusammengestellt am {{date}}.",
+        "assumptions": "Zinsen im 1. Jahr: die Prämie abzüglich der maximalen Abschlussgebühr, zum Zins des 1. Jahres, der bereits nach Verwaltungsgebühr ist. Vor IRS.",
+        "guarantee": "Es sind Versicherungsverträge: Kapital und Zins garantiert der Versicherer, nicht der Einlagensicherungsfonds.",
+        "tax": "Der Gewinn wird erst beim Rückkauf besteuert, und zwar umso niedriger, je länger der Vertrag läuft.",
+        "taxLink": "Wie, steht im Spar-Ratgeber",
+        "ppr": "Ein PPR hat eigene Steuerregeln und Rückkaufbedingungen.",
+        "pprLink": "Alle PPR vergleichen",
+        "confirm": "Die Zinsen nach den ersten Jahren ändern sich; prüfen Sie jede Bedingung beim Versicherer, bevor Sie abschließen.",
+        "educational": "Nur zur Information: keine Empfehlung und keine Finanzberatung, kein Versicherer wird empfohlen. Keine Affiliate-Links."
+      },
+      "sourceNote": "Bedingungen von WonderMoney aus den veröffentlichten Angeboten der Versicherer zusammengestellt. Zinsen nach den festen Jahren und Rückkaufgebühren erscheinen auf Portugiesisch, wie veröffentlicht.",
+      "nextStepHeadline": "Behalten Sie Ihre Versicherungen mit dem übrigen Ersparten im Blick",
+      "nextStepDescription": "Fügen Sie Ihre Kapitalisierungsversicherung oder Ihren PPR zu WonderMoney hinzu, um sie neben Konten und Einlagen zu sehen.",
+      "nextStepCta": "Meine Ersparnisse verfolgen",
+      "guide": {
+        "read": {
+          "title": "So lesen Sie den Vergleich",
+          "what": "Die Tabelle enthält {{count}} Kapitalversicherungen mit Garantiezins, die am {{date}} in Portugal angeboten wurden: Kapitalisierungsversicherungen und PPR als Versicherung. Jede Zeile zeigt den Zins des ersten Jahres, die Zinsen oder Regeln der Folgejahre und die Zinsen, die das erste Jahr auf die eingegebene Prämie brächte.",
+          "noRecommendation": "Die Liste ist nach dem Zins des ersten Jahres sortiert, nicht nach Qualität. Ein höheres erstes Jahr kann mit niedrigeren Zinsen danach, einer langen Laufzeit oder einer Rückkaufgebühr einhergehen, die die Zinsen wieder nimmt. Lesen Sie die Bedingungen und vergleichen Sie aktuelle Angebote selbst."
+        },
+        "example": {
+          "title": "Rechenbeispiel",
+          "body": "{{entity}} {{product}} berechnet bis zu {{fee}} beim Abschluss. Bei {{amount}} sind das {{feeAmount}}, also werden {{invested}} angelegt. Zu {{rate}} im ersten Jahr bringt das {{interest}} Zinsen vor IRS."
+        },
+        "columns": {
+          "title": "Was jede Spalte bedeutet",
+          "rateTerm": "Zins im 1. Jahr",
+          "rateBody": "Die TANB des ersten Vertragsjahres, nach Verwaltungsgebühr: der Zins, der tatsächlich gutgeschrieben wird.",
+          "laterTerm": "Folgejahre",
+          "laterBody": "Ein fester Zins, wenn der Versicherer ihn schon festgelegt hat. Sonst die Regel des Versicherers auf Portugiesisch: ein jeden Januar angepasster Zins oder ein Anteil am Euribor, oft mit Mindestzins.",
+          "interestTerm": "Zinsen im 1. Jahr",
+          "interestBody": "Prämie abzüglich der maximalen Abschlussgebühr, mal Zins des 1. Jahres. Ein Produkt, dessen Mindestbetrag über Ihrer Prämie liegt, zeigt keine.",
+          "subscriptionTerm": "Abschlussgebühr",
+          "subscriptionBody": "Ein Prozentsatz, der von jeder Prämie abgezogen wird. Die Tabelle nennt das Maximum, mit dem gerechnet wird.",
+          "redemptionTerm": "Rückkaufgebühren",
+          "redemptionBody": "Was Sie zahlen, wenn Sie das Geld vorzeitig abheben: ein Prozentsatz oder die bis dahin erzielten Zinsen. Meist sinkt sie nach einigen Jahren auf null.",
+          "topUpsTerm": "Zuzahlungen",
+          "topUpsBody": "Ob Sie nach der ersten Prämie weitere einzahlen können."
+        },
+        "tax": {
+          "title": "Steuern",
+          "body": "Versicherungen behalten auf die Zinsen keine jährliche Steuer ein: Der Gewinn wird bei der Abhebung mit 28 % besteuert. Haben Sie den Vertrag mehr als 5 und bis zu 8 Jahre gehalten, ist ein Fünftel des Gewinns ausgenommen (22,4 %), nach 8 Jahren drei Fünftel (11,2 %), wenn mindestens 35 % der Prämien in der ersten Vertragshälfte gezahlt wurden (CIRS, Art. 5 Abs. 3). Ein PPR folgt eigenen Regeln, die der PPR-Vergleich erklärt."
+        },
+        "data": {
+          "title": "Daten und Quellen",
+          "source": "Bedingungen von WonderMoney aus den veröffentlichten Angeboten der Versicherer zusammengestellt, Stand {{date}}. Zinsregeln und Rückkaufgebühren sind der portugiesische Originaltext und werden nicht übersetzt, damit keine Bedingung in der Übersetzung verloren geht.",
+          "refresh": "Die Liste wird von Hand aktualisiert, wenn die Bedingungen neu zusammengestellt werden, und das Datum oben zeigt immer, wann. Während Sie die Seite nutzen, wird nichts abgerufen: prüfen Sie das Datum."
+        },
+        "limits": {
+          "title": "Was der Vergleich auslässt",
+          "items": {
+            "a": "Die Zinsen nach den festen Jahren hängen vom Euribor oder vom Versicherer ab, daher wird nur das erste Jahr berechnet.",
+            "b": "Die Zinsen sind vor IRS angegeben; die Steuer hängt davon ab, wie lange Sie den Vertrag halten.",
+            "c": "Aktionen enden und Serien schließen für neue Abschlüsse: Die Zahlen sind eine Momentaufnahme, kein Angebot.",
+            "d": "Die Finanzkraft des Versicherers und die übrigen Vertragsklauseln werden nicht verglichen. Dies ist keine Finanz- oder Steuerberatung."
+          }
+        },
+        "related": {
+          "title": "Weiter geht’s",
+          "pprComparisonLink": "PPR-Vergleich",
+          "pprComparisonBody": "Alle PPR-Fonds, -Versicherungen und -Pensionsfonds nach Risiko, Kosten und Rendite, mit dem IRS-Abzug.",
+          "termDepositOffersLink": "Festgeld-Vergleich",
+          "termDepositOffersBody": "Bankeinlagen nach Laufzeit und Betrag, mit den Zinsen nach IRS.",
+          "savingsGuideLink": "Wo Sie Ihr Erspartes anlegen",
+          "savingsGuideBody": "Sparbriefe, Konten, Einlagen, Versicherungen und PPR im Vergleich: Garantie, Abhebungen und Steuern."
+        }
       }
     },
     "brokerFees": {

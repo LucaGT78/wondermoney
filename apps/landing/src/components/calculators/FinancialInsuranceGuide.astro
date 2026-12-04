@@ -1,0 +1,112 @@
+---
+// Prerendered explanation for the financial insurance comparison: what the table is, a worked
+// example computed by the same function each row runs (firstYear), what the columns mean, the
+// data and its date, what the figures leave out, and the tools to go on with.
+import ToolGuide from "./ToolGuide.astro";
+import GuideTermList from "./GuideTermList.astro";
+import {
+  FINANCIAL_INSURANCE,
+  FINANCIAL_INSURANCE_EXAMPLE_AMOUNT,
+  FINANCIAL_INSURANCE_SOURCE,
+  firstYear,
+  sortInsurance,
+} from "@/lib/calculators/financialInsurance";
+import { formatMoney, formatPercent } from "@/lib/numberFormat";
+import { toLocalizedPath, type Lang } from "@/lib/routes";
+import { getTranslations } from "@/lib/translations";
+import { formatAsOfDate } from "./BankAccountsCommon";
+
+interface Props {
+  locale: Lang;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const k = (key: string) => `tools.financialInsurance.guide.${key}`;
+
+const eur = (value: number) => formatMoney(locale, value, { currency: "EUR", decimals: 2 });
+const percent = (value: number) => formatPercent(locale, value, { decimals: 2 });
+// The fee example: the highest first-year rate among the products with a subscription fee.
+const withFee = sortInsurance(FINANCIAL_INSURANCE).find((product) => product.subscriptionFeeMax !== null);
+const example = withFee && firstYear(withFee, FINANCIAL_INSURANCE_EXAMPLE_AMOUNT);
+if (!withFee || !example || withFee.subscriptionFeeMax === null) {
+  throw new Error("The financial insurance worked example has invalid inputs");
+}
+const values = {
+  count: String(FINANCIAL_INSURANCE.length),
+  date: formatAsOfDate(locale, FINANCIAL_INSURANCE_SOURCE.asOf),
+  amount: formatMoney(locale, FINANCIAL_INSURANCE_EXAMPLE_AMOUNT, { currency: "EUR", decimals: 0 }),
+  entity: withFee.entity,
+  product: withFee.product,
+  fee: percent(withFee.subscriptionFeeMax),
+  feeAmount: eur(example.subscriptionFee),
+  invested: eur(example.invested),
+  rate: percent(withFee.fixedRates[0]),
+  interest: eur(example.interest),
+};
+
+const terms = ["rate", "later", "interest", "subscription", "redemption", "topUps"].map((key) => ({
+  term: t(k(`columns.${key}Term`)),
+  body: t(k(`columns.${key}Body`), values),
+}));
+
+const limits = Object.keys(t<Record<string, string>>(k("limits.items"), { returnObjects: true })).map((item) =>
+  t(`${k("limits.items")}.${item}`, values),
+);
+
+const related = [
+  { key: "pprComparison", href: toLocalizedPath("toolPprComparison", locale) },
+  { key: "termDepositOffers", href: toLocalizedPath("toolTermDepositOffers", locale) },
+  { key: "savingsGuide", href: toLocalizedPath("pageSavingsGuide", locale) },
+] as const;
+---
+
+<ToolGuide>
+  <section>
+    <h2>{t(k("read.title"))}</h2>
+    <p>{t(k("read.what"), values)}</p>
+    <p>{t(k("read.noRecommendation"))}</p>
+  </section>
+
+  <section>
+    <h2>{t(k("example.title"))}</h2>
+    <p>{t(k("example.body"), values)}</p>
+  </section>
+
+  <section>
+    <h2>{t(k("columns.title"))}</h2>
+    <GuideTermList items={terms} />
+  </section>
+
+  <section>
+    <h2>{t(k("tax.title"))}</h2>
+    <p>{t(k("tax.body"))}</p>
+  </section>
+
+  <section>
+    <h2>{t(k("data.title"))}</h2>
+    <p>{t(k("data.source"), values)}</p>
+    <p>{t(k("data.refresh"))}</p>
+  </section>
+
+  <section>
+    <h2>{t(k("limits.title"))}</h2>
+    <ul class="list-disc space-y-2 pl-6">
+      {limits.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+
+  <section>
+    <h2>{t(k("related.title"))}</h2>
+    <ul class="space-y-3">
+      {
+        related.map((item) => (
+          <li>
+            <a href={item.href}>{t(k(`related.${item.key}Link`))}</a>
+            <p>{t(k(`related.${item.key}Body`))}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</ToolGuide>

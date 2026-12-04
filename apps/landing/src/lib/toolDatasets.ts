@@ -17,6 +17,7 @@ import { DEPOSIT_RATES_SOURCE } from "./calculators/data/depositRates"
 import { ELECTRICITY_PRICES_SOURCE } from "./calculators/data/electricityPrices"
 import { ERSE_TARIFFS } from "./calculators/data/erseTariffs"
 import { EURIBOR_SOURCE } from "./calculators/data/euribor"
+import { FINANCIAL_INSURANCE_SOURCE } from "./calculators/data/financialInsurance"
 import { FUEL_PRICES_SOURCE } from "./calculators/data/fuelPrices"
 import { FUEL_STATIONS_SOURCE } from "./calculators/data/fuelStations"
 import { GOLD_PRICE_SOURCE } from "./calculators/data/goldPrice"
@@ -76,6 +77,7 @@ export const DATASET_TOOL_ROUTE_IDS = [
 	"toolElectricityIndex",
 	"toolBrokerFees",
 	"toolRemuneratedAccounts",
+	"toolFinancialInsurance",
 	"toolSp500History",
 	"toolWithholdingTables",
 ] as const satisfies readonly ToolRouteId[]
@@ -188,6 +190,11 @@ async function buildToolDatasets(): Promise<Record<DatasetToolRouteId, DatasetSo
 		toolRemuneratedAccounts: {
 			// The later of the table's as-of date and the projection terms' review date.
 			dateModified: laterDate(REMUNERATED_ACCOUNTS_AS_OF, ACCOUNT_CONTRIBUTION_REVIEWED),
+			creator: WONDERMONEY,
+		},
+		toolFinancialInsurance: {
+			// "Condições compiladas a {date}": the day the owner's table was transcribed.
+			dateModified: FINANCIAL_INSURANCE_SOURCE.asOf,
 			creator: WONDERMONEY,
 		},
 		toolSp500History: {
