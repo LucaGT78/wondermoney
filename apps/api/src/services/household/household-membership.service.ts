@@ -4,6 +4,7 @@ import { Appuser } from '@entity/Appuser';
 import { AppuserTenant, HouseholdRole } from '@entity/AppuserTenant';
 import { BankConnection } from '@entity/BankConnection';
 import { EnableBankingConnection } from '@entity/EnableBankingConnection';
+import { HouseholdInvite, HouseholdInviteStatus } from '@entity/HouseholdInvite';
 import { NordigenRequisition } from '@entity/NordigenRequisition';
 import { PushDevice } from '@entity/PushDevice';
 import { SimplefinConnection } from '@entity/SimplefinConnection';
@@ -80,11 +81,28 @@ export async function revokeBankConnectionsOf(em: EntityManager, tenant: Tenant,
 }
 
 /**
+ * Revoke pending invites: every one of a household (`tenant` alone), or those one person sent
+ * (`sentBy`), in one household or in all of them. An invite admits someone into the household as
+ * it is when they accept, so it ends with the household, and with its sender's place in it.
+ */
+export async function revokePendingInvites(em: EntityManager, scope: { sentBy: number; tenant?: Tenant } | { tenant: Tenant }): Promise<void> {
+  await em.nativeUpdate(
+    HouseholdInvite,
+    {
+      status: HouseholdInviteStatus.PENDING,
+      ...('sentBy' in scope ? { inviterAppuserKey: { appuserKey: scope.sentBy } } : {}),
+      ...(scope.tenant ? { tenantKey: scope.tenant } : {}),
+    },
+    { status: HouseholdInviteStatus.REVOKED },
+  );
+}
+
+/**
  * A manager removes a member below them, or a member leaves (self). The owner cannot be removed
  * or leave (they anchor the household — dissolving it is account deletion). The member's data
- * stays; their bank connections are revoked. A removed person — not one who leaves, whose own
- * client signs out — is also signed out everywhere and their phones stop getting this household's
- * notifications.
+ * stays; their bank connections and the invites they sent are revoked. A removed person — not one
+ * who leaves, whose own client signs out — is also signed out everywhere and their phones stop
+ * getting this household's notifications.
  */
 export async function leaveOrRemoveMember(
   em: EntityManager,
@@ -110,6 +128,8 @@ export async function leaveOrRemoveMember(
     membership.recordActive = false;
     membership.deletedAt = now;
     await revokeBankConnectionsOf(tx, locked, targetAppuserKey, now);
+    // Nobody comes back, or brings someone in, through an invite they sent before they went.
+    await revokePendingInvites(tx, { sentBy: targetAppuserKey, tenant: locked });
     if (!isSelf) await tx.nativeDelete(PushDevice, { appuserKey: { appuserKey: targetAppuserKey } });
     await tx.flush();
     return membership.appuserKey;
@@ -179,15 +199,20 @@ export async function transferOwnership(em: EntityManager, tenant: Tenant, actor
 }
 
 /**
- * Owner account deletion: tear down the household — deactivate every
- * OTHER member of each tenant this user owns and revoke their bank connections.
+ * Owner account deletion: tear down the household — revoke its pending invites, deactivate every
+ * OTHER member of each tenant this user owns and revoke their bank connections. A dissolved
+ * household admits nobody: it waits, empty, for its erasure. The household's lock orders this
+ * against an invite being sent or accepted at the same moment.
  * The deleted user's own memberships and bank connections, in every household, are the
  * account-deletion service's (`deleteWonderMoneyAccount`). Runs inside the deletion
  * transaction (no flush here).
  */
 export async function tearDownHouseholdOnOwnerDeletion(em: EntityManager, ownerAppuserKey: number, now: Date): Promise<void> {
   const ownedTenants = await em.find(Tenant, { ownerAppuserKey: { appuserKey: ownerAppuserKey } });
-  for (const tenant of ownedTenants) {
+  for (const owned of ownedTenants) {
+    const tenant = await lockTenant(em, owned.tenantKey);
+    if (ownerKeyOf(tenant) !== ownerAppuserKey) continue;
+    await revokePendingInvites(em, { tenant });
     const otherMemberships = await em.find(
       AppuserTenant,
       { appuserKey: { appuserKey: { $ne: ownerAppuserKey } }, deletedAt: undefined, recordActive: true, tenantKey: tenant },

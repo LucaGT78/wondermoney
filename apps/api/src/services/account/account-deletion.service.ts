@@ -17,7 +17,7 @@ import { isEmailConfigured } from '@service/email/email-transport';
 import { retireEnableBankingCredentialsOf } from '@service/enable-banking/enable-banking-credential.service';
 import logger from '@utils/logger';
 
-import { revokeBankConnectionsOf, tearDownHouseholdOnOwnerDeletion } from '../household/household-membership.service';
+import { revokeBankConnectionsOf, revokePendingInvites, tearDownHouseholdOnOwnerDeletion } from '../household/household-membership.service';
 
 interface Account {
   appuserKey: number;
@@ -127,6 +127,8 @@ export async function deleteWonderMoneyAccount(appuser: Account, deps: Deps = {}
     sentEmails.push(...foundSentEmails);
 
     await tearDownHouseholdOnOwnerDeletion(txEm, appuser.appuserKey, now);
+    // The invites they sent to households they belonged to go with their place there.
+    await revokePendingInvites(txEm, { sentBy: appuser.appuserKey });
     // The person's own bank connections, every provider, in every household they belonged to,
     // as leaving a household does: the scheduled refresh stops and SimpleFIN access is destroyed.
     const tenants = new Map(tenantMemberships.map((membership) => [membership.tenantKey.tenantKey, membership.tenantKey]));
