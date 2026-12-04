@@ -12,7 +12,7 @@ export function formatAsOfDate(locale: Lang, iso: string = BANK_ACCOUNTS_SOURCE.
 }
 
 /** The as-of date with the source note and "conditions change", under the list. */
-export function AsOfBanner({ className = "" }: { className?: string }) {
+export function AsOfBanner({ className = "", asOf }: { className?: string; asOf?: string }) {
   const { t, locale } = useTranslations();
   return (
     <section
@@ -20,7 +20,7 @@ export function AsOfBanner({ className = "" }: { className?: string }) {
       className={`rounded-card border border-border bg-paper-2 p-5 sm:p-6 ${className}`}
     >
       <p id="bank-accounts-as-of" className="text-lg font-semibold text-foreground sm:text-xl">
-        {t(s("asOf"), { date: formatAsOfDate(locale) })}
+        {t(s("asOf"), { date: formatAsOfDate(locale, asOf) })}
       </p>
       <p className="mt-2 text-sm text-foreground">{t(s("confirm"))}</p>
       <p className="mt-1 text-xs text-muted-foreground">{t(s("source"))}</p>
