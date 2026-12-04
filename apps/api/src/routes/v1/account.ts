@@ -1,4 +1,3 @@
-import apicache from 'apicache';
 import express from 'express';
 
 import {
@@ -55,9 +54,19 @@ import { requireAiAllowance } from '@middleware/ai-allowance';
 import { requireAiAllowed } from '@middleware/ai-enabled';
 import { requireVerifiedEmailForAi } from '@middleware/email-verification';
 import multerSingleFile from '@middleware/multer';
+import { cacheJson, createResponseCache } from '@middleware/response-cache';
 
-const cache = apicache.middleware;
 const router = express.Router();
+
+/**
+ * The reference lists (currencies, transaction and account types, institutions) are the same
+ * for every household and their handlers read nothing from the request, so each is cached
+ * under its own fixed name: one entry per route, whatever the query string, case or trailing
+ * slash of the URL.
+ */
+const REFERENCE_TTL_MS = 24 * 60 * 60 * 1000;
+const referenceCache = createResponseCache('account-reference', { maxBytes: 16 * 1024 * 1024, maxEntries: 4 });
+const cacheReference = (name: string) => cacheJson(referenceCache, REFERENCE_TTL_MS, () => name);
 
 router.get('/', getAccounts);
 router.put('/order', reorderAccounts);
@@ -78,13 +87,13 @@ router.post('/transaction/:transactionId/reimbursements', requireWritableTransac
 router.delete('/transaction/:transactionId/reimbursements/:reimbursementId', requireWritableTransaction, unlinkReimbursement);
 router.get('/transaction', getTransactions);
 router.get('/metrics', getAccountsMetrics);
-router.get('/currencies', cache('1 day'), getCurrencies);
-router.get('/transaction-types', cache('1 day'), getTransactionTypes);
+router.get('/currencies', cacheReference('currencies'), getCurrencies);
+router.get('/transaction-types', cacheReference('transaction-types'), getTransactionTypes);
 router.get('/transaction-merchants', getTransactionMerchants);
 router.patch('/transaction-merchants/:merchantId', updateTransactionMerchant);
 router.get('/transaction-merchants/:merchantId/logo', getTransactionMerchantLogo);
-router.get('/financial-institutions', cache('1 day'), getAccountFinancialInstitutions);
-router.get('/account-types', cache('1 day'), getAccountTypes);
+router.get('/financial-institutions', cacheReference('financial-institutions'), getAccountFinancialInstitutions);
+router.get('/account-types', cacheReference('account-types'), getAccountTypes);
 router.post('/transaction/ocr', requireVerifiedEmailForAi, requireAiAllowed('ocr'), requireAiAllowance('ocr'), multerSingleFile, createTransactionOCRImport);
 router.put('/transaction/ocr/:transactionOCRImportId/confirm', confirmTransactionOCRImportAndCreateTransaction);
 router.put('/transaction/ocr/:transactionOCRImportId/reject', rejectTransactionOCRImport);
