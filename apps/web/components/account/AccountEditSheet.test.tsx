@@ -134,6 +134,7 @@ function shares(
 
 function renderSheet(
   creditCard: Parameters<typeof AccountEditSheet>[0]["creditCard"] = null,
+  accountName = "Everyday card",
 ) {
   return render(
     <NextIntlClientProvider
@@ -142,7 +143,7 @@ function renderSheet(
     >
       <AccountEditSheet
         accountKey={7}
-        accountName="Everyday card"
+        accountName={accountName}
         creditCard={creditCard}
         isOpen
         onOpenChange={() => {}}
@@ -167,6 +168,40 @@ const chooseAccess = async (
 
 const save = () =>
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+describe("the account name in the edit sheet", () => {
+  beforeEach(() => {
+    api.shares = shares();
+  });
+
+  test("an account with no name opens with an empty name, and saving asks for one instead of sending it", async () => {
+    renderSheet(null, "");
+    expect(screen.getByRole("textbox", { name: /Name/ })).toHaveProperty("value", "");
+
+    save();
+
+    expect(await screen.findByText(commonMessages["account-name-required"])).toBeTruthy();
+    expect(api.editAccount).not.toHaveBeenCalled();
+  });
+
+  test("a name of only spaces is refused, and a name is saved without its surrounding spaces", async () => {
+    const user = userEvent.setup();
+    renderSheet();
+    const name = screen.getByRole("textbox", { name: /Name/ });
+
+    await user.clear(name);
+    await user.type(name, "   ");
+    save();
+    expect(await screen.findByText(commonMessages["account-name-required"])).toBeTruthy();
+    expect(api.editAccount).not.toHaveBeenCalled();
+
+    await user.clear(name);
+    await user.type(name, "  Holiday fund ");
+    save();
+    await waitFor(() => expect(api.editAccount).toHaveBeenCalled());
+    expect(api.editAccount.mock.calls[0][0]).toMatchObject({ accountName: "Holiday fund" });
+  });
+});
 
 describe("credit card settings in the account edit sheet", () => {
   beforeEach(() => {

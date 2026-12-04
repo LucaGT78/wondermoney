@@ -40,6 +40,7 @@
   "invalid-mobilenumber": "Invalid mobile number",
   "invalid-currency": "Invalid currency",
   "portfolio-name-required": "Portfolio name is required",
+  "account-name-required": "Account name is required",
   "invalid-broker": "Invalid broker",
   "invalid-isin": "Invalid isin",
   "invalid-numshares": "Invalid number of shares",

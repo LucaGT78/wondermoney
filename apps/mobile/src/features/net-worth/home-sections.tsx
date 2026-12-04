@@ -308,7 +308,7 @@ export function BalanceSheetSection({ sheet, currency, locale, accountMarks, por
   // A portfolio row already inside an account's balance names that account.
   const accountNames = new Map([...sheet.own, ...sheet.owe]
     .filter((group) => group.type === 'accounts')
-    .flatMap((group) => group.rows.flatMap((row) => (row.id === undefined ? [] : [[row.id, sheetRowLabel(row, t)] as const]))))
+    .flatMap((group) => group.rows.flatMap((row) => (row.id === undefined ? [] : [[row.id, sheetRowLabel(row, group.type, t)] as const]))))
   return (
     <Section title={t('home.sheet.title')} variant="open" testID="home-balance-sheet">
       {notice ? <View style={styles.sheetNotice}>{notice}</View> : null}
@@ -322,9 +322,12 @@ export function BalanceSheetSection({ sheet, currency, locale, accountMarks, por
   )
 }
 
-/** A row's name, or "Unnamed account" for one the server sends without (a bank can send none). */
-function sheetRowLabel(row: BalanceSheetRow, t: TFunction): string {
-  return row.label.trim() || t('accounts.unnamed')
+/**
+ * A row's name. An account the server sends without one (a bank can send none) reads "Unnamed
+ * account"; the other rows always have a name, so theirs falls back to a dash.
+ */
+function sheetRowLabel(row: BalanceSheetRow, type: BalanceSheetGroup['type'], t: TFunction): string {
+  return row.label.trim() || (type === 'accounts' ? t('accounts.unnamed') : '—')
 }
 
 function SheetSide({ title, groups, total, currency, locale, liability = false, accountMarks, accountNames, portfolioMarks }: {
@@ -356,7 +359,7 @@ function SheetSide({ title, groups, total, currency, locale, liability = false, 
         <View key={group.type}>
           <Text style={styles.groupHeading} tone="muted" variant="metaStrong">{t(`home.sheet.groups.${group.type}`)}</Text>
           {group.rows.map((row) => {
-            const label = sheetRowLabel(row, t)
+            const label = sheetRowLabel(row, group.type, t)
             const formatted = formatMoney(row.amount, { locale, currency })
             // Already inside the account's balance: shown, never added to a total.
             const countedIn = row.countedInAccountId === undefined ? null : t('home.sheet.countedIn', { account: accountNames?.get(row.countedInAccountId) ?? '' })
