@@ -1,0 +1,48 @@
+---
+title: WonderMoney 1.26.0
+description: Uma nova conta manual leva-te logo às primeiras transações, mais sete calculadoras em wonder.money, e compras com cartão de crédito datadas pelo dia em que compraste.
+---
+
+[Notas da versão no GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.0)
+
+## Atualizar
+
+Uma migração da base de dados, que só acrescenta uma coluna e é aplicada quando a API arranca: a tua cópia de segurança habitual chega. Não há novas definições. A aplicação web passa a enviar os seus próprios cabeçalhos de segurança, incluindo Content-Security-Policy e HSTS, por isso remove qualquer CSP que o teu proxy reverso acrescente e desliga as funcionalidades do proxy ou da CDN que injetam scripts, como o Rocket Loader ou a ofuscação de emails. A página [HTTPS e domínios](/pt/docs/self-hosting/https-and-domains#cabeçalhos-de-segurança) tem os detalhes. Todas as ligações da API e do worker à base de dados passam a correr em READ COMMITTED, seja qual for a predefinição da tua base de dados; as tuas `PGOPTIONS` mantêm-se.
+
+## Novo
+
+- **As primeiras transações sem banco.** Uma lista de transações vazia oferece **Importar um extrato** ao lado de **Adicionar transação**. Uma nova conta manual abre na sua própria página com a mesma oferta, seja qual for o sítio onde a adicionas, e o fim da configuração oferece **Adicionar as tuas transações**. A página [Conta offline manual](/pt/docs/accounts-transactions/manual-offline-account) tem os passos.
+- **Mais sete calculadoras em wonder.money:** a isenção de IVA do artigo 53.º, a idade e a data da tua reforma, um orçamento para o rendimento variável de um trabalhador independente, o ISV de um carro, o custo de uma viagem de carro, quanto custa ter um eletrodoméstico a funcionar, e o regime simplificado comparado com a contabilidade organizada. [Abre as ferramentas](https://wonder.money/pt/tools).
+- **Os resultados das calculadoras passam para o WonderMoney.** Um salário líquido torna-se o rendimento de um orçamento, num orçamento novo ou a substituir um rendimento de um que já tens; os resultados dos subsídios de Natal e de férias criam um objetivo, e um objetivo de poupança cria um objetivo com a sua data.
+- **Resumos para imprimir** nas calculadoras de IRS anual, dinheiro necessário para comprar casa, crédito habitação, atualização da renda, IMI, salário líquido e Certificados de Aforro.
+
+## Melhorado
+
+- **A configuração da tua chave bancária com a Enable Banking** continua onde a deixaste depois de recarregares a página, e deixa-te transferir o certificado novamente em vez de começares do zero. Um ID de aplicação colado fica reduzido ao ID, e uma ativação recusada diz o que verificar. A página [Ligar a primeira conta bancária](/pt/docs/start-here/connect-first-bank-account) explica as duas coisas.
+
+## Correções
+
+- As transações de cartão de crédito sincronizadas pela Enable Banking ficam com a data da compra, e não com a do dia em que foram importadas, e uma transação de cartão sem ID do banco já não é adicionada outra vez em cada sincronização.
+- Uma conta bancária que chega sem nome fica com o nome do banco, em vez de aparecer em branco nas listas e de avariar o ecrã do património líquido no iPhone.
+- Na web, marcar a caixa de uma transação seleciona-a. Em Categorias, expandir todas as categorias e a seta de cada linha funcionam, e editar e apagar ficam acessíveis pelo teclado.
+- Os gráficos do histórico e as rentabilidades dos portfólios mantêm-se atualizados quando editas, apagas ou importas operações enquanto as fotografias diárias são reconstruídas. Uma importação longa da corretora já não impede editar operações, e um portfólio com erro já não trava a atualização noturna dos outros.
+- As rotas de escrita da API respondem com o mesmo formato de objetivos e transações que as de leitura, e a referência da API documenta as respostas que as rotas enviam de facto.
+
+## Segurança e privacidade
+
+- A aplicação web envia os seus próprios cabeçalhos Content-Security-Policy, HSTS, de enquadramento, de referência e de tipo de conteúdo.
+- As ligações à base de dados correm em READ COMMITTED, para que as verificações que impedem a mesma tarefa de correr duas vezes funcionem em bases de dados com uma predefinição mais restrita.
+
+## Aplicação móvel (1.0.13)
+
+- **No iPad**, a aplicação fica numa só coluna centrada, com as folhas e o botão de adicionar.
+- **As folhas inferiores** assentam no fundo do ecrã e sobem com o teclado também no Android.
+- A aplicação recebe também a oferta das primeiras transações, as correções da configuração da chave bancária e a correção das contas bancárias sem nome.
+
+## Alojamento próprio
+
+- Os avisos da biblioteca de IA aparecem nos registos da API e do worker como linhas `warn`, em vez de avisos do processo Node.
+
+## Agradecimentos
+
+- @nip10
