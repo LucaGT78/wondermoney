@@ -15,7 +15,7 @@ import { FRONTEND_URL } from '@utils/constants';
 import { BadRequestError, ConflictError, ERROR_CODE, ForbiddenError, NotFoundError } from '@utils/errors';
 import { fireAndForget } from '@utils/fire-and-forget';
 
-import { findActiveMembership, type HouseholdMemberView, lockTenant, ownerKeyOf, revokeBankConnectionsOf, toMemberView } from './household-membership.service';
+import { findActiveMembership, type HouseholdMemberView, lockTenant, ownerKeyOf, revokeBankConnectionsOf, revokePendingInvites, toMemberView } from './household-membership.service';
 import { householdCan } from './household-permissions';
 
 const INVITE_TTL_DAYS = 7;
@@ -87,6 +87,16 @@ export async function createHouseholdInvite(
 
   const invite = await em.transactional(async (tx) => {
     const locked = await lockTenant(tx, tenant.tenantKey);
+    // The role the request was resolved with may be gone by now: the inviter was removed, left, or
+    // the household was dissolved while the request waited for the lock.
+    const inviterMembership = await tx.findOne(
+      AppuserTenant,
+      { appuserKey: { appuserKey: inviter.appuserKey }, deletedAt: null, recordActive: true, tenantKey: locked },
+      { refresh: true },
+    );
+    if (!householdCan(inviterMembership?.role, { kind: 'invite', role })) {
+      throw new ForbiddenError('You can only invite people with a role below yours.', ERROR_CODE.HOUSEHOLD_ROLE_REQUIRED);
+    }
     if (existing && await findActiveMembership(tx, locked, existing.appuserKey)) {
       throw new ConflictError('This person is already in your household.', ERROR_CODE.ALREADY_HOUSEHOLD_MEMBER);
     }
@@ -267,10 +277,15 @@ export async function validateInviteForEmail(em: EntityManager, token: string, e
  * retry) cannot both join. The seat check counts active members under the household's lock, so
  * accepts of *different* invites at once cannot push the household past `HOUSEHOLD_MAX_MEMBERS`
  * either: they queue on the lock and the late one sees the earlier one's member. Pending invites
- * are not counted here: each was given a seat when it was sent.
+ * are not counted here: each was given a seat when it was sent. A household whose owner deleted
+ * their account is dissolved and admits nobody, whatever invite is still about.
  */
 async function claimInviteSeat(tx: EntityManager, invite: HouseholdInvite): Promise<Tenant> {
   const tenant = await lockTenant(tx, invite.tenantKey.tenantKey);
+  const owner = await tx.findOne(Appuser, { appuserKey: ownerKeyOf(tenant) }, { filters: false, refresh: true });
+  if (!owner || owner.deletedAt || !owner.recordActive) {
+    throw new BadRequestError('This invitation is invalid or has been revoked.', ERROR_CODE.INVITE_INVALID);
+  }
   const claimed = await tx.nativeUpdate(
     HouseholdInvite,
     { expiresAt: { $gt: new Date() }, householdInviteKey: invite.householdInviteKey, status: HouseholdInviteStatus.PENDING },
@@ -357,9 +372,7 @@ export async function acceptInviteAsExistingUser(em: EntityManager, user: Appuse
     current.recordActive = false;
     current.deletedAt = now;
     await revokeBankConnectionsOf(tx, source, user.appuserKey, now);
-    if (ownerKeyOf(source) === user.appuserKey) {
-      await tx.nativeUpdate(HouseholdInvite, { status: HouseholdInviteStatus.PENDING, tenantKey: source }, { status: HouseholdInviteStatus.REVOKED });
-    }
+    await revokePendingInvites(tx, ownerKeyOf(source) === user.appuserKey ? { tenant: source } : { sentBy: user.appuserKey, tenant: source });
     tx.create(AppuserTenant, { appuserKey: user, recordActive: true, role: invite.role, tenantKey: target }, { partial: true });
     await tx.flush();
     return target;

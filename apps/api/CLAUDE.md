@@ -195,8 +195,10 @@ The suite is split into vitest projects (`vitest.config.ts`); `pnpm test` (`vite
   only from a household holding no accounts or transactions (nothing is merged). Signing in
   never moves anyone: `provisionHomeTenant` keeps an active membership, else restores the
   user's own household, else creates one. `GET /v1/household/invites/validate` is public.
-  Leaving or removal deactivates the membership and soft-deletes the member's bank
-  connections; a removed member's sessions and push devices end too. The owner cannot leave.
+  Leaving or removal deactivates the membership, soft-deletes the member's bank connections and
+  revokes the invites they sent; a removed member's sessions and push devices end too. The owner
+  cannot leave. Owner account deletion dissolves the household and revokes its pending invites,
+  and a household whose owner is deleted admits nobody (`claimInviteSeat`).
 - Verify scripts in `database/scripts/`: `verify-tenant-filter.ts`, `verify-household-invite.ts`,
   `e2e-household-flow.sh`.
 - `blockDemoMutation` keeps the demo account read-only; demo is recognised by

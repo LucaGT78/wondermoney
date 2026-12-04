@@ -17,7 +17,7 @@ import { isEmailConfigured } from '@service/email/email-transport';
 import { retireEnableBankingCredentialsOf } from '@service/enable-banking/enable-banking-credential.service';
 import logger from '@utils/logger';
 
-import { revokeBankConnectionsOf, tearDownHouseholdOnOwnerDeletion } from '../household/household-membership.service';
+import { lockHouseholdsOf, revokeBankConnectionsOf, revokePendingInvites, tearDownHouseholdOnOwnerDeletion } from '../household/household-membership.service';
 
 interface Account {
   appuserKey: number;
@@ -91,6 +91,8 @@ export async function deleteWonderMoneyAccount(appuser: Account, deps: Deps = {}
   // waits on the row lock, then finds it deleted and changes and sends nothing, so the deletion time
   // (and the 30-day erasure that counts from it) stays the first one's.
   const outcome = await DI.em.transactional(async (txEm: EntityManager): Promise<{ alreadyDeleted: false; confirmation?: AccountDeletedConfirmation } | { alreadyDeleted: true }> => {
+    // Households before the person's row, as every change to who is in a household takes them.
+    await lockHouseholdsOf(txEm, appuser.appuserKey);
     // On the transaction's own connection: anywhere else the row lock ends before the deletion starts.
     const locked = await txEm.getConnection().execute<LockedAccount>(
       `select "account_type" as "accountType", "deleted_at" as "deletedAt", "email_address" as "emailAddress",
@@ -127,6 +129,8 @@ export async function deleteWonderMoneyAccount(appuser: Account, deps: Deps = {}
     sentEmails.push(...foundSentEmails);
 
     await tearDownHouseholdOnOwnerDeletion(txEm, appuser.appuserKey, now);
+    // The invites they sent to households they belonged to go with their place there.
+    await revokePendingInvites(txEm, { sentBy: appuser.appuserKey });
     // The person's own bank connections, every provider, in every household they belonged to,
     // as leaving a household does: the scheduled refresh stops and SimpleFIN access is destroyed.
     const tenants = new Map(tenantMemberships.map((membership) => [membership.tenantKey.tenantKey, membership.tenantKey]));
