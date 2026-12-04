@@ -1,0 +1,48 @@
+---
+title: WonderMoney 1.26.0
+description: A new manual account leads straight to its first transactions, seven more calculators on wonder.money, and credit-card purchases dated by the day you bought.
+---
+
+[Release notes on GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.0)
+
+## Upgrading
+
+One database migration, which only adds a column and applies when the API starts: your usual backup is enough. No new settings. The web app now sends its own security headers, Content-Security-Policy and HSTS included, so remove any CSP your reverse proxy adds, and turn off proxy or CDN features that inject scripts, such as Rocket Loader or email obfuscation. [HTTPS and domains](/en/docs/self-hosting/https-and-domains#security-headers) has the details. Every API and worker database connection now runs at READ COMMITTED, whatever your database's default is; your `PGOPTIONS` are kept.
+
+## New
+
+- **Your first transactions without a bank.** An empty transaction list offers **Import a statement** beside **Add transaction**. A new manual account opens on its own page with the same offer, wherever you add it from, and the end of setup offers **Add your transactions**. [Manual offline account](/en/docs/accounts-transactions/manual-offline-account) has the steps.
+- **Seven more calculators on wonder.money:** the Article 53 VAT exemption, your retirement age and date, a budget for a freelancer's variable income, ISV on a car, the cost of a car trip, what an appliance costs to run, and the simplified regime against organised accounting. [Open the tools](https://wonder.money/en/tools).
+- **Calculator results carry into WonderMoney.** A net salary becomes a budget's income, in a new budget or replacing an income in one you have; the Christmas and holiday allowance results start a goal, and a savings goal starts a goal with its date.
+- **Printable summaries** for the annual IRS, cash needed to buy a home, mortgage, rent update, IMI, net salary and Certificados de Aforro calculators.
+
+## Improved
+
+- **Setting up your bank key with Enable Banking** continues where you left it after a reload, and lets you download the certificate again instead of starting over. A pasted application ID is trimmed down to the ID, and a refused activation says what to check. [Connect your first bank account](/en/docs/start-here/connect-first-bank-account) covers both.
+
+## Fixes
+
+- Credit-card transactions synced through Enable Banking are dated by the purchase, not the day they were imported, and a card transaction without a bank ID is no longer added again on every sync.
+- A bank account that arrives without a name is named after its bank, instead of showing blank in lists and breaking the net worth screen on iPhone.
+- On the web, ticking a transaction's checkbox selects it. On Categories, expanding all categories and each row's arrow work, and edit and delete can be reached with the keyboard.
+- Portfolio history charts and returns stay up to date when trades are edited, deleted or imported while snapshots rebuild. A long broker import no longer holds up trade edits, and one failing portfolio no longer stops the nightly update for the others.
+- The API's write routes answer with the same goal and transaction shapes as its reads, and the API reference documents the responses routes really send.
+
+## Security and privacy
+
+- The web app sends its own Content-Security-Policy, HSTS, framing, referrer and content-type headers.
+- Database connections run at READ COMMITTED, so the checks that stop the same job from running twice hold on databases with a stricter default.
+
+## Mobile app (1.0.13)
+
+- **On iPad**, the app keeps to one centred column, with its sheets and add button.
+- **Bottom sheets** rest on the bottom edge, and rise with the keyboard on Android too.
+- The app also gains the first-transactions offer, the bank key setup fixes and the fix for unnamed bank accounts.
+
+## Self-hosting
+
+- Warnings from the AI library appear in the API and worker logs as `warn` lines instead of Node process warnings.
+
+## Thanks to
+
+- @nip10
