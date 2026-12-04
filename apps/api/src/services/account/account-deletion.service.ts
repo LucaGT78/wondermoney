@@ -17,7 +17,7 @@ import { isEmailConfigured } from '@service/email/email-transport';
 import { retireEnableBankingCredentialsOf } from '@service/enable-banking/enable-banking-credential.service';
 import logger from '@utils/logger';
 
-import { revokeBankConnectionsOf, revokePendingInvites, tearDownHouseholdOnOwnerDeletion } from '../household/household-membership.service';
+import { lockHouseholdsOf, revokeBankConnectionsOf, revokePendingInvites, tearDownHouseholdOnOwnerDeletion } from '../household/household-membership.service';
 
 interface Account {
   appuserKey: number;
@@ -91,6 +91,8 @@ export async function deleteWonderMoneyAccount(appuser: Account, deps: Deps = {}
   // waits on the row lock, then finds it deleted and changes and sends nothing, so the deletion time
   // (and the 30-day erasure that counts from it) stays the first one's.
   const outcome = await DI.em.transactional(async (txEm: EntityManager): Promise<{ alreadyDeleted: false; confirmation?: AccountDeletedConfirmation } | { alreadyDeleted: true }> => {
+    // Households before the person's row, as every change to who is in a household takes them.
+    await lockHouseholdsOf(txEm, appuser.appuserKey);
     // On the transaction's own connection: anywhere else the row lock ends before the deletion starts.
     const locked = await txEm.getConnection().execute<LockedAccount>(
       `select "account_type" as "accountType", "deleted_at" as "deletedAt", "email_address" as "emailAddress",

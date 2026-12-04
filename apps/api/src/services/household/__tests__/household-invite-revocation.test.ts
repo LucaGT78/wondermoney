@@ -124,8 +124,12 @@ describe('pending household invites when their household or their sender goes', 
       expect(await statusOf(fromOwner)).toBe(HouseholdInviteStatus.PENDING);
     });
 
-    it('leaves the household to be erased thirty days on', async () => {
-      const { household } = await dissolvedHousehold();
+    it('is erased thirty days on, though its invitees tried to join it', async () => {
+      const { existing, fromAdmin, fromOwner, household } = await dissolvedHousehold();
+      const newcomer = await signedUp(household, fromOwner.emailAddress);
+      const signupJoin = await Promise.allSettled([validateInviteForEmail(db.em(), fromOwner.token, fromOwner.emailAddress).then((invite) => consumeInvite(db.em(), invite, newcomer))]);
+      const existingJoin = await Promise.allSettled([acceptInviteAsExistingUser(db.em(), await user(existing.appuser), await tenantOf(existing), fromAdmin.token)]);
+      expect([...signupJoin, ...existingJoin].map((attempt) => attempt.status)).toEqual(['rejected', 'rejected']);
 
       const result = await eraseDeletedAccounts({ em: db.em(), now: new Date(Date.now() + 31 * DAY_MS), storage });
 
