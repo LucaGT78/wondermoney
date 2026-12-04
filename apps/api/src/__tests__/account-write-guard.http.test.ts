@@ -150,6 +150,7 @@ const NOT_ACCOUNT_DATA = new Set([
   'POST /v1/assistant/consent',
   'POST /v1/assistant/disable',
   'POST /v1/assistant/proposals/:proposalId/reject',
+  'POST /v1/banking/bank/:bankId/start', // a new connection makes the member's own accounts
   'POST /v1/banking/simplefin/connections', // a new connection makes the member's own accounts
   'POST /v1/expense-groups',
   'POST /v1/expense-groups/:groupId/members',

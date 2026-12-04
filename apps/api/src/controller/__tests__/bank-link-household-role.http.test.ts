@@ -75,7 +75,10 @@ describe('who may link a bank to the household', () => {
 
   /** The public consent callback, mounted as the app mounts it: no session, no tenant. */
   const callbackApp = express();
-  callbackApp.use((_req, _res, next) => { RequestContext.create(DI.orm.em, next); });
+  callbackApp.use((_req, _res, next) => {
+    if (!DI.orm) throw new Error('Test database is not started');
+    RequestContext.create(DI.orm.em, next);
+  });
   callbackApp.get('/v1/banking/enable-banking/callback', enableBankingCallback);
   callbackApp.use(errorHandler);
   const callback = (state: string) => request(callbackApp).get('/v1/banking/enable-banking/callback').query({ code: 'consent-code', state });
@@ -85,10 +88,10 @@ describe('who may link a bank to the household', () => {
   const bankConnectionsIn = (household: Household) => db.em().fork().find(BankConnection, { tenantKey: household.tenant }, { filters: false });
   const linkedAccountsIn = (household: Household) => db.em().fork().find(Account, { accountId: 'eb-account-1', tenantKey: household.tenant }, { filters: false });
   const setRole = (household: Household, who: Appuser, change: Partial<Pick<AppuserTenant, 'recordActive' | 'role'>>) =>
-    db.em().fork().nativeUpdate(AppuserTenant, { appuserKey: who.appuserKey, tenantKey: household.tenant.tenantKey }, change);
+    db.em().fork().nativeUpdate(AppuserTenant, { appuserKey: who, tenantKey: household.tenant }, change);
   /** A started link's state, as the bank hands it back to the callback. */
   const startedState = async (household: Household, who: Appuser) =>
-    (await db.em().fork().findOneOrFail(EnableBankingConnection, { appuserKey: who.appuserKey, tenantKey: household.tenant }, { filters: false })).state;
+    (await db.em().fork().findOneOrFail(EnableBankingConnection, { appuserKey: who, tenantKey: household.tenant }, { filters: false })).state;
 
   beforeEach(() => {
     provider.calls = [];
