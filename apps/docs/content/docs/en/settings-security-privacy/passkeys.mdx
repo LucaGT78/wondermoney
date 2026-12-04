@@ -13,11 +13,12 @@ Passkeys work on the web app, and in the mobile app on the server it was built f
 
 1. Open **Settings → Security** and find the **Passkeys** section.
 2. Select **Add a passkey**.
-3. Follow your browser's prompt. It may ask for your fingerprint, face, device PIN, a phone or a security key.
+3. If you use two-factor authentication, enter your authenticator code and select **Continue**.
+4. Follow your browser's prompt. It may ask for your fingerprint, face, device PIN, a phone or a security key.
 
-Adding a passkey needs a recent sign-in. If you signed in more than a day ago, the app asks you to sign in again first.
+Adding a passkey needs a recent sign-in and, if you use two-factor authentication, your authenticator code, as creating an API token does. A passkey signs in without the code, so the code is asked for when you add one. If you signed in more than a day ago, the app asks you to sign in again first.
 
-After you sign in with a password, the app offers once to add a passkey, if your browser supports passkeys and you have none yet. Select **Not now** to dismiss it; that browser won't ask again.
+After you sign in with a password, the app offers once to add a passkey, if your browser supports passkeys and you have none yet. With two-factor authentication on, the offer asks for your authenticator code too. Select **Not now** to dismiss it; that browser won't ask again.
 
 ## Sign in with a passkey
 
@@ -29,7 +30,7 @@ There is no email or password to type.
 
 A passkey sign-in doesn't ask for your authenticator code. A passkey already proves two things: you have the device, and you unlocked it with your fingerprint, face or PIN.
 
-Signing in with your password still asks for the code when two-factor authentication is on.
+Signing in with your password still asks for the code when two-factor authentication is on, and so does adding a passkey.
 
 ## Manage your passkeys
 
@@ -47,7 +48,7 @@ Passkeys are part of the mobile app from version 1.0.3. An earlier version doesn
 
 On the sign-in screen of the iOS and Android app, tap **Sign in with a passkey** and unlock the passkey with your fingerprint, face or device PIN. A passkey you added on the web works in the app when your phone has it, for example through iCloud Keychain or Google Password Manager, and one added in the app works on the web.
 
-In the app, **Settings → Security → Passkeys** lists your passkeys. Tap **Add a passkey** to create one on the phone, or **Delete** to remove one. Renaming is on the web app.
+In the app, **Settings → Security → Passkeys** lists your passkeys. Tap **Add a passkey** to create one on the phone, or **Delete** to remove one. With two-factor authentication on, enter your authenticator code in the field above **Add a passkey** first. Renaming is on the web app.
 
 The app offers passkeys only on the server it was built for: the published app, on wonder.money. Connected to a self-hosted server, the app hides **Sign in with a passkey** and **Add a passkey**, and you sign in with your password, Google, Apple or single sign-on. [Use the mobile app with your server](/en/docs/self-hosting/mobile-app) explains why.
 
