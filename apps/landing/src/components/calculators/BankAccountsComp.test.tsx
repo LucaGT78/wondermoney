@@ -60,7 +60,7 @@ it("does not label the Portuguese notes on the pt page", () => {
 
 it("calculates net interest, caps it, and shows ranges per plan without one number", () => {
   render(<RemuneratedAccountsComp locale="en" />);
-  expect(screen.getByText("Conditions as of 19 Nov 2026")).toBeTruthy();
+  expect(screen.getByText("Conditions as of 4 Dec 2026")).toBeTruthy();
   const table = screen.getAllByRole("table")[0];
   const rows = within(table).getAllByRole("row");
   // header + 15 rows, highest rate first

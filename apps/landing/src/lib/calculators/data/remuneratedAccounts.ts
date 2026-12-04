@@ -2,7 +2,7 @@ import { BANK_ACCOUNTS_SOURCE } from "./bankAccountsSource"
 
 /**
  * Remunerated and savings accounts, transcribed row by row from the table the owner supplied, as
- * of 2026-11-19. Rows keep the table's order (highest TANB first). Merged TANB cells in the source
+ * of 2026-12-04. Rows keep the table's order (highest TANB first). Merged TANB cells in the source
  * are repeated on each row they span. `notes` are the table's own lines in Portuguese, verbatim.
  *
  * "See notes" cells are kept as flags rather than numbers: `termSeeNotes` (Prazo "ver notas"),
@@ -40,7 +40,8 @@ export interface RemuneratedAccount {
 	notes: readonly string[]
 }
 
-export const REMUNERATED_ACCOUNTS_AS_OF = BANK_ACCOUNTS_SOURCE.asOf
+/** Newer than the free accounts table: the two tables are refreshed separately. */
+export const REMUNERATED_ACCOUNTS_AS_OF = "2026-12-04"
 export const REMUNERATED_ACCOUNTS_SOURCE_NOTE = BANK_ACCOUNTS_SOURCE.note
 
 const base = {
@@ -78,8 +79,8 @@ export const REMUNERATED_ACCOUNTS: readonly RemuneratedAccount[] = [
 	{
 		...base,
 		id: "advanzia-deposit-account",
-		tanbMin: 4.1,
-		tanbMax: 4.1,
+		tanbMin: 3.6,
+		tanbMax: 3.6,
 		termMonths: 3,
 		entity: "Advanzia Bank",
 		product: "Deposit Account",
@@ -234,6 +235,19 @@ export const REMUNERATED_ACCOUNTS: readonly RemuneratedAccount[] = [
 	},
 	{
 		...base,
+		id: "activobank-poupeup-plus",
+		tanbMin: 2.25,
+		tanbMax: 2.25,
+		entity: "ActivoBank",
+		product: "Conta PoupeUp com plano Plus",
+		type: "poupancaSemIban",
+		maximum: 5_000,
+		instantTransfer: true,
+		twoHolders: "yes",
+		notes: ["Juros mensais", "Plano com custo 3,99€/mês (gratuito por 3 meses para novos clientes)"],
+	},
+	{
+		...base,
 		id: "klarna-conta-flex",
 		tanbMin: 2.2,
 		tanbMax: 2.7,
@@ -246,22 +260,9 @@ export const REMUNERATED_ACCOUNTS: readonly RemuneratedAccount[] = [
 			"2,20% na conta Standard, sem custo",
 			"2,20% na conta Core, com custo 1,99€/mês",
 			"2,30% na conta Plus, com custo 7,99€/mês",
-			"2,40% na conta Premium, com custo 14,99€/mês (-30% por 3 meses)",
-			"2,70% na conta Max, com custo 34,99€/mês (-30% por 3 meses)",
+			"2,40% na conta Premium, com custo 14,99€/mês",
+			"2,70% na conta Max, com custo 34,99€/mês",
 		],
-	},
-	{
-		...base,
-		id: "activobank-poupeup-plus",
-		tanbMin: 2,
-		tanbMax: 2,
-		entity: "ActivoBank",
-		product: "Conta PoupeUp com plano Plus",
-		type: "poupancaSemIban",
-		maximum: 5_000,
-		instantTransfer: true,
-		twoHolders: "yes",
-		notes: ["Juros mensais", "Plano com custo 3,99€/mês (gratuito por 3 meses para novos clientes)"],
 	},
 	{
 		...base,

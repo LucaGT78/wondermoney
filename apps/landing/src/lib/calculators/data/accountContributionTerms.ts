@@ -1,6 +1,6 @@
 /** Review quarterly and whenever an offer changes. Dates belong to each official source;
  * readOn is a review date, never an invented effective date for an undated web offer.
- * Existing table rows retain their 2026-11-19 snapshot; these supplemental rules are shown separately.
+ * Table rows keep the snapshot in remuneratedAccounts.ts; these supplemental rules are shown separately.
  */
 export const ACCOUNT_CONTRIBUTION_REVIEWED = "2026-12-03";
 export const ACCOUNT_CONTRIBUTION_SOURCES = [

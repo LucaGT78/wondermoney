@@ -11,6 +11,7 @@
  */
 import { BANK_ACCOUNTS_SOURCE } from "./calculators/data/bankAccountsSource"
 import { ACCOUNT_CONTRIBUTION_REVIEWED } from "./calculators/data/accountContributionTerms"
+import { REMUNERATED_ACCOUNTS_AS_OF } from "./calculators/data/remuneratedAccounts"
 import { BROKER_FEES_REVIEWED } from "./calculators/data/brokerFees"
 import { DEPOSIT_RATES_SOURCE } from "./calculators/data/depositRates"
 import { ELECTRICITY_PRICES_SOURCE } from "./calculators/data/electricityPrices"
@@ -185,8 +186,8 @@ async function buildToolDatasets(): Promise<Record<DatasetToolRouteId, DatasetSo
 			creator: WONDERMONEY,
 		},
 		toolRemuneratedAccounts: {
-			// The supplemental projection terms print their own review date.
-			dateModified: ACCOUNT_CONTRIBUTION_REVIEWED,
+			// The later of the table's as-of date and the projection terms' review date.
+			dateModified: laterDate(REMUNERATED_ACCOUNTS_AS_OF, ACCOUNT_CONTRIBUTION_REVIEWED),
 			creator: WONDERMONEY,
 		},
 		toolSp500History: {
