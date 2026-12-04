@@ -232,4 +232,39 @@ describe('completeJson over the real SDK', () => {
     const malformed = await completeJson({ feature: 'csvMapping', schema, user: 'map' }).catch((caught: unknown) => caught);
     expect((malformed as { tokens?: unknown }).tokens).toEqual({ completionTokens: 5, promptTokens: 20, totalTokens: 25 });
   });
+
+  // A blank answer that did not finish with `stop` (cut off, filtered) leaves the SDK without an
+  // output to parse at all, a different path from an answer it parsed and rejected.
+  it('reports a blank answer cut off before it finished as empty, with its tokens', async () => {
+    vi.stubEnv('AI_BASE_URL', 'http://localhost:11434/v1');
+    vi.stubEnv('AI_MODEL', 'llama3.1');
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse({ ...completion, choices: [{ finish_reason: 'length', index: 0, message: { content: '', role: 'assistant' } }] })));
+    const { AiCompletionError, completeJson } = await import('../complete-json');
+
+    const cutOff = await completeJson({ feature: 'csvMapping', schema, user: 'map' }).catch((caught: unknown) => caught);
+    expect(cutOff).toBeInstanceOf(AiCompletionError);
+    expect(cutOff).toMatchObject({ empty: true, tokens: { completionTokens: 5, promptTokens: 20, totalTokens: 25 } });
+
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse({ ...completion, choices: [{ finish_reason: 'length', index: 0, message: { content: '{"answer":"o', role: 'assistant' } }] })));
+    const truncated = await completeJson({ feature: 'csvMapping', schema, user: 'map' }).catch((caught: unknown) => caught);
+    expect(truncated).toBeInstanceOf(AiCompletionError);
+    expect(truncated).toMatchObject({ empty: false, text: '{"answer":"o' });
+  });
+
+  // Node prints SDK deprecation warnings through console.error, which Sentry reports as errors.
+  it('raises no SDK deprecation warning for a text or a vision call', async () => {
+    vi.stubEnv('AZURE_OPENAI_API_KEY', 'azure-key');
+    vi.stubEnv('AZURE_OPENAI_API_VERSION', '2024-08-01-preview');
+    vi.stubEnv('AZURE_OPENAI_ENDPOINT', 'https://example.openai.azure.com');
+    vi.stubEnv('AZURE_OPENAI_OCR_DEPLOYMENT', 'ocr-deployment');
+    const warnings: { setting?: string; type: string }[] = [];
+    // A logger function receives every warning, including ones the SDK already printed once in this process.
+    vi.stubGlobal('AI_SDK_LOG_WARNINGS', (options: { warnings: { setting?: string; type: string }[] }) => warnings.push(...options.warnings));
+    const { completeJson } = await import('../complete-json');
+
+    await completeJson({ azureDeployment: 'gpt-5.4-nano', feature: 'csvMapping', schema, schemaName: 'column_mapping', system: 'map', user: 'map' });
+    await completeJson({ feature: 'ocr', images: [{ data: 'aGVsbG8=', mediaType: 'image/png' }], schema, user: 'read the receipt' });
+
+    expect(warnings.filter((warning) => warning.type === 'deprecated')).toEqual([]);
+  });
 });

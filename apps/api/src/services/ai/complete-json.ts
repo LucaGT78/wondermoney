@@ -2,19 +2,21 @@
  * One structured-output call for every non-chat AI feature (receipt OCR, CSV column mapping,
  * transaction enrichment, the monthly story, and the one-off IGCP rate-table read).
  *
- * It replaces the per-provider direct SDK calls: the AI SDK's `generateObject` builds the
- * request for whichever route `resolveAiRoute` picked, so a feature does not care whether it is
- * talking to Azure OpenAI, Azure AI Foundry, Anthropic or an OpenAI-compatible server. The
- * schema is the response contract; the caller validates the returned object with its own parser
- * where it has extra rules (an echoed input id, an allowed category, a guardrail).
+ * It replaces the per-provider direct SDK calls: the AI SDK's `generateText` with an object output
+ * builds the request for whichever route `resolveAiRoute` picked, so a feature does not care
+ * whether it is talking to Azure OpenAI, Azure AI Foundry, Anthropic or an OpenAI-compatible
+ * server. The schema is the response contract; the caller validates the returned object with its
+ * own parser where it has extra rules (an echoed input id, an allowed category, a guardrail).
  */
 
 import {
   APICallError,
   type FlexibleSchema,
-  generateObject,
+  generateText,
   type InferSchema,
   NoObjectGeneratedError,
+  NoOutputGeneratedError,
+  Output,
   RetryError,
   type UserContent,
 } from 'ai';
@@ -109,39 +111,46 @@ export async function completeJson<SCHEMA extends FlexibleSchema>(input: Complet
   const content: UserContent = input.images?.length
     ? [
         { text: input.user, type: 'text' },
-        ...input.images.map((image) => ({ image: image.data, mediaType: image.mediaType, type: 'image' as const })),
+        ...input.images.map((image) => ({ data: image.data, mediaType: image.mediaType, type: 'file' as const })),
       ]
     : input.user;
 
   try {
-    // The feature interface is built on `generateObject`; the SDK's suggested replacement is
-    // `generateText` with an output setting, which is the same call behind a different entry point.
-    // eslint-disable-next-line @typescript-eslint/no-deprecated
-    const result = await generateObject({
+    const result = await generateText({
       abortSignal: AbortSignal.timeout(input.timeoutMs ?? (VISION_FEATURES.has(input.feature) ? VISION_TIMEOUT_MS : TEXT_TIMEOUT_MS)),
       maxRetries: MAX_RETRIES[input.feature] ?? DEFAULT_MAX_RETRIES,
       messages: [{ content, role: 'user' }],
       model: resolveCompletionModel(route, { azureDeployment: input.azureDeployment, model: input.model }),
-      schema: input.schema,
-      schemaName: input.schemaName,
+      output: Output.object<InferSchema<SCHEMA>>({ name: input.schemaName, schema: input.schema }),
       ...(input.system === undefined ? {} : { instructions: input.system }),
       ...(input.temperature === undefined ? {} : { temperature: input.temperature }),
     });
 
-    return {
-      // `generateObject` types the result through its output-mode conditional; the schema is
-      // always an object here, so the inferred object type is the one the caller declared.
-      object: result.object as InferSchema<SCHEMA>,
-      tokens: tokensOf(result.usage),
-    };
+    return { object: outputOf(result), tokens: tokensOf(result.usage) };
   } catch (error) {
     throw toCompletionError(error);
   }
 }
 
+/**
+ * The parsed object. An answer the SDK parsed and rejected has already thrown
+ * `NoObjectGeneratedError`; `output` throws `NoOutputGeneratedError` only when there was nothing
+ * to parse (no text, and a finish reason other than `stop`), an error that carries neither the
+ * text nor the usage, so they are taken from the result here.
+ */
+function outputOf<T>(result: { readonly output: T; readonly text: string; readonly usage: Parameters<typeof tokensOf>[0] }): T {
+  try {
+    return result.output;
+  } catch (error) {
+    if (!NoOutputGeneratedError.isInstance(error)) throw error;
+    throw new AiCompletionError(error.message, { cause: error, empty: !result.text.trim(), text: result.text, tokens: tokensOf(result.usage) });
+  }
+}
+
 function toCompletionError(error: unknown): unknown {
-  // A disabled feature is the caller's answer, not a transport failure.
-  if (error instanceof FeatureDisabledError) return error;
+  // A disabled feature is the caller's answer, not a transport failure; `outputOf` has already
+  // mapped a missing output.
+  if (error instanceof FeatureDisabledError || error instanceof AiCompletionError) return error;
   // With retries enabled the SDK reports the last attempt wrapped in a RetryError.
   if (RetryError.isInstance(error)) return toCompletionError(error.lastError);
   if (NoObjectGeneratedError.isInstance(error)) {
