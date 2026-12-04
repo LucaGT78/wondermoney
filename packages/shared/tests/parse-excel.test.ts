@@ -1,8 +1,33 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import * as XLSX from 'xlsx';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { parseExcel } from '../lib/csv';
+import {
+  DEFAULT_SPREADSHEET_LIMITS,
+  parseExcel,
+  SpreadsheetLimitError,
+} from '../lib/csv';
+
+// Counts the rows sheet_to_json builds, so a refused sheet can be shown to
+// have built none.
+const built = vi.hoisted(() => ({ rows: 0 }));
+vi.mock('xlsx', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('xlsx')>();
+  return {
+    ...actual,
+    utils: {
+      ...actual.utils,
+      sheet_to_json: (
+        ...args: Parameters<typeof actual.utils.sheet_to_json>
+      ) => {
+        const rows = actual.utils.sheet_to_json(...args);
+        built.rows += rows.length;
+        return rows;
+      },
+    },
+  };
+});
 
 /*
  * The fixtures were written with SheetJS 0.18.5, which read statements before
@@ -109,6 +134,157 @@ describe('parseExcel', () => {
 
       expect(Object.prototype).not.toHaveProperty('c');
       expect(({} as Record<string, unknown>)['c']).toBeUndefined();
+    });
+  });
+
+  describe('sheet range limits', () => {
+    beforeEach(() => {
+      built.rows = 0;
+    });
+
+    // A one-sheet xlsx with two real rows, its sheet XML rewritten by `edit`.
+    const xlsxWith = (edit: (sheetXml: string) => string = (xml) => xml) => {
+      const sheet = XLSX.utils.aoa_to_sheet([
+        ['Date', 'Description', 'Amount'],
+        ['2026-01-02', 'Coffee', -2.4],
+      ]);
+      const book = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(book, sheet, 'Sheet1');
+      const zip = XLSX.CFB.read(
+        XLSX.write(book, { bookType: 'xlsx', type: 'buffer' }) as Buffer,
+        { type: 'buffer' },
+      );
+      const index = zip.FullPaths.findIndex((path: string) =>
+        path.endsWith('xl/worksheets/sheet1.xml'),
+      );
+      const entry = zip.FileIndex[index]!;
+      entry.content = Buffer.from(
+        edit(Buffer.from(entry.content as Uint8Array).toString('utf8')),
+      );
+      return XLSX.CFB.write(zip, { fileType: 'zip', type: 'buffer' }) as Buffer;
+    };
+    const declaring = (ref: string) =>
+      xlsxWith((xml) =>
+        xml.replace(/<dimension ref="[^"]*"\/>/, `<dimension ref="${ref}"/>`),
+      );
+    const withCellAt = (address: string) =>
+      xlsxWith((xml) =>
+        xml
+          .replace(/<dimension ref="[^"]*"\/>/, '')
+          .replace(
+            '</sheetData>',
+            `<row r="${XLSX.utils.decode_cell(address).r + 1}"><c r="${address}" t="inlineStr"><is><t>x</t></is></c></row></sheetData>`,
+          ),
+      );
+    const timed = async (run: () => Promise<unknown>) => {
+      const start = performance.now();
+      const outcome = await run().catch((error: unknown) => error);
+      return { ms: performance.now() - start, outcome };
+    };
+
+    it.each([
+      ['declares the whole sheet', 'A1:XFD1048576', 'rows'],
+      ['declares 100,000 rows', 'A1:CV100000', 'rows'],
+      [
+        'declares two rows at the bottom of the sheet',
+        'A1048575:A1048576',
+        'rows',
+      ],
+      ['declares 101 columns', 'A1:CW2', 'columns'],
+    ])(
+      'refuses an xlsx that %s before building any rows',
+      async (_, ref, limit) => {
+        const file = declaring(ref);
+        expect(file.length).toBeLessThan(20_000);
+
+        const { ms, outcome } = await timed(() => parseExcel(file));
+
+        expect(outcome).toBeInstanceOf(SpreadsheetLimitError);
+        expect(outcome).toMatchObject({ limit });
+        expect(built.rows).toBe(0);
+        expect(ms).toBeLessThan(500);
+      },
+    );
+
+    it('refuses an xlsx with one real cell past the last column', async () => {
+      const { ms, outcome } = await timed(() => parseExcel(withCellAt('XFD1')));
+
+      expect(outcome).toMatchObject({ limit: 'columns', max: 100 });
+      expect(built.rows).toBe(0);
+      expect(ms).toBeLessThan(500);
+    });
+
+    // SheetJS stops reading rows one past the limit, so a lone cell far below
+    // is never read: the sheet is its first rows, built at their real size.
+    it('never reads a lone cell far below the limit in an xlsx with no declared range', async () => {
+      const { ms, outcome } = await timed(() =>
+        parseExcel(withCellAt('CV100000')),
+      );
+
+      expect(outcome).toEqual([
+        ['Date', 'Description', 'Amount'],
+        ['2026-01-02', 'Coffee', -2.4],
+      ]);
+      expect(built.rows).toBe(2);
+      expect(ms).toBeLessThan(500);
+    });
+
+    it('refuses real rows past the limit, and reads a sheet exactly at it', async () => {
+      const { maxColumns, maxRows } = DEFAULT_SPREADSHEET_LIMITS;
+      const sheetOf = (rows: unknown[][]) => {
+        const book = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(
+          book,
+          XLSX.utils.aoa_to_sheet(rows),
+          'Sheet1',
+        );
+        return XLSX.write(book, { bookType: 'xlsx', type: 'buffer' }) as Buffer;
+      };
+      const column = (count: number) =>
+        Array.from({ length: count }, (_, row) => [row]);
+      const row = (count: number) => [
+        Array.from({ length: count }, (_, cell) => cell),
+      ];
+
+      await expect(
+        parseExcel(sheetOf(column(maxRows + 1))),
+      ).rejects.toMatchObject({ limit: 'rows', max: maxRows });
+      await expect(
+        parseExcel(sheetOf(row(maxColumns + 1))),
+      ).rejects.toMatchObject({ limit: 'columns', max: maxColumns });
+      expect(built.rows).toBe(0);
+
+      await expect(parseExcel(sheetOf(column(maxRows)))).resolves.toHaveLength(
+        maxRows,
+      );
+      await expect(parseExcel(sheetOf(row(maxColumns)))).resolves.toEqual(
+        row(maxColumns),
+      );
+    });
+
+    it('takes the limits it is given', async () => {
+      const file = xlsxWith();
+
+      await expect(
+        parseExcel(file, { maxColumns: 3, maxRows: 1 }),
+      ).rejects.toMatchObject({ limit: 'rows', max: 1 });
+      await expect(
+        parseExcel(file, { maxColumns: 2, maxRows: 2 }),
+      ).rejects.toMatchObject({ limit: 'columns', max: 2 });
+      await expect(
+        parseExcel(file, { maxColumns: 3, maxRows: 2 }),
+      ).resolves.toHaveLength(2);
+    });
+
+    it('refuses delimited text past the row limit', async () => {
+      const text = Buffer.from(['a,b', '1,2', '3,4', '5,6'].join('\n'));
+
+      await expect(
+        parseExcel(text, { maxColumns: 2, maxRows: 3 }),
+      ).rejects.toMatchObject({ limit: 'rows' });
+      await expect(
+        parseExcel(text, { maxColumns: 2, maxRows: 4 }),
+      ).resolves.toHaveLength(4);
     });
   });
 });

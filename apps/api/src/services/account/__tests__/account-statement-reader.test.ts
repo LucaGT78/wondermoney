@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { handWrittenXlsx, STATEMENT_CELLS } from '@app/__tests__/__helpers__/xlsx-fixtures';
 import type { StatementMapping } from '@service/account/account-statement-mapping.schema';
 import { applyStatementMapping, findHeaderRow, inferFormats, isMappingComplete, parseStatementAmount, parseStatementDate, readStatementGrid, suggestColumnsByName } from '@service/account/account-statement-reader';
 
@@ -112,6 +113,40 @@ describe('reading a bank statement export', () => {
     const mapping: StatementMapping = { columns: { amount: 2, date: 0, description: 1 }, dateFormat: 'YMD', decimalSeparator: '.', headerRowIndex: 0, invertAmounts: true };
 
     expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-25, 100]);
+  });
+});
+
+describe('reading a spreadsheet statement within the import limits', () => {
+  const tooManyRows = 'CSV exceeds max row count of 10000';
+  const tooManyColumns = 'CSV exceeds max column count of 100';
+
+  it('reads a small xlsx statement', async () => {
+    await expect(readStatementGrid(handWrittenXlsx({ cells: STATEMENT_CELLS, dimension: 'A1:C2' }))).resolves.toEqual([
+      ['Date', 'Description', 'Amount'],
+      ['02/01/2026', 'Coffee', '-2.4'],
+    ]);
+  });
+
+  // The sheet's range, not the file's size, decides how many rows a spreadsheet would build: a few
+  // hundred bytes can name a million rows, and must be refused before they are built.
+  it.each([
+    ['declares the whole sheet', { cells: STATEMENT_CELLS, dimension: 'A1:XFD1048576' }, tooManyRows],
+    ['declares 100,000 rows of 100 columns', { cells: STATEMENT_CELLS, dimension: 'A1:CV100000' }, tooManyRows],
+    ['holds one cell in the last column', { cells: { ...STATEMENT_CELLS, XFD1: 'x' } }, tooManyColumns],
+  ])('refuses a tiny xlsx that %s, quickly and as it refuses a CSV', async (_, file, message) => {
+    const upload = handWrittenXlsx(file);
+    expect(upload.length).toBeLessThan(2_000);
+    const start = performance.now();
+
+    await expect(readStatementGrid(upload)).rejects.toThrow(message);
+
+    expect(performance.now() - start).toBeLessThan(1_000);
+  });
+
+  it('refuses a CSV past the row limit with the same error', async () => {
+    const text = ['Date,Description,Amount', ...Array.from({ length: 10_000 }, () => '2026-01-02,Coffee,-2.40')].join('\n');
+
+    await expect(readStatementGrid(Buffer.from(text))).rejects.toThrow(tooManyRows);
   });
 });
 

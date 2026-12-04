@@ -1,5 +1,6 @@
 import { csv } from '@wondermoney/shared';
 
+import { CsvLimitError, parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
 import logger from '@utils/logger';
 
 import { requestStatementMapping } from './account-statement-mapping-openai';
@@ -123,11 +124,13 @@ export interface StatementPreview {
 
 async function readWithBankParser(buffer: Buffer, bankName: string): Promise<NativeBankRow[] | undefined> {
   try {
-    const parsed = await csv.parseExcel(buffer);
+    const parsed = await parseSpreadsheetRows(buffer);
     const rows = (csv.getBankParser(bankName) as unknown as (data: unknown) => NativeBankRow[])(parsed);
     const valid = rows.filter((row) => row.transactionDate instanceof Date && !Number.isNaN(row.transactionDate.getTime()) && Number.isFinite(Number(row.settlementAmount.toString())));
     return rows.length > 0 && valid.length / rows.length >= MIN_VALID_SHARE ? rows : undefined;
-  } catch {
+  } catch (error) {
+    // Too large for any reader: no point reading it again by its columns.
+    if (error instanceof CsvLimitError) throw error;
     return undefined;
   }
 }

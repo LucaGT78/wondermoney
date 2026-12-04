@@ -1,0 +1,31 @@
+import { strToU8, zipSync } from 'fflate';
+
+const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const RELATIONSHIPS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+const OFFICE_RELATIONSHIPS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+
+/**
+ * A one-sheet xlsx written part by part: `cells` by address (text as inline strings, numbers as
+ * values), and the `<dimension>` the sheet declares, if any. It is a few hundred bytes whatever
+ * range it names, as a crafted upload would be.
+ */
+export function handWrittenXlsx({ cells, dimension }: { cells: Record<string, number | string>; dimension?: string }): Buffer {
+  const rows = new Map<number, string[]>();
+  for (const [address, value] of Object.entries(cells)) {
+    const row = Number(/\d+$/.exec(address)?.[0]);
+    const cell = typeof value === 'number' ? `<c r="${address}"><v>${value}</v></c>` : `<c r="${address}" t="inlineStr"><is><t>${value}</t></is></c>`;
+    rows.set(row, [...(rows.get(row) ?? []), cell]);
+  }
+  const sheetData = [...rows.entries()].sort(([a], [b]) => a - b).map(([row, cellsXml]) => `<row r="${row}">${cellsXml.join('')}</row>`).join('');
+  const parts = {
+    '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`,
+    '_rels/.rels': `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${RELATIONSHIPS}"><Relationship Id="rId1" Type="${OFFICE_RELATIONSHIPS}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${RELATIONSHIPS}"><Relationship Id="rId1" Type="${OFFICE_RELATIONSHIPS}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+    'xl/workbook.xml': `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="${MAIN}" xmlns:r="${OFFICE_RELATIONSHIPS}"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/worksheets/sheet1.xml': `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="${MAIN}">${dimension ? `<dimension ref="${dimension}"/>` : ''}<sheetData>${sheetData}</sheetData></worksheet>`,
+  };
+  return Buffer.from(zipSync(Object.fromEntries(Object.entries(parts).map(([path, xml]) => [path, strToU8(xml)]))));
+}
+
+/** A statement's header and one transaction, as a bank's spreadsheet export lays them out. */
+export const STATEMENT_CELLS = { A1: 'Date', A2: '02/01/2026', B1: 'Description', B2: 'Coffee', C1: 'Amount', C2: -2.4 };

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { handWrittenXlsx } from '@app/__tests__/__helpers__/xlsx-fixtures';
 import type { Appuser } from '@entity/Appuser';
 
 const mocked = vi.hoisted(() => ({
@@ -17,7 +18,7 @@ const mocked = vi.hoisted(() => ({
 }));
 
 vi.mock('@app/database/di', () => ({ DI: { em: { flush: vi.fn().mockResolvedValue(undefined), persist: mocked.persist } } }));
-vi.mock('@service/account/csv-upload-boundary.service', () => ({ getLimitedCsvObjectText: mocked.getLimitedCsvObjectText, parseCsvRows: mocked.parseCsvRows }));
+vi.mock('@service/account/csv-upload-boundary.service', async (importOriginal) => ({ ...(await importOriginal<typeof import('@service/account/csv-upload-boundary.service')>()), getLimitedCsvObjectText: mocked.getLimitedCsvObjectText, parseCsvRows: mocked.parseCsvRows }));
 vi.mock('../portfolio-import-session.service', () => ({ default: { getOwnedSession: mocked.getOwnedSession, isExpired: mocked.isExpired } }));
 vi.mock('../portfolio-import-asset-resolution.service', () => ({ default: { resolveImportSessionAssets: mocked.resolveImportSessionAssets } }));
 vi.mock('../portfolio-import-parser-spec.service', async (importOriginal) => ({
@@ -317,5 +318,18 @@ describe('portfolio csv column mapping service', () => {
     expect(mocked.persist).toHaveBeenCalledWith(expect.objectContaining({ portfolioImportSessionKey: 11, s3Bucket: 'bucket', s3Key: 'key.csv' }));
     expect(mocked.persist).not.toHaveBeenCalledWith(expect.objectContaining({ rawJson: expect.anything() }));
     expect(mocked.persist).not.toHaveBeenCalledWith(expect.objectContaining({ internalTransactionId: expect.anything() }));
+  });
+
+  it('refuses a spreadsheet past the row limit as a bad request, without building its rows', async () => {
+    mocked.getOwnedSession.mockResolvedValue(buildSession());
+    mocked.getLimitedCsvObjectText.mockRejectedValue(new Error('Not text'));
+    const upload = handWrittenXlsx({ cells: { A1: 'Date', B1: 'Ticker' }, dimension: 'A1:XFD1048576' });
+    const start = performance.now();
+
+    const { default: service } = await import('../portfolio-csv-column-mapping.service');
+    await expect(service.suggestColumnMapping({ appuser: { appuserKey: 1 } as Appuser, importSessionId: 11, tenant: { tenantKey: 2 } }, { getObjectBuffer: () => Promise.resolve(upload), getObjectSize: () => Promise.resolve(upload.length) })).rejects.toMatchObject({ message: 'CSV exceeds max row count of 10000', status: 400 });
+
+    expect(performance.now() - start).toBeLessThan(1_000);
+    expect(mocked.requestPortfolioColumnMappingSuggestion).not.toHaveBeenCalled();
   });
 });

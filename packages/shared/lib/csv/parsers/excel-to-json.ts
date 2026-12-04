@@ -1,10 +1,46 @@
 import * as XLSX from 'xlsx';
 import type { Readable } from 'stream';
 
-const parseExcel = (file: Buffer | Uint8Array | Blob | string | Readable) =>
+/** The rows and columns an imported file may have. The API's CSV upload limits use the same. */
+export interface SpreadsheetLimits {
+  maxColumns: number;
+  maxRows: number;
+}
+
+export const DEFAULT_SPREADSHEET_LIMITS: SpreadsheetLimits = {
+  maxColumns: 100,
+  maxRows: 10_000,
+};
+
+/** The first sheet is taller or wider than the limits allow; nothing of it was read into rows. */
+export class SpreadsheetLimitError extends Error {
+  constructor(
+    readonly limit: 'columns' | 'rows',
+    readonly max: number,
+  ) {
+    super(
+      `Spreadsheet exceeds max ${limit === 'rows' ? 'row' : 'column'} count of ${max}`,
+    );
+    this.name = 'SpreadsheetLimitError';
+  }
+}
+
+/**
+ * The first sheet as rows of cells (`null` for an empty one), from the top row
+ * down. The grid `sheet_to_json` builds spans the sheet's whole range, which
+ * comes from the file's own `<dimension>` or from its farthest cell, so a tiny
+ * file can name millions of rows. SheetJS therefore reads no row below
+ * `maxRows + 1`, and a sheet whose range is taller or wider than the limits is
+ * refused with a `SpreadsheetLimitError` before any row is built.
+ */
+const parseExcel = (
+  file: Buffer | Uint8Array | Blob | string | Readable,
+  limits: SpreadsheetLimits = DEFAULT_SPREADSHEET_LIMITS,
+) =>
   new Promise((resolve, reject) => {
     const parsingOpts: XLSX.ParsingOptions = {
       cellDates: true,
+      sheetRows: limits.maxRows + 1,
       type: 'buffer',
     };
     const workBook = XLSX.read(file, parsingOpts);
@@ -15,6 +51,15 @@ const parseExcel = (file: Buffer | Uint8Array | Blob | string | Readable) =>
     const firstSheet = workBook.Sheets[firstSheetName];
     if (!firstSheet) {
       return reject(new Error('No sheet found in the file'));
+    }
+    const overLimit = rangeOverLimit(firstSheet, limits);
+    if (overLimit) {
+      return reject(
+        new SpreadsheetLimitError(
+          overLimit,
+          limits[overLimit === 'rows' ? 'maxRows' : 'maxColumns'],
+        ),
+      );
     }
     if (isTypedFromText(workBook, file)) retypeTextDates(firstSheet);
     const conversionOpts: XLSX.Sheet2JSONOpts = {
@@ -30,6 +75,24 @@ const parseExcel = (file: Buffer | Uint8Array | Blob | string | Readable) =>
   });
 
 export default parseExcel;
+
+/**
+ * Which limit the sheet's range breaks, if any. `!ref` is the range SheetJS
+ * kept and `!fullref` the one the file declared when `sheetRows` cut it short.
+ * Rows count from the top of the sheet, as `range: 0` reads them.
+ */
+function rangeOverLimit(
+  sheet: XLSX.WorkSheet,
+  limits: SpreadsheetLimits,
+): 'columns' | 'rows' | undefined {
+  for (const ref of [sheet['!ref'], sheet['!fullref']]) {
+    if (!ref) continue;
+    const range = XLSX.utils.decode_range(ref);
+    if (range.e.r + 1 > limits.maxRows) return 'rows';
+    if (range.e.c - range.s.c + 1 > limits.maxColumns) return 'columns';
+  }
+  return undefined;
+}
 
 /*
  * Text-cell dates, kept as SheetJS 0.18 read them.

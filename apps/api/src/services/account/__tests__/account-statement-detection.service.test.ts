@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { requestStatementMapping } = vi.hoisted(() => ({ requestStatementMapping: vi.fn() }));
 vi.mock('@service/account/account-statement-mapping-openai', () => ({ requestStatementMapping }));
 
+import { handWrittenXlsx, STATEMENT_CELLS } from '@app/__tests__/__helpers__/xlsx-fixtures';
 import { detectStatement } from '@service/account/account-statement-detection.service';
 
 // Two number columns no name or value tells apart (the second is not a running balance): only the
@@ -13,6 +14,14 @@ const NAMED = Buffer.from('Date;Description;Amount\n2026-01-02;Groceries;-12,40\
 describe('working out how to read a statement', () => {
   beforeEach(() => {
     requestStatementMapping.mockReset();
+  });
+
+  it('refuses a spreadsheet past the row limit for an account at a bank with its own parser', async () => {
+    const start = performance.now();
+
+    await expect(detectStatement({ bankName: 'bpi', buffer: handWrittenXlsx({ cells: STATEMENT_CELLS, dimension: 'A1:XFD1048576' }) })).rejects.toThrow('CSV exceeds max row count of 10000');
+
+    expect(performance.now() - start).toBeLessThan(1_000);
   });
 
   it('maps by column names without spending a model call', async () => {

@@ -1,9 +1,8 @@
 import { createHash } from 'node:crypto';
 
-import { csv } from '@wondermoney/shared';
 import { parse } from 'csv-parse/sync';
 
-import { DEFAULT_CSV_UPLOAD_LIMITS } from '@service/account/csv-upload-boundary.service';
+import { CsvLimitError, DEFAULT_CSV_UPLOAD_LIMITS, parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
 
 import type { StatementColumnField, StatementColumns, StatementDateFormat, StatementMapping } from './account-statement-mapping.schema';
 
@@ -52,9 +51,10 @@ const DATA_SCAN_ROWS = 60;
 // ---------------------------------------------------------------------------------------------
 
 export async function readStatementGrid(buffer: Buffer): Promise<StatementGrid> {
-  const grid = isSpreadsheet(buffer) ? normalizeSpreadsheetRows((await csv.parseExcel(buffer)) as unknown[][]) : parseDelimitedText(decodeText(buffer));
-  if (grid.length > DEFAULT_CSV_UPLOAD_LIMITS.maxRows) throw new Error(`CSV exceeds max row count of ${DEFAULT_CSV_UPLOAD_LIMITS.maxRows}`);
-  if (grid.some((row) => row.length > DEFAULT_CSV_UPLOAD_LIMITS.maxColumns)) throw new Error(`CSV exceeds max column count of ${DEFAULT_CSV_UPLOAD_LIMITS.maxColumns}`);
+  // A spreadsheet is refused past the limits before its rows are built; delimited text is checked once parsed.
+  const grid = isSpreadsheet(buffer) ? normalizeSpreadsheetRows(await parseSpreadsheetRows(buffer, DEFAULT_CSV_UPLOAD_LIMITS)) : parseDelimitedText(decodeText(buffer));
+  if (grid.length > DEFAULT_CSV_UPLOAD_LIMITS.maxRows) throw new CsvLimitError(`CSV exceeds max row count of ${DEFAULT_CSV_UPLOAD_LIMITS.maxRows}`);
+  if (grid.some((row) => row.length > DEFAULT_CSV_UPLOAD_LIMITS.maxColumns)) throw new CsvLimitError(`CSV exceeds max column count of ${DEFAULT_CSV_UPLOAD_LIMITS.maxColumns}`);
   return grid.map((row) => row.map((cell) => cell.slice(0, DEFAULT_CSV_UPLOAD_LIMITS.maxFieldLength).trim()));
 }
 

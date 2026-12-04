@@ -1,3 +1,4 @@
+import { csv } from '@wondermoney/shared';
 import { parse } from 'csv-parse/sync';
 
 import { BadRequestError } from '@utils/errors';
@@ -11,11 +12,12 @@ export interface CsvUploadLimits {
 
 export const PORTFOLIO_CSV_MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024;
 
+/** Rows and columns are the spreadsheet reader's limits, so a CSV and a spreadsheet are held to the same. */
 export const DEFAULT_CSV_UPLOAD_LIMITS: CsvUploadLimits = {
   maxBytes: PORTFOLIO_CSV_MAX_UPLOAD_SIZE_BYTES,
-  maxColumns: 100,
+  maxColumns: csv.DEFAULT_SPREADSHEET_LIMITS.maxColumns,
   maxFieldLength: 1_000,
-  maxRows: 10_000,
+  maxRows: csv.DEFAULT_SPREADSHEET_LIMITS.maxRows,
 };
 
 interface CsvObjectDeps {
@@ -43,6 +45,14 @@ interface CsvObjectKeyValidationInput {
   prefix: string;
 }
 
+/** The file has more rows or columns, or a longer field, than an import reads. */
+export class CsvLimitError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'CsvLimitError';
+  }
+}
+
 const UNSAFE_CSV_OBJECT_KEY_PATTERN_SOURCE = '[\\x00-\\x1F\\x7F:/\\\\]';
 const UNSAFE_CSV_OBJECT_KEY_PATTERN_GLOBAL = new RegExp(UNSAFE_CSV_OBJECT_KEY_PATTERN_SOURCE, 'g');
 const UNSAFE_CSV_OBJECT_KEY_PATTERN = new RegExp(UNSAFE_CSV_OBJECT_KEY_PATTERN_SOURCE);
@@ -59,8 +69,8 @@ export function assertCsvTextLimits(csvText: string, limits: Partial<CsvUploadLi
   const finishRow = () => {
     rows++;
     if (rows === 1) headerColumns = columns;
-    if (rows > resolvedLimits.maxRows) throw new Error(`CSV exceeds max row count of ${resolvedLimits.maxRows}`);
-    if (columns > resolvedLimits.maxColumns) throw new Error(`CSV exceeds max column count of ${resolvedLimits.maxColumns}`);
+    if (rows > resolvedLimits.maxRows) throw new CsvLimitError(`CSV exceeds max row count of ${resolvedLimits.maxRows}`);
+    if (columns > resolvedLimits.maxColumns) throw new CsvLimitError(`CSV exceeds max column count of ${resolvedLimits.maxColumns}`);
     columns = 1;
     fieldLength = 0;
   };
@@ -78,11 +88,11 @@ export function assertCsvTextLimits(csvText: string, limits: Partial<CsvUploadLi
     if (!inQuotes && char === '\n') { finishRow(); rowHasContent = false; continue; }
     rowHasContent = true;
     fieldLength++;
-    if (fieldLength > resolvedLimits.maxFieldLength) throw new Error(`CSV field exceeds max length of ${resolvedLimits.maxFieldLength}`);
+    if (fieldLength > resolvedLimits.maxFieldLength) throw new CsvLimitError(`CSV field exceeds max length of ${resolvedLimits.maxFieldLength}`);
   }
 
   if (rowHasContent || inQuotes) finishRow();
-  if (headerColumns !== undefined && headerColumns > resolvedLimits.maxColumns) throw new Error(`CSV exceeds max column count of ${resolvedLimits.maxColumns}`);
+  if (headerColumns !== undefined && headerColumns > resolvedLimits.maxColumns) throw new CsvLimitError(`CSV exceeds max column count of ${resolvedLimits.maxColumns}`);
 }
 
 export function buildCsvObjectKey({ maxLength, name, prefix, uniqueId }: CsvObjectKeyBuildInput) {
@@ -132,6 +142,23 @@ export function parseCsvRows<T>(csvText: string, limits: Partial<CsvUploadLimits
     skip_empty_lines: true,
     trim: true,
   });
+}
+
+/**
+ * A spreadsheet's first sheet as rows (XLS, XLSX, ODS, an HTML table, or delimited text SheetJS
+ * reads), held to the same row and column limits as a CSV. A sheet past them is refused before any
+ * row is built, with the error a CSV past them gets.
+ */
+export async function parseSpreadsheetRows(buffer: Buffer, limits: Partial<CsvUploadLimits> = {}): Promise<unknown[][]> {
+  const { maxColumns, maxRows } = { ...DEFAULT_CSV_UPLOAD_LIMITS, ...limits };
+  try {
+    return (await csv.parseExcel(buffer, { maxColumns, maxRows })) as unknown[][];
+  } catch (error) {
+    if (error instanceof csv.SpreadsheetLimitError) {
+      throw new CsvLimitError(error.limit === 'rows' ? `CSV exceeds max row count of ${maxRows}` : `CSV exceeds max column count of ${maxColumns}`);
+    }
+    throw error;
+  }
 }
 
 export function validateCsvObjectKey({ key, maxLength, prefix }: CsvObjectKeyValidationInput) {

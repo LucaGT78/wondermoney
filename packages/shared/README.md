@@ -10,7 +10,9 @@ subpath entries listed below, straight from source. Build it with
 ## What is included
 
 - **CSV and spreadsheet parsing** (`csv`): bank and broker statement parsers
-  (`getBankParser`, `getBrokerParser`), `parseExcel` and `parseCsv`.
+  (`getBankParser`, `getBrokerParser`), `parseExcel` and `parseCsv`. `parseExcel` refuses a first
+  sheet taller or wider than `DEFAULT_SPREADSHEET_LIMITS` (or the limits passed to it) with a
+  `SpreadsheetLimitError`, before building any rows.
 - **Transaction file import** (`transactionImport`): adapters for OFX, QIF, CAMT.053, YNAB and
   Actual exports and generic CSV, with the review helpers the import flow uses.
 - **Transaction helpers**: `generateInternalTransactionId` (a stable id used to de-duplicate

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { handWrittenXlsx, STATEMENT_CELLS } from '@app/__tests__/__helpers__/xlsx-fixtures';
 import {
   assertCsvTextLimits,
   buildCsvObjectKey,
@@ -7,6 +8,7 @@ import {
   getLimitedCsvObjectBuffer,
   getLimitedCsvObjectText,
   parseCsvRows,
+  parseSpreadsheetRows,
   validateCsvObjectKey,
 } from '@service/account/csv-upload-boundary.service';
 
@@ -137,5 +139,14 @@ describe('csv upload boundary service', () => {
 
   it('rejects a row whose column count does not match the header', () => {
     expect(() => parseCsvRows('a,b\n1,2,3')).toThrow();
+  });
+
+  it('holds a spreadsheet to the row and column limits it is given, refusing it with the error a CSV gets', async () => {
+    const upload = handWrittenXlsx({ cells: STATEMENT_CELLS });
+
+    await expect(parseSpreadsheetRows(upload, { maxRows: 1 })).rejects.toThrow('CSV exceeds max row count of 1');
+    await expect(parseSpreadsheetRows(upload, { maxColumns: 2 })).rejects.toThrow('CSV exceeds max column count of 2');
+    expect(() => { assertCsvTextLimits('Date,Description,Amount\n02/01/2026,Coffee,-2.4', { maxRows: 1 }); }).toThrow('CSV exceeds max row count of 1');
+    await expect(parseSpreadsheetRows(upload, { maxColumns: 3, maxRows: 2 })).resolves.toEqual([['Date', 'Description', 'Amount'], ['02/01/2026', 'Coffee', -2.4]]);
   });
 });

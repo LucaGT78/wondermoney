@@ -16,6 +16,7 @@ const resolverMock = vi.hoisted(() => ({
 vi.mock('@app/database/di', () => ({ DI: { em } }));
 vi.mock('../portfolio-import-asset-resolution.service', () => ({ default: { resolveImportSessionAssets: resolverMock.resolveImportSessionAssets } }));
 
+import { handWrittenXlsx } from '@app/__tests__/__helpers__/xlsx-fixtures';
 import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { PortfolioImportRow, PortfolioImportRowStatus } from '@entity/PortfolioImportRow';
 import { PortfolioImportSessionStatus } from '@entity/PortfolioImportSession';
@@ -238,6 +239,21 @@ describe('portfolio csv parse preview service', () => {
     await service.parseImportSession({ importSessionId: 456 }, buildDeps({ getObjectSize: vi.fn().mockResolvedValue(5 * 1024 * 1024 + 1) }));
 
     expect(flattenPersisted().some((value) => hasSessionStatus(value, PortfolioImportSessionStatus.FAILED))).toBe(true);
+    expect(flattenPersisted().some((value) => isRowLike(value as Record<string, unknown>, session))).toBe(false);
+  });
+
+  it('fails a spreadsheet past the row limit without building its rows, as a csv past it fails', async () => {
+    const session = buildSession();
+    em.findOne.mockResolvedValueOnce(session);
+    const upload = handWrittenXlsx({ cells: { A1: 'date', B1: 'assetSymbol' }, dimension: 'A1:XFD1048576' });
+    const start = performance.now();
+
+    const service = new PortfolioCsvParsePreviewService();
+    await service.parseImportSession({ importSessionId: 456 }, { getObjectBuffer: vi.fn().mockResolvedValue(upload), getObjectSize: vi.fn().mockResolvedValue(upload.length) });
+
+    expect(performance.now() - start).toBeLessThan(1_000);
+    expect(sessionState(session).status).toBe(PortfolioImportSessionStatus.FAILED);
+    expect(sessionState(session).summaryJson).toEqual(expect.objectContaining({ errorCode: 'CSV_EXCEEDS_MAX_ROW_COUNT_OF_10000', failureReason: 'CSV exceeds max row count of 10000', totalRows: 0 }));
     expect(flattenPersisted().some((value) => isRowLike(value as Record<string, unknown>, session))).toBe(false);
   });
 

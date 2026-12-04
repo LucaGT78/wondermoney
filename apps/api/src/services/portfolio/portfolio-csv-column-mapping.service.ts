@@ -1,12 +1,11 @@
 import * as Sentry from '@sentry/node';
-import { csv } from '@wondermoney/shared';
 
 import { DI } from '@app/database/di';
 import type { Appuser } from '@entity/Appuser';
 import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { PortfolioImportRow, PortfolioImportRowStatus } from '@entity/PortfolioImportRow';
 import { PortfolioImportSessionStatus } from '@entity/PortfolioImportSession';
-import { getLimitedCsvObjectBuffer } from '@service/account/csv-upload-boundary.service';
+import { CsvLimitError, getLimitedCsvObjectBuffer, parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
 import { getLimitedCsvObjectText, parseCsvRows } from '@service/account/csv-upload-boundary.service';
 import { BadRequestError, ConflictError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -643,7 +642,12 @@ async function parseColumnMappingSuggestionRows(input: { bucket: string; key: st
 
 async function parseSpreadsheetObjectRows(input: { bucket: string; key: string }, deps: { getObjectBuffer?: (bucket: string, key: string) => Promise<Buffer>; getObjectSize?: (bucket: string, key: string) => Promise<number | undefined> }): Promise<string[][]> {
   const buffer = await getLimitedCsvObjectBuffer({ bucket: input.bucket, key: input.key }, { getObjectBuffer: deps.getObjectBuffer, getObjectSize: deps.getObjectSize });
-  return normalizeSpreadsheetRows(await csv.parseExcel(buffer) as unknown[][]);
+  try {
+    return normalizeSpreadsheetRows(await parseSpreadsheetRows(buffer));
+  } catch (error) {
+    if (error instanceof CsvLimitError) throw new BadRequestError(error.message);
+    throw error;
+  }
 }
 
 function resolveConfirmColumnMappingResult(session: { portfolioImportSessionKey: number; status: PortfolioImportSessionStatus; summaryJson?: Record<string, unknown> }, fallback: { blockingRows: number; canConfirm: boolean; duplicateRows: number; invalidRows: number; readyRows: number; skippedRows: number; totalRows: number }) {
