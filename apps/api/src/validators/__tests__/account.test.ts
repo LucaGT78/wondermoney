@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createOfflineAccountRequestSchema, getTransactionMerchantsRequestSchema, transactionOCRModelOutputSchema } from '../account';
+import { createOfflineAccountRequestSchema, getTransactionMerchantsRequestSchema, transactionOCRModelOutputSchema, updateAccountRequestSchema } from '../account';
 
 describe('createOfflineAccountRequestSchema', () => {
   const baseBody = { currencyId: 1, currentBalance: 100, name: 'Cash' };
@@ -45,6 +45,18 @@ describe('createOfflineAccountRequestSchema', () => {
         body: { ...baseBody, accountTypeId: 'not-a-number' },
       }),
     ).toThrow();
+  });
+});
+
+describe('account names', () => {
+  it.each(['', '   '])('refuses a blank name on create and on rename (%j)', (name) => {
+    expect(createOfflineAccountRequestSchema.safeParse({ body: { currencyId: 1, currentBalance: 0, name } }).success).toBe(false);
+    expect(updateAccountRequestSchema.safeParse({ body: { accountName: name }, params: { accountId: 1 } }).success).toBe(false);
+  });
+
+  it('saves a name without its surrounding spaces', () => {
+    expect(createOfflineAccountRequestSchema.parse({ body: { currencyId: 1, currentBalance: 0, name: '  Cash  ' } }).body.name).toBe('Cash');
+    expect(updateAccountRequestSchema.parse({ body: { accountName: ' Savings ' }, params: { accountId: 1 } }).body.accountName).toBe('Savings');
   });
 });
 

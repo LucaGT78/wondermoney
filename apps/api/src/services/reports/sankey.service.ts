@@ -3,6 +3,7 @@ import { Transaction } from '@entity/Transaction';
 import { rateScope } from '@service/currency/exchange-rate';
 import { CATEGORY_LINE_POPULATE, spendingLinesOf } from '@service/transaction/category-lines';
 import { loadCategorySpendingFlags } from '@service/transaction/category-spending';
+import { accountNameOrNull } from '@utils/account-name';
 
 import { round2, toCsv } from './csv';
 import { loadViewerCurrencyAmounts, REPORT_CURRENCY_POPULATE, type ReportResult } from './report-currency';
@@ -125,7 +126,7 @@ export async function getSankeyReport(input: ReportServiceInput): Promise<Report
     }
 
     if (!accountKey) continue;
-    const accountLabel = account?.accountName ?? 'Account';
+    const accountLabel = accountNameOrNull(account?.accountName) ?? 'Account';
     const pairKey = `${key}|${accountKey}`;
     const pair = expenseByCategoryAccount.get(pairKey);
     if (pair) {

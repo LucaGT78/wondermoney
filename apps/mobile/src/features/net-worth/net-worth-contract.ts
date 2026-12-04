@@ -8,7 +8,8 @@ export const netWorthRowSchema = z.object({
   type: netWorthRowTypeSchema,
   /** The account, portfolio, manual asset or loan key, so a row can be matched to its record (its logo). */
   id: z.number().int().positive().optional(),
-  name: z.string().min(1).max(255),
+  /** Empty when the record has no name (a bank can send none); the screen names it then. */
+  name: z.string().trim().max(255),
   balance: z.number().finite(),
   /** A portfolio already inside this account's balance: shown, but not part of any total. */
   countedInAccountId: z.number().int().positive().optional(),
@@ -18,11 +19,11 @@ export const netWorthRowSchema = z.object({
 
 // A row of a type this build doesn't know (a new asset class, say) is dropped from the breakdown
 // rather than shown with the wrong sign or failing the whole summary. The server's totals still
-// include it.
+// include it. A row with a blank name is kept, with an empty name the screen fills in.
 const netWorthRowsSchema = z.array(z.object({
   type: tolerantEnum(['accounts', 'portfolios', 'manualAssets', 'loans'], 'unknown'),
   id: z.number().int().positive().optional().catch(undefined),
-  name: z.string().min(1).max(255),
+  name: z.string().trim().max(255),
   balance: z.number().finite(),
   countedInAccountId: z.number().int().positive().optional().catch(undefined),
   sharePercent: z.number().finite().min(0).max(100).optional().catch(undefined),

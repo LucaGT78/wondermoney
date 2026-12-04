@@ -7,6 +7,7 @@ import { Tag } from '@entity/Tag';
 import { Tenant } from '@entity/Tenant';
 import { TransactionMerchant } from '@entity/TransactionMerchant';
 import { visibleAccountWhere } from '@service/account/account-access';
+import { accountNameOrNull } from '@utils/account-name';
 import { getRef } from '@utils/em-helpers';
 
 import {
@@ -54,7 +55,7 @@ export async function exportRules(em: EntityManager, actor: Actor): Promise<Rule
   ]);
 
   const categoryById = new Map(categories.map((category) => [category.categoryKey, category]));
-  const accountNameById = new Map(accounts.map((account) => [account.accountKey, account.accountName ?? `Account ${account.accountKey}`]));
+  const accountNameById = new Map(accounts.map((account) => [account.accountKey, accountNameOrNull(account.accountName) ?? `Account ${account.accountKey}`]));
   const merchantNameById = new Map(merchants.map((merchant) => [merchant.transactionMerchantKey, merchant.name]));
   const tagNameById = new Map(tags.map((tag) => [tag.tagKey, tag.name]));
 
