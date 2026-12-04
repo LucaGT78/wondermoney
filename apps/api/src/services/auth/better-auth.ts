@@ -30,7 +30,7 @@ import { aiRequiresVerifiedEmail, verificationLinkLandingOnApp } from '@service/
 import { syncInstanceAdmin } from '@service/auth/instance-admin.service';
 import { mcpOAuthPlugins, mcpOAuthRevocationPlugin } from '@service/auth/mcp-oauth';
 import { OIDC_PROVIDER_ID, oidcPlugins } from '@service/auth/oidc';
-import { androidCertFingerprints, passkeyPlugins } from '@service/auth/passkey';
+import { androidCertFingerprints, passkeyPlugins, type PasskeyStepUpSession } from '@service/auth/passkey';
 import { securityAlertHandlers } from '@service/auth/security-alert-handlers';
 import { securityAlerts } from '@service/auth/security-alerts';
 import { signUpLocale } from '@service/auth/sign-up-locale';
@@ -354,6 +354,13 @@ const auth = betterAuth({
       androidCertFingerprints: androidCertFingerprints(process.env['ANDROID_APP_CERT_SHA256']),
       appName: instanceName(),
       appUrl: FRONTEND_URL,
+      // Called from a hook once a request is under way, by which time `auth` exists.
+      stepUp: {
+        getSession: (headers): Promise<null | PasskeyStepUpSession> => auth.api.getSession({ headers }),
+        verifyTotp: async (headers, code): Promise<void> => {
+          await auth.api.verifyTOTP({ body: { code }, headers });
+        },
+      },
     }),
     // Security emails (new sign-in, password, two-factor, passkeys; services/auth/security-alerts.ts).
     // After twoFactor and twoFactorOAuthGuard, so a sign-in still waiting for its code is not one.

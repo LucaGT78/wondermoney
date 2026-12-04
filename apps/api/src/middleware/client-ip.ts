@@ -26,6 +26,11 @@ export const BETTER_AUTH_IP_ADDRESS_OPTIONS = {
   ipv6Subnet: 56,
 };
 
+/** The address the API resolved for a request, as a better-auth hook sees it in the headers. */
+export function clientIpFromHeaders(headers: Headers): string | undefined {
+  return headers.get(CLIENT_IP_HEADER) ?? undefined;
+}
+
 function stampClientIp(req: Request, _res: Response, next: NextFunction): void {
   if (req.ip) req.headers[CLIENT_IP_HEADER] = req.ip;
   else Reflect.deleteProperty(req.headers, CLIENT_IP_HEADER);

@@ -4,9 +4,10 @@ import { betterAuth } from 'better-auth';
 import { memoryAdapter } from 'better-auth/adapters/memory';
 import { symmetricEncrypt } from 'better-auth/crypto';
 import { bearer, twoFactor } from 'better-auth/plugins';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
-import { androidApkKeyHashOrigin, androidCertFingerprints, passkeyOrigins, passkeyPlugins, passkeyRelyingParty } from '../passkey';
+import { androidApkKeyHashOrigin, androidCertFingerprints, passkeyOrigins, passkeyPlugins, passkeyRelyingParty, type PasskeyStepUpSession } from '../passkey';
+import { resetTotpStepUpFailures } from '../totp-step-up';
 import { TWO_FACTOR_COOKIE_MAX_AGE_SECONDS, twoFactorOAuthGuard } from '../two-factor-oauth-guard';
 
 import { type AuthenticationOptions, type RegistrationOptions, softAuthenticator } from './__helpers__/soft-authenticator';
@@ -30,9 +31,13 @@ const totpSecret = 'passkey-test-totp-secret';
 type MemoryDB = Record<string, Row[]>;
 type Row = Record<string, unknown>;
 
-const totp = (): string => {
+// Documentation addresses (RFC 5737), as the API stamps the client's into `x-wondermoney-client-ip`.
+const clientIp = '192.0.2.10';
+
+/** The authenticator's code `steps` periods of 30 s from now. */
+const totp = (steps = 0): string => {
   const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + steps));
   const digest = createHmac('sha1', totpSecret).update(counter).digest();
   const offset = (digest.at(-1) ?? 0) & 15;
   return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
@@ -66,7 +71,17 @@ function fixture({ androidCertFingerprints: fingerprints = [] }: { androidCertFi
     plugins: [
       twoFactor({ twoFactorCookieMaxAge: TWO_FACTOR_COOKIE_MAX_AGE_SECONDS }),
       twoFactorOAuthGuard(),
-      ...passkeyPlugins({ androidCertFingerprints: fingerprints, appName: 'WonderMoney', appUrl: `${appOrigin}/` }),
+      ...passkeyPlugins({
+        androidCertFingerprints: fingerprints,
+        appName: 'WonderMoney',
+        appUrl: `${appOrigin}/`,
+        stepUp: {
+          getSession: (headers): Promise<null | PasskeyStepUpSession> => auth.api.getSession({ headers }),
+          verifyTotp: async (headers, code): Promise<void> => {
+            await auth.api.verifyTOTP({ body: { code }, headers });
+          },
+        },
+      }),
       bearer(),
     ],
     rateLimit: { enabled: false },
@@ -81,6 +96,7 @@ function fixture({ androidCertFingerprints: fingerprints = [] }: { androidCertFi
         ...(body === undefined ? {} : { 'content-type': 'application/json' }),
         cookie: jar.header(),
         origin: appOrigin,
+        'x-wondermoney-client-ip': clientIp,
         ...headers,
       },
       method: body === undefined ? 'GET' : 'POST',
@@ -108,13 +124,24 @@ function fixture({ androidCertFingerprints: fingerprints = [] }: { androidCertFi
     return body?.user.email ?? null;
   };
 
+  /**
+   * Both registration requests, with `headers` on each (the authenticator code), as the web and
+   * mobile apps send them. `origin` is where the ceremony runs: the web app's page by default.
+   */
+  const registerPasskey = async (jar: Jar, { headers = {}, name, origin = appOrigin }: { headers?: Record<string, string>; name?: string; origin?: string } = {}) => {
+    const authenticator = softAuthenticator({ origin });
+    const optionsResponse = await call(jar, '/passkey/generate-register-options', undefined, headers);
+    if (!optionsResponse.ok) return { authenticator, options: optionsResponse, verification: null };
+    const options = await optionsResponse.json() as RegistrationOptions;
+    const verification = await call(jar, '/passkey/verify-registration', { name, response: authenticator.register(options) }, headers);
+    return { authenticator, options: optionsResponse, verification };
+  };
+
   /** `origin` is where the ceremony runs: the web app's page by default, or the Android app's. */
   const addPasskey = async (jar: Jar, name?: string, origin = appOrigin) => {
-    const authenticator = softAuthenticator({ origin });
-    const options = await (await call(jar, '/passkey/generate-register-options')).json() as RegistrationOptions;
-    const response = await call(jar, '/passkey/verify-registration', { name, response: authenticator.register(options) });
-    expect(response.status).toBe(200);
-    return { authenticator, passkey: await response.json() as Row & { id: string } };
+    const { authenticator, verification } = await registerPasskey(jar, { name, origin });
+    expect(verification?.status).toBe(200);
+    return { authenticator, passkey: await verification?.json() as Row & { id: string } };
   };
 
   /** A passkey sign-in from a browser with no session, as the login page does it. */
@@ -141,8 +168,11 @@ function fixture({ androidCertFingerprints: fingerprints = [] }: { androidCertFi
     });
   };
 
-  return { addPasskey, call, db, enableTotp, sessionUser, signInWithPasskey, signInWithPassword, signUp };
+  return { addPasskey, call, db, enableTotp, registerPasskey, sessionUser, signInWithPasskey, signInWithPassword, signUp };
 }
+
+/** A 403's or 429's machine-readable code. */
+const errorCode = async (response: null | Response): Promise<unknown> => ((await response?.clone().json()) as null | { code?: unknown })?.code;
 
 describe('passkey relying party', () => {
   it('is the web app: its hostname as the RP ID and its origin as the only origin', () => {
@@ -328,6 +358,117 @@ describe('passkeys: real Better Auth pipeline with a software authenticator', ()
     const remove = await f.call(new Jar(), '/passkey/delete-passkey', { id: passkey.id }, token);
 
     expect([list.status, remove.status]).toEqual([401, 401]);
+    expect(f.db['passkey']).toHaveLength(1);
+  });
+});
+
+describe('adding a passkey to a two-factor account', () => {
+  beforeEach(async () => {
+    await resetTotpStepUpFailures();
+  });
+
+  /** A two-factor account's full, fresh session (as after password + code), in a cookie jar. */
+  const twoFactorSession = async (f: ReturnType<typeof fixture>, email = 'bea@example.test') => {
+    const jar = await f.signUp(email);
+    await f.enableTotp(email);
+    return jar;
+  };
+
+  it('refuses both registration requests without the authenticator code, and stores nothing', async () => {
+    const f = fixture();
+    const jar = await twoFactorSession(f);
+
+    const withoutCode = await f.call(jar, '/passkey/generate-register-options');
+    expect(withoutCode.status).toBe(403);
+    expect(await errorCode(withoutCode)).toBe('totp_required');
+
+    // Options fetched with the code do not let the verification through without one.
+    const options = await f.call(jar, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp() });
+    expect(options.status).toBe(200);
+    const registration = softAuthenticator({ origin: appOrigin }).register(await options.json() as RegistrationOptions);
+    const verification = await f.call(jar, '/passkey/verify-registration', { response: registration });
+    expect(verification.status).toBe(403);
+    expect(await errorCode(verification)).toBe('totp_required');
+
+    expect(f.db['passkey']).toEqual([]);
+  });
+
+  it('refuses a session in a bearer token without the code too', async () => {
+    const f = fixture();
+    await twoFactorSession(f);
+    const signIn = await f.signInWithPassword('bea@example.test');
+    const verified = await f.call(signIn.jar, '/two-factor/verify-totp', { code: totp() });
+    const token = verified.headers.get('set-auth-token');
+    expect(token).toBeTruthy();
+
+    const bearer = { authorization: `Bearer ${String(token)}` };
+    const response = await f.call(new Jar(), '/passkey/generate-register-options', undefined, bearer);
+    expect(response.status).toBe(403);
+    expect(await errorCode(response)).toBe('totp_required');
+
+    const withCode = await f.call(new Jar(), '/passkey/generate-register-options', undefined, { ...bearer, 'x-totp-code': totp() });
+    expect(withCode.status).toBe(200);
+  });
+
+  it('refuses a wrong code with invalid_totp', async () => {
+    const f = fixture();
+    const jar = await twoFactorSession(f);
+
+    const { options } = await f.registerPasskey(jar, { headers: { 'x-totp-code': totp(10) } });
+    expect(options.status).toBe(403);
+    expect(await errorCode(options)).toBe('invalid_totp');
+    expect(f.db['passkey']).toEqual([]);
+  });
+
+  it('adds the passkey with the current code on both requests, and it then signs in', async () => {
+    const f = fixture();
+    const jar = await twoFactorSession(f);
+
+    const { authenticator, verification } = await f.registerPasskey(jar, { headers: { 'x-totp-code': totp() }, name: 'Laptop' });
+    expect(verification?.status).toBe(200);
+    expect(f.db['passkey']).toEqual([expect.objectContaining({ name: 'Laptop' })]);
+
+    const signIn = await f.signInWithPasskey(authenticator);
+    expect(signIn.response.status).toBe(200);
+    expect(await f.sessionUser(signIn.jar)).toBe('bea@example.test');
+  });
+
+  it('counts wrong codes against the step-up budget, then answers 429 even to the right code', async () => {
+    const f = fixture();
+    const jar = await twoFactorSession(f);
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const wrong = await f.call(jar, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp(10) });
+      expect(wrong.status).toBe(403);
+    }
+
+    const refused = await f.call(jar, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp() });
+    expect(refused.status).toBe(429);
+    expect(await errorCode(refused)).toBe('RATE_LIMITED');
+    expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
+
+    // Someone else's budget is their own.
+    const other = await twoFactorSession(f, 'cara@example.test');
+    const { verification } = await f.registerPasskey(other, { headers: { 'x-totp-code': totp() } });
+    expect(verification?.status).toBe(200);
+  });
+
+  it('leaves a session too old to add a passkey to the plugin, before asking for a code', async () => {
+    const f = fixture();
+    const jar = await twoFactorSession(f);
+    for (const session of f.db['session'] ?? []) session['createdAt'] = new Date(Date.now() - 25 * 60 * 60 * 1000);
+
+    const response = await f.call(jar, '/passkey/generate-register-options');
+    expect(response.status).toBe(403);
+    expect(await errorCode(response)).toBe('SESSION_NOT_FRESH');
+  });
+
+  it('still adds a passkey without a code for an account without two-factor', async () => {
+    const f = fixture();
+    const jar = await f.signUp('ana@example.test');
+
+    const { verification } = await f.registerPasskey(jar);
+    expect(verification?.status).toBe(200);
     expect(f.db['passkey']).toHaveLength(1);
   });
 });

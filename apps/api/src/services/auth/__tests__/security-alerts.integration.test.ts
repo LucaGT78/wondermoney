@@ -6,7 +6,7 @@ import { symmetricDecrypt } from 'better-auth/crypto';
 import { bearer, twoFactor } from 'better-auth/plugins';
 import { describe, expect, it } from 'vitest';
 
-import { passkeyPlugins } from '../passkey';
+import { passkeyPlugins, type PasskeyStepUpSession } from '../passkey';
 import { securityAlerts, type SecurityAlertsHandlers, type SecurityChange, type SignIn } from '../security-alerts';
 import { TWO_FACTOR_COOKIE_MAX_AGE_SECONDS, twoFactorOAuthGuard } from '../two-factor-oauth-guard';
 
@@ -83,7 +83,16 @@ function fixture({ swallowErrors = false }: { swallowErrors?: boolean } = {}) {
     plugins: [
       twoFactor({ twoFactorCookieMaxAge: TWO_FACTOR_COOKIE_MAX_AGE_SECONDS }),
       twoFactorOAuthGuard(),
-      ...passkeyPlugins({ appName: 'WonderMoney', appUrl: `${appOrigin}/` }),
+      ...passkeyPlugins({
+        appName: 'WonderMoney',
+        appUrl: `${appOrigin}/`,
+        stepUp: {
+          getSession: (headers): Promise<null | PasskeyStepUpSession> => auth.api.getSession({ headers }),
+          verifyTotp: async (headers, code): Promise<void> => {
+            await auth.api.verifyTOTP({ body: { code }, headers });
+          },
+        },
+      }),
       securityAlerts(handlers),
       bearer(),
     ],

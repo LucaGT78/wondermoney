@@ -2,6 +2,9 @@ import { passkey, PASSKEY_ERROR_CODES } from '@better-auth/passkey';
 import type { BetterAuthPlugin } from 'better-auth';
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 
+import { clientIpFromHeaders } from '@middleware/client-ip';
+import { checkTotpStepUp } from '@service/auth/totp-step-up';
+
 /**
  * Passkeys (WebAuthn) through better-auth's passkey plugin, plus the two things WonderMoney
  * adds on top: a last-used date and a 404 for anyone else's passkey.
@@ -28,6 +31,11 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/a
  * it: the `twoFactor` plugin only gates `/sign-in/email|username|phone-number`, and
  * `twoFactorOAuthGuard` only gates the social paths, so `/passkey/verify-authentication`
  * already issues a full session. The integration test pins that.
+ *
+ * Why adding one needs the authenticator code. Because a passkey signs in past the second
+ * factor, adding one to a two-factor account hands out a credential like an API token or a
+ * pairing code does, so it takes the same step-up (`passkeyRegistrationStepUp`): a fresh
+ * session, which the plugin checks, and the current TOTP code in `x-totp-code`.
  */
 
 /** The web app's relying party: its hostname and its origin. */
@@ -120,15 +128,88 @@ const passkeyAccountRules = (): BetterAuthPlugin => ({
   },
 });
 
+const REGISTRATION_PATHS = new Set(['/passkey/generate-register-options', '/passkey/verify-registration']);
+
+/** What the registration step-up reads of a session. */
+export interface PasskeyStepUpSession {
+  session: { createdAt: Date | string };
+  user: { id: string; twoFactorEnabled?: boolean | null };
+}
+
+/**
+ * What the registration step-up needs from the better-auth instance it is part of. Both are
+ * called once a request is under way, through `auth.api`, so they run the instance's own hooks.
+ */
+export interface PasskeyStepUpDeps {
+  /**
+   * The session `headers` carry, as an endpoint sees it: from the session cookie or a bearer
+   * token. A before-hook cannot read it with `getSessionFromCtx`, which does not see the cookie
+   * `bearer()`'s own before-hook makes from a token (hooks' header changes reach only the endpoint).
+   */
+  getSession: (headers: Headers) => Promise<null | PasskeyStepUpSession>;
+  /** Throws unless `code` is the signed-in person's current TOTP code (better-auth's `/two-factor/verify-totp`). */
+  verifyTotp: (headers: Headers, code: string) => Promise<void>;
+}
+
+function refuse(status: 'FORBIDDEN' | 'TOO_MANY_REQUESTS', body: Record<string, number | string>, headers?: Record<string, string>): never {
+  throw new APIError(status, body, headers);
+}
+
+/**
+ * Adding a passkey to an account with two-factor on needs its authenticator code, as pairing a
+ * phone or creating an API token does (`requireSensitiveSession`): both registration requests,
+ * the options and the verification, carry the current code in `x-totp-code`. A missing code
+ * answers 403 `totp_required`, a wrong one 403 `invalid_totp`, and wrong codes count against
+ * the same per-person and per-address budgets (`services/auth/totp-step-up.ts`), past which the
+ * request answers 429 with `Retry-After`.
+ *
+ * A session too old to add a passkey is left to the plugin, which answers `SESSION_NOT_FRESH`, so
+ * nobody types a code only to be told to sign in again.
+ */
+const passkeyRegistrationStepUp = (deps: PasskeyStepUpDeps): BetterAuthPlugin => ({
+  hooks: {
+    before: [
+      {
+        handler: createAuthMiddleware(async (ctx) => {
+          const headers = ctx.headers ?? new Headers();
+          const session = await deps.getSession(headers);
+          // Both endpoints need a session: without one they answer 401 anyway, and refusing here
+          // keeps a session this hook could not see from getting past it unchecked.
+          if (!session) throw APIError.from('UNAUTHORIZED', { code: 'UNAUTHORIZED', message: 'Unauthorized' });
+          const freshAgeMs = ctx.context.sessionConfig.freshAge * 1000;
+          if (freshAgeMs !== 0 && Date.now() - new Date(session.session.createdAt).getTime() >= freshAgeMs) return;
+          if (!session.user.twoFactorEnabled) return;
+
+          const code = headers.get('x-totp-code')?.trim();
+          if (!code) refuse('FORBIDDEN', { code: 'totp_required', message: 'Enter your authenticator code to continue.' });
+          const outcome = await checkTotpStepUp({
+            subject: { ip: clientIpFromHeaders(headers), userId: session.user.id },
+            verify: () => deps.verifyTotp(headers, code),
+            where: { method: ctx.request?.method ?? 'POST', mount: '/api/auth', path: ctx.path },
+          });
+          if (outcome.status === 'over-budget') {
+            refuse('TOO_MANY_REQUESTS', outcome.refusal.body, { 'Retry-After': String(outcome.refusal.retryAfter) });
+          }
+          if (outcome.status === 'invalid') refuse('FORBIDDEN', { code: 'invalid_totp', message: 'That authenticator code is not valid.' });
+        }),
+        matcher: (context) => REGISTRATION_PATHS.has(context.path ?? ''),
+      },
+    ],
+  },
+  id: 'passkey-registration-step-up',
+});
+
 /**
  * The plugins that give better-auth passkeys for this instance's web app, and for the mobile
  * app when `androidCertFingerprints` names its Android signing certificates (see
- * `passkeyOrigins`).
+ * `passkeyOrigins`). `stepUp` reads the session and checks the code a two-factor account adds a
+ * passkey with.
  */
-export function passkeyPlugins({ androidCertFingerprints: fingerprints = [], appName, appUrl }: {
+export function passkeyPlugins({ androidCertFingerprints: fingerprints = [], appName, appUrl, stepUp }: {
   androidCertFingerprints?: readonly string[];
   appName: string;
   appUrl: string;
+  stepUp: PasskeyStepUpDeps;
 }): BetterAuthPlugin[] {
   const { rpID } = passkeyRelyingParty(appUrl);
   const origin = passkeyOrigins(appUrl, fingerprints);
@@ -152,5 +233,6 @@ export function passkeyPlugins({ androidCertFingerprints: fingerprints = [], app
       rpName: appName,
     }),
     passkeyAccountRules(),
+    passkeyRegistrationStepUp(stepUp),
   ];
 }
