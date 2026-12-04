@@ -13,12 +13,14 @@ import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeAll, beforeEach, test, vi } from "vitest";
 
+import { pendingPasskeyStepUpCode } from "@/lib/auth/passkey-step-up";
+
 import enCommon from "../../../messages/en/common.json";
 import Passkeys from "./Passkeys";
 
 // The boundary is better-auth's client: the list, rename, delete and add calls the passkey
 // plugin exposes. Everything above it (the hooks, the error mapping) is the real code.
-const { authClient, toast } = vi.hoisted(() => ({
+const { authClient, session, toast } = vi.hoisted(() => ({
   authClient: {
     passkey: {
       addPasskey: vi.fn(),
@@ -26,7 +28,9 @@ const { authClient, toast } = vi.hoisted(() => ({
       listUserPasskeys: vi.fn(),
       updatePasskey: vi.fn(),
     },
+    useSession: vi.fn(),
   },
+  session: { twoFactorEnabled: false },
   toast: { error: vi.fn(), success: vi.fn() },
 }));
 
@@ -53,6 +57,12 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  session.twoFactorEnabled = false;
+  authClient.useSession.mockImplementation(() => ({
+    data: {
+      user: { id: "user-1", twoFactorEnabled: session.twoFactorEnabled },
+    },
+  }));
   Object.defineProperty(window, "isSecureContext", {
     configurable: true,
     value: true,
@@ -248,4 +258,132 @@ test("a browser without WebAuthn lists passkeys but cannot add one", async () =>
     null,
   );
   screen.getByText(enCommon["passkeys-unsupported"]);
+});
+
+/** What the API answers to the registration, and the code each attempt was sent with. */
+function answerAddWith(...results: { code?: string; status?: number }[]) {
+  const sent: (null | string)[] = [];
+  let attempt = 0;
+  authClient.passkey.addPasskey.mockImplementation(() => {
+    sent.push(pendingPasskeyStepUpCode());
+    const result = results[Math.min(attempt, results.length - 1)]!;
+    attempt += 1;
+    return Promise.resolve(
+      result.code
+        ? {
+            data: null,
+            error: {
+              code: result.code,
+              message: "refused",
+              status: result.status ?? 403,
+            },
+          }
+        : { data: laptop, error: null },
+    );
+  });
+  return sent;
+}
+
+test("asks a two-factor account for its authenticator code and sends it with the passkey", async () => {
+  session.twoFactorEnabled = true;
+  renderPanel([]);
+  await screen.findByText(enCommon["passkeys-empty"]);
+  const sent = answerAddWith({});
+
+  await userEvent.click(
+    screen.getByRole("button", { name: enCommon["passkeys-add"] }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  assert.equal(authClient.passkey.addPasskey.mock.calls.length, 0);
+  const proceed = within(dialog).getByRole("button", {
+    name: enCommon.continue,
+  });
+  assert.equal((proceed as HTMLButtonElement).disabled, true);
+
+  await userEvent.type(
+    within(dialog).getByLabelText(enCommon["passkeys-totp-label"]),
+    "123456",
+  );
+  await userEvent.click(proceed);
+
+  await waitFor(() =>
+    assert.equal(toast.success.mock.calls[0]![0], enCommon["passkeys-added"]),
+  );
+  assert.deepEqual(sent, ["123456"]);
+  // The code is not kept for any later request.
+  assert.equal(pendingPasskeyStepUpCode(), null);
+  await waitFor(() => assert.equal(screen.queryByRole("dialog"), null));
+});
+
+test("a wrong code is reported and the dialog asks again", async () => {
+  session.twoFactorEnabled = true;
+  renderPanel([]);
+  await screen.findByText(enCommon["passkeys-empty"]);
+  const sent = answerAddWith({ code: "invalid_totp" }, {});
+
+  await userEvent.click(
+    screen.getByRole("button", { name: enCommon["passkeys-add"] }),
+  );
+  const field = await screen.findByLabelText(enCommon["passkeys-totp-label"]);
+  await userEvent.type(field, "000000");
+  await userEvent.click(
+    screen.getByRole("button", { name: enCommon.continue }),
+  );
+
+  await waitFor(() =>
+    assert.equal(
+      toast.error.mock.calls[0]![0],
+      enCommon["passkeys-error-invalid-totp"],
+    ),
+  );
+  const again = screen.getByLabelText(enCommon["passkeys-totp-label"]);
+  assert.equal((again as HTMLInputElement).value, "");
+  await userEvent.type(again, "123456");
+  await userEvent.click(
+    screen.getByRole("button", { name: enCommon.continue }),
+  );
+
+  await waitFor(() => assert.deepEqual(sent, ["000000", "123456"]));
+});
+
+test("asks for the code when the API wants one the page did not expect", async () => {
+  renderPanel([]);
+  await screen.findByText(enCommon["passkeys-empty"]);
+  const sent = answerAddWith({ code: "totp_required" });
+
+  await userEvent.click(
+    screen.getByRole("button", { name: enCommon["passkeys-add"] }),
+  );
+
+  await screen.findByLabelText(enCommon["passkeys-totp-label"]);
+  assert.deepEqual(sent, [null]);
+  assert.equal(
+    toast.error.mock.calls[0]![0],
+    enCommon["passkeys-error-totp-required"],
+  );
+});
+
+test("too many wrong codes are reported as such", async () => {
+  session.twoFactorEnabled = true;
+  renderPanel([]);
+  await screen.findByText(enCommon["passkeys-empty"]);
+  answerAddWith({ code: "RATE_LIMITED", status: 429 });
+
+  await userEvent.click(
+    screen.getByRole("button", { name: enCommon["passkeys-add"] }),
+  );
+  await userEvent.type(
+    await screen.findByLabelText(enCommon["passkeys-totp-label"]),
+    "123456",
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: enCommon.continue }),
+  );
+
+  await waitFor(() =>
+    assert.equal(
+      toast.error.mock.calls[0]![0],
+      enCommon["passkeys-error-too-many-codes"],
+    ),
+  );
 });
