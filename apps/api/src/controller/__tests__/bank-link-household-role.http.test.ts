@@ -136,14 +136,35 @@ describe('who may link a bank to the household', () => {
       expect(connections[0]?.status).toBe(EnableBankingConnectionStatus.CREATED);
     });
 
-    it('is no longer started by a GET, which reaches no handler', async () => {
-      const household = await seedHousehold(db.em());
+    // Mobile builds already in the stores still start a link with a GET; the deprecated alias runs
+    // the same controller, so its role check answers a viewer whatever the method.
+    describe('through the deprecated GET alias', () => {
+      const startLinkWithGet = (who: Appuser) => banking.as(who).get(`/v1/banking/bank/${BANK_ID}/start`);
 
-      const response = await banking.as(household.appuser).get(`/v1/banking/bank/${BANK_ID}/start`);
+      it('refuses a viewer with 403 household_read_only and creates no connection', async () => {
+        const household = await seedHousehold(db.em());
+        const viewer = await addPartner(db.em(), household, { role: HouseholdRole.VIEWER });
 
-      expect(response.status).toBe(404);
-      expect(await connectionsIn(household)).toEqual([]);
-      expect(provider.calls).toEqual([]);
+        const response = await startLinkWithGet(viewer);
+
+        expect(response.status).toBe(403);
+        expect(response.body).toMatchObject({ code: ERROR_CODE.HOUSEHOLD_READ_ONLY });
+        expect(response.body).not.toHaveProperty('redirectUrl');
+        expect(await connectionsIn(household)).toEqual([]);
+        expect(await bankConnectionsIn(household)).toEqual([]);
+        expect(provider.calls).toEqual([]);
+      });
+
+      it('lets a member start one, with the same answer as the POST', async () => {
+        const household = await seedHousehold(db.em());
+        const member = await addPartner(db.em(), household);
+
+        const response = await startLinkWithGet(member);
+
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual({ redirectUrl: 'https://bank.example/consent' });
+        expect(await connectionsIn(household)).toHaveLength(1);
+      });
     });
   });
 

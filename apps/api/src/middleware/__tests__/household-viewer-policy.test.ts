@@ -94,12 +94,17 @@ const personalKeys = new Set(VIEWER_PERSONAL_WRITES.map(routeKey));
 const concrete = (path: string) => path.replaceAll(/:[A-Za-z]+/gu, '7');
 
 /**
- * The GETs that change state, by route key, each with why a viewer may make it. A GET passes
- * `blockViewerWrite` for a viewer whatever it does, so a route that creates or changes household
- * data is a POST, PUT, PATCH or DELETE, never a GET: none is listed. Starting a bank link was one
- * and is now a POST.
+ * The GETs that change state, by route key, each with the reason it exists and what keeps a viewer
+ * out of it. A GET passes `blockViewerWrite` for a viewer whatever it does, so a route that creates
+ * or changes household data is a POST, PUT, PATCH or DELETE; a GET listed here must refuse a viewer
+ * in its own controller.
  */
-const STATE_CHANGING_GETS: ReadonlyMap<string, string> = new Map<string, string>([]);
+const STATE_CHANGING_GETS: ReadonlyMap<string, string> = new Map<string, string>([
+  [
+    '/v1/banking GET /bank/:bankId/start',
+    'Deprecated alias of the POST for mobile builds that still send GET; startBankConnection refuses a viewer. Remove once the minimum supported mobile version sends POST.',
+  ],
+]);
 /** A verb ending a route's last literal segment (`/start`, `/proposals/:id/apply`): a GET named so likely changes state. */
 const ACTION_WORDS = new Set([
   'accept', 'activate', 'apply', 'approve', 'cancel', 'claim', 'complete', 'confirm', 'connect', 'create', 'delete',
