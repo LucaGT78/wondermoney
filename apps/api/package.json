@@ -66,7 +66,8 @@
     "ts:migrations": "NODE_OPTIONS=--max-old-space-size=4096 tsc --project tsconfig.migrations.json",
     "worker": "NODE_ENV=production node dist/worker.js",
     "worker:dev": "tsx watch --clear-screen=false src/worker.ts",
-    "type-check": "NODE_OPTIONS=--max-old-space-size=4096 tsc --noEmit -p tsconfig.json"
+    "type-check": "NODE_OPTIONS=--max-old-space-size=4096 tsc --noEmit -p tsconfig.json",
+    "oracles": "oracle-gaps --package . --config vitest.oracle.config.ts --seed 1 --source src/services/account/account-statement-reader.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.99",
@@ -150,6 +151,8 @@
     "@eslint/js": "10.0.1",
     "@mikro-orm/cli": "^7.2.10",
     "@sentry/cli": "^3.3.0",
+    "@tanstack/eslint-plugin-oracles": "^0.0.1",
+    "@tanstack/oracles": "^0.0.1",
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/big.js": "^7.0.0",
     "@types/compression": "^1.8.1",
@@ -172,6 +175,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-perfectionist": "^5.13.0",
     "eslint-plugin-regexp": "^3.3.3",
+    "fast-check": "^4.11.0",
     "fflate": "^0.8.3",
     "pdfjs-dist": "~6.4.299",
     "prettier": "3.10.1",
