@@ -20,6 +20,7 @@ import { TransactionAuditService } from '@service/transaction/transaction-audit.
 import { TRANSFER_TYPE_NAMES } from '@service/transaction/transaction-scope';
 import { removeGroupShareLines, writeGroupShareLines } from '@service/transaction/transaction-split.service';
 import { isExpiredStatusName } from '@service/transaction/transaction-status';
+import { accountNameOrNull } from '@utils/account-name';
 import { getRef } from '@utils/em-helpers';
 import { BadRequestError, ConflictError, ERROR_CODE, NotFoundError } from '@utils/errors';
 import { big, toNumber } from '@utils/money';
@@ -827,7 +828,7 @@ function toSettlementDto(settlement: ExpenseGroupSettlement, actor: Actor, share
 function toTransactionDto(transaction: Transaction): GroupTransactionDto {
   return {
     accountKey: transaction.accountKey?.accountKey ?? null,
-    accountName: transaction.accountKey?.accountName ?? null,
+    accountName: accountNameOrNull(transaction.accountKey?.accountName),
     currencyCode: transaction.settlementCurrencyKey?.code ?? null,
     description: transaction.description ?? null,
     merchantName: transaction.transactionMerchantKey?.name ?? null,

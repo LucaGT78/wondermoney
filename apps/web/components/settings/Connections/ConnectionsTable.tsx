@@ -200,7 +200,7 @@ const ConnectionsTable: React.FC<ConnectionsTableProps> = ({ data }) => {
                 key={acc.accountKey}
                 className="whitespace-nowrap"
               >
-                {acc.accountName}
+                {acc.accountName?.trim() ? acc.accountName : t("unknown")}
               </Text>
             ))}
           </ul>

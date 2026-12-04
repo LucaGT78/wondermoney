@@ -18,6 +18,7 @@ import { effectiveAiCapabilities } from '@service/ai/ai-availability';
 import { aiProviderLabel } from '@service/ai/ai-provider';
 import { bankSyncCredentialsFor } from '@service/bank-providers/registry';
 import { enableBankingConsentOf } from '@service/enable-banking/enable-banking-consent';
+import { accountNameOrNull } from '@utils/account-name';
 import { ERROR } from '@utils/constants';
 import { buildEnableBankingInstitutionRecordId } from '@utils/enable-banking-institution-id';
 import { BadRequestError, ConflictError, InternalServerError, NotFoundError } from '@utils/errors';
@@ -223,7 +224,7 @@ export async function getRequisitions(req: Request, res: Response) {
 
 /** The accounts a bank connection brought in, by key and name. */
 function connectedAccountsOf(accounts: Account[]) {
-  return accounts.map((account) => ({ accountKey: account.accountKey, accountName: account.accountName ?? null }));
+  return accounts.map((account) => ({ accountKey: account.accountKey, accountName: accountNameOrNull(account.accountName) }));
 }
 
 /** A legacy GoCardless requisition: its keys, status and expiry, and its accounts. Populate `accounts` first. */

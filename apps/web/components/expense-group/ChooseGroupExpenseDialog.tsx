@@ -91,7 +91,7 @@ export function ChooseGroupExpenseDialog({
                             {getTransactionDisplayName(row)}
                           </span>
                           <span className="text-muted-foreground text-xs">
-                            {row.accountKey.accountName} ·{" "}
+                            {row.accountKey.accountName ?? tRoot("unknown")} ·{" "}
                             {formatDate(row.transactionDate)}
                           </span>
                         </span>

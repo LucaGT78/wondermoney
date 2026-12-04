@@ -122,6 +122,17 @@ describe('expense groups', () => {
   });
 
   describe('sharing and the household totals', () => {
+    it('sends an account stored with a blank name with no name on a shared expense', async () => {
+      const { alice, group, household, you } = await setup();
+      const blank = await addAccount(db.em(), household, { name: '   ' });
+      const dinner = await addTransaction(db.em(), household, { account: blank, amount: -60, date: JULY_10, status: 'BOOKED' });
+
+      await shareGroupExpense(db.em(), actorOf(household), group.expenseGroupKey, { method: 'equal', paidByMemberKey: you.expenseGroupMemberKey, shares: [{ memberKey: you.expenseGroupMemberKey }, { memberKey: alice.expenseGroupMemberKey }], transactionKey: dinner.transactionKey });
+      const expenses = await listGroupExpenses(db.em(), actorOf(household), group.expenseGroupKey);
+
+      expect(expenses.map((expense) => expense.transaction.accountName)).toEqual([null]);
+    });
+
     it('a 60 dinner shared three ways counts 20 in every total, and the others owe the payer', async () => {
       const { alice, bob, group, household, restaurants, you } = await setup();
       const dinner = await addTransaction(db.em(), household, { amount: -60, category: restaurants, date: JULY_10, status: 'BOOKED' });

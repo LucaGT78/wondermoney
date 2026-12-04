@@ -37,6 +37,7 @@ import { LoanAdjustmentType, LoanAllocationSource, LoanAmortizationMethod, LoanP
 import { type LoanRatePeriodInput, resolveLoanRate } from '@service/loan/rate-resolver';
 import { isSplit } from '@service/transaction/transaction-split.service';
 import { excludeExpired } from '@service/transaction/transaction-status';
+import { accountNameOrNull } from '@utils/account-name';
 import { BadRequestError, ConflictError, ERROR_CODE, UnprocessableEntityError } from '@utils/errors';
 import { big, roundDisplay } from '@utils/money';
 import {
@@ -469,7 +470,7 @@ export async function listLoanRepaymentCandidates(req: Request, res: Response) {
         suggestedAllocation: buildSuggestedAllocation(amount, loan, outstandingPrincipal, ratePeriods, transaction.transactionDate ?? new Date()),
         transaction: {
           ...summarizeTransaction(transaction),
-          accountName: transaction.accountKey?.accountName ?? null,
+          accountName: accountNameOrNull(transaction.accountKey?.accountName),
           currencyCode: transaction.accountKey?.currencyKey.code ?? null,
         },
       };

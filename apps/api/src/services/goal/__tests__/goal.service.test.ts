@@ -999,3 +999,12 @@ describe('GoalService', () => {
     });
   });
 });
+
+describe('toGoalAccountLinkDto', () => {
+  it('sends a linked account stored with a blank name with no name', async () => {
+    const { toGoalAccountLinkDto } = await import('../goal.service');
+    const link = Object.assign(new GoalAccountLink(), { accountKey: { accountKey: 9, accountName: '   ' }, goalAccountLinkKey: 77, goalKey: { goalKey: 1 } });
+
+    expect(toGoalAccountLinkDto(link)).toEqual({ accountKey: { accountKey: 9, accountName: null }, goalAccountLinkKey: 77, goalKey: 1 });
+  });
+});

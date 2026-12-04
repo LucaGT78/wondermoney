@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { describe, expect, it, vi } from 'vitest';
 
-import { addTransaction, type Household, seedHousehold, type StatusName } from '@app/__tests__/__helpers__/finance-fixtures';
+import { addAccount, addTransaction, type Household, seedHousehold, type StatusName } from '@app/__tests__/__helpers__/finance-fixtures';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { Loan } from '@entity/Loan';
 import { LoanPaymentFrequency, LoanRateType, LoanStatus, LoanType } from '@service/loan/loan-types';
@@ -54,6 +54,17 @@ describe('loan repayments and transaction status', () => {
         }),
       }),
     ]));
+  });
+
+  it('offers a payment on an account stored with a blank name with no account name', async () => {
+    const { household, loan } = await seedLoanAndPayments();
+    const blank = await addAccount(db.em(), household, { name: '   ' });
+    const payment = await addTransaction(db.em(), household, { account: blank, amount: -200, date: new Date(Date.UTC(2026, 6, 10)), status: 'BOOKED' });
+
+    const { body } = await call(listLoanRepaymentCandidates, household, { params: { loanId: String(loan.loanKey) } });
+
+    const offered = (body?.['candidates'] as { transaction: { accountName: null | string; transactionKey: number } }[]).find((candidate) => candidate.transaction.transactionKey === payment.transactionKey);
+    expect(offered?.transaction.accountName).toBeNull();
   });
 
   it('refuses to link an expired payment as a repayment', async () => {

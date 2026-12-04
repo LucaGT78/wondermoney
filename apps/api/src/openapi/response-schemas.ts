@@ -1183,7 +1183,7 @@ export const installmentSchema = open('Installment', installmentShape);
 
 const installmentPlanShape = {
   accountKey: id,
-  accountName: z.string(),
+  accountName: nullableString,
   categoryKey: nullableNumber,
   currency: z.string(),
   description: z.string(),
@@ -1210,7 +1210,7 @@ export const installmentPlanDetailSchema = open('InstallmentPlanDetail', {
 /** What is still to come on a card: the sum of its plans' upcoming installments. */
 export const installmentCommitmentSchema = open('InstallmentCommitment', {
   accountKey: id,
-  accountName: z.string(),
+  accountName: nullableString,
   activePlanCount: z.number().int(),
   currency: z.string(),
   nextInstallment: open('InstallmentCommitmentNext', {
@@ -1228,7 +1228,7 @@ export const installmentCommitmentSchema = open('InstallmentCommitment', {
 /** Posted transactions that look like one purchase's installments. Only a suggestion: nothing is created until it is accepted. */
 export const installmentSuggestionSchema = open('InstallmentSuggestion', {
   accountKey: id,
-  accountName: z.string(),
+  accountName: nullableString,
   currency: z.string(),
   description: z.string(),
   installmentAmount: money,

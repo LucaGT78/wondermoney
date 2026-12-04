@@ -44,6 +44,7 @@ vi.mock('@utils/errors', () => {
 
 import { mockReq, mockRes } from '../../__tests__/__helpers__/mock-request';
 import {
+  getBudgetAccounts,
   updateBudgetAccounts,
   updateBudgetTemplateAccounts,
 } from '../budget';
@@ -162,5 +163,17 @@ describe('budget account assignments', () => {
 
     expect(template.accounts.add).toHaveBeenCalledWith([account]);
     expect(sendStatus).toHaveBeenCalledWith(200);
+  });
+});
+
+describe('budget accounts', () => {
+  it('sends an account stored with a blank name with no name', async () => {
+    const template = { accounts: { getItems: () => [{ accountKey: 11, accountName: '  ' }, { accountKey: 12, accountName: 'Everyday' }] } };
+    mocked.findOne.mockReset().mockResolvedValueOnce({ budgetKey: 7, budgetTemplatesCategory: { getItems: () => [template] } });
+    const json = vi.fn();
+
+    await getBudgetAccounts(Object.assign(mockReq(), { params: { budgetKey: 7 } }), mockRes({ json }), vi.fn());
+
+    expect(json).toHaveBeenCalledWith({ accounts: [{ accountKey: 11, accountName: null }, { accountKey: 12, accountName: 'Everyday' }] });
   });
 });

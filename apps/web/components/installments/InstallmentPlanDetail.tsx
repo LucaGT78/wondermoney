@@ -132,7 +132,7 @@ export default function InstallmentPlanDetail({
     <div className="flex flex-col gap-10 lg:gap-12">
       <ObjectHeader
         backHref={`/accounts/${plan.accountKey}`}
-        backLabel={plan.accountName}
+        backLabel={plan.accountName ?? t("unknown")}
         title={plan.description}
         subtitle={t("installments.purchased-on", {
           date: formatPlanDay(plan.purchaseDate, { alwaysShowYear: true }),

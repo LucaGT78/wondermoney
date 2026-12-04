@@ -307,6 +307,24 @@ describe('user controller', () => {
       expect(mocks.find).toHaveBeenCalledTimes(2);
     });
 
+    it('sends an account stored with a blank name with no name, for either provider', async () => {
+      const blankAccounts = { getItems: () => [{ accountKey: 11, accountName: '   ' }, { accountKey: 12, accountName: '' }, { accountKey: 13, accountName: 'Everyday' }] };
+      mockFind({
+        enableBankingConnections: [{ accessValidUntil: new Date('2026-12-01T00:00:00.000Z'), accounts: blankAccounts, aspspCountry: 'PT', aspspName: 'Test Bank', enableBankingConnectionKey: 5, status: 'linked' }],
+        nordigenRequisitions: [{ accounts: blankAccounts, nordigenRequisitionKey: 1, requisitionId: 'req-1', status: 'linked' }],
+      });
+      const { getRequisitions } = await import('../user');
+      const json = vi.fn();
+
+      await getRequisitions(buildReq(), { json } as unknown as Response);
+
+      const { requisitions } = json.mock.calls[0]?.[0] as { requisitions: { accounts: { accountKey: number; accountName: null | string }[] }[] };
+      expect(requisitions.map((requisition) => requisition.accounts)).toEqual([
+        [{ accountKey: 11, accountName: null }, { accountKey: 12, accountName: null }, { accountKey: 13, accountName: 'Everyday' }],
+        [{ accountKey: 11, accountName: null }, { accountKey: 12, accountName: null }, { accountKey: 13, accountName: 'Everyday' }],
+      ]);
+    });
+
     it('includes an Enable Banking connection with its accessValidUntil mapped onto the shared expiresAt field', async () => {
       const accessValidUntil = new Date('2026-12-01T00:00:00.000Z');
       const connection = {

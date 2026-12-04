@@ -188,5 +188,15 @@ describe('previewRule', () => {
         transactionKey: payment.transactionKey,
       })]);
     });
+
+    it('sends an account stored with a blank name with no name', async () => {
+      const { owner } = await households();
+      const blank = await addAccount(db.em(), owner, { name: '  ' });
+      await netflixPayment(owner, { account: blank });
+
+      const result = await preview(owner, owner.appuser, { actions: [{ type: 'hide' }], conditions: [netflix], match: 'all' });
+
+      expect(result.transactions.map((row) => row.accountName)).toEqual([null]);
+    });
   });
 });

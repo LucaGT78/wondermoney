@@ -42,6 +42,7 @@ import { reconcileSplitsWithAmount } from '@service/transaction/transaction-spli
 import { retypeTransaction, TRANSFER_DESTINATION_POPULATE, transferDestinationOf } from '@service/transaction/transaction-transfer.service';
 import { reconcileTransfers } from '@service/transaction/transfer-matching.service';
 import { applyUserCategorization } from '@service/transaction/user-categorization.service';
+import { withAccountNameOrNull } from '@utils/account-name';
 import { BadRequestError, InternalServerError, NotFoundError, UnauthorizedError } from '@utils/errors';
 import logger from '@utils/logger';
 import { addMoney } from '@utils/money';
@@ -595,7 +596,7 @@ export async function updateTransaction(req: Request, res: Response, next: NextF
     await DI.em.persist(transaction).flush();
   }
 
-  const transformedData = pick(transaction, [
+  const transformedData = withAccountNameOrNull(pick(transaction, [
     'transactionKey',
     'transactionDate',
     'statementDateOverride',
@@ -613,7 +614,7 @@ export async function updateTransaction(req: Request, res: Response, next: NextF
     'hidden',
     'notes',
     'reviewed',
-  ]);
+  ]));
   // The category as the transaction list shows it: the category's own fields, not the stored assignment.
   const appuserTransactionCategories = transaction.appuserTransactionCategories.getItems().length === 0 ? [] : await categoryRowsOf(transaction, tenant.tenantKey);
 

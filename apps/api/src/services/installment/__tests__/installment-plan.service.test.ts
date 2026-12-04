@@ -18,6 +18,7 @@ import {
   linkInstallment,
   linkPostedInstallments,
   listCommitments,
+  listSuggestions,
   unlinkInstallment,
   updateInstallmentPlan,
 } from '../installment-plan.service';
@@ -189,6 +190,22 @@ describe('installment plans', () => {
     expect(card).toMatchObject({ activePlanCount: 2, currency: 'EUR', remainingAmount: 150, remainingCount: 3 });
     expect(card?.nextInstallment).toMatchObject({ amount: 25, date: '2026-02-15', description: 'Sofa', installmentNumber: 1 });
     expect(commitments.find((entry) => entry.accountKey === otherCard.accountKey)?.remainingAmount).toBe(300);
+  });
+
+  it('sends a card stored with a blank name with no name, on its plans, its commitment and its suggestions', async () => {
+    const { em, owner } = await household();
+    const blank = await addAccount(em, owner, { name: '   ' });
+    const created = await plan(em, owner, { account: blank });
+    await charge(em, owner, 'SOFA PARC 01/03', -50, '2026-01-20', blank);
+    await charge(em, owner, 'SOFA PARC 02/03', -50, '2026-02-20', blank);
+
+    const described = await describePlan(em, created, utc('2026-02-01'));
+    const commitments = await listCommitments(em, { tenantKey: owner.tenant.tenantKey, today: utc('2026-02-01') });
+    const suggestions = await listSuggestions(em, { tenantKey: owner.tenant.tenantKey, today: utc('2026-03-01') });
+
+    expect(described.accountName).toBeNull();
+    expect(commitments.find((entry) => entry.accountKey === blank.accountKey)?.accountName).toBeNull();
+    expect(suggestions.filter((entry) => entry.accountKey === blank.accountKey).map((entry) => entry.accountName)).toEqual([null]);
   });
 
   it('frees an installment again when its posted row is deleted', async () => {
