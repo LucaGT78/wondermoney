@@ -27,5 +27,10 @@ export function handWrittenXlsx({ cells, dimension }: { cells: Record<string, nu
   return Buffer.from(zipSync(Object.fromEntries(Object.entries(parts).map(([path, xml]) => [path, strToU8(xml)]))));
 }
 
+/** A column's letters, `A` for 0. */
+export function columnName(index: number): string {
+  return index < 26 ? String.fromCharCode(65 + index) : columnName(Math.floor(index / 26) - 1) + String.fromCharCode(65 + (index % 26));
+}
+
 /** A statement's header and one transaction, as a bank's spreadsheet export lays them out. */
 export const STATEMENT_CELLS = { A1: 'Date', A2: '02/01/2026', B1: 'Description', B2: 'Coffee', C1: 'Amount', C2: -2.4 };

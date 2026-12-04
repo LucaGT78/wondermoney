@@ -5,7 +5,7 @@ import type { Appuser } from '@entity/Appuser';
 import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { PortfolioImportRow, PortfolioImportRowStatus } from '@entity/PortfolioImportRow';
 import { PortfolioImportSessionStatus } from '@entity/PortfolioImportSession';
-import { CsvLimitError, getLimitedCsvObjectBuffer, parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
+import { getLimitedCsvObjectBuffer, isRefusedUpload, isSpreadsheetUpload, parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
 import { getLimitedCsvObjectText, parseCsvRows } from '@service/account/csv-upload-boundary.service';
 import { BadRequestError, ConflictError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -619,7 +619,7 @@ async function parseColumnMappingRows(input: { bucket: string; key: string; layo
     return { rawRows, rows: applyPortfolioCsvLayout(rawRows, input.layout) };
   } catch (textError) {
     if (deps.parseCsvRows || deps.getObjectText && !deps.getObjectBuffer) throw textError;
-    const rawRows = await parseSpreadsheetObjectRows(input, deps);
+    const rawRows = await parseSpreadsheetObjectRows(input, deps, textError);
     return { rawRows, rows: useDefaultParseRows ? csvRowsToRecords(rawRows) : applyPortfolioCsvLayout(rawRows, input.layout) };
   }
 }
@@ -633,19 +633,25 @@ async function parseColumnMappingSuggestionRows(input: { bucket: string; key: st
     return { rawRows, rows };
   } catch (textError) {
     if (deps.parseCsvRows || deps.getObjectText && !deps.getObjectBuffer) throw textError;
-    const rawRows = await parseSpreadsheetObjectRows(input, deps);
+    const rawRows = await parseSpreadsheetObjectRows(input, deps, textError);
     let rows: Record<string, string>[];
     try { rows = csvRowsToRecords(rawRows); } catch { rows = []; }
     return { rawRows, rows };
   }
 }
 
-async function parseSpreadsheetObjectRows(input: { bucket: string; key: string }, deps: { getObjectBuffer?: (bucket: string, key: string) => Promise<Buffer>; getObjectSize?: (bucket: string, key: string) => Promise<number | undefined> }): Promise<string[][]> {
+/**
+ * The upload read as a spreadsheet, once it did not read as CSV text (`textError`). A file that is
+ * not a spreadsheet keeps the text's error; one past the limits, or in a format the import does not
+ * read, is a bad request.
+ */
+async function parseSpreadsheetObjectRows(input: { bucket: string; key: string }, deps: { getObjectBuffer?: (bucket: string, key: string) => Promise<Buffer>; getObjectSize?: (bucket: string, key: string) => Promise<number | undefined> }, textError: unknown): Promise<string[][]> {
   const buffer = await getLimitedCsvObjectBuffer({ bucket: input.bucket, key: input.key }, { getObjectBuffer: deps.getObjectBuffer, getObjectSize: deps.getObjectSize });
+  if (!isSpreadsheetUpload(buffer)) throw isRefusedUpload(textError) ? new BadRequestError(textError.message) : textError;
   try {
     return normalizeSpreadsheetRows(await parseSpreadsheetRows(buffer));
   } catch (error) {
-    if (error instanceof CsvLimitError) throw new BadRequestError(error.message);
+    if (isRefusedUpload(error)) throw new BadRequestError(error.message);
     throw error;
   }
 }

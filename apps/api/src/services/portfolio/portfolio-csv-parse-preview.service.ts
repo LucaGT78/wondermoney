@@ -2,11 +2,11 @@ import { DI } from '@app/database/di';
 import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { PortfolioImportRow, PortfolioImportRowStatus } from '@entity/PortfolioImportRow';
 import { PortfolioImportSession, PortfolioImportSessionStatus } from '@entity/PortfolioImportSession';
-import { CsvLimitError, getLimitedCsvObjectBuffer, parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
-import { getLimitedCsvObjectText, parseCsvRows } from '@service/account/csv-upload-boundary.service';
+import { assertCsvTextLimits, getLimitedCsvObjectBuffer, getLimitedCsvObjectText, isRefusedUpload, isSpreadsheetUpload, parseCsvRows, parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
 import { ConflictError, NotFoundError } from '@utils/errors';
 import logger from '@utils/logger';
 
+import { parseRawCsvRowsForLayout } from './portfolio-csv-layout.utils';
 import type { PortfolioImportAssetResolutionResult } from './portfolio-import-asset-resolution.service';
 import { isPositionsSession } from './portfolio-import-positions';
 import { canConfirm, recomputeImportSessionStatus } from './portfolio-import-session-state';
@@ -148,14 +148,14 @@ export default class PortfolioCsvParsePreviewService {
     try {
       const rows = typeof source === 'string'
         ? await this.parseRowsFromText(source, deps)
-        : ((await parseSpreadsheetRows(source)) as unknown as ParsedPreviewRow[]);
+        : ((isSpreadsheetUpload(source) ? await parseSpreadsheetRows(source) : this.parseRawRowsFromText(source.toString('utf8'))) as unknown as ParsedPreviewRow[]);
       if (!rows.length) return { status: PortfolioImportSessionStatus.FAILED, summary: { errorCode: 'EMPTY_CSV', totalRows: 0 } };
       // A positions file is always mapped: its rows are holdings, never the internal trade layout.
       if (isPositionsSession(session) || !this.hasSupportedShape(rows)) return { status: PortfolioImportSessionStatus.NEEDS_COLUMN_MAPPING, summary: { parserError: 'UNSUPPORTED_SHAPE', totalRows: rows.length } };
       return { rows };
     } catch (error) {
-      // Past the row or column limits: refused as a CSV past them is when it is read, since mapping its columns cannot help.
-      if (error instanceof CsvLimitError) return { status: PortfolioImportSessionStatus.FAILED, summary: { errorCode: this.errorCodeFor(error), failureReason: error.message, totalRows: 0 } };
+      // Past the limits, or not a format the import reads: refused as a CSV past them is when it is read, since mapping its columns cannot help.
+      if (isRefusedUpload(error)) return { status: PortfolioImportSessionStatus.FAILED, summary: { errorCode: this.errorCodeFor(error), failureReason: error.message, totalRows: 0 } };
       const errorCode = this.errorCodeFor(error);
       return { status: PortfolioImportSessionStatus.NEEDS_COLUMN_MAPPING, summary: { errorCode, parserError: 'CSV_PARSE_FAILED', totalRows: 0 } };
     }
@@ -192,6 +192,12 @@ export default class PortfolioCsvParsePreviewService {
       transactionTypeId: this.toInt(row['transactionTypeId']),
       unitPrice: this.toNumber(row['unitPrice']),
     };
+  }
+
+  /** Text is never given to the spreadsheet reader: it is read as CSV, held to the CSV limits. */
+  private parseRawRowsFromText(csvText: string): string[][] {
+    assertCsvTextLimits(csvText);
+    return parseRawCsvRowsForLayout(csvText);
   }
 
   private async parseRowsFromText(csvText: string, deps: ParsePreviewDeps): Promise<ParsedPreviewRow[]> {

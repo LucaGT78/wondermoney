@@ -3,9 +3,12 @@ export { extractDataFromTransactionDescription } from '../entities/transactions/
 export { default as getBankParser } from './parsers/banks';
 export {
   DEFAULT_SPREADSHEET_LIMITS,
+  MAX_BYTES_PER_CELL,
   default as parseExcel,
+  sniffSpreadsheet,
   SpreadsheetLimitError,
   type SpreadsheetLimits,
+  UnsupportedSpreadsheetError,
 } from './parsers/excel-to-json';
 export * from './parsers/banks/types';
 

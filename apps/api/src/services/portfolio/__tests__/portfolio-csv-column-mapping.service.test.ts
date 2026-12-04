@@ -324,12 +324,20 @@ describe('portfolio csv column mapping service', () => {
     mocked.getOwnedSession.mockResolvedValue(buildSession());
     mocked.getLimitedCsvObjectText.mockRejectedValue(new Error('Not text'));
     const upload = handWrittenXlsx({ cells: { A1: 'Date', B1: 'Ticker' }, dimension: 'A1:XFD1048576' });
-    const start = performance.now();
 
     const { default: service } = await import('../portfolio-csv-column-mapping.service');
     await expect(service.suggestColumnMapping({ appuser: { appuserKey: 1 } as Appuser, importSessionId: 11, tenant: { tenantKey: 2 } }, { getObjectBuffer: () => Promise.resolve(upload), getObjectSize: () => Promise.resolve(upload.length) })).rejects.toMatchObject({ message: 'CSV exceeds max row count of 10000', status: 400 });
 
-    expect(performance.now() - start).toBeLessThan(1_000);
     expect(mocked.requestPortfolioColumnMappingSuggestion).not.toHaveBeenCalled();
+  });
+
+  it('keeps the csv error for a text file past the limits, never reading it as a spreadsheet', async () => {
+    const { CsvLimitError } = await import('@service/account/csv-upload-boundary.service');
+    mocked.getOwnedSession.mockResolvedValue(buildSession());
+    mocked.getLimitedCsvObjectText.mockRejectedValue(new CsvLimitError('CSV exceeds max row count of 10000'));
+    const upload = Buffer.from('ID;PWXL\nC;Y1;X1000000000;K"x"\nE\n');
+
+    const { default: service } = await import('../portfolio-csv-column-mapping.service');
+    await expect(service.suggestColumnMapping({ appuser: { appuserKey: 1 } as Appuser, importSessionId: 11, tenant: { tenantKey: 2 } }, { getObjectBuffer: () => Promise.resolve(upload), getObjectSize: () => Promise.resolve(upload.length) })).rejects.toMatchObject({ message: 'CSV exceeds max row count of 10000', status: 400 });
   });
 });

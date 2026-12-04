@@ -145,9 +145,22 @@ export function parseCsvRows<T>(csvText: string, limits: Partial<CsvUploadLimits
 }
 
 /**
- * A spreadsheet's first sheet as rows (XLS, XLSX, ODS, an HTML table, or delimited text SheetJS
- * reads), held to the same row and column limits as a CSV. A sheet past them is refused before any
- * row is built, with the error a CSV past them gets.
+ * Whether an upload is a spreadsheet the import reads (an xlsx or xls, or an HTML table), by its
+ * first bytes. Anything else is text, for the CSV reader.
+ */
+export function isSpreadsheetUpload(buffer: Buffer) {
+  return csv.sniffSpreadsheet(buffer) !== undefined;
+}
+
+/** The upload is past the limits, or not a format the import reads, whichever reader tries it. */
+export function isRefusedUpload(error: unknown): error is Error {
+  return error instanceof CsvLimitError || error instanceof csv.UnsupportedSpreadsheetError;
+}
+
+/**
+ * A spreadsheet's first sheet as rows (xlsx, xls or an HTML table), held to the same row and column
+ * limits as a CSV. A file past them is refused before SheetJS builds anything, with the error a CSV
+ * past them gets; one in another format, or text, with `csv.UnsupportedSpreadsheetError`.
  */
 export async function parseSpreadsheetRows(buffer: Buffer, limits: Partial<CsvUploadLimits> = {}): Promise<unknown[][]> {
   const { maxColumns, maxRows } = { ...DEFAULT_CSV_UPLOAD_LIMITS, ...limits };
@@ -155,6 +168,7 @@ export async function parseSpreadsheetRows(buffer: Buffer, limits: Partial<CsvUp
     return (await csv.parseExcel(buffer, { maxColumns, maxRows })) as unknown[][];
   } catch (error) {
     if (error instanceof csv.SpreadsheetLimitError) {
+      if (error.limit === 'size') throw new CsvLimitError(error.message);
       throw new CsvLimitError(error.limit === 'rows' ? `CSV exceeds max row count of ${maxRows}` : `CSV exceeds max column count of ${maxColumns}`);
     }
     throw error;

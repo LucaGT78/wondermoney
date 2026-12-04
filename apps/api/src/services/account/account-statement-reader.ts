@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { parse } from 'csv-parse/sync';
 
-import { CsvLimitError, DEFAULT_CSV_UPLOAD_LIMITS, parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
+import { CsvLimitError, DEFAULT_CSV_UPLOAD_LIMITS, isSpreadsheetUpload, parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
 
 import type { StatementColumnField, StatementColumns, StatementDateFormat, StatementMapping } from './account-statement-mapping.schema';
 
@@ -52,18 +52,10 @@ const DATA_SCAN_ROWS = 60;
 
 export async function readStatementGrid(buffer: Buffer): Promise<StatementGrid> {
   // A spreadsheet is refused past the limits before its rows are built; delimited text is checked once parsed.
-  const grid = isSpreadsheet(buffer) ? normalizeSpreadsheetRows(await parseSpreadsheetRows(buffer, DEFAULT_CSV_UPLOAD_LIMITS)) : parseDelimitedText(decodeText(buffer));
+  const grid = isSpreadsheetUpload(buffer) ? normalizeSpreadsheetRows(await parseSpreadsheetRows(buffer, DEFAULT_CSV_UPLOAD_LIMITS)) : parseDelimitedText(decodeText(buffer));
   if (grid.length > DEFAULT_CSV_UPLOAD_LIMITS.maxRows) throw new CsvLimitError(`CSV exceeds max row count of ${DEFAULT_CSV_UPLOAD_LIMITS.maxRows}`);
   if (grid.some((row) => row.length > DEFAULT_CSV_UPLOAD_LIMITS.maxColumns)) throw new CsvLimitError(`CSV exceeds max column count of ${DEFAULT_CSV_UPLOAD_LIMITS.maxColumns}`);
   return grid.map((row) => row.map((cell) => cell.slice(0, DEFAULT_CSV_UPLOAD_LIMITS.maxFieldLength).trim()));
-}
-
-function isSpreadsheet(buffer: Buffer) {
-  const zip = buffer[0] === 0x50 && buffer[1] === 0x4b; // XLSX
-  const ole = buffer[0] === 0xd0 && buffer[1] === 0xcf && buffer[2] === 0x11 && buffer[3] === 0xe0; // XLS
-  const head = buffer.subarray(0, 512).toString('latin1').trimStart().toLowerCase();
-  const html = head.startsWith('<') && (head.includes('<table') || head.includes('<html'));
-  return zip || ole || html;
 }
 
 /** UTF-8 when the bytes are valid UTF-8, otherwise Windows-1252, which Portuguese and Spanish banks still export. */

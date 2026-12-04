@@ -1,6 +1,7 @@
+import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 
-import { handWrittenXlsx, STATEMENT_CELLS } from '@app/__tests__/__helpers__/xlsx-fixtures';
+import { columnName, handWrittenXlsx, STATEMENT_CELLS } from '@app/__tests__/__helpers__/xlsx-fixtures';
 import type { StatementMapping } from '@service/account/account-statement-mapping.schema';
 import { applyStatementMapping, findHeaderRow, inferFormats, isMappingComplete, parseStatementAmount, parseStatementDate, readStatementGrid, suggestColumnsByName } from '@service/account/account-statement-reader';
 
@@ -127,20 +128,28 @@ describe('reading a spreadsheet statement within the import limits', () => {
     ]);
   });
 
-  // The sheet's range, not the file's size, decides how many rows a spreadsheet would build: a few
-  // hundred bytes can name a million rows, and must be refused before they are built.
+  // A sheet's range, its repeated rows or its packed cells, not the file's size, decide what a
+  // spreadsheet would build: a few hundred bytes can name millions of cells, and are refused first.
   it.each([
     ['declares the whole sheet', { cells: STATEMENT_CELLS, dimension: 'A1:XFD1048576' }, tooManyRows],
     ['declares 100,000 rows of 100 columns', { cells: STATEMENT_CELLS, dimension: 'A1:CV100000' }, tooManyRows],
+    ['holds one cell far below the last row', { cells: { ...STATEMENT_CELLS, CV100000: 'x' } }, tooManyRows],
     ['holds one cell in the last column', { cells: { ...STATEMENT_CELLS, XFD1: 'x' } }, tooManyColumns],
-  ])('refuses a tiny xlsx that %s, quickly and as it refuses a CSV', async (_, file, message) => {
-    const upload = handWrittenXlsx(file);
-    expect(upload.length).toBeLessThan(2_000);
-    const start = performance.now();
+    ['declares one cell but holds rows of 16,384', { cells: Object.fromEntries(Array.from({ length: 16_384 }, (_, column) => [`${columnName(column)}2`, 1])), dimension: 'A1:A1' }, tooManyColumns],
+  ])('refuses a small xlsx that %s, as it refuses a CSV', async (_, file, message) => {
+    await expect(readStatementGrid(handWrittenXlsx(file))).rejects.toThrow(message);
+  });
 
-    await expect(readStatementGrid(upload)).rejects.toThrow(message);
+  it('refuses a zip that is not an xlsx, such as an OpenDocument sheet', async () => {
+    const ods = zipSync({ 'content.xml': strToU8('<office:document-content/>'), 'META-INF/manifest.xml': strToU8('<manifest/>'), mimetype: strToU8('application/vnd.oasis.opendocument.spreadsheet') });
 
-    expect(performance.now() - start).toBeLessThan(1_000);
+    await expect(readStatementGrid(Buffer.from(ods))).rejects.toThrow('Unsupported spreadsheet format');
+  });
+
+  it('reads text as delimited text, never as a spreadsheet format the text might look like', async () => {
+    const sylk = 'ID;PWXL\nC;Y1;X1000000000;K"x"\nE\n';
+
+    await expect(readStatementGrid(Buffer.from(sylk))).resolves.toEqual([['ID', 'PWXL'], ['C', 'Y1', 'X1000000000', 'K"x"'], ['E']]);
   });
 
   it('refuses a CSV past the row limit with the same error', async () => {

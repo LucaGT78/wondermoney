@@ -1,43 +1,43 @@
 import * as XLSX from 'xlsx';
-import type { Readable } from 'stream';
+
+import {
+  assertSpreadsheetWithinLimits,
+  SpreadsheetLimitError,
+  type SpreadsheetLimits,
+} from './spreadsheet-guard';
+
+export {
+  MAX_BYTES_PER_CELL,
+  SpreadsheetLimitError,
+  type SpreadsheetLimits,
+  sniffSpreadsheet,
+  UnsupportedSpreadsheetError,
+} from './spreadsheet-guard';
 
 /** The rows and columns an imported file may have. The API's CSV upload limits use the same. */
-export interface SpreadsheetLimits {
-  maxColumns: number;
-  maxRows: number;
-}
-
 export const DEFAULT_SPREADSHEET_LIMITS: SpreadsheetLimits = {
   maxColumns: 100,
   maxRows: 10_000,
 };
 
-/** The first sheet is taller or wider than the limits allow; nothing of it was read into rows. */
-export class SpreadsheetLimitError extends Error {
-  constructor(
-    readonly limit: 'columns' | 'rows',
-    readonly max: number,
-  ) {
-    super(
-      `Spreadsheet exceeds max ${limit === 'rows' ? 'row' : 'column'} count of ${max}`,
-    );
-    this.name = 'SpreadsheetLimitError';
-  }
-}
-
 /**
- * The first sheet as rows of cells (`null` for an empty one), from the top row
- * down. The grid `sheet_to_json` builds spans the sheet's whole range, which
- * comes from the file's own `<dimension>` or from its farthest cell, so a tiny
- * file can name millions of rows. SheetJS therefore reads no row below
- * `maxRows + 1`, and a sheet whose range is taller or wider than the limits is
- * refused with a `SpreadsheetLimitError` before any row is built.
+ * The first sheet of an xlsx, xls or HTML-table file as rows of cells (`null`
+ * for an empty one), from the top row down.
+ *
+ * SheetJS builds every cell a file holds, and the grid `sheet_to_json` builds
+ * spans the sheet's whole range, which comes from the file's own `<dimension>`
+ * or from its farthest cell. So the file is checked against the limits before
+ * SheetJS reads it (`assertSpreadsheetWithinLimits`: other formats, and text,
+ * are refused with an `UnsupportedSpreadsheetError`), SheetJS reads no row
+ * below `maxRows + 1`, and a sheet whose range is still taller or wider than
+ * the limits is refused with a `SpreadsheetLimitError` before any row is built.
  */
 const parseExcel = (
-  file: Buffer | Uint8Array | Blob | string | Readable,
+  file: Uint8Array,
   limits: SpreadsheetLimits = DEFAULT_SPREADSHEET_LIMITS,
 ) =>
   new Promise((resolve, reject) => {
+    assertSpreadsheetWithinLimits(file, limits);
     const parsingOpts: XLSX.ParsingOptions = {
       cellDates: true,
       sheetRows: limits.maxRows + 1,
@@ -61,7 +61,7 @@ const parseExcel = (
         ),
       );
     }
-    if (isTypedFromText(workBook, file)) retypeTextDates(firstSheet);
+    if (workBook.bookType === 'html') retypeTextDates(firstSheet);
     const conversionOpts: XLSX.Sheet2JSONOpts = {
       header: 1,
       range: 0,
@@ -97,36 +97,18 @@ function rangeOverLimit(
 /*
  * Text-cell dates, kept as SheetJS 0.18 read them.
  *
- * In delimited text and HTML tables (the "xls" some banks export), every cell
- * is text and SheetJS guesses which ones are dates. 0.20 rewrote that guess:
- * in HTML it reads "01-09-2026" as year-month-day and lands in 1907, and in
- * both it now leaves "30.09.2026" as text, turns "2026-09-30T10:00:00Z" and
- * "12:30" into dates and "#N/A" into an empty cell. Binary formats (xlsx, xls,
- * ods) store real date serials and read the same in both versions.
+ * In HTML tables (the "xls" some banks export), every cell is text and
+ * SheetJS guesses which ones are dates. 0.20 rewrote that guess: it reads
+ * "01-09-2026" as year-month-day and lands in 1907, leaves "30.09.2026" as
+ * text, turns "2026-09-30T10:00:00Z" and "12:30" into dates and "#N/A" into an
+ * empty cell. Binary formats (xlsx, xls) store real date serials and read the
+ * same in both versions.
  *
- * So for text input, every cell SheetJS left as text, a date or an error is
+ * So for HTML, every cell SheetJS left as text, a date or an error is
  * re-read from its source text (`w`) with 0.18's rule, which keeps imports of
  * the same file unchanged. Numbers and booleans are decided the same way by
  * both versions and are left alone.
  */
-
-/**
- * HTML tables, and delimited text: SheetJS names no book type for CSV, nor for
- * BIFF and Lotus files, which these first bytes tell apart.
- */
-function isTypedFromText(workBook: XLSX.WorkBook, file: unknown) {
-  if (workBook.bookType === 'html') return true;
-  if (workBook.bookType !== undefined || !(file instanceof Uint8Array))
-    return false;
-  const ole =
-    file[0] === 0xd0 &&
-    file[1] === 0xcf &&
-    file[2] === 0x11 &&
-    file[3] === 0xe0;
-  const biff = file[0] === 0x09 && file[3] === 0x00; // BIFF2-4 BOF record
-  const lotus = file[0] === 0x00;
-  return !(ole || biff || lotus);
-}
 
 function retypeTextDates(sheet: XLSX.WorkSheet) {
   for (const [address, cell] of Object.entries(sheet) as [
