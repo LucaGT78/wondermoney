@@ -112,33 +112,40 @@ export interface GoalSummary {
 }
 
 export interface GoalActivity {
-  amount?: null | number;
-  categoryKey?: EntityRef | null | number;
-  currencyKey?: CurrencyRef | null | number;
-  destinationKey?: null | number;
-  destinationType?: null | string;
+  amount: null | number;
+  /** The member the entry is recorded for. */
+  appuserKey: number;
+  categoryKey: null | number;
+  createdAt: string;
+  createdByAppuserKey: null | number;
+  /** The currency of `amount`; null for an entry that moves no money. */
+  currencyCode: null | string;
+  destinationKey: null | number;
+  destinationType: null | string;
   goalActivityKey: number;
-  goalKey: Goal | GoalKey;
-  note?: null | string;
+  goalKey: GoalKey;
+  note: null | string;
   occurredAt: Date | string;
-  sourceKey?: null | number;
-  sourceType?: null | string;
+  sourceKey: null | number;
+  sourceType: null | string;
   /**
-   * Set by the API on a `spent_from_goal` entry whose transaction has since expired (the
-   * bank retracted it) while this goal still funds it. Absent from older servers.
+   * On a `spent_from_goal` entry whose transaction has since expired (the bank retracted it)
+   * while this goal still funds it. Absent from older servers.
    */
   transactionExpired?: boolean;
-  transactionKey?: EntityRef | null | number;
+  transactionKey: null | number;
   type: GoalActivityType;
 }
 
+/** Money a goal paid toward a transaction. */
 export interface GoalTransactionFunding {
   amount: number;
-  currencyKey?: CurrencyRef | number;
-  goalKey?: Goal | GoalKey;
+  createdAt: string;
+  currencyCode: string;
+  goalKey: GoalKey;
   goalTransactionFundingKey: number;
-  reversedAt?: null | string;
-  transactionKey?: EntityRef | number;
+  reversedAt: null | string;
+  transactionKey: number;
 }
 
 export interface GetGoalsParams {

@@ -122,7 +122,7 @@ interface AuditContext {
   source: string;
 }
 
-type CategoryDto = Pick<Category, 'bgColor' | 'categoryKey' | 'icon' | 'isSystemCategory' | 'name' | 'parentCategory' | 'textColor'>;
+type CategoryDto = Pick<Category, 'bgColor' | 'categoryKey' | 'icon' | 'isSystemCategory' | 'name' | 'textColor'> & { parentCategory: null | { categoryKey: number } };
 
 /** Amounts are stored as `numeric(18,4)`. */
 const AMOUNT_SCALE = 4;
@@ -136,7 +136,11 @@ export function effectiveSettlementAmount(transaction: Pick<Transaction, 'edited
   return transaction.editedSettlementAmount ?? transaction.settlementAmount ?? null;
 }
 
-const toCategoryDto = (category: Category): CategoryDto => pick(category, ['categoryKey', 'name', 'icon', 'bgColor', 'textColor', 'parentCategory', 'isSystemCategory']);
+/** The category's own fields, and its parent by key only. */
+const toCategoryDto = (category: Category): CategoryDto => ({
+  ...pick(category, ['categoryKey', 'name', 'icon', 'bgColor', 'textColor', 'isSystemCategory']),
+  parentCategory: category.parentCategory ? { categoryKey: category.parentCategory.categoryKey } : null,
+});
 
 /** The live lines of a transaction for a list row or a response. Populate {@link SPLIT_LINE_POPULATE} first. */
 export function toSplitLineDtos(transaction: Transaction): SplitLineDto[] {

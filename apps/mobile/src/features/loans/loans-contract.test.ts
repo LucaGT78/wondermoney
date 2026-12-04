@@ -44,7 +44,7 @@ describe('loan contracts', () => {
     expect(loanRepaymentCandidatesResponseSchema.parse({ candidates: [repaymentCandidateFixture] }).candidates[0].transaction).toEqual(repaymentCandidateFixture.transaction)
     expect(loanRepaymentCandidatesResponseSchema.parse({ candidates: [{ ...repaymentCandidateFixture, transaction: { ...repaymentCandidateFixture.transaction, accountName: 'Current account' } }] }).candidates[0].transaction.accountName).toBe('Current account')
     expect(loanRepaymentCandidatesResponseSchema.safeParse({ candidates: [{ ...repaymentCandidateFixture, suggestedAllocation: { ...repaymentCandidateFixture.suggestedAllocation, principalAmount: 0, interestAmount: 950, feeAmount: 0, needsReview: true, negativeAmortization: true } }] }).success).toBe(true)
-    const response = { repayment: { ...repaymentFixture, loanKey: 7, linkedByAppuserKey: 2, tenantKey: 3, transactionKey: 82 } }
+    const response = { repayment: repaymentFixture }
     expect(loanRepaymentMutationResponseSchema.parse(response)).toEqual(response)
     expect(createDeleteLoanRepaymentEndpoint(7, 21).schema.parse(undefined)).toBeUndefined()
     expect(() => createLinkLoanRepaymentEndpoint(7, 0)).toThrow()

@@ -6,7 +6,7 @@ import { AppuserTenant } from '@entity/AppuserTenant';
 import { GoalType } from '@entity/Goal';
 import { accountActor, assertTransactionWritable } from '@service/account/account-access';
 import { recordGoalCreated, requestPlatform } from '@service/analytics/service-events.service';
-import { GoalService } from '@service/goal/goal.service';
+import { type GoalContext, GoalService, toGoalAccountLinkDto, toGoalFundingDto } from '@service/goal/goal.service';
 import { getRef } from '@utils/em-helpers';
 import { BadRequestError } from '@utils/errors';
 import {
@@ -28,22 +28,24 @@ type GoalRequest = Request & { user: { appuserKey: number; currencyKey: { curren
 
 export async function archiveGoal(req: Request, res: Response) {
   const { params } = await zParse(goalParamsRequestSchema, req);
-  const goal = await getGoalService().archiveGoal({ ...(await getGoalContext(req)), goalKey: params.goalKey });
-  return res.json({ goal });
+  const context = await getGoalContext(req);
+  await getGoalService().archiveGoal({ ...context, goalKey: params.goalKey });
+  return res.json({ goal: await readGoal(context, params.goalKey) });
 }
 
 export const deleteGoal = archiveGoal;
 
 export async function assignGoalMoney(req: Request, res: Response) {
   const { body, params } = await zParse(assignGoalMoneyRequestSchema, req);
-  const result = await getGoalService().assignMoneyToGoal({ ...(await getGoalContext(req)), amount: body.amount, currencyKey: getUserCurrencyKey(req), goalKey: params.goalKey });
-  return res.json(result);
+  const context = await getGoalContext(req);
+  await getGoalService().assignMoneyToGoal({ ...context, amount: body.amount, currencyKey: getUserCurrencyKey(req), goalKey: params.goalKey });
+  return res.json(await getGoalService().getGoal({ ...context, goalKey: params.goalKey }));
 }
 
 export async function createGoal(req: Request, res: Response) {
   const { body } = await zParse(createGoalRequestSchema, req);
   const { user } = req as GoalRequest;
-  const { tenantKey } = await getGoalContext(req);
+  const context = await getGoalContext(req);
   const isDebt = body.type === 'debt_paydown';
   // For debt goals the "target" is the balance to eliminate; default it from the current balance.
   const targetAmount = body.targetAmount ?? (isDebt ? body.currentBalance : undefined);
@@ -61,11 +63,11 @@ export async function createGoal(req: Request, res: Response) {
     priority: body.priority,
     targetAmount: targetAmount!,
     targetDate: body.targetDate ?? undefined,
-    tenantKey,
+    tenantKey: context.tenantKey,
     type: isDebt ? GoalType.DEBT_PAYDOWN : GoalType.SAVE_UP,
   });
   await recordGoalCreated(DI.em, user, { platform: requestPlatform(req), type: isDebt ? 'debt_paydown' : 'save_up' });
-  return res.status(201).json({ goal });
+  return res.status(201).json({ goal: await readGoal(context, goal.goalKey) });
 }
 
 export async function fundGoalTransaction(req: Request, res: Response) {
@@ -73,7 +75,7 @@ export async function fundGoalTransaction(req: Request, res: Response) {
   // Paying a transaction from a goal changes what that transaction counts as.
   await assertTransactionWritable(DI.em, body.transactionKey, accountActor(req));
   const funding = await getGoalService().fundTransactionFromGoal({ ...(await getGoalContext(req)), amount: body.amount, goalKey: params.goalKey, transactionKey: body.transactionKey });
-  return res.json({ funding });
+  return res.json({ funding: toGoalFundingDto(funding) });
 }
 
 export async function getAvailableToAssign(req: Request, res: Response) {
@@ -100,7 +102,7 @@ export async function getGoalDebtStrategy(req: Request, res: Response) {
 export async function linkGoalAccount(req: Request, res: Response) {
   const { body, params } = await zParse(goalAccountLinkRequestSchema, req);
   const link = await getGoalService().linkGoalAccount({ ...(await getGoalContext(req)), accountKey: body.accountKey, goalKey: params.goalKey });
-  return res.status(201).json({ link });
+  return res.status(201).json({ link: toGoalAccountLinkDto(link) });
 }
 
 export async function listGoals(req: Request, res: Response) {
@@ -111,20 +113,22 @@ export async function listGoals(req: Request, res: Response) {
 
 export async function moveGoalMoneyOut(req: Request, res: Response) {
   const { body, params } = await zParse(moveGoalMoneyOutRequestSchema, req);
-  const result = await getGoalService().moveMoneyOutOfGoal({ ...(await getGoalContext(req)), amount: body.amount, currencyKey: getUserCurrencyKey(req), goalKey: params.goalKey });
-  return res.json(result);
+  const context = await getGoalContext(req);
+  await getGoalService().moveMoneyOutOfGoal({ ...context, amount: body.amount, currencyKey: getUserCurrencyKey(req), goalKey: params.goalKey });
+  return res.json(await getGoalService().getGoal({ ...context, goalKey: params.goalKey }));
 }
 
 export async function restoreGoal(req: Request, res: Response) {
   const { params } = await zParse(goalParamsRequestSchema, req);
-  const goal = await getGoalService().restoreGoal({ ...(await getGoalContext(req)), goalKey: params.goalKey });
-  return res.json({ goal });
+  const context = await getGoalContext(req);
+  await getGoalService().restoreGoal({ ...context, goalKey: params.goalKey });
+  return res.json({ goal: await readGoal(context, params.goalKey) });
 }
 
 export async function undoGoalTransactionFunding(req: Request, res: Response) {
   const { params } = await zParse(undoGoalTransactionFundingRequestSchema, req);
   const funding = await getGoalService().undoTransactionFunding({ ...(await getGoalContext(req)), goalKey: params.goalKey, goalTransactionFundingKey: params.fundingKey });
-  return res.json({ funding });
+  return res.json({ funding: toGoalFundingDto(funding) });
 }
 
 export const deleteGoalTransactionFunding = undoGoalTransactionFunding;
@@ -140,8 +144,9 @@ export const deleteGoalAccount = unlinkGoalAccount;
 export async function updateGoal(req: Request, res: Response) {
   const { body, params } = await zParse(updateGoalRequestSchema, req);
   const { user } = req as GoalRequest;
-  const goal = await getGoalService().updateGoal({
-    ...(await getGoalContext(req)),
+  const context = await getGoalContext(req);
+  await getGoalService().updateGoal({
+    ...context,
     annualInterestRateBps: body.annualInterestRatePercent !== undefined ? percentToBps(body.annualInterestRatePercent) : undefined,
     currencyKey: body.currencyId !== undefined ? enforceUserCurrency(body.currencyId, user) : undefined,
     currentBalance: body.currentBalance,
@@ -157,7 +162,7 @@ export async function updateGoal(req: Request, res: Response) {
     targetDate: body.targetDate ?? undefined,
     type: body.type !== undefined ? (body.type === 'debt_paydown' ? GoalType.DEBT_PAYDOWN : GoalType.SAVE_UP) : undefined,
   });
-  return res.json({ goal });
+  return res.json({ goal: await readGoal(context, params.goalKey) });
 }
 
 function enforceUserCurrency(currencyId: number, user: GoalRequest['user']) {
@@ -182,4 +187,9 @@ function getUserCurrencyKey(req: Request) {
 
 function percentToBps(percent?: number): number | undefined {
   return percent === undefined ? undefined : Math.round(percent * 100);
+}
+
+/** The goal as `GET /v1/goals/:goalKey` answers it: every write answers the goal it changed this way. */
+async function readGoal(context: GoalContext, goalKey: number) {
+  return (await getGoalService().getGoal({ ...context, goalKey })).goal;
 }

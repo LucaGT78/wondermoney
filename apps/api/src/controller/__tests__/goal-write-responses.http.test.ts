@@ -1,0 +1,125 @@
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }));
+vi.mock('@service/auth/better-auth', async () => (await import('@app/__tests__/__helpers__/auth-session-double')).mockAuthSession());
+
+import { addPartner, addTransaction, type Household, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
+import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
+import { storedRowFieldsIn } from '@app/__tests__/__helpers__/response-keys';
+import { tenantHttp, useRequestContextEm } from '@app/__tests__/__helpers__/tenant-http';
+import type { Appuser } from '@entity/Appuser';
+import goalRoutes from '@route/goal';
+
+/*
+ * The goal writes answer the goal as `GET /v1/goals/{goalKey}` reads it, and their small results
+ * (a funding, an account link, an activity entry) as plain keys and amounts: never a stored row
+ * with the rows it refers to. Each write here is made by a second member on a goal the owner
+ * created, so the goal's references point at someone other than the caller.
+ */
+
+describe('goal writes answer the shapes the goal reads answer', () => {
+  const db = useTestDatabase();
+  useRequestContextEm(db);
+  const goals = tenantHttp('/v1/goals', goalRoutes);
+
+  const setUp = async () => {
+    const em = db.em();
+    const household = await seedHousehold(em);
+    const partner = await addPartner(em, household);
+    const created = await goals.as(household.appuser).post('/v1/goals').send({ description: 'Two weeks away', monthlyContributionTarget: 50, name: 'Holiday', priority: 2, targetAmount: 500, targetDate: '2030-06-30' }).expect(201);
+    const goalKey = (created.body as { goal: { goalKey: number } }).goal.goalKey;
+    return { goalKey, household, partner };
+  };
+  const read = async (member: Appuser, goalKey: number) => (await goals.as(member).get(`/v1/goals/${goalKey}`).expect(200)).body as { goal: unknown; summary: unknown };
+  const expense = (household: Household) => addTransaction(db.em(), household, { amount: -12.5, date: new Date(), status: 'BOOKED' });
+
+  it('create answers the goal GET answers', async () => {
+    const { goalKey, household } = await setUp();
+    const created = await goals.as(household.appuser).post('/v1/goals').send({ name: 'Car', targetAmount: 900 }).expect(201);
+    const { goal } = created.body as { goal: { goalKey: number } };
+    expect(goal).toEqual((await read(household.appuser, goal.goalKey)).goal);
+    expect(goalKey).not.toBe(goal.goalKey);
+  });
+
+  it('update, archive and restore answer the goal GET answers', async () => {
+    const { goalKey, household, partner } = await setUp();
+    const as = goals.as(partner);
+
+    const updated = await as.patch(`/v1/goals/${goalKey}`).send({ name: 'Summer holiday' }).expect(200);
+    expect(updated.body).toEqual({ goal: (await read(partner, goalKey)).goal });
+
+    const archived = await as.delete(`/v1/goals/${goalKey}`).expect(200);
+    expect(archived.body).toEqual({ goal: (await read(household.appuser, goalKey)).goal });
+    expect((archived.body as { goal: { status: string } }).goal.status).toBe('archived');
+
+    const restored = await as.post(`/v1/goals/${goalKey}/restore`).expect(200);
+    expect(restored.body).toEqual({ goal: (await read(household.appuser, goalKey)).goal });
+    expect((restored.body as { goal: { status: string } }).goal.status).toBe('active');
+  });
+
+  it('assign and move-out answer the goal and summary GET answers', async () => {
+    const { goalKey, partner } = await setUp();
+    const as = goals.as(partner);
+
+    const assigned = await as.post(`/v1/goals/${goalKey}/assign`).send({ amount: 100 }).expect(200);
+    expect(assigned.body).toEqual(await read(partner, goalKey));
+
+    const movedOut = await as.post(`/v1/goals/${goalKey}/move-out`).send({ amount: 40 }).expect(200);
+    expect(movedOut.body).toEqual(await read(partner, goalKey));
+    expect((movedOut.body as { summary: { availableAmount: number } }).summary.availableAmount).toBe(60);
+  });
+
+  it('funding a transaction and undoing it answer the funding by its keys and amount', async () => {
+    const { goalKey, household, partner } = await setUp();
+    const as = goals.as(partner);
+    await as.post(`/v1/goals/${goalKey}/assign`).send({ amount: 100 }).expect(200);
+    const spent = await expense(household);
+
+    const funded = await as.post(`/v1/goals/${goalKey}/fund-transaction`).send({ amount: 10, transactionKey: spent.transactionKey }).expect(200);
+    const { funding } = funded.body as { funding: { goalTransactionFundingKey: number } };
+    expect(funding).toEqual({ amount: 10, createdAt: expect.any(String), currencyCode: 'EUR', goalKey, goalTransactionFundingKey: expect.any(Number), reversedAt: null, transactionKey: spent.transactionKey });
+
+    const undone = await as.delete(`/v1/goals/${goalKey}/fund-transaction/${funding.goalTransactionFundingKey}`).expect(200);
+    expect(undone.body).toEqual({ funding: { ...funding, reversedAt: expect.any(String) } });
+  });
+
+  it('linking an account answers the link by its keys', async () => {
+    const { goalKey, household, partner } = await setUp();
+    const linked = await goals.as(partner).post(`/v1/goals/${goalKey}/accounts`).send({ accountKey: household.account.accountKey }).expect(201);
+    const { link } = linked.body as { link: { accountKey: unknown; goalAccountLinkKey: number } };
+    expect(link).toEqual({ accountKey: { accountKey: household.account.accountKey, accountName: 'Current account' }, goalAccountLinkKey: expect.any(Number), goalKey });
+    // The goal lists the same link.
+    expect((await read(partner, goalKey)).goal).toMatchObject({ accountLinks: [{ accountKey: link.accountKey, goalAccountLinkKey: link.goalAccountLinkKey }] });
+  });
+
+  it('goal responses are made of goal fields at any depth', async () => {
+    const { goalKey, household, partner } = await setUp();
+    const as = goals.as(partner);
+    const spent = await expense(household);
+    const bodies = [
+      (await as.patch(`/v1/goals/${goalKey}`).send({ name: 'Summer holiday' }).expect(200)).body,
+      (await as.post(`/v1/goals/${goalKey}/assign`).send({ amount: 100 }).expect(200)).body,
+      (await as.post(`/v1/goals/${goalKey}/move-out`).send({ amount: 10 }).expect(200)).body,
+      (await as.post(`/v1/goals/${goalKey}/fund-transaction`).send({ amount: 5, transactionKey: spent.transactionKey }).expect(200)).body,
+      (await as.post(`/v1/goals/${goalKey}/accounts`).send({ accountKey: household.account.accountKey }).expect(201)).body,
+      (await as.get(`/v1/goals/${goalKey}/activity`).expect(200)).body,
+      (await goals.as(household.appuser).post('/v1/goals').send({ name: 'Car', targetAmount: 900 }).expect(201)).body,
+    ];
+    for (const body of bodies) expect(storedRowFieldsIn(body)).toEqual([]);
+    // Not even the caller's own row.
+    expect(JSON.stringify(bodies)).not.toContain('emailAddress');
+  });
+
+  it('activity names each entry member, currency and transaction by key or code', async () => {
+    const { goalKey, household, partner } = await setUp();
+    await goals.as(partner).post(`/v1/goals/${goalKey}/assign`).send({ amount: 100 }).expect(200);
+    const spent = await expense(household);
+    await goals.as(partner).post(`/v1/goals/${goalKey}/fund-transaction`).send({ amount: 10, transactionKey: spent.transactionKey }).expect(200);
+    const activity = (await goals.as(household.appuser).get(`/v1/goals/${goalKey}/activity`).expect(200)).body as { activities: Record<string, unknown>[] };
+    expect(activity.activities.map(({ amount, appuserKey, currencyCode, goalKey: entryGoalKey, transactionExpired, transactionKey, type }) => ({ amount, appuserKey, currencyCode, goalKey: entryGoalKey, transactionExpired, transactionKey, type }))).toEqual([
+      { amount: 10, appuserKey: partner.appuserKey, currencyCode: 'EUR', goalKey, transactionExpired: false, transactionKey: spent.transactionKey, type: 'spent_from_goal' },
+      { amount: 100, appuserKey: partner.appuserKey, currencyCode: 'EUR', goalKey, transactionExpired: false, transactionKey: null, type: 'assigned' },
+      { amount: null, appuserKey: household.appuser.appuserKey, currencyCode: null, goalKey, transactionExpired: false, transactionKey: null, type: 'goal_created' },
+    ]);
+  });
+});

@@ -53,7 +53,7 @@ function request(overrides: Partial<TransactionListRequest> = {}): TransactionLi
 function transaction(transactionKey: number, accountKey: number) {
   return {
     accountKey: { accountFinancialInstitutionKey: { logoUrl: null }, accountKey, accountName: `Account ${accountKey}`, currencyKey: eur },
-    appuserTransactionCategories: { map: () => [] },
+    appuserTransactionCategories: { getItems: () => [] },
     balance: 10,
     description: 'Groceries',
     reviewed: true,

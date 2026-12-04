@@ -26,6 +26,11 @@ export enum SupportedLanguages {
   IT = 'IT',
   PT = 'PT',
 }
+/**
+ * A person's account. Responses never pass this row through whole: routes read the fields they
+ * answer. Its identity, contact and settings fields are also `hidden`, so they stay out of any
+ * serialized entity that refers to it.
+ */
 @Entity({ repository: () => AppuserRepository })
 export class Appuser extends Base {
   @Enum(() => AppuserAccountType)
@@ -55,7 +60,7 @@ export class Appuser extends Base {
   currencyKey!: Rel<Currency>;
 
   @Index()
-  @Property({ length: 255 })
+  @Property({ hidden: true, length: 255 })
   @Unique({ name: 'appuser_emailaddress_uindex' })
   emailAddress!: string;
 
@@ -64,7 +69,7 @@ export class Appuser extends Base {
 
   [EntityRepositoryType]: AppuserRepository;
 
-  @Property()
+  @Property({ hidden: true })
   externalUserId!: string;
 
   @Property({ length: 255, nullable: true })
@@ -88,10 +93,10 @@ export class Appuser extends Base {
   @Property({ columnType: 'timestamptz', nullable: true })
   mobileAuthenticated?: Date;
 
-  @Property({ length: 20, nullable: true })
+  @Property({ hidden: true, length: 20, nullable: true })
   mobileNumber?: string;
 
-  @Property({ length: 10, nullable: true })
+  @Property({ hidden: true, length: 10, nullable: true })
   mobileNumberPrefix?: string;
 
   @ManyToMany({
@@ -117,7 +122,7 @@ export class Appuser extends Base {
    * created before it, and cleared for good when the person objects to analytics or deletes
    * the account.
    */
-  @Property({ length: 2, nullable: true })
+  @Property({ hidden: true, length: 2, nullable: true })
   signupCountry?: null | string;
 
   /**
@@ -126,7 +131,7 @@ export class Appuser extends Base {
    * migration. `@validators/preferences` validates it on every read and write and
    * drops unknown keys.
    */
-  @Property({ columnType: 'jsonb', default: '{}', type: 'json' })
+  @Property({ columnType: 'jsonb', default: '{}', hidden: true, type: 'json' })
   preferences: Record<string, unknown> = {};
 
   @Property()

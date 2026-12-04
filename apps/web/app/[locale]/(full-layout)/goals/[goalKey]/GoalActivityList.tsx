@@ -17,11 +17,11 @@ function formatActivityAmount(
   formatGoalCurrency: ReturnType<typeof useFormatGoalCurrency>,
 ) {
   if (activity.amount == null) return null;
-  const currency =
-    typeof activity.currencyKey === "object" && activity.currencyKey?.code
-      ? activity.currencyKey.code
-      : fallbackCurrencyCode;
-  return formatGoalCurrency(activity.amount, currency, locale);
+  return formatGoalCurrency(
+    activity.amount,
+    activity.currencyCode ?? fallbackCurrencyCode,
+    locale,
+  );
 }
 
 export default function GoalActivityList({

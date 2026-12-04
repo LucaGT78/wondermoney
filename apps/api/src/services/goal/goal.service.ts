@@ -249,18 +249,18 @@ export class GoalService {
    * Such fundings are kept, not unlinked: they are the user's record, and the flag lets a client
    * warn and offer the reversal.
    */
-  async getGoalActivity(input: ActivityPageInput): Promise<{ activities: GoalActivity[]; limit: number; offset: number; total: number }> {
+  async getGoalActivity(input: ActivityPageInput): Promise<{ activities: GoalActivityEntryDto[]; limit: number; offset: number; total: number }> {
     const goal = await this.findGoal(input.goalKey, input, ['currencyKey']);
     const [activities, total] = await this.em.findAndCount(
       GoalActivity,
       { deletedAt: undefined, goalKey: goal, tenantKey: getRef(this.em, Tenant, input.tenantKey) },
-      { limit: input.limit, offset: input.offset, orderBy: { occurredAt: 'desc' } },
+      { limit: input.limit, offset: input.offset, orderBy: { occurredAt: 'desc' }, populate: ['currencyKey'] },
     );
     const expiredFundedTransactionKeys = await this.getExpiredFundedTransactionKeys(goal, activities, input);
-    for (const activity of activities) {
-      activity.transactionExpired = activity.type === GoalActivityType.SPENT_FROM_GOAL && !!activity.transactionKey && expiredFundedTransactionKeys.has(activity.transactionKey.transactionKey);
-    }
-    return { activities, limit: input.limit, offset: input.offset, total };
+    const entries = activities.map((activity) =>
+      toGoalActivityEntryDto(activity, activity.type === GoalActivityType.SPENT_FROM_GOAL && !!activity.transactionKey && expiredFundedTransactionKeys.has(activity.transactionKey.transactionKey)),
+    );
+    return { activities: entries, limit: input.limit, offset: input.offset, total };
   }
 
   async linkGoalAccount(input: LinkGoalAccountInput) {
@@ -324,7 +324,7 @@ export class GoalService {
     return this.em.transactional(async (em) => {
       const goal = await this.findGoal(input.goalKey, input, [], em, LockMode.PESSIMISTIC_WRITE);
       this.assertGoalIsMutable(goal);
-      const funding = await em.findOne(GoalTransactionFunding, { deletedAt: undefined, goalKey: goal, goalTransactionFundingKey: input.goalTransactionFundingKey, tenantKey: getRef(em, Tenant, input.tenantKey) }, { lockMode: LockMode.PESSIMISTIC_WRITE });
+      const funding = await em.findOne(GoalTransactionFunding, { deletedAt: undefined, goalKey: goal, goalTransactionFundingKey: input.goalTransactionFundingKey, tenantKey: getRef(em, Tenant, input.tenantKey) }, { lockMode: LockMode.PESSIMISTIC_WRITE, populate: ['currencyKey'], strategy: 'select-in' });
       if (!funding) throw new NotFoundError('Goal transaction funding not found');
       if (funding.reversedAt) throw new BadRequestError('Goal transaction funding already reversed');
       funding.reversedAt = new Date();
@@ -549,4 +549,88 @@ export class GoalService {
     const reversedAmount = this.sumActivitiesAllTime(activities, [GoalActivityType.TRANSACTION_FUNDING_REVERSED]);
     return Math.max(spentAmount - reversedAmount, 0);
   }
+}
+
+/** A goal's funding of a transaction, by its keys, amount and dates. */
+export interface GoalFundingDto {
+  amount: number;
+  createdAt: Date;
+  currencyCode: string;
+  goalKey: number;
+  goalTransactionFundingKey: number;
+  reversedAt: Date | null;
+  transactionKey: number;
+}
+
+/** An account linked to a goal, as the goal's `accountLinks` list it, with the goal's key. */
+export interface GoalAccountLinkDto {
+  accountKey: { accountKey: number; accountName: null | string };
+  goalAccountLinkKey: number;
+  goalKey: number;
+}
+
+/** One entry of a goal's activity, its references by key. */
+export interface GoalActivityEntryDto {
+  amount: null | number;
+  appuserKey: number;
+  categoryKey: null | number;
+  createdAt: Date;
+  createdByAppuserKey: null | number;
+  currencyCode: null | string;
+  destinationKey: null | number;
+  destinationType: null | string;
+  goalActivityKey: number;
+  goalKey: number;
+  note: null | string;
+  occurredAt: Date;
+  sourceKey: null | number;
+  sourceType: null | string;
+  transactionExpired: boolean;
+  transactionKey: null | number;
+  type: GoalActivityType;
+}
+
+/** Populate the funding's `currencyKey` first. */
+export function toGoalFundingDto(funding: GoalTransactionFunding): GoalFundingDto {
+  return {
+    amount: funding.amount,
+    createdAt: funding.createdAt,
+    currencyCode: funding.currencyKey.code,
+    goalKey: funding.goalKey.goalKey,
+    goalTransactionFundingKey: funding.goalTransactionFundingKey,
+    reversedAt: funding.reversedAt ?? null,
+    transactionKey: funding.transactionKey.transactionKey,
+  };
+}
+
+/** Load the link's account first. */
+export function toGoalAccountLinkDto(link: GoalAccountLink): GoalAccountLinkDto {
+  return {
+    accountKey: { accountKey: link.accountKey.accountKey, accountName: link.accountKey.accountName ?? null },
+    goalAccountLinkKey: link.goalAccountLinkKey,
+    goalKey: link.goalKey.goalKey,
+  };
+}
+
+/** Populate the activity's `currencyKey` first. */
+export function toGoalActivityEntryDto(activity: GoalActivity, transactionExpired: boolean): GoalActivityEntryDto {
+  return {
+    amount: activity.amount ?? null,
+    appuserKey: activity.appuserKey.appuserKey,
+    categoryKey: activity.categoryKey?.categoryKey ?? null,
+    createdAt: activity.createdAt,
+    createdByAppuserKey: activity.createdByAppuserKey?.appuserKey ?? null,
+    currencyCode: activity.currencyKey?.code ?? null,
+    destinationKey: activity.destinationKey ?? null,
+    destinationType: activity.destinationType ?? null,
+    goalActivityKey: activity.goalActivityKey,
+    goalKey: activity.goalKey.goalKey,
+    note: activity.note ?? null,
+    occurredAt: activity.occurredAt,
+    sourceKey: activity.sourceKey ?? null,
+    sourceType: activity.sourceType ?? null,
+    transactionExpired,
+    transactionKey: activity.transactionKey?.transactionKey ?? null,
+    type: activity.type,
+  };
 }
