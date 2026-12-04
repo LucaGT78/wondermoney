@@ -14,7 +14,7 @@ import {
 } from "./bankAccounts"
 import { BANK_ACCOUNTS_SOURCE } from "./data/bankAccountsSource"
 import { FREE_BANK_ACCOUNTS } from "./data/freeBankAccounts"
-import { REMUNERATED_ACCOUNTS, type RemuneratedAccount } from "./data/remuneratedAccounts"
+import { REMUNERATED_ACCOUNTS, REMUNERATED_ACCOUNTS_AS_OF, type RemuneratedAccount } from "./data/remuneratedAccounts"
 
 const row = (id: string) => {
 	const found = REMUNERATED_ACCOUNTS.find((account) => account.id === id)
@@ -30,6 +30,7 @@ const free = (id: string) => {
 describe("bank account data", () => {
 	it("is dated and attributed", () => {
 		expect(BANK_ACCOUNTS_SOURCE.asOf).toBe("2026-11-19")
+		expect(REMUNERATED_ACCOUNTS_AS_OF).toBe("2026-12-04")
 		expect(BANK_ACCOUNTS_SOURCE.note).toBe("Conditions compiled by WonderMoney from the banks' published offers")
 	})
 
@@ -53,7 +54,7 @@ describe("bank account data", () => {
 			irsNotWithheld: false,
 		})
 		expect(row("advanzia-deposit-account")).toMatchObject({
-			tanbMax: 4.1,
+			tanbMax: 3.6,
 			termMonths: 3,
 			minimum: 5_000,
 			maximum: 1_000_000,
@@ -62,6 +63,7 @@ describe("bank account data", () => {
 		})
 		expect(row("bunq-savings-account")).toMatchObject({ twoHolders: "paidPlan", termSeeNotes: true, maximum: 100_000 })
 		expect(row("klarna-conta-flex")).toMatchObject({ tanbMin: 2.2, tanbMax: 2.7, maximum: null })
+		expect(row("activobank-poupeup-plus")).toMatchObject({ tanbMin: 2.25, tanbMax: 2.25, maximum: 5_000 })
 		expect(row("revolut-poupanca-acesso-imediato")).toMatchObject({ tanbMin: 1.5, tanbMax: 2.75, maximum: 100_000 })
 		expect(row("banco-ctt-conta-poupanca-livre")).toMatchObject({ minimum: 5_000, minimumSeeNotes: true, maximum: 5_000 })
 		expect(row("fidelidade-savings-seguro")).toMatchObject({ type: "seguro", minimum: 25, termSeeNotes: true })
@@ -79,7 +81,6 @@ describe("bank account data", () => {
 			"Openbank",
 		])
 		expect(REMUNERATED_ACCOUNTS.filter((account) => account.tanbMax === 2).map((account) => account.entity)).toEqual([
-			"ActivoBank",
 			"MeDirect",
 			"Openbank",
 		])
@@ -193,7 +194,7 @@ describe("net interest over 12 months", () => {
 		expect(computeNetInterest(row("banco-ctt-conta-poupanca-livre"), 1_000)).toMatchObject({
 			result: { belowMinimum: false, gross: 30 },
 		})
-		expect(computeNetInterest(row("advanzia-deposit-account"), 5_000)).toMatchObject({ result: { gross: 205 } })
+		expect(computeNetInterest(row("advanzia-deposit-account"), 5_000)).toMatchObject({ result: { gross: 180 } })
 	})
 
 	it("applies the tiers in the notes and ignores a 'see notes' maximum", () => {

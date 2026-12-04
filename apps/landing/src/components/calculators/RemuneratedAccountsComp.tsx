@@ -18,6 +18,7 @@ import {
 } from "@/lib/calculators/bankAccounts";
 import {
   REMUNERATED_ACCOUNTS,
+  REMUNERATED_ACCOUNTS_AS_OF,
   type RemuneratedAccount,
   type RemuneratedAccountType,
 } from "@/lib/calculators/data/remuneratedAccounts";
@@ -254,7 +255,7 @@ function RemuneratedAccounts() {
         </ul>
         <p className="mt-2">{t(k("projection.rules"))}</p>
       </section>
-      <AsOfBanner className="mt-12" />
+      <AsOfBanner className="mt-12" asOf={REMUNERATED_ACCOUNTS_AS_OF} />
       <BankNotices />
     </>
   );

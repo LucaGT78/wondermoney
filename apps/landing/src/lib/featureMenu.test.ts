@@ -47,9 +47,8 @@ describe("features menu", () => {
 	})
 
 	it("addresses the pt reader as tu", () => {
-		const copy = JSON.stringify(
-			FEATURE_MENU.map((item) => readLocale("src/locales", "pt").header.nav[item.key]),
-		)
+		const nav = readLocale("src/locales", "pt").header.nav
+		const copy = JSON.stringify(FEATURE_MENU.map((item) => nav[item.key]))
 
 		expect(copy).not.toMatch(/\bvocê\b|\bseu\b|\bsua\b|\bseus\b|\bsuas\b/iu)
 	})

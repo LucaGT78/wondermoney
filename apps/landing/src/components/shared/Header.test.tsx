@@ -254,6 +254,7 @@ describe("Header comparators menu", () => {
       "freeBankAccounts",
       "termDepositOffers",
       "remuneratedAccounts",
+      "financialInsurance",
       "brokerFees",
       "pprComparison",
     ]);

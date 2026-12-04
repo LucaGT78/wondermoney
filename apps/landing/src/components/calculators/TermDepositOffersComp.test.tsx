@@ -20,7 +20,7 @@ const tableRows = () => document.querySelectorAll("table tbody tr").length;
 
 it("shows the as-of date, the offers sorted by rate and the net interest for the amount", () => {
   render(<TermDepositOffersComp locale="en" />);
-  expect(screen.getAllByText(/2026-11-19/).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/2026-12-04/).length).toBeGreaterThan(0);
   const first = document.querySelector("table tbody tr");
   expect(first?.textContent).toContain("BiG");
   expect(first?.textContent).toContain("4.00%");
@@ -60,7 +60,9 @@ it("filters by amount, term and conditions and reports one use without inputs", 
   fireEvent.change(screen.getByLabelText("Term"), { target: { value: "12" } });
   const text = document.querySelector("table tbody")?.textContent ?? "";
   expect(text).toContain("Haitong Bank");
-  expect(text).not.toContain("Klarna");
+  // CGD +Valor caps at 15,000; Bankinter has no 12-month offer.
+  expect(text).not.toContain("CGD");
+  expect(text).not.toContain("Bankinter");
 
   fireEvent.click(screen.getByLabelText(/Early withdrawal allowed/));
   fireEvent.click(screen.getByLabelText(/For existing clients/));
@@ -79,7 +81,7 @@ it("gives a clear message for an empty amount and still lists every offer", () =
   const amount = screen.getByLabelText("Amount I want to invest");
   fireEvent.change(amount, { target: { value: "" } });
   expect(amount.getAttribute("aria-invalid")).toBe("true");
-  expect(tableRows()).toBe(49);
+  expect(tableRows()).toBe(60);
 });
 
 it("labels the notes in Portuguese on the pt page", () => {

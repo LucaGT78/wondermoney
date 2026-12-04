@@ -419,6 +419,7 @@ self.__WM_TRANSLATIONS__.fr = {
         "freeBankAccounts": "Comptes courants gratuits et les conditions de chacun",
         "termDepositOffers": "Offres de dépôts à terme par durée et montant, intérêts nets d’impôt",
         "remuneratedAccounts": "Comptes rémunérés et d’épargne, avec l’intérêt net d’IRS",
+        "financialInsurance": "Assurances à taux garanti, année par année, avec frais et conditions de rachat",
         "brokerFees": "Frais de garde, de courtage et de change des courtiers au Portugal",
         "pprComparison": "Fonds, assurances et fonds de pension PPR par risque, frais et rendement",
         "fuelPrices": "Prix moyens officiels et stations les moins chères de votre district et de votre commune"
@@ -7119,6 +7120,134 @@ self.__WM_TRANSLATIONS__.fr = {
         },
         "start": "Début de chaque période",
         "end": "Fin de chaque période"
+      }
+    },
+    "financialInsurance": {
+      "title": "Comparateur d’assurances financières : assurances épargne à taux garanti au Portugal",
+      "shortName": "Assurances financières",
+      "subtitle": "Comparez les contrats de capitalisation et les PPR sous forme d’assurance au Portugal selon leur taux garanti chaque année, leur minimum, leurs frais et leurs conditions de rachat, avec les intérêts de la première année.",
+      "description": "Assurances épargne et PPR à taux garanti, par taux, frais et conditions de rachat.",
+      "pageTitle": "Assurances financières Portugal : taux garanti",
+      "pageDescription": "Comparez contrats de capitalisation et PPR à taux garanti au Portugal : taux de chaque année, durée, minimum, frais et intérêts de la 1re année.",
+      "list": {
+        "title": "Assurances financières, du taux de 1re année le plus élevé au plus bas",
+        "caption": "Assurances financières par taux de 1re année, taux suivants, intérêts de 1re année et conditions"
+      },
+      "filters": {
+        "amount": "Prime unique",
+        "ppr": "Produit",
+        "pprOptions": {
+          "all": "Tous",
+          "ppr": "PPR",
+          "notPpr": "Autres"
+        },
+        "conditions": "Conditions",
+        "topUps": "Versements libres acceptés",
+        "noSubscriptionFee": "Sans frais de souscription"
+      },
+      "errors": {
+        "amountRequired": "Saisissez une prime supérieure à zéro pour voir les intérêts.",
+        "amountPositive": "La prime doit être supérieure à zéro.",
+        "amountTooLarge": "Saisissez {{max}} ou moins."
+      },
+      "count": "{{count}} produits affichés sur {{total}}.",
+      "none": "Aucun produit ne correspond à ces filtres. Essayez une prime plus élevée ou retirez une condition.",
+      "columns": {
+        "firstYear": "Année 1",
+        "product": "Assureur et produit",
+        "nextYears": "Années suivantes",
+        "interest": "Intérêts de l’année 1",
+        "conditions": "Conditions",
+        "term": "Durée",
+        "minimum": "Minimum",
+        "subscription": "Frais de souscription",
+        "redemption": "Frais de rachat"
+      },
+      "rates": {
+        "year": "Année {{year}}",
+        "years": "Années {{from}} à {{to}}",
+        "fromYear": "À partir de l’année {{year}}"
+      },
+      "noTerm": "Sans durée fixe",
+      "termYears": "{{years}} ans",
+      "minimum": "Dès {{amount}}",
+      "topUps": {
+        "yes": "Versements libres acceptés",
+        "no": "Sans versements libres"
+      },
+      "noFee": "Sans frais de souscription",
+      "feeMax": "Souscription jusqu’à {{fee}}",
+      "pprBadge": "PPR",
+      "belowMinimum": "Sous le minimum",
+      "redemptionNone": "Aucun frais de rachat indiqué",
+      "originalLabel": "Conditions originales en portugais",
+      "notices": {
+        "asOf": "Conditions compilées au {{date}}.",
+        "assumptions": "Intérêts de l’année 1 : la prime, moins les frais de souscription maximum, au taux de l’année 1, déjà net des frais de gestion. Avant IRS.",
+        "guarantee": "Ce sont des contrats d’assurance : le capital et le taux sont garantis par l’assureur, pas par le fonds de garantie des dépôts.",
+        "tax": "Le gain n’est imposé qu’au rachat, à un taux d’autant plus bas que le contrat est ancien.",
+        "taxLink": "Voir comment dans le guide de l’épargne",
+        "ppr": "Un PPR a ses propres règles fiscales et conditions de rachat.",
+        "pprLink": "Comparer tous les PPR",
+        "confirm": "Les taux après les premières années changent ; confirmez chaque condition auprès de l’assureur avant de souscrire.",
+        "educational": "À titre informatif : ni recommandation ni conseil financier, aucun assureur n’est recommandé. Aucun lien d’affiliation."
+      },
+      "sourceNote": "Conditions compilées par WonderMoney à partir des offres publiées par les assureurs. Les taux après les années fixes et les frais de rachat sont affichés en portugais, tels que publiés.",
+      "nextStepHeadline": "Suivez vos assurances avec le reste de votre épargne",
+      "nextStepDescription": "Ajoutez votre contrat de capitalisation ou votre PPR à WonderMoney pour le voir à côté de vos comptes et dépôts.",
+      "nextStepCta": "Suivre mon épargne",
+      "guide": {
+        "read": {
+          "title": "Comment lire le comparateur",
+          "what": "Le tableau recense {{count}} assurances financières à taux garanti vendues au Portugal au {{date}} : contrats de capitalisation et PPR sous forme d’assurance. Chaque ligne montre le taux de la première année, les taux ou règles des années suivantes et les intérêts que la première année donnerait sur la prime saisie.",
+          "noRecommendation": "La liste est triée par taux de première année, pas par qualité. Une première année plus élevée peut s’accompagner de taux plus bas ensuite, d’une longue durée ou de frais de rachat qui reprennent les intérêts. Lisez les conditions et comparez les offres en vigueur."
+        },
+        "example": {
+          "title": "Exemple chiffré",
+          "body": "{{entity}} {{product}} prélève jusqu’à {{fee}} à la souscription. Sur {{amount}}, cela fait {{feeAmount}}, donc {{invested}} sont investis. À {{rate}} la première année, cela rapporte {{interest}} d’intérêts avant IRS."
+        },
+        "columns": {
+          "title": "Ce que signifie chaque colonne",
+          "rateTerm": "Taux de l’année 1",
+          "rateBody": "La TANB de la première année du contrat, nette des frais de gestion : le taux réellement crédité.",
+          "laterTerm": "Années suivantes",
+          "laterBody": "Un taux fixe quand l’assureur l’a déjà fixé. Sinon, la règle de l’assureur en portugais : un taux mis à jour chaque janvier ou une part de l’Euribor, souvent avec un minimum.",
+          "interestTerm": "Intérêts de l’année 1",
+          "interestBody": "La prime moins les frais de souscription maximum, multipliée par le taux de l’année 1. Un produit dont le minimum dépasse votre prime n’en affiche pas.",
+          "subscriptionTerm": "Frais de souscription",
+          "subscriptionBody": "Un pourcentage prélevé sur chaque prime. Le tableau donne le maximum, que le calcul utilise.",
+          "redemptionTerm": "Frais de rachat",
+          "redemptionBody": "Ce que vous payez pour retirer l’argent avant terme : un pourcentage ou les intérêts acquis jusque-là. Ils tombent en général à zéro après quelques années.",
+          "topUpsTerm": "Versements libres",
+          "topUpsBody": "Si vous pouvez ajouter d’autres primes après la première."
+        },
+        "tax": {
+          "title": "Impôts",
+          "body": "Les assurances ne retiennent pas d’impôt sur les intérêts chaque année : le gain est imposé au retrait, à 28 %. Si vous avez gardé le contrat plus de 5 ans et jusqu’à 8 ans, un cinquième du gain est exclu (22,4 %), et après 8 ans trois cinquièmes le sont (11,2 %), si au moins 35 % des primes ont été payées pendant la première moitié du contrat (CIRS, art. 5, n° 3). Un PPR suit ses propres règles, expliquées dans le comparateur de PPR."
+        },
+        "data": {
+          "title": "Données et sources",
+          "source": "Conditions compilées par WonderMoney à partir des offres publiées par les assureurs, au {{date}}. Les règles de taux et les frais de rachat sont le texte original en portugais et ne sont pas traduits, pour ne perdre aucune condition à la traduction.",
+          "refresh": "La liste est mise à jour à la main quand les conditions sont de nouveau compilées, et la date ci-dessus indique toujours quand. Rien n’est récupéré pendant que vous utilisez la page : vérifiez la date."
+        },
+        "limits": {
+          "title": "Ce que le comparateur laisse de côté",
+          "items": {
+            "a": "Les taux après les années fixes dépendent de l’Euribor ou de la décision de l’assureur : seule la première année est calculée.",
+            "b": "Les intérêts sont affichés avant IRS ; l’impôt dépend de la durée de détention du contrat.",
+            "c": "Les campagnes se terminent et les séries ferment aux nouvelles souscriptions : les chiffres sont un instantané, pas une offre.",
+            "d": "La solidité de l’assureur et les autres clauses du contrat ne sont pas comparées. Ce n’est pas un conseil financier ou fiscal."
+          }
+        },
+        "related": {
+          "title": "Pour aller plus loin",
+          "pprComparisonLink": "Comparateur de PPR",
+          "pprComparisonBody": "Tous les fonds, assurances et fonds de pension PPR par risque, frais et rendement, avec la déduction d’IRS.",
+          "termDepositOffersLink": "Comparateur de dépôts à terme",
+          "termDepositOffersBody": "Les dépôts des banques par durée et montant, avec les intérêts après IRS.",
+          "savingsGuideLink": "Où placer votre épargne",
+          "savingsGuideBody": "Certificats, comptes, dépôts, assurances et PPR côte à côte : garantie, retraits et impôts."
+        }
       }
     },
     "brokerFees": {

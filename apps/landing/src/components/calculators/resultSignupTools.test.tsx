@@ -26,6 +26,7 @@ import ElectricityTariffComparisonComp from "./ElectricityTariffComparisonComp";
 import EmergencyFundCalculatorComp from "./EmergencyFundCalculatorComp";
 import EuriborCalculatorComp from "./EuriborCalculatorComp";
 import FamilyAllowanceCalculatorComp from "./FamilyAllowanceCalculatorComp";
+import FinancialInsuranceComp from "./FinancialInsuranceComp";
 import FireCalculatorComp from "./FireCalculatorComp";
 import FreeBankAccountsComp from "./FreeBankAccountsComp";
 import HouseholdBudgetCalculatorComp from "./HouseholdBudgetCalculatorComp";
@@ -86,6 +87,7 @@ const TOOLS: Array<[string, ComponentType<{ locale: Lang }>]> = [
   ["EmergencyFundCalculatorComp", EmergencyFundCalculatorComp],
   ["EuriborCalculatorComp", EuriborCalculatorComp],
   ["FamilyAllowanceCalculatorComp", FamilyAllowanceCalculatorComp],
+  ["FinancialInsuranceComp", FinancialInsuranceComp],
   ["FireCalculatorComp", FireCalculatorComp],
   ["FreeBankAccountsComp", FreeBankAccountsComp],
   ["HouseholdBudgetCalculatorComp", HouseholdBudgetCalculatorComp],

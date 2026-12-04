@@ -108,15 +108,17 @@ describe("FIRE calculator page", () => {
 	})
 
 	it("uses the same placeholders in every locale", () => {
-		const placeholders = (lang: string) =>
-			Object.fromEntries(
-				keyPaths(readLocale("src/locales", lang).tools.fire).map((path) => {
-					const value = path
-						.split(".")
-						.reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], readLocale("src/locales", lang).tools.fire)
+		// Read each locale once and walk the parsed copy: reading it once per key made this test
+		// slow enough to time out on CI as the FIRE copy grew.
+		const placeholders = (lang: string) => {
+			const fire = readLocale("src/locales", lang).tools.fire
+			return Object.fromEntries(
+				keyPaths(fire).map((path) => {
+					const value = path.split(".").reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], fire)
 					return [path, [...String(value).matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort()]
 				}),
 			)
+		}
 		const reference = placeholders("en")
 
 		for (const lang of SUPPORTED_LANGS) {

@@ -10,8 +10,8 @@ const find = (bank: string, term: number, product?: string) => {
 
 describe("term deposit offers data", () => {
   it("pins the date and the row count of the owner's table", () => {
-    expect(TERM_DEPOSIT_OFFERS_AS_OF).toBe("2026-11-19");
-    expect(TERM_DEPOSIT_OFFERS).toHaveLength(49);
+    expect(TERM_DEPOSIT_OFFERS_AS_OF).toBe("2026-12-04");
+    expect(TERM_DEPOSIT_OFFERS).toHaveLength(60);
   });
 
   it("transcribes distinctive rows", () => {
@@ -22,14 +22,15 @@ describe("term deposit offers data", () => {
       tanb: 3.35, minimum: 50000, maximum: null, earlyWithdrawal: "seeNotes", notes: "3,30% mobilizável",
     });
     expect(find("BluOr Bank", 60)).toMatchObject({ tanb: 3, irsNotWithheld: true, minimum: 1000, maximum: null });
-    expect(find("Finantia", 24, "Visão")).toMatchObject({ tanb: 3.15, newMoney: true, earlyWithdrawal: "yes" });
-    expect(find("Klarna", 18).notes).toBe("");
+    expect(find("Finantia", 24, "Visão")).toMatchObject({ tanb: 3.35, newMoney: true, earlyWithdrawal: "yes" });
+    expect(find("Klarna", 18)).toMatchObject({ tanb: 3.7, notes: "" });
+    expect(find("Montepio", 6, "Especial Novos Capitais").notes).toContain("sem subscrição do PPR");
     expect(find("BNI Europa", 36).notes.split("\n")).toHaveLength(3);
   });
 
   it("repeats merged TANB and term cells on every row they span", () => {
     expect(TERM_DEPOSIT_OFFERS.filter((o) => o.tanb === 3).length).toBe(24);
-    expect(TERM_DEPOSIT_OFFERS.filter((o) => o.tanb === 3.5).map((o) => o.bank)).toEqual(["ActivoBank", "BiG"]);
+    expect(TERM_DEPOSIT_OFFERS.filter((o) => o.tanb === 3.5).map((o) => o.bank)).toEqual(["ActivoBank", "BiG", "Montepio"]);
     expect(offerTerms()).toEqual([3, 6, 9, 12, 18, 24, 36, 48, 60]);
   });
 });
@@ -47,7 +48,7 @@ describe("filtering and sorting", () => {
     const big = filterOffers({ ...DEFAULT_OFFER_FILTERS, amount: 200_000 });
     expect(big.some((o) => o.maximum !== null && o.maximum < 200_000)).toBe(false);
     expect(big.some((o) => o.bank === "Banco CTT")).toBe(true);
-    expect(filterOffers({ ...DEFAULT_OFFER_FILTERS, amount: Number.NaN })).toHaveLength(49);
+    expect(filterOffers({ ...DEFAULT_OFFER_FILTERS, amount: Number.NaN })).toHaveLength(60);
   });
 
   it("applies the client, new-money, early-withdrawal, IRS and term filters", () => {

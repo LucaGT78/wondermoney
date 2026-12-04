@@ -419,6 +419,7 @@ self.__WM_TRANSLATIONS__.es = {
         "freeBankAccounts": "Cuentas corrientes gratuitas y las condiciones de cada una",
         "termDepositOffers": "Ofertas de depósitos por plazo e importe, con el interés neto",
         "remuneratedAccounts": "Cuentas remuneradas y de ahorro, con el interés neto de IRS",
+        "financialInsurance": "Seguros con tipo garantizado, año a año, con comisiones y condiciones de rescate",
         "brokerFees": "Comisiones de custodia, operativa y cambio de los brókers en Portugal",
         "pprComparison": "Fondos, seguros y fondos de pensiones PPR por riesgo, costes y rentabilidad",
         "fuelPrices": "Precios medios oficiales y las gasolineras más baratas de tu distrito y municipio"
@@ -7292,6 +7293,134 @@ self.__WM_TRANSLATIONS__.es = {
         },
         "start": "Inicio de cada período",
         "end": "Final de cada período"
+      }
+    },
+    "financialInsurance": {
+      "title": "Comparador de seguros financieros: seguros de ahorro con tipo garantizado en Portugal",
+      "shortName": "Seguros financieros",
+      "subtitle": "Compara seguros de capitalización y PPR en forma de seguro en Portugal por su tipo garantizado de cada año, mínimo, comisiones y condiciones de rescate, con el interés del primer año.",
+      "description": "Seguros de ahorro y PPR con tipo garantizado, por tipo, comisiones y rescate.",
+      "pageTitle": "Seguros financieros Portugal: tipo garantizado",
+      "pageDescription": "Compara seguros de capitalización y PPR con tipo garantizado en Portugal: tipo de cada año, plazo, mínimo, comisiones e interés del primer año.",
+      "list": {
+        "title": "Seguros financieros, del mayor tipo del 1.er año al menor",
+        "caption": "Seguros financieros por tipo del 1.er año, tipos siguientes, interés del 1.er año y condiciones"
+      },
+      "filters": {
+        "amount": "Prima única",
+        "ppr": "Producto",
+        "pprOptions": {
+          "all": "Todos",
+          "ppr": "PPR",
+          "notPpr": "Otros"
+        },
+        "conditions": "Condiciones",
+        "topUps": "Admite aportaciones",
+        "noSubscriptionFee": "Sin comisión de suscripción"
+      },
+      "errors": {
+        "amountRequired": "Introduce una prima mayor que cero para ver el interés.",
+        "amountPositive": "La prima debe ser mayor que cero.",
+        "amountTooLarge": "Introduce {{max}} o menos."
+      },
+      "count": "Mostrando {{count}} de {{total}} productos.",
+      "none": "Ningún producto cumple estos filtros. Prueba una prima mayor o quita una condición.",
+      "columns": {
+        "firstYear": "Año 1",
+        "product": "Aseguradora y producto",
+        "nextYears": "Años siguientes",
+        "interest": "Interés del año 1",
+        "conditions": "Condiciones",
+        "term": "Plazo",
+        "minimum": "Mínimo",
+        "subscription": "Comisión de suscripción",
+        "redemption": "Comisiones de rescate"
+      },
+      "rates": {
+        "year": "Año {{year}}",
+        "years": "Años {{from}} a {{to}}",
+        "fromYear": "Desde el año {{year}}"
+      },
+      "noTerm": "Sin plazo fijo",
+      "termYears": "{{years}} años",
+      "minimum": "Desde {{amount}}",
+      "topUps": {
+        "yes": "Admite aportaciones",
+        "no": "Sin aportaciones"
+      },
+      "noFee": "Sin comisión de suscripción",
+      "feeMax": "Suscripción hasta {{fee}}",
+      "pprBadge": "PPR",
+      "belowMinimum": "Por debajo del mínimo",
+      "redemptionNone": "Sin comisión de rescate indicada",
+      "originalLabel": "Condiciones originales en portugués",
+      "notices": {
+        "asOf": "Condiciones recopiladas a {{date}}.",
+        "assumptions": "Interés del año 1: la prima, menos la comisión de suscripción máxima, al tipo del año 1, que ya es neto de la comisión de gestión. Es antes del IRS.",
+        "guarantee": "Son contratos de seguro: el capital y el tipo los garantiza la aseguradora, no el fondo de garantía de depósitos.",
+        "tax": "La ganancia solo tributa cuando rescatas, a un tipo más bajo cuanto más tiempo mantengas el contrato.",
+        "taxLink": "Consulta cómo en la guía del ahorro",
+        "ppr": "Un PPR tiene sus propias reglas fiscales y condiciones de rescate.",
+        "pprLink": "Compara todos los PPR",
+        "confirm": "Los tipos después de los primeros años cambian; confirma todas las condiciones con la aseguradora antes de suscribir.",
+        "educational": "Solo informativo: no es una recomendación ni asesoramiento financiero, y no se recomienda ninguna aseguradora. Sin enlaces de afiliados."
+      },
+      "sourceNote": "Condiciones recopiladas por WonderMoney a partir de las ofertas publicadas por las aseguradoras. Los tipos después de los años fijos y las comisiones de rescate se muestran en portugués, tal como se publican.",
+      "nextStepHeadline": "Sigue tus seguros junto al resto de tu ahorro",
+      "nextStepDescription": "Añade tu seguro de capitalización o PPR a WonderMoney para verlo junto a tus cuentas y depósitos.",
+      "nextStepCta": "Seguir mi ahorro",
+      "guide": {
+        "read": {
+          "title": "Cómo leer el comparador",
+          "what": "La tabla recoge {{count}} seguros financieros con tipo garantizado a la venta en Portugal a {{date}}: seguros de capitalización y PPR en forma de seguro. Cada fila muestra el tipo del primer año, los tipos o reglas de los años siguientes y el interés que el primer año daría a la prima que introduces.",
+          "noRecommendation": "La lista se ordena por el tipo del primer año, no por calidad. Un primer año más alto puede venir con tipos más bajos después, un plazo largo o una comisión de rescate que se lleva los intereses. Lee las condiciones y compara las ofertas vigentes."
+        },
+        "example": {
+          "title": "Ejemplo",
+          "body": "{{entity}} {{product}} cobra hasta un {{fee}} de suscripción. Sobre {{amount}}, son {{feeAmount}}, así que se invierten {{invested}}. Al {{rate}} el primer año, genera {{interest}} de intereses antes del IRS."
+        },
+        "columns": {
+          "title": "Qué significa cada columna",
+          "rateTerm": "Tipo del año 1",
+          "rateBody": "La TANB del primer año del contrato, neta de la comisión de gestión: el tipo que realmente se abona.",
+          "laterTerm": "Años siguientes",
+          "laterBody": "Un tipo fijo cuando la aseguradora ya lo ha fijado. Si no, la regla de la aseguradora en portugués: un tipo actualizado cada enero o una parte del Euribor, a menudo con un mínimo.",
+          "interestTerm": "Interés del año 1",
+          "interestBody": "La prima menos la comisión de suscripción máxima, por el tipo del año 1. Un producto cuyo mínimo supera tu prima no muestra interés.",
+          "subscriptionTerm": "Comisión de suscripción",
+          "subscriptionBody": "Un porcentaje que se descuenta de cada prima. La tabla da el máximo y el cálculo lo usa.",
+          "redemptionTerm": "Comisiones de rescate",
+          "redemptionBody": "Lo que pagas por retirar el dinero antes de tiempo: un porcentaje o los intereses ganados hasta entonces. Suele bajar a cero tras unos años.",
+          "topUpsTerm": "Aportaciones",
+          "topUpsBody": "Si puedes añadir más primas después de la primera."
+        },
+        "tax": {
+          "title": "Impuestos",
+          "body": "Los seguros no retienen impuestos sobre los intereses cada año: la ganancia tributa cuando retiras, al 28 %. Si mantuviste el contrato más de 5 y hasta 8 años, se excluye una quinta parte de la ganancia (22,4 %), y pasados 8 años se excluyen tres quintas partes (11,2 %), si al menos el 35 % de las primas se pagó en la primera mitad del contrato (CIRS, art. 5.3). Un PPR sigue sus propias reglas, explicadas en el comparador de PPR."
+        },
+        "data": {
+          "title": "Datos y fuentes",
+          "source": "Condiciones recopiladas por WonderMoney a partir de las ofertas publicadas por las aseguradoras, a {{date}}. Las reglas de los tipos y las comisiones de rescate son el texto original en portugués y no se traducen, para no perder ninguna condición en la traducción.",
+          "refresh": "La lista se actualiza a mano cuando se vuelven a recopilar las condiciones, y la fecha de arriba siempre indica cuándo. No se obtiene nada mientras usas la página: comprueba la fecha."
+        },
+        "limits": {
+          "title": "Lo que el comparador deja fuera",
+          "items": {
+            "a": "Los tipos después de los años fijos dependen del Euribor o de la decisión de la aseguradora, por lo que solo se calcula el primer año.",
+            "b": "Los intereses se muestran antes del IRS; el impuesto depende de cuánto tiempo mantengas el contrato.",
+            "c": "Las campañas terminan y las series se cierran a nuevas suscripciones: las cifras son una instantánea, no una oferta.",
+            "d": "No se compara la solidez de la aseguradora ni las demás cláusulas del contrato. No es asesoramiento financiero ni fiscal."
+          }
+        },
+        "related": {
+          "title": "Sigue",
+          "pprComparisonLink": "Comparador de PPR",
+          "pprComparisonBody": "Todos los fondos, seguros y fondos de pensiones PPR por riesgo, costes y rentabilidad, con la deducción en el IRS.",
+          "termDepositOffersLink": "Comparador de depósitos a plazo",
+          "termDepositOffersBody": "Depósitos bancarios por plazo e importe, con los intereses después del IRS.",
+          "savingsGuideLink": "Dónde guardar tus ahorros",
+          "savingsGuideBody": "Certificados, cuentas, depósitos, seguros y PPR lado a lado: garantía, retiradas e impuestos."
+        }
       }
     },
     "brokerFees": {

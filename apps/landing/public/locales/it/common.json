@@ -417,6 +417,7 @@
         "freeBankAccounts": "Conti correnti gratuiti e le condizioni di ciascuno",
         "termDepositOffers": "Offerte di depositi vincolati per durata e importo, con interessi netti",
         "remuneratedAccounts": "Conti remunerati e di risparmio, con interessi netti di IRS",
+        "financialInsurance": "Assicurazioni a tasso garantito, anno per anno, con commissioni e condizioni di riscatto",
         "brokerFees": "Commissioni di custodia, negoziazione e cambio dei broker in Portogallo",
         "pprComparison": "Fondi, assicurazioni e fondi pensione PPR per rischio, costi e rendimenti",
         "fuelPrices": "Prezzi medi ufficiali e i distributori più economici del tuo distretto e comune"
@@ -7117,6 +7118,134 @@
         },
         "start": "Inizio di ogni periodo",
         "end": "Fine di ogni periodo"
+      }
+    },
+    "financialInsurance": {
+      "title": "Confronto assicurazioni finanziarie: polizze di risparmio a tasso garantito in Portogallo",
+      "shortName": "Assicurazioni finanziarie",
+      "subtitle": "Confronta le polizze di capitalizzazione e i PPR in forma assicurativa in Portogallo per tasso garantito di ogni anno, minimo, commissioni e condizioni di riscatto, con gli interessi del primo anno.",
+      "description": "Polizze di risparmio e PPR a tasso garantito, per tasso, commissioni e riscatto.",
+      "pageTitle": "Assicurazioni finanziarie Portogallo: tasso garantito",
+      "pageDescription": "Confronta polizze di capitalizzazione e PPR a tasso garantito in Portogallo: tasso di ogni anno, durata, minimo, commissioni e interessi del 1° anno.",
+      "list": {
+        "title": "Assicurazioni finanziarie, dal tasso del 1° anno più alto al più basso",
+        "caption": "Assicurazioni finanziarie per tasso del 1° anno, tassi successivi, interessi del 1° anno e condizioni"
+      },
+      "filters": {
+        "amount": "Premio unico",
+        "ppr": "Prodotto",
+        "pprOptions": {
+          "all": "Tutti",
+          "ppr": "PPR",
+          "notPpr": "Altri"
+        },
+        "conditions": "Condizioni",
+        "topUps": "Ammette versamenti aggiuntivi",
+        "noSubscriptionFee": "Senza commissione di sottoscrizione"
+      },
+      "errors": {
+        "amountRequired": "Inserisci un premio superiore a zero per vedere gli interessi.",
+        "amountPositive": "Il premio deve essere superiore a zero.",
+        "amountTooLarge": "Inserisci {{max}} o meno."
+      },
+      "count": "{{count}} prodotti su {{total}}.",
+      "none": "Nessun prodotto corrisponde a questi filtri. Prova un premio più alto o togli una condizione.",
+      "columns": {
+        "firstYear": "1° anno",
+        "product": "Assicuratore e prodotto",
+        "nextYears": "Anni successivi",
+        "interest": "Interessi del 1° anno",
+        "conditions": "Condizioni",
+        "term": "Durata",
+        "minimum": "Minimo",
+        "subscription": "Commissione di sottoscrizione",
+        "redemption": "Commissioni di riscatto"
+      },
+      "rates": {
+        "year": "{{year}}° anno",
+        "years": "Anni {{from}}–{{to}}",
+        "fromYear": "Dal {{year}}° anno"
+      },
+      "noTerm": "Senza durata fissa",
+      "termYears": "{{years}} anni",
+      "minimum": "Da {{amount}}",
+      "topUps": {
+        "yes": "Versamenti aggiuntivi ammessi",
+        "no": "Senza versamenti aggiuntivi"
+      },
+      "noFee": "Senza commissione di sottoscrizione",
+      "feeMax": "Sottoscrizione fino a {{fee}}",
+      "pprBadge": "PPR",
+      "belowMinimum": "Sotto il minimo",
+      "redemptionNone": "Nessuna commissione di riscatto indicata",
+      "originalLabel": "Condizioni originali in portoghese",
+      "notices": {
+        "asOf": "Condizioni raccolte al {{date}}.",
+        "assumptions": "Interessi del 1° anno: il premio, meno la commissione di sottoscrizione massima, al tasso del 1° anno, già al netto della commissione di gestione. Prima dell’IRS.",
+        "guarantee": "Sono contratti assicurativi: capitale e tasso sono garantiti dall’assicuratore, non dal fondo di garanzia dei depositi.",
+        "tax": "Il guadagno è tassato solo al riscatto, con un’aliquota più bassa quanto più a lungo tieni il contratto.",
+        "taxLink": "Scopri come nella guida al risparmio",
+        "ppr": "Un PPR ha regole fiscali e condizioni di riscatto proprie.",
+        "pprLink": "Confronta tutti i PPR",
+        "confirm": "I tassi dopo i primi anni cambiano; verifica ogni condizione con l’assicuratore prima di sottoscrivere.",
+        "educational": "Solo informativo: non è una raccomandazione né una consulenza finanziaria, e nessun assicuratore è raccomandato. Nessun link di affiliazione."
+      },
+      "sourceNote": "Condizioni raccolte da WonderMoney dalle offerte pubblicate dagli assicuratori. I tassi dopo gli anni fissi e le commissioni di riscatto sono mostrati in portoghese, come pubblicati.",
+      "nextStepHeadline": "Segui le tue polizze insieme al resto dei risparmi",
+      "nextStepDescription": "Aggiungi la tua polizza di capitalizzazione o il tuo PPR a WonderMoney per vederli accanto a conti e depositi.",
+      "nextStepCta": "Segui i miei risparmi",
+      "guide": {
+        "read": {
+          "title": "Come leggere il confronto",
+          "what": "La tabella elenca {{count}} assicurazioni finanziarie a tasso garantito in vendita in Portogallo al {{date}}: polizze di capitalizzazione e PPR in forma assicurativa. Ogni riga mostra il tasso del primo anno, i tassi o le regole degli anni successivi e gli interessi che il primo anno darebbe sul premio inserito.",
+          "noRecommendation": "L’elenco è ordinato per tasso del primo anno, non per qualità. Un primo anno più alto può avere tassi più bassi dopo, una durata lunga o una commissione di riscatto che si riprende gli interessi. Leggi le condizioni e confronta le offerte in vigore."
+        },
+        "example": {
+          "title": "Esempio",
+          "body": "{{entity}} {{product}} applica fino al {{fee}} di sottoscrizione. Su {{amount}} sono {{feeAmount}}, quindi vengono investiti {{invested}}. Al {{rate}} nel primo anno, rende {{interest}} di interessi prima dell’IRS."
+        },
+        "columns": {
+          "title": "Cosa significa ogni colonna",
+          "rateTerm": "Tasso del 1° anno",
+          "rateBody": "La TANB del primo anno del contratto, al netto della commissione di gestione: il tasso effettivamente accreditato.",
+          "laterTerm": "Anni successivi",
+          "laterBody": "Un tasso fisso quando l’assicuratore lo ha già stabilito. Altrimenti la regola dell’assicuratore in portoghese: un tasso aggiornato ogni gennaio o una quota dell’Euribor, spesso con un minimo.",
+          "interestTerm": "Interessi del 1° anno",
+          "interestBody": "Il premio meno la commissione di sottoscrizione massima, per il tasso del 1° anno. Un prodotto il cui minimo supera il tuo premio non li mostra.",
+          "subscriptionTerm": "Commissione di sottoscrizione",
+          "subscriptionBody": "Una percentuale trattenuta da ogni premio. La tabella indica il massimo, che il calcolo usa.",
+          "redemptionTerm": "Commissioni di riscatto",
+          "redemptionBody": "Quanto paghi per ritirare il denaro in anticipo: una percentuale o gli interessi maturati fino a quel momento. Di solito scende a zero dopo alcuni anni.",
+          "topUpsTerm": "Versamenti aggiuntivi",
+          "topUpsBody": "Se puoi aggiungere altri premi dopo il primo."
+        },
+        "tax": {
+          "title": "Imposte",
+          "body": "Le assicurazioni non trattengono imposte sugli interessi ogni anno: il guadagno è tassato al prelievo, al 28 %. Se hai tenuto il contratto per più di 5 e fino a 8 anni, un quinto del guadagno è escluso (22,4 %), e dopo 8 anni ne sono esclusi tre quinti (11,2 %), se almeno il 35 % dei premi è stato pagato nella prima metà del contratto (CIRS, art. 5, comma 3). Un PPR segue regole proprie, spiegate nel confronto dei PPR."
+        },
+        "data": {
+          "title": "Dati e fonti",
+          "source": "Condizioni raccolte da WonderMoney dalle offerte pubblicate dagli assicuratori, al {{date}}. Le regole dei tassi e le commissioni di riscatto sono il testo originale in portoghese e non vengono tradotte, per non perdere alcuna condizione nella traduzione.",
+          "refresh": "L’elenco viene aggiornato a mano quando le condizioni vengono raccolte di nuovo, e la data sopra indica sempre quando. Mentre usi la pagina non viene scaricato nulla: controlla la data."
+        },
+        "limits": {
+          "title": "Cosa lascia fuori il confronto",
+          "items": {
+            "a": "I tassi dopo gli anni fissi dipendono dall’Euribor o dalla decisione dell’assicuratore, quindi si calcola solo il primo anno.",
+            "b": "Gli interessi sono mostrati prima dell’IRS; l’imposta dipende da quanto a lungo tieni il contratto.",
+            "c": "Le campagne finiscono e le serie chiudono alle nuove sottoscrizioni: le cifre sono un’istantanea, non un’offerta.",
+            "d": "La solidità dell’assicuratore e le altre clausole del contratto non sono confrontate. Non è consulenza finanziaria o fiscale."
+          }
+        },
+        "related": {
+          "title": "Continua",
+          "pprComparisonLink": "Confronto PPR",
+          "pprComparisonBody": "Tutti i fondi, le assicurazioni e i fondi pensione PPR per rischio, costi e rendimenti, con la deduzione IRS.",
+          "termDepositOffersLink": "Confronto depositi vincolati",
+          "termDepositOffersBody": "I depositi delle banche per durata e importo, con gli interessi dopo l’IRS.",
+          "savingsGuideLink": "Dove tenere i risparmi",
+          "savingsGuideBody": "Certificati, conti, depositi, assicurazioni e PPR a confronto: garanzia, prelievi e imposte."
+        }
       }
     },
     "brokerFees": {

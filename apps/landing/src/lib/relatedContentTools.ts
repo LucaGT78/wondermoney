@@ -132,6 +132,10 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolRemuneratedAccounts",
   },
   {
+    sources: ["toolPprComparison", "toolTermDepositOffers", "toolRemuneratedAccounts"],
+    destination: "toolFinancialInsurance",
+  },
+  {
     sources: ["toolHouseholdBudget", "toolSavingsRate", "toolEmergencyFund"],
     destination: "toolFreeBankAccounts",
   },
