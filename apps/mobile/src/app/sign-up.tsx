@@ -75,8 +75,9 @@ export default function SignUpRoute() {
       greeting={greeting}
       initialEmail={invite.status === 'valid' ? invite.invite.email : undefined}
       onSubmit={async (email, password) => {
-        if (invite.status === 'valid') setPendingInviteToken(invite.token)
-        const outcome = await signUp(email, password)
+        const inviteToken = invite.status === 'valid' ? invite.token : undefined
+        if (inviteToken) setPendingInviteToken(inviteToken)
+        const outcome = await signUp(email, password, inviteToken)
         return outcome.status
       }}
       lead={(

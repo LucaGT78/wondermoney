@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 
 import express from 'express';
 import request from 'supertest';
@@ -75,18 +75,38 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('signup policy first-user concu
     else process.env['SIGNUP_MODE'] = originalSignupMode;
   });
 
-  const signUp = (email: string) =>
-    request(app)
-      .post('/api/auth/sign-up/email')
-      .set('Origin', APP)
-      .send({ email, name: email.split('@')[0], password: PASSWORD });
+  const signUp = (email: string, inviteToken?: string) => {
+    const req = request(app).post('/api/auth/sign-up/email').set('Origin', APP);
+    if (inviteToken !== undefined) req.set('x-invite-token', inviteToken);
+    return req.send({ email, name: email.split('@')[0], password: PASSWORD });
+  };
 
-  const userCount = async () => {
+  const countOf = async (table: 'session' | 'user') => {
     const [row] = await db.em().getConnection().execute<{ count: number }[]>(
-      'select count(*)::int as count from better_auth."user"',
+      `select count(*)::int as count from better_auth."${table}"`,
     );
     return row?.count ?? 0;
   };
+  const userCount = () => countOf('user');
+
+  const inviteToken = () => randomBytes(32).toString('hex');
+
+  /** A pending invite from a new household to `emailAddress`; answers its token. */
+  async function invite(emailAddress: string, { expiresInMs = 60 * 60 * 1000 } = {}): Promise<string> {
+    const em = db.em();
+    const household = await seedHousehold(em);
+    const token = inviteToken();
+    em.create(HouseholdInvite, {
+      emailAddress,
+      expiresAt: new Date(Date.now() + expiresInMs),
+      inviterAppuserKey: household.appuser,
+      status: HouseholdInviteStatus.PENDING,
+      tenantKey: household.tenant,
+      token,
+    }, { partial: true });
+    await em.flush();
+    return token;
+  }
 
   /**
    * Hold `better_auth."user"` under a SHARE lock while `emails` all attempt to sign up: SELECTs
@@ -142,31 +162,70 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('signup policy first-user concu
     expect(await userCount()).toBe(emails.length);
   });
 
-  it('admits an invited email and refuses an uninvited one on a non-empty instance with SIGNUP_MODE=invite', async () => {
-    process.env['SIGNUP_MODE'] = 'invite';
-    expect((await signUp('owner@example.test')).status).toBe(200);
+  describe('SIGNUP_MODE=invite once the instance has its first account', () => {
+    beforeEach(async () => {
+      process.env['SIGNUP_MODE'] = 'invite';
+      // The first account, which every mode allows.
+      const first = await signUp('owner@example.test');
+      if (first.status !== 200) throw new Error(`The first account was refused: ${first.status}`);
+    });
 
-    const em = db.em();
-    const household = await seedHousehold(em);
-    em.create(HouseholdInvite, {
-      emailAddress: 'Invited@Example.Test',
-      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-      inviterAppuserKey: household.appuser,
-      status: HouseholdInviteStatus.PENDING,
-      tenantKey: household.tenant,
-      token: randomUUID(),
-    }, { partial: true });
-    await em.flush();
+    it.each([
+      ['no invite token', () => undefined],
+      ['a token that is no invite', inviteToken],
+      ['a token that is not 64 hex characters', () => 'not-an-invite-token'],
+    ])('refuses a password sign-up as an invited address with %s, creating no user or session', async (_label, tokenFor) => {
+      await invite('Invited@Example.Test');
+      const sessionsBefore = await countOf('session');
 
-    const [invitedRes, strangerRes] = await Promise.all([
-      signUp('invited@example.test'),
-      signUp('stranger@example.test'),
-    ]);
+      const res = await signUp('invited@example.test', tokenFor());
 
-    expect(invitedRes.status).toBe(200);
-    expect(strangerRes.status).toBe(403);
-    expect(strangerRes.body).toMatchObject({ code: 'SIGNUP_DISABLED' });
-    expect(await userCount()).toBe(2);
+      expect(res.status).toBe(403);
+      expect(res.body).toMatchObject({ code: 'SIGNUP_DISABLED' });
+      expect(res.headers['set-auth-token']).toBeUndefined();
+      expect(await userCount()).toBe(1);
+      expect(await countOf('session')).toBe(sessionsBefore);
+    });
+
+    it('admits a password sign-up that carries the invite token sent to that address, in any case', async () => {
+      const token = await invite('Invited@Example.Test');
+
+      const res = await signUp('INVITED@example.test', token);
+
+      expect(res.status).toBe(200);
+      expect(await userCount()).toBe(2);
+    });
+
+    it('refuses the token of an invite another household sent to another address', async () => {
+      await invite('invited@example.test');
+      const othersToken = await invite('someone-else@example.test');
+
+      const res = await signUp('invited@example.test', othersToken);
+
+      expect(res.status).toBe(403);
+      expect(await userCount()).toBe(1);
+    });
+
+    it('refuses the token of an invite that has expired', async () => {
+      const token = await invite('invited@example.test', { expiresInMs: -60_000 });
+
+      expect((await signUp('invited@example.test', token)).status).toBe(403);
+      expect(await userCount()).toBe(1);
+    });
+
+    it('refuses an uninvited address', async () => {
+      const token = await invite('invited@example.test');
+
+      const [withoutToken, withAnothersToken] = await Promise.all([
+        signUp('stranger@example.test'),
+        signUp('stranger@example.test', token),
+      ]);
+
+      expect(withoutToken.status).toBe(403);
+      expect(withoutToken.body).toMatchObject({ code: 'SIGNUP_DISABLED' });
+      expect(withAnothersToken.status).toBe(403);
+      expect(await userCount()).toBe(1);
+    });
   });
 
   it('does not deadlock the pool when more concurrent sign-ups arrive than pool connections', async () => {

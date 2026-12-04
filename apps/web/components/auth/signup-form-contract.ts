@@ -11,6 +11,12 @@ export const signupFormSchema = z.object({
 
 export type SignupFormSchema = z.infer<typeof signupFormSchema>;
 
+/**
+ * The request header a sign-up from a household invite carries the invite's token in. With
+ * `SIGNUP_MODE=invite` the API admits a password sign-up only with it.
+ */
+export const INVITE_TOKEN_HEADER = "x-invite-token";
+
 // better-auth's signUp.email requires a non-empty `name`, but the signup
 // form only collects email + password. Derive a reasonable default from the
 // email's local part — users can rename themselves later in settings.

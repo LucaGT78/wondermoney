@@ -203,9 +203,11 @@ export type AppAuthAdapter = AuthSessionPort<AuthSession>
     deletePasskey: (id: string) => Promise<PasskeyDeleteOutcome>
     /**
      * Email/password sign-up. `locale` is the app language: the API mails the verification link,
-     * which goes out before the account exists, in it.
+     * which goes out before the account exists, in it. `inviteToken` is the household invite the
+     * sign-up started from: a server that signs up only invited people (`SIGNUP_MODE=invite`)
+     * admits the account on it, not on the address typed.
      */
-    signUp: (email: string, password: string, locale?: SignupLocale) => Promise<SignUpOutcome>
+    signUp: (email: string, password: string, locale?: SignupLocale, inviteToken?: string) => Promise<SignUpOutcome>
     signOutLocal: () => Promise<{ error: unknown | null }>
     /**
      * Enrolls a TOTP factor on the caller's current session. The secret is

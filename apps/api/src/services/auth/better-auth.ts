@@ -198,6 +198,17 @@ const signupPolicyDeps: SignupPolicyDeps = {
     `.execute(authQueryExecutor());
     return rows[0]?.exists ?? false;
   },
+  // Looked up by the token, as validateInviteForEmail does, and only then held to the address.
+  isPendingInviteFor: async (token, email) => {
+    const { rows } = await sql<{ exists: boolean }>`
+      select exists(
+        select 1 from public.household_invite
+        where token = ${token} and lower(email_address) = ${email}
+          and status = 'pending' and expires_at > now() and deleted_at is null
+      ) as "exists"
+    `.execute(authQueryExecutor());
+    return rows[0]?.exists ?? false;
+  },
   lockFirstUserSignup: async () => {
     const trx = currentAuthTransaction.getStore();
     if (!trx) {

@@ -92,7 +92,8 @@ export type ProductRuntimeContextValue = Readonly<{
   signInWithSso: () => Promise<BrowserSignInOutcome>
   /** "Sign in with a passkey"; same admission rules. A passkey sign-in is a full session. */
   signInWithPasskey: () => Promise<PasskeySignInOutcome>
-  signUp: (email: string, password: string) => Promise<SignUpOutcome>
+  /** `inviteToken`: the household invite the sign-up started from (the invite link). */
+  signUp: (email: string, password: string, inviteToken?: string) => Promise<SignUpOutcome>
   signOut: () => Promise<void>
   retrySignOut: () => Promise<void>
   blockAccess: (reason: 'mfa-required') => void
@@ -427,11 +428,11 @@ export function ProductRuntimeProvider({
     return auth.signInWithPasskey()
   }, [auth])
 
-  const signUp = useCallback(async (email: string, password: string) => {
+  const signUp = useCallback(async (email: string, password: string, inviteToken?: string) => {
     if (terminalFlight.current) return { status: 'unavailable' as const }
     terminalLocked.current = false
     setActivationError(null)
-    return auth.signUp(email, password, signupLocale.current)
+    return auth.signUp(email, password, signupLocale.current, inviteToken)
   }, [auth])
 
   const clearActivationError = useCallback(() => setActivationError(null), [])
