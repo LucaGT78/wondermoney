@@ -25,6 +25,7 @@ import { loadReimbursementLinks } from '@service/transaction/transaction-reimbur
 import { SPLIT_LINE_POPULATE, type SplitLineDto, toSplitLineDtos } from '@service/transaction/transaction-split.service';
 import { buildTransactionWhere, getTransactionTotal, hasReportScope, type TransactionFilterInput, type TransactionViewer } from '@service/transaction/transaction-total.service';
 import { TRANSFER_DESTINATION_POPULATE, type TransferDestinationDto, transferDestinationOf } from '@service/transaction/transaction-transfer.service';
+import { accountNameOrNull, withAccountNameOrNull } from '@utils/account-name';
 import { NotFoundError } from '@utils/errors';
 
 export interface TransactionListRequest {
@@ -227,8 +228,9 @@ async function loadScopeAccounts(scope: TransactionListRequest['scope'], viewer:
   return [account];
 }
 
+/** The row as the list sends it; an account stored with a blank name is sent with none (`accountNameOrNull`). */
 function pickTransactionRow(transaction: Transaction, spendingFlags: CategorySpendingFlags) {
-  return pick(
+  return withAccountNameOrNull(pick(
     {
       // eslint-disable-next-line @typescript-eslint/no-misused-spread
       ...transaction,
@@ -260,7 +262,7 @@ function pickTransactionRow(transaction: Transaction, spendingFlags: CategorySpe
       'categorizationReason',
       'appuserTransactionCategories',
     ],
-  );
+  ));
 }
 
 /**
@@ -432,7 +434,7 @@ async function syntheticOpeningBalanceRows(accounts: Account[], filters: Transac
       accountKey: {
         accountFinancialInstitutionKey: account.accountFinancialInstitutionKey ? { logoUrl: account.accountFinancialInstitutionKey.logoUrl ?? null } : null,
         accountKey: account.accountKey,
-        accountName: account.accountName,
+        accountName: accountNameOrNull(account.accountName),
         currencyKey: { code: account.currencyKey.code },
       } as unknown as Account,
       appuserCurrencyBalance: account.appuserCurrencyBalance,

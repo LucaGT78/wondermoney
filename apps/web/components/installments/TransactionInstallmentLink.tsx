@@ -184,7 +184,7 @@ function TransactionLinkBody({
       ? "installments.link-installment-description-all"
       : "installments.link-installment-description",
     {
-      account: transaction.accountKey.accountName,
+      account: transaction.accountKey.accountName ?? t("unknown"),
       amount: formatCurrency(Math.abs(transaction.settlementAmount), currency),
     },
   );

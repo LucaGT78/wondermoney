@@ -607,7 +607,7 @@ export function toGoalFundingDto(funding: GoalTransactionFunding): GoalFundingDt
 /** Load the link's account first. */
 export function toGoalAccountLinkDto(link: GoalAccountLink): GoalAccountLinkDto {
   return {
-    accountKey: { accountKey: link.accountKey.accountKey, accountName: link.accountKey.accountName ?? null },
+    accountKey: { accountKey: link.accountKey.accountKey, accountName: accountNameOrNull(link.accountKey.accountName) },
     goalAccountLinkKey: link.goalAccountLinkKey,
     goalKey: link.goalKey.goalKey,
   };

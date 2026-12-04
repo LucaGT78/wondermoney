@@ -11,6 +11,7 @@ import type { Tenant } from '@entity/Tenant';
 import { Transaction } from '@entity/Transaction';
 import { type CreditCardCycle, toCalendarDate, utcDayNumber } from '@service/account/credit-card-cycle';
 import { EXPIRED_TRANSACTION_STATUS, isExpiredStatusName, isPendingStatusName, onlyPosted } from '@service/transaction/transaction-status';
+import { accountNameOrNull } from '@utils/account-name';
 import { BadRequestError, ConflictError, ERROR_CODE, NotFoundError } from '@utils/errors';
 import { roundDisplay, toNumber } from '@utils/money';
 
@@ -50,7 +51,8 @@ export interface CreateInstallmentPlanInput {
 
 export interface InstallmentCommitmentDto {
   accountKey: number;
-  accountName: string;
+  /** Null when the account has no name (none stored, or only spaces). */
+  accountName: null | string;
   activePlanCount: number;
   currency: string;
   nextInstallment: null | { amount: number; date: string; description: string; installmentCount: number; installmentNumber: number; installmentPlanKey: number };
@@ -82,7 +84,8 @@ export interface InstallmentPlanDetailDto extends InstallmentPlanDto {
 
 export interface InstallmentPlanDto {
   accountKey: number;
-  accountName: string;
+  /** Null when the account has no name (none stored, or only spaces). */
+  accountName: null | string;
   categoryKey: null | number;
   currency: string;
   description: string;
@@ -99,7 +102,8 @@ export interface InstallmentPlanDto {
 }
 
 export interface InstallmentSuggestionDto extends InstallmentSuggestion {
-  accountName: string;
+  /** Null when the account has no name (none stored, or only spaces). */
+  accountName: null | string;
   currency: string;
 }
 
@@ -181,7 +185,7 @@ export async function describePlans(em: EntityManager, plans: InstallmentPlan[],
     const upcoming = installments.filter((row) => row.status === 'upcoming');
     return {
       accountKey: plan.accountKey.accountKey,
-      accountName: plan.accountKey.accountName ?? '',
+      accountName: accountNameOrNull(plan.accountKey.accountName),
       categoryKey: plan.categoryKey?.categoryKey ?? null,
       currency: plan.accountKey.currencyKey.code,
       description: plan.description,
@@ -442,7 +446,7 @@ export async function listSuggestions(em: EntityManager, input: { accountKey?: n
     : [])));
   return suggestions.map((suggestion) => {
     const account = accounts.get(suggestion.accountKey);
-    return { ...suggestion, accountName: account?.accountName ?? '', currency: account?.currencyKey.code ?? '' };
+    return { ...suggestion, accountName: accountNameOrNull(account?.accountName), currency: account?.currencyKey.code ?? '' };
   });
 }
 

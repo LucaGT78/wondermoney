@@ -4181,7 +4181,10 @@
             "type": "integer"
           },
           "accountName": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "activePlanCount": {
             "type": "integer"
@@ -4267,7 +4270,10 @@
             "type": "integer"
           },
           "accountName": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "categoryKey": {
             "type": [
@@ -4338,7 +4344,10 @@
             "type": "integer"
           },
           "accountName": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "categoryKey": {
             "type": [
@@ -4443,7 +4452,10 @@
             "type": "integer"
           },
           "accountName": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "currency": {
             "type": "string"

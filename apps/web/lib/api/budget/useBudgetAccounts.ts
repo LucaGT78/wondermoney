@@ -5,7 +5,8 @@ import api from "../api";
 
 export interface Account {
   accountKey: number;
-  accountName: string;
+  /** Null when the account has no name. */
+  accountName: string | null;
 }
 
 export interface GetBudgetAccountsResponse {

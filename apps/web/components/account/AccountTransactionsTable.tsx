@@ -660,7 +660,8 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                               />
                             ) : null}
                             <span className="truncate">
-                              {transaction.accountKey.accountName}
+                              {transaction.accountKey.accountName ??
+                                t("unknown")}
                               {!isLedger
                                 ? ` · ${formatShortDate(
                                     transactionDisplayDate(
@@ -848,7 +849,7 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
               const detail = isLedger
                 ? [
                     distinctMerchant(info.row.original) ? description : null,
-                    account.accountName,
+                    account.accountName ?? t("unknown"),
                   ]
                     .filter(Boolean)
                     .join(", ")
@@ -970,7 +971,7 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                         ) : (
                           <>
                             <span className="truncate">
-                              {account.accountName}
+                              {account.accountName ?? t("unknown")}
                             </span>
                             <span aria-hidden>·</span>
                             <span className="shrink-0">
@@ -1346,10 +1347,10 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
       const transactionsAccountsOptions = useMemo(
         () =>
           uniqueAccounts.map((account) => ({
-            label: account.accountName,
+            label: account.accountName ?? t("unknown"),
             value: account.accountKey.toString(),
           })),
-        [uniqueAccounts],
+        [uniqueAccounts, t],
       );
       const transactionAccountDefaultOption = useMemo(
         () => (withAccountFilter ? undefined : transactionsAccountsOptions[0]),
@@ -2002,7 +2003,9 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                   {
                     key: "account",
                     label: t("account"),
-                    value: inspectedTransaction.accountKey.accountName,
+                    value:
+                      inspectedTransaction.accountKey.accountName ??
+                      t("unknown"),
                   },
                   {
                     key: "description",

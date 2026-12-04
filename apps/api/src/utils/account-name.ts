@@ -18,3 +18,17 @@ export function bankAccountName(...candidates: (null | string | undefined)[]): s
   }
   return undefined;
 }
+
+/**
+ * A row picked from a transaction (lodash `pick`, which copies the nested objects it builds) with
+ * its `accountKey.accountName` read through {@link accountNameOrNull}. Changes the copy in place and
+ * returns it; a row without the account's name is returned as it is.
+ */
+export function withAccountNameOrNull<Row extends object>(row: Row): Row {
+  const account = (row as { accountKey?: unknown }).accountKey;
+  if (account !== null && typeof account === 'object' && 'accountName' in account) {
+    const named = account as { accountName: null | string | undefined };
+    named.accountName = accountNameOrNull(named.accountName);
+  }
+  return row;
+}

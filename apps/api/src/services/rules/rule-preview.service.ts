@@ -6,6 +6,7 @@ import { Tenant } from '@entity/Tenant';
 import { Transaction } from '@entity/Transaction';
 import { TransactionMerchant } from '@entity/TransactionMerchant';
 import { writableAccountWhere } from '@service/account/account-access';
+import { accountNameOrNull } from '@utils/account-name';
 import { getRef } from '@utils/em-helpers';
 
 import { toTransactionFacts, TRANSACTION_FACTS_POPULATE } from './rule-application.service';
@@ -140,7 +141,7 @@ function toPreviewChanges(changes: PlannedChanges, merchantName: null | string):
 
 function toRow(transaction: Transaction, changes: RulePreviewChanges): RulePreviewRow {
   return {
-    accountName: transaction.accountKey?.accountName ?? null,
+    accountName: accountNameOrNull(transaction.accountKey?.accountName),
     amount: transaction.settlementAmount ?? null,
     categoryKey: transaction.appuserTransactionCategories.getItems()[0]?.categoryKey.categoryKey ?? null,
     changes,

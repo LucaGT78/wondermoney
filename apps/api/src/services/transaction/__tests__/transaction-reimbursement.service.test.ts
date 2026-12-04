@@ -296,6 +296,20 @@ describe('reimbursement links', () => {
     });
   });
 
+  it('sends an account stored with a blank name with no name, on a link and on a suggestion', async () => {
+    const { household } = await setup();
+    const blank = await addAccount(db.em(), household, { name: ' ' });
+    const expense = await addTransaction(db.em(), household, { account: blank, amount: -50, date: JULY_10, status: 'BOOKED' });
+    const refund = await addTransaction(db.em(), household, { amount: 20, date: JULY_15, status: 'BOOKED' });
+
+    const suggestions = await suggestReimbursementCounterparts(db.em(), actorOf(household), refund.transactionKey, { limit: 10 });
+    const link = await linkReimbursement(db.em(), actorOf(household), refund.transactionKey, { amount: 20, expenseTransactionKey: expense.transactionKey });
+
+    expect(suggestions.find((row) => row.transactionKey === expense.transactionKey)?.accountName).toBeNull();
+    expect(link.expense.accountName).toBeNull();
+    expect(link.reimbursement.accountName).toEqual(expect.any(String));
+  });
+
   it('shows the link on both rows of the transaction list', async () => {
     const { groceries, household } = await setup();
     const partner = await addPartner(db.em(), household);

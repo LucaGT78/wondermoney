@@ -328,7 +328,7 @@ export async function getBudgetAccounts(req: Request, res: Response, next: NextF
   }
 
   // The linked accounts by key and name; read an account itself from `/v1/account`.
-  const accounts = lastMonthBudgetTemplate.accounts.getItems().map((account) => ({ accountKey: account.accountKey, accountName: account.accountName ?? null }));
+  const accounts = lastMonthBudgetTemplate.accounts.getItems().map((account) => ({ accountKey: account.accountKey, accountName: accountNameOrNull(account.accountName) }));
 
   return res.json({ accounts });
 }

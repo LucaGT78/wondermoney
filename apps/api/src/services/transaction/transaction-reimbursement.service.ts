@@ -9,6 +9,7 @@ import { TransactionAuditActorType, TransactionAuditEventType } from '@entity/Tr
 import { TransactionReimbursement } from '@entity/TransactionReimbursement';
 import { type AccountActor, assertAccountsWritable, isAccountVisibleTo, loadAccountAudiences, loadSharedAccountKeys, visibleAccountWhere } from '@service/account/account-access';
 import { transactionsInExpenseGroups } from '@service/expense-group/expense-group-roles';
+import { accountNameOrNull } from '@utils/account-name';
 import { getRef } from '@utils/em-helpers';
 import { BadRequestError, ConflictError, ERROR_CODE, NotFoundError } from '@utils/errors';
 import { big, toNumber } from '@utils/money';
@@ -208,7 +209,7 @@ function toLinkDto(link: TransactionReimbursement): ReimbursementLinkDto {
 function toLinkedTransactionDto(transaction: Transaction): LinkedTransactionDto {
   return {
     accountKey: transaction.accountKey?.accountKey ?? null,
-    accountName: transaction.accountKey?.accountName ?? null,
+    accountName: accountNameOrNull(transaction.accountKey?.accountName),
     currencyCode: transaction.settlementCurrencyKey?.code ?? null,
     description: transaction.description ?? null,
     merchantName: transaction.transactionMerchantKey?.name ?? null,
