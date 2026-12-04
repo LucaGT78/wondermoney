@@ -1,4 +1,4 @@
-import type { Dictionary } from '@mikro-orm/core';
+import { type Dictionary, RequestContext } from '@mikro-orm/core';
 import type { EntityManager } from '@mikro-orm/postgresql';
 
 /**
@@ -31,6 +31,20 @@ type TenantFilterArgs = Partial<TenantContext>;
 /** Stamp the tenant context onto a request-scoped EM so the filter engages. */
 export function setTenantContext(em: EntityManager, ctx: TenantContext): void {
   em.setFilterParams(TENANT_FILTER, ctx);
+}
+
+/**
+ * Run `fn` as `ctx.appuserKey` sees household `ctx.tenantKey`, outside a request (the worker): a
+ * fresh fork of `em` with the tenant filter armed, made the request context, so code that reads
+ * `DI.em` (the request-scoped services) gets the member's view too, as it would in the API. The
+ * fork starts with an empty identity map, so no entity loaded unscoped before is reused.
+ */
+export function withTenantContext<T>(em: EntityManager, ctx: TenantContext, fn: (em: EntityManager) => Promise<T>): Promise<T> {
+  return RequestContext.create(em, () => {
+    const scoped = RequestContext.getEntityManager() as EntityManager;
+    setTenantContext(scoped, ctx);
+    return fn(scoped);
+  });
 }
 
 const hasTenant = (args?: TenantFilterArgs): args is TenantContext => args?.tenantKey != null;

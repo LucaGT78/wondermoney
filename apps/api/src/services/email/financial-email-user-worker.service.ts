@@ -2,6 +2,7 @@ import type { EntityManager } from '@mikro-orm/postgresql';
 import Big from 'big.js';
 
 import { DI } from '@app/database/di';
+import { TENANT_FILTER, type TenantContext, withTenantContext } from '@app/database/filters/tenant-filter';
 import { BUDGET_EMAIL_MAX_AGE_SECONDS, MONTHLY_STORY_EMAIL_MAX_AGE_SECONDS, WEEKLY_EMAIL_MAX_AGE_SECONDS } from '@app/jobs/financial-emails.queue';
 import { Appuser, type SupportedLanguages } from '@entity/Appuser';
 import { isAiHidden } from '@service/ai/ai-availability';
@@ -130,18 +131,23 @@ export class FinancialEmailUserWorkerService {
       // Everything below runs inside `render`, which the orchestration calls only once it holds this
       // month's `ms:m:` reservation and has no rendered email saved from an earlier attempt: a retry
       // or a re-queued job never calls the model again.
-      const render = async () => {
-        const appuser = await this.em.findOneOrFail(Appuser, { appuserKey: input.appuserKey });
+      //
+      // It runs as the recipient sees the story's household, as the API would show it to them: the
+      // tenant filter is armed for them (`withTenantContext`), so no figure counts another member's
+      // private account that is not shared with them.
+      const viewer = { appuserKey: input.appuserKey, tenantKey: combined.tenantKey };
+      const render = () => withTenantContext(this.em, viewer, async (em) => {
+        const appuser = await em.findOneOrFail(Appuser, { appuserKey: input.appuserKey });
         // Every figure comes from the household the story is about. Net worth is read from the
         // person's membership, so it is shown only when that is the story's household too.
-        const netWorthInput = tenantKeys.length === 1 && tenantKeys[0] === combined.tenantKey ? await monthlyNetWorth(appuser) : null;
-        const recurringChanges = await computeMonthlyRecurringChanges(this.em, combined.tenantKey, combined.period.monthRange);
+        const netWorthInput = tenantKeys.length === 1 && tenantKeys[0] === combined.tenantKey ? await monthlyNetWorth(appuser, viewer) : null;
+        const recurringChanges = await computeMonthlyRecurringChanges(em, combined.tenantKey, input.appuserKey, combined.period.monthRange);
         const factsWithRecurring: MonthlyStoryFacts = { ...combined.facts, recurringChanges };
         const monthLabel = monthLabelFor(combined.period, fresh.language);
         const narrativeLanguage: NarrativeLanguage = copyLocale(fresh.language, NARRATIVE_LANGUAGES);
         const narrative = await this.narrative.generate(factsWithRecurring, netWorthInput, monthLabel, narrativeLanguage, fresh.currencyCode, { allowModel: !isAiHidden(appuser) });
         return this.rendering.renderMonthlyStory({ appuserKey: input.appuserKey, currencyCode: fresh.currencyCode, facts: factsWithRecurring, firstName: fresh.firstName ?? undefined, language: fresh.language, monthLabel, narrativeSentences: narrative.sentences, netWorth: netWorthInput ? { subject: netWorthInput.subject, tone: Number(netWorthInput.subject) >= Number(netWorthInput.baseline) ? 'positive' : 'negative' } : null, recipient: fresh.emailAddress });
-      };
+      });
 
       const delivered = await this.orchestration.deliverMonthlyStory({
         appuserKey: input.appuserKey,
@@ -251,8 +257,16 @@ function budgetPeriodsAgree(results: BudgetAggregationResult[]) {
   return results.every((result) => result.period.localDate === first.period.localDate && result.period.month === first.period.month && result.period.year === first.period.year && result.period.day.start.getTime() === first.period.day.start.getTime() && result.period.day.end.getTime() === first.period.day.end.getTime() && result.period.monthRange.start.getTime() === first.period.monthRange.start.getTime() && result.period.monthRange.end.getTime() === first.period.monthRange.end.getTime());
 }
 
-/** Net worth now and at the end of the month before, for the story's net-worth line. */
-async function monthlyNetWorth(appuser: Appuser): Promise<NetWorthDriverInput | null> {
+/**
+ * Net worth now and at the end of the month before, for the story's net-worth line, as `viewer`
+ * sees it. `NetWorthService` leaves account privacy to the tenant filter on `DI.em`, so it must run
+ * inside `withTenantContext` for that viewer; anywhere else it would count every member's private
+ * accounts, and this refuses rather than do that.
+ */
+async function monthlyNetWorth(appuser: Appuser, viewer: TenantContext): Promise<NetWorthDriverInput | null> {
+  // Unset until `setTenantContext` runs, whatever MikroORM's return type says.
+  const armed = DI.em.getFilterParams(TENANT_FILTER) as Partial<TenantContext> | undefined;
+  if (armed?.appuserKey !== viewer.appuserKey || armed.tenantKey !== viewer.tenantKey) throw new Error('monthly_story_net_worth_unscoped');
   const netWorthService = new NetWorthService();
   const [netWorth, netWorthHistory] = await Promise.all([netWorthService.getNetWorth(appuser), netWorthService.getNetWorthHistory(appuser, { months: 2 })]);
   const previousPoint = netWorthHistory.points.filter((point) => point.isComplete && point.totalNetWorth != null).at(-2);
