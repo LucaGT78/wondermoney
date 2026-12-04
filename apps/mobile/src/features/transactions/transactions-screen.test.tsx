@@ -861,6 +861,13 @@ describe('TransactionsScreen', () => {
       await fireEvent.press(view.getByRole('button', { name: row('Corner shop') }))
       expect(view.getByText('To Holiday')).toBeOnTheScreen()
     })
+
+    it('names a transfer to an account with no name as an unnamed account', async () => {
+      const marked = { ...outgoing, transactionTypeKey: { name: 'TRANSFER_OUT' }, transferDestination: { type: 'account' as const, key: 8, name: '' } }
+      const { view } = await renderLoaded([marked], {}, { onSetTransfer: jest.fn(), transferDestinations: destinations })
+      await fireEvent.press(view.getByRole('button', { name: row('Corner shop') }))
+      expect(view.getByText('To Unnamed account')).toBeOnTheScreen()
+    })
   })
 })
 

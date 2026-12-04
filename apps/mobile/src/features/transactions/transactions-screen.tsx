@@ -1617,11 +1617,16 @@ function formatAvailableMoney(
   return formatMoneyForDisplay(value, { locale, currency }, amountsHidden)
 }
 
-/** "To <name>" for an outgoing transfer with a destination; otherwise that it is left out of totals. */
+/**
+ * "To <name>" for an outgoing transfer with a destination; otherwise that it is left out of totals. An
+ * account the API sends with an empty name (stored blank, with no bank to name it after) is "Unnamed
+ * account", never an empty label.
+ */
 function transferDetail(item: TransactionViewModel, t: TFunction): string {
   const destination = item.transferDestination
   if (!destination) return t('transactions.transfer.excluded')
-  return t('transactions.transfer.to', { name: destination.name ?? t(`transactions.transfer.destinationGroups.${destination.type}`) })
+  const name = destination.name?.trim() ? destination.name : destination.type === 'account' ? t('accounts.unnamed') : t(`transactions.transfer.destinationGroups.${destination.type}`)
+  return t('transactions.transfer.to', { name })
 }
 
 function Detail({ label, value, data = false }: { label: string; value: string; data?: boolean }) {

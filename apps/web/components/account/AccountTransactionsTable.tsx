@@ -33,7 +33,10 @@ import {
 } from "@/components/ui/Table/features";
 import { useRouter } from "@/i18n/navigation";
 import { dayBreaks, distinctMerchant, monthBreaks } from "@/lib/account/ledger";
-import { isTransferType } from "@/lib/account/transaction-transfer";
+import {
+  isTransferType,
+  transferDestinationName,
+} from "@/lib/account/transaction-transfer";
 import useEditTransaction from "@/lib/api/account/useEditTransaction";
 import {
   type Transaction,
@@ -829,7 +832,10 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
               )
                 ? transferDestination
                   ? t("transferEdit.badge-to", {
-                      name: transferDestination.name,
+                      name: transferDestinationName(
+                        transferDestination,
+                        t("transferEdit.destination-unnamed-account"),
+                      ),
                     })
                   : t("transferEdit.badge")
                 : null;

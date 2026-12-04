@@ -13,9 +13,24 @@ export interface TransferDestination {
   key: number;
 }
 
-/** A destination as a transaction row carries it, with its display name. */
+/**
+ * A destination as a transaction row carries it, with its display name. An
+ * account stored with no name comes named after its bank, or with an empty
+ * name when it has none.
+ */
 export interface TransferDestinationRow extends TransferDestination {
   name: string;
+}
+
+/** The name to show for a destination: an account with none gets `unnamedAccount`. */
+export function transferDestinationName(
+  destination: TransferDestinationRow,
+  unnamedAccount: string,
+): string {
+  if (destination.type === "account" && !destination.name.trim()) {
+    return unnamedAccount;
+  }
+  return destination.name;
 }
 
 export type EditableTransactionType =

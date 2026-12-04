@@ -6,6 +6,7 @@ import {
   buildTransferEdit,
   decodeTransferDestination,
   encodeTransferDestination,
+  transferDestinationName,
 } from "./transaction-transfer";
 
 const payment = {
@@ -84,4 +85,35 @@ test("destinations round-trip through a select value", () => {
   assert.equal(encodeTransferDestination(null), "none");
   assert.equal(decodeTransferDestination("none"), null);
   assert.equal(decodeTransferDestination("broker:1"), null);
+});
+
+test("an account destination with no name shows the unnamed label, never an empty one", () => {
+  assert.equal(
+    transferDestinationName(
+      { type: "account", key: 3, name: "" },
+      "Unnamed account",
+    ),
+    "Unnamed account",
+  );
+  assert.equal(
+    transferDestinationName(
+      { type: "account", key: 3, name: "  " },
+      "Unnamed account",
+    ),
+    "Unnamed account",
+  );
+  assert.equal(
+    transferDestinationName(
+      { type: "account", key: 3, name: "Example Bank" },
+      "Unnamed account",
+    ),
+    "Example Bank",
+  );
+  assert.equal(
+    transferDestinationName(
+      { type: "goal", key: 4, name: "Holiday" },
+      "Unnamed account",
+    ),
+    "Holiday",
+  );
 });
