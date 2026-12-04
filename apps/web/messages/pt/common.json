@@ -2988,6 +2988,8 @@
   "counts-as-spending": "Conta como despesa",
   "counts-as-spending-description": "Desligado, os movimentos desta categoria ficam fora das despesas nos relatórios, nos orçamentos e no fluxo de caixa da página inicial.",
   "counts-as-spending-parent-off": "A categoria principal não conta como despesa, por isso esta também não conta.",
+  "expand-all-categories": "Expandir todas as categorias",
+  "collapse-all-categories": "Recolher todas as categorias",
   "transferEdit": {
     "mark-as-transfer": "Marcar como transferência",
     "mark-as-transfer-description": "Dinheiro movido entre as tuas contas, poupanças ou investimentos. As transferências ficam fora das despesas, das receitas e dos orçamentos.",

@@ -2988,6 +2988,8 @@
   "counts-as-spending": "Conta come spesa",
   "counts-as-spending-description": "Se è disattivato, le transazioni di questa categoria sono escluse dalle spese nei report, nei budget e nel flusso di cassa della home.",
   "counts-as-spending-parent-off": "La sua categoria principale non conta come spesa, quindi nemmeno questa.",
+  "expand-all-categories": "Espandi tutte le categorie",
+  "collapse-all-categories": "Comprimi tutte le categorie",
   "transferEdit": {
     "mark-as-transfer": "Segna come trasferimento",
     "mark-as-transfer-description": "Denaro spostato tra i tuoi conti, risparmi o investimenti. I trasferimenti sono esclusi da spese, entrate e budget.",

@@ -2988,6 +2988,8 @@
   "counts-as-spending": "Cuenta como gasto",
   "counts-as-spending-description": "Si está desactivado, los movimientos de esta categoría quedan fuera del gasto en los informes, los presupuestos y el flujo de caja de la página de inicio.",
   "counts-as-spending-parent-off": "Su categoría principal no cuenta como gasto, así que esta tampoco.",
+  "expand-all-categories": "Expandir todas las categorías",
+  "collapse-all-categories": "Contraer todas las categorías",
   "transferEdit": {
     "mark-as-transfer": "Marcar como transferencia",
     "mark-as-transfer-description": "Dinero movido entre tus propias cuentas, ahorros o inversiones. Las transferencias quedan fuera del gasto, los ingresos y los presupuestos.",

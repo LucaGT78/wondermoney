@@ -91,18 +91,24 @@ const CategoriesTable: React.FC<CategoriesTableProps> = ({
   const columns: ColumnDef<CategoryWithUI, any>[] = [
     columnHelper.display({
       id: "expander",
-      header: (info) => (
-        <Button
-          variant="ghost"
-          onClick={() => info.table.getToggleAllRowsExpandedHandler()}
-        >
-          {info.table.getIsAllRowsExpanded() ? (
-            <ChevronDown className="size-4" />
-          ) : (
-            <ChevronRight className="size-4" />
-          )}
-        </Button>
-      ),
+      header: (info) => {
+        const allExpanded = info.table.getIsAllRowsExpanded();
+        return (
+          <Button
+            variant="ghost"
+            aria-label={t(
+              allExpanded ? "collapse-all-categories" : "expand-all-categories",
+            )}
+            onClick={() => info.table.toggleAllRowsExpanded()}
+          >
+            {allExpanded ? (
+              <ChevronDown className="size-4" aria-hidden />
+            ) : (
+              <ChevronRight className="size-4" aria-hidden />
+            )}
+          </Button>
+        );
+      },
       cell: (info) =>
         info.row.getCanExpand() ? (
           <div className={`pl-[${info.row.depth * 2}rem]`}>
