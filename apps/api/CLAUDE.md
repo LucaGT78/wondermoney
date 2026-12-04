@@ -251,9 +251,11 @@ Every integration is optional and fails closed: unconfigured, its feature report
   (default 60 s), `auth_error` → 500 (our credential; it should alert), or 502 when the status is
   403 (plan entitlement), `timeout` → 504, network/server/parse → 502, `client_error` → 400.
   The upstream message never reaches the client. Routes (`routes/v1/financial-markets.ts`) are
-  wrapped by the per-identity `marketData` limiter and an in-memory, per-process `apicache`
-  that stores only 2xx responses; watchlist routes are uncached. A failed call with no cached
-  entry fails loud; nothing serves stale data.
+  wrapped by the per-identity `marketData` limiter and an in-memory, per-process response cache
+  (`middleware/response-cache.ts`) that stores only 2xx responses; watchlist routes are
+  uncached. A failed call with no cached entry fails loud; nothing serves stale data. Every
+  cache there is capped in entries and bytes and keyed on the validated values the handler
+  reads (`keyFromSchema`), or on a fixed name when it reads none, never on the raw URL.
 - **AI** (`services/ai/ai-provider.ts`): per feature (assistant, CSV mapping, enrichment,
   monthly story, OCR, PDF statement import), Azure when `AZURE_OPENAI_*` (or `AZURE_AI_FOUNDRY_*` for enrichment) is
   complete, else Anthropic when `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` are set, else any

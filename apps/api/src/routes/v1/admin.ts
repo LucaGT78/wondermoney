@@ -1,5 +1,4 @@
 import { bossbench } from '@bossbench/express';
-import apicache from 'apicache';
 import express, { type NextFunction, type Request, type Response, type Router } from 'express';
 
 import { buildPgBossConfig } from '@app/jobs/pgboss.config';
@@ -8,6 +7,7 @@ import { triggerDemoDataRefresh } from '@controller/admin/demo-data';
 import { getAdminMarketDataSources } from '@controller/admin/market-data';
 import { listDedupSkippedAudit, listRemediationAudit } from '@controller/admin/transaction-audit';
 import { getTransactionEnrichmentAcceptanceRate } from '@controller/admin/transaction-enrichment';
+import { responseCaches } from '@middleware/response-cache';
 
 const router = express.Router();
 
@@ -39,12 +39,19 @@ router.use('/jobs', (req: Request, res: Response, next: NextFunction) => {
   bossbenchRouter(req, res, next);
 });
 
+// The in-process response caches (`middleware/response-cache.ts`): hit counts, and the keys
+// each one holds against its caps.
 router.get('/performance', (_req: Request, res: Response) => {
-  res.json(apicache.getPerformance());
+  res.json({
+    caches: responseCaches().map((cache) => {
+      const { entries, hits, misses, name } = cache.stats();
+      return { entries, hits, misses, name };
+    }),
+  });
 });
 
 router.get('/index', (_req: Request, res: Response) => {
-  res.json(apicache.getIndex());
+  res.json({ caches: responseCaches().map((cache) => cache.stats()) });
 });
 
 router.get('/operations', listAdminBackgroundOperations);
