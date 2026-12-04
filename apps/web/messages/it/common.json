@@ -2990,6 +2990,8 @@
   "counts-as-spending-parent-off": "La sua categoria principale non conta come spesa, quindi nemmeno questa.",
   "expand-all-categories": "Espandi tutte le categorie",
   "collapse-all-categories": "Comprimi tutte le categorie",
+  "expand-category": "Espandi {name}",
+  "collapse-category": "Comprimi {name}",
   "transferEdit": {
     "mark-as-transfer": "Segna come trasferimento",
     "mark-as-transfer-description": "Denaro spostato tra i tuoi conti, risparmi o investimenti. I trasferimenti sono esclusi da spese, entrate e budget.",

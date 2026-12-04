@@ -1,13 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  Pencil,
-  Trash,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil, Trash } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback } from "react";
 import { toast } from "sonner";
@@ -38,6 +32,15 @@ import {
 } from "../ui/tooltip";
 import { Text } from "../ui/Typography";
 import { CategoryWithUI } from "./types";
+
+// Right while a group is closed, down while it is open: the header button and
+// every row's button share this so the two can't point different ways.
+const ExpandChevron = ({ expanded }: { expanded: boolean }) =>
+  expanded ? (
+    <ChevronDown className="size-4" aria-hidden />
+  ) : (
+    <ChevronRight className="size-4" aria-hidden />
+  );
 
 interface CategoriesTableProps {
   categories: CategoryWithUI[];
@@ -73,6 +76,11 @@ const CategoriesTable: React.FC<CategoriesTableProps> = ({
     [editCategory, queryClient, t],
   );
 
+  const categoryName = (category: CategoryWithUI) =>
+    category.isSystemCategory
+      ? t(getCategoryTranslationKey(category.name))
+      : category.name;
+
   const onDeleteCategory = useCallback(
     (categoryKey: CategoryWithUI["categoryKey"]) => {
       useDeleteCategoryMutation.mutate(
@@ -101,36 +109,45 @@ const CategoriesTable: React.FC<CategoriesTableProps> = ({
             )}
             onClick={() => info.table.toggleAllRowsExpanded()}
           >
-            {allExpanded ? (
-              <ChevronDown className="size-4" aria-hidden />
-            ) : (
-              <ChevronRight className="size-4" aria-hidden />
-            )}
+            <ExpandChevron expanded={allExpanded} />
           </Button>
         );
       },
-      cell: (info) =>
-        info.row.getCanExpand() ? (
-          <div className={`pl-[${info.row.depth * 2}rem]`}>
-            {info.row.getIsExpanded() ? (
-              <ChevronDown className="size-4" />
-            ) : (
-              <ChevronUp className="size-4" />
-            )}
-          </div>
-        ) : null,
+      cell: (info) => {
+        if (!info.row.getCanExpand()) return null;
+        const expanded = info.row.getIsExpanded();
+        return (
+          <Button
+            variant="ghost"
+            aria-expanded={expanded}
+            aria-label={t(expanded ? "collapse-category" : "expand-category", {
+              name: categoryName(info.row.original),
+            })}
+            onClick={() => info.row.toggleExpanded()}
+          >
+            <ExpandChevron expanded={expanded} />
+          </Button>
+        );
+      },
     }),
     columnHelper.accessor("name", {
       header: t("name"),
       cell: (info) => (
-        <TableCellDefault
-          value={
-            info.row.original.isSystemCategory
-              ? t(getCategoryTranslationKey(info.getValue()))
-              : info.getValue()
+        // An inline style, not a `pl-[…]` class: Tailwind only generates
+        // classes it finds whole in the source, so one built at runtime has
+        // no CSS behind it.
+        <div
+          style={
+            info.row.depth > 0
+              ? { paddingLeft: `${info.row.depth * 2}rem` }
+              : undefined
           }
-          className={cn(info.row.depth === 0 && "font-bold")}
-        />
+        >
+          <TableCellDefault
+            value={categoryName(info.row.original)}
+            className={cn(info.row.depth === 0 && "font-bold")}
+          />
+        </div>
       ),
     }),
     columnHelper.accessor("bgColor", {
@@ -161,9 +178,7 @@ const CategoriesTable: React.FC<CategoriesTableProps> = ({
         const parent = info.row.getParentRow()?.original;
         // Under a parent that doesn't count, a subcategory never counts either.
         const lockedByParent = parent != null && !countsAsSpending(parent);
-        const name = info.row.original.isSystemCategory
-          ? t(getCategoryTranslationKey(info.row.original.name))
-          : info.row.original.name;
+        const name = categoryName(info.row.original);
         const control = (
           <Switch
             aria-label={`${t("counts-as-spending")}: ${name}`}
