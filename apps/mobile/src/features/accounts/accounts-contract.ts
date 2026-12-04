@@ -114,7 +114,8 @@ export const accountSummarySchema = accountSummaryObjectSchema.transform((accoun
 }))
 
 export const accountUpdateWriteSchema = z.object({
-  accountName: z.string().min(1).max(100).optional(),
+  /** Trimmed, as the API saves it; a name of only spaces is refused like an empty one. */
+  accountName: z.string().trim().min(1).max(100).optional(),
   isPrivate: z.boolean().optional(),
   /** Owner only: a joint account's spending counts as Shared. */
   isJoint: z.boolean().optional(),

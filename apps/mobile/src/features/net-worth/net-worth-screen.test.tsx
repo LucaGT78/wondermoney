@@ -118,6 +118,17 @@ describe('NetWorthScreen (Home)', () => {
     expect(view.getByLabelText(/^Car loan, €125\.00, EUR, Liability$/)).toBeOnTheScreen()
   })
 
+  it.each(['en', 'pt-PT', 'es'] as const)('names an account the server sends unnamed, in %s, and still shows the sheet', async (locale) => {
+    const { view } = await renderScreen({ state: { status: 'loaded', data: { ...data, rows: [
+      { type: 'accounts', id: 41, name: '', balance: 1500 },
+      { type: 'portfolios', id: 7, name: 'Brokerage', balance: 325, countedInAccountId: 41 },
+    ] } } }, {}, undefined, locale)
+    const unnamed = (await initMobileI18n(locale)).t('accounts.unnamed')
+    expect(unnamed.trim()).not.toBe('')
+    expect(view.getAllByText(unnamed).length).toBeGreaterThan(0)
+    expect(view.getByLabelText(new RegExp(`^${unnamed},`))).toBeOnTheScreen()
+  })
+
   it("says what share of a split account one member's figure counts, read-only", async () => {
     const { view } = await renderScreen({ state: { status: 'loaded', data: { ...data, rows: [
       { type: 'accounts', id: 41, name: 'House fund', balance: 600, sharePercent: 60 },

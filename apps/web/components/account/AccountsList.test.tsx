@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { afterEach, test, vi } from "vitest";
@@ -44,12 +45,19 @@ vi.mock("@/i18n/navigation", () => ({
   ),
   useRouter: () => ({ push: () => {} }),
 }));
-vi.mock("./AccountEditSheet", () => ({ default: () => null }));
+const editSheet = vi.hoisted(() => ({ accountName: undefined as string | undefined }));
+vi.mock("./AccountEditSheet", () => ({
+  default: ({ accountName }: { accountName: string }) => {
+    editSheet.accountName = accountName;
+    return null;
+  },
+}));
 vi.mock("./AccountDeleteModal", () => ({ default: () => null }));
 
 afterEach(() => {
   cleanup();
   household.members = [];
+  editSheet.accountName = undefined;
 });
 
 const account = (fields: Partial<Account>): Account => ({
@@ -198,6 +206,27 @@ test("reorder mode cannot move the first account up or the last one down", () =>
   );
 });
 
+
+test("an account with no name shows the Unknown label, and its edit form starts empty rather than with that label", async () => {
+  const user = userEvent.setup();
+  renderList([account({ accountName: null })]);
+  assert.ok(screen.getAllByText(commonMessages.unknown).length > 0);
+
+  await user.click(screen.getByRole("button", { name: "Open menu" }));
+  await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+
+  await waitFor(() => assert.equal(editSheet.accountName, ""));
+});
+
+test("an account's edit form starts from its own name", async () => {
+  const user = userEvent.setup();
+  renderList([account({ accountName: "Everyday" })]);
+
+  await user.click(screen.getByRole("button", { name: "Open menu" }));
+  await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+
+  await waitFor(() => assert.equal(editSheet.accountName, "Everyday"));
+});
 
 test("an account shared to view only has no edit, recalculate or delete menu, and says so", () => {
   renderList([

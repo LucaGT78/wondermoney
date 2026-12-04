@@ -181,6 +181,8 @@ describe('accounts contract', () => {
     expect(accountUpdateWriteSchema.safeParse({ isPrivate: true }).success).toBe(true)
     expect(accountUpdateWriteSchema.safeParse({}).success).toBe(true)
     expect(accountUpdateWriteSchema.safeParse({ accountName: '' }).success).toBe(false)
+    expect(accountUpdateWriteSchema.safeParse({ accountName: '   ' }).success).toBe(false)
+    expect(accountUpdateWriteSchema.parse({ accountName: '  Everyday  ' })).toEqual({ accountName: 'Everyday' })
     expect(accountUpdateWriteSchema.safeParse({ accountName: 'A'.repeat(101) }).success).toBe(false)
     expect(accountUpdateWriteSchema.safeParse({ isPrivate: 'yes' }).success).toBe(false)
     expect(accountUpdateWriteSchema.safeParse({ accountName: 'Everyday', unknownField: true }).success).toBe(false)

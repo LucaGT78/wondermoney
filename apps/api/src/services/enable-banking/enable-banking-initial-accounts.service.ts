@@ -5,6 +5,7 @@ import { AccountFinancialInstitution, AccountFinancialInstitutionProvider } from
 import { AccountType } from '@entity/AccountType';
 import { Currency } from '@entity/Currency';
 import { EnableBankingConnection } from '@entity/EnableBankingConnection';
+import { accountNameOrNull, bankAccountName } from '@utils/account-name';
 import { buildEnableBankingInstitutionRecordId } from '@utils/enable-banking-institution-id';
 import { InternalServerError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -135,7 +136,9 @@ export async function createInitialEnableBankingAccounts(
     const account = existingActive ?? em.create(Account, { accountId });
     account.accountId = accountId;
     account.accountOwnerAppuserKey = connection.appuserKey;
-    account.accountName ||= sessionAccount.name ?? connection.aspspName;
+    // A bank can send an empty name; the account is then named after the bank.
+    const sessionName = bankAccountName(sessionAccount.name, connection.aspspName);
+    if (sessionName && !accountNameOrNull(account.accountName)) account.accountName = sessionName;
     account.accountNumber ||= sessionAccount.account_id?.iban ?? undefined;
     account.currencyKey = currency;
     account.accountFinancialInstitutionKey = institution;

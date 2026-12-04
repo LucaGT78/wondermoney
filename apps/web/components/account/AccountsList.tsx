@@ -81,13 +81,17 @@ export default function AccountsList({
   const showMembers = useHouseholdMembers().members.length > 1;
 
   const [accountData, setAccountData] = useState<{
+    /** The name shown in the dialogs: the account's own, or the "Unknown" fallback. */
     name: string | null;
+    /** The account's own name, null when it has none: what the edit form starts from. */
+    accountName: string | null;
     key: number | null;
     isOwner: boolean;
     isJoint: boolean;
     creditCard: Account["creditCard"];
   }>({
     name: null,
+    accountName: null,
     key: null,
     isOwner: false,
     isJoint: false,
@@ -168,6 +172,7 @@ export default function AccountsList({
     (account: Account) => {
       setAccountData({
         name: account.accountName ?? t("unknown"),
+        accountName: account.accountName,
         key: account.accountKey,
         isOwner: account.myAccess === "owner",
         isJoint: account.isJoint === true,
@@ -182,6 +187,7 @@ export default function AccountsList({
     (account: Account) => {
       setAccountData({
         name: account.accountName ?? t("unknown"),
+        accountName: account.accountName,
         key: account.accountKey,
         isOwner: account.myAccess === "owner",
         isJoint: account.isJoint === true,
@@ -566,7 +572,7 @@ export default function AccountsList({
         <>
           <AccountEditSheet
             accountKey={accountData.key}
-            accountName={accountData.name}
+            accountName={accountData.accountName ?? ""}
             isOpen={editAccModalIsOpen}
             isOwner={accountData.isOwner}
             isJoint={accountData.isJoint}
@@ -576,6 +582,7 @@ export default function AccountsList({
                 setEditAccModalIsOpen(false);
                 setAccountData({
                   name: null,
+                  accountName: null,
                   key: null,
                   isOwner: false,
                   isJoint: false,
@@ -590,6 +597,7 @@ export default function AccountsList({
               setDeleteAccModalIsOpen(false);
               setAccountData({
                 name: null,
+                accountName: null,
                 key: null,
                 isOwner: false,
                 isJoint: false,

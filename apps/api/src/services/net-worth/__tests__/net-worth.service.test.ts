@@ -98,6 +98,33 @@ describe('NetWorthService portfolios', () => {
   });
 });
 
+describe('NetWorthService row names', () => {
+  it.each([
+    ['empty', ''],
+    ['whitespace-only', '   '],
+    ['missing', undefined],
+  ])('names an account stored with an %s name, so no row goes out without one', async (_label, accountName) => {
+    emMocks.populate.mockResolvedValue(undefined);
+    const account = { accountKey: 6, accountName, accountOwnerAppuserKey: { currencyKey: { code: 'EUR' } }, appuserCurrencyBalance: 120, createdAt: new Date('2026-01-01T00:00:00Z'), currencyKey: { code: 'EUR' } };
+    emMocks.find.mockImplementation((entity: { name?: string }) => Promise.resolve(entity.name === 'Account' ? [account] : []));
+
+    const result = await new NetWorthService().getNetWorth({ currencyKey: { code: 'EUR' } } as Appuser);
+
+    expect(result.rows).toEqual([expect.objectContaining({ balance: 120, id: 6, type: 'accounts' })]);
+    expect(result.rows[0]?.name.trim()).not.toBe('');
+  });
+
+  it('keeps the name an account has', async () => {
+    emMocks.populate.mockResolvedValue(undefined);
+    const account = { accountKey: 6, accountName: 'Everyday', accountOwnerAppuserKey: { currencyKey: { code: 'EUR' } }, appuserCurrencyBalance: 120, createdAt: new Date('2026-01-01T00:00:00Z'), currencyKey: { code: 'EUR' } };
+    emMocks.find.mockImplementation((entity: { name?: string }) => Promise.resolve(entity.name === 'Account' ? [account] : []));
+
+    const result = await new NetWorthService().getNetWorth({ currencyKey: { code: 'EUR' } } as Appuser);
+
+    expect(result.rows.map((row) => row.name)).toEqual(['Everyday']);
+  });
+});
+
 describe('NetWorthService history: today is the live net worth', () => {
   const now = new Date('2026-07-15T12:00:00Z');
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));

@@ -48,6 +48,16 @@ describe('net-worth contract', () => {
     expect(netWorthDtoSchema.parse({ ...fixture, suggestPortfolioLink: 'yes' }).suggestPortfolioLink).toBeUndefined()
   })
 
+  it('reads a row saved without a name as unnamed, rather than failing the whole summary', () => {
+    const rows = [
+      { type: 'accounts', id: 7, name: '', balance: 100 },
+      { type: 'accounts', id: 8, name: '   ', balance: 50 },
+      { type: 'accounts', id: 9, name: 'Savings', balance: 25 },
+    ]
+    const parsed = netWorthDtoSchema.parse({ ...fixture, rows })
+    expect(parsed.rows.map((row) => [row.id, row.name, row.balance])).toEqual([[7, '', 100], [8, '', 50], [9, 'Savings', 25]])
+  })
+
   it('keeps the account a portfolio row is already counted in', () => {
     const rows = [{ type: 'portfolios', id: 7, name: 'Shares', balance: 8000, countedInAccountId: 5 }]
     expect(netWorthDtoSchema.parse({ ...fixture, rows }).rows).toEqual(rows)
@@ -85,7 +95,6 @@ describe('net-worth contract', () => {
     ['non-finite total', { ...fixture, totalNetWorth: Number.POSITIVE_INFINITY }],
     ['missing account total', { ...fixture, assets: { portfolios: 1 } }],
     ['wrong liability', { ...fixture, liabilities: { loans: '2' } }],
-    ['empty row name', { ...fixture, rows: [{ type: 'accounts', name: '', balance: 1 }] }],
     ['oversized row name', { ...fixture, rows: [{ type: 'accounts', name: 'x'.repeat(256), balance: 1 }] }],
     ['non-finite row', { ...fixture, rows: [{ type: 'accounts', name: 'Cash', balance: NaN }] }],
     ['non-string row type', { ...fixture, rows: [{ type: 1, name: 'Cash', balance: 1 }] }],

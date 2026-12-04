@@ -40,6 +40,7 @@
   "invalid-mobilenumber": "Número de móvil no válido",
   "invalid-currency": "Moneda no válida",
   "portfolio-name-required": "El nombre de la cartera es obligatorio",
+  "account-name-required": "El nombre de la cuenta es obligatorio",
   "invalid-broker": "Bróker no válido",
   "invalid-isin": "ISIN no válido",
   "invalid-numshares": "Número de acciones no válido",

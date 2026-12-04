@@ -62,7 +62,8 @@ export interface TemplateBudget {
   year: number;
   accounts: {
     accountKey: number;
-    accountName: string;
+    /** Null when the account has no name. */
+    accountName: string | null;
   }[];
   categories: BudgetCategory[];
   incomes: BudgetIncome[];
