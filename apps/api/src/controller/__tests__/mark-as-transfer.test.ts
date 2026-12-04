@@ -11,6 +11,7 @@ import { addAccount, addCategory, addPartner, addTransaction, type Household, se
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { tenantHttp, useRequestContextEm } from '@app/__tests__/__helpers__/tenant-http';
 import type { Account } from '@entity/Account';
+import { AccountFinancialInstitution } from '@entity/AccountFinancialInstitution';
 import type { Appuser } from '@entity/Appuser';
 import { Goal } from '@entity/Goal';
 import { Portfolio } from '@entity/Portfolio';
@@ -153,6 +154,35 @@ describe('marking a transaction as a transfer', () => {
     expect((await patch(owner.appuser, payment.transactionKey, { transactionType: 'TRANSFER_OUT', transferDestination: { key: owner.account.accountKey, type: 'account' } })).status).toBe(400);
     // A refused request changes nothing.
     expect((await stored(payment.transactionKey)).transactionTypeKey?.name).toBe('PAYMENT');
+  });
+
+  it('names a transfer to an account stored with a blank name after its bank, on the edit and in the list', async () => {
+    const { owner, types } = await households();
+    const em = db.em();
+    const bank = em.create(AccountFinancialInstitution, { displayName: 'Example Bank', id: 'example-bank', name: 'Example Bank' }, { partial: true });
+    const unnamed = await addAccount(em, owner, { name: '  ' });
+    unnamed.accountFinancialInstitutionKey = bank;
+    await em.flush();
+    const payment = await synced(owner, { amount: -300 }, types);
+    const expected = { key: unnamed.accountKey, name: 'Example Bank', type: 'account' };
+
+    const marked = await patch(owner.appuser, payment.transactionKey, { transactionType: 'TRANSFER_OUT', transferDestination: { key: unnamed.accountKey, type: 'account' } });
+    expect(marked.status).toBe(200);
+    expect(marked.body.transaction.transferDestination).toEqual(expected);
+    // An edit that leaves the destination alone reads it back from the row.
+    expect((await patch(owner.appuser, payment.transactionKey, { transactionType: 'TRANSFER_OUT' })).body.transaction.transferDestination).toEqual(expected);
+    const listed = await http.as(owner.appuser).get('/v1/account/transaction');
+    expect((listed.body.transactions as { transactionKey: number; transferDestination: unknown }[]).find((row) => row.transactionKey === payment.transactionKey)?.transferDestination).toEqual(expected);
+  });
+
+  it('sends a transfer to an account with a blank name and no bank with an empty name, for the clients to label', async () => {
+    const { owner, types } = await households();
+    const unnamed = await addAccount(db.em(), owner, { name: '' });
+    const payment = await synced(owner, { amount: -300 }, types);
+
+    const marked = await patch(owner.appuser, payment.transactionKey, { transactionType: 'TRANSFER_OUT', transferDestination: { key: unnamed.accountKey, type: 'account' } });
+
+    expect(marked.body.transaction.transferDestination).toEqual({ key: unnamed.accountKey, name: '', type: 'account' });
   });
 
   it('cannot re-type another household\'s transaction', async () => {

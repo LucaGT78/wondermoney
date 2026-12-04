@@ -13,7 +13,8 @@ import { transactionDateRangeParams } from "../date-range";
 export interface AccountMetrics {
   type: "inflow" | "outflow";
   accountKey: number;
-  accountName: string;
+  /** Null when the account is stored with a blank name. */
+  accountName: string | null;
   currencyCode: SupportedCurrencyCodes;
   transactionType: string;
   inflowCurrentPeriod: number;

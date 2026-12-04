@@ -162,6 +162,7 @@ import {
   cryptoWalletSchema,
   manualAssetSchema,
   marketSchemas,
+  accountMetricsSchema,
   metricsSchema,
   netWorthHistoryPointSchema,
   netWorthSchema,
@@ -331,7 +332,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
     tag: 'Accounts',
     summary: 'Get one account’s balance metrics',
     request: getAccountMetricsRequestSchema,
-    response: metricsSchema,
+    response: accountMetricsSchema,
   },
   'GET /v1/account/:accountId/recent-transactions': {
     tag: 'Accounts',
@@ -389,7 +390,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
     tag: 'Accounts',
     summary: 'Get household balance metrics',
     request: getAccountsMetricsRequestSchema,
-    response: metricsSchema,
+    response: accountMetricsSchema,
   },
   'GET /v1/account/transaction': {
     tag: 'Transactions',

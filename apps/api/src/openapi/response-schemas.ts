@@ -343,7 +343,7 @@ const transactionAttributionSchema = z
   .openapi('TransactionAttribution');
 
 const transferDestinationSchema = z
-  .object({ key: id, name: z.string(), type: z.enum(['account', 'portfolio', 'goal']) })
+  .object({ key: id, name: z.string().openapi({ description: 'The destination\u2019s name. An account stored with a blank name is named after its bank when it has one, and is otherwise an empty string.' }), type: z.enum(['account', 'portfolio', 'goal']) })
   .nullable()
   .openapi('TransferDestination', { description: 'Where an outgoing transfer went, when the person said so; null otherwise.' });
 
@@ -527,6 +527,30 @@ export const attachmentSchema = open('Attachment', {
   sizeBytes: z.number().int(),
   transactionAttachmentKey: id,
   url: z.string().openapi({ description: 'A short-lived link to view the file.' }),
+});
+
+/** One account's money in and out over the current period and the period of the same length before it. */
+const accountMetricSchema = open('AccountMetric', {
+  accountKey: id,
+  accountName: nullableString.openapi({ description: 'Null when the account is stored with a blank name.' }),
+  currencyCode: z.string(),
+  inflowCurrentPeriod: z.number(),
+  inflowDelta: z.number(),
+  inflowDeltaPercentage: z.number(),
+  inflowPastPeriod: z.number(),
+  outflowCurrentPeriod: z.number(),
+  outflowDelta: z.number(),
+  outflowDeltaPercentage: z.number(),
+  outflowPastPeriod: z.number(),
+  transactionCountCurrentPeriod: z.number().int(),
+  transactionCountDelta: z.number().int(),
+  transactionCountDeltaPercentage: z.number(),
+  transactionCountPastPeriod: z.number().int(),
+  type: z.enum(['inflow', 'outflow']),
+});
+
+export const accountMetricsSchema = open('AccountMetrics', {
+  metrics: z.array(accountMetricSchema),
 });
 
 export const metricsSchema = open('Metrics', {

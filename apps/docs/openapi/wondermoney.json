@@ -328,6 +328,101 @@
         ],
         "additionalProperties": {}
       },
+      "AccountMetric": {
+        "type": "object",
+        "properties": {
+          "accountKey": {
+            "type": "integer"
+          },
+          "accountName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null when the account is stored with a blank name."
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "inflowCurrentPeriod": {
+            "type": "number"
+          },
+          "inflowDelta": {
+            "type": "number"
+          },
+          "inflowDeltaPercentage": {
+            "type": "number"
+          },
+          "inflowPastPeriod": {
+            "type": "number"
+          },
+          "outflowCurrentPeriod": {
+            "type": "number"
+          },
+          "outflowDelta": {
+            "type": "number"
+          },
+          "outflowDeltaPercentage": {
+            "type": "number"
+          },
+          "outflowPastPeriod": {
+            "type": "number"
+          },
+          "transactionCountCurrentPeriod": {
+            "type": "integer"
+          },
+          "transactionCountDelta": {
+            "type": "integer"
+          },
+          "transactionCountDeltaPercentage": {
+            "type": "number"
+          },
+          "transactionCountPastPeriod": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "inflow",
+              "outflow"
+            ]
+          }
+        },
+        "required": [
+          "accountKey",
+          "accountName",
+          "currencyCode",
+          "inflowCurrentPeriod",
+          "inflowDelta",
+          "inflowDeltaPercentage",
+          "inflowPastPeriod",
+          "outflowCurrentPeriod",
+          "outflowDelta",
+          "outflowDeltaPercentage",
+          "outflowPastPeriod",
+          "transactionCountCurrentPeriod",
+          "transactionCountDelta",
+          "transactionCountDeltaPercentage",
+          "transactionCountPastPeriod",
+          "type"
+        ],
+        "additionalProperties": {}
+      },
+      "AccountMetrics": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountMetric"
+            }
+          }
+        },
+        "required": [
+          "metrics"
+        ],
+        "additionalProperties": {}
+      },
       "AccountOwnership": {
         "type": "object",
         "properties": {
@@ -7888,7 +7983,8 @@
             "type": "integer"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "The destination’s name. An account stored with a blank name is named after its bank when it has one, and is otherwise an empty string."
           },
           "type": {
             "type": "string",
@@ -8753,7 +8849,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Metrics"
+                  "$ref": "#/components/schemas/AccountMetrics"
                 }
               }
             }
@@ -11497,7 +11593,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Metrics"
+                  "$ref": "#/components/schemas/AccountMetrics"
                 }
               }
             }

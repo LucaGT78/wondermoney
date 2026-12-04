@@ -8,6 +8,7 @@ import { visibleAccountSql } from '@service/account/account-visibility-sql';
 import { transactionDateRangeExpression } from '@service/transaction/transaction-date-range';
 import { notExpiredTransactionSql } from '@service/transaction/transaction-status';
 import { buildEffectiveAmountSql } from '@utils/account-amounts';
+import { accountNameOrNull } from '@utils/account-name';
 import {
   getAccountMetricsRequestSchema,
   getAccountsMetricsRequestSchema,
@@ -18,7 +19,8 @@ import { DI } from '../../app.js';
 
 interface AccountMetrics {
   accountKey: number;
-  accountName: string;
+  /** Null when the account is stored with a blank name; the clients show their own label. */
+  accountName: null | string;
   currencyCode: string;
   inflowCurrentPeriod: number;
   inflowDelta: number;
@@ -115,7 +117,7 @@ export async function getAccountMetrics(req: Request, res: Response) {
     ])
     .execute()) as AccountMetrics[];
 
-  return res.json({ metrics });
+  return res.json({ metrics: withAccountNamesOrNull(metrics) });
 }
 
 export async function getAccountsMetrics(req: Request, res: Response) {
@@ -195,5 +197,10 @@ export async function getAccountsMetrics(req: Request, res: Response) {
     ])
     .execute()) as AccountMetrics[];
 
-  return res.json({ metrics });
+  return res.json({ metrics: withAccountNamesOrNull(metrics) });
+}
+
+/** The rows with a blank stored account name sent as null, as the other account reads send it. */
+function withAccountNamesOrNull(metrics: AccountMetrics[]): AccountMetrics[] {
+  return metrics.map((row) => ({ ...row, accountName: accountNameOrNull(row.accountName) }));
 }
