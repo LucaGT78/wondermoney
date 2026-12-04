@@ -28,8 +28,11 @@ const PRE_CATALOGUE_WITHOUT_QUESTION = new Set(['feedback_submitted']);
  */
 const NAMED_BEFORE_THE_RULE = new Set(['signup', 'login', 'user_active']);
 
-/** The only properties that may take a `code` (a value from a list kept outside this package). */
-const CODE_PROPERTIES = new Set(['landing_source']);
+/**
+ * The only properties that may take a `code` (a value from a list kept outside this package): the
+ * website's page ids, and Enable Banking's error codes.
+ */
+const CODE_PROPERTIES = new Set(['landing_source', 'provider_code']);
 
 const SNAKE_CASE = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u;
 /** Values are codes too, but keep the spelling of the systems they come from (`EN`, `generic-csv`). */

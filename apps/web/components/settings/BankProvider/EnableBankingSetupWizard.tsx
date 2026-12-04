@@ -16,6 +16,15 @@ import { type ClipboardEvent, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/Alert";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { DrawerDialog } from "@/components/ui/dialog-responsive";
 import { Input } from "@/components/ui/input";
@@ -41,8 +50,10 @@ import {
   ENABLE_BANKING_SETUP_STEP as STEP,
   ENABLE_BANKING_SETUP_STEPS,
   type EnableBankingSetupStep,
+  extractApplicationId,
   forgetRememberedStep,
   isTotpError,
+  landingStepForError,
   readRememberedStep,
   rememberStep,
   resolveResumeStep,
@@ -139,12 +150,19 @@ export default function EnableBankingSetupWizard({
   const [totpAsked, setTotpAsked] = useState(false);
   const [certificateError, setCertificateError] = useState<string | null>(null);
   const [activateError, setActivateError] = useState<{
+    /**
+     * An unknown application, or a refusal: each shown with the checks that usually fix it,
+     * the unknown one on the application-ID step, the refusal on the activate step.
+     */
+    kind: "notFound" | "refused" | null;
     message: string;
     revisit: EnableBankingSetupStep | null;
     signInAgain: boolean;
   } | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
+  // Replacing a waiting certificate is confirmed first: the one already uploaded stops working.
+  const [replaceOpen, setReplaceOpen] = useState(false);
 
   const credentialKnown = credentialQuery.isSuccess || credentialQuery.isError;
   const step: EnableBankingSetupStep | null =
@@ -162,6 +180,12 @@ export default function EnableBankingSetupWizard({
       new Date(pendingExpiresAt).getTime()
       ? certificate
       : null;
+  // The waiting key's certificate: the one made here, or the one the server keeps for it, so a
+  // reload or another visit downloads the same certificate again rather than making a new one.
+  const certificatePem =
+    liveCertificate?.certificatePem ??
+    credentialQuery.data?.pending?.certificatePem ??
+    null;
   const showTotp = twoFactorEnabled || totpAsked;
   // A step behind the "sign in again" notice is not shown yet.
   const needsSignIn = Boolean(step && step !== STEP.done && !sessionFresh);
@@ -227,6 +251,7 @@ export default function EnableBankingSetupWizard({
     createCertificate.mutate(takeTotpInput(), {
       onSuccess: (created) => {
         setCertificate(created);
+        setReplaceOpen(false);
         rememberStep(userId, STEP.createApplication);
       },
       onError: (err) => {
@@ -238,11 +263,22 @@ export default function EnableBankingSetupWizard({
   };
 
   const onActivate = (value = applicationId) => {
-    const trimmed = value.trim();
-    if (!trimmed || activate.isPending) return;
+    if (!value.trim() || activate.isPending) return;
+    const extracted = extractApplicationId(value);
+    // Nothing that looks like an ID: said here, without asking the server.
+    if (!extracted) {
+      setActivateError({
+        kind: null,
+        message: t("applicationId.invalid"),
+        revisit: null,
+        signInAgain: false,
+      });
+      return;
+    }
+    setApplicationId(extracted);
     setActivateError(null);
     activate.mutate(
-      { applicationId: trimmed, ...takeTotpInput() },
+      { applicationId: extracted, ...takeTotpInput() },
       {
         onSuccess: () => {
           setApplicationId("");
@@ -258,7 +294,19 @@ export default function EnableBankingSetupWizard({
           ) {
             setCertificate(null);
           }
+          // A refusal is explained where it is fixed. The ID stays in its field for the retry.
+          const landing = landingStepForError(err);
+          if (landing) {
+            setChosenStep(landing);
+            rememberStep(userId, landing);
+          }
           setActivateError({
+            kind:
+              code === API_ERROR_CODE.ENABLE_BANKING_APPLICATION_NOT_FOUND
+                ? "notFound"
+                : code === API_ERROR_CODE.ENABLE_BANKING_CREDENTIAL_REFUSED
+                  ? "refused"
+                  : null,
             message: tGenerated(enableBankingErrorKey(err)),
             revisit: revisitStepForError(err),
             signInAgain: code === "session_not_fresh",
@@ -269,13 +317,20 @@ export default function EnableBankingSetupWizard({
   };
 
   // A pasted ID is checked straight away; typed, it waits for Activate or Enter. With the
-  // authenticator code still to enter, the paste only fills the field.
+  // authenticator code still to enter, the paste only fills the field. The ID is taken out of
+  // the text pasted with it; a paste without one is said to be no ID, and sends nothing.
   const onPasteApplicationId = (event: ClipboardEvent<HTMLInputElement>) => {
     const pasted = event.clipboardData.getData("text").trim();
     if (!pasted) return;
     event.preventDefault();
-    setApplicationId(pasted);
-    if (!showTotp || totpCode.trim()) onActivate(pasted);
+    const extracted = extractApplicationId(pasted);
+    setApplicationId(extracted ?? pasted);
+    if (!extracted) {
+      onActivate(pasted);
+      return;
+    }
+    setActivateError(null);
+    if (!showTotp || totpCode.trim()) onActivate(extracted);
   };
 
   const chooseBank = () => {
@@ -356,6 +411,36 @@ export default function EnableBankingSetupWizard({
     </a>
   );
 
+  const certificateButtons = (pem: string, again: boolean) => (
+    <div className="flex flex-wrap gap-2">
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={() => downloadCertificate(pem)}
+      >
+        <Download className="size-4" aria-hidden />
+        {again ? tGenerated("downloadAgain") : tGenerated("download")}
+      </Button>
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={() => void copy("certificate", pem)}
+      >
+        {copyIcon("certificate")}
+        {tGenerated("copyCertificate")}
+      </Button>
+    </div>
+  );
+
+  /** A list of checks or causes under an explanation, as the two activation errors give them. */
+  const checkList = (items: React.ReactNode[]) => (
+    <ul className="text-foreground flex list-disc flex-col gap-1 pl-5 text-sm">
+      {items.map((item, index) => (
+        <li key={index}>{item}</li>
+      ))}
+    </ul>
+  );
+
   const stepIndex = step ? stepNumber(step) : 0;
   const backTo =
     step && step !== STEP.signIn && step !== STEP.done
@@ -407,6 +492,7 @@ export default function EnableBankingSetupWizard({
   } else if (step === STEP.signIn) {
     body = (
       <div className="flex flex-col gap-4">
+        <Text className="text-sm">{t("signIn.why")}</Text>
         <Text variant="mutedText" className="text-sm">
           {t("signIn.body")}
         </Text>
@@ -475,40 +561,29 @@ export default function EnableBankingSetupWizard({
           <Text variant="mutedText" className="text-sm">
             {t("create.certificateHint")}
           </Text>
-          {liveCertificate ? (
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() =>
-                  downloadCertificate(liveCertificate.certificatePem)
-                }
-              >
-                <Download className="size-4" aria-hidden />
-                {tGenerated("download")}
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() =>
-                  void copy("certificate", liveCertificate.certificatePem)
-                }
-              >
-                {copyIcon("certificate")}
-                {tGenerated("copyCertificate")}
-              </Button>
-            </div>
-          ) : (
+          {certificatePem ? (
             <>
-              {pendingExpiresAt ? (
+              {certificateButtons(certificatePem, !liveCertificate)}
+              {!liveCertificate && pendingExpiresAt ? (
                 <Text variant="mutedText" className="text-sm">
-                  {t("create.waiting", {
+                  {t("create.waitingSame", {
                     date: format.dateTime(new Date(pendingExpiresAt), {
                       dateStyle: "medium",
                     }),
                   })}
                 </Text>
               ) : null}
+            </>
+          ) : pendingExpiresAt ? (
+            <Text variant="mutedText" className="text-sm">
+              {t("create.waiting", {
+                date: format.dateTime(new Date(pendingExpiresAt), {
+                  dateStyle: "medium",
+                }),
+              })}
+            </Text>
+          ) : (
+            <>
               {totpField}
               <Button
                 type="button"
@@ -518,13 +593,24 @@ export default function EnableBankingSetupWizard({
                 disabled={createCertificate.isPending}
                 onClick={onCreateCertificate}
               >
-                {pendingExpiresAt
-                  ? tGenerated("recreate")
-                  : tGenerated("create")}
+                {tGenerated("create")}
               </Button>
             </>
           )}
-          {certificateError ? (
+          {pendingExpiresAt ? (
+            <Button
+              type="button"
+              variant="link"
+              className="h-auto self-start p-0"
+              onClick={() => {
+                setCertificateError(null);
+                setReplaceOpen(true);
+              }}
+            >
+              {tGenerated("recreate")}
+            </Button>
+          ) : null}
+          {certificateError && !replaceOpen ? (
             <Alert variant="destructive" className="text-sm">
               {certificateError}
             </Alert>
@@ -581,6 +667,19 @@ export default function EnableBankingSetupWizard({
             </div>
           </li>
         </ul>
+        {activateError?.kind === "refused" ? (
+          <Alert variant="destructive" className="text-sm">
+            <div className="flex flex-col gap-2">
+              <p className="font-medium">{t("activate.refused.title")}</p>
+              {checkList([
+                t("activate.refused.unfinished"),
+                t("activate.refused.requested"),
+                t("activate.refused.linking"),
+              ])}
+              <p>{t("activate.refused.then")}</p>
+            </div>
+          </Alert>
+        ) : null}
         {guideLink}
       </div>
     );
@@ -636,8 +735,26 @@ export default function EnableBankingSetupWizard({
               role="alert"
               className="text-destructive-text text-sm"
             >
-              {activateError.message}
+              {activateError.kind === "notFound"
+                ? t("applicationId.notFound.title")
+                : activateError.message}
             </p>
+            {activateError.kind === "notFound" ? (
+              <>
+                {checkList([
+                  t("applicationId.notFound.id"),
+                  // "Download it again below" only when there is a certificate to download.
+                  certificatePem
+                    ? `${t("applicationId.notFound.certificate")} ${t("applicationId.notFound.certificateAgain")}`
+                    : t("applicationId.notFound.certificate"),
+                  t("applicationId.notFound.production"),
+                  t("applicationId.notFound.clock"),
+                ])}
+                {certificatePem
+                  ? certificateButtons(certificatePem, true)
+                  : null}
+              </>
+            ) : null}
             {activateError.signInAgain ? (
               <Button
                 type="button"
@@ -717,6 +834,49 @@ export default function EnableBankingSetupWizard({
       >
         {body}
       </DrawerDialog>
+      <AlertDialog
+        open={replaceOpen}
+        onOpenChange={(next) => {
+          if (createCertificate.isPending) return;
+          setReplaceOpen(next);
+          if (!next) setCertificateError(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("create.replace.title")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("create.replace.body")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {showTotp ? (
+            <AuthenticatorCodeField
+              id={`${id}-replace-totp`}
+              value={totpCode}
+              onChange={setTotpCode}
+            />
+          ) : null}
+          {certificateError ? (
+            <Alert variant="destructive" className="text-sm">
+              {certificateError}
+            </Alert>
+          ) : null}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={createCertificate.isPending}>
+              {t("create.replace.cancel")}
+            </AlertDialogCancel>
+            <Button
+              type="button"
+              variant="destructive"
+              loading={createCertificate.isPending}
+              disabled={createCertificate.isPending}
+              onClick={onCreateCertificate}
+            >
+              {t("create.replace.confirm")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <EnableBankingKeySetupDialog
         open={pasteOpen}
         onOpenChange={setPasteOpen}

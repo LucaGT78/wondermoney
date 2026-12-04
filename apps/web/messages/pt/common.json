@@ -2732,6 +2732,7 @@
       "create": "Criar certificado",
       "recreate": "Criar um novo certificado",
       "download": "Transferir certificado",
+      "downloadAgain": "Transferir o certificado novamente",
       "copyCertificate": "Copiar certificado",
       "fieldName": "Nome da aplicação",
       "fieldDescription": "Descrição",
@@ -2745,7 +2746,7 @@
       "copied": "Copiado.",
       "copyFailed": "Não foi possível copiar. Seleciona o texto e copia-o.",
       "errorApplicationNotFound": "A Enable Banking não reconhece este ID de aplicação com esta chave. Verifica o ID, se a aplicação foi registada com este certificado e se o relógio deste servidor está certo.",
-      "errorRefused": "A Enable Banking recusou esta chave. Tenta novamente mais tarde ou regista a aplicação de novo.",
+      "errorRefused": "A Enable Banking recusou esta chave. Confirma que a aplicação está ativada com \"Activate by linking accounts\" e tenta novamente.",
       "errorSandbox": "Esta é uma aplicação Sandbox, que não chega a nenhum banco real. Regista uma nova aplicação com o ambiente Production.",
       "errorNotActivated": "Esta aplicação ainda não está ativada. No Control Panel, escolhe \"Activate by linking accounts\", liga uma das tuas contas bancárias e tenta novamente.",
       "errorPendingMissing": "Este certificado expirou ou foi substituído. Cria um novo certificado e regista-o novamente.",
@@ -2762,7 +2763,8 @@
       "next": "Seguinte",
       "signIn": {
         "title": "Iniciar sessão na Enable Banking",
-        "body": "A Enable Banking é gratuita. Introduz o teu email na página de início de sessão e abre a ligação que recebes por email. Não há palavra-passe.",
+        "why": "Os bancos só partilham dados com aplicações registadas. A Enable Banking regista a tua gratuitamente, para uso pessoal.",
+        "body": "Introduz o teu email na página de início de sessão e abre a ligação que recebes por email. Não há palavra-passe.",
         "open": "Abrir a Enable Banking"
       },
       "create": {
@@ -2773,8 +2775,15 @@
         "urlsRequired": "Em Production, os dois URLs são obrigatórios, embora o formulário não o indique.",
         "certificate": "Certificado público",
         "certificateHint": "Escolhe \"Generate outside the browser and import public certificate\" e cola este certificado.",
-        "waiting": "Há um certificado à espera até {date}. Se ainda não o registaste, cria um novo.",
-        "haveKey": "Já tenho uma chave"
+        "waiting": "Há um certificado à espera até {date}, mas este servidor não o consegue mostrar novamente. Se não o registaste na Enable Banking, cria um novo.",
+        "waitingSame": "Este certificado espera pelo ID da aplicação até {date}. Se já o registaste na Enable Banking, continua.",
+        "haveKey": "Já tenho uma chave",
+        "replace": {
+          "title": "Criar um novo certificado?",
+          "body": "O certificado que já registaste na Enable Banking deixa de funcionar. Vais ter de registar também o novo na tua aplicação lá.",
+          "confirm": "Criar um novo certificado",
+          "cancel": "Cancelar"
+        }
       },
       "activate": {
         "title": "Ativar a aplicação",
@@ -2782,12 +2791,28 @@
         "link": "Activate by linking accounts",
         "linkHint": "Escolhe este e liga uma das tuas contas bancárias.",
         "request": "Request activation",
-        "requestHint": "Ignora este: é para empresas e exige a verificação da empresa."
+        "requestHint": "Ignora este: é para empresas e exige a verificação da empresa.",
+        "refused": {
+          "title": "A Enable Banking recusou esta aplicação. Normalmente, isto significa que:",
+          "unfinished": "A ativação ainda não terminou.",
+          "requested": "Foi escolhido \"Request activation\" em vez de \"Activate by linking accounts\".",
+          "linking": "A ligação da tua conta bancária ainda está em curso no banco.",
+          "then": "Quando a aplicação estiver ativa na Enable Banking, continua e cola o ID novamente."
+        }
       },
       "applicationId": {
         "title": "Colar o ID da aplicação",
         "label": "ID da aplicação",
         "hint": "Aparece no topo da página da aplicação.",
+        "invalid": "Isto não parece um ID de aplicação. Copia-o da página da aplicação na Enable Banking.",
+        "notFound": {
+          "title": "A Enable Banking não reconhece este ID de aplicação com este certificado. Verifica se:",
+          "id": "O ID foi copiado da aplicação certa.",
+          "certificate": "O certificado registado nessa aplicação é o desta configuração.",
+          "certificateAgain": "Podes transferi-lo novamente abaixo.",
+          "production": "É a aplicação de Production que ativaste ao ligar contas.",
+          "clock": "O relógio deste servidor está certo."
+        },
         "checking": "A verificar com a Enable Banking…",
         "revisit": "Ir para o passo {step}: {title}"
       },

@@ -1,4 +1,4 @@
-import { certificatePemSchema, enableBankingCertificateSchema } from '../enable-banking-credential-contract'
+import { certificatePemSchema, enableBankingCertificateSchema, enableBankingCredentialSchema } from '../enable-banking-credential-contract'
 
 const CERTIFICATE = '-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIUfixture+/=\nAbCd\n-----END CERTIFICATE-----\n'
 // Built at runtime, so the secret scanners don't read a fixture as a real key.
@@ -21,5 +21,24 @@ describe('Enable Banking certificate response', () => {
     ['an empty string', ''],
   ])('refuses %s', (_label, value) => {
     expect(certificatePemSchema.safeParse(value).success).toBe(false)
+  })
+})
+
+describe('Enable Banking credential status', () => {
+  const pending = (extra: Record<string, unknown>) => enableBankingCredentialSchema.parse({ applicationId: null, status: 'pending', pending: { expiresAt: '2026-12-03T10:00:00.000Z', ...extra } })
+
+  it("reads the waiting key's certificate, to copy or share again", () => {
+    expect(pending({ certificatePem: CERTIFICATE })?.pending?.certificatePem).toBe(CERTIFICATE)
+  })
+
+  it('reads a waiting key without a certificate as one, from a server that keeps none', () => {
+    expect(pending({})?.pending).toEqual({ expiresAt: '2026-12-03T10:00:00.000Z' })
+    expect(pending({ certificatePem: null })?.pending?.certificatePem).toBeNull()
+  })
+
+  it('never hands on a private key in place of the certificate, and keeps the waiting key', () => {
+    const parsed = pending({ certificatePem: `${CERTIFICATE}${PRIVATE_KEY}` })
+    expect(parsed?.pending?.certificatePem).toBeNull()
+    expect(parsed?.pending?.expiresAt).toBe('2026-12-03T10:00:00.000Z')
   })
 })

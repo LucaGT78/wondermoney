@@ -21,6 +21,7 @@ import {
   initialEnableBankingSetupStep,
   type EnableBankingSetupScreenStepId,
   pendingCertificateExpiry,
+  pendingCertificatePem,
   sessionTooOldForSetup,
 } from './enable-banking-setup-view-model'
 import {
@@ -71,7 +72,10 @@ export function EnableBankingSetupRoute({ sharedUnavailable, returnHref, onBack,
   // The resume point and the gate are read once both are known; the screen keeps its own step after.
   if (credential.isLoading || session.isLoading || householdQuery.isLoading) return null
 
-  const certificatePem = createCertificate.data?.certificatePem ?? null
+  // The certificate made in this visit, else the waiting key's as the server keeps it: coming back
+  // later copies or shares the same certificate again instead of making a new one.
+  const madeHere = createCertificate.data?.certificatePem ?? null
+  const certificatePem = madeHere ?? pendingCertificatePem(credential.data ?? undefined)
 
   // A household that can't be read gets the read-only notice, not steps the API may refuse.
   const gate: EnableBankingSetupGate = householdQuery.isError || !canAddBankKey(household.viewerRole)
@@ -99,7 +103,8 @@ export function EnableBankingSetupRoute({ sharedUnavailable, returnHref, onBack,
       valuesStatus={setup.status}
       onRetryValues={setup.retry}
       certificatePem={certificatePem}
-      pendingExpiresAt={certificatePem ? null : pendingCertificateExpiry(credential.data ?? undefined)}
+      certificateMadeHere={madeHere !== null}
+      pendingExpiresAt={madeHere ? null : pendingCertificateExpiry(credential.data ?? undefined)}
       creatingCertificate={createCertificate.isPending}
       activating={activate.isPending}
       failure={failure}

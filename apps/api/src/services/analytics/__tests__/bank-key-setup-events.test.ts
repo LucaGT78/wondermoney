@@ -3,7 +3,7 @@ import { createHash, createHmac } from 'node:crypto';
 import { ANALYTICS_EVENTS } from '@wondermoney/shared';
 import { describe, expect, it } from 'vitest';
 
-import { bankKeyActivationFailureReason, bankKeyEventId } from '@service/analytics/bank-key-setup-events';
+import { bankKeyActivationFailureReason, bankKeyActivationProviderCode, bankKeyEventId } from '@service/analytics/bank-key-setup-events';
 import {
   EnableBankingApplicationNotActivatedError,
   EnableBankingApplicationNotFoundError,
@@ -35,6 +35,33 @@ describe('bankKeyActivationFailureReason', () => {
     const listed: readonly string[] = ANALYTICS_EVENTS.bank_key_activation_failed.properties.reason.values;
     for (const error of [new EnableBankingApplicationNotFoundError(), new TooManyRequestsError(), new Error('x'), null]) {
       expect(listed).toContain(bankKeyActivationFailureReason(error));
+    }
+  });
+});
+
+describe('bankKeyActivationProviderCode', () => {
+  /** An error as the Enable Banking client throws it, with what Enable Banking answered. */
+  const answered = (info: Record<string, unknown>) => Object.assign(new Error('refused'), { enableBankingError: info });
+
+  it.each([
+    ["Enable Banking's own error code", answered({ code: 'NO_ACCOUNTS_ADDED', message: 'No accounts were added', status: 403 }), 'NO_ACCOUNTS_ADDED'],
+    ['the HTTP status when it sent no code', answered({ status: 422 }), '422'],
+    ['the HTTP status when its code is not a code', answered({ code: 'not a code', status: 400 }), '400'],
+    ['nothing when Enable Banking answered nothing', new TooManyRequestsError('slow down'), undefined],
+    ['nothing for a status that is not one', answered({ status: 99_999 }), undefined],
+    ['nothing for something that is not an error', 'refused', undefined],
+  ] as const)('reads %s', (_case, error, providerCode) => {
+    expect(bankKeyActivationProviderCode(error)).toBe(providerCode);
+  });
+
+  it("never answers Enable Banking's message", () => {
+    expect(bankKeyActivationProviderCode(answered({ message: 'Application 3fa85f64 not found', status: undefined }))).toBeUndefined();
+  });
+
+  it('only ever answers a code the catalogue accepts', () => {
+    const { pattern } = ANALYTICS_EVENTS.bank_key_activation_failed.properties.provider_code;
+    for (const error of [answered({ code: 'UNAUTHORIZED_ACCESS', status: 401 }), answered({ status: 400 }), answered({ code: 'X'.repeat(64), status: 400 })]) {
+      expect(bankKeyActivationProviderCode(error)).toMatch(pattern);
     }
   });
 });

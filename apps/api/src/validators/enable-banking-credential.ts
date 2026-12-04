@@ -30,10 +30,15 @@ export const saveEnableBankingCredentialRequestSchema = z.object({
   }),
 });
 
+/** Enable Banking's application IDs are UUIDs; its Control Panel shows one beside a label. */
+const UUID_IN_TEXT = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
 export const activateEnableBankingCredentialRequestSchema = z.object({
   body: z.object({
-    // The UUID Enable Banking assigned the uploaded certificate. Its shape is checked with the
-    // signed test call, so a mistyped one gets the same answer as an unknown one.
-    applicationId: z.string().trim().min(1).max(255),
+    // The UUID Enable Banking assigned the uploaded certificate. A paste may bring the text around
+    // it, or break it with a line break, so the first UUID in the value without its whitespace is
+    // the ID. Without one the value goes on as entered, and the signed test call refuses it before
+    // asking Enable Banking, as it does an unknown ID.
+    applicationId: z.string().trim().min(1).max(255).transform((value) => UUID_IN_TEXT.exec(value.replace(/\s+/g, ''))?.[0] ?? value),
   }),
 });

@@ -4495,6 +4495,7 @@
       },
       "signIn": {
         "body": "A Enable Banking liga o teu banco ao WonderMoney, só para leitura. Introduz lá o teu email: recebes uma ligação para iniciar sessão, sem palavra-passe para criar.",
+        "why": "Os bancos só partilham dados com aplicações registadas. A Enable Banking regista a tua gratuitamente, para uso pessoal.",
         "mailHint": "Abre a ligação do email neste telemóvel e volta aqui.",
         "open": "Abrir a Enable Banking"
       },
@@ -4502,7 +4503,11 @@
         "certificateIntro": "O WonderMoney cria a chave e dá-te o certificado, a metade pública, para registares com a tua aplicação.",
         "createCertificate": "Criar certificado",
         "recreate": "Criar um novo certificado",
-        "pendingNotice": "Já há um certificado à espera até {{date}}. Se já o registaste, continua. Um novo certificado substitui-o.",
+        "replaceTitle": "Criar um novo certificado?",
+        "replaceMessage": "O certificado que já registaste na Enable Banking deixa de funcionar. Vais ter de registar também o novo na tua aplicação lá.",
+        "replaceConfirm": "Criar um novo certificado",
+        "pendingNotice": "Há um certificado à espera até {{date}}, mas este servidor não o consegue mostrar novamente. Se não o registaste na Enable Banking, cria um novo.",
+        "waitingSame": "Este certificado espera pelo ID da aplicação até {{date}}. Se já o registaste na Enable Banking, continua.",
         "copyCertificate": "Copiar certificado",
         "shareCertificate": "Partilhar certificado",
         "shareTitle": "Certificado da Enable Banking",
@@ -4532,7 +4537,14 @@
       "copyFailed": "Não foi possível copiar. Mantém o valor premido para o copiares.",
       "activate": {
         "body": "Na página da aplicação na Enable Banking, escolhe “Activate by linking accounts” e liga uma das tuas próprias contas bancárias. Assim fica ativa para o teu uso pessoal.",
-        "warning": "Não “Request activation”: essa é para empresas e pede verificações da empresa."
+        "warning": "Não “Request activation”: essa é para empresas e pede verificações da empresa.",
+        "refused": {
+          "title": "A Enable Banking recusou esta aplicação. Normalmente, isto significa que:",
+          "unfinished": "A ativação ainda não terminou.",
+          "requested": "Foi escolhido “Request activation” em vez de “Activate by linking accounts”.",
+          "linking": "A ligação da tua conta bancária ainda está em curso no banco.",
+          "then": "Quando a aplicação estiver ativa na Enable Banking, continua e cola o ID novamente."
+        }
       },
       "applicationId": {
         "body": "Copia o ID da aplicação da página dela na Enable Banking e cola-o aqui.",
@@ -4540,6 +4552,14 @@
         "placeholder": "p. ex. 6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab",
         "paste": "Colar",
         "pasteEmpty": "A área de transferência não tem texto para colar.",
+        "invalid": "Isto não parece um ID de aplicação. Copia-o da página da aplicação na Enable Banking.",
+        "notFound": {
+          "title": "A Enable Banking não reconhece este ID de aplicação com este certificado. Verifica se:",
+          "id": "O ID foi copiado da aplicação certa.",
+          "certificate": "O certificado registado nessa aplicação é o desta configuração.",
+          "certificateAgain": "Copia-o ou partilha-o novamente abaixo.",
+          "production": "É a aplicação de Production que ativaste ao ligar contas."
+        },
         "waiting": "O certificado espera pelo ID da aplicação até {{date}}.",
         "submit": "Ativar",
         "submitting": "A ativar…"
@@ -4552,7 +4572,7 @@
         "applicationNotFound": "A Enable Banking não reconhece este ID de aplicação com este certificado. Verifica o ID e se registaste a aplicação com este certificado.",
         "sandbox": "Esta é uma aplicação Sandbox, que não chega a nenhum banco real. Regista uma nova aplicação com Environment em Production.",
         "notActivated": "Esta aplicação ainda não está ativa. Escolhe “Activate by linking accounts”, liga uma das tuas próprias contas bancárias e tenta novamente.",
-        "refused": "A Enable Banking recusou esta chave. Tenta novamente mais tarde ou regista a aplicação de novo.",
+        "refused": "A Enable Banking recusou esta chave. Confirma que a aplicação está ativada com “Activate by linking accounts” e tenta novamente.",
         "pendingMissing": "Este certificado expirou ou foi substituído. Cria um novo certificado e regista-o novamente.",
         "totpRequired": "Introduz o teu código do autenticador para continuar.",
         "invalidTotp": "Esse código do autenticador não é válido. Introduz o atual.",

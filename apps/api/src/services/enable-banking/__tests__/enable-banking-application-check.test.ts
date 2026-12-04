@@ -2,6 +2,7 @@ import { generateKeyPairSync } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
+import { bankKeyActivationProviderCode } from '@service/analytics/bank-key-setup-events';
 import { BadGatewayError, BadRequestError, ERROR_CODE, ForbiddenError, GatewayTimeoutError, InternalServerError, NotFoundError, TooManyRequestsError, UnauthorizedError } from '@utils/errors';
 
 import { checkEnableBankingCredential } from '../enable-banking-application-check';
@@ -93,6 +94,24 @@ describe('checkEnableBankingCredential', () => {
     ['an unexpected 4xx', enableBanking({}, providerError(new InternalServerError('x'), 422))],
   ])('answers that Enable Banking refused the key for %s', async (_case, provider) => {
     await expect(check(provider)).rejects.toMatchObject({ code: ERROR_CODE.ENABLE_BANKING_CREDENTIAL_REFUSED, status: 400 });
+  });
+
+  it.each([
+    ['its code', enableBanking({}, providerError(new ForbiddenError('x'), 403, 'NO_ACCOUNTS_ADDED')), 'NO_ACCOUNTS_ADDED'],
+    ['its code', enableBanking(providerError(new UnauthorizedError('x'), 401, 'UNAUTHORIZED_ACCESS')), 'UNAUTHORIZED_ACCESS'],
+    ['its code', enableBanking({}, providerError(new BadRequestError('x'), 400, 'WRONG_REQUEST_PARAMETERS')), 'WRONG_REQUEST_PARAMETERS'],
+    ['the HTTP status, without a code', enableBanking(providerError(new ForbiddenError('x'), 403)), '403'],
+    ['the HTTP status, without a code', enableBanking({}, providerError(new InternalServerError('x'), 422)), '422'],
+  ])('keeps what Enable Banking answered on the refusal: %s', async (_case, provider, providerCode) => {
+    const refusal: unknown = await check(provider).catch((error: unknown) => error);
+    expect(bankKeyActivationProviderCode(refusal)).toBe(providerCode);
+  });
+
+  it('names no provider answer for a refusal Enable Banking never gave', async () => {
+    const sandbox: unknown = await check(enableBanking({ environment: 'SANDBOX' })).catch((error: unknown) => error);
+    const notUuid: unknown = await check(enableBanking({}), { credential: { ...CREDENTIAL, applicationId: 'my-application' } }).catch((error: unknown) => error);
+    expect(bankKeyActivationProviderCode(sandbox)).toBeUndefined();
+    expect(bankKeyActivationProviderCode(notUuid)).toBeUndefined();
   });
 
   it.each([
