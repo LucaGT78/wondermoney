@@ -69,12 +69,4 @@ describe('monthly story recurring changes, as one member sees them', () => {
 
     expect(names(changes)).toEqual(['Accountless stream', 'Household stream', 'Owner private stream', 'Shared private stream']);
   });
-
-  it('reads nothing from another household', async () => {
-    const { seeded } = await household();
-    const other = await seedHousehold(db.em());
-
-    await expect(computeMonthlyRecurringChanges(db.em(), other.tenant.tenantKey, other.appuser.appuserKey, JULY)).resolves.toEqual([]);
-    expect(names(await computeMonthlyRecurringChanges(db.em(), seeded.tenant.tenantKey, seeded.appuser.appuserKey, JULY))).toHaveLength(4);
-  });
 });

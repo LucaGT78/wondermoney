@@ -38,8 +38,13 @@ export function setTenantContext(em: EntityManager, ctx: TenantContext): void {
  * fresh fork of `em` with the tenant filter armed, made the request context, so code that reads
  * `DI.em` (the request-scoped services) gets the member's view too, as it would in the API. The
  * fork starts with an empty identity map, so no entity loaded unscoped before is reused.
+ *
+ * Refuses to run inside an open transaction: there MikroORM resolves the fork to the transaction's
+ * own EntityManager, so the tenant context would arm that one, stay armed after `fn` returns, and
+ * come with the transaction's identity map rather than an empty one.
  */
 export function withTenantContext<T>(em: EntityManager, ctx: TenantContext, fn: (em: EntityManager) => Promise<T>): Promise<T> {
+  if (em.isInTransaction()) throw new Error('withTenantContext cannot run inside a transaction');
   return RequestContext.create(em, () => {
     const scoped = RequestContext.getEntityManager() as EntityManager;
     setTenantContext(scoped, ctx);
