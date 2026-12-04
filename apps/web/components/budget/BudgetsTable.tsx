@@ -162,7 +162,7 @@ const BudgetsTable: React.FC<BudgetsTableProps> = memo(({ budgets }) => {
       );
 
       if (budget.accounts.length === 1) {
-        facts.push(budget.accounts[0].accountName);
+        facts.push(budget.accounts[0].accountName ?? t("unknown"));
       } else if (budget.accounts.length > 1) {
         facts.push(
           t("budget-row-account-count", { count: budget.accounts.length }),

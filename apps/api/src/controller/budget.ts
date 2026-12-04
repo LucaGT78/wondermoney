@@ -22,6 +22,7 @@ import { suggestBudgetAmounts } from '@service/budget/budget-suggestions.service
 import { budgetVisibilityOf } from '@service/budget/budget-visibility';
 import { ensureBudgetYear } from '@service/budget/budget-year.service';
 import { type BudgetSpendingCategory, getBudgetSpending } from '@service/budget/spending';
+import { accountNameOrNull } from '@utils/account-name';
 import { calculateAmountBudgeted } from '@utils/budget';
 import { BadRequestError, NotFoundError } from '@utils/errors';
 import {
@@ -484,7 +485,7 @@ export async function getBudgetsFull(req: Request, res: Response) {
     budgetsData.push({
       accounts: currentMonthBudgetTemplates[0]!.accounts.getItems().map((account) => ({
         accountKey: account.accountKey,
-        accountName: account.accountName,
+        accountName: accountNameOrNull(account.accountName),
       })),
       budgetKey: budget.budgetKey,
       categories: budgetAmount,
@@ -574,7 +575,7 @@ export async function getBudgetTemplateByYear(req: Request, res: Response, next:
     budget: {
       accounts: budget.budgetTemplatesCategory[0]!.accounts.getItems().map((account) => ({
         accountKey: account.accountKey,
-        accountName: account.accountName,
+        accountName: accountNameOrNull(account.accountName),
       })),
       budgetKey: budget.budgetKey,
       categories: budgetAmount,
@@ -649,7 +650,7 @@ export async function getBudgetTemplateByYearAndMonth(req: Request, res: Respons
     budget: {
       accounts: monthTemplate.accounts.getItems().map((account) => ({
         accountKey: account.accountKey,
-        accountName: account.accountName,
+        accountName: accountNameOrNull(account.accountName),
       })),
       budgetKey: budget.budgetKey,
       categories: budgetAmount,
@@ -722,7 +723,7 @@ export async function getBudgetTemplateByYearUntilMonth(req: Request, res: Respo
     budget: {
       accounts: budget.budgetTemplatesCategory[0]!.accounts.getItems().map((account) => ({
         accountKey: account.accountKey,
-        accountName: account.accountName,
+        accountName: accountNameOrNull(account.accountName),
       })),
       budgetKey: budget.budgetKey,
       categories: budgetAmount,

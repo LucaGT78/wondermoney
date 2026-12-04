@@ -36,6 +36,13 @@ describe('budget screens', () => {
     expect(view.getByText('Serviços de streaming')).toBeTruthy()
   })
 
+  it('names the one account of a budget as unnamed when the account has no name', async () => {
+    const budget = mapBudget({ ...budgetFixture, accounts: [{ accountKey: 4, accountName: null }] }, fixtureT)
+    const view = await renderWithI18n(<BudgetsScreen state={{ status: 'loaded', budgets: [budget] }} onOpenBudget={jest.fn()} onRefresh={jest.fn()} onBack={jest.fn()} onCreateBudget={jest.fn()} />)
+    const unnamed = (await initMobileI18n('en')).t('budgetMonth.unnamedAccount')
+    expect(view.getByText(new RegExp(unnamed))).toBeOnTheScreen()
+  })
+
   it('lists budgets as flat rows: name, progress and the facts that tell them apart; opens the month', async () => {
     const onOpenBudget = jest.fn()
     const view = await renderWithI18n(<BudgetsScreen state={{ status: 'loaded', budgets: [mapBudget(budgetFixture, fixtureT)] }} onOpenBudget={onOpenBudget} onRefresh={jest.fn()} onBack={jest.fn()} onCreateBudget={jest.fn()} />)

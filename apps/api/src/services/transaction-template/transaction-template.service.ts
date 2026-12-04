@@ -9,6 +9,7 @@ import { TransactionMerchant } from '@entity/TransactionMerchant';
 import { TransactionTemplate, TransactionTemplateDirection } from '@entity/TransactionTemplate';
 import { visibleAccountWhere } from '@service/account/account-access';
 import { findAssignableCategory } from '@service/transaction/household-category';
+import { accountNameOrNull } from '@utils/account-name';
 import { getRef } from '@utils/em-helpers';
 import { BadRequestError, NotFoundError } from '@utils/errors';
 
@@ -140,7 +141,7 @@ export function toTransactionTemplateDto(template: TransactionTemplate): Transac
   const category = template.categoryKey && !template.categoryKey.deletedAt ? template.categoryKey : null;
   const merchant = template.transactionMerchantKey && !template.transactionMerchantKey.deletedAt ? template.transactionMerchantKey : null;
   return {
-    account: account ? { accountKey: account.accountKey, accountName: account.accountName ?? null } : null,
+    account: account ? { accountKey: account.accountKey, accountName: accountNameOrNull(account.accountName) } : null,
     amount: template.amount ?? null,
     category: category ? { categoryKey: category.categoryKey, name: category.name } : null,
     description: template.description ?? null,

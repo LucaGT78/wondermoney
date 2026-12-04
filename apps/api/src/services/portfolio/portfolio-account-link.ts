@@ -4,6 +4,7 @@ import { Account } from '@entity/Account';
 import { Appuser } from '@entity/Appuser';
 import { type Portfolio, PortfolioAccountBalanceMode } from '@entity/Portfolio';
 import { accountAccessOf, assertAccountWritable, canWrite } from '@service/account/account-access';
+import { accountNameOrNull } from '@utils/account-name';
 import { NotFoundError, PortfolioLinkHeldByMemberError } from '@utils/errors';
 
 /**
@@ -45,7 +46,7 @@ function visiblePortfolioAccountLink(portfolio: PortfolioLinkFields, visibleAcco
   if (accountKey == null || !portfolio.accountBalanceMode) return null;
   const account = visibleAccounts.get(accountKey);
   if (!account) return null;
-  return { accountKey, accountName: account.accountName ?? null, mode: portfolio.accountBalanceMode };
+  return { accountKey, accountName: accountNameOrNull(account.accountName), mode: portfolio.accountBalanceMode };
 }
 
 /**

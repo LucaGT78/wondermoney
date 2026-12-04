@@ -496,6 +496,10 @@ describe('mapAccountSummary', () => {
     expect(() => mapAccountSummary(value)).toThrow(/currency relation is unavailable/i);
   });
 
+  it.each(['', '   '])('sends a blank stored name (%j) as no name, so clients show their unnamed fallback', (accountName) => {
+    expect(mapAccountSummary(account({ accountName })).accountName).toBeNull();
+  });
+
   // The DTO exposes privacy + ownership so the web can gate the
   // owner-only privacy toggle and surface shared context.
   it('exposes isPrivate, isOwnedByViewer, and ownerFirstName', () => {

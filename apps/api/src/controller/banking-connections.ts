@@ -10,6 +10,7 @@ import { SimplefinConnection } from '@entity/SimplefinConnection';
 import { authedUser } from '@middleware/authed-context';
 import { BankSyncHistoryService, type BankSyncLastError, connectionRequisitionId } from '@service/bank-sync/bank-sync-history.service';
 import { daysUntil, enableBankingConsentOf } from '@service/enable-banking/enable-banking-consent';
+import { accountNameOrNull } from '@utils/account-name';
 import { encodeEnableBankingInstitutionId } from '@utils/enable-banking-institution-id';
 import { InternalServerError } from '@utils/errors';
 
@@ -162,7 +163,7 @@ function visibleLinkedAccounts(accounts: AccountWithInstitution[], viewer: Viewe
     .filter((account) => !account.deletedAt
       && account.tenantKey?.tenantKey === viewer.tenantKey
       && (!account.isPrivate || isOwnedBy(account, viewer.appuserKey)))
-    .flatMap((account) => (typeof account.accountKey === 'number' ? [{ accountKey: account.accountKey, accountName: account.accountName ?? null }] : []))
+    .flatMap((account) => (typeof account.accountKey === 'number' ? [{ accountKey: account.accountKey, accountName: accountNameOrNull(account.accountName) }] : []))
     .sort((a, b) => a.accountKey - b.accountKey);
 }
 

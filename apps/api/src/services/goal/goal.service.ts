@@ -15,6 +15,7 @@ import { ACCOUNT_BALANCE_POPULATE, accountBalanceIn, loadAccountRates } from '@s
 import { loadRateTable, rateScope } from '@service/currency/exchange-rate';
 import { EXPIRED_TRANSACTION_STATUS, isExpiredStatusName } from '@service/transaction/transaction-status';
 import { getEffectiveAppuserAmount } from '@utils/account-amounts';
+import { accountNameOrNull } from '@utils/account-name';
 import { getRef } from '@utils/em-helpers';
 import { BadRequestError, ERROR_CODE, NotFoundError } from '@utils/errors';
 import { Money } from '@utils/money';
@@ -515,7 +516,7 @@ export class GoalService {
     const serializedGoal = goal as unknown as SerializedGoalShape;
     const accountLinks = serializedGoal.accountLinks?.getItems?.().filter((link) => !link.deletedAt) ?? [];
     return {
-      accountLinks: accountLinks.map((link) => ({ accountKey: { accountKey: link.accountKey.accountKey, accountName: link.accountKey.accountName }, goalAccountLinkKey: link.goalAccountLinkKey })),
+      accountLinks: accountLinks.map((link) => ({ accountKey: { accountKey: link.accountKey.accountKey, accountName: accountNameOrNull(link.accountKey.accountName) }, goalAccountLinkKey: link.goalAccountLinkKey })),
       annualInterestRateBps: goal.annualInterestRateBps ?? null,
       currencyCode: serializedGoal.currencyKey?.code,
       currentBalance: goal.currentBalance ?? null,

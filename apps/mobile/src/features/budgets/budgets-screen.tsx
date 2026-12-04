@@ -129,7 +129,7 @@ function BudgetRow({ budget, grouped, locale, separated, onPress, onEdit }: { bu
   const facts = [
     budget.incomes.length > 0 ? t('budgets.rowIncomeSummary', { amount: money(monthlyIncome(budget.incomes)), sources: budget.incomes.map((income) => income.name).join(', ') }) : null,
     t('budgets.rowCategoryCount', { count: budgetedLineCount(budget.categories) }),
-    budget.accounts.length === 1 ? budget.accounts[0]!.name : budget.accounts.length > 1 ? t('budgets.rowAccountCount', { count: budget.accounts.length }) : null,
+    budget.accounts.length === 1 ? budget.accounts[0]!.name ?? t('budgetMonth.unnamedAccount') : budget.accounts.length > 1 ? t('budgets.rowAccountCount', { count: budget.accounts.length }) : null,
   ].filter((fact): fact is string => Boolean(fact))
   const { planned, spent, overspent, meterPercentage } = budget.totals
   const progressText = planned <= 0 ? t('budgets.nothingBudgeted') : spent === 0 ? t('budgets.nothingSpent') : formatPercent(spent / planned, locale)
