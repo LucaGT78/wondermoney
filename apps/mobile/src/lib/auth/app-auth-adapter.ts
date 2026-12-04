@@ -106,6 +106,8 @@ const INVALID_SESSION_STATUSES = new Set([401, 403])
 
 /** better-auth codes whose only honest classification is "user's fault, retry input". */
 const INVALID_CREDENTIALS_CODES = new Set(['INVALID_EMAIL_OR_PASSWORD', 'INVALID_EMAIL', 'USER_NOT_FOUND'])
+/** Carries the household invite a sign-up started from; with `SIGNUP_MODE=invite` the API admits a password sign-up only with it. */
+const INVITE_TOKEN_HEADER = 'x-invite-token'
 const EMAIL_TAKEN_CODES = new Set(['USER_ALREADY_EXISTS', 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL'])
 const WEAK_PASSWORD_CODES = new Set(['PASSWORD_TOO_SHORT', 'PASSWORD_TOO_LONG'])
 const INVALID_CODE_CODES = new Set(['INVALID_CODE', 'INVALID_BACKUP_CODE', 'OTP_HAS_EXPIRED'])
@@ -511,16 +513,20 @@ export function createAppAuthAdapter(
       }
     },
 
-    signUp: async (email, password, locale): Promise<SignUpOutcome> => {
+    signUp: async (email, password, locale, inviteToken): Promise<SignUpOutcome> => {
       try {
         // better-auth requires a name; like the web form, the address's local part stands in.
         // The app sends no callback page, so the API reads the sign-up's language from
         // Accept-Language: its verification email goes out before the account exists.
+        const headers: Record<string, string> = {
+          ...(locale ? { 'Accept-Language': locale } : {}),
+          ...(inviteToken ? { [INVITE_TOKEN_HEADER]: inviteToken } : {}),
+        }
         const { data, error } = await client.signUp.email({
           email,
           password,
           name: email.split('@')[0] || email,
-          ...(locale ? { fetchOptions: { headers: { 'Accept-Language': locale } } } : {}),
+          ...(Object.keys(headers).length > 0 ? { fetchOptions: { headers } } : {}),
         })
         if (error) {
           const code = errorCode(error)

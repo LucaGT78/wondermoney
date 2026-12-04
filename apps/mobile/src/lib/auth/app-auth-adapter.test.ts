@@ -457,6 +457,18 @@ describe('app auth adapter — email sign-up', () => {
     expect(signUpEmail).toHaveBeenCalledWith({ email: 'ana@example.com', password: PASSWORD, name: 'ana' })
   })
 
+  it('sends the household invite it started from as x-invite-token, beside the language', async () => {
+    const signUpEmail = jest.fn().mockResolvedValue({ data: { user: { id: 'u1' } }, error: null })
+    const adapter = createAppAuthAdapter(createPort({ signUpEmail }))
+    const token = 'ab'.repeat(32)
+
+    await adapter.signUp('ana@example.com', PASSWORD, 'pt', token)
+    await adapter.signUp('ana@example.com', PASSWORD, undefined, token)
+
+    expect(signUpEmail.mock.calls[0][0].fetchOptions.headers).toEqual({ 'Accept-Language': 'pt', 'x-invite-token': token })
+    expect(signUpEmail.mock.calls[1][0].fetchOptions.headers).toEqual({ 'x-invite-token': token })
+  })
+
   it.each([
     ['USER_ALREADY_EXISTS', 'email-taken'],
     ['PASSWORD_TOO_SHORT', 'weak-password'],

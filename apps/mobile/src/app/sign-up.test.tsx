@@ -191,7 +191,7 @@ describe('SignUpRoute', () => {
     const outcome = await onSubmit('partner@example.com', 'pw12345678')
 
     expect(outcome).toBe('accepted')
-    expect(mockSignUp).toHaveBeenCalledWith('partner@example.com', 'pw12345678')
+    expect(mockSignUp).toHaveBeenCalledWith('partner@example.com', 'pw12345678', 'tok-1')
   })
 
   it('leaves Apple and Google out when opened from the intro, which offered them beside it', async () => {

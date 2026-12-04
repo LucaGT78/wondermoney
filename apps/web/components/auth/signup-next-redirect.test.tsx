@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
     async (..._args: unknown[]) => ({ ok: true as const }),
   ),
   searchParams: new URLSearchParams("next=%2Fpt%2Fbudgets%2Ffrom-calculator"),
-  signUpEmail: vi.fn(async () => ({
+  signUpEmail: vi.fn(async (..._args: unknown[]) => ({
     data: { user: { id: "user-1" } },
     error: null,
   })),
@@ -137,4 +137,34 @@ test("SignupForm reached from a calculator handoff forwards its attribution with
   assert.equal(next, "/pt/budgets/from-calculator");
   assert.equal((body as { landingSource?: string }).landingSource, "toolNetSalary");
   assert.equal((body as { referrerClass?: string }).referrerClass, "search");
+});
+
+async function submitSignup(ui: ReactNode, email?: string) {
+  const user = userEvent.setup();
+  render(wrap(ui));
+  if (email) await user.type(screen.getByLabelText(/email/i), email);
+  await user.type(
+    screen.getByLabelText(/password/i, { selector: "input" }),
+    "StrongPass123!",
+  );
+  await user.click(screen.getByRole("button", { name: /join now/i }));
+  assert.equal(mocks.signUpEmail.mock.calls.length, 1);
+  return mocks.signUpEmail.mock.calls[0]?.[0] as {
+    fetchOptions?: { headers?: Record<string, string> };
+  };
+}
+
+test("SignupForm from a household invite sends the invite token with the sign-up", async () => {
+  const token = "ab".repeat(32);
+  const request = await submitSignup(
+    <SignupForm inviteToken={token} lockedEmail="invited@example.com" />,
+  );
+
+  assert.equal(request.fetchOptions?.headers?.["x-invite-token"], token);
+});
+
+test("SignupForm without an invite sends no invite token", async () => {
+  const request = await submitSignup(<SignupForm />, "new@example.com");
+
+  assert.equal(request.fetchOptions?.headers?.["x-invite-token"], undefined);
 });
