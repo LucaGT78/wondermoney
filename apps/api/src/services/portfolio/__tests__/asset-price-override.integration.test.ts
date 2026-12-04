@@ -9,6 +9,7 @@ import { addAssetPrice, addExchangeRate, seedPortfolio } from '@app/__tests__/__
 import { tenantHttp, useRequestContextEm } from '@app/__tests__/__helpers__/tenant-http';
 import { FINANCIAL_TRANSACTION_TYPES } from '@app/constants/financial-transaction-types';
 import { DI } from '@app/database/di';
+import { portfolioSnapshotRebuildKey } from '@app/jobs/portfolio-snapshot.queue';
 import { Appuser } from '@entity/Appuser';
 import { FinancialAssetPrice } from '@entity/FinancialAssetPrice';
 import { FinancialAssetPriceOverride } from '@entity/FinancialAssetPriceOverride';
@@ -44,7 +45,7 @@ describe('pickNewerPrice', () => {
 
 interface RebuildPayload {
   portfolioId: number;
-  startDate: string;
+  startDate?: string;
 }
 
 describe('household price overrides', () => {
@@ -52,7 +53,7 @@ describe('household price overrides', () => {
   useRequestContextEm(db);
   const enqueue = { send: vi.fn().mockResolvedValue('queued-job'), sendAfter: vi.fn().mockResolvedValue('queued-job') };
   /** The snapshot rebuilds the requests queued so far. */
-  const queuedRebuilds = () => enqueue.send.mock.calls.map(([queue, payload]) => ({ queue: queue as string, ...(payload as RebuildPayload) }));
+  const queuedRebuilds = () => enqueue.send.mock.calls.map(([queue, payload, options]) => ({ queue: queue as string, ...(payload as RebuildPayload), singletonKey: (options as undefined | { singletonKey?: string })?.singletonKey }));
   const http = tenantHttp('/v1/portfolio', portfolioRoutes, { enqueue });
 
   /** Two households holding the same USD stock (2 and 3 shares), priced 10 then 11 by the market. */
@@ -88,7 +89,7 @@ describe('household price overrides', () => {
   /** Runs the rebuilds the requests queued, as the worker would. */
   async function runQueuedRebuilds() {
     for (const payload of queuedRebuilds()) {
-      await portfolioSnapshotService.backfillSnapshotsForPortfolio(payload.portfolioId, date(payload.startDate), date('2026-01-03'));
+      await portfolioSnapshotService.backfillSnapshotsForPortfolio(payload.portfolioId, payload.startDate ? date(payload.startDate) : undefined, date('2026-01-03'));
     }
     enqueue.send.mockClear();
   }
@@ -102,9 +103,8 @@ describe('household price overrides', () => {
     expect(put.status).toBe(200);
     expect(put.body).toMatchObject({ currency: 'USD', date: '2026-01-02', override: { note: 'manual close', price: 30 }, price: 30, source: 'manual' });
 
-    // Only household A's portfolio is rebuilt, from the override's day.
-    expect(queuedRebuilds()).toMatchObject([{ portfolioId: portfolioA.portfolioKey, queue: 'portfolio.snapshot.manual', startDate: '2026-01-02' }]);
-    expect(queuedRebuilds()).toHaveLength(1);
+    // Only household A's portfolio is rebuilt, whole, as the one rebuild that portfolio may have waiting.
+    expect(queuedRebuilds()).toEqual([{ correlationId: expect.any(String), portfolioId: portfolioA.portfolioKey, queue: 'portfolio.snapshot.manual', singletonKey: portfolioSnapshotRebuildKey(portfolioA.portfolioKey) }]);
     await runQueuedRebuilds();
     expect(await snapshotValues(portfolioA)).toEqual([20, 60, 60]);
     expect(await snapshotValues(portfolioB)).toEqual([30, 33, 33]);
@@ -145,7 +145,7 @@ describe('household price overrides', () => {
     expect(await snapshotValues(portfolioA)).toEqual([20, 60, 60]);
 
     expect((await http.as(userA).delete(pricePath('2026-01-02'))).status).toBe(204);
-    expect(queuedRebuilds()).toMatchObject([{ portfolioId: portfolioA.portfolioKey, startDate: '2026-01-02' }]);
+    expect(queuedRebuilds()).toMatchObject([{ portfolioId: portfolioA.portfolioKey }]);
     await runQueuedRebuilds();
     expect(await snapshotValues(portfolioA)).toEqual([20, 22, 22]);
     expect((await http.as(userA).get(pricePath('2026-01-02'))).body).toMatchObject({ override: null, price: 11, source: 'market' });

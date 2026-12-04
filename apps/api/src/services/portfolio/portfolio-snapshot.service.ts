@@ -16,6 +16,7 @@ import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { Portfolio } from '@entity/Portfolio';
 import { PortfolioSnapshot } from '@entity/PortfolioSnapshot';
 import { convertAtLatestRate, FEED_RATES_ONLY } from '@service/currency/exchange-rate';
+import { MIN_PORTFOLIO_DATE } from '@service/portfolio/portfolio-date-bounds';
 import logger from '@utils/logger';
 import { big, roundDisplay } from '@utils/money';
 
@@ -27,6 +28,12 @@ const NIGHTLY_SNAPSHOT_LOCK_TIMEOUT_MS = 30_000;
 
 /** Postgres's `lock_not_available`: a lock wait ran past `lock_timeout`. */
 const LOCK_NOT_AVAILABLE = '55P03';
+
+/**
+ * Rows a rebuild inserts per statement batch. The rows go in with `insertMany`, outside the unit
+ * of work, so a long history never sits in the identity map waiting for one flush.
+ */
+export const SNAPSHOT_WRITE_CHUNK = 1_000;
 
 /**
  * Service for managing portfolio snapshots (daily value records)
@@ -61,17 +68,17 @@ class PortfolioSnapshotService {
         snapshotDate: { $gte: startDate, $lte: endDate },
       });
 
-      for (const snapshot of snapshots) {
-        tx.persist(snapshot);
+      for (let index = 0; index < snapshots.length; index += SNAPSHOT_WRITE_CHUNK) {
+        await tx.insertMany(snapshots.slice(index, index + SNAPSHOT_WRITE_CHUNK));
       }
-
-      await tx.flush();
     }, { clear: true });
   }
 
   /**
    * The daily snapshots a backfill would write, without writing them: every day from `fromDate`
-   * (default: the first trade) to `toDate` (default: today) with a positive value. Reads stored
+   * (default: the first trade) to `toDate` (default: today) with a positive value. It never starts
+   * before `MIN_PORTFOLIO_DATE`: a trade or price stored before the validators refused earlier
+   * dates counts from that day, as if made on it. Reads stored
    * prices and exchange rates only; it never calls the market-data provider. Null when the range
    * is empty. `em` as for `backfillSnapshotsForPortfolio`.
    */
@@ -120,7 +127,10 @@ class PortfolioSnapshotService {
     const earliestTransactionDate = buySellTransactions[0]?.transactionDate
       ? startOfUtcDay(buySellTransactions[0].transactionDate)
       : null;
-    const startDate = startOfUtcDay(fromDate ?? earliestTransactionDate ?? today);
+    const requestedStart = startOfUtcDay(fromDate ?? earliestTransactionDate ?? today);
+    // Trades and prices before it still count: the day loop applies every earlier event on its
+    // first day, and the price cursor carries the last earlier price forward.
+    const startDate = isAfter(MIN_PORTFOLIO_DATE, requestedStart) ? new Date(MIN_PORTFOLIO_DATE) : requestedStart;
     if (isAfter(startDate, endDate)) return null;
 
     const snapshotsToPersist: PortfolioSnapshot[] = [];

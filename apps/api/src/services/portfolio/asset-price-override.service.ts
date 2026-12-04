@@ -4,7 +4,7 @@ import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import type { EntityManager } from '@mikro-orm/postgresql';
 
 import { sqlQuery } from '@app/database/sql';
-import { enqueuePortfolioSnapshotManualJob } from '@app/jobs/portfolio-snapshot.queue';
+import { enqueuePortfolioSnapshotManualJob, portfolioSnapshotRebuildKey } from '@app/jobs/portfolio-snapshot.queue';
 import type { MarketDataProviderId } from '@config/market-data-providers';
 import { Appuser } from '@entity/Appuser';
 import { FinancialAsset } from '@entity/FinancialAsset';
@@ -185,9 +185,13 @@ function findLive(em: EntityManager, tenantKey: number, financialAssetKey: numbe
 }
 
 /**
- * Queue a snapshot rebuild from `day` for each household portfolio that trades the asset. The
- * change is already committed and current values already use it; a failure to queue is logged,
- * and the nightly snapshot and the next rebuild catch the history up.
+ * Queue a snapshot rebuild for each household portfolio that trades the asset. The change is
+ * already committed and current values already use it; a failure to queue is logged, and the
+ * nightly snapshot and the next rebuild catch the history up.
+ *
+ * One rebuild per portfolio waits at a time (`portfolioSnapshotRebuildKey`): a change made while
+ * one is queued joins it. So the rebuild covers the whole history rather than starting at `day`:
+ * the one it joins may have been queued for a later day.
  */
 async function queueSnapshotRebuild(em: EntityManager, actor: Actor, financialAssetKey: number, day: string, deps: Deps): Promise<void> {
   const context = { day, financialAssetKey, tenantKey: actor.tenantKey };
@@ -209,7 +213,7 @@ async function queueSnapshotRebuild(em: EntityManager, actor: Actor, financialAs
       .execute();
     for (const { portfolio_key: portfolioKey } of portfolios as { portfolio_key: number }[]) {
       const correlationId = `portfolio.snapshot:price-override:${randomUUID()}`;
-      await enqueuePortfolioSnapshotManualJob({ correlationId, portfolioId: portfolioKey, startDate: day }, { enqueue: deps.enqueue });
+      await enqueuePortfolioSnapshotManualJob({ correlationId, portfolioId: portfolioKey }, { enqueue: deps.enqueue, singletonKey: portfolioSnapshotRebuildKey(portfolioKey) });
     }
   } catch (error) {
     logger.error({ ...context, error }, 'Could not queue a portfolio snapshot rebuild after a price override change');

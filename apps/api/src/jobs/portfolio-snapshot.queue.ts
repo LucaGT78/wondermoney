@@ -42,6 +42,13 @@ export const enqueuePortfolioSnapshotAutoContinuation = (
 export const schedulePortfolioSnapshotAutoJob = (boss: { schedule: (name: string, cron: string, data?: null | Record<string, unknown>, options?: Record<string, unknown>) => Promise<unknown> }) =>
   boss.schedule(PORTFOLIO_SNAPSHOT_AUTO_QUEUE, PORTFOLIO_SNAPSHOT_AUTO_CRON, {}, { key: PORTFOLIO_SNAPSHOT_AUTO_QUEUE, singletonKey: PORTFOLIO_SNAPSHOT_AUTO_QUEUE, tz: 'UTC' });
 
+/**
+ * The singleton key of a portfolio's on-demand rebuild. The manual queue is `exclusive`, so while
+ * one rebuild of a portfolio is queued or running, another request for it queues nothing (`send`
+ * answers null): a queued rebuild reads every change committed before it starts.
+ */
+export const portfolioSnapshotRebuildKey = (portfolioId: number) => `${PORTFOLIO_SNAPSHOT_MANUAL_QUEUE}:portfolio:${portfolioId}`;
+
 export const enqueuePortfolioSnapshotManualJob = (
   job: PortfolioSnapshotManualJobPayload,
   deps: { enqueue: Enqueue; singletonKey?: string },

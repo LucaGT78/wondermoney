@@ -8,6 +8,7 @@ const mocked = vi.hoisted(() => ({
   enqueue: vi.fn().mockResolvedValue({ correlationId: 'cid', status: 'queued' }),
   find: vi.fn(),
   findOne: vi.fn(),
+  findOpenOperation: vi.fn().mockResolvedValue(null),
   finish: vi.fn().mockResolvedValue(true),
   flush: vi.fn().mockResolvedValue(undefined),
   getEodhdDividends: vi.fn(),
@@ -62,7 +63,7 @@ vi.mock('@service/portfolio/portfolio-import-session.service', () => ({
     createSession: mocked.createImportSession,
   },
 }));
-vi.mock('@service/operations/background-operation.service', () => ({ default: { attachQueueJob: mocked.attachQueueJob, createQueuedOperation: mocked.createQueuedOperation, finish: mocked.finish, markNeedsAction: mocked.markNeedsAction } }));
+vi.mock('@service/operations/background-operation.service', () => ({ default: { attachQueueJob: mocked.attachQueueJob, createQueuedOperation: mocked.createQueuedOperation, findOpenOperation: mocked.findOpenOperation, finish: mocked.finish, markNeedsAction: mocked.markNeedsAction } }));
 vi.mock('../../services/portfolio/portfolio-holdings.service.js', () => ({ default: { getPortfoliosHoldings: mocked.getPortfoliosHoldings, getPortfolioValues: mocked.getPortfolioValues } }));
 
 import { zParse } from '@app/validators/parser';
@@ -91,6 +92,7 @@ describe('portfolio controller scenarios', () => {
     mocked.createQueuedOperation.mockReset().mockResolvedValue({ correlationId: 'cid' });
     mocked.createImportSession.mockReset();
     mocked.finish.mockReset().mockResolvedValue(true);
+    mocked.findOpenOperation.mockReset().mockResolvedValue(null);
     mocked.send.mockReset().mockResolvedValue('job-1');
     mocked.markNeedsAction.mockReset().mockResolvedValue(true);
     mocked.reviewPresignedUrl.mockReset();
@@ -441,12 +443,18 @@ describe('portfolio controller scenarios', () => {
     expect(mocked.markNeedsAction).toHaveBeenCalledWith(expect.any(String), 'portfolio.snapshot:queue-error', 'portfolio.snapshot:queueing');
   });
 
-  it('marks needs action when send returns null or undefined', async () => {
+  it('answers the rebuild already waiting when the queue takes no new job for the portfolio', async () => {
     mocked.findOne.mockResolvedValueOnce({ portfolioKey: 1, portfolioOwnerAppuserKey: { appuserKey: 1 }, tenantKey: { tenantKey: 9 } });
-    mocked.send.mockResolvedValueOnce(undefined);
+    mocked.send.mockResolvedValueOnce(null);
+    mocked.findOpenOperation.mockResolvedValueOnce({ correlationId: 'waiting-rebuild' });
+    const status = vi.fn().mockReturnThis();
+    const json = vi.fn();
 
-    await expect(rebuildPortfolioSnapshot({ enqueue: requestEnqueue, params: { portfolioId: '1' }, user: { appuserKey: 1 } } as unknown as Parameters<typeof rebuildPortfolioSnapshot>[0], mockRes({ json: vi.fn(), status: vi.fn() }))).rejects.toThrow('Portfolio snapshot queue returned no job id');
-    expect(mocked.markNeedsAction).toHaveBeenCalledWith(expect.any(String), 'portfolio.snapshot:enqueue-null', 'portfolio.snapshot:queueing');
+    await rebuildPortfolioSnapshot({ enqueue: requestEnqueue, params: { portfolioId: '1' }, user: { appuserKey: 1 } } as unknown as Parameters<typeof rebuildPortfolioSnapshot>[0], mockRes({ json, status }));
+
+    expect(status).toHaveBeenCalledWith(202);
+    expect(json).toHaveBeenCalledWith({ correlationId: 'waiting-rebuild', status: 'queued' });
+    expect(mocked.markNeedsAction).not.toHaveBeenCalled();
   });
 
   it('marks needs action when attachQueueJob returns false', async () => {

@@ -146,6 +146,21 @@ class BackgroundOperationService {
     return DI.em.findOne(BackgroundOperation, { correlationId, deletedAt: undefined });
   }
 
+  /** The household's newest queued or running operation of a type on a resource, if any. */
+  async findOpenOperation(input: { operationType: string; resourceId: string; tenantKey: number }) {
+    return DI.em.findOne(
+      BackgroundOperation,
+      {
+        deletedAt: undefined,
+        operationType: input.operationType,
+        resourceId: input.resourceId,
+        status: { $in: [BackgroundOperationStatus.QUEUED, BackgroundOperationStatus.RUNNING] },
+        tenantKey: { tenantKey: input.tenantKey },
+      },
+      { orderBy: { createdAt: 'desc' } },
+    );
+  }
+
   async finish(correlationId: string, input: FinishInput) {
     if (!TERMINAL_STATUSES.includes(input.status)) return false;
     return this.executeUpdate(
