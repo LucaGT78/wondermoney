@@ -65,6 +65,17 @@ story, captioned and framed afterwards, never published as the gallery.
   changes from an MCP client). Sign in as `ana@example.com`. Rerun it with each language before
   that language's captures: it names the household's own accounts, goals and budget in it.
   Late in the month gives the fullest budgets.
+- **Budgets frame early in the month.** The seed fits the budget limits to the spending of the
+  month of `--as-of-date` (default today), so in the first days of a month most categories show
+  nothing spent. Then capture frame 03 from a second database seeded as of the last day of the
+  previous month, and every other frame from today's: `createdb` a second database in the same
+  throwaway Postgres, run `migrate:dev`, `seed:dev` and `screenshots:seed:dev -- --locale <l>
+  --as-of-date <YYYY-MM-DD>` with `DB_DATABASE=<name>` in the environment (it wins over
+  `.env`), restart the API with the same variable, sign in again and open
+  `budgets/<budgetId>/<year>/<previous month>`. Home's "This month" stays on today's database:
+  with the earlier one it shows no budget. Relaunch the app after each reseed, or it shows the
+  budget's name from before. The status bar keeps today's date; `simctl status_bar --time` sets
+  only the time.
 - **Builds.** Release builds, so no developer overlays: `apps/mobile/.env.local` with
   `EXPO_PUBLIC_APP_ENV=local`, `EXPO_PUBLIC_API_BASE_URL=http://localhost:3001` and a
   placeholder `phc_` key (keeps the session out of analytics); `expo run:ios --configuration
@@ -79,7 +90,15 @@ story, captioned and framed afterwards, never published as the gallery.
   `com.android.systemui.demo` broadcasts).
 - **Language.** Settings → Appearance → Language in the app; its entries are endonyms
   (`Português (Portugal)`, `Español`, `Italiano`, `English`), so they can be tapped by label
-  in every language.
+  in every language. The choice is kept on the device, so it survives a reseed or a switch of
+  database.
+- **Intro frames (08, 08b) per language.** The intro shows only on a device nobody has signed
+  in on, a fact kept in the keychain: sign out, terminate the app, run `xcrun simctl keychain
+  <udid> reset`, launch it and open `wondermoney://welcome`. The reset also clears the app's
+  language, and the intro has no language picker, so set the simulator's own language before
+  each language's intro and relaunch the app: `xcrun simctl spawn <udid> defaults write -g
+  AppleLanguages -array pt-PT` (and `AppleLocale pt_PT`; `es-ES`, `it-IT`, `en-US` likewise).
+  Capture all the signed-in frames first, and put the simulator's language back afterwards.
 - **Frames**, in order, light mode, per device and language, plus frame 1 in dark in English:
 
   | No | Frame | Mobile route |
@@ -167,7 +186,12 @@ The key ID and issuer ID are the `ascApiKeyId` and `ascApiKeyIssuerId` of the re
   in App Store Connect. For each localization (en-US, en-GB, pt-PT, es-ES, es-MX, it) it
   replaces the `APP_IPHONE_67` set (the 6.9" display, 1320×2868) and the
   `APP_IPAD_PRO_3GEN_129` set (13" iPad) through the reserve, upload, commit flow, waits for
-  Apple to process each image and sets the order. Other display types stay.
+  Apple to process each image and sets the order. It deletes the localization's
+  `APP_IPHONE_65` set (6.5" iPhone), which 6.5" devices would show instead of the 6.9" set;
+  without it the store scales the 6.9" set down. Other display types stay. `--dry-run` lists
+  every replacement and deletion against the version and changes nothing. A new version starts
+  with the previous version's screenshots, so a release that changes only the iPad images still
+  replaces both sets: keep the unchanged iPhone images in the `--in` folder.
 
 ## Done
 
