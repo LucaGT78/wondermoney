@@ -18,6 +18,7 @@ import haitongBank from "@/assets/brands/banks/haitong-bank.webp"
 import klarna from "@/assets/brands/banks/klarna.webp"
 import medirect from "@/assets/brands/banks/medirect.webp"
 import moey from "@/assets/brands/banks/moey.webp"
+import montepio from "@/assets/brands/banks/montepio.webp"
 import n26 from "@/assets/brands/banks/n26.webp"
 import novobanco from "@/assets/brands/banks/novobanco.webp"
 import openbank from "@/assets/brands/banks/openbank.webp"
@@ -27,7 +28,7 @@ import type { BrandLogoEntry } from "./types"
 
 /**
  * Banks on the free bank accounts and term deposit pages. Each tile is the bank's own touch icon,
- * favicon or header mark, downloaded on 2026-11-23 from the URL in `source`, set on white and
+ * favicon or header mark, downloaded on 2026-11-23 (Montepio on 2026-12-04) from the URL in `source`, set on white and
  * saved as a 72 px WebP. Easisave has no square mark (only a wordmark and a 16 px favicon), so it
  * keeps the monogram.
  */
@@ -56,6 +57,7 @@ export const BANK_LOGOS: readonly BrandLogoEntry[] = [
 	{ category: "banks", name: "Klarna", logo: klarna, source: "https://owp.klarna.com/public/klarna/appIcon.png" },
 	{ category: "banks", name: "MeDirect", logo: medirect, source: "https://www.medirect.com.mt/wp-content/uploads/cropped-Me-Logo-Black2-180x180.png" },
 	{ category: "banks", name: "moey!", logo: moey, source: "https://moey.pt/hubfs/android-chrome-512x512.png" },
+	{ category: "banks", name: "Montepio", aliases: ["Banco Montepio"], logo: montepio, source: "https://www.bancomontepio.pt/content/dam/montepio/seo/favicons/apple-touch-icon-180x180.png" },
 	{ category: "banks", name: "N26", logo: n26, source: "https://n26.com/_build/logo-256x256.png" },
 	{ category: "banks", name: "novobanco", logo: novobanco, source: "https://www.novobanco.pt/etc.clientlibs/novobancopublicsites/clientlibs/clientlib-resources/resources/apple-touch-icon-180x180.png" },
 	{ category: "banks", name: "Openbank", logo: openbank, source: "https://www.openbank.pt/favicon.ico" },
