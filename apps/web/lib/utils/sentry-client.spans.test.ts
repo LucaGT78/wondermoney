@@ -105,21 +105,21 @@ test("the spans of a page visit that accepts an invite carry no token, in names 
   await xhr("GET", `${api}/v1/marketing/email-opt-out?token=secret-opt-out`);
   history.pushState({}, "", "/en/settings?page=2");
 
+  // Every request was recorded, scrubbed rather than dropped. The requests belong to two page
+  // loads, whose spans are sent as each one ends, so wait until all of them have arrived.
   const accept = `${api}/v1/household/invites/[token]/accept`;
   await vi.waitFor(
     async () => {
       await Sentry.flush(500);
-      assert.ok(sentSpans().some((span) => span.attributes?.["url.full"]?.value === accept));
+      const urls = sentSpans()
+        .map((span) => span.attributes?.["url.full"]?.value)
+        .filter((url): url is string => typeof url === "string" && url.startsWith(api));
+      assert.ok(urls.includes(accept));
+      assert.ok(urls.some((url) => url.startsWith(`${api}/v1/household/invites/validate`)));
+      assert.ok(urls.some((url) => url.startsWith(`${api}/v1/marketing/email-opt-out`)));
     },
     { interval: 200, timeout: 8000 },
   );
 
-  // Every request was recorded, scrubbed rather than dropped.
-  const urls = sentSpans()
-    .map((span) => span.attributes?.["url.full"]?.value)
-    .filter((url): url is string => typeof url === "string" && url.startsWith(api));
-  assert.ok(urls.includes(accept));
-  assert.ok(urls.some((url) => url.startsWith(`${api}/v1/household/invites/validate`)));
-  assert.ok(urls.some((url) => url.startsWith(`${api}/v1/marketing/email-opt-out`)));
   assert.deepEqual(sent.join("\n").match(/secret-[a-z-]+/gu), null);
 }, 15000);
