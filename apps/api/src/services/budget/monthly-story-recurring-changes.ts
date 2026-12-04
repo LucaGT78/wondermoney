@@ -1,6 +1,7 @@
 import type { EntityManager, FilterQuery } from '@mikro-orm/postgresql';
 import Big from 'big.js';
 
+import { visibleAccountCond } from '@app/database/filters/tenant-filter';
 import { RecurringOccurrence } from '@entity/RecurringOccurrence';
 import { RecurringSeries } from '@entity/RecurringSeries';
 import type { InstantRange } from '@service/budget/aggregation-periods';
@@ -35,13 +36,20 @@ function toMoneyString(amount: Big): string {
  * month by at least 10% relative AND at least EUR 2 absolute (both conditions must hold).
  * Series that are `candidate`, `dismissed`, `ended`, or `paused` are never considered — only
  * `confirmed` series are eligible, since those are the ones the user has actually acknowledged.
+ *
+ * Only the series `viewerAppuserKey` can see count: one on another member's private account that
+ * is not shared with them is left out, as the API leaves it out (`recurringSeriesTenantCond`). The
+ * story is built in the worker, where the tenant filter may not be armed, so the rule is written
+ * into the query rather than left to the filter.
  */
 export async function computeMonthlyRecurringChanges(
   em: EntityManager,
   tenantKey: number,
+  viewerAppuserKey: number,
   monthRange: InstantRange,
 ): Promise<MonthlyStoryRecurringChange[]> {
   const series = await em.find(RecurringSeries, {
+    $or: [{ accountKey: null }, { accountKey: { ...visibleAccountCond(viewerAppuserKey), tenantKey } }],
     deletedAt: null,
     status: RecurringSeriesStatus.confirmed,
     tenantKey,

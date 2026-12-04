@@ -69,12 +69,12 @@ describe('budget and monthly story aggregates and transaction status', () => {
   it('does not report a recurring price change from an expired occurrence', async () => {
     const household = await seedSeriesWithJulyOccurrenceOn('EXPIRED');
 
-    await expect(computeMonthlyRecurringChanges(db.em(), household.tenant.tenantKey, JULY)).resolves.toEqual([]);
+    await expect(computeMonthlyRecurringChanges(db.em(), household.tenant.tenantKey, household.appuser.appuserKey, JULY)).resolves.toEqual([]);
   });
 
   it('still reports a recurring price change from a pending occurrence', async () => {
     const household = await seedSeriesWithJulyOccurrenceOn('PENDING');
 
-    await expect(computeMonthlyRecurringChanges(db.em(), household.tenant.tenantKey, JULY)).resolves.toEqual([expect.objectContaining({ kind: 'changed', newAmount: '20.00', previousAmount: '10.00' })]);
+    await expect(computeMonthlyRecurringChanges(db.em(), household.tenant.tenantKey, household.appuser.appuserKey, JULY)).resolves.toEqual([expect.objectContaining({ kind: 'changed', newAmount: '20.00', previousAmount: '10.00' })]);
   });
 });

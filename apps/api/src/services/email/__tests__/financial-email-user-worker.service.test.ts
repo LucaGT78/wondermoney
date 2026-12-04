@@ -1,13 +1,16 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { DI } from '@app/database/di';
 import { SupportedLanguages } from '@entity/Appuser';
 import type { MonthlyStoryAggregationResult, MonthlyStoryFacts, MonthlyStoryInsufficientResult, WeeklyAggregationResult } from '@service/budget/aggregation-types';
+import logger from '@utils/logger';
 
 const netWorthMocks = vi.hoisted(() => ({ getNetWorth: vi.fn(), getNetWorthHistory: vi.fn() }));
 vi.mock('@service/net-worth/net-worth.service', () => ({
   NetWorthService: vi.fn().mockImplementation(function NetWorthService() { return netWorthMocks; }),
 }));
 
+import { FinancialEmailOrchestrationService } from '../financial-email-orchestration.service';
 import { combineMonthlyStoryResults, combineWeeklyResults, FinancialEmailUserWorkerService } from '../financial-email-user-worker.service';
 
 type Dep<K extends keyof WorkerDeps> = NonNullable<WorkerDeps[K]>;
@@ -119,6 +122,22 @@ describe('financial email per-user fan-in', () => {
       spendingSubject: '750',
     };
 
+    /**
+     * The story renders on a fork of the worker's EntityManager armed for the recipient, which the
+     * net-worth read checks through `DI.em`. This stand-in forks to itself and keeps the tenant
+     * context it is armed with (unless `ignoresTenantContext`), and stands in for `DI.em` too.
+     */
+    function scopableEm<T extends object>(em: T, options: { ignoresTenantContext?: boolean } = {}) {
+      let params: unknown;
+      const scopable = Object.assign(em, { fork: () => scopable, getFilterParams: () => params, isInTransaction: () => false, name: 'default', setFilterParams: (_name: string, value: unknown) => { if (!options.ignoresTenantContext) params = value; } });
+      DI.em = scopable as unknown as typeof DI.em;
+      return scopable;
+    }
+
+    let workerEm: typeof DI.em;
+    beforeEach(() => { workerEm = DI.em; });
+    afterEach(() => { DI.em = workerEm; });
+
     it('processes a sufficient-data monthlyStory result end to end', async () => {
       netWorthMocks.getNetWorth.mockResolvedValue({ totalNetWorth: 1500 });
       netWorthMocks.getNetWorthHistory.mockResolvedValue({ points: [{ isComplete: true, totalNetWorth: 1000 }, { isComplete: true, totalNetWorth: 1500 }] });
@@ -128,7 +147,7 @@ describe('financial email per-user fan-in', () => {
       const orchestration = { deliverMonthlyStory: vi.fn().mockImplementation(async (input: { render: () => Promise<unknown> }) => { await input.render(); return { result: 'accepted' }; }) };
       const preferences = { getFreshWorkerEligibility: vi.fn().mockResolvedValue({ currencyCode: 'EUR', deliverySupported: true, effectiveEnabled: true, emailAddress: 'user@example.com', firstName: 'User', language: SupportedLanguages.EN }) };
       const narrative = { generate: vi.fn().mockResolvedValue({ sentences: ['You spent less than usual this month.'], source: 'skeleton' }) };
-      const em = { count: vi.fn().mockResolvedValue(1), find: vi.fn().mockResolvedValue([]), findOneOrFail: vi.fn().mockResolvedValue({ appuserKey: 7 }), getConnection: () => ({ execute }) };
+      const em = scopableEm({ count: vi.fn().mockResolvedValue(1), find: vi.fn().mockResolvedValue([]), findOneOrFail: vi.fn().mockResolvedValue({ appuserKey: 7 }), getConnection: () => ({ execute }) });
       const service = new FinancialEmailUserWorkerService({ aggregation: aggregation as unknown as Dep<'aggregation'>, em: em as unknown as Dep<'em'>, householdsWithActivity: activeHousehold, narrative: narrative as unknown as Dep<'narrative'>, now: () => new Date('2026-08-01T09:00:00Z'), orchestration: orchestration as unknown as Dep<'orchestration'>, preferences: preferences as unknown as Dep<'preferences'>, rendering: rendering as unknown as Dep<'rendering'> });
 
       const outcome = await service.process({ appuserKey: 7, scheduledFor: '2026-08-01T09:00:00Z', stream: 'monthlyStory' });
@@ -153,7 +172,7 @@ describe('financial email per-user fan-in', () => {
       const orchestration = { deliverMonthlyStory: vi.fn().mockImplementation(async (input: { render: () => Promise<unknown> }) => { await input.render(); return { result: 'accepted' }; }) };
       const preferences = { getFreshWorkerEligibility: vi.fn().mockResolvedValue({ currencyCode: 'EUR', deliverySupported: true, effectiveEnabled: true, emailAddress: 'user@example.com', firstName: 'User', language: SupportedLanguages.EN }) };
       const narrative = { generate: vi.fn().mockResolvedValue({ sentences: ['You spent less than usual this month.'], source: 'skeleton' }) };
-      const em = { count: vi.fn().mockResolvedValue(1), find: vi.fn().mockResolvedValue([]), findOneOrFail: vi.fn().mockResolvedValue({ appuserKey: 7, preferences: { aiHidden: true } }), getConnection: () => ({ execute }) };
+      const em = scopableEm({ count: vi.fn().mockResolvedValue(1), find: vi.fn().mockResolvedValue([]), findOneOrFail: vi.fn().mockResolvedValue({ appuserKey: 7, preferences: { aiHidden: true } }), getConnection: () => ({ execute }) });
       const service = new FinancialEmailUserWorkerService({ aggregation: aggregation as unknown as Dep<'aggregation'>, em: em as unknown as Dep<'em'>, householdsWithActivity: activeHousehold, narrative: narrative as unknown as Dep<'narrative'>, now: () => new Date('2026-08-01T09:00:00Z'), orchestration: orchestration as unknown as Dep<'orchestration'>, preferences: preferences as unknown as Dep<'preferences'>, rendering: rendering as unknown as Dep<'rendering'> });
 
       const outcome = await service.process({ appuserKey: 7, scheduledFor: '2026-08-01T09:00:00Z', stream: 'monthlyStory' });
@@ -238,7 +257,7 @@ describe('financial email per-user fan-in', () => {
       const orchestration = { deliverMonthlyStory: vi.fn().mockImplementation(async (input: { render: () => Promise<unknown> }) => { await input.render(); return { result: 'accepted' }; }) };
       const preferences = { getFreshWorkerEligibility: vi.fn().mockResolvedValue({ currencyCode: 'EUR', deliverySupported: true, effectiveEnabled: true, emailAddress: 'user@example.com', firstName: 'User', language: SupportedLanguages.EN }) };
       const narrative = { generate: vi.fn().mockResolvedValue({ sentences: ['You spent less than usual this month.'], source: 'skeleton' }) };
-      const em = { find: vi.fn().mockResolvedValue([]), findOneOrFail: vi.fn().mockResolvedValue({ appuserKey: 7 }), getConnection: () => ({ execute }) };
+      const em = scopableEm({ find: vi.fn().mockResolvedValue([]), findOneOrFail: vi.fn().mockResolvedValue({ appuserKey: 7 }), getConnection: () => ({ execute }) });
       netWorthMocks.getNetWorth.mockClear();
       const service = new FinancialEmailUserWorkerService({ aggregation: aggregation as unknown as Dep<'aggregation'>, em: em as unknown as Dep<'em'>, householdsWithActivity: vi.fn().mockResolvedValue([2]), narrative: narrative as unknown as Dep<'narrative'>, now: () => new Date('2026-08-01T09:00:00Z'), orchestration: orchestration as unknown as Dep<'orchestration'>, preferences: preferences as unknown as Dep<'preferences'>, rendering: rendering as unknown as Dep<'rendering'> });
 
@@ -248,6 +267,30 @@ describe('financial email per-user fan-in', () => {
       // Net worth is read from the person's membership, which is not this household for certain.
       expect(netWorthMocks.getNetWorth).not.toHaveBeenCalled();
       expect(rendering.renderMonthlyStory).toHaveBeenCalledWith(expect.objectContaining({ netWorth: null }));
+    });
+
+    it('sends no story, and reads no net worth, when the render cannot be scoped to the recipient', async () => {
+      netWorthMocks.getNetWorth.mockClear();
+      const execute = vi.fn().mockResolvedValueOnce([{ tenantKey: 1 }]).mockResolvedValueOnce([{ tenantKey: 1 }]);
+      const aggregation = { aggregateMonthlyStory: vi.fn().mockResolvedValue({ appuserKey: 7, diagnostics, facts: monthlyFacts, period: monthlyPeriod, status: 'ok', tenantKey: 1 } satisfies MonthlyStoryAggregationResult) };
+      const rendering = { renderMonthlyStory: vi.fn() };
+      const reservations = { failBeforeProvider: vi.fn().mockResolvedValue(undefined), loadRetrySnapshot: vi.fn().mockResolvedValue(null), reserveMonthly: vi.fn().mockResolvedValue({ deliveryKey: 'ms:m:202607', result: 'reserved', snapshot: {} }) };
+      const send = vi.fn();
+      const orchestration = new FinancialEmailOrchestrationService(reservations as unknown as ConstructorParameters<typeof FinancialEmailOrchestrationService>[0], rendering as unknown as ConstructorParameters<typeof FinancialEmailOrchestrationService>[1], send, () => false);
+      const preferences = { getFreshWorkerEligibility: vi.fn().mockResolvedValue({ currencyCode: 'EUR', deliverySupported: true, effectiveEnabled: true, emailAddress: 'user@example.com', firstName: 'User', language: SupportedLanguages.EN }) };
+      const narrative = { generate: vi.fn() };
+      const em = scopableEm({ find: vi.fn().mockResolvedValue([]), findOneOrFail: vi.fn().mockResolvedValue({ appuserKey: 7 }), getConnection: () => ({ execute }) }, { ignoresTenantContext: true });
+      const service = new FinancialEmailUserWorkerService({ aggregation: aggregation as unknown as Dep<'aggregation'>, em: em as unknown as Dep<'em'>, householdsWithActivity: activeHousehold, narrative: narrative as unknown as Dep<'narrative'>, now: () => new Date('2026-08-01T09:00:00Z'), orchestration, preferences: preferences as unknown as Dep<'preferences'>, rendering: rendering as unknown as Dep<'rendering'> });
+
+      const logged = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+
+      await expect(service.process({ appuserKey: 7, scheduledFor: '2026-08-01T09:00:00Z', stream: 'monthlyStory' })).resolves.toMatchObject({ reason: 'render_failed', result: 'suppressed' });
+      // The failure reaches the log rather than vanishing into a suppressed delivery.
+      expect(logged).toHaveBeenCalledWith(expect.objectContaining({ error: expect.any(Error) }), expect.any(String));
+      logged.mockRestore();
+      expect(netWorthMocks.getNetWorth).not.toHaveBeenCalled();
+      expect(narrative.generate).not.toHaveBeenCalled();
+      expect(send).not.toHaveBeenCalled();
     });
 
     it('combines tenant results by preferring the first ok result, falling back to insufficient_data, and rejecting an empty list', () => {

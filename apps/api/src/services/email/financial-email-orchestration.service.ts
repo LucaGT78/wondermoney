@@ -4,6 +4,7 @@ import type { BudgetThresholdFact, MonthlyStoryFacts, WeeklyInsightFacts } from 
 import type { RenderedEmailOutcome } from '@service/email/email';
 import { budgetCrossingKey, budgetEnvelopeKey, type CrossingReservation, type FinancialDeliveryResult, FinancialEmailReservationService, monthlyEnvelopeKey, weeklyEnvelopeKey } from '@service/email/financial-email-delivery.service';
 import { FinancialEmailRenderingService, type RenderedEmailAdapter } from '@service/email/financial-email-rendering.service';
+import logger from '@utils/logger';
 
 export type FinancialOrchestrationResult =
   | Exclude<FinancialDeliveryResult, { result: 'reserved' } | { result: 'suppressed' }>
@@ -84,7 +85,10 @@ export class FinancialEmailOrchestrationService {
         const rendered = await input.render();
         snapshot = { ...snapshot, rendered: { headers: rendered.headers, html: rendered.html, subject: rendered.subject, text: rendered.text } };
         if (!(await this.reservations.persistRenderedSnapshot(input.appuserKey, reservation.deliveryKey, snapshot as unknown as Record<string, unknown>))) throw new Error('snapshot_not_persisted');
-      } catch {
+      } catch (error) {
+        // The story is built here (figures, model, template), so a failure is ours to see. The log
+        // names the person by key only; the recipient address stays out.
+        logger.error({ appuserKey: input.appuserKey, deliveryKey: reservation.deliveryKey, error }, 'Monthly story render failed');
         await this.reservations.failBeforeProvider(input.appuserKey, reservation.deliveryKey, 'render_failed');
         return { reason: 'render_failed', result: 'suppressed' };
       }

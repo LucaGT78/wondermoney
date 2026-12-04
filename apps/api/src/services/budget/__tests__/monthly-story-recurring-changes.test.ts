@@ -9,6 +9,7 @@ import { RecurringSeriesStatus } from '@service/recurring/recurring-types';
 import { computeMonthlyRecurringChanges } from '../monthly-story-recurring-changes';
 
 const DEFAULT_TENANT_KEY = 11;
+const VIEWER_APPUSER_KEY = 21;
 const SUBJECT_MONTH: InstantRange = { end: new Date('2026-08-01'), start: new Date('2026-07-01') };
 
 let nextSeriesKey = 1;
@@ -62,7 +63,7 @@ describe('computeMonthlyRecurringChanges', () => {
       series: [series],
     });
 
-    const changes = await computeMonthlyRecurringChanges(em, DEFAULT_TENANT_KEY, SUBJECT_MONTH);
+    const changes = await computeMonthlyRecurringChanges(em, DEFAULT_TENANT_KEY, VIEWER_APPUSER_KEY, SUBJECT_MONTH);
 
     expect(changes).toContainEqual(
       expect.objectContaining({ displayName: 'Spotify', kind: 'new', newAmount: '39.90', previousAmount: null, recurringSeriesKey: series.recurringSeriesKey }),
@@ -79,7 +80,7 @@ describe('computeMonthlyRecurringChanges', () => {
       series: [series],
     });
 
-    const changes = await computeMonthlyRecurringChanges(em, DEFAULT_TENANT_KEY, SUBJECT_MONTH);
+    const changes = await computeMonthlyRecurringChanges(em, DEFAULT_TENANT_KEY, VIEWER_APPUSER_KEY, SUBJECT_MONTH);
 
     expect(changes).toEqual([]);
   });
@@ -94,7 +95,7 @@ describe('computeMonthlyRecurringChanges', () => {
       series: [series],
     });
 
-    const changes = await computeMonthlyRecurringChanges(em, DEFAULT_TENANT_KEY, SUBJECT_MONTH);
+    const changes = await computeMonthlyRecurringChanges(em, DEFAULT_TENANT_KEY, VIEWER_APPUSER_KEY, SUBJECT_MONTH);
 
     expect(changes).toContainEqual(
       expect.objectContaining({ displayName: 'Small Subscription', kind: 'changed', newAmount: '14.99', previousAmount: '12.99', recurringSeriesKey: series.recurringSeriesKey }),
@@ -118,7 +119,7 @@ describe('computeMonthlyRecurringChanges', () => {
       series: [dismissed, ended, paused, candidate],
     });
 
-    const changes = await computeMonthlyRecurringChanges(em, DEFAULT_TENANT_KEY, SUBJECT_MONTH);
+    const changes = await computeMonthlyRecurringChanges(em, DEFAULT_TENANT_KEY, VIEWER_APPUSER_KEY, SUBJECT_MONTH);
 
     expect(changes).toEqual([]);
   });
@@ -133,7 +134,7 @@ describe('computeMonthlyRecurringChanges', () => {
         ],
         series: [series],
       });
-      return computeMonthlyRecurringChanges(em, DEFAULT_TENANT_KEY, SUBJECT_MONTH);
+      return computeMonthlyRecurringChanges(em, DEFAULT_TENANT_KEY, VIEWER_APPUSER_KEY, SUBJECT_MONTH);
     }
 
     it.each([
