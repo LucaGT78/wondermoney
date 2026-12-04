@@ -545,7 +545,7 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       });
 
       const result = await accountInitialSyncTransactionService.syncTransactionsForRequisition({
-        connection: { appuserId: household.appuser.appuserKey, bankConnectionKey: connection.bankConnectionKey, externalId: 'session-1', provider: 'enable_banking', status: BankConnectionStatus.LINKED },
+        connection: { appuserId: household.appuser.appuserKey, bankConnectionKey: connection.bankConnectionKey, externalId: 'session-1', provider: 'enable_banking', status: BankConnectionStatus.LINKED, tenantId: household.tenant.tenantKey },
         fetchWindowDays: 365,
       }, { provider });
 

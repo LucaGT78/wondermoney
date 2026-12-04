@@ -116,7 +116,7 @@ describe('rules on new transactions', () => {
 
     function sync(connection: EnableBankingConnection, feed: Record<string, BankSyncTransaction[]>) {
       const client = { account: (accountId: string) => ({ getTransactions: () => Promise.resolve({ transactions: { booked: feed[accountId] ?? [], pending: [] } }) }) };
-      return syncService.syncTransactionsForRequisition({ connection: conn(connection.enableBankingConnectionKey, { appuserId: connection.appuserKey.appuserKey }), fetchWindowDays: 3650 }, { em: db.em(), provider: providerFromClient(client) });
+      return syncService.syncTransactionsForRequisition({ connection: conn(connection.enableBankingConnectionKey, { appuserId: connection.appuserKey.appuserKey, tenantId: connection.tenantKey?.tenantKey }), fetchWindowDays: 3650 }, { em: db.em(), provider: providerFromClient(client) });
     }
 
     async function syncedHousehold() {
