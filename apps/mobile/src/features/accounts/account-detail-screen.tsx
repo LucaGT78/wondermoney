@@ -6,6 +6,7 @@ import { Amount } from '@/components/ui/amount'
 import { BackControl } from '@/components/ui/back-control'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { accountMark, EntityMark, type EntityMarkSource } from '@/components/ui/entity-mark'
 import { FLOATING_ACTION_SIZE, FloatingActionButton } from '@/components/ui/floating-action-button'
 import { describeFxState, FxStatusLabel } from '@/components/ui/fx-status-label'
@@ -33,6 +34,7 @@ import { canWriteAccount } from './account-access'
 import { accountFreshness } from './account-freshness'
 import { type AccountDetailViewModel, balanceAsOfDate } from './account-detail-view-model'
 import { CreditCardStatementSection, type CreditCardStatementState } from './credit-card-statement-section'
+import { FirstTransactionsActions } from './first-transactions-actions'
 import { ForecastCard, type AccountForecastState } from './forecast-card'
 import type { AccountRecalculationState } from './use-account-recalculation'
 import type { SectionState } from './accounts-screen'
@@ -258,7 +260,7 @@ function AccountDetailContent({ state, recentTransactions, onBack, onRetry, onRe
             title={t('accountsOverview.lastTransactions')}
             variant="open"
           >
-            <RecentRows accountMark={mark} locale={locale} onCreateTransaction={onCreateTransaction} onRetry={onRetryRecent} state={recentTransactions} />
+            <RecentRows accountMark={mark} locale={locale} manual={data.source === 'manual'} onCreateTransaction={onCreateTransaction} onImportTransactions={onImportTransactions} onRetry={onRetryRecent} state={recentTransactions} />
           </Section>
         </View>
       </ScrollView>
@@ -298,7 +300,13 @@ function RecalculationNotice({ state, locale, onDismiss }: { state: Exclude<Acco
   return <Notice action={dismiss} message={change} testID="account-recalculation" title={t('accountRecalculate.done', { count: result.rowsChanged })} />
 }
 
-function RecentRows({ state, locale, onRetry, onCreateTransaction, accountMark: openingMark }: { state: RecentTransactionsSectionState; locale: string; onRetry: () => void | Promise<void>; onCreateTransaction?: () => void; accountMark: EntityMarkSource }) {
+/**
+ * The account's latest rows. With none, or only a manual account's opening balance, the section
+ * offers the first transactions: one to add, or a statement to import (web's account page). A
+ * bank-linked account shows the same opening row before its first sync, which would bring rows
+ * typed by hand in again: there the offer stays out.
+ */
+function RecentRows({ state, locale, manual, onRetry, onCreateTransaction, onImportTransactions, accountMark: openingMark }: { state: RecentTransactionsSectionState; locale: string; manual: boolean; onRetry: () => void | Promise<void>; onCreateTransaction?: () => void; onImportTransactions?: () => void; accountMark: EntityMarkSource }) {
   const { t } = useTranslation()
   if (state.status === 'loading') return <SectionMessage loading />
   if (state.status === 'error' || state.status === 'invalid-response') {
@@ -313,16 +321,23 @@ function RecentRows({ state, locale, onRetry, onCreateTransaction, accountMark: 
     return (
       <View style={styles.empty}>
         <Text style={styles.center} tone="muted" variant="meta">{t('accountsOverview.emptyTransactions')}</Text>
-        {onCreateTransaction ? <Button icon="plus" label={t('accountsOverview.addTransaction')} onPress={onCreateTransaction} /> : null}
+        <FirstTransactionsActions onAdd={onCreateTransaction} onImport={onImportTransactions} />
       </View>
     )
   }
+  const openingBalanceOnly = state.rows.every((row) => row.kind === 'synthetic-initial-balance')
   return (
     <View style={styles.rows}>
       {state.stale ? <Text accessibilityRole="alert" tone="muted" variant="label">{t('recentTransactions.stale')}</Text> : null}
       <List>
         {state.rows.slice(0, LAST_TRANSACTIONS).map((row, index) => <RecentRow accountMark={openingMark} index={index} key={index} locale={locale} row={row} />)}
       </List>
+      {openingBalanceOnly && manual && (onCreateTransaction || onImportTransactions) ? (
+        <View style={styles.empty} testID="account-first-transactions">
+          <Text style={styles.center} tone="muted" variant="meta">{t(onImportTransactions ? 'accountsOverview.firstTransactions' : 'accountsOverview.firstTransactionsNoImport')}</Text>
+          <FirstTransactionsActions onAdd={onCreateTransaction} onImport={onImportTransactions} />
+        </View>
+      ) : null}
     </View>
   )
 }
@@ -356,7 +371,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
   contentUnderButton: { paddingBottom: FLOATING_ACTION_SIZE + themeTokens.spacing[8] },
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[10] },
+  page: { ...pageColumn, gap: themeTokens.spacing[10] },
   back: { alignItems: 'flex-start' },
   headerBlock: { gap: themeTokens.spacing[4] },
   badges: { flexDirection: 'row', alignItems: 'center', gap: themeTokens.spacing[2] },

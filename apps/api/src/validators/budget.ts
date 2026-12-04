@@ -47,28 +47,41 @@ export const deleteBudgetRequestSchema = z.object({
   }),
 });
 
+const recurringIncomeNeedsRecurrency = (data: { isRecurrent: boolean; recurrency?: Recurrency }) => !data.isRecurrent || data.recurrency !== undefined;
+const recurringIncomeNeedsRecurrencyError = { error: 'A recurring income needs its recurrency', path: ['recurrency'] };
+
+/**
+ * One income of a budget, on a new budget or an existing one (`budget-incomes.ts`): `amount` is its
+ * monthly equivalent, `recurrency` the frequency it is paid at, required when it recurs.
+ */
+const budgetIncomeFields = z.object({
+  amount: z.number().nonnegative().max(MAX_BUDGET_CATEGORY_AMOUNT, { message: budgetCategoryAmountErrorMessage })
+    .describe('The income\'s monthly equivalent: 2200 paid once a year is sent as 183.33. The budget adds these up as its monthly income.'),
+  isRecurrent: z.boolean(),
+  name: z.string().trim().min(1).max(100),
+  recurrency: z.enum(Recurrency).optional().describe('The frequency the income is paid at, kept beside its monthly equivalent. Required when `isRecurrent` is true.'),
+});
+
+const budgetIncomeSchema = budgetIncomeFields.refine(recurringIncomeNeedsRecurrency, recurringIncomeNeedsRecurrencyError);
+
+/**
+ * An income sent to an existing budget: a positive amount in cents at most, in the budget's
+ * currency, and the budget's income it replaces, if any.
+ */
+const addedBudgetIncomeSchema = budgetIncomeFields
+  .extend({
+    amount: z.number().positive().max(MAX_BUDGET_CATEGORY_AMOUNT, { error: budgetCategoryAmountErrorMessage }).multipleOf(0.01, { error: 'Amount must have at most 2 decimals' })
+      .describe('The income\'s monthly equivalent in the budget\'s currency, positive and with at most 2 decimals: 2200 paid once a year is sent as 183.33. The budget adds these up as its monthly income.'),
+    replaceIncomeKey: z.number().int().positive().optional()
+      .describe('The `budgetTemplateIncomeKey` of the budget\'s income this one replaces: its amount and frequency change and it keeps its name. Without it, the income is added as a new one, whatever its name.'),
+  })
+  .refine(recurringIncomeNeedsRecurrency, recurringIncomeNeedsRecurrencyError);
+
 export const createBudgetRequestSchema = z.object({
   body: z.object({
     dependentsNum: z.number().nonnegative().max(50).default(0),
     houseHoldSize: z.number().nonnegative().max(100).default(1),
-    incomes: z
-      .array(
-        z
-          .object({
-            amount: z.number().nonnegative().max(MAX_BUDGET_CATEGORY_AMOUNT, { message: budgetCategoryAmountErrorMessage }),
-            isRecurrent: z.boolean(),
-            name: z.string().min(1).max(100),
-            recurrency: z.enum(Recurrency).optional(),
-          })
-          .refine((data) => {
-            // If isRecurrent is true, recurrency should be defined
-            if (data.isRecurrent) {
-              return data.recurrency !== undefined;
-            }
-            return true;
-          }),
-      )
-      .optional(),
+    incomes: z.array(budgetIncomeSchema).optional(),
     /**
      * `household` (the default) shares the budget with the whole household; `personal` makes it the
      * creator's own, which no other member sees, the household's owner and admins included. Fixed
@@ -184,5 +197,25 @@ export const removeCategoryFromBudgetRequestSchema = z.object({
   }),
   query: z.object({
     deletePreviousMonths: z.coerce.boolean().default(false),
+  }),
+});
+
+/**
+ * `POST /v1/budget/:budgetKey/incomes`: incomes to add to an existing budget, each added or
+ * replacing the budget's income it names. Two cannot replace the same income.
+ */
+export const addBudgetIncomesRequestSchema = z.object({
+  body: z.object({
+    incomes: z
+      .array(addedBudgetIncomeSchema)
+      .min(1)
+      .max(20)
+      .refine((incomes) => {
+        const replaced = incomes.flatMap((income) => (income.replaceIncomeKey === undefined ? [] : [income.replaceIncomeKey]));
+        return new Set(replaced).size === replaced.length;
+      }, { error: 'Two incomes cannot replace the same income' }),
+  }),
+  params: z.object({
+    budgetKey: z.coerce.number().int().positive(),
   }),
 });

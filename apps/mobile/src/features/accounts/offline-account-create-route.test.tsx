@@ -27,6 +27,9 @@ jest.mock('./use-create-offline-account', () => ({
   useCreateOfflineAccount: () => ({ isPending: mockPending, unknownGuard: null, mutateAsync: mockMutate, reconcile: mockReconcile, clearUnknownGuard: mockClear }),
   classifyOfflineAccountCreateFailure: () => 'general',
 }))
+const mockSnapshot = jest.fn()
+const mockFindCreated = jest.fn()
+jest.mock('./use-created-account', () => ({ useCreatedAccount: () => ({ snapshot: mockSnapshot, find: mockFindCreated }) }))
 jest.mock('./offline-account-create-screen', () => ({ OfflineAccountCreateScreen: (props: { onConfirm: (payload: unknown) => Promise<unknown>; onCheckAccounts: () => Promise<void> }) => {
   const Native = jest.requireActual<typeof import('react-native')>('react-native')
   return <><Native.Pressable accessibilityRole="button" accessibilityLabel="Confirm" onPress={() => void props.onConfirm({ name: 'Cash', currentBalance: 1, currencyId: 151 })}><Native.Text>Confirm</Native.Text></Native.Pressable><Native.Pressable accessibilityRole="button" accessibilityLabel="Check" onPress={() => void props.onCheckAccounts()}><Native.Text>Check</Native.Text></Native.Pressable></>
@@ -35,6 +38,7 @@ jest.mock('./offline-account-create-screen', () => ({ OfflineAccountCreateScreen
 describe('manual account creation route', () => {
   beforeEach(() => {
     mockReplace.mockReset(); mockUsePreventRemove.mockClear(); mockMutate.mockReset(); mockReconcile.mockReset(); mockClear.mockReset(); mockPending = false; mockSearchParams = {}
+    mockSnapshot.mockReset(); mockFindCreated.mockReset(); mockFindCreated.mockResolvedValue(null)
   })
 
   it('goes on to the statement import when the account was added to import one', async () => {
@@ -45,13 +49,32 @@ describe('manual account creation route', () => {
     expect(mockReplace).toHaveBeenCalledWith('/accounts/transactions/import')
   })
 
-  it('awaits successful creation and returns to Accounts without inferring a created id', async () => {
+  it('awaits successful creation and returns to Accounts when the list cannot tell which account is new', async () => {
     mockMutate.mockResolvedValue(undefined)
     const view = await render(<OfflineAccountCreateRoute />)
     await fireEvent.press(view.getByRole('button', { name: 'Confirm' }))
     expect(mockMutate).toHaveBeenCalledTimes(1)
     expect(mockReplace).toHaveBeenCalledWith('/accounts')
     expect(mockReplace).not.toHaveBeenCalledWith(expect.objectContaining({ pathname: expect.stringContaining('[accountId]') }))
+  })
+
+  it('opens the new account on its first transactions once the list shows which one it is', async () => {
+    const before = [{ accountKey: 3 }]
+    mockSnapshot.mockReturnValue(before)
+    mockFindCreated.mockResolvedValue(42)
+    mockMutate.mockResolvedValue(undefined)
+    const view = await render(<OfflineAccountCreateRoute />)
+    await fireEvent.press(view.getByRole('button', { name: 'Confirm' }))
+    expect(mockFindCreated).toHaveBeenCalledWith(before)
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/accounts/[accountId]', params: { accountId: '42' } })
+  })
+
+  it('never looks for the account after an unknown outcome: checking returns to Accounts', async () => {
+    mockReconcile.mockResolvedValue(undefined)
+    const view = await render(<OfflineAccountCreateRoute />)
+    await fireEvent.press(view.getByRole('button', { name: 'Check' }))
+    expect(mockFindCreated).not.toHaveBeenCalled()
+    expect(mockReplace).toHaveBeenCalledWith('/accounts')
   })
 
   it('checks authoritative account families and then returns to Accounts', async () => {

@@ -29,7 +29,8 @@ export interface Installment {
 export interface InstallmentPlan {
   installmentPlanKey: number;
   accountKey: number;
-  accountName: string;
+  /** Null when the account has no name. */
+  accountName: string | null;
   currency: string;
   description: string;
   purchaseDate: string;
@@ -51,7 +52,8 @@ export interface InstallmentPlanDetail extends InstallmentPlan {
 
 export interface InstallmentCommitment {
   accountKey: number;
-  accountName: string;
+  /** Null when the account has no name. */
+  accountName: string | null;
   currency: string;
   remainingAmount: number;
   remainingCount: number;
@@ -79,7 +81,8 @@ export interface InstallmentSuggestion {
   /** Stable per suggestion; for React keys only. */
   key: string;
   accountKey: number;
-  accountName: string;
+  /** Null when the account has no name. */
+  accountName: string | null;
   currency: string;
   description: string;
   installmentCount: number;

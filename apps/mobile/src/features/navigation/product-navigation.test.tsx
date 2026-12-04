@@ -8,6 +8,8 @@ import { router, Slot } from 'expo-router'
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library'
 
 import AuthenticatedLayout from '@/app/(app)/_layout'
+import { contentGutter } from '@/components/ui/content-column'
+import { FloatingActionButton } from '@/components/ui/floating-action-button'
 import { foundationResources, initMobileI18n } from '@/lib/i18n'
 
 import { ProductNavigation } from './product-navigation'
@@ -24,6 +26,13 @@ jest.mock('@/features/security/app-lock-gate', () => ({
   AppLockGate: ({ children }: { children: ReactNode }) => children,
 }))
 
+// The window the floating action button lines up in (the tabs take `availableWidth`).
+const mockWindow = { width: 390, height: 844, scale: 3, fontScale: 1 }
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  __esModule: true,
+  default: () => mockWindow,
+}))
+
 async function renderShell(width: number, locale = 'en') {
   const i18n = await initMobileI18n(locale)
   const Root = () => <I18nextProvider i18n={i18n}><Slot /></I18nextProvider>
@@ -35,13 +44,13 @@ async function renderShell(width: number, locale = 'en') {
     _layout: Root,
     '(app)/_layout': AuthenticatedLayout,
     '(app)/(tabs)/_layout': Layout,
-    '(app)/(tabs)/index': () => <Text>home screen</Text>,
+    '(app)/(tabs)/index': () => <><Text>home screen</Text><FloatingActionButton accessibilityLabel="Add on home" aboveTabBar onPress={() => {}} /></>,
     '(app)/(tabs)/accounts': () => <Text>accounts screen</Text>,
     '(app)/(tabs)/budgets': () => <Text>budgets screen</Text>,
     '(app)/goals/index': () => <Text>goals screen</Text>,
     '(app)/(tabs)/portfolio': () => <Text>portfolio screen</Text>,
     '(app)/(tabs)/more': () => <Text>more screen</Text>,
-    '(app)/accounts/[accountId]': () => <Text>account detail screen</Text>,
+    '(app)/accounts/[accountId]': () => <><Text>account detail screen</Text><FloatingActionButton accessibilityLabel="Add on detail" onPress={() => {}} /></>,
     '(app)/portfolio/[portfolioId]': () => <Text>portfolio detail screen</Text>,
     '(app)/settings/profile': () => <Text>profile screen</Text>,
     '(app)/settings/subscription-status': () => <Text>subscription screen</Text>,
@@ -205,5 +214,33 @@ describe('ProductNavigation', () => {
     await act(() => router.navigate(path as never))
     expect(screen.getByText(text)).toBeOnTheScreen()
     expect(screen.queryAllByRole('tab')).toHaveLength(0)
+  })
+
+  describe('content column', () => {
+    const fabRight = (name: string) => StyleSheet.flatten(screen.getByRole('button', { name }).props.style).right
+
+    afterEach(() => { mockWindow.width = 390; mockWindow.height = 844 })
+
+    it.each([320, 390, 440])('keeps the add button in the corner of a %ipt phone, on a tab and on a pushed page', async (width) => {
+      mockWindow.width = width
+      await renderShell(width)
+      expect(fabRight('Add on home')).toBe(16)
+      await act(() => router.navigate('/accounts/42'))
+      expect(fabRight('Add on detail')).toBe(16)
+    })
+
+    it.each([
+      ['portrait', 1032, 1376],
+      ['landscape', 1376, 1032],
+    ])('lines the add button up with the column beside the rail and on a pushed page on an iPad 13" in %s', async (_, width, height) => {
+      mockWindow.width = width
+      mockWindow.height = height
+      await renderShell(width)
+      expect(screen.getByTestId('product-rail')).toBeOnTheScreen()
+      expect(fabRight('Add on home')).toBe(16 + contentGutter(width - 220))
+      await act(() => router.navigate('/accounts/42'))
+      expect(screen.queryByTestId('product-rail')).not.toBeOnTheScreen()
+      expect(fabRight('Add on detail')).toBe(16 + contentGutter(width))
+    })
   })
 })

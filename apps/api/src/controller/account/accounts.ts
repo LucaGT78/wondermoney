@@ -28,6 +28,7 @@ import { describeFx, type FxDisplay, UNKNOWN_FX } from '@service/currency/fx-dis
 import { getAccountOwnership, setAccountOwnership } from '@service/household/account-ownership';
 import { accountAttributionDto, loadActiveMembers } from '@service/household/member-attribution';
 import { isBankLinkedAccount } from '@service/transaction/balance-chain.service';
+import { accountNameOrNull } from '@utils/account-name';
 import { BadRequestError, ERROR_CODE, ForbiddenError, InternalServerError, NotFoundError } from '@utils/errors';
 
 /*
@@ -346,7 +347,7 @@ export function mapAccountSummary(account: Account, syncContext?: AccountSyncCon
         }
       : null,
     accountKey: account.accountKey,
-    accountName: account.accountName ?? null,
+    accountName: accountNameOrNull(account.accountName),
     // The type's key ('CHECKING', 'SAVINGS', 'CREDIT_CARD', 'MORTGAGE', 'LOAN', 'INVESTMENT'), so a
     // client can pick a glyph for an account with no institution logo. Null when none was set.
     accountOwnerAppuserKey: { currencyKey: { code: ownerCurrencyCode } },

@@ -10,6 +10,12 @@
  * never take a pending a later booked row would have matched exactly. Each planned promotion carries
  * the pass that found it and the amount difference, for the audit trail.
  *
+ * A booked row may carry a fallback date: another date a stored pending of it may have been dated
+ * with (a credit card's row, now dated by the purchase, whose pending an earlier sync dated by its
+ * booking). Once every booked row has been matched on its own date, the rows that found nothing are
+ * matched again on their fallback date, both passes, against the pendings nothing claimed. A row
+ * with no fallback date is planned exactly as before.
+ *
  * This is planning only — it returns intended promotions. Applying them (mutating the pending row
  * in place → BOOKED) is a separate, flag-gated step; the first rollout logs these intents to the
  * audit table in dry-run mode so we can measure match quality before mutating anything.
@@ -54,7 +60,40 @@ export function getReconciliationMode(): ReconciliationMode {
   return 'apply';
 }
 
+/** A booked row to plan, with the other date its stored pending may carry; see the module docblock. */
+export interface BookedMatchable extends MatchableTransaction {
+  fallbackTransactionDate?: Date;
+}
+
 export function planPromotions(
+  bookedRows: BookedMatchable[],
+  pendingRows: (MatchableTransaction & { transactionKey: number })[],
+  options?: MatchOptions,
+): PlannedPromotion[] {
+  const plan = planOnDates(bookedRows, pendingRows, options);
+  const promotedBooked = new Set(plan.map((promotion) => promotion.bookedIndex));
+  const claimedPendings = new Set(plan.map((promotion) => promotion.pendingKey));
+  const retries = bookedRows.flatMap((row, bookedIndex) => {
+    const fallback = row.fallbackTransactionDate;
+    if (promotedBooked.has(bookedIndex) || !fallback || Number.isNaN(fallback.getTime()) || fallback.getTime() === row.transactionDate.getTime()) return [];
+    return [{ bookedIndex, row: { ...row, transactionDate: fallback } }];
+  });
+  const unclaimed = pendingRows.filter((pending) => !claimedPendings.has(pending.transactionKey));
+  if (retries.length === 0 || unclaimed.length === 0) return plan;
+  const fallbackPlan = planOnDates(retries.map((retry) => retry.row), unclaimed, options).flatMap((promotion) => {
+    const retry = retries[promotion.bookedIndex];
+    return retry ? [{ ...promotion, bookedIndex: retry.bookedIndex }] : [];
+  });
+  return [...plan, ...fallbackPlan].sort((a, b) => a.bookedIndex - b.bookedIndex);
+}
+
+function consume<T>(available: T[], claimed: T): void {
+  const index = available.indexOf(claimed);
+  if (index !== -1) available.splice(index, 1);
+}
+
+/** The two passes over the booked rows' own dates. */
+function planOnDates(
   bookedRows: MatchableTransaction[],
   pendingRows: (MatchableTransaction & { transactionKey: number })[],
   options?: MatchOptions,
@@ -90,11 +129,6 @@ export function planPromotions(
   return plan.sort((a, b) => a.bookedIndex - b.bookedIndex);
 }
 
-function consume<T>(available: T[], claimed: T): void {
-  const index = available.indexOf(claimed);
-  if (index !== -1) available.splice(index, 1);
-}
-
 /**
  * Dry-run reconciliation for one account during sync: load the account's stored PENDING rows, plan
  * which incoming booked rows would promote them, and record each intended promotion as a
@@ -104,7 +138,7 @@ function consume<T>(available: T[], claimed: T): void {
  */
 export async function logDryRunPromotions(
   em: EntityManager,
-  params: { account: Account; bookedRows: MatchableTransaction[]; options?: MatchOptions; pendingStatus: TransactionStatus; tenant: AppuserTenant },
+  params: { account: Account; bookedRows: BookedMatchable[]; options?: MatchOptions; pendingStatus: TransactionStatus; tenant: AppuserTenant },
 ): Promise<PlannedPromotion[]> {
   try {
     const pendings = await em.find(

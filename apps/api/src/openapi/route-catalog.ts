@@ -28,6 +28,7 @@ import { assistantAuditLogQuerySchema, assistantProposalListQuerySchema } from '
 import { listAttachmentsRequestSchema } from '@validators/attachment';
 import {
   addBudgetCategoryRequestSchema,
+  addBudgetIncomesRequestSchema,
   createBudgetRequestSchema,
   getBudgetForecastRequestSchema,
   getBudgetRequestSchema,
@@ -110,12 +111,15 @@ import {
   assistantConsentSchema,
   assistantProposalSchema,
   attachmentSchema,
-  budgetCategorySchema,
+  budgetCreatedSchema,
+  budgetAccountSchema,
+  budgetIncomeSchema,
   budgetSchema,
   budgetSuggestionSchema,
   budgetTemplateSchema,
   cashflowSchema,
-  categorySchema,
+  categorySpendingSchema,
+  categoryWithChildrenSchema,
   configSchema,
   creditCardStatementDetailSchema,
   creditCardStatementSchema,
@@ -126,8 +130,18 @@ import {
   dividendIncomeSchema,
   financialInstitutionSchema,
   forecastSchema,
+  debtStrategySchema,
+  goalAccountLinkSchema,
   goalActivitySchema,
+  goalDetailSchema,
+  goalFundingSchema,
   goalSchema,
+  goalWithSummarySchema,
+  loanRepaymentCandidateSchema,
+  recentTransactionSchema,
+  savedCategorySchema,
+  splitTransactionSchema,
+  updatedTransactionSchema,
   assetPriceHistorySchema,
   assetPriceOnDaySchema,
   holdingSchema,
@@ -148,10 +162,12 @@ import {
   cryptoWalletSchema,
   manualAssetSchema,
   marketSchemas,
+  accountMetricsSchema,
   metricsSchema,
   netWorthHistoryPointSchema,
   netWorthSchema,
   operationSchema,
+  operationStartedSchema,
   performanceSchema,
   portfolioCalendarSchema,
   portfolioDashboardSchema,
@@ -180,7 +196,6 @@ import {
   transactionPageSchema,
   transactionReimbursementsSchema,
   transactionReviewSummarySchema,
-  transactionSchema,
   valuationSchema,
 } from './response-schemas';
 
@@ -196,7 +211,8 @@ import {
  * `request` is the validator envelope the controller parses (`{ body, params, query }`), so
  * the published parameters and body are the ones the server actually accepts. `response`
  * describes the success body; omit it together with `noContent: true` for a handler that
- * answers with an empty 200/204.
+ * answers with an empty 200/204. A handler that answers the same status with that body in one
+ * case and with none otherwise keeps `response` and says when in `bodyOnlyWhen`.
  */
 export interface OperationDefinition {
   description?: string;
@@ -212,9 +228,14 @@ export interface OperationDefinition {
   noContentStatuses?: number[];
   /** The success response has no body. */
   noContent?: boolean;
+  /**
+   * The success response carries `response` only in this case, worded to follow "only", and
+   * has no body otherwise.
+   */
+  bodyOnlyWhen?: string;
 }
 
-const transactionTypeSchema = z.object({ description: z.string(), transactionTypeKey: z.number().int() }).openapi('TransactionType');
+const transactionTypeSchema = z.object({ name: z.string(), transactionTypeKey: z.number().int() }).openapi('TransactionType');
 const brokerSchema = z.object({ brokerId: z.number().int(), name: z.string() }).passthrough().openapi('Broker');
 const ruleExportSchema = z
   .object({ rules: z.array(z.record(z.string(), z.unknown())), version: z.string() })
@@ -311,13 +332,14 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
     tag: 'Accounts',
     summary: 'Get one account’s balance metrics',
     request: getAccountMetricsRequestSchema,
-    response: metricsSchema,
+    response: accountMetricsSchema,
   },
   'GET /v1/account/:accountId/recent-transactions': {
     tag: 'Accounts',
     summary: 'List an account’s recent transactions',
+    description: 'At most the five newest rows of an account the caller owns, without keys: what an account summary shows. A manual account with no transaction yet answers one opening-balance row. Read full rows from `GET /v1/account/{accountId}/transaction`.',
     request: getRecentTransactionsRequestSchema,
-    response: listResponse('TransactionList', 'transactions', transactionSchema),
+    response: listResponse('RecentTransactionList', 'transactions', recentTransactionSchema),
   },
   'GET /v1/account/:accountId/statements': {
     tag: 'Accounts',
@@ -368,7 +390,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
     tag: 'Accounts',
     summary: 'Get household balance metrics',
     request: getAccountsMetricsRequestSchema,
-    response: metricsSchema,
+    response: accountMetricsSchema,
   },
   'GET /v1/account/transaction': {
     tag: 'Transactions',
@@ -427,12 +449,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
     tag: 'Transactions',
     summary: 'Get spending by category',
     request: getCategorySpendingRequestSchema,
-    response: z
-      .object({
-        categorySpending: z.array(z.record(z.string(), z.unknown())),
-        completeness: z.record(z.string(), z.unknown()).nullable(),
-      })
-      .passthrough(),
+    response: categorySpendingSchema,
   },
   'GET /v1/account/transaction/review-summary': {
     tag: 'Transactions',
@@ -442,8 +459,10 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'PATCH /v1/account/:accountId': {
     tag: 'Accounts',
     summary: 'Update an account',
+    description: 'Answers 200 with no body. A new `openingBalance` or `openingBalanceDate` (a manual account only) also rebuilds the account\'s running balances in the background, and the 200 then carries the operation to follow on `GET /v1/operations/{operationId}`. Read the account from `GET /v1/account/{accountId}`.',
     request: updateAccountRequestSchema,
-    response: itemResponse('AccountResponse', 'account', accountSchema),
+    response: operationStartedSchema,
+    bodyOnlyWhen: 'when the request changes the opening balance or its date',
   },
   'PATCH /v1/account/transaction': {
     tag: 'Transactions',
@@ -457,7 +476,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
     summary: 'Update a transaction',
     description: `A category change that repeats a pattern of the token owner's own recategorizations (the same merchant or description prefix moved to the same category at least ${RULE_SUGGESTION_POLICY.minMatches} times within ${RULE_SUGGESTION_POLICY.windowDays} days) answers a \`ruleSuggestion\`; otherwise it is null.`,
     request: updateTransactionRequestSchema,
-    response: z.object({ ruleSuggestion: ruleSuggestionSchema.nullable(), transaction: transactionSchema }).passthrough().openapi('TransactionUpdateResponse'),
+    response: z.object({ ruleSuggestion: ruleSuggestionSchema.nullable(), transaction: updatedTransactionSchema }).passthrough().openapi('TransactionUpdateResponse'),
   },
   'POST /v1/account/:accountId/transaction': {
     tag: 'Transactions',
@@ -469,9 +488,10 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'POST /v1/account/offline': {
     tag: 'Accounts',
     summary: 'Create a manual account',
+    description: 'Answers 201 with no JSON body. Read the new account from `GET /v1/account`.',
     request: createOfflineAccountRequestSchema,
     status: 201,
-    response: itemResponse('AccountResponse', 'account', accountSchema),
+    noContent: true,
   },
   'POST /v1/account/transaction/:transactionId/reimbursements': {
     tag: 'Transactions',
@@ -484,8 +504,9 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'PUT /v1/account/transaction/:transactionId/splits': {
     tag: 'Transactions',
     summary: 'Replace a transaction’s splits',
+    description: 'Answers the transaction\u2019s amounts, category and lines, not a full list row: read that from `GET /v1/account/transaction`.',
     request: setTransactionSplitsRequestSchema,
-    response: itemResponse('TransactionResponse', 'transaction', transactionSchema),
+    response: itemResponse('SplitTransactionResponse', 'transaction', splitTransactionSchema),
   },
   'PUT /v1/account/transaction/:transactionId/tags': {
     tag: 'Transactions',
@@ -517,7 +538,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
     tag: 'Budgets',
     summary: 'List the accounts linked to a budget',
     request: getBudgetRequestSchema,
-    response: listResponse('BudgetAccountList', 'accounts', accountSchema),
+    response: listResponse('BudgetAccountList', 'accounts', budgetAccountSchema),
   },
   'GET /v1/budget/:budgetKey/forecast': {
     tag: 'Budgets',
@@ -552,40 +573,53 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'POST /v1/budget': {
     tag: 'Budgets',
     summary: 'Create a budget',
+    description: 'Answers 201 with the new budget\'s key. Read the budget from `GET /v1/budget/{budgetKey}`.',
     request: createBudgetRequestSchema,
     status: 201,
-    response: itemResponse('BudgetResponse', 'budget', budgetSchema),
+    response: budgetCreatedSchema,
   },
   'POST /v1/budget/:budgetKey/category': {
     tag: 'Budgets',
     summary: 'Add a category to a budget',
+    description: 'Answers 201 with no body. Read the budget\'s categories from `GET /v1/budget/{budgetKey}/{year}/{month}`.',
     request: addBudgetCategoryRequestSchema,
     status: 201,
-    response: itemResponse('BudgetCategoryResponse', 'budgetTemplateCategory', budgetCategorySchema),
+    noContent: true,
+  },
+  'POST /v1/budget/:budgetKey/incomes': {
+    tag: 'Budgets',
+    summary: 'Add incomes to a budget',
+    description: 'Adds incomes to an existing budget. Send each income\'s monthly equivalent as `amount`, in the budget\'s currency, positive and with at most 2 decimals, beside the frequency it is paid at, as when creating a budget. To replace one of the budget\'s incomes instead of adding a second one, name it in `replaceIncomeKey` (its `budgetTemplateIncomeKey`, as `GET /v1/budget/full` and this route list it): its amount and frequency change, and it keeps its name. An income without `replaceIncomeKey` is added, even beside one of the same name. A key that is not one of this budget\'s incomes, or named by two incomes, answers 400 and changes nothing. Answers with all of the budget\'s incomes.',
+    request: addBudgetIncomesRequestSchema,
+    response: listResponse('BudgetIncomeList', 'incomes', budgetIncomeSchema),
   },
   'PATCH /v1/budget/:budgetKey': {
     tag: 'Budgets',
     summary: 'Update a budget',
+    description: 'Answers 200 with no body. Read the budget from `GET /v1/budget/{budgetKey}`.',
     request: updateBudgetRequestSchema,
-    response: itemResponse('BudgetResponse', 'budget', budgetSchema),
+    noContent: true,
   },
   'PATCH /v1/budget/:budgetKey/accounts': {
     tag: 'Budgets',
     summary: 'Replace the accounts linked to a budget',
+    description: 'Answers 200 with no body. Read the linked accounts from `GET /v1/budget/{budgetKey}/accounts`.',
     request: updateBudgetAccountsRequestSchema,
-    response: itemResponse('BudgetResponse', 'budget', budgetSchema),
+    noContent: true,
   },
   'PATCH /v1/budget/:budgetKey/:budgetTemplateCategoryKey': {
     tag: 'Budgets',
     summary: 'Update a budget template category',
+    description: 'Replaces the accounts linked to one category row of the budget. Answers 200 with no body.',
     request: updateBudgetTemplateRequestSchema,
-    response: itemResponse('BudgetCategoryResponse', 'budgetTemplateCategory', budgetCategorySchema),
+    noContent: true,
   },
   'PATCH /v1/budget/:budgetKey/:year/:month/:categoryKey': {
     tag: 'Budgets',
     summary: 'Update a category amount for a month',
+    description: 'Answers 200 with no body. Read the month from `GET /v1/budget/{budgetKey}/{year}/{month}`.',
     request: updateBudgetCategoryAmountRequestSchema,
-    response: itemResponse('BudgetCategoryResponse', 'budgetTemplateCategory', budgetCategorySchema),
+    noContent: true,
   },
 
   // ---------------------------------------------------------------------------
@@ -594,20 +628,22 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'GET /v1/category': {
     tag: 'Categories',
     summary: 'List categories',
-    response: listResponse('CategoryList', 'categories', categorySchema),
+    description: 'The top-level categories, built-in and the household\u2019s own, each with its children.',
+    response: listResponse('CategoryList', 'categories', categoryWithChildrenSchema),
   },
   'POST /v1/category': {
     tag: 'Categories',
     summary: 'Create a category',
+    description: 'Answers the new category\u2019s key, name, colour, icon and "counts as spending". Read it whole from `GET /v1/category`.',
     request: createCategoryRequestSchema,
     status: 201,
-    response: itemResponse('CategoryResponse', 'category', categorySchema),
+    response: itemResponse('SavedCategoryResponse', 'category', savedCategorySchema),
   },
   'PATCH /v1/category/:categoryId': {
     tag: 'Categories',
     summary: 'Update a category',
     request: updateCategoryRequestSchema,
-    response: itemResponse('CategoryResponse', 'category', categorySchema),
+    response: itemResponse('SavedCategoryResponse', 'category', savedCategorySchema),
   },
 
   // ---------------------------------------------------------------------------
@@ -617,17 +653,21 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
     tag: 'Goals',
     summary: 'List goals',
     request: listGoalsRequestSchema,
-    response: listResponse('GoalList', 'goals', goalSchema),
+    response: listResponse('GoalList', 'goals', goalWithSummarySchema),
   },
   'GET /v1/goals/available-to-assign': {
     tag: 'Goals',
     summary: 'Get the amount available to assign to goals',
-    response: z.object({ availableToAssign: z.number() }).passthrough(),
+    response: z.object({
+      availableToAssign: z.number().describe('The household\u2019s open account balances less the money its goals hold, in the reader\u2019s currency; never below 0.'),
+      isComplete: z.boolean(),
+      unconvertedAccounts: z.number().int().describe('Accounts left out because no rate converts them into the reader\u2019s currency.'),
+    }).passthrough().openapi('AvailableToAssign'),
   },
   'GET /v1/goals/debt-strategy': {
     tag: 'Goals',
     summary: 'Get the debt payoff strategy',
-    response: z.object({ strategy: z.record(z.string(), z.unknown()) }).passthrough(),
+    response: debtStrategySchema,
   },
   'GET /v1/goals/:goalKey/activity': {
     tag: 'Goals',
@@ -638,6 +678,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'POST /v1/goals': {
     tag: 'Goals',
     summary: 'Create a goal',
+    description: 'Answers the new goal as `GET /v1/goals/{goalKey}` reads it.',
     request: createGoalRequestSchema,
     status: 201,
     response: itemResponse('GoalResponse', 'goal', goalSchema),
@@ -645,31 +686,34 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'POST /v1/goals/:goalKey/assign': {
     tag: 'Goals',
     summary: 'Assign money to a goal',
+    description: 'Answers the goal and its new summary as `GET /v1/goals/{goalKey}` reads them.',
     request: assignGoalMoneyRequestSchema,
-    response: itemResponse('GoalResponse', 'goal', goalSchema),
+    response: goalDetailSchema,
   },
   'POST /v1/goals/:goalKey/move-out': {
     tag: 'Goals',
     summary: 'Move money out of a goal',
+    description: 'Answers the goal and its new summary as `GET /v1/goals/{goalKey}` reads them.',
     request: moveGoalMoneyOutRequestSchema,
-    response: itemResponse('GoalResponse', 'goal', goalSchema),
+    response: goalDetailSchema,
   },
   'POST /v1/goals/:goalKey/fund-transaction': {
     tag: 'Goals',
     summary: 'Fund a goal from a transaction',
     request: fundGoalTransactionRequestSchema,
-    response: itemResponse('GoalFundingResponse', 'funding', z.record(z.string(), z.unknown())),
+    response: itemResponse('GoalFundingResponse', 'funding', goalFundingSchema),
   },
   'POST /v1/goals/:goalKey/accounts': {
     tag: 'Goals',
     summary: 'Link an account to a goal',
     request: goalAccountLinkRequestSchema,
     status: 201,
-    response: itemResponse('GoalAccountLinkResponse', 'link', z.record(z.string(), z.unknown())),
+    response: itemResponse('GoalAccountLinkResponse', 'link', goalAccountLinkSchema),
   },
   'POST /v1/goals/:goalKey/restore': {
     tag: 'Goals',
     summary: 'Restore a deleted goal',
+    description: 'Answers the goal as `GET /v1/goals/{goalKey}` reads it.',
     request: goalParamsRequestSchema,
     response: itemResponse('GoalResponse', 'goal', goalSchema),
   },
@@ -677,11 +721,12 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
     tag: 'Goals',
     summary: 'Get one goal',
     request: goalParamsRequestSchema,
-    response: itemResponse('GoalResponse', 'goal', goalSchema),
+    response: goalDetailSchema,
   },
   'PATCH /v1/goals/:goalKey': {
     tag: 'Goals',
     summary: 'Update a goal',
+    description: 'Answers the goal as `GET /v1/goals/{goalKey}` reads it.',
     request: updateGoalRequestSchema,
     response: itemResponse('GoalResponse', 'goal', goalSchema),
   },
@@ -747,7 +792,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
     tag: 'Loans',
     summary: 'List transactions that could repay a loan',
     request: repaymentCandidatesSchema,
-    response: listResponse('LoanRepaymentCandidateList', 'candidates', transactionSchema),
+    response: listResponse('LoanRepaymentCandidateList', 'candidates', loanRepaymentCandidateSchema),
   },
 
   // ---------------------------------------------------------------------------

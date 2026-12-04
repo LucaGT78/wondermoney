@@ -4,6 +4,7 @@ import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
 import CheapestStations from "./CheapestStations";
+import { trackResultSignupClick } from "./ResultSignupLink";
 import { FUEL_COLOR_CLASSES, fuelColor } from "./fuelColors";
 import {
   FUEL_COST_LIMITS,
@@ -20,6 +21,7 @@ import {
   type FuelCostResult,
   type FuelType,
 } from "@/lib/calculators/fuelCost";
+import { appSignupUrl } from "@/lib/appLinks";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney, formatMonthYear, formatNumber, formatPercent } from "@/lib/numberFormat";
@@ -258,6 +260,14 @@ function Cost({ result, input, euro }: { result: FuelCostResult; input: FuelCost
           { label: t(k("result.per100")), value: euro(result.per100Km) },
         ]}
       />
+      <p className="text-sm">
+        <a
+          href={toLocalizedPath("toolTripCost", locale)}
+          className="font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:opacity-80"
+        >
+          {t(k("result.tripCostLink"))}
+        </a>
+      </p>
       {result.monthly === 0 && (
         <p className="rounded-lg bg-paper-2 px-4 py-3 text-sm text-foreground">{t(k("result.nothing"))}</p>
       )}
@@ -266,8 +276,8 @@ function Cost({ result, input, euro }: { result: FuelCostResult; input: FuelCost
           {t(k("result.budget"), { amount: euro(result.monthly) })}
         </p>
         <a
-          href={toLocalizedPath("featureBudgeting", locale)}
-          onClick={() => pushGtmEvent({ event: "cta_click", cta_position: "tool_result", page_type: getPageType() })}
+          href={appSignupUrl(locale)}
+          onClick={trackResultSignupClick}
           className="text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:opacity-80"
         >
           {t(k("nextStepCta"))}

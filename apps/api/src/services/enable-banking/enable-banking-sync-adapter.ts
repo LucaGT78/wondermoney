@@ -29,7 +29,7 @@ import { enableBankingErrorOf } from './enable-banking-error';
  * | `status` (`TransactionStatus`)                 | split into `transactions.booked[]` / `.pending[]` / `.voided[]` | EB is flat, target is pre-split; see "Transaction status" below |
  * | `booking_date`                                  | `bookingDate`                                       | direct rename |
  * | `value_date`                                    | `valueDate`                                         | direct rename |
- * | `transaction_date`                              | `transactionDate`                                   | last-resort date, for a pending row with no booking or value date yet |
+ * | `transaction_date`                              | `transactionDate`                                   | the operation date of a card row, which dates a credit-card account's rows; elsewhere the last-resort date (`bank-sync/synced-transaction-date.ts`) |
  * | `transaction_id`                                | `transactionId`                                     | direct rename; not an identity |
  * | `entry_reference`                                | `entryReference`                                    | direct rename; the row's identity when present |
  * | `creditor.name`                                  | `creditorName`                                      | party object → flat name |
@@ -80,7 +80,9 @@ import { enableBankingErrorOf } from './enable-banking-error';
  * **Stable-id input stays as it was.** A row with neither `transaction_id` nor `entry_reference`
  * is identified by a hash of its fields (`buildStableId` in the transaction sync service). That
  * hash is computed from the unsigned amount and a frozen indicator mapping (`CRDT`→`credit`,
- * `DBTR`→`debit`, `DBIT` passed through), and it is stored in `enableBankingTransactionId`.
+ * `DBTR`→`debit`, `DBIT` passed through), and it is stored in `enableBankingTransactionId`. On a
+ * credit-card account it reads `transaction_date` instead of the booking and value dates, which some
+ * banks move on every read (`stableContentHash`).
  * `stableIdFields` carries exactly those inputs so the hash, and with it the identity of every
  * row already ingested, does not change. A second row with identical content in the same fetch is
  * stored as `<hash>:1`, a third as `<hash>:2` (`withStableIdOccurrences`); the first keeps the bare hash.
@@ -139,7 +141,7 @@ export interface AdaptedTransaction {
   /** The amount and indicator the id-less stable hash was always computed from; see the module docblock. */
   stableIdFields?: StableIdFields;
   transactionAmount?: { amount?: string; currency?: string };
-  /** Enable Banking `transaction_date`; only a date fallback, never part of the stable id. */
+  /** Enable Banking `transaction_date`: a card row's operation date. Part of an id-less row's stable id on a card account only. */
   transactionDate?: string;
   transactionId?: string;
   valueDate?: string;

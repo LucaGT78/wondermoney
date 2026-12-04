@@ -2,6 +2,7 @@
 
 import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
 
+import { getDocumentNonce } from "@/lib/security/document-nonce";
 import { env } from "@/lib/utils/env";
 import { canBypassRecaptchaForE2E } from "@/lib/utils/recaptcha-e2e-bypass";
 
@@ -32,6 +33,8 @@ export function ReCaptchaProvider({ children }: ReCaptchaProviderProps) {
         async: true,
         defer: true,
         appendTo: "head",
+        // reCAPTCHA hands it on to the scripts it loads (lib/security/content-security-policy.ts).
+        nonce: getDocumentNonce(),
       }}
     >
       {children}

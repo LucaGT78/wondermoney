@@ -15,6 +15,7 @@ import type { BankConnectionRef, BankProvider, BankProviderBalance } from '@serv
 import { isProviderRejection, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf, skippableBalanceFailureCodeOf } from '@service/bank-sync-run/provider-failure';
 import { convertWithStatus, type FxConversion, rateScope } from '@service/currency/exchange-rate';
 import backgroundOperationService from '@service/operations/background-operation.service';
+import { accountNameOrNull, bankAccountName } from '@utils/account-name';
 import { sanitizeProviderResponse } from '@utils/error-sanitizer';
 import { ConflictError, InternalServerError, NotFoundError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -247,7 +248,9 @@ class AccountInitialSyncAccountService {
       let replacesDerivedBalance = balance !== undefined && account.balanceDerivedAt != null;
       account.accountId = accountId;
       account.accountOwnerAppuserKey = tenant.appuserKey;
-      account.accountName ||= providerAccount.name ?? institutionId;
+      // A bank can send an empty name; the account is then named after its institution.
+      const syncedName = bankAccountName(providerAccount.name, institution.displayName, institution.name, institutionId);
+      if (syncedName && !accountNameOrNull(account.accountName)) account.accountName = syncedName;
       account.accountNumber ||= providerAccount.iban ?? undefined;
       // The first balance the provider reports is what the account held when it was linked. Net
       // worth history counts it from then until a transaction carries a running balance. An account

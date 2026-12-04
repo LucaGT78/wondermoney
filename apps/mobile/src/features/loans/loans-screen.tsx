@@ -7,6 +7,7 @@ import { BackControl } from '@/components/ui/back-control'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { paddedPageColumn, pageColumn } from '@/components/ui/content-column'
 import { EntityMark } from '@/components/ui/entity-mark'
 import { FLOATING_ACTION_SIZE, FloatingActionButton } from '@/components/ui/floating-action-button'
 import { List, ListRow } from '@/components/ui/list-row'
@@ -247,7 +248,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
   contentUnderButton: { paddingBottom: FLOATING_ACTION_SIZE + themeTokens.spacing[8] },
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[10] },
+  page: { ...pageColumn, gap: themeTokens.spacing[10] },
   header: { gap: themeTokens.spacing[4] },
   summary: { gap: themeTokens.spacing[6] },
   hug: { alignSelf: 'flex-start' },
@@ -263,6 +264,6 @@ const styles = StyleSheet.create({
   previewMetrics: { flexDirection: 'row', gap: themeTokens.spacing[3] },
   previewMetric: { flex: 1, gap: themeTokens.spacing[1], borderRadius: themeTokens.radius.md, padding: themeTokens.spacing[3] },
   alert: { borderWidth: 1, borderRadius: themeTokens.radius.lg, padding: themeTokens.spacing[3] },
-  loading: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center', padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[4] },
+  loading: { flex: 1, ...paddedPageColumn, padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[4] },
   skeleton: { height: 64, borderRadius: themeTokens.radius.lg },
 })

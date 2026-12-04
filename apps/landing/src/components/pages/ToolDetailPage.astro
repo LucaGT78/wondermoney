@@ -72,6 +72,10 @@ import PropertyCapitalGainsCalculatorComp from "@/components/calculators/Propert
 import PropertyCapitalGainsGuide from "@/components/calculators/PropertyCapitalGainsGuide.astro";
 import StatePensionCalculatorComp from "@/components/calculators/StatePensionCalculatorComp";
 import StatePensionGuide from "@/components/calculators/StatePensionGuide.astro";
+import RetirementDateCalculatorComp from "@/components/calculators/RetirementDateCalculatorComp";
+import RetirementDateGuide from "@/components/calculators/RetirementDateGuide.astro";
+import IsvCalculatorComp from "@/components/calculators/IsvCalculatorComp";
+import IsvGuide from "@/components/calculators/IsvGuide.astro";
 import Sp500HistoryCalculatorComp from "@/components/calculators/Sp500HistoryCalculatorComp";
 import Sp500HistoryGuide from "@/components/calculators/Sp500HistoryGuide.astro";
 import EuriborCalculatorComp from "@/components/calculators/EuriborCalculatorComp";
@@ -86,6 +90,10 @@ import ElectricityTariffComparisonComp from "@/components/calculators/Electricit
 import ElectricityTariffComparisonGuide from "@/components/calculators/ElectricityTariffComparisonGuide.astro";
 import FuelPricesComp from "@/components/calculators/FuelPricesComp";
 import FuelPricesGuide from "@/components/calculators/FuelPricesGuide.astro";
+import TripCostCalculatorComp from "@/components/calculators/TripCostCalculatorComp";
+import TripCostGuide from "@/components/calculators/TripCostGuide.astro";
+import ApplianceCostCalculatorComp from "@/components/calculators/ApplianceCostCalculatorComp";
+import ApplianceCostGuide from "@/components/calculators/ApplianceCostGuide.astro";
 import GoldPriceComp from "@/components/calculators/GoldPriceComp";
 import GoldPriceGuide from "@/components/calculators/GoldPriceGuide.astro";
 import FreeBankAccountsComp from "@/components/calculators/FreeBankAccountsComp";
@@ -102,6 +110,10 @@ import InvestmentTaxCalculatorComp from "@/components/calculators/InvestmentTaxC
 import InvestmentTaxGuide from "@/components/calculators/InvestmentTaxGuide.astro";
 import CryptoTaxCalculatorComp from "@/components/calculators/CryptoTaxCalculatorComp";
 import CryptoTaxGuide from "@/components/calculators/CryptoTaxGuide.astro";
+import VatExemptionCalculatorComp from "@/components/calculators/VatExemptionCalculatorComp";
+import VatExemptionGuide from "@/components/calculators/VatExemptionGuide.astro";
+import CategoryBRegimeCalculatorComp from "@/components/calculators/CategoryBRegimeCalculatorComp";
+import CategoryBRegimeGuide from "@/components/calculators/CategoryBRegimeGuide.astro";
 import ChildcareCalculatorComp from "@/components/calculators/ChildcareCalculatorComp";
 import ChildcareGuide from "@/components/calculators/ChildcareGuide.astro";
 import FamilyAllowanceCalculatorComp from "@/components/calculators/FamilyAllowanceCalculatorComp";
@@ -117,10 +129,9 @@ import CTABanner from "@/components/shared/CTABanner";
 import FigureCards from "@/components/shared/FigureCards.astro";
 import FinancialDisclaimer from "@/components/shared/FinancialDisclaimer";
 import type { OutlineEntry } from "@/lib/articleOutline";
-import { appPortfolioUrl } from "@/lib/appLinks";
 import { toolRelatedCards } from "@/lib/figureCards";
 import { figureForTool } from "@/lib/hairline/articleFigures";
-import { buildAlternateLinks, toLocalizedPath, type Lang } from "@/lib/routes";
+import { buildAlternateLinks, type Lang } from "@/lib/routes";
 import { getToolCatalogEntry } from "@/lib/toolsCatalog";
 import { ogImageFor, toolOgCard } from "@/lib/og/ogImages";
 import { buildToolStructuredData } from "@/lib/structuredData";
@@ -137,7 +148,10 @@ const t = getTranslations(locale);
 
 const { key } = getToolCatalogEntry(routeId);
 
-// Tools whose closing call to action names their own next step in the app.
+// Tools whose closing call to action names their own next step in the app. With no `ctaHref` the
+// card links the app's signup, which the layout attributes to this page; a `ctaHref` may only be
+// another tool page, never a signed-in app route such as `/portfolio`, which sends a signed-out
+// visitor to the login with no attribution (`toolEndCards.test.ts`).
 const nextStepCtaByRouteId: Partial<
   Record<ToolRouteId, { headline: string; description: string; ctaText?: string; ctaHref?: string }>
 > = {
@@ -172,7 +186,6 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.dividendIncome.nextStepHeadline"),
     description: t("tools.dividendIncome.nextStepDescription"),
     ctaText: t("tools.dividendIncome.nextStepCta"),
-    ctaHref: toLocalizedPath("featurePortfolio", locale),
   },
   toolTermDeposit: {
     headline: t("tools.termDeposit.ctaHeadline"),
@@ -199,30 +212,31 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.investmentReturn.projection.ctaHeadline"),
     description: t("tools.investmentReturn.projection.ctaDescription"),
     ctaText: t("tools.investmentReturn.projection.ctaText"),
-    ctaHref: appPortfolioUrl(locale),
   },
   toolInvestorProfile: {
     headline: t("tools.investorProfile.nextStepHeadline"),
     description: t("tools.investorProfile.nextStepDescription"),
     ctaText: t("tools.investorProfile.nextStepCta"),
-    ctaHref: toLocalizedPath("featurePortfolio", locale),
   },
   toolPprComparison: {
     headline: t("tools.pprComparison.nextStepHeadline"),
     description: t("tools.pprComparison.nextStepDescription"),
     ctaText: t("tools.pprComparison.nextStepCta"),
-    ctaHref: toLocalizedPath("featurePortfolio", locale),
   },
   toolInvestmentTax: {
     headline: t("tools.investmentTax.nextStepHeadline"),
     description: t("tools.investmentTax.nextStepDescription"),
     ctaText: t("tools.investmentTax.nextStepCta"),
-    ctaHref: toLocalizedPath("featurePortfolio", locale),
   },
   toolCryptoTax: {
     headline: t("tools.cryptoTax.nextStepHeadline"),
     description: t("tools.cryptoTax.nextStepDescription"),
     ctaText: t("tools.cryptoTax.nextStepCta"),
+  },
+  toolVatExemption: {
+    headline: t("tools.vatExemption.nextStepHeadline"),
+    description: t("tools.vatExemption.nextStepDescription"),
+    ctaText: t("tools.vatExemption.nextStepCta"),
   },
   toolRateRevision: {
     headline: t("tools.rateRevision.nextStepHeadline"),
@@ -238,7 +252,6 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.inflation.nextStepHeadline"),
     description: t("tools.inflation.nextStepDescription"),
     ctaText: t("tools.inflation.nextStepCta"),
-    ctaHref: toLocalizedPath("featurePortfolio", locale),
   },
   toolSavingsCertificates: {
     headline: t("tools.savingsCertificates.nextStepHeadline"),
@@ -249,7 +262,6 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.treasuryBonds.nextStepHeadline"),
     description: t("tools.treasuryBonds.nextStepDescription"),
     ctaText: t("tools.treasuryBonds.nextStepCta"),
-    ctaHref: appPortfolioUrl(locale),
   },
   toolPropertyTax: {
     headline: t("tools.propertyTax.nextStepHeadline"),
@@ -261,6 +273,11 @@ const nextStepCtaByRouteId: Partial<
     description: t("tools.vehicleTax.nextStepDescription"),
     ctaText: t("tools.vehicleTax.nextStepCta"),
   },
+  toolIsv: {
+    headline: t("tools.isv.nextStepHeadline"),
+    description: t("tools.isv.nextStepDescription"),
+    ctaText: t("tools.isv.nextStepCta"),
+  },
   toolPropertyCapitalGains: {
     headline: t("tools.propertyCapitalGains.nextStepHeadline"),
     description: t("tools.propertyCapitalGains.nextStepDescription"),
@@ -270,6 +287,11 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.statePension.nextStepHeadline"),
     description: t("tools.statePension.nextStepDescription"),
     ctaText: t("tools.statePension.nextStepCta"),
+  },
+  toolRetirementDate: {
+    headline: t("tools.retirementDate.nextStepHeadline"),
+    description: t("tools.retirementDate.nextStepDescription"),
+    ctaText: t("tools.retirementDate.nextStepCta"),
   },
   toolPurchaseTaxes: {
     headline: t("tools.purchaseTaxes.nextStepHeadline"),
@@ -325,67 +347,66 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.sp500History.nextStepHeadline"),
     description: t("tools.sp500History.nextStepDescription"),
     ctaText: t("tools.sp500History.nextStepCta"),
-    ctaHref: toLocalizedPath("featurePortfolio", locale),
   },
   toolEuribor: {
     headline: t("tools.euribor.nextStepHeadline"),
     description: t("tools.euribor.nextStepDescription"),
     ctaText: t("tools.euribor.nextStepCta"),
-    ctaHref: toLocalizedPath("featureCredits", locale),
   },
   toolDepositRateIndex: {
     headline: t("tools.depositRateIndex.nextStepHeadline"),
     description: t("tools.depositRateIndex.nextStepDescription"),
     ctaText: t("tools.depositRateIndex.nextStepCta"),
-    ctaHref: toLocalizedPath("featureGoals", locale),
   },
   toolTermDepositOffers: {
     headline: t("tools.termDepositOffers.nextStepHeadline"),
     description: t("tools.termDepositOffers.nextStepDescription"),
     ctaText: t("tools.termDepositOffers.nextStepCta"),
-    ctaHref: toLocalizedPath("featureAccounts", locale),
   },
   toolElectricityIndex: {
     headline: t("tools.electricityIndex.nextStepHeadline"),
     description: t("tools.electricityIndex.nextStepDescription"),
     ctaText: t("tools.electricityIndex.nextStepCta"),
-    ctaHref: toLocalizedPath("featureBudgeting", locale),
   },
   toolElectricityTariffComparison: {
     headline: t("tools.electricityTariffComparison.nextStepHeadline"),
     description: t("tools.electricityTariffComparison.nextStepDescription"),
     ctaText: t("tools.electricityTariffComparison.nextStepCta"),
-    ctaHref: toLocalizedPath("featureBudgeting", locale),
   },
   toolFuelPrices: {
     headline: t("tools.fuelPrices.nextStepHeadline"),
     description: t("tools.fuelPrices.nextStepDescription"),
     ctaText: t("tools.fuelPrices.nextStepCta"),
-    ctaHref: toLocalizedPath("featureBudgeting", locale),
+  },
+  toolApplianceCost: {
+    headline: t("tools.applianceCost.nextStepHeadline"),
+    description: t("tools.applianceCost.nextStepDescription"),
+    ctaText: t("tools.applianceCost.nextStepCta"),
+  },
+  toolTripCost: {
+    headline: t("tools.tripCost.nextStepHeadline"),
+    description: t("tools.tripCost.nextStepDescription"),
+    ctaText: t("tools.tripCost.nextStepCta"),
   },
   toolGoldPrice: {
     headline: t("tools.goldPrice.nextStepHeadline"),
     description: t("tools.goldPrice.nextStepDescription"),
     ctaText: t("tools.goldPrice.nextStepCta"),
-    ctaHref: toLocalizedPath("featureNetWorth", locale),
   },
   toolFreeBankAccounts: {
     headline: t("tools.freeBankAccounts.nextStepHeadline"),
     description: t("tools.freeBankAccounts.nextStepDescription"),
     ctaText: t("tools.freeBankAccounts.nextStepCta"),
-    ctaHref: toLocalizedPath("featureAccounts", locale),
   },
   toolRemuneratedAccounts: {
     headline: t("tools.remuneratedAccounts.nextStepHeadline"),
     description: t("tools.remuneratedAccounts.nextStepDescription"),
     ctaText: t("tools.remuneratedAccounts.nextStepCta"),
-    ctaHref: toLocalizedPath("featureGoals", locale),
   },
   toolBrokerFees: {
     headline: t("tools.brokerFees.nextStepHeadline"),
     description: t("tools.brokerFees.nextStepDescription"),
     ctaText: t("tools.brokerFees.nextStepCta"),
-    ctaHref: toLocalizedPath("featurePortfolio", locale),
   },
   toolPersonalLoan: {
     headline: t("tools.personalLoan.nextStepHeadline"),
@@ -396,7 +417,11 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.rentUpdate.nextStepHeadline"),
     description: t("tools.rentUpdate.nextStepDescription"),
     ctaText: t("tools.rentUpdate.nextStepCta"),
-    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
+  },
+  toolCategoryBRegime: {
+    headline: t("tools.categoryBRegime.nextStepHeadline"),
+    description: t("tools.categoryBRegime.nextStepDescription"),
+    ctaText: t("tools.categoryBRegime.nextStepCta"),
   },
   toolRecibosVerdes: {
     headline: t("tools.recibosVerdes.nextStepHeadline"),
@@ -407,29 +432,21 @@ const nextStepCtaByRouteId: Partial<
     headline: t("tools.childcare.nextStepHeadline"),
     description: t("tools.childcare.nextStepDescription"),
     ctaText: t("tools.childcare.nextStepCta"),
-    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
-
   },
   toolParentalLeave: {
     headline: t("tools.parentalLeave.nextStepHeadline"),
     description: t("tools.parentalLeave.nextStepDescription"),
     ctaText: t("tools.parentalLeave.nextStepCta"),
-    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
-
   },
   toolPorta65: {
     headline: t("tools.porta65.nextStepHeadline"),
     description: t("tools.porta65.nextStepDescription"),
     ctaText: t("tools.porta65.nextStepCta"),
-    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
-
   },
   toolFamilyAllowance: {
     headline: t("tools.familyAllowance.nextStepHeadline"),
     description: t("tools.familyAllowance.nextStepDescription"),
     ctaText: t("tools.familyAllowance.nextStepCta"),
-    ctaHref: toLocalizedPath("toolHouseholdBudget", locale),
-
   },
 };
 
@@ -482,7 +499,7 @@ const schema = await buildToolStructuredData(routeId, locale);
       compact={compactHero}
     />
 
-    <div class:list={["mx-auto max-w-7xl px-6 lg:px-8", compactHero ? "py-6 lg:py-8" : "py-12 lg:py-16"]}>
+    <div data-tool-body class:list={["mx-auto max-w-7xl px-6 lg:px-8", compactHero ? "py-6 lg:py-8" : "py-12 lg:py-16"]}>
       <div id="calculator" class="tool-calculator scroll-mt-24">
         {routeId === "toolCompoundInterest" && <CompoundInterestCalculatorComp locale={locale} client:load />}
         {routeId === "toolNetWorth" && <NetWorthCalculatorComp locale={locale} client:load />}
@@ -537,8 +554,10 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolPersonalLoan" && <PersonalLoanCalculatorComp locale={locale} client:load />}
         {routeId === "toolPropertyTax" && <PropertyTaxCalculatorComp locale={locale} client:load />}
         {routeId === "toolVehicleTax" && <VehicleTaxCalculatorComp locale={locale} client:load />}
+        {routeId === "toolIsv" && <IsvCalculatorComp locale={locale} client:load />}
         {routeId === "toolPropertyCapitalGains" && <PropertyCapitalGainsCalculatorComp locale={locale} client:load />}
         {routeId === "toolStatePension" && <StatePensionCalculatorComp locale={locale} client:load />}
+        {routeId === "toolRetirementDate" && <RetirementDateCalculatorComp locale={locale} client:load />}
         {routeId === "toolSp500History" && <Sp500HistoryCalculatorComp locale={locale} client:load />}
         {routeId === "toolEuribor" && <EuriborCalculatorComp locale={locale} client:load />}
         {routeId === "toolDepositRateIndex" && <DepositRateIndexComp locale={locale} client:load />}
@@ -549,9 +568,13 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolPprComparison" && <PprComparisonComp locale={locale} client:load />}
         {routeId === "toolInvestmentTax" && <InvestmentTaxCalculatorComp locale={locale} client:load />}
         {routeId === "toolCryptoTax" && <CryptoTaxCalculatorComp locale={locale} client:load />}
+        {routeId === "toolVatExemption" && <VatExemptionCalculatorComp locale={locale} client:load />}
+        {routeId === "toolCategoryBRegime" && <CategoryBRegimeCalculatorComp locale={locale} client:load />}
         {routeId === "toolElectricityIndex" && <ElectricityIndexComp locale={locale} client:load />}
         {routeId === "toolElectricityTariffComparison" && <ElectricityTariffComparisonComp locale={locale} client:load />}
         {routeId === "toolFuelPrices" && <FuelPricesComp locale={locale} client:load />}
+        {routeId === "toolTripCost" && <TripCostCalculatorComp locale={locale} client:load />}
+        {routeId === "toolApplianceCost" && <ApplianceCostCalculatorComp locale={locale} client:load />}
         {routeId === "toolGoldPrice" && <GoldPriceComp locale={locale} client:load />}
         {routeId === "toolRentUpdate" && <RentUpdateCalculatorComp locale={locale} client:load />}
         {routeId === "toolChildcare" && <ChildcareCalculatorComp locale={locale} client:load />}
@@ -596,8 +619,10 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolPersonalLoan" && <PersonalLoanGuide locale={locale} />}
           {routeId === "toolPropertyTax" && <PropertyTaxGuide locale={locale} />}
           {routeId === "toolVehicleTax" && <VehicleTaxGuide locale={locale} />}
+          {routeId === "toolIsv" && <IsvGuide locale={locale} />}
           {routeId === "toolPropertyCapitalGains" && <PropertyCapitalGainsGuide locale={locale} />}
           {routeId === "toolStatePension" && <StatePensionGuide locale={locale} />}
+          {routeId === "toolRetirementDate" && <RetirementDateGuide locale={locale} />}
           {routeId === "toolSp500History" && <Sp500HistoryGuide locale={locale} />}
           {routeId === "toolEuribor" && <EuriborGuide locale={locale} />}
           {routeId === "toolDepositRateIndex" && <DepositRateIndexGuide locale={locale} />}
@@ -608,9 +633,13 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolPprComparison" && <PprComparisonGuide locale={locale} />}
           {routeId === "toolInvestmentTax" && <InvestmentTaxGuide locale={locale} />}
           {routeId === "toolCryptoTax" && <CryptoTaxGuide locale={locale} />}
+          {routeId === "toolVatExemption" && <VatExemptionGuide locale={locale} />}
+          {routeId === "toolCategoryBRegime" && <CategoryBRegimeGuide locale={locale} />}
           {routeId === "toolElectricityIndex" && <ElectricityIndexGuide locale={locale} />}
           {routeId === "toolElectricityTariffComparison" && <ElectricityTariffComparisonGuide locale={locale} />}
           {routeId === "toolFuelPrices" && <FuelPricesGuide locale={locale} />}
+          {routeId === "toolTripCost" && <TripCostGuide locale={locale} />}
+          {routeId === "toolApplianceCost" && <ApplianceCostGuide locale={locale} />}
           {routeId === "toolGoldPrice" && <GoldPriceGuide locale={locale} />}
           {routeId === "toolRentUpdate" && <RentUpdateGuide locale={locale} />}
           {routeId === "toolChildcare" && <ChildcareGuide locale={locale} />}
@@ -622,13 +651,13 @@ const schema = await buildToolStructuredData(routeId, locale);
       )}
 
       {/* Under a guide it lines up with the guide's body column; with no guide, with the calculator. */}
-      <div class:list={["mt-12 max-w-[42rem]", hasGuide && "tool-guide-aside"]}>
+      <div data-tool-disclaimer class:list={["mt-12 max-w-[42rem]", hasGuide && "tool-guide-aside"]}>
         <FinancialDisclaimer locale={locale} client:idle />
       </div>
     </div>
   </article>
 
-  <div class="mx-auto max-w-7xl px-6 pb-16 lg:px-8">
+  <div data-tool-after class="mx-auto max-w-7xl px-6 pb-16 lg:px-8">
     <CTABanner locale={locale} variant="card" client:idle {...nextStepCtaByRouteId[routeId]} />
 
     {relatedCards.length > 0 && (

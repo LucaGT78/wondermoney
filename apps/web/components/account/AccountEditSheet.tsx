@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -74,12 +74,14 @@ interface AccountEditSheetProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const formSchema = z.object({
-  accountName: z.string(),
-  isJoint: z.boolean(),
-});
+// The API trims the name and refuses a blank one; an account saved without a name starts empty here.
+const buildFormSchema = (nameRequired: string) =>
+  z.object({
+    accountName: z.string().trim().min(1, nameRequired).max(100),
+    isJoint: z.boolean(),
+  });
 
-type FormSchema = z.infer<typeof formSchema>;
+type FormSchema = z.infer<ReturnType<typeof buildFormSchema>>;
 
 const dayOfMonth = (value: string): number | null => {
   const parsed = Number(value);
@@ -100,6 +102,10 @@ const AccountEditSheet: React.FC<AccountEditSheetProps> = ({
   // Attribution only means something with someone to attribute to; the API also refuses it
   // (403 `account_owner_required`) from anyone but the owner.
   const canSetJoint = isOwner && members.length > 1;
+  const formSchema = useMemo(
+    () => buildFormSchema(t("account-name-required")),
+    [t],
+  );
   const methods = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: { accountName, isJoint },

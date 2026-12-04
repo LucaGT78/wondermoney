@@ -22,6 +22,7 @@ import { portfolioCountedInAccount, type PortfolioLinkFields, shouldSuggestPortf
 import { type PortfolioSnapshotValue, snapshotInViewerCurrency, historyRatePairs as snapshotRatePairs, storedSnapshotValue } from '@service/portfolio/portfolio-history-currency';
 import portfolioHoldingsService from '@service/portfolio/portfolio-holdings.service';
 import { excludeExpired, notExpiredTransactionSql } from '@service/transaction/transaction-status';
+import { accountNameOrNull } from '@utils/account-name';
 import { addMoney, Money, subtractMoney, sumMoney } from '@utils/money';
 
 export interface NetWorthHistoryAccountLike {
@@ -205,7 +206,7 @@ export class NetWorthService {
         continue;
       }
       const balance = Money.toNumber(selection.part(account, Money.of(Money.toNumber(value), currencyCode)));
-      accountRows.push({ balance, id: account.accountKey, name: account.accountName ?? 'Account', ...(kept < WHOLE_SHARE ? { sharePercent: kept / 100 } : {}) });
+      accountRows.push({ balance, id: account.accountKey, name: accountNameOrNull(account.accountName) ?? 'Account', ...(kept < WHOLE_SHARE ? { sharePercent: kept / 100 } : {}) });
     }
 
     // A portfolio inside a counted account's balance is shown but not added (`portfolio-account-link.ts`).

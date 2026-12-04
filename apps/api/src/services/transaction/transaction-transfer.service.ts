@@ -9,6 +9,7 @@ import type { Transaction } from '@entity/Transaction';
 import { TransactionAuditActorType, TransactionAuditEventType } from '@entity/TransactionAuditLog';
 import { TransactionType } from '@entity/TransactionType';
 import { isAccountVisibleTo, visibleAccountWhere } from '@service/account/account-access';
+import { accountNameOrNull } from '@utils/account-name';
 import { BadRequestError, InternalServerError, NotFoundError } from '@utils/errors';
 
 import { TransactionAuditService } from './transaction-audit.service';
@@ -32,6 +33,10 @@ export type UserSettableType = (typeof USER_SETTABLE_TYPES)[number];
 export const TRANSFER_DESTINATION_TYPES = ['account', 'portfolio', 'goal'] as const;
 export interface TransferDestinationDto {
   key: number;
+  /**
+   * The destination's name. An account stored with a blank name is named after its bank when it has
+   * one, and is otherwise `''`, which the clients show as their "unnamed account" label.
+   */
   name: string;
   type: TransferDestinationType;
 }
@@ -43,8 +48,8 @@ export interface TransferDestinationInput {
 
 export type TransferDestinationType = (typeof TRANSFER_DESTINATION_TYPES)[number];
 
-/** The relations {@link transferDestinationOf} reads. */
-export const TRANSFER_DESTINATION_POPULATE = ['transferDestinationAccountKey', 'transferDestinationPortfolioKey', 'transferDestinationGoalKey'] as const;
+/** The relations {@link transferDestinationOf} reads (an account's bank names it when it has no name). */
+export const TRANSFER_DESTINATION_POPULATE = ['transferDestinationAccountKey', 'transferDestinationAccountKey.accountFinancialInstitutionKey', 'transferDestinationPortfolioKey', 'transferDestinationGoalKey'] as const;
 
 export interface RetypeInput {
   actor: Appuser;
@@ -129,13 +134,22 @@ export function transferDestinationOf(transaction: Transaction, viewerAppuserKey
   if (account) {
     // Not loaded: the tenant filter kept it from this viewer.
     if (!wrap(account).isInitialized() || account.deletedAt || !isAccountVisibleTo(account, viewerAppuserKey, sharedAccountKeys)) return null;
-    return { key: account.accountKey, name: account.accountName ?? '', type: 'account' };
+    return { key: account.accountKey, name: accountDestinationName(account), type: 'account' };
   }
   const portfolio = transaction.transferDestinationPortfolioKey;
   if (portfolio && wrap(portfolio).isInitialized() && !portfolio.deletedAt) return { key: portfolio.portfolioKey, name: portfolio.name, type: 'portfolio' };
   const goal = transaction.transferDestinationGoalKey;
   if (goal && wrap(goal).isInitialized() && !goal.deletedAt) return { key: goal.goalKey, name: goal.name, type: 'goal' };
   return null;
+}
+
+/** An account's own name, else its bank's display name, else `''`. */
+function accountDestinationName(account: Account): string {
+  const own = accountNameOrNull(account.accountName);
+  if (own) return own;
+  const institution = account.accountFinancialInstitutionKey;
+  if (!institution || !wrap(institution).isInitialized()) return '';
+  return institution.displayName?.trim() ?? '';
 }
 
 function destinationRef(transaction: Transaction): null | TransferDestinationInput {
@@ -152,7 +166,7 @@ function sameDestination(a: null | TransferDestinationInput, b: null | TransferD
 /** A live destination in the household that the actor may see; 404 otherwise. */
 async function findDestination(em: EntityManager, destination: TransferDestinationInput, actor: Appuser, tenant: Tenant): Promise<Account | Goal | Portfolio> {
   const found = destination.type === 'account'
-    ? await em.findOne(Account, { $and: [visibleAccountWhere(actor.appuserKey), { accountKey: destination.key, deletedAt: null, tenantKey: tenant }] })
+    ? await em.findOne(Account, { $and: [visibleAccountWhere(actor.appuserKey), { accountKey: destination.key, deletedAt: null, tenantKey: tenant }] }, { populate: ['accountFinancialInstitutionKey'] })
     : destination.type === 'portfolio'
       ? await em.findOne(Portfolio, { deletedAt: null, portfolioKey: destination.key, tenantKey: tenant })
       : await em.findOne(Goal, { deletedAt: null, goalKey: destination.key, tenantKey: tenant });

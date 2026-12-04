@@ -41,6 +41,11 @@ jest.mock('@/features/accounts/use-create-offline-account', () => ({
   useCreateOfflineAccount: () => ({ isPending: mockCreatePending, unknownGuard: null, mutateAsync: mockCreateMutate, reconcile: mockReconcile, clearUnknownGuard: mockClear }),
   classifyOfflineAccountCreateFailure: () => 'general',
 }))
+const mockSnapshot = jest.fn()
+const mockFindCreated = jest.fn()
+jest.mock('@/features/accounts/use-created-account', () => ({
+  useCreatedAccount: () => ({ snapshot: mockSnapshot, find: mockFindCreated }),
+}))
 jest.mock('../use-complete-onboarding', () => ({
   useCompleteOnboarding: () => ({ isPending: mockCompletionPending, mutateAsync: mockCompletionMutate }),
 }))
@@ -53,6 +58,30 @@ describe('onboarding create-account route', () => {
   beforeEach(() => {
     mockReplace.mockReset(); mockUsePreventRemove.mockClear(); mockCreateMutate.mockReset(); mockReconcile.mockReset(); mockClear.mockReset(); mockCompletionMutate.mockReset()
     mockCreatePending = false; mockCompletionPending = false; mockSearchParams = { version: '3' }
+    mockSnapshot.mockReset(); mockFindCreated.mockReset(); mockFindCreated.mockResolvedValue(null)
+  })
+
+  it('opens the new account on its first transactions once the list shows which one it is', async () => {
+    const before = [{ accountKey: 3 }]
+    mockSnapshot.mockReturnValue(before)
+    mockFindCreated.mockResolvedValue(42)
+    mockCreateMutate.mockResolvedValue(undefined)
+    mockCompletionMutate.mockResolvedValue(undefined)
+    const view = await renderRoute()
+    await fireEvent.press(view.getByRole('button', { name: 'Confirm' }))
+    expect(mockFindCreated).toHaveBeenCalledWith(before)
+    expect(mockCompletionMutate).toHaveBeenCalledWith({ version: 3 })
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/accounts/[accountId]', params: { accountId: '42' } })
+  })
+
+  it('opens the import on that account when the person came to import a statement', async () => {
+    mockSearchParams = { version: '3', then: 'import' }
+    mockFindCreated.mockResolvedValue(42)
+    mockCreateMutate.mockResolvedValue(undefined)
+    mockCompletionMutate.mockResolvedValue(undefined)
+    const view = await renderRoute()
+    await fireEvent.press(view.getByRole('button', { name: 'Confirm' }))
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/accounts/transactions/import', params: { accountId: '42' } })
   })
 
   it('creates the account, completes onboarding with the version from params, and returns to the authenticated shell', async () => {

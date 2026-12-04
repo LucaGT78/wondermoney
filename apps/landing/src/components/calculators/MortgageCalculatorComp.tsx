@@ -15,6 +15,7 @@ import CalculatorLayout from "./CalculatorLayout";
 import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorNextSteps from "./CalculatorNextSteps";
+import CalculatorPrintSummary, { formatSummaryRate, type PrintSummaryContent } from "./CalculatorPrintSummary";
 import CalculatorResult from "./CalculatorResult";
 import { buildMortgageBudgetHandoff } from "@/lib/calculatorHandoff";
 import {
@@ -26,7 +27,7 @@ import {
   type MortgageYear,
 } from "@/lib/calculators/mortgage";
 import type { Lang } from "@/lib/i18nLocale";
-import { formatMoney, formatNumber, formatPercent } from "@/lib/numberFormat";
+import { formatMoney, formatNumber, formatPercent, toIntlLocale } from "@/lib/numberFormat";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import { ReactTranslationsProvider } from "@/lib/reactTranslations";
 import { cn } from "@/lib/utils";
@@ -84,6 +85,68 @@ function MortgageCalculatorContent() {
 
   const result = calculation.ok ? calculation.result : null;
   const hasFees = result !== null && result.totalFees > 0;
+
+  /** The result ledger, shown in the result panel and printed in the summary. */
+  const resultItems = result
+    ? [
+        { label: t("tools.mortgage.totalInterest"), value: money(result.totalInterest, 2) },
+        ...(hasFees ? [{ label: t("tools.mortgage.totalFees"), value: money(result.totalFees, 2) }] : []),
+        { label: t("tools.mortgage.totalPaid"), value: money(result.totalPaid, 2) },
+        ...(hasFees ? [{ label: t("tools.mortgage.monthlyPayment"), value: money(result.monthlyPayment, 2) }] : []),
+        {
+          label: hasFees ? t("tools.mortgage.monthlyTotal") : t("tools.mortgage.monthlyPayment"),
+          value: money(result.monthlyTotal, 2),
+          highlight: true,
+        },
+      ]
+    : [];
+  const resultNote = result
+    ? t("tools.mortgage.resultNote", { payments: formatNumber(locale, result.numberOfPayments) })
+    : "";
+
+  const printSummary = ((): PrintSummaryContent | null => {
+    if (!result) return null;
+    const s = (key: string, values?: Record<string, string>) => t(`tools.mortgage.schedule.${key}`, values);
+    // The term and rate as typed: a term of 25.5 years or a rate of 3.125% prints in full.
+    const term = new Intl.NumberFormat(toIntlLocale(locale), { maximumFractionDigits: 2 }).format(termYears);
+    return {
+      title: t("tools.mortgage.title"),
+      // Arithmetic on the visitor's own figures: no dated data, so no review date and no sources.
+      reviewed: [],
+      inputs: [
+        {
+          rows: [
+            { label: t("tools.mortgage.loanAmount"), value: money(loanAmount, 2) },
+            { label: t("tools.mortgage.loanTerm"), value: `${term} ${t("tools.mortgage.years")}` },
+            { label: t("tools.mortgage.interestRate"), value: formatSummaryRate(locale, annualRate) },
+            { label: t("tools.mortgage.monthlyFees"), value: money(Number.isFinite(monthlyFees) ? monthlyFees : 0, 2) },
+          ],
+        },
+      ],
+      results: [
+        {
+          rows: resultItems.map(({ label, value, highlight }) => ({ label, value, total: highlight })),
+          notes: [resultNote],
+        },
+        {
+          // One row per year, as the page's schedule shows before a year is opened.
+          title: t("tools.printSummary.mortgage.scheduleTitle"),
+          columns: [s("payments"), s("principal"), s("interest"), ...(hasFees ? [s("fees")] : []), s("balance")],
+          rows: result.years.map((year) => ({
+            label: s("yearLabel", { year: String(year.year) }),
+            value: [
+              money(year.payment, 2),
+              money(year.principal, 2),
+              money(year.interest, 2),
+              ...(hasFees ? [money(year.fees, 2)] : []),
+              money(year.balance, 2),
+            ],
+          })),
+        },
+      ],
+      sources: [],
+    };
+  })();
 
   const chartData = useMemo(() => {
     if (!result) return [];
@@ -154,46 +217,8 @@ function MortgageCalculatorContent() {
         <div className="space-y-6 rounded-card border border-border bg-background p-6 shadow-sm lg:sticky lg:top-24">
           {result ? (
             <>
-              <CalculatorResult
-                items={[
-                  {
-                    label: t("tools.mortgage.totalInterest"),
-                    value: money(result.totalInterest, 2),
-                  },
-                  ...(hasFees
-                    ? [
-                        {
-                          label: t("tools.mortgage.totalFees"),
-                          value: money(result.totalFees, 2),
-                        },
-                      ]
-                    : []),
-                  {
-                    label: t("tools.mortgage.totalPaid"),
-                    value: money(result.totalPaid, 2),
-                  },
-                  ...(hasFees
-                    ? [
-                        {
-                          label: t("tools.mortgage.monthlyPayment"),
-                          value: money(result.monthlyPayment, 2),
-                        },
-                      ]
-                    : []),
-                  {
-                    label: hasFees
-                      ? t("tools.mortgage.monthlyTotal")
-                      : t("tools.mortgage.monthlyPayment"),
-                    value: money(result.monthlyTotal, 2),
-                    highlight: true,
-                  },
-                ]}
-              />
-              <p className="text-xs text-muted-foreground">
-                {t("tools.mortgage.resultNote", {
-                  payments: formatNumber(locale, result.numberOfPayments),
-                })}
-              </p>
+              <CalculatorResult items={resultItems} />
+              <p className="text-xs text-muted-foreground">{resultNote}</p>
 
               <CalculatorHandoffCard
                 budget={buildMortgageBudgetHandoff(locale, {
@@ -259,6 +284,7 @@ function MortgageCalculatorContent() {
             <p className="text-sm text-muted-foreground">{t("tools.mortgage.errors.summary")}</p>
           )}
         </div>
+        {printSummary && <CalculatorPrintSummary routeId="toolMortgage" {...printSummary} />}
       </CalculatorLayout>
 
       {result && <AmortizationSchedule years={result.years} showFees={hasFees} money={money} />}

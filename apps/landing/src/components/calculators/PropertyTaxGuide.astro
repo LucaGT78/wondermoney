@@ -6,7 +6,9 @@ import GuideFigures from "./GuideFigures.astro";
 import GuideFormula from "./GuideFormula.astro";
 import GuideTermList from "./GuideTermList.astro";
 import { buildPropertyTaxGuide } from "./propertyTaxGuide";
-import { EBF_46 } from "@/lib/calculators/propertyTax";
+import { propertyTaxSources } from "./calculatorSources";
+import { formatSummaryDate } from "./CalculatorPrintSummary";
+import { PROPERTY_TAX_REVIEWED } from "@/lib/calculators/propertyTax";
 import type { Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
 
@@ -18,13 +20,7 @@ const { locale } = Astro.props;
 const t = getTranslations(locale);
 const k = (key: string) => `tools.propertyTax.guide.${key}`;
 const guide = buildPropertyTaxGuide(locale);
-const sources = [
-  ["sourceRates", "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimi/Pages/cimi112.aspx"],
-  ["sourcePayment", "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimi/Pages/cimi120.aspx"],
-  ["sourceMinimum", "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimi/Pages/cimi113.aspx"],
-  ["sourceExemption", "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimi/Pages/cimi11a.aspx"],
-  ["sourceEbf", EBF_46.source],
-] as const;
+const sources = propertyTaxSources(t);
 ---
 
 <ToolGuide>
@@ -45,12 +41,12 @@ const sources = [
     <GuideTermList items={guide.assumptions} />
     <h3 class="font-semibold text-foreground">{t(k("sourcesTitle"))}</h3>
     <ul class="list-disc space-y-2 pl-6">
-      {sources.map(([key, href]) => (
+      {sources.map(({ label, url }) => (
         <li>
-          <a href={href} rel="noopener">{t(k(key))}</a>
+          <a href={url} rel="noopener">{label}</a>
         </li>
       ))}
     </ul>
-    <p class="text-sm">{t(k("reviewed"))}</p>
+    <p class="text-sm">{t(k("reviewed"), { reviewed: formatSummaryDate(locale, PROPERTY_TAX_REVIEWED) })}</p>
   </section>
 </ToolGuide>

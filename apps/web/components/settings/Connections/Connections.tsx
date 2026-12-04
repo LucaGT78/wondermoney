@@ -9,6 +9,7 @@ import AccountAddOfflineModal from "@/components/account/AccountCreateOfflineMod
 import AccountAddSyncModal from "@/components/account/AccountCreateSyncModal";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/Spinner";
+import { useOpenCreatedAccount } from "@/lib/account/useOpenCreatedAccount";
 import useBankConnections, {
   simplefinConnections,
 } from "@/lib/api/banking/useBankConnections";
@@ -44,6 +45,8 @@ export default function Connections() {
     useState(false);
   const [isAddOfflineAccountModalOpen, setIsAddOfflineAccountModalOpen] =
     useState(false);
+  // A manual account opens on its own page, which offers its first transactions.
+  const openCreatedAccount = useOpenCreatedAccount();
 
   const isLoading = isLoadingRequisitionData || isLoadingConnections;
   const hasNoConnections = requisitions.length === 0 && simplefin.length === 0;
@@ -118,6 +121,7 @@ export default function Connections() {
       <AccountAddOfflineModal
         isOpen={isAddOfflineAccountModalOpen}
         closeModal={() => setIsAddOfflineAccountModalOpen(false)}
+        onSuccess={openCreatedAccount}
       />
     </div>
   );

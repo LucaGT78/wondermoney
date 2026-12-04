@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import { trackResultSignupClick } from "./ResultSignupLink";
 import {
   GOLD_LIMITS,
   GOLD_PRICES,
@@ -16,11 +17,11 @@ import {
   type GoldValueResult,
 } from "@/lib/calculators/goldValue";
 import { snapshotAgeDays } from "@/lib/calculators/snapshotAge";
+import { appSignupUrl } from "@/lib/appLinks";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney, formatNumber, formatPercent } from "@/lib/numberFormat";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
-import { toLocalizedPath } from "@/lib/routes";
 import { Select } from "@/components/ui/select";
 import { FieldMessage } from "@/components/ui/fieldMessage";
 
@@ -241,8 +242,8 @@ function Value({ result, input, euro }: { result: GoldValueResult; input: GoldVa
       <div className="space-y-2 rounded-lg bg-paper-2 px-4 py-3">
         <p className="text-sm text-foreground">{t(k("result.netWorth"), { amount: euro(result.value) })}</p>
         <a
-          href={toLocalizedPath("featureNetWorth", locale)}
-          onClick={() => pushGtmEvent({ event: "cta_click", cta_position: "tool_result", page_type: getPageType() })}
+          href={appSignupUrl(locale)}
+          onClick={trackResultSignupClick}
           className="text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:opacity-80"
         >
           {t(k("nextStepCta"))}

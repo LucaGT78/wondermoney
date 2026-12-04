@@ -2,6 +2,9 @@
 // The config you add here will be used whenever a users loads a page in their browser.
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
+// First, so it is set before any schema parses.
+import "@/lib/security/zod-jitless";
+
 import {
   getCrashReportsConsent,
   hasStoredChoice,

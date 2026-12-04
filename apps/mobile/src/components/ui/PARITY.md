@@ -57,7 +57,8 @@ own overflow glyph).
 ### `FloatingActionButton` (`floating-action-button`)
 `FloatingActionButton({ accessibilityLabel, onPress, icon? = plus, disabled?, aboveTabBar? })`:
 56pt, violet, 16pt from the bottom-right, plus the bottom safe-area inset (pass `aboveTabBar`
-inside the tab group, where the bar already sits on the inset). Render it as a sibling of the
+inside the tab group, where the bar already sits on the inset). On a screen wider than the
+content column it keeps to the column's corner. Render it as a sibling of the
 `SafeAreaView` inside a `flex: 1` View, and pad the list by `FLOATING_ACTION_SIZE + 32`. Hide it
 while a selection bar is up.
 ```tsx
@@ -369,7 +370,32 @@ Nothing renders without a valid time. The words come from `formatRelativeTime` i
 `Sheet({ visible, title, closeLabel?, onClose, footer?, children })`: a bottom sheet with title,
 close and scrolling content. `OptionSheet({ visible, title, options | groups, value?, mode?,
 dismissLabel?, onSelect, onClose })`: `choice` (radio rows, current value violet with a check) or
-`menu` (menu items). Choosing closes the sheet, then calls `onSelect`.
+`menu` (menu items). Choosing closes the sheet, then calls `onSelect`. On a wide screen the panel
+is no wider than the content column and sits under it, right of the tab rail on a tab screen
+(`useSheetPanelStyle`); the scrim still covers the whole window, and a tap anywhere outside the
+panel closes it. The panel rests on the bottom edge and rises onto a docked keyboard only while a
+text field has focus; `Sheet` scrolls the focused field back into view when that shortens it. On
+iOS the lift is whatever docked frame iOS reports, a hardware keyboard's shortcut bar included, and
+a sheet opened from a focused field rises with its keyboard. On Android, which draws edge-to-edge so
+no window resizes for the keyboard, the panel follows keyboard-controller's animated keyboard height
+frame by frame, which `KeyboardProvider` also reports inside a Modal's dialog window; that height
+includes the navigation bar, so the panel rests flush on the keyboard. Android closes the keyboard
+when a Modal opens, so there a sheet opened from a focused field rests on the bottom edge. A
+floating keyboard lifts nothing on either. A hand-built sheet uses `SheetModal` for
+the scrim and `useSheetPanelStyle` for its panel, as the scrim's direct child: a wrapper sized to
+the panel turns its `maxHeight` percentage into a gap under it.
+
+#### `pageColumn`, `paddedPageColumn`, `useContentGutter`, `useSheetPanelStyle` (`content-column`): web's capped content column
+The one content width, `layout.contentMaxWidth` (760pt inside the 16pt screen padding;
+`COLUMN_MAX_WIDTH` with it). Phones in portrait are narrower, so these change nothing there.
+- `pageColumn`: the page view inside padded scroll content, `page: { ...pageColumn, gap: … }`.
+- `paddedPageColumn`: a block that carries the screen padding itself (a scroll view's
+  `contentContainerStyle`, a loading block).
+- `useContentGutter()`: the space beside the column for something floating over a screen
+  (`FloatingActionButton` uses it); `BesideScreensProvider` (mounted by `ProductNavigation`)
+  tells it about the tab rail.
+- `useSheetPanelStyle()`: a bottom sheet's panel width and position.
+Never write a page width as a number; a centred state message (480–520pt) may be narrower.
 
 #### `Notice` (`notice`): web's quiet Alert
 `Notice({ title?, message?, tone?: default | destructive | warning, action? })`: hairline in the

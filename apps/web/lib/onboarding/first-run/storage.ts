@@ -157,6 +157,14 @@ function parseFirstRunState(rawState: unknown): FirstRunOnboardingState {
     parsed.activeHandoff = state.activeHandoff;
   }
 
+  if (
+    typeof state.manualAccountKey === "number" &&
+    Number.isSafeInteger(state.manualAccountKey) &&
+    state.manualAccountKey > 0
+  ) {
+    parsed.manualAccountKey = state.manualAccountKey;
+  }
+
   if (typeof state.startedAt === "string") {
     parsed.startedAt = state.startedAt;
   }

@@ -4,6 +4,7 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 
 import { BackControl } from '@/components/ui/back-control'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { EntityMark, portfolioMark } from '@/components/ui/entity-mark'
 import { FLOATING_ACTION_SIZE, FloatingActionButton } from '@/components/ui/floating-action-button'
 import { Icon } from '@/components/ui/icon'
@@ -163,7 +164,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
   contentUnderButton: { paddingBottom: FLOATING_ACTION_SIZE + themeTokens.spacing[8] },
   // Space, not rules, between the sections: 40pt and a 20/600 heading.
-  page: { width: '100%', maxWidth: 800, alignSelf: 'center', gap: themeTokens.spacing[10] },
+  page: { ...pageColumn, gap: themeTokens.spacing[10] },
   header: { gap: themeTokens.spacing[6] },
   banner: { borderWidth: 1, borderRadius: themeTokens.radius.md, padding: themeTokens.spacing[4], gap: themeTokens.spacing[3], alignItems: 'flex-start' },
   empty: { borderWidth: 1, borderStyle: 'dashed', borderRadius: themeTokens.radius.lg, paddingVertical: themeTokens.spacing[12], paddingHorizontal: themeTokens.spacing[6], alignItems: 'center', gap: themeTokens.spacing[4] },

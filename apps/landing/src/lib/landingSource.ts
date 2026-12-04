@@ -1,13 +1,13 @@
 import { isAppSignupUrl } from "./appLinks";
 import { readConsentDecision } from "./consent";
 import { REFERRER_CLASS_PARAM, consentedReferrerClass, type ReferrerClass } from "./referrerClass";
-import type { CuratedListRouteId, ToolRouteId } from "./routes";
+import type { CuratedListRouteId, RouteId, ToolRouteId } from "./routes";
 
 /**
  * Landing attribution: which free tool or curated list a signup came from.
  *
- * A tool or list page marks its `<body>` with its route id (`data-landing-source`, set by
- * `Layout.astro`). While analytics is on on this site (the default, until the visitor turns it
+ * A tool or list page, and the FIRE calculator, marks its `<body>` with its route id
+ * (`data-landing-source`, set by `Layout.astro`). While analytics is on on this site (the default, until the visitor turns it
  * off in the analytics settings), every link to the app's signup on that page gets
  * `?landing_source=<route id>` when it is followed, and the app sends it with the signup only
  * while analytics is on in the app too
@@ -20,7 +20,22 @@ import type { CuratedListRouteId, ToolRouteId } from "./routes";
  * `?landing_visitor=<id>`, this browser's random PostHog id (`posthog.ts`), which the API links
  * to the new account so the visit and the account are one person in PostHog.
  */
-export type LandingSource = ToolRouteId | CuratedListRouteId;
+export type LandingSource = ToolRouteId | CuratedListRouteId | TopLevelLandingSource;
+
+/**
+ * Top-level pages that are calculators all the same: the FIRE calculator, at
+ * `/{locale}/fire-calculator` rather than under `/tools`. It credits its visits, uses and signups
+ * by its route id like a tool page, and stays a top-level page for everything else (its address,
+ * sitemap entry, canonical, breadcrumb and place in the tools hub).
+ */
+const TOP_LEVEL_LANDING_SOURCES = ["pageFireCalculator"] as const satisfies ReadonlyArray<RouteId>;
+
+type TopLevelLandingSource = (typeof TOP_LEVEL_LANDING_SOURCES)[number];
+
+/** The landing source of a top-level page (`TopLevelPage.astro`), or undefined for one that has none. */
+export function topLevelLandingSource(routeId: string): LandingSource | undefined {
+  return TOP_LEVEL_LANDING_SOURCES.find((source) => source === routeId);
+}
 
 export const LANDING_SOURCE_PARAM = "landing_source";
 
@@ -71,6 +86,24 @@ export function withSignupAttribution(href: string, attribution: SignupAttributi
 }
 
 /**
+ * The attribution a signup link followed now would carry: the page's landing source, the visit's
+ * referrer class and the visitor's PostHog id, or nothing while the visitor has analytics off.
+ * The calculator handoff form (`CalculatorHandoffCard.tsx`) sends it beside its payload, so a
+ * signup that starts there is credited like one from a signup link.
+ */
+export function consentedSignupAttribution(
+  doc: Document = document,
+  options: Readonly<{ visitorId?: () => string | undefined }> = {},
+): SignupAttribution {
+  if (!readConsentDecision(window.localStorage).purposes.analytics) return {};
+  return {
+    landingSource: getLandingSource(doc),
+    referrerClass: consentedReferrerClass(doc, window),
+    visitorId: options.visitorId?.(),
+  };
+}
+
+/**
  * Sets the landing source (on a tool or list page) and the referrer class (on every page) on a
  * signup link as it is followed (click, middle click, or the context menu's "open in new tab"),
  * reading the analytics choice at that moment, so a choice changed after the page loaded is
@@ -82,24 +115,15 @@ export function installLandingSourceLinks(
   doc: Document = document,
   options: Readonly<{ visitorId?: () => string | undefined }> = {},
 ): void {
-  const source = getLandingSource(doc);
-
   const decorate = (event: Event) => {
     const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
     if (!link) return;
-    const analyticsOn = readConsentDecision(window.localStorage).purposes.analytics;
     // The browser's id rides only a link being followed: a link copied from the context menu can
     // be opened by someone else, whose signup must not be linked to this browser's visits.
     const followed = event.type !== "contextmenu";
     const next = withSignupAttribution(
       link.href,
-      analyticsOn
-        ? {
-            landingSource: source,
-            referrerClass: consentedReferrerClass(doc, window),
-            visitorId: followed ? options.visitorId?.() : undefined,
-          }
-        : {},
+      consentedSignupAttribution(doc, { visitorId: followed ? options.visitorId : undefined }),
     );
     if (next !== link.href) link.href = next;
   };

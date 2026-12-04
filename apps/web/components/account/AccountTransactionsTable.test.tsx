@@ -170,3 +170,48 @@ describe("rows of an account shared to view only", () => {
     assert.ok(screen.getByRole("button", { name: "Edit" }));
   });
 });
+
+describe("selecting a row", () => {
+  /** The bulk actions bar: its count, and whether it is open (closed, it is inert). */
+  const bulkBar = () => {
+    const count = screen.getByText(/^\d+$/, { selector: "strong" });
+    const panel = count.closest("[inert], .fixed");
+    assert.ok(panel, "no bulk actions bar");
+    return {
+      count: Number(count.textContent),
+      open: !panel.hasAttribute("inert"),
+    };
+  };
+
+  test("ticking a row's checkbox selects it and opens the bulk actions, ticking again clears it", () => {
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent) => errors.push(event.error);
+    window.addEventListener("error", onError);
+    try {
+      renderTable();
+      assert.deepEqual(bulkBar(), { count: 0, open: false });
+
+      const checkbox = within(tableRow("Groceries")).getByRole("checkbox", {
+        name: "Select this transaction",
+      });
+      fireEvent.click(checkbox);
+
+      assert.equal(checkbox.getAttribute("aria-checked"), "true");
+      assert.equal(
+        within(tableRow("Rent"))
+          .getByRole("checkbox", { name: "Select this transaction" })
+          .getAttribute("aria-checked"),
+        "false",
+      );
+      assert.deepEqual(bulkBar(), { count: 1, open: true });
+
+      fireEvent.click(checkbox);
+
+      assert.equal(checkbox.getAttribute("aria-checked"), "false");
+      assert.deepEqual(bulkBar(), { count: 0, open: false });
+      assert.deepEqual(errors, []);
+    } finally {
+      window.removeEventListener("error", onError);
+    }
+  });
+});

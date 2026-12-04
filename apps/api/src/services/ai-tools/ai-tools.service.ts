@@ -23,6 +23,7 @@ import { CATEGORY_LINE_POPULATE, netOfReimbursements, spendingLinesOf } from '@s
 import { loadCategorySpendingFlags } from '@service/transaction/category-spending';
 import { excludeExpired } from '@service/transaction/transaction-status';
 import { getEffectiveAppuserAmount } from '@utils/account-amounts';
+import { accountNameOrNull } from '@utils/account-name';
 import { getRef } from '@utils/em-helpers';
 
 import { AiToolPeriodService } from './ai-tool-period.service';
@@ -305,7 +306,7 @@ export const AI_TOOL_DEFINITIONS: readonly AiToolDefinition<never>[] = [
         closed: account.closed,
         currency: account.currencyKey.code || baseCurrency(viewer, context),
         id: account.accountKey,
-        name: account.accountName ?? 'Account',
+        name: accountNameOrNull(account.accountName) ?? 'Account',
         type: account.accountTypeKey?.description ?? null,
       }));
       return result(

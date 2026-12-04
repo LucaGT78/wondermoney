@@ -1,5 +1,6 @@
--- Landing attribution: per website tool or resource list, the visits, uses and next-step
--- clicks on the site, and the signups and activations they led to, over the last 90 days.
+-- Landing attribution: per website tool or resource list, the visits, uses, next-step clicks and
+-- calculator handoffs on the site, and the signups and activations they led to, over the last 90
+-- days. `tool_result` is the result links' position before 2026-12 (now `result`).
 -- How the route id gets from the site to the `signup` event: docs/landing-attribution.md.
 WITH
   site AS (
@@ -9,10 +10,12 @@ WITH
         AND properties.$referring_domain NOT IN ('wonder.money', 'www.wonder.money')) AS entrances,
       countIf(event IN ('tool_used', 'curated_list_entry_click')) AS completions,
       countIf(event = 'cta_click'
-        AND properties.cta_position IN ('cta_banner', 'tool_result')) AS next_step_clicks
+        AND properties.cta_position IN ('cta_banner', 'result', 'tool_result')) AS next_step_clicks,
+      countIf(event = 'calculator_handoff_started') AS handoffs
     FROM events
     WHERE timestamp > now() - INTERVAL 90 DAY
-      AND event IN ('$pageview', 'tool_used', 'curated_list_entry_click', 'cta_click')
+      AND event IN ('$pageview', 'tool_used', 'curated_list_entry_click', 'cta_click',
+        'calculator_handoff_started')
       AND isNotNull(properties.landing_source)
     GROUP BY source
   ),
@@ -39,6 +42,7 @@ SELECT
   site.entrances AS entrances,
   site.completions AS completions,
   site.next_step_clicks AS next_step_clicks,
+  site.handoffs AS handoffs,
   coalesce(app.signups, 0) AS signups,
   coalesce(app.activations, 0) AS activations
 FROM site

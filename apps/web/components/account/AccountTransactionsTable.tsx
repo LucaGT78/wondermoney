@@ -33,7 +33,10 @@ import {
 } from "@/components/ui/Table/features";
 import { useRouter } from "@/i18n/navigation";
 import { dayBreaks, distinctMerchant, monthBreaks } from "@/lib/account/ledger";
-import { isTransferType } from "@/lib/account/transaction-transfer";
+import {
+  isTransferType,
+  transferDestinationName,
+} from "@/lib/account/transaction-transfer";
 import useEditTransaction from "@/lib/api/account/useEditTransaction";
 import {
   type Transaction,
@@ -660,7 +663,8 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                               />
                             ) : null}
                             <span className="truncate">
-                              {transaction.accountKey.accountName}
+                              {transaction.accountKey.accountName ??
+                                t("unknown")}
                               {!isLedger
                                 ? ` · ${formatShortDate(
                                     transactionDisplayDate(
@@ -828,7 +832,10 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
               )
                 ? transferDestination
                   ? t("transferEdit.badge-to", {
-                      name: transferDestination.name,
+                      name: transferDestinationName(
+                        transferDestination,
+                        t("transferEdit.destination-unnamed-account"),
+                      ),
                     })
                   : t("transferEdit.badge")
                 : null;
@@ -848,7 +855,7 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
               const detail = isLedger
                 ? [
                     distinctMerchant(info.row.original) ? description : null,
-                    account.accountName,
+                    account.accountName ?? t("unknown"),
                   ]
                     .filter(Boolean)
                     .join(", ")
@@ -970,7 +977,7 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                         ) : (
                           <>
                             <span className="truncate">
-                              {account.accountName}
+                              {account.accountName ?? t("unknown")}
                             </span>
                             <span aria-hidden>·</span>
                             <span className="shrink-0">
@@ -1246,9 +1253,14 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                 return (
                   <div className="px-1">
                     <Checkbox
+                      aria-label={t("transactionBulk.select-row")}
                       checked={row.getIsSelected()}
                       disabled={!row.getCanSelect()}
-                      onCheckedChange={row.getToggleSelectedHandler()}
+                      // Radix passes the new state, not an event: TanStack's
+                      // getToggleSelectedHandler() would read event.target.
+                      onCheckedChange={(value) =>
+                        row.toggleSelected(value === true)
+                      }
                     />
                   </div>
                 );
@@ -1341,10 +1353,10 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
       const transactionsAccountsOptions = useMemo(
         () =>
           uniqueAccounts.map((account) => ({
-            label: account.accountName,
+            label: account.accountName ?? t("unknown"),
             value: account.accountKey.toString(),
           })),
-        [uniqueAccounts],
+        [uniqueAccounts, t],
       );
       const transactionAccountDefaultOption = useMemo(
         () => (withAccountFilter ? undefined : transactionsAccountsOptions[0]),
@@ -1997,7 +2009,9 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                   {
                     key: "account",
                     label: t("account"),
-                    value: inspectedTransaction.accountKey.accountName,
+                    value:
+                      inspectedTransaction.accountKey.accountName ??
+                      t("unknown"),
                   },
                   {
                     key: "description",

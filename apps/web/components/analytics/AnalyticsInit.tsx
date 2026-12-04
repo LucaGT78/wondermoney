@@ -14,6 +14,7 @@ import {
 import { scrubEventProperties } from "@/lib/analytics/scrub-properties";
 import { webAnalyticsSuperProperties } from "@/lib/analytics/super-properties";
 import { useTelemetryHold } from "@/lib/analytics/telemetry-hold";
+import { getDocumentNonce } from "@/lib/security/document-nonce";
 import {
   getGtmId,
   isAnalyticsEnabled,
@@ -91,6 +92,11 @@ export function AnalyticsInit() {
     script.id = GTM_SCRIPT_ID;
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
+    // Google's setup for a nonce-based Content-Security-Policy: the container script carries the
+    // page's nonce, which Tag Manager gives the Custom HTML tags it injects
+    // (lib/security/content-security-policy.ts).
+    const nonce = getDocumentNonce();
+    if (nonce) script.setAttribute("nonce", nonce);
     window.dataLayer = window.dataLayer ?? [];
     window.dataLayer.push({ event: "gtm.js", "gtm.start": Date.now() });
     document.head.append(script);

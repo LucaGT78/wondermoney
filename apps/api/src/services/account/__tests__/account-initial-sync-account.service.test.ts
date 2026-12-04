@@ -70,10 +70,10 @@ interface Tenant { appuserKey: { appuserKey: number; currencyKey?: Currency }; t
 const tenant = (): Tenant => ({ appuserKey: { appuserKey: 9 }, tenantKey: { tenantKey: 3 } });
 const currency = (): Currency => ({ code: 'EUR' });
 
-const client = (opts: { accounts?: string[]; balance?: string; cashAccountType?: string; fail?: string; failWith?: Error } = {}): Client => ({
+const client = (opts: { accounts?: string[]; balance?: string; cashAccountType?: string; fail?: string; failWith?: Error; name?: string } = {}): Client => ({
   account: (accountId: string) => ({
     getBalances: () => opts.fail === accountId ? Promise.reject(opts.failWith ?? new Error('balances failed')) : Promise.resolve({ balances: [{ balanceAmount: { amount: opts.balance ?? '10' } }] }),
-    getDetails: () => Promise.resolve({ account: { cashAccountType: opts.cashAccountType, currency: 'EUR', name: `Name ${accountId}`, ownerName: 'Owner' } }),
+    getDetails: () => Promise.resolve({ account: { cashAccountType: opts.cashAccountType, currency: 'EUR', name: opts.name ?? `Name ${accountId}`, ownerName: 'Owner' } }),
     getMetadata: () => Promise.resolve({ iban: 'DE123', institution_id: 'bank-1' }),
   }),
   requisition: { getRequisitionById: () => Promise.resolve({ accounts: opts.accounts ?? ['acc-1'] }) },
@@ -95,7 +95,8 @@ const createEm = (overrides: Partial<{ accountType: unknown; currency: Currency 
     if (name === 'Account') return Object.hasOwn(where, 'deletedAt') ? (Object.hasOwn(overrides, 'deletedAccount') ? overrides.deletedAccount : null) : (Object.hasOwn(overrides, 'existingAccount') ? overrides.existingAccount : null);
     return null;
   }),
-  findOneOrFail: vi.fn(() => (Object.hasOwn(overrides, 'institution') ? overrides.institution : { id: 'bank-1' })),
+  // `findOneOrFail` never answers null: it finds the row or throws.
+  findOneOrFail: vi.fn(() => overrides.institution ?? { id: 'bank-1' }),
   flush: vi.fn().mockResolvedValue(undefined),
   persist: vi.fn().mockReturnThis(),
 });
@@ -166,6 +167,40 @@ describe('account initial sync account service', () => {
     await service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: providerFromClient(client({ cashAccountType: 'CACC' })) });
     const created = (em.create as unknown as { mock: { calls: [unknown, Record<string, unknown>][] } }).mock.calls.find(([, data]) => data['accountId'] === 'acc-1')?.[1];
     expect(created?.['accountTypeKey']).toBeUndefined();
+  });
+
+  it.each([
+    ['empty', ''],
+    ['whitespace-only', '  '],
+  ])('names a new account after its institution when the bank sends an %s name', async (_label, name) => {
+    const em = createEm();
+    await service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: providerFromClient(client({ name })) });
+    const created = (em.create as unknown as { mock: { calls: [unknown, Record<string, unknown>][] } }).mock.calls.find(([, data]) => data['accountId'] === 'acc-1')?.[1];
+    expect(created?.['accountName']).toBe('bank-1');
+  });
+
+  it('uses the institution\'s display name, when it has one, for an account the bank sends unnamed', async () => {
+    const em = createEm({ institution: { accountFinancialInstitutionKey: 1, displayName: 'Test Bank', id: 'bank-1', name: 'test-bank' } });
+    await service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: providerFromClient(client({ name: '' })) });
+    const created = (em.create as unknown as { mock: { calls: [unknown, Record<string, unknown>][] } }).mock.calls.find(([, data]) => data['accountId'] === 'acc-1')?.[1];
+    expect(created?.['accountName']).toBe('Test Bank');
+  });
+
+  it('trims the name the bank sends', async () => {
+    const em = createEm();
+    await service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: providerFromClient(client({ name: '  Current account  ' })) });
+    const created = (em.create as unknown as { mock: { calls: [unknown, Record<string, unknown>][] } }).mock.calls.find(([, data]) => data['accountId'] === 'acc-1')?.[1];
+    expect(created?.['accountName']).toBe('Current account');
+  });
+
+  it('names a linked account saved without a name on its next sync, and keeps a name it has', async () => {
+    const blank: Record<string, unknown> = { accountId: 'acc-1', accountKey: 9, accountName: ' ' };
+    await service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(emWithActiveAccount(blank)), provider: providerFromClient(client()) });
+    expect(blank['accountName']).toBe('Name acc-1');
+
+    const renamed: Record<string, unknown> = { accountId: 'acc-1', accountKey: 9, accountName: 'Holiday fund' };
+    await service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(emWithActiveAccount(renamed)), provider: providerFromClient(client()) });
+    expect(renamed['accountName']).toBe('Holiday fund');
   });
 
   it('returns partial when one account fails', async () => {

@@ -8,6 +8,7 @@ import { Amount } from '@/components/ui/amount'
 import { BackControl } from '@/components/ui/back-control'
 import { Badge } from '@/components/ui/badge'
 import { Button as UiButton } from '@/components/ui/button'
+import { paddedPageColumn } from '@/components/ui/content-column'
 import { DateField } from '@/components/ui/date-field'
 import { EntityMark } from '@/components/ui/entity-mark'
 import { FLOATING_ACTION_SIZE, FloatingActionButton } from '@/components/ui/floating-action-button'
@@ -20,6 +21,7 @@ import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { Divider } from '@/components/ui/section'
 import { OptionSheet, Sheet } from '@/components/ui/sheet'
 import { Text } from '@/components/ui/text'
+import { FirstTransactionsActions } from '@/features/accounts/first-transactions-actions'
 import type { CategoryViewModel } from '@/features/categories/categories-view-model'
 import { displayCategoryName } from '@/features/categories/categories-view-model'
 import {
@@ -1096,6 +1098,8 @@ function TransactionsContent({
           <View style={styles.empty}>
             <Text accessibilityRole="header" variant="bodyStrong">{t(`transactions.empty.${emptyKind}.title`)}</Text>
             <Text tone="muted" variant="meta">{t(`transactions.empty.${emptyKind}.message`)}</Text>
+            {/* Nothing recorded yet: the first transactions, added or from a statement. */}
+            {emptyKind === 'domain' ? <FirstTransactionsActions onAdd={onCreate} onImport={onImport} /> : null}
             {emptyKind === 'filtered' ? <UiButton label={t('transactions.clearFilters')} onPress={() => { setAccountFilter(null); setCategoryFilter(null); setTypeFilter(null); setMerchantFilter(''); onFiltersChange({ fromDate: filters.fromDate, toDate: filters.toDate, limit: filters.limit }) }} size="sm" variant="outline" /> : null}
           </View>
         ) : undefined}
@@ -1613,11 +1617,16 @@ function formatAvailableMoney(
   return formatMoneyForDisplay(value, { locale, currency }, amountsHidden)
 }
 
-/** "To <name>" for an outgoing transfer with a destination; otherwise that it is left out of totals. */
+/**
+ * "To <name>" for an outgoing transfer with a destination; otherwise that it is left out of totals. An
+ * account the API sends with an empty name (stored blank, with no bank to name it after) is "Unnamed
+ * account", never an empty label.
+ */
 function transferDetail(item: TransactionViewModel, t: TFunction): string {
   const destination = item.transferDestination
   if (!destination) return t('transactions.transfer.excluded')
-  return t('transactions.transfer.to', { name: destination.name ?? t(`transactions.transfer.destinationGroups.${destination.type}`) })
+  const name = destination.name?.trim() ? destination.name : destination.type === 'account' ? t('accounts.unnamed') : t(`transactions.transfer.destinationGroups.${destination.type}`)
+  return t('transactions.transfer.to', { name })
 }
 
 function Detail({ label, value, data = false }: { label: string; value: string; data?: boolean }) {
@@ -1655,7 +1664,7 @@ function Loading({ palette, label, onBack, perAccount, accountName }: { palette:
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
-  content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8], width: '100%', maxWidth: 760, alignSelf: 'center' },
+  content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8], ...paddedPageColumn },
   // Title, figures and the control row sit close: the list is the page.
   headerGroup: { width: '100%', gap: themeTokens.spacing[3], paddingBottom: themeTokens.spacing[2] },
   titleBlock: { gap: themeTokens.spacing[3] },

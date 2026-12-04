@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   MIN_DAILY_CENTS,
   SICK_PAY_EXAMPLE,
@@ -167,6 +168,7 @@ function SickPayCalculator() {
               {result.waitingDays > 0 && <p>{t(k("result.waitingNote"))}</p>}
               <p>{t(k("result.estimate"))}</p>
             </div>
+            <ResultSignupLink topic="budget" />
           </>
         )}
         <div className="border-t border-border pt-4">

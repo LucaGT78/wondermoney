@@ -5,6 +5,7 @@ import type { ListRenderItemInfo } from 'react-native'
 
 import { BackControl } from '@/components/ui/back-control'
 import { Button } from '@/components/ui/button'
+import { paddedPageColumn } from '@/components/ui/content-column'
 import { assetMark, EntityMark } from '@/components/ui/entity-mark'
 import { FormGroup, FormSwitchRow, FormTextRow } from '@/components/ui/form-row'
 import { ListRow } from '@/components/ui/list-row'
@@ -240,7 +241,7 @@ const ScreenerRowView = memo(function ScreenerRowView({ row, locale, separated, 
 })
 
 const headingStyles = StyleSheet.create({
-  content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, width: '100%', maxWidth: 680, alignSelf: 'center' },
+  content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, ...paddedPageColumn },
   headerGroup: { width: '100%', gap: themeTokens.spacing[6], marginBottom: themeTokens.spacing[4] },
   footerGroup: { width: '100%', gap: themeTokens.spacing[3], marginTop: themeTokens.spacing[3] },
   filters: { gap: themeTokens.spacing[4] },

@@ -105,7 +105,7 @@ describe("tools hub search matching", () => {
 			expect(keysForQuery(lang, "Porta65")[0]).toBe("porta65");
 			expect(keysForQuery(lang, "ERSE")).toEqual(expect.arrayContaining(["electricityIndex", "electricityTariffComparison"]));
 			expect(keysForQuery(lang, "OMIE")).toEqual(["electricityTariffComparison"]);
-			expect(keysForQuery(lang, "recibos verdes")).toEqual(["recibosVerdes", "irsAnnual", "porta65"]);
+			expect(keysForQuery(lang, "recibos verdes")).toEqual(["recibosVerdes", "categoryBRegime", "irsAnnual", "vatExemption", "porta65"]);
 			expect(keysForQuery(lang, "Creche Feliz")).toEqual(["childcare"]);
 			expect(keysForQuery(lang, "SP500")[0]).toBe("sp500History");
 		}
@@ -130,6 +130,21 @@ describe("tools hub search matching", () => {
 		expect(keysForQuery("de", "Effektivzins")).toEqual(expect.arrayContaining(["mortgage", "carLoan", "personalLoan"]));
 		expect(keysForQuery("de", "steuer")).toContain("irsAnnual");
 		expect(keysForQuery("it", "mutuo")).toContain("mortgage");
+		expect(keysForQuery("pt", "idade da reforma")[0]).toBe("retirementDate");
+		expect(keysForQuery("pt", "ISV")[0]).toBe("isv");
+		expect(keysForQuery("pt", "importar carro")).toContain("isv");
+		expect(keysForQuery("en", "car import tax")).toContain("isv");
+		expect(keysForQuery("pt", "contabilidade organizada")[0]).toBe("categoryBRegime");
+		expect(keysForQuery("en", "simplified regime")).toContain("categoryBRegime");
+		expect(keysForQuery("de", "Buchführung")).toContain("categoryBRegime");
+		expect(keysForQuery("pt", "portagens")).toContain("tripCost");
+		expect(keysForQuery("en", "split fuel cost")[0]).toBe("tripCost");
+		expect(keysForQuery("de", "Maut")).toContain("tripCost");
+		expect(keysForQuery("pt", "consumo de eletrodomésticos")[0]).toBe("applianceCost");
+		expect(keysForQuery("pt", "etiqueta energética")).toContain("applianceCost");
+		expect(keysForQuery("en", "appliance energy cost")[0]).toBe("applianceCost");
+		expect(keysForQuery("en", "retirement age")).toContain("retirementDate");
+		expect(keysForQuery("de", "Renteneintrittsalter")).toContain("retirementDate");
 	});
 
 	it("matches by task group name and comparator keyword", () => {

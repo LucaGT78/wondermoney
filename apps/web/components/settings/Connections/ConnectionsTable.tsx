@@ -73,7 +73,9 @@ const ConnectionsTable: React.FC<ConnectionsTableProps> = ({ data }) => {
       }
       setSelectedRequisitionData({
         id: requisitionKey,
-        accountNames: requisition.accounts.map((account) => account.accountName),
+        accountNames: requisition.accounts.flatMap((account) =>
+          account.accountName ? [account.accountName] : [],
+        ),
       });
       setIsUnsyncAccountModalOpen(true);
     },
@@ -198,7 +200,7 @@ const ConnectionsTable: React.FC<ConnectionsTableProps> = ({ data }) => {
                 key={acc.accountKey}
                 className="whitespace-nowrap"
               >
-                {acc.accountName}
+                {acc.accountName?.trim() ? acc.accountName : t("unknown")}
               </Text>
             ))}
           </ul>

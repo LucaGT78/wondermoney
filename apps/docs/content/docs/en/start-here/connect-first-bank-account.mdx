@@ -42,7 +42,7 @@ Select **Open Enable Banking**, or go to `enablebanking.com/sign-in/`, and enter
 7. In the Control Panel, under key generation, choose **Generate outside the browser and import public certificate**, and paste the certificate into **Public certificate**. Ignore the OpenSSL commands Enable Banking shows: the certificate already holds the key.
 8. Submit the form to register the application, then select **Next** in the wizard.
 
-WonderMoney creates the key pair on its server and keeps the private key encrypted there. You never see or store it; the certificate is only its public half. The certificate waits seven days for its application ID. After that, or if you select **Create a new certificate**, it is replaced, and you register the new one instead.
+WonderMoney creates the key pair on its server and keeps the private key encrypted there. You never see or store it; the certificate is only its public half. The certificate waits seven days for its application ID. Until then, step 2 offers **Download the certificate again** (on a phone, **Copy certificate** and **Share certificate**), so you can come back later, or from another device, and upload the same certificate. **Create a new certificate** asks you to confirm first: the certificate you already uploaded to Enable Banking stops working, and you have to upload the new one to your application as well. After seven days the waiting certificate lapses, and you create a new one.
 
 <Callout type="warn" title="Choose Production, not Sandbox">
   Sandbox only ever connects to fake, mock bank data — it can never link your real account, no matter what else is set up correctly. This is the single easiest step in this whole guide to get wrong, and the one most worth double-checking before you submit. WonderMoney refuses a Sandbox application when you activate it.
@@ -76,11 +76,12 @@ After you submit, the application's page shows **"Restricted Production, not yet
 ## Step 4: Paste the application ID
 
 1. On the application's page, copy the **Application ID** — a UUID shown near the top.
-2. Paste it into **Application ID** in the wizard. WonderMoney checks it as soon as you paste it; if you type it instead, select **Activate**.
+2. Paste it into **Application ID** in the wizard. WonderMoney checks it as soon as you paste it; if you type it instead, select **Activate**. Text copied along with the ID, such as its label, is left out; when there's no ID in what you pasted, the wizard says so before checking anything.
 
-WonderMoney tests the application against Enable Banking before it activates the key. When it can't, it says what to fix, with a button back to the step to revisit:
+WonderMoney tests the application against Enable Banking before it activates the key. When it can't, it says what to fix, on the step where you fix it:
 
-- **Enable Banking doesn't recognise this application ID**: the ID is mistyped, or the application was registered with another certificate (step 2).
+- **Enable Banking doesn't recognise this application ID with this certificate**: the wizard stays on this step and keeps the ID. Check that the ID is copied from the right application, that the certificate uploaded to it is the one from this setup (download it again right there), and that it's the Production application you activated by linking accounts.
+- **Enable Banking refused this application**: the wizard goes back to step 3. Usually the activation isn't finished yet, **Request activation** was chosen instead of **Activate by linking accounts**, or linking your account is still in progress at the bank. Once the application is active, paste the ID again: the wizard keeps it.
 - **This is a Sandbox application**: register a new application with **Environment** set to **Production** (step 2).
 - **This application isn't activated yet**: finish [activating it by linking an account](#step-3-activate-the-application) (step 3), then paste the ID again.
 - **This certificate has expired or was replaced**: create a new certificate and register it (step 2).
@@ -116,7 +117,7 @@ To remove your key, select **Remove key** in **Settings → Bank Provider**. Sav
 - The application form didn't submit, because **Privacy URL** or **Terms URL** was left blank.
 - **Request activation** was clicked instead of **Activate by linking accounts**, starting the business verification path by mistake.
 - The downloaded `.pem` file was lost before it was copied into WonderMoney.
-- The application ID was pasted with a certificate other than the one registered with it, for example after **Create a new certificate**. Register the latest certificate, or create a new one and register that.
+- The application ID was pasted with a certificate other than the one registered with it, for example after **Create a new certificate**. Upload the waiting certificate to the application (step 2 downloads it again), rather than creating another one.
 
 For help with any of these, see [Bank connection problems](/en/docs/troubleshooting/bank-connection-problems).
 

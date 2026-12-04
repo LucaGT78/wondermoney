@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
@@ -19,6 +20,7 @@ import {
   type HolderStatus,
   type PayrollRegion,
 } from "@/lib/calculators/payroll";
+import { buildAllowanceGoalHandoff } from "@/lib/calculatorHandoff";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney } from "@/lib/numberFormat";
@@ -202,7 +204,10 @@ function AllowanceCalculator({ kind }: { kind: AllowanceKind }) {
           </div>
         )}
         {result && (
-          <CalculatorNextSteps routeId={kind === "christmas" ? "toolChristmasAllowance" : "toolHolidayAllowance"} />
+          <>
+            <CalculatorHandoffCard goal={buildAllowanceGoalHandoff(locale, kind, result)} />
+            <CalculatorNextSteps routeId={kind === "christmas" ? "toolChristmasAllowance" : "toolHolidayAllowance"} />
+          </>
         )}
       </div>
     </CalculatorLayout>

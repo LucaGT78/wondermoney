@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Switch, View } from 'react-native'
 
 import { BackControl } from '@/components/ui/back-control'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { IconButton } from '@/components/ui/icon-button'
 import { PageHeader } from '@/components/ui/page-header'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
@@ -154,7 +155,7 @@ export function CustomizeHomeScreen({
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[8] },
+  page: { ...pageColumn, gap: themeTokens.spacing[8] },
   head: { gap: themeTokens.spacing[4] },
   list: { borderWidth: 1, borderRadius: themeTokens.radius.lg },
   row: {

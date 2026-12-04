@@ -10,11 +10,10 @@ import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import { bearer, jwt, twoFactor } from 'better-auth/plugins';
 import type { JSONWebKeySet } from 'jose';
 import { Kysely, PostgresDialect, sql, type Transaction, type TransactionBuilder } from 'kysely';
-import { Pool, type PoolClient } from 'pg';
+import type { PoolClient } from 'pg';
 
 import { DI } from '@app/database/di';
 import { ConfigurationError, loadAuthConfiguration } from '@config/configuration';
-import { databaseUrlOrThrow } from '@config/database-target';
 import { IS_PROD, IS_PRODUCTION_LIKE } from '@config/env';
 import { instanceName } from '@config/instance-name';
 import { isMcpOAuthSwitchOn } from '@config/mcp';
@@ -23,6 +22,7 @@ import { BETTER_AUTH_IP_ADDRESS_OPTIONS } from '@middleware/client-ip';
 import { recordOAuthClientConnected } from '@service/analytics/service-events.service';
 import { configuredAppleOptions } from '@service/auth/apple-options';
 import { type AccountLanguageLookup, authEmailLanguage, linkInAccountLocale } from '@service/auth/auth-email-language';
+import { BETTER_AUTH_SCHEMA, buildBetterAuthPool } from '@service/auth/better-auth-pool';
 import { resolveAuthCookieDomain } from '@service/auth/cookie-domain';
 import { resolveAuthCookiePrefix } from '@service/auth/cookie-prefix';
 import { capDemoSessionRefresh, isExpiredDemoSession } from '@service/auth/demo-session';
@@ -60,43 +60,8 @@ if (IS_PRODUCTION_LIKE && !authConfig.betterAuthSecret) {
   }]);
 }
 
-/**
- * better-auth runs embedded inside `api`. All of its tables live in a dedicated
- * `better_auth` Postgres schema on the same database MikroORM uses — MikroORM
- * stays confined to `public`, so the two migration tools never collide. This
- * mirrors the existing pg-boss pattern (its own `pgboss` schema on the same DB).
- */
-const BETTER_AUTH_SCHEMA = 'better_auth';
-
-/**
- * Build a dedicated pg Pool for better-auth from the same database settings the app and pg-boss
- * use (`DATABASE_URL`, or `DB_*`: `config/database-target.ts`), pinning `search_path` to the
- * `better_auth` schema so every query (and better-auth's own CLI-generated schema) resolves there
- * instead of `public`.
- */
-const buildBetterAuthPool = (env: NodeJS.ProcessEnv = process.env): Pool => {
-  const options = `-c search_path=${BETTER_AUTH_SCHEMA}`;
-  const url = databaseUrlOrThrow(env);
-  if (url) return new Pool({ connectionString: url, options });
-
-  const host = env['DB_HOST'];
-  const port = env['DB_PORT'];
-  const database = env['DB_DATABASE'];
-  const username = env['DB_USERNAME'];
-  const password = env['DB_PASSWORD'];
-
-  if (!host || !port || !database || !username || !password) {
-    throw new Error(
-      'Invalid DB data in .env file for better-auth; expected DATABASE_URL, or DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD',
-    );
-  }
-
-  const credentials = `${encodeURIComponent(username)}:${encodeURIComponent(password)}@`;
-  const connectionString = `postgres://${credentials}${host}:${port}/${encodeURIComponent(database)}`;
-
-  return new Pool({ connectionString, options });
-};
-
+// better-auth runs embedded inside `api`, on its own pool over its own `better_auth` schema
+// (`better-auth-pool.ts`).
 const betterAuthPool = buildBetterAuthPool();
 
 const currentAuthTransaction = new AsyncLocalStorage<Transaction<Record<string, never>>>();
@@ -112,7 +77,8 @@ const currentAuthTransaction = new AsyncLocalStorage<Transaction<Record<string, 
  * (`isSignupAllowed` in signup-policy.ts); only under READ COMMITTED does that second look take a
  * new snapshot and see the user a racing sign-up committed while this one waited on the lock. Under
  * REPEATABLE READ or SERIALIZABLE it would reuse the first look's snapshot, and every racer would
- * find the instance empty.
+ * find the instance empty. The pool's connections default to READ COMMITTED already
+ * (`database/read-committed.ts`); the gate states it here as well, since it depends on it.
  */
 class TrackedTransactionKysely<DB> extends Kysely<DB> {
   override transaction(): TransactionBuilder<DB> {

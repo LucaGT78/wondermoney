@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorPrintSummary, { formatSummaryRate, type PrintSummaryContent } from "./CalculatorPrintSummary";
 import CalculatorResult from "./CalculatorResult";
+import { formatSourceMonth, savingsCertificatesSources } from "./calculatorSources";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   SAVINGS_CERTIFICATES_EXAMPLE,
   SAVINGS_CERTIFICATES_RULES,
   computeSavingsCertificates,
   type SavingsCertificatesField,
 } from "@/lib/calculators/savingsCertificates";
+import { SAVINGS_CERTIFICATES_BASE_RATE } from "@/lib/calculators/data/savingsCertificatesRate";
 import { getPageType, pushGtmEvent } from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
 import { formatMoney, formatNumber, formatPercent } from "@/lib/numberFormat";
@@ -59,6 +63,67 @@ function SavingsCertificatesCalculator() {
     setInput((current) => ({ ...current, [id]: value }));
   const result = calculation.ok ? calculation.result : null;
 
+  /** The ledger under the final value, shown in the result panel and printed in the summary. */
+  const resultItems = result
+    ? [
+        { label: t(k("result.invested")), value: money(result.invested) },
+        { label: t(k("result.grossInterest")), value: money(result.grossInterest) },
+        { label: t(k("result.irs")), value: `−${money(result.irs)}` },
+        { label: t(k("result.netInterest")), value: money(result.netInterest) },
+        { label: t(k("result.premiumInterest")), value: money(result.premiumInterest) },
+        { label: t(k("result.netYield")), value: formatPercent(locale, result.netAnnualYield, { decimals: 2 }) },
+      ]
+    : [];
+
+  const printSummary = ((): PrintSummaryContent | null => {
+    if (!result) return null;
+    const table = (key: string) => t(k(`table.${key}`));
+    return {
+      title: t(k("title")),
+      // The monthly snapshot of IGCP's rate: the day it was read, and the month the rate is for.
+      reviewed: [
+        {
+          date: SAVINGS_CERTIFICATES_BASE_RATE.fetchedOn,
+          label: t("tools.printSummary.savingsCertificates.reviewedRate", {
+            month: formatSourceMonth(locale, SAVINGS_CERTIFICATES_BASE_RATE.month),
+          }),
+        },
+      ],
+      inputs: [
+        {
+          rows: [
+            { label: t(k("fields.amount")), value: money(input.amount) },
+            { label: t(k("fields.years")), value: formatNumber(locale, input.years) },
+            { label: t(k("fields.baseRate")), value: formatSummaryRate(locale, input.baseRate) },
+          ],
+          notes: [t(k("assumption"))],
+        },
+      ],
+      results: [
+        {
+          rows: [
+            { label: t(k("result.finalValue")), value: money(result.finalValue), total: true },
+            ...resultItems,
+          ],
+        },
+        {
+          title: table("title"),
+          columns: [table("rate"), table("gross"), table("net"), table("balance")],
+          rows: result.yearly.map((row) => ({
+            label: `${table("year")} ${formatNumber(locale, row.year)}`,
+            value: [
+              formatPercent(locale, row.rate, { decimals: 2 }),
+              money(row.grossInterest),
+              money(row.grossInterest - row.tax),
+              money(row.balance),
+            ],
+          })),
+        },
+      ],
+      sources: savingsCertificatesSources(t, locale),
+    };
+  })();
+
   return (
     <CalculatorLayout>
       <div className="space-y-4 rounded-card border border-border bg-background p-6">
@@ -86,8 +151,7 @@ function SavingsCertificatesCalculator() {
           label={t(k("fields.baseRate"))}
           helpText={t(k("fields.baseRateHelp"), {
             rate: formatPercent(locale, maxBaseRate, { decimals: 2 }),
-            month: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" })
-              .format(new Date(`${SAVINGS_CERTIFICATES_RULES.referenceBaseRate.month}-01`)),
+            month: formatSourceMonth(locale, SAVINGS_CERTIFICATES_RULES.referenceBaseRate.month),
           })}
           value={input.baseRate}
           onChange={set("baseRate")}
@@ -119,16 +183,7 @@ function SavingsCertificatesCalculator() {
         {result && (
           <>
             <div className="-mt-2 border-t border-border">
-            <CalculatorResult
-              items={[
-                { label: t(k("result.invested")), value: money(result.invested) },
-                { label: t(k("result.grossInterest")), value: money(result.grossInterest) },
-                { label: t(k("result.irs")), value: `−${money(result.irs)}` },
-                { label: t(k("result.netInterest")), value: money(result.netInterest) },
-                { label: t(k("result.premiumInterest")), value: money(result.premiumInterest) },
-                { label: t(k("result.netYield")), value: formatPercent(locale, result.netAnnualYield, { decimals: 2 }) },
-              ]}
-            />
+            <CalculatorResult items={resultItems} />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -157,9 +212,11 @@ function SavingsCertificatesCalculator() {
                 </tbody>
               </table>
             </div>
+            <ResultSignupLink topic="savings" />
           </>
         )}
       </div>
+      {printSummary && <CalculatorPrintSummary routeId="toolSavingsCertificates" {...printSummary} />}
     </CalculatorLayout>
   );
 }

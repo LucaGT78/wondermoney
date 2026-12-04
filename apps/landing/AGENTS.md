@@ -53,6 +53,8 @@ at build time, so a page's server render and its hydration see the same dictiona
 | Calculators and the tools hub | `src/lib/toolsCatalog.ts` | One entry per tool: its task group on `/tools` and its related tools |
 | Brand logos | `src/lib/brandLogos/`, `src/assets/brands/<category>/`, `src/components/shared/BrandLogo.tsx` | A 72 px WebP tile per brand from its own site, an entry with the source URL in the category's module (`banks.ts`, `brokers.ts`, `fuel.ts`, `securities.ts` for the sample holdings' issuers); a brand in two categories (GALP, a fuel brand and an electricity supplier) has one entry, in one of them; names match without case, accents or spaces |
 | Charts | `src/components/shared/charts.tsx` | Recharts with series that draw at once; import chart parts from here, never from `recharts` |
+| Printable summaries | `src/components/calculators/CalculatorPrintSummary.tsx`, `calculatorSources.ts`, the `@media print` block in `src/styles/globals.css` | A calculator page prints without the header, hero, guide, CTAs, related cards and footer. A tool with a summary prints only that: render `<CalculatorPrintSummary routeId=… />` as the last child of its `CalculatorLayout`, only while the result is valid, with its title, the reviewed date(s) and sources from the tool's own constants, the inputs and result rows already formatted (reuse the ledger items the result panel shows). A tool that reads no dated data (the mortgage) passes empty `reviewed` and `sources`, and those lines are left out; anything rendered after the `CalculatorLayout` (the mortgage's schedule) is hidden in print, so condense it into the summary. Built in the browser; never put inputs in the URL. Labels under `tools.printSummary` in all six locales |
+| From a result into the app | `src/components/calculators/CalculatorHandoffCard.tsx`, `ResultSignupLink.tsx`, `src/lib/calculatorHandoff.ts` | A tool whose result fits an app feature carries it there with `CalculatorHandoffCard` (a POST, never figures in a URL; the contract is mirrored by `apps/web/lib/calculator-handoff/schema.ts`, so a new payload changes both, each with a test). Every other tool with a result renders one `ResultSignupLink` under it, only while the result is valid, with a `topic` from its list (copy under `tools.resultSignup`); a link, never a second primary button. Both record `landing_source`; attribution is in `docs/landing-attribution.md` at the repository root |
 | Calculator guides | `src/components/calculators/ToolGuide.astro`, `guideBlocks.ts` | The guide column and its blocks (term list, worked-example figures, formula block); `HouseholdBudgetGuide.astro` uses all three |
 | Feature pages | `src/components/landing/Feature*.tsx`, `featureDetails.ts` | One per `FEATURE_ROUTE_IDS` entry. Explanatory sections use `sections/FeatureExplainer.tsx`; a new page is an entry in `featureDetails.ts` (rendered by `FeatureDetail.tsx`) with `lp.<namespace>.*` copy in all six locales, and every claim checked against the user docs and the app |
 | Page composition | `src/components/pages/` | Shared across locales |
@@ -143,8 +145,9 @@ file name is the URL slug. The frontmatter schemas, with a comment on each field
 monthly item's commentary.
 
 - To add a document, copy a sibling in the same collection and locale, then rename it to the
-  new slug (lowercase words and hyphens). A monthly item also needs `title`, `year` and `month`;
-  none exist yet, so the build warns that the `monthly` collection is empty until the first one.
+  new slug (lowercase words and hyphens). A monthly edition has its own format ("Monthly
+  editions" below); none exist yet, so the build warns that the `monthly` collection is empty
+  until the first one.
 - A slug is a route and a canonical URL: keep it once published, even when it lacks accents
   (`patrimonio-liquido`). Correct the title instead.
 - `relatedTerms` and `relatedGuide` hold slugs in the same locale; the build fails on one with no
@@ -160,6 +163,77 @@ monthly item's commentary.
   yet.
 - `src/content/content.test.ts` validates every file, its path, its references and the en/pt
   parity; run it after editing content.
+
+### Monthly editions
+
+The monthly series is a dated Portuguese household-finance update (Portuguese only for now):
+what changed in tax, pay, housing, rates, savings and energy, each change with its official
+source and effective date. One edition is one file, `src/content/monthly/pt/<slug>.md`
+(`o-que-muda-janeiro-2027`). The page (`MonthlyDetailPage.astro`, parts in
+`components/learning/MonthlyEdition.tsx`, layout in `lib/monthlyEdition.ts`) shows "O essencial",
+then one section per area with a card per change, "Ainda por publicar" and "Próximas datas", then
+the Markdown body as commentary; the hub leads with the latest edition's "O essencial".
+
+```yaml
+---
+title: "O que muda no teu dinheiro em janeiro de 2027"
+excerpt: "Salário mínimo, escalões de IRS, rendas e tarifas de eletricidade."
+year: 2027
+month: 1
+publishedAt: 2027-01-08
+topicKey: "2027-01"                # the edition's month; pairs its future translations
+essentials: [salario-minimo, escaloes-irs, rendas]   # 3 to 5 item ids, in order
+items:
+  - id: salario-minimo             # unique in the edition, lowercase-with-hyphens; the card's anchor
+    section: pay                   # taxes | pay | housing | savings | energy | deadlines
+    title: "O salário mínimo sobe"
+    detail: "Uma ou duas frases, se a linha não chegar."   # optional
+    before: "870 €"                # optional, printed as written; needs after
+    after: "920 €"                 # optional
+    effectiveDate: 2027-01-01
+    status: in-force
+    source:
+      title: "Decreto-Lei n.º 112/2026"
+      url: https://diariodarepublica.pt/dr/detalhe/decreto-lei/112-2026-...
+    relatedCalculator: toolNetSalary   # optional, a route id from TOOL_ROUTE_IDS
+upcoming:                          # "Próximas datas", listed by date
+  - date: 2027-02-15
+    title: "Último dia para comunicar o agregado familiar"
+    source: { title: "Código do IRS, art. 13.º", url: https://info.portaldasfinancas.gov.pt/... }
+    relatedCalculator: toolIrsAnnual   # optional
+---
+```
+
+- **Every item cites the official instrument and its effective date.** `source.title` names the
+  instrument with its number ("Portaria n.º 6/2027", "Lei n.º 45-A/2026, art. 68.º"), and
+  `source.url` is an https link on an official publisher (`OFFICIAL_SOURCE_HOSTS` in
+  `content/schemas.ts`: Diário da República, `gov.pt`, Parliament, Social Security, Banco de
+  Portugal, IGCP, INE, ERSE, CMVM, ASF, the housing portal, IMT, the EU institutions, EMMI).
+  Never a news site, a bank, a calculator or another finance site; add a host to the list only
+  for a publisher that is the official one for what it publishes. A date under "Próximas datas"
+  cites its source the same way.
+- **Status**, on the day the edition is published: `in-force` (in force), `published` (published
+  in the Diário da República, not yet in force), `approved` (approved, awaiting publication),
+  `proposal` (a proposal, such as a Proposta de Lei). `approved` and `proposal` items show under
+  "Ainda por publicar", not in their section; their `effectiveDate` is the date the text sets or
+  proposes.
+- **Sections** keep a fixed order (Impostos, Salários e pensões, Casa e juros, Poupança, Energia,
+  Prazos); an empty one is left out. Within a section the cards keep the file's order.
+- **`before` and `after`** are text, printed as written: quote them, and use the Portuguese
+  number format ("13,00 %", "1 050 €"). A value with digits is set as a figure, words ("Sem
+  teto") in the body face.
+- **Link a tool wherever one exists** (`relatedCalculator`, a route id such as `toolRentUpdate`;
+  a slug works too, but a slug can change). The schema rejects a name that is no tool.
+- `essentials` names 3 to 5 item ids (every item when the edition has fewer than three); it is
+  required once the edition has items.
+- The schema fails on a missing source or effective date, an unknown status or section, a
+  non-official or non-https source, an unknown tool and an unknown or repeated id.
+  `src/content/monthlySchema.test.ts` and `content.test.ts` run it over the fixture
+  (`tests/fixtures/monthly/pt/edicao-de-exemplo.md`, outside the collection, so it is never
+  published) and over every published edition. To preview a draft, keep the file in
+  `src/content/monthly/pt/` on your branch and open `/pt/learn/monthly/<slug>` in `pnpm dev`.
+- The labels (sections, statuses, "O essencial"…) are under `learn.monthly.edition` in all six
+  catalogues.
 
 ## CURATED RESOURCE LISTS
 
@@ -292,6 +366,7 @@ is refreshed by hand, on the calendar below. Run the commands from `apps/landing
 | `data/sp500History.ts` | Damodaran `histretSP.xls` and Shiller `ie_data.xls`, downloaded by hand | each January, after the year-end data is out | `node scripts/build-sp500-history.mjs <histretSP.xls> <date> <ie_data.xls> <date>` |
 | `calculators/portugalCpi.ts` | BPstat series 12704686 (INE annual CPI); no script yet | each year once INE publishes the full year (February to March) | Edit by hand: the URL and steps are in the file's header comment |
 | `data/erseTariffs.ts` | ERSE tariff documents (diretivas, price simulator) | quarterly: check in the first week of January, April, July and October | Edit by hand, bump `version`, update the "downloaded on" date |
+| `TOLL_CALCULATORS` in `calculators/fuelCost.ts` | The toll operators' own calculators the trip cost tool links (Via Verde, Infraestruturas de Portugal); the tool never estimates tolls. Its fuel and electricity prices come from `data/fuelPrices.ts` and `data/erseTariffs.ts` | yearly, and when a link breaks | Open both links, fix any that moved, bump `TOLL_CALCULATORS_CHECKED`, run `tripCost.test.ts` |
 | `data/electricityProfiles.ts` | E-REDES BTN consumption profiles A, B and C (`Perfil_Consumo_Injeção_E-REDES_<year>.xlsx`, published each December) | each January, for the new year | `node scripts/build-electricity-profiles.mjs --url <new year's xlsx>` (or `--from-file`) |
 | `data/solarProduction/` (`index.ts` and a JSON file per district) | PVGIS 5.3 API (EU JRC): for each district capital, the optimal tilt (`PVcalc`), the TMY's selected months (`tmy`) and those years' hourly PV output (`seriescalc`), PVGIS-SARAH3. The API has no CORS, so the page cannot call it; any other tilt, orientation or point goes through `/api/solar-production` ("Server routes") | when PVGIS publishes a new version or extends its database (the version is in the API path) | `node scripts/build-solar-production.mjs --cache-dir <dir>` (about 200 calls; `--offline` rebuilds from the cache) |
 | `calculators/electricityCycles.ts` | ERSE period hours (Despacho n.º 26 126-A/2004, ciclo diário 2009, Diretiva n.º 3/2026) | when ERSE changes the periods; BTN meters move to the Diretiva n.º 3/2026 hours in the second half of 2027 | Edit by hand against the official table and rerun the profiles script |
@@ -299,7 +374,10 @@ is refreshed by hand, on the calendar below. Run the commands from `apps/landing
 | `data/pprFunds.ts` | CMVM Portal do Investidor, "Lista de PPR sob a forma de Fundos de Investimento": the screen services its page calls (every share class's returns, TEC and risk class), its "Exportar em Excel" file (the managers) and its IFI links. Types in `calculators/pprTypes.ts` | monthly (the 10th), automated, its own set (ppr) | `node scripts/build-ppr-products.mjs` |
 | `data/pprInsurance.ts` | ASF "Plataforma de comparação de PPR" (Norma Regulamentar n.º 11/2024-R): its JSON lists of the products on sale, `https://www.asf.com.pt/o/servicosasf/get-list-ppr/1/0/<type>` (1 insurance not linked to funds, 2 linked to funds, 3 pension funds). The site's bot check answers browsers only, so the lists are saved by hand | yearly, in May (insurers report by 15 April for the year before), and when a product launch matters; the page warns from June of the second year after the figures' year | Open the three URLs in a browser, save them as `asf-1.json`, `asf-2.json` and `asf-3.json` in an empty folder, then `node scripts/build-ppr-products.mjs --asf-dir <folder>` and run the PPR tests |
 | `data/pprTaxRules.ts` | Portal das Finanças consolidated EBF (art. 21.º) and CIRS (art. 78.º, n.º 7), Diário da República consolidated Decreto-Lei n.º 158/2002 (arts. 4.º and 6.º) | each January, and when a State Budget or a change to those laws is published | Edit by hand, update `PPR_TAX_RULES_REVIEWED`, run `pprComparison.test.ts` |
-| IMT and stamp duty (`purchaseTaxes.ts`), IMI (`propertyTax.ts`), IUC (`vehicleTax.ts`), IRS withholding and Social Security (`payroll.ts`), the annual IRS settlement (`irsAnnual.ts`), IAS and benefits (`unemploymentBenefit.ts`, `statePension.ts`, `sickPay.ts`) | Portal das Finanças, Diário da República, Segurança Social | each January, and again when the State Budget or a Portaria changes them | Edit by hand against the official table, update the module's year and review date, run the calculator's tests |
+| `data/retirementAges.ts` | The normal retirement age by year: each Portaria on the Diário da República (Decreto-Lei n.º 187/2007, art. 20.º), and INE's provisional life expectancy at 65 for the next year's projection. Read by the retirement date tool and the state pension estimate | each December: INE publishes its provisional figure in late November, the portaria for the year after next follows in December | Edit by hand: add the portaria's row, move `LATEST_LIFE_EXPECTANCY` to INE's new figure, bump `RETIREMENT_AGES_REVIEWED`, run `retirementDate.test.ts` and `statePension.test.ts` |
+| `data/isvTables.ts` | The consolidated Código do ISV on the AT's customs portal (CISV.pdf): Tabela A (art. 7.º), the diesel surcharge and the €100 minimum, the intermediate rates (art. 8.º, with Lei n.º 73-A/2025's Euro 6e-bis wording) and Tabela D (art. 11.º). Read by the ISV calculator (`isv.ts`) and its guide | each year, when the State Budget is published (late December) | Edit by hand against the new consolidated code, bump `ISV_TABLES_REVIEWED` and `ISV_TAX_YEAR`, run `isv.test.ts` and `isvGuide.test.ts` |
+| `data/applianceLabels.ts` | The EU energy label delegated regulations on EUR-Lex (the unit each label prints: 2019/2016, 2019/2014, 2019/2017, 2019/2013, 2023/2534) and the European Commission's product pages on energy-efficient-products.ec.europa.eu, which quote its Ecodesign Impact Accounting Overview Report (the typical figures the appliance cost tool starts from; the washing machine and TV ones are worked out from them, as the file shows). The price per kWh comes from `data/erseTariffs.ts` (`regulatedElectricityPrice()` in `electricityTaxes.ts`) | yearly, and when the Commission publishes a new Ecodesign Impact Accounting report or a label regulation is replaced | Edit by hand, update `APPLIANCE_LABELS_REVIEWED` (and `APPLIANCE_LABELS_YEAR` with new averages), run `applianceCost.test.ts` and `applianceCostGuide.test.ts` |
+| IMT and stamp duty (`purchaseTaxes.ts`), IMI (`propertyTax.ts`), IUC (`vehicleTax.ts`), IRS withholding and Social Security (`payroll.ts`), the annual IRS settlement (`irsAnnual.ts`), the simplified regime against organised accounting (`categoryBRegime.ts`, `CATEGORY_B_REGIME_REVIEWED`), IAS and benefits (`unemploymentBenefit.ts`, `statePension.ts`, `sickPay.ts`) | Portal das Finanças, Diário da República, Segurança Social | each January, and again when the State Budget or a Portaria changes them | Edit by hand against the official table, update the module's year and review date, run the calculator's tests |
 
 When the data changes a number a page quotes in prose, update the pages in all six locales in the
 same pull request.

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
+import { paddedPageColumn, pageColumn } from '@/components/ui/content-column'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { themeTokens } from '@/theme/tokens'
 import { textStyles } from '@/theme/typography'
@@ -140,7 +141,7 @@ export const marketsStyles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding },
   // Space, not rules, between the title, the figure and the sections.
-  page: { width: '100%', maxWidth: 680, alignSelf: 'center', gap: themeTokens.spacing[8] },
+  page: { ...pageColumn, gap: themeTokens.spacing[8] },
   heading: { gap: themeTokens.spacing[2] },
   title: { ...textStyles.title },
   helper: { ...textStyles.body },
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.5 },
   loadingHeader: { padding: themeTokens.layout.screenPadding, alignItems: 'flex-start' },
-  loading: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center', padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[5] },
+  loading: { flex: 1, ...paddedPageColumn, padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[5] },
   skeleton: { width: '100%', height: 56, borderRadius: themeTokens.radius.md },
   centered: { flexGrow: 1, padding: themeTokens.layout.screenPadding },
   failure: { width: '100%', maxWidth: 480, alignSelf: 'center', alignItems: 'flex-start', gap: themeTokens.spacing[4] },

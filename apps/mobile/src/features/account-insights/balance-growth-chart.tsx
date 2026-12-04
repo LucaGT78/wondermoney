@@ -17,7 +17,7 @@ export function BalanceGrowthChart({ points, locale, testID }: { points: readonl
   const { t } = useTranslation()
   const palette = usePalette()
   if (points.length < 2) {
-    return <Text style={styles.empty} tone="muted" variant="meta">{t('accountsOverview.emptyTransactions')}</Text>
+    return <Text style={styles.empty} tone="muted" variant="meta">{t('accountsOverview.emptyChart')}</Text>
   }
   const date = (time: number) => new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(new Date(time))
   return (

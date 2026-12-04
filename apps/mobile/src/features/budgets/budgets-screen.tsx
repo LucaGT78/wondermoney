@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { BackControl } from '@/components/ui/back-control'
 import { Card } from '@/components/ui/card'
+import { paddedPageColumn, pageColumn } from '@/components/ui/content-column'
 import { EntityMark } from '@/components/ui/entity-mark'
 import { FLOATING_ACTION_SIZE, FloatingActionButton } from '@/components/ui/floating-action-button'
 import { List, ListGroupHeading, ListRow } from '@/components/ui/list-row'
@@ -128,7 +129,7 @@ function BudgetRow({ budget, grouped, locale, separated, onPress, onEdit }: { bu
   const facts = [
     budget.incomes.length > 0 ? t('budgets.rowIncomeSummary', { amount: money(monthlyIncome(budget.incomes)), sources: budget.incomes.map((income) => income.name).join(', ') }) : null,
     t('budgets.rowCategoryCount', { count: budgetedLineCount(budget.categories) }),
-    budget.accounts.length === 1 ? budget.accounts[0]!.name : budget.accounts.length > 1 ? t('budgets.rowAccountCount', { count: budget.accounts.length }) : null,
+    budget.accounts.length === 1 ? budget.accounts[0]!.name ?? t('budgetMonth.unnamedAccount') : budget.accounts.length > 1 ? t('budgets.rowAccountCount', { count: budget.accounts.length }) : null,
   ].filter((fact): fact is string => Boolean(fact))
   const { planned, spent, overspent, meterPercentage } = budget.totals
   const progressText = planned <= 0 ? t('budgets.nothingBudgeted') : spent === 0 ? t('budgets.nothingSpent') : formatPercent(spent / planned, locale)
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
   memberFilter: { flexDirection: 'row' },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8] },
   contentUnderButton: { paddingBottom: FLOATING_ACTION_SIZE + themeTokens.spacing[8] },
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[6] },
+  page: { ...pageColumn, gap: themeTokens.spacing[6] },
   listPage: { gap: themeTokens.spacing[4] },
   rowBody: { gap: 6, paddingTop: themeTokens.spacing[2] },
   emptyHead: { gap: 2 },
@@ -266,7 +267,7 @@ const styles = StyleSheet.create({
   header: { gap: themeTokens.spacing[4] },
   body: { ...textStyles.body },
   banner: { ...textStyles.body, borderWidth: 1, borderRadius: themeTokens.radius.md, padding: themeTokens.spacing[4] },
-  loading: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center', padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[5] },
+  loading: { flex: 1, ...paddedPageColumn, padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[5] },
   skeleton: { height: 72, borderRadius: themeTokens.radius.lg },
   failure: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center', justifyContent: 'center', padding: themeTokens.layout.screenPadding, gap: themeTokens.spacing[4] },
   failureMarker: { width: 42, height: 3 },

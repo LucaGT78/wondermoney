@@ -250,14 +250,13 @@ describe("shared and printed next-step links", () => {
     expect(text).toContain(toCanonicalUrl(toLocalizedPath("toolEmergencyFund", "pt")));
   });
 
-  it("keeps print rules visible for calculator results, next steps, CTAs and related content", () => {
+  // What a calculator page hides on paper, and its printable summary, are in printStyles.test.ts.
+  it("keeps print rules visible for calculator results, next steps and their URLs", () => {
     const css = read("src/styles/globals.css");
     expect(css).toContain("@media print");
     expect(css).toContain(".calculator-layout > *");
     expect(css).toContain(".calculator-next-steps");
     expect(css).toContain("[data-next-steps]");
-    expect(css).toContain("[data-result-cta]");
-    expect(css).toContain("[data-related-content]");
     expect(css).toContain(".next-step-print-url");
   });
 });

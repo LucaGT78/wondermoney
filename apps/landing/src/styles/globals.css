@@ -574,8 +574,14 @@ a.guide-formula__variable:hover {
 }
 
 /* Print output for calculator and guide pages: unstick and unclamp result
- * panels so figures never clip, keep contextual next steps, result CTAs and
- * related content visible, and reveal their clean canonical URLs on paper/PDF. */
+ * panels so figures never clip, keep contextual next steps visible, and reveal
+ * their clean canonical URLs on paper/PDF. A4, with the margins set here rather
+ * than by the browser's defaults. */
+@page {
+  size: A4;
+  margin: 14mm 14mm 16mm;
+}
+
 @media print {
   .calculator-layout > * {
     position: static !important;
@@ -584,14 +590,84 @@ a.guide-formula__variable:hover {
   }
   .calculator-result,
   .calculator-next-steps,
-  [data-next-steps],
+  [data-next-steps] {
+    display: block !important;
+    break-inside: avoid;
+  }
+  /* Guide pages print their result CTA and related content as on screen. */
   [data-result-cta],
   [data-related-content] {
-    display: block !important;
     break-inside: avoid;
   }
   .next-step-print-url {
     display: block !important;
     color: oklch(var(--ink-2));
+  }
+
+  /* A calculator page prints the calculator, not the page around it: the site
+   * header and footer, the hero (all but its title), the guide, the calls to
+   * action, the related cards and the analytics panel stay on screen. */
+  body:has(.tool-calculator) [data-site-header],
+  body:has(.tool-calculator) [data-site-footer],
+  body:has(.tool-calculator) [data-article-hero] :not([data-article-title]):not(:has([data-article-title])),
+  body:has(.tool-calculator) #guide,
+  body:has(.tool-calculator) [data-result-cta],
+  body:has(.tool-calculator) [data-cta-banner],
+  body:has(.tool-calculator) [data-related-content],
+  body:has(.tool-calculator) [data-analytics-panel],
+  body:has(.tool-calculator) [data-tool-after] {
+    display: none !important;
+  }
+  /* The room the page keeps under its content for the sticky mobile bar, and
+   * the padding of the hidden block after the calculator, would otherwise
+   * push a full first page onto a blank second one. */
+  [data-page-body] {
+    padding-bottom: 0 !important;
+  }
+
+  /* The hero's title heads the printed calculator, without the hero's rule,
+   * spacing or display size. */
+  body:has(.tool-calculator) [data-article-hero] {
+    border: 0 !important;
+  }
+  body:has(.tool-calculator) [data-article-hero] > div {
+    display: block !important;
+    padding: 0 !important;
+  }
+  body:has(.tool-calculator) [data-article-title] {
+    margin: 0 !important;
+    max-width: none !important;
+    font-size: 20pt !important;
+    line-height: 1.15 !important;
+  }
+
+  /* A calculator with a printable summary (CalculatorPrintSummary.tsx) prints
+   * the summary alone, which carries the title: the hero, its inputs, result
+   * panel and the page's disclaimer give way to the summary's own lists and
+   * short disclaimer, and so does anything the calculator renders after its
+   * panels (the mortgage's yearly schedule, which the summary condenses). */
+  .calculator-layout:has(> .print-summary) {
+    display: block !important;
+  }
+  .calculator-layout:has(> .print-summary) > :not(.print-summary),
+  .calculator-layout:has(> .print-summary) ~ *,
+  body:has(.print-summary) [data-article-hero],
+  body:has(.print-summary) [data-tool-disclaimer] {
+    display: none !important;
+  }
+  body:has(.print-summary) [data-tool-body] {
+    padding: 0 !important;
+  }
+  .print-summary {
+    display: block !important;
+    color: #000;
+  }
+  .print-summary-heading,
+  .print-summary caption {
+    break-after: avoid;
+  }
+  .print-summary-row,
+  .print-summary-block {
+    break-inside: avoid;
   }
 }

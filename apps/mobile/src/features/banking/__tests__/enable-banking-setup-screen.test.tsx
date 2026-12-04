@@ -1,6 +1,6 @@
 import { act, fireEvent, render } from '@testing-library/react-native'
 import { I18nextProvider } from 'react-i18next'
-import { Platform } from 'react-native'
+import { Alert, type AlertButton, Platform } from 'react-native'
 
 import { initMobileI18n } from '@/lib/i18n'
 
@@ -47,7 +47,21 @@ async function setup(overrides: Partial<EnableBankingSetupScreenProps> = {}) {
     ...overrides,
   }
   const view = await render(<I18nextProvider i18n={i18n}><EnableBankingSetupScreen {...props} /></I18nextProvider>)
-  return { view, props }
+  /** The screen with new props, as the route re-renders it (a failure arriving, say). */
+  const update = async (next: Partial<EnableBankingSetupScreenProps>) => {
+    await view.rerender(<I18nextProvider i18n={i18n}><EnableBankingSetupScreen {...props} {...next} /></I18nextProvider>)
+  }
+  return { view, props, update }
+}
+
+/** The confirmation `Alert.alert` showed: its title, message and buttons. */
+function spyOnAlerts() {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined)
+  const last = () => {
+    const call = alert.mock.calls.at(-1)
+    return { title: call?.[0], message: call?.[1], buttons: (call?.[2] ?? []) as AlertButton[] }
+  }
+  return { alert, last }
 }
 
 const press = async (view: Awaited<ReturnType<typeof setup>>['view'], name: string | RegExp) => {
@@ -121,6 +135,8 @@ describe('EnableBankingSetupScreen', () => {
   it('opens on signing in, and opens Enable Banking\'s sign-in page in the browser sheet', async () => {
     const { view, props } = await setup()
     expect(view.getByText('Step 1 of 5')).toBeOnTheScreen()
+    // One line of why the person signs up with a third party at all.
+    expect(view.getByText(/Banks only share data with registered apps/)).toBeOnTheScreen()
     expect(view.getByText('Sign in to Enable Banking')).toBeOnTheScreen()
     await press(view, 'Open Enable Banking')
     expect(props.onOpenUrl).toHaveBeenCalledWith('https://enablebanking.com/sign-in/')
@@ -200,12 +216,45 @@ describe('EnableBankingSetupScreen', () => {
       expect(view.getByText("Couldn't copy. Press and hold the value to copy it instead.")).toBeOnTheScreen()
     })
 
-    it('with a certificate already waiting, lets the person continue or replace it', async () => {
+    it('with a certificate waiting that the server cannot show again, lets the person continue or replace it, once confirmed', async () => {
+      const { alert, last } = spyOnAlerts()
       const { view, props } = await setup({ initialStep: 'create_application', pendingExpiresAt: '2026-12-03T10:00:00.000Z' })
-      expect(view.getByText(/A certificate is already waiting until/)).toBeOnTheScreen()
+      expect(view.getByText(/A certificate is waiting until/)).toBeOnTheScreen()
       expect(view.getByRole('button', { name: 'Continue' })).toBeOnTheScreen()
       await press(view, 'Create a new certificate')
+      expect(alert).toHaveBeenCalledTimes(1)
+      expect(props.onCreateCertificate).not.toHaveBeenCalled()
+      await act(async () => { last().buttons.find((button) => button.style === 'destructive')?.onPress?.() })
       expect(props.onCreateCertificate).toHaveBeenCalledWith(undefined)
+      alert.mockRestore()
+    })
+
+    it('coming back with a certificate waiting, offers the same one to copy or share again, not a new one', async () => {
+      const { view, props } = await setup({ initialStep: 'create_application', certificatePem: CERTIFICATE, pendingExpiresAt: '2026-12-03T10:00:00.000Z' })
+      await press(view, 'Copy certificate')
+      expect(props.onCopy).toHaveBeenCalledWith(CERTIFICATE)
+      await press(view, 'Share certificate')
+      expect(props.onShareCertificate).toHaveBeenCalledTimes(1)
+      expect(view.getByText(/This certificate waits for its application ID until/)).toBeOnTheScreen()
+      expect(view.queryByRole('button', { name: 'Create certificate' })).not.toBeOnTheScreen()
+      expect(view.getByRole('button', { name: 'Continue' })).toBeOnTheScreen()
+    })
+
+    it('replaces a waiting certificate only after a confirmation that says the uploaded one stops working', async () => {
+      const { alert, last } = spyOnAlerts()
+      const { view, props } = await setup({ initialStep: 'create_application', certificatePem: CERTIFICATE, pendingExpiresAt: '2026-12-03T10:00:00.000Z', askForCode: true })
+
+      await press(view, 'Create a new certificate')
+      expect(last().message).toMatch(/already uploaded to Enable Banking will stop working/)
+      await act(async () => { last().buttons.find((button) => button.style === 'cancel')?.onPress?.() })
+      expect(props.onCreateCertificate).not.toHaveBeenCalled()
+
+      await fireEvent.changeText(view.getByLabelText('Authenticator code'), '654321')
+      await press(view, 'Create a new certificate')
+      await act(async () => { last().buttons.find((button) => button.style === 'destructive')?.onPress?.() })
+      expect(props.onCreateCertificate).toHaveBeenCalledWith('654321')
+      expect(alert).toHaveBeenCalledTimes(2)
+      alert.mockRestore()
     })
   })
 
@@ -218,6 +267,25 @@ describe('EnableBankingSetupScreen', () => {
   })
 
   describe('paste the application ID', () => {
+    it('takes the ID out of the text a paste brings along', async () => {
+      const { view, props } = await setup({ initialStep: 'application_id', onReadClipboard: jest.fn().mockResolvedValue('Application ID\n6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab  Copy') })
+      await press(view, 'Paste')
+      expect(view.getByLabelText('Application ID').props.value).toBe('6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab')
+      await press(view, 'Activate')
+      expect(props.onActivate).toHaveBeenCalledWith('6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab', undefined)
+    })
+
+    it('says plainly when there is no application ID, and sends nothing', async () => {
+      const { view, props } = await setup({ initialStep: 'application_id', onReadClipboard: jest.fn().mockResolvedValue('My WonderMoney app') })
+      await press(view, 'Paste')
+      expect(view.getByText(/doesn't look like an application ID/)).toBeOnTheScreen()
+
+      await fireEvent.changeText(view.getByLabelText('Application ID'), '6b1b3c2a-4e9d')
+      await press(view, 'Activate')
+      expect(view.getByText(/doesn't look like an application ID/)).toBeOnTheScreen()
+      expect(props.onActivate).not.toHaveBeenCalled()
+    })
+
     it('pastes from the clipboard and activates with the trimmed ID', async () => {
       const { view, props } = await setup({ initialStep: 'application_id', onReadClipboard: jest.fn().mockResolvedValue(' 6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab\n') })
       expect(view.getByRole('button', { name: 'Activate' })).toBeDisabled()
@@ -241,10 +309,8 @@ describe('EnableBankingSetupScreen', () => {
 
   describe('errors', () => {
     it.each([
-      ['application-not-found', "Enable Banking doesn't recognise this application ID with this certificate. Check the ID, and that you registered the application with this certificate.", 'Go to step 2: Create the application'],
       ['sandbox', "This is a Sandbox application, which can't reach a real bank. Register a new application with Environment set to Production.", 'Go to step 2: Create the application'],
       ['not-activated', "This application isn't activated yet. Choose “Activate by linking accounts” and link one of your own bank accounts, then try again.", 'Go to step 3: Activate by linking accounts'],
-      ['refused', 'Enable Banking refused this key. Try again later, or register the application again.', 'Go to step 2: Create the application'],
       ['pending-missing', 'This certificate expired or was replaced. Create a new certificate and register it again.', 'Go to step 2: Create the application'],
     ] as const)('%s has its own message and leads back to the step to redo', async (reason, message, revisitLabel) => {
       const revisit = reason === 'not-activated' ? 'activate' : 'create_application'
@@ -274,6 +340,46 @@ describe('EnableBankingSetupScreen', () => {
       expect(view.getByText('For your security, sign in again before setting up your key.')).toBeOnTheScreen()
       await press(view, 'Sign in again')
       expect(props.onSignInAgain).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps an unknown application on the application-ID step, with the ID, what to check and the same certificate', async () => {
+      const { view, props, update } = await setup({ initialStep: 'application_id', certificatePem: CERTIFICATE })
+      await fireEvent.changeText(view.getByLabelText('Application ID'), '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab')
+      await update({ failure: { reason: 'application-not-found', revisit: null } })
+
+      expect(view.getByTestId('enable-banking-setup-application_id')).toBeOnTheScreen()
+      expect(view.getByLabelText('Application ID').props.value).toBe('6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab')
+      expect(view.getByText(/doesn't recognise this application ID with this certificate/)).toBeOnTheScreen()
+      expect(view.getByText(/copied from the right application/)).toBeOnTheScreen()
+      expect(view.getByText(/Copy or share it again below/)).toBeOnTheScreen()
+      await press(view, 'Copy certificate')
+      expect(props.onCopy).toHaveBeenCalledWith(CERTIFICATE)
+      expect(view.queryByRole('button', { name: /^Go to step/ })).not.toBeOnTheScreen()
+      expect(view.queryByRole('button', { name: /new certificate/ })).not.toBeOnTheScreen()
+    })
+
+    it('offers no certificate to copy again for an unknown application when the server keeps none', async () => {
+      const { view, update } = await setup({ initialStep: 'application_id' })
+      await update({ failure: { reason: 'application-not-found', revisit: null } })
+      expect(view.getByText(/the one from this setup/)).toBeOnTheScreen()
+      expect(view.queryByText(/again below/)).not.toBeOnTheScreen()
+      expect(view.queryByRole('button', { name: 'Copy certificate' })).not.toBeOnTheScreen()
+    })
+
+    it('moves a refusal to the activate step with its usual causes, and keeps the ID for the retry', async () => {
+      const { view, update } = await setup({ initialStep: 'application_id', certificatePem: CERTIFICATE })
+      await fireEvent.changeText(view.getByLabelText('Application ID'), '6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab')
+      await update({ failure: { reason: 'refused', revisit: null } })
+
+      expect(view.getByTestId('enable-banking-setup-activate')).toBeOnTheScreen()
+      expect(view.getByText(/refused this application/)).toBeOnTheScreen()
+      expect(view.getByText(/isn't finished yet/)).toBeOnTheScreen()
+      expect(view.getByText(/“Request activation” was chosen/)).toBeOnTheScreen()
+      expect(view.getByText(/still in progress at the bank/)).toBeOnTheScreen()
+      expect(view.queryByRole('button', { name: /^Go to step/ })).not.toBeOnTheScreen()
+
+      await press(view, 'Continue')
+      expect(view.getByLabelText('Application ID').props.value).toBe('6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab')
     })
 
     it('does not offer to go to the step the person is already on', async () => {

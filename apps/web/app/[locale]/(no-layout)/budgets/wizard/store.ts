@@ -28,7 +28,7 @@ export const incomeSchema = z.object({
     .array(
       z.object({
         id: z.string(),
-        name: z.string().min(1),
+        name: z.string().trim().min(1),
         amount: z.number().min(0),
         isRecurrent: z.boolean(),
         recurrency: z

@@ -3,6 +3,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup } from "@/components/ui/radioGroup";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   BROKER_FEES,
   BROKER_FEES_ASSUMPTIONS,
@@ -208,6 +209,7 @@ function BrokerFees() {
                 </ol>
               )}
             </div>
+            {errors.length === 0 && <ResultSignupLink topic="investments" className="mt-4" />}
           </section>
         </CalculatorLayout>
       </div>

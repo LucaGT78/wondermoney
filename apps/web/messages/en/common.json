@@ -40,6 +40,7 @@
   "invalid-mobilenumber": "Invalid mobile number",
   "invalid-currency": "Invalid currency",
   "portfolio-name-required": "Portfolio name is required",
+  "account-name-required": "Account name is required",
   "invalid-broker": "Invalid broker",
   "invalid-isin": "Invalid isin",
   "invalid-numshares": "Invalid number of shares",
@@ -412,7 +413,7 @@
   "activation-step-complete": "Complete",
   "activation-step-incomplete": "Incomplete",
   "activation-step-account": "Connect or add your accounts",
-  "activation-step-transactions": "Review your transactions",
+  "activation-step-transactions": "Add your transactions",
   "activation-step-budget": "Build your first budget",
   "activation-step-portfolio": "Track your investments",
   "dashboard-insights-title": "Insights",
@@ -1146,6 +1147,9 @@
   "logout-confirmation-message": "Are you sure you want to logout?",
   "import": "Import",
   "import-transactions": "Import transactions",
+  "import-statement-action": "Import a statement",
+  "first-transactions-prompt": "Add this account's transactions by hand, or import a statement from your bank.",
+  "first-transactions-prompt-no-import": "Add this account's transactions to follow its money in and out.",
   "add-portfolio": "Add Portfolio",
   "fee-amount": "Fee amount",
   "original-unit-price": "Original unit price",
@@ -1186,6 +1190,7 @@
   "empty-state-networth": "You need to add an account and/or a portfolio, so we can calculate your net worth.",
   "empty-transactions": "No transactions to show. Change your filters or add transactions.",
   "empty-transactions-description": "Your cashflow will appear here once transactions are available. Connect a bank account, add transactions manually, or import a bank statement to start tracking money in and out.",
+  "empty-chart-description": "This fills in once there are transactions.",
   "empty-category-spending-description": "Category spending will appear here once you have categorized expenses in this period.",
   "accounts-transactions-empty-description": "Record your spending, income, and transfers across all your accounts. Add transactions manually or import from your bank statements.",
   "accounts-transactions-no-account-description": "You need an account before you can add transactions. Create one to get started.",
@@ -2728,6 +2733,7 @@
       "create": "Create certificate",
       "recreate": "Create a new certificate",
       "download": "Download certificate",
+      "downloadAgain": "Download the certificate again",
       "copyCertificate": "Copy certificate",
       "fieldName": "Application name",
       "fieldDescription": "Description",
@@ -2741,7 +2747,7 @@
       "copied": "Copied.",
       "copyFailed": "Couldn't copy. Select the text and copy it instead.",
       "errorApplicationNotFound": "Enable Banking doesn't recognise this application ID with this key. Check the ID, that the application was registered with this certificate, and that this server's clock is right.",
-      "errorRefused": "Enable Banking refused this key. Try again later, or register the application again.",
+      "errorRefused": "Enable Banking refused this key. Check that the application is activated with \"Activate by linking accounts\", then try again.",
       "errorSandbox": "This is a Sandbox application, which can't reach a real bank. Register a new application with Environment set to Production.",
       "errorNotActivated": "This application isn't activated yet. In the Control Panel, choose \"Activate by linking accounts\", link one of your own bank accounts, then try again.",
       "errorPendingMissing": "This certificate has expired or was replaced. Create a new certificate and register it again.",
@@ -2758,7 +2764,8 @@
       "next": "Next",
       "signIn": {
         "title": "Sign in to Enable Banking",
-        "body": "Enable Banking is free. Enter your email on its sign-in page and open the link it emails you. There's no password.",
+        "why": "Banks only share data with registered apps. Enable Banking registers yours for free, for personal use.",
+        "body": "Enter your email on its sign-in page and open the link it emails you. There's no password.",
         "open": "Open Enable Banking"
       },
       "create": {
@@ -2769,8 +2776,15 @@
         "urlsRequired": "Production needs both URLs, even though the form doesn't mark them as required.",
         "certificate": "Public certificate",
         "certificateHint": "Choose \"Generate outside the browser and import public certificate\", then paste this certificate.",
-        "waiting": "A certificate is waiting until {date}. If you haven't registered it, create a new one.",
-        "haveKey": "I already have a key"
+        "waiting": "A certificate is waiting until {date}, but this server can't show it again. If you didn't upload it to Enable Banking, create a new one.",
+        "waitingSame": "This certificate waits for its application ID until {date}. If you already uploaded it to Enable Banking, go on.",
+        "haveKey": "I already have a key",
+        "replace": {
+          "title": "Create a new certificate?",
+          "body": "The certificate you already uploaded to Enable Banking will stop working. You'll have to upload the new one to your application there as well.",
+          "confirm": "Create a new certificate",
+          "cancel": "Cancel"
+        }
       },
       "activate": {
         "title": "Activate the application",
@@ -2778,12 +2792,28 @@
         "link": "Activate by linking accounts",
         "linkHint": "Choose this and link one of your own bank accounts.",
         "request": "Request activation",
-        "requestHint": "Skip this: it's for businesses and needs company verification."
+        "requestHint": "Skip this: it's for businesses and needs company verification.",
+        "refused": {
+          "title": "Enable Banking refused this application. Usually that means:",
+          "unfinished": "The activation isn't finished yet.",
+          "requested": "\"Request activation\" was chosen instead of \"Activate by linking accounts\".",
+          "linking": "Linking your bank account is still in progress at the bank.",
+          "then": "Once the application is active in Enable Banking, go on and paste its ID again."
+        }
       },
       "applicationId": {
         "title": "Paste the application ID",
         "label": "Application ID",
         "hint": "Shown near the top of the application's page.",
+        "invalid": "That doesn't look like an application ID. Copy it from the application's page in Enable Banking.",
+        "notFound": {
+          "title": "Enable Banking doesn't recognise this application ID with this certificate. Check that:",
+          "id": "The ID is copied from the right application.",
+          "certificate": "The certificate uploaded to that application is the one from this setup.",
+          "certificateAgain": "You can download it again below.",
+          "production": "It's the Production application you activated by linking accounts.",
+          "clock": "This server's clock is right."
+        },
         "checking": "Checking with Enable Banking…",
         "revisit": "Go to step {step}: {title}"
       },
@@ -2959,6 +2989,12 @@
   "counts-as-spending": "Counts as spending",
   "counts-as-spending-description": "When this is off, rows in this category are left out of spending in reports, budgets and the home cash flow.",
   "counts-as-spending-parent-off": "Its parent category doesn't count as spending, so neither does this one.",
+  "expand-all-categories": "Expand all categories",
+  "collapse-all-categories": "Collapse all categories",
+  "expand-category": "Expand {name}",
+  "collapse-category": "Collapse {name}",
+  "edit-category-named": "Edit {name}",
+  "delete-category-named": "Delete {name}",
   "transferEdit": {
     "mark-as-transfer": "Mark as transfer",
     "mark-as-transfer-description": "Money moved between your own accounts, savings or investments. Transfers are left out of spending, income and budgets.",

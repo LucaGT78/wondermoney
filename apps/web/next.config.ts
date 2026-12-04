@@ -9,6 +9,7 @@ import { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import path from "path";
 
+import { securityHeaders } from "./lib/security/security-headers";
 import { isSentryEnabled } from "./lib/utils/sentry-enabled";
 
 const withBundleAnalyzer = require("@next/bundle-analyzer")({
@@ -101,17 +102,18 @@ const nextConfig: NextConfig = {
     ];
   },
   /**
-   * The OAuth consent page grants an outside client access to the person's finances, so no
-   * other site may frame it and trick a click onto Allow (clickjacking).
+   * nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy and HSTS on every response
+   * (lib/security/security-headers.ts). The Content-Security-Policy, with `frame-ancestors
+   * 'none'`, carries a per-request nonce, so proxy.ts sets it on every page.
    */
   async headers() {
-    const noFraming = [
-      { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
-      { key: "X-Frame-Options", value: "DENY" },
-    ];
     return [
-      { source: "/:locale/oauth/consent", headers: noFraming },
-      { source: "/oauth/consent", headers: noFraming },
+      {
+        source: "/:path*",
+        headers: securityHeaders({
+          production: process.env.NODE_ENV === "production",
+        }),
+      },
     ];
   },
   // Dependencies are installed at the monorepo root, so both bundlers and the standalone

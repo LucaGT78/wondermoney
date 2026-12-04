@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { FirstTransactionsActions } from "@/components/account/FirstTransactionsActions";
 import { Button } from "@/components/ui/button";
 import { PreviewBadge } from "@/components/ui/PreviewBadge";
 import { cn } from "@/lib/utils";
@@ -10,6 +11,8 @@ import { cn } from "@/lib/utils";
 interface AccountsTransactionsEmptyStateProps {
   onAddAccount: () => void;
   onAddTransaction: () => void;
+  /** Opens the statement import; with no account to write to there is nothing to import into. */
+  onImport?: () => void;
   noAccounts?: boolean;
 }
 
@@ -58,7 +61,7 @@ const sampleTransactions = [
 
 const AccountsTransactionsEmptyState: React.FC<
   AccountsTransactionsEmptyStateProps
-> = ({ onAddAccount, onAddTransaction, noAccounts = false }) => {
+> = ({ onAddAccount, onAddTransaction, onImport, noAccounts = false }) => {
   const t = useTranslations();
 
   return (
@@ -148,17 +151,26 @@ const AccountsTransactionsEmptyState: React.FC<
         </div>
       </div>
 
-      {/* CTA */}
+      {/* CTA: an account first; with one, its first transactions, added or imported. */}
       <div>
-        <Button
-          className="gap-2"
-          onClick={noAccounts ? onAddAccount : onAddTransaction}
-        >
-          <Plus className="size-4" />
-          {noAccounts
-            ? t("add-first-account")
-            : t("accounts-transactions-empty-add-first")}
-        </Button>
+        {noAccounts ? (
+          <Button className="gap-2" onClick={onAddAccount}>
+            <Plus className="size-4" />
+            {t("add-first-account")}
+          </Button>
+        ) : onImport ? (
+          <FirstTransactionsActions
+            className="justify-start"
+            onAdd={onAddTransaction}
+            addLabel={t("accounts-transactions-empty-add-first")}
+            onImport={onImport}
+          />
+        ) : (
+          <Button className="gap-2" onClick={onAddTransaction}>
+            <Plus className="size-4" />
+            {t("accounts-transactions-empty-add-first")}
+          </Button>
+        )}
       </div>
     </div>
   );

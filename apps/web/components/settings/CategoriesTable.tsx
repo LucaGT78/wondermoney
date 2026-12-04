@@ -1,13 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  Pencil,
-  Trash,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil, Trash } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback } from "react";
 import { toast } from "sonner";
@@ -38,6 +32,60 @@ import {
 } from "../ui/tooltip";
 import { Text } from "../ui/Typography";
 import { CategoryWithUI } from "./types";
+
+// Right while a group is closed, down while it is open: the header button and
+// every row's button share this so the two can't point different ways.
+const ExpandChevron = ({ expanded }: { expanded: boolean }) =>
+  expanded ? (
+    <ChevronDown className="size-4" aria-hidden />
+  ) : (
+    <ChevronRight className="size-4" aria-hidden />
+  );
+
+// An icon button with its tooltip. A locked one (a system category's) is
+// aria-disabled rather than disabled: it stays focusable and hoverable, so the
+// tooltip saying why it does nothing still reaches keyboard and pointer users.
+const ActionButton = ({
+  label,
+  tooltip,
+  locked,
+  className,
+  onClick,
+  children,
+}: {
+  label: string;
+  tooltip: string;
+  locked: boolean;
+  className: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) => (
+  <TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={label}
+          aria-disabled={locked || undefined}
+          className={cn(
+            className,
+            locked &&
+              "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-current active:scale-100",
+          )}
+          onClick={() => {
+            if (!locked) onClick();
+          }}
+        >
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <Text>{tooltip}</Text>
+      </TooltipContent>
+    </Tooltip>
+  </TooltipProvider>
+);
 
 interface CategoriesTableProps {
   categories: CategoryWithUI[];
@@ -73,6 +121,11 @@ const CategoriesTable: React.FC<CategoriesTableProps> = ({
     [editCategory, queryClient, t],
   );
 
+  const categoryName = (category: CategoryWithUI) =>
+    category.isSystemCategory
+      ? t(getCategoryTranslationKey(category.name))
+      : category.name;
+
   const onDeleteCategory = useCallback(
     (categoryKey: CategoryWithUI["categoryKey"]) => {
       useDeleteCategoryMutation.mutate(
@@ -91,40 +144,55 @@ const CategoriesTable: React.FC<CategoriesTableProps> = ({
   const columns: ColumnDef<CategoryWithUI, any>[] = [
     columnHelper.display({
       id: "expander",
-      header: (info) => (
-        <Button
-          variant="ghost"
-          onClick={() => info.table.getToggleAllRowsExpandedHandler()}
-        >
-          {info.table.getIsAllRowsExpanded() ? (
-            <ChevronDown className="size-4" />
-          ) : (
-            <ChevronRight className="size-4" />
-          )}
-        </Button>
-      ),
-      cell: (info) =>
-        info.row.getCanExpand() ? (
-          <div className={`pl-[${info.row.depth * 2}rem]`}>
-            {info.row.getIsExpanded() ? (
-              <ChevronDown className="size-4" />
-            ) : (
-              <ChevronUp className="size-4" />
+      header: (info) => {
+        const allExpanded = info.table.getIsAllRowsExpanded();
+        return (
+          <Button
+            variant="ghost"
+            aria-label={t(
+              allExpanded ? "collapse-all-categories" : "expand-all-categories",
             )}
-          </div>
-        ) : null,
+            onClick={() => info.table.toggleAllRowsExpanded()}
+          >
+            <ExpandChevron expanded={allExpanded} />
+          </Button>
+        );
+      },
+      cell: (info) => {
+        if (!info.row.getCanExpand()) return null;
+        const expanded = info.row.getIsExpanded();
+        return (
+          <Button
+            variant="ghost"
+            aria-expanded={expanded}
+            aria-label={t(expanded ? "collapse-category" : "expand-category", {
+              name: categoryName(info.row.original),
+            })}
+            onClick={() => info.row.toggleExpanded()}
+          >
+            <ExpandChevron expanded={expanded} />
+          </Button>
+        );
+      },
     }),
     columnHelper.accessor("name", {
       header: t("name"),
       cell: (info) => (
-        <TableCellDefault
-          value={
-            info.row.original.isSystemCategory
-              ? t(getCategoryTranslationKey(info.getValue()))
-              : info.getValue()
+        // An inline style, not a `pl-[…]` class: Tailwind only generates
+        // classes it finds whole in the source, so one built at runtime has
+        // no CSS behind it.
+        <div
+          style={
+            info.row.depth > 0
+              ? { paddingLeft: `${info.row.depth * 2}rem` }
+              : undefined
           }
-          className={cn(info.row.depth === 0 && "font-bold")}
-        />
+        >
+          <TableCellDefault
+            value={categoryName(info.row.original)}
+            className={cn(info.row.depth === 0 && "font-bold")}
+          />
+        </div>
       ),
     }),
     columnHelper.accessor("bgColor", {
@@ -155,9 +223,7 @@ const CategoriesTable: React.FC<CategoriesTableProps> = ({
         const parent = info.row.getParentRow()?.original;
         // Under a parent that doesn't count, a subcategory never counts either.
         const lockedByParent = parent != null && !countsAsSpending(parent);
-        const name = info.row.original.isSystemCategory
-          ? t(getCategoryTranslationKey(info.row.original.name))
-          : info.row.original.name;
+        const name = categoryName(info.row.original);
         const control = (
           <Switch
             aria-label={`${t("counts-as-spending")}: ${name}`}
@@ -187,59 +253,29 @@ const CategoriesTable: React.FC<CategoriesTableProps> = ({
       header: t("actions"),
       id: "actions",
       cell: (info) => {
+        const category = info.row.original;
+        const name = categoryName(category);
+        const locked = category.isSystemCategory;
         return (
-          <div className="flex items-center gap-2">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Pencil
-                    className={cn(
-                      "hover:text-info-text size-4 cursor-pointer",
-                      info.row.original.isSystemCategory &&
-                        "cursor-not-allowed opacity-20",
-                    )}
-                    onClick={() => {
-                      if (!info.row.original.isSystemCategory) {
-                        onEditCategory(info.row.original);
-                      }
-                    }}
-                  />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <Text>
-                    {info.row.original.isSystemCategory
-                      ? t("edit-category-system")
-                      : t("edit-category")}
-                  </Text>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Trash
-                    className={cn(
-                      "hover:text-destructive-text size-4 cursor-pointer",
-                      info.row.original.isSystemCategory &&
-                        "cursor-not-allowed opacity-20",
-                    )}
-                    onClick={() => {
-                      if (!info.row.original.isSystemCategory) {
-                        onDeleteCategory(info.row.original.categoryKey);
-                      }
-                    }}
-                  />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <Text>
-                    {info.row.original.isSystemCategory
-                      ? t("delete-category-system")
-                      : t("delete-category")}
-                  </Text>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+          <div className="flex items-center gap-1">
+            <ActionButton
+              label={t("edit-category-named", { name })}
+              tooltip={t(locked ? "edit-category-system" : "edit-category")}
+              locked={locked}
+              className="hover:text-info-text"
+              onClick={() => onEditCategory(category)}
+            >
+              <Pencil className="size-4" aria-hidden />
+            </ActionButton>
+            <ActionButton
+              label={t("delete-category-named", { name })}
+              tooltip={t(locked ? "delete-category-system" : "delete-category")}
+              locked={locked}
+              className="hover:text-destructive-text"
+              onClick={() => onDeleteCategory(category.categoryKey)}
+            >
+              <Trash className="size-4" aria-hidden />
+            </ActionButton>
           </div>
         );
       },

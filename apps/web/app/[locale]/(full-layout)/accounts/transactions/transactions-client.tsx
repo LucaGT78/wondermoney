@@ -25,6 +25,7 @@ import {
   writableAccounts,
 } from "@/lib/account/account-access";
 import type { TransactionReportScope } from "@/lib/account/transaction-report-scope";
+import { useOpenCreatedAccount } from "@/lib/account/useOpenCreatedAccount";
 import type { GetAccountsResponse } from "@/lib/api/account/useAccounts";
 import useAccounts from "@/lib/api/account/useAccounts";
 import type {
@@ -77,6 +78,8 @@ export default function AccountsTransactionsClient({
   const closeAccountAddOfflineModal = () => {
     setAccountAddOfflineModalIsOpen(false);
   };
+  // The new account opens on its own page, which offers its first transactions.
+  const openCreatedAccount = useOpenCreatedAccount();
 
   // Add manual transaction modal
   const [isAddManualTransactionModalOpen, setIsAddManualTransactionOpen] =
@@ -299,6 +302,7 @@ export default function AccountsTransactionsClient({
         <AccountAddOfflineModal
           isOpen={accountAddOfflineModalIsOpen}
           closeModal={closeAccountAddOfflineModal}
+          onSuccess={openCreatedAccount}
         />
       </>
     );
@@ -311,6 +315,10 @@ export default function AccountsTransactionsClient({
         <AccountsTransactionsEmptyState
           onAddAccount={() => setAccountAddModalIsOpen(true)}
           onAddTransaction={openAddManualTransactionModal}
+          // The import picks the account from those the person may write to.
+          onImport={
+            editableAccounts.length > 0 ? openImportTransactionModal : undefined
+          }
         />
         {editableAccounts.length > 0 ? (
           <>

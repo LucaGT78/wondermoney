@@ -40,6 +40,7 @@
   "invalid-mobilenumber": "Numero di cellulare non valido",
   "invalid-currency": "Valuta non valida",
   "portfolio-name-required": "Il nome del portafoglio è obbligatorio",
+  "account-name-required": "Il nome del conto è obbligatorio",
   "invalid-broker": "Broker non valido",
   "invalid-isin": "ISIN non valido",
   "invalid-numshares": "Numero di azioni non valido",
@@ -412,7 +413,7 @@
   "activation-step-complete": "Completato",
   "activation-step-incomplete": "Da completare",
   "activation-step-account": "Collega o aggiungi i tuoi conti",
-  "activation-step-transactions": "Rivedi le tue transazioni",
+  "activation-step-transactions": "Aggiungi le tue transazioni",
   "activation-step-budget": "Crea il tuo primo budget",
   "activation-step-portfolio": "Segui i tuoi investimenti",
   "dashboard-insights-title": "Approfondimenti",
@@ -1146,6 +1147,9 @@
   "logout-confirmation-message": "Vuoi davvero uscire?",
   "import": "Importa",
   "import-transactions": "Importa transazioni",
+  "import-statement-action": "Importa un estratto conto",
+  "first-transactions-prompt": "Aggiungi a mano le transazioni di questo conto o importa un estratto conto della tua banca.",
+  "first-transactions-prompt-no-import": "Aggiungi le transazioni di questo conto per seguire entrate e uscite.",
   "add-portfolio": "Aggiungi portafoglio",
   "fee-amount": "Importo commissione",
   "original-unit-price": "Prezzo unitario originale",
@@ -1186,6 +1190,7 @@
   "empty-state-networth": "Aggiungi un conto e/o un portafoglio per permetterci di calcolare il tuo patrimonio netto.",
   "empty-transactions": "Nessuna transazione da mostrare. Cambia i filtri o aggiungi delle transazioni.",
   "empty-transactions-description": "Il tuo flusso di cassa comparirà qui quando ci saranno delle transazioni. Collega un conto bancario, aggiungi transazioni manualmente o importa un estratto conto per iniziare a seguire entrate e uscite.",
+  "empty-chart-description": "Si riempirà quando ci saranno delle transazioni.",
   "empty-category-spending-description": "Le spese per categoria compariranno qui quando avrai spese categorizzate in questo periodo.",
   "accounts-transactions-empty-description": "Registra spese, entrate e trasferimenti su tutti i tuoi conti. Aggiungi transazioni manualmente o importale dai tuoi estratti conto.",
   "accounts-transactions-no-account-description": "Ti serve un conto per poter aggiungere transazioni. Creane uno per iniziare.",
@@ -2728,6 +2733,7 @@
       "create": "Crea certificato",
       "recreate": "Crea un nuovo certificato",
       "download": "Scarica certificato",
+      "downloadAgain": "Scarica di nuovo il certificato",
       "copyCertificate": "Copia certificato",
       "fieldName": "Nome dell'applicazione",
       "fieldDescription": "Descrizione",
@@ -2741,7 +2747,7 @@
       "copied": "Copiato.",
       "copyFailed": "Impossibile copiare. Seleziona il testo e copialo.",
       "errorApplicationNotFound": "Enable Banking non riconosce questo ID dell'applicazione con questa chiave. Controlla l'ID, che l'applicazione sia stata registrata con questo certificato e che l'orologio di questo server sia corretto.",
-      "errorRefused": "Enable Banking ha rifiutato questa chiave. Riprova più tardi o registra di nuovo l'applicazione.",
+      "errorRefused": "Enable Banking ha rifiutato questa chiave. Controlla che l'applicazione sia attivata con \"Activate by linking accounts\", poi riprova.",
       "errorSandbox": "Questa è un'applicazione Sandbox, che non raggiunge nessuna banca reale. Registra una nuova applicazione con l'ambiente Production.",
       "errorNotActivated": "Questa applicazione non è ancora attiva. Nel Control Panel, scegli \"Activate by linking accounts\", collega uno dei tuoi conti bancari e riprova.",
       "errorPendingMissing": "Questo certificato è scaduto o è stato sostituito. Crea un nuovo certificato e registralo di nuovo.",
@@ -2758,7 +2764,8 @@
       "next": "Avanti",
       "signIn": {
         "title": "Accedi a Enable Banking",
-        "body": "Enable Banking è gratuito. Inserisci la tua email nella pagina di accesso e apri il link che ti invia. Non serve una password.",
+        "why": "Le banche condividono i dati solo con le app registrate. Enable Banking registra la tua gratuitamente, per uso personale.",
+        "body": "Inserisci la tua email nella pagina di accesso e apri il link che ti invia. Non serve una password.",
         "open": "Apri Enable Banking"
       },
       "create": {
@@ -2769,8 +2776,15 @@
         "urlsRequired": "In Production servono entrambi gli URL, anche se il modulo non li segna come obbligatori.",
         "certificate": "Certificato pubblico",
         "certificateHint": "Scegli \"Generate outside the browser and import public certificate\" e incolla questo certificato.",
-        "waiting": "Un certificato è in attesa fino al {date}. Se non l'hai ancora registrato, creane uno nuovo.",
-        "haveKey": "Ho già una chiave"
+        "waiting": "Un certificato è in attesa fino al {date}, ma questo server non può mostrarlo di nuovo. Se non l'hai registrato su Enable Banking, creane uno nuovo.",
+        "waitingSame": "Questo certificato attende l'ID dell'applicazione fino al {date}. Se l'hai già registrato su Enable Banking, continua.",
+        "haveKey": "Ho già una chiave",
+        "replace": {
+          "title": "Creare un nuovo certificato?",
+          "body": "Il certificato che hai già registrato su Enable Banking smetterà di funzionare. Dovrai registrare anche quello nuovo nella tua applicazione lì.",
+          "confirm": "Crea un nuovo certificato",
+          "cancel": "Annulla"
+        }
       },
       "activate": {
         "title": "Attiva l'applicazione",
@@ -2778,12 +2792,28 @@
         "link": "Activate by linking accounts",
         "linkHint": "Scegli questo e collega uno dei tuoi conti bancari.",
         "request": "Request activation",
-        "requestHint": "Saltalo: è per le aziende e richiede la verifica aziendale."
+        "requestHint": "Saltalo: è per le aziende e richiede la verifica aziendale.",
+        "refused": {
+          "title": "Enable Banking ha rifiutato questa applicazione. Di solito significa che:",
+          "unfinished": "L'attivazione non è ancora completata.",
+          "requested": "È stato scelto \"Request activation\" invece di \"Activate by linking accounts\".",
+          "linking": "Il collegamento del tuo conto bancario è ancora in corso presso la banca.",
+          "then": "Quando l'applicazione è attiva su Enable Banking, continua e incolla di nuovo l'ID."
+        }
       },
       "applicationId": {
         "title": "Incolla l'ID dell'applicazione",
         "label": "ID dell'applicazione",
         "hint": "Si trova in alto nella pagina dell'applicazione.",
+        "invalid": "Non sembra un ID dell'applicazione. Copialo dalla pagina dell'applicazione su Enable Banking.",
+        "notFound": {
+          "title": "Enable Banking non riconosce questo ID dell'applicazione con questo certificato. Controlla che:",
+          "id": "L'ID sia stato copiato dall'applicazione giusta.",
+          "certificate": "Il certificato registrato in quell'applicazione sia quello di questa configurazione.",
+          "certificateAgain": "Puoi scaricarlo di nuovo qui sotto.",
+          "production": "Sia l'applicazione Production che hai attivato collegando i conti.",
+          "clock": "L'orologio di questo server sia corretto."
+        },
         "checking": "Verifica con Enable Banking in corso…",
         "revisit": "Vai al passaggio {step}: {title}"
       },
@@ -2959,6 +2989,12 @@
   "counts-as-spending": "Conta come spesa",
   "counts-as-spending-description": "Se è disattivato, le transazioni di questa categoria sono escluse dalle spese nei report, nei budget e nel flusso di cassa della home.",
   "counts-as-spending-parent-off": "La sua categoria principale non conta come spesa, quindi nemmeno questa.",
+  "expand-all-categories": "Espandi tutte le categorie",
+  "collapse-all-categories": "Comprimi tutte le categorie",
+  "expand-category": "Espandi {name}",
+  "collapse-category": "Comprimi {name}",
+  "edit-category-named": "Modifica {name}",
+  "delete-category-named": "Elimina {name}",
   "transferEdit": {
     "mark-as-transfer": "Segna come trasferimento",
     "mark-as-transfer-description": "Denaro spostato tra i tuoi conti, risparmi o investimenti. I trasferimenti sono esclusi da spese, entrate e budget.",

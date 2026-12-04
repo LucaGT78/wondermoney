@@ -115,6 +115,9 @@ const databaseSchema = z.object({
   DB_PASSWORD: z.string().optional(),
   DB_PORT: z.string().trim().optional(),
   DB_USERNAME: z.string().trim().optional(),
+  // libpq's server options, which `pg` would read itself if the pools did not pass their own
+  // (`database/read-committed.ts` puts them first).
+  PGOPTIONS: z.string().trim().optional(),
 });
 
 const runtimeSchema = z.object({
@@ -325,6 +328,9 @@ const localDbGuardSchema = z.object({
   DB_PASSWORD: z.string().optional(),
   DB_PORT: z.string().trim().optional(),
   DB_USERNAME: z.string().trim().optional(),
+  // libpq's server options, which `pg` would read itself if the pools did not pass their own
+  // (`database/read-committed.ts` puts them first).
+  PGOPTIONS: z.string().trim().optional(),
 });
 
 const recoverySchema = sharedSchema.extend({
@@ -386,6 +392,7 @@ function buildDatabase(parsed: z.infer<typeof databaseSchema>) {
       database: (target?.database ?? null),
       host: (target?.host ?? null),
       password: null as null | string,
+      pgOptions: parsed.PGOPTIONS ?? null,
       port: (target?.port ?? null),
       username: (target?.username ?? null),
     };
@@ -396,6 +403,7 @@ function buildDatabase(parsed: z.infer<typeof databaseSchema>) {
       database: parsed.DB_DATABASE,
       host: parsed.DB_HOST,
       password: parsed.DB_PASSWORD ?? null,
+      pgOptions: parsed.PGOPTIONS ?? null,
       port: Number(parsed.DB_PORT),
       username: parsed.DB_USERNAME,
     };
@@ -405,6 +413,7 @@ function buildDatabase(parsed: z.infer<typeof databaseSchema>) {
     database: null,
     host: null,
     password: null,
+    pgOptions: parsed.PGOPTIONS ?? null,
     port: null,
     username: null,
   } as const;

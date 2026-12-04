@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, V
 
 import { BackControl } from '@/components/ui/back-control'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { Text } from '@/components/ui/text'
 import { translateCategoryName } from '@/lib/formatters/category-name'
@@ -286,7 +287,7 @@ export function ReportStandalonePage({ onBack, refreshing, onRefresh, controls, 
 export const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[8] },
+  page: { ...pageColumn, gap: themeTokens.spacing[8] },
   /** Space, not rules, between the filter row and the reports: 40pt and a 20/600 heading. */
   reports: { gap: themeTokens.spacing[10] },
   section: { gap: themeTokens.spacing[4] },

@@ -42,6 +42,7 @@ import { getFullName } from '@utils/misc';
 
 import { assertOpenForImport } from './import-account';
 import { importFileName } from './import-file-name';
+import { importedAccountName } from './imported-account-name';
 import { findLikelyDuplicateCandidates } from './likely-duplicate-candidates';
 import { type LikelyDuplicateRow, matchLikelyDuplicates } from './likely-duplicate-match';
 import { type OpenPdf, PdfStatementError, readPdfStatement, type ReadStatementPage } from './pdf-statement/pdf-statement-reader';
@@ -762,7 +763,10 @@ export class TransactionImportService {
     }
   }
 
-  /** A manual account of the person's for each label, named after it, opening at the balance the file ends on for it. */
+  /**
+   * A manual account of the person's for each label, named after it (`importedAccountName`: a label
+   * with no text takes the file's name), opening at the balance the file ends on for it.
+   */
   private async createManualAccounts(scope: TransactionImportScope, session: TransactionImportSession, labels: string[]): Promise<Record<string, number>> {
     const started = await this.em.findOneOrFail(Account, { accountKey: keyOf(session.accountKey, 'accountKey')! }, { populate: ['currencyKey'] });
     const owner = await this.em.findOneOrFail(Appuser, { appuserKey: scope.appuserKey }, { populate: ['currencyKey'] });
@@ -778,7 +782,7 @@ export class TransactionImportService {
     for (const label of labels) {
       const balance = Math.round((balances.get(label) ?? 0) * 100) / 100;
       const account = new Account();
-      account.accountName = label.slice(0, 255);
+      account.accountName = importedAccountName(label, { fileName: session.fileName, language: owner.language });
       account.accountOwnerAppuserKey = owner;
       account.balance = balance;
       account.currencyKey = started.currencyKey;

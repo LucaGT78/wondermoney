@@ -11,6 +11,7 @@ import { textStyles } from '@/theme/typography'
 import { afterAccountCreated } from './after-account-created'
 import { OfflineAccountCreateScreen } from './offline-account-create-screen'
 import { classifyOfflineAccountCreateFailure, useCreateOfflineAccount } from './use-create-offline-account'
+import { useCreatedAccount } from './use-created-account'
 import { useOfflineAccountOptions } from './use-offline-account-options'
 
 export function OfflineAccountCreateRoute() {
@@ -18,6 +19,8 @@ export function OfflineAccountCreateRoute() {
   const destination = afterAccountCreated(params.then, '/accounts')
   const options = useOfflineAccountOptions()
   const create = useCreateOfflineAccount()
+  // The new account opens on its first transactions when the list shows which one it is.
+  const created = useCreatedAccount()
   const router = useRouter()
   const [navigationUnlocked, setNavigationUnlocked] = useState(false)
   const disablePrevention = usePreventRemove(create.isPending && !navigationUnlocked)
@@ -37,9 +40,11 @@ export function OfflineAccountCreateRoute() {
     onBack={() => router.replace('/accounts' as Href)}
     onConfirm={async (payload) => {
       try {
+        const before = created.snapshot()
         await create.mutateAsync(payload)
+        const accountKey = await created.find(before)
         unlockNavigation()
-        router.replace(destination)
+        router.replace(afterAccountCreated(params.then, '/accounts', accountKey))
         return null
       } catch (error) {
         return classifyOfflineAccountCreateFailure(error)

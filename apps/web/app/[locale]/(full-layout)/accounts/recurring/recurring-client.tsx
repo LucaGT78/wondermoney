@@ -18,6 +18,7 @@ import { RecurringSummaryCards } from "@/components/recurring/RecurringSummaryCa
 import { RecurringUpcomingTimeline } from "@/components/recurring/RecurringUpcomingTimeline";
 import { Card, CardContent } from "@/components/ui/card";
 import { Heading, Text } from "@/components/ui/Typography";
+import { useOpenCreatedAccount } from "@/lib/account/useOpenCreatedAccount";
 import type { GetAccountsResponse } from "@/lib/api/account/useAccounts";
 import useAccounts from "@/lib/api/account/useAccounts";
 import type { GetRecurringItemsResponse } from "@/lib/api/recurring/useRecurringItems";
@@ -231,6 +232,8 @@ export default function RecurringClient({
   const closeAccountAddOfflineModal = () => {
     setAccountAddOfflineModalIsOpen(false);
   };
+  // The new account opens on its own page, which offers its first transactions.
+  const openCreatedAccount = useOpenCreatedAccount();
 
   const statusLabels: RecurringStatusBadgeLabels = {
     confirmed: t("confirmed"),
@@ -340,6 +343,7 @@ export default function RecurringClient({
       <AccountAddOfflineModal
         isOpen={accountAddOfflineModalIsOpen}
         closeModal={closeAccountAddOfflineModal}
+        onSuccess={openCreatedAccount}
       />
 
       <header className="flex flex-col gap-3">

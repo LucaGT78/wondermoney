@@ -55,6 +55,9 @@ export default function PortfolioSalesReview({ onApply }: {
     <section id="portfolio-review" className="ph-no-capture space-y-4 rounded-md border border-border p-4" aria-labelledby="portfolio-review-title">
       <h2 id="portfolio-review-title" className="text-lg font-semibold">{t(k('title'))}</h2>
       <p className="text-sm text-muted-foreground">{t(k('intro'))}</p>
+      {/* For existing users on purpose: the import reads the tax-review file the app's portfolio
+          downloads, which only someone with an account has, so this opens their portfolio (the app's
+          login first when signed out). Allowed in `signedInAppLinks.test.tsx`. */}
       <a href={appPortfolioUrl(locale)} className="inline-flex min-h-11 items-center text-sm text-primary underline">{t(k('appLink'))}</a>
       <div className="space-y-2">
         <label htmlFor="portfolio-review-file" className="block text-sm font-medium">{t(k('file'))}</label>

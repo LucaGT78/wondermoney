@@ -4,6 +4,7 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   BILL_DAYS,
   CONTRACTED_POWERS_KVA,
@@ -192,6 +193,7 @@ function ElectricityIndex() {
               </a>
             </p>
           </div>
+          {result && <ResultSignupLink topic="electricity" />}
         </div>
       </CalculatorLayout>
 

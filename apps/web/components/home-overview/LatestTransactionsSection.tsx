@@ -58,7 +58,7 @@ function TransactionRow({ transaction }: { transaction: Transaction }) {
             )}
             ,{" "}
           </span>
-          {transaction.accountKey.accountName}
+          {transaction.accountKey.accountName ?? t("unknown")}
         </span>
       </th>
       <td

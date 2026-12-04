@@ -32,10 +32,11 @@ export interface EnableBankingCredential {
   lastValidatedAt: string | null; // date
   lastValidationError: string | null;
   /**
-   * A key the server generated, waiting for its application ID, and when it lapses. Absent on
-   * an API older than generated keys.
+   * A key the server generated, waiting for its application ID: when it lapses, and its
+   * certificate (public), to download again. Absent on an API older than generated keys; the
+   * certificate is null for a key generated before the server kept it.
    */
-  pending?: { expiresAt: string } | null;
+  pending?: { certificatePem?: string | null; expiresAt: string } | null;
 }
 
 /** `null` when the user has no credential configured yet. */
@@ -173,7 +174,8 @@ export function useSaveEnableBankingCredential() {
 
 /**
  * Asks the server to generate a key pair and answers its certificate. The private key stays on
- * the server; calling this again replaces a key still waiting for its application ID.
+ * the server; calling this again replaces a key still waiting for its application ID, so the
+ * certificate already uploaded to Enable Banking for it activates nothing any more.
  */
 export async function createEnableBankingCertificate(
   input: SensitiveRequestInput = {},
@@ -205,7 +207,10 @@ export function useCreateEnableBankingCertificate() {
           lastValidatedAt: current?.lastValidatedAt ?? null,
           lastValidationError: current?.lastValidationError ?? null,
           status: current?.status ?? "pending",
-          pending: { expiresAt: created.expiresAt },
+          pending: {
+            certificatePem: created.certificatePem,
+            expiresAt: created.expiresAt,
+          },
         }),
       );
       return queryClient.invalidateQueries({

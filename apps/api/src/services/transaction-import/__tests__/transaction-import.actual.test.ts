@@ -11,6 +11,8 @@ import { DI } from '@app/database/di';
 import { Account } from '@entity/Account';
 import { AppuserTransactionCategory } from '@entity/AppuserTransactionCategory';
 import { Transaction } from '@entity/Transaction';
+import { TransactionImportRow } from '@entity/TransactionImportRow';
+import { TransactionImportSession } from '@entity/TransactionImportSession';
 import { TransactionType } from '@entity/TransactionType';
 import { ConflictError, NotFoundError } from '@utils/errors';
 
@@ -152,6 +154,27 @@ describe('staged Actual Budget import', () => {
       { amount: -400, category: null },
     ]);
     expect((await storedTransactions(await accountNamed('Savings'))).map((row) => row.category)).toEqual([null, null]);
+  });
+
+  it('names a new account after the file when the file names that account with spaces only', async () => {
+    const ctx = setup();
+    const view = await staged(ctx, actualBudget());
+    // The readers clean their labels today; a session can still hold a blank one (an older
+    // reader's, or a format whose reader keeps it), and the account it creates must not be blank.
+    const em = db.em();
+    const session = await em.findOneOrFail(TransactionImportSession, { publicId: view.session.id }, { filters: false });
+    session.sourceAccounts = (session.sourceAccounts ?? []).map((source) => (source.label === 'Savings' ? { ...source, label: '   ' } : source));
+    for (const row of await em.find(TransactionImportRow, { transactionImportSessionKey: session }, { filters: false })) {
+      if (row.normalized?.sourceAccountLabel === 'Savings') row.normalized = { ...row.normalized, sourceAccountLabel: '   ' };
+    }
+    await em.flush();
+
+    const mapped = await ctx.service().setAccountMapping(ownerScope(), view.session.id, { Checking: household.account.accountKey }, { create: ['   '] });
+
+    expect(mapped.status).toBe('ready');
+    const created = await db.em().findOneOrFail(Account, { accountKey: mapped.accountMapping['   '] }, { filters: false });
+    expect(created.accountName).toBe('transactions');
+    expect(Number(created.balance)).toBe(2400);
   });
 
   it('marks every row of a re-imported export as a duplicate', async () => {

@@ -8,6 +8,9 @@
     "targetBudgetLabel": "Budget da aggiornare",
     "createNewBudgetOption": "Crea un nuovo budget",
     "noExistingBudgetHint": "Non hai ancora un budget. Salvando verrà creato un nuovo budget familiare con le categorie selezionate.",
+    "incomesNewBudgetHint": "Salvando verrà creato un nuovo budget con queste entrate. Potrai aggiungere le categorie di spesa in seguito.",
+    "visibilityFixed": "Lo scegli una sola volta.",
+    "currencyMismatch": "Le cifre del calcolatore sono in {handoffCurrency} e questo budget è in {budgetCurrency}. Controlla gli importi prima di salvare.",
     "categoryLabel": "Categoria",
     "categoryPlaceholder": "Scegli una categoria",
     "amountLabel": "Importo",
@@ -16,13 +19,20 @@
     "updatesExisting": "Aggiorna questa categoria nel budget selezionato",
     "updatesExistingWithAmount": "Sostituisce l'importo attuale di {amount} nel budget selezionato",
     "addsCategory": "Aggiunge questa categoria al budget selezionato",
+    "incomeTargetLabel": "In questo budget",
+    "incomeAddNew": "Aggiungi come nuova entrata",
+    "incomeReplace": "Sostituisci {name} (<amount></amount> al mese)",
+    "incomeReplaceTaken": "Un'altra entrata sostituisce già questa.",
     "selectedSummary": "{count, plural, =0 {Nessuna voce selezionata} one {1 voce selezionata} other {# voci selezionate}}",
     "monthlyTotal": "Impatto mensile: {amount}",
+    "monthlyIncomeTotal": "Entrate mensili: {amount}",
+    "monthlyIncomeNowAndAfter": "Entrate mensili: {current} ora, {after} dopo il salvataggio",
     "selectAtLeastOne": "Seleziona almeno una voce da salvare oppure scarta questa proposta.",
     "amountInvalid": "Inserisci un importo positivo.",
     "categoryRequired": "Scegli una categoria per questa voce.",
     "duplicateCategory": "Ogni voce selezionata deve usare una categoria diversa.",
     "saveBudgetItems": "Salva voci selezionate",
+    "saveBudgetWithIncome": "Crea budget",
     "saveGoal": "Salva obiettivo",
     "discard": "Scarta",
     "budgetSaved": "Budget aggiornato con le voci selezionate dal calcolatore.",
@@ -35,7 +45,11 @@
       "toolPurchaseTaxes": "calcolatore dei costi di acquisto casa",
       "toolRentUpdate": "calcolatore di aggiornamento affitto",
       "toolPropertyTax": "calcolatore IMI",
-      "toolIrsAnnual": "calcolatore IRS annuale"
+      "toolIrsAnnual": "calcolatore IRS annuale",
+      "toolNetSalary": "calcolatore dello stipendio netto",
+      "toolChristmasAllowance": "calcolatore della tredicesima",
+      "toolHolidayAllowance": "calcolatore dell'indennità di ferie",
+      "toolSavingsGoal": "calcolatore dell'obiettivo di risparmio"
     },
     "items": {
       "mortgage_payment": "Rata mensile del mutuo",
@@ -47,11 +61,18 @@
       "irs_health": "Spese sanitarie mensili (dall'IRS)",
       "irs_education": "Spese di istruzione mensili (dall'IRS)"
     },
+    "incomes": {
+      "net_salary": "Stipendio netto",
+      "salary_allowances": "Indennità di ferie e tredicesima"
+    },
     "goalPresets": {
       "home_purchase_cash": "Liquidità per acquisto casa",
       "property_tax": "Imposta immobiliare annuale (IMI)",
       "irs_payable": "Saldo annuale IRS",
-      "irs_refund": "Risparmio dal rimborso IRS"
+      "irs_refund": "Risparmio dal rimborso IRS",
+      "christmas_allowance": "Risparmio dalla tredicesima",
+      "holiday_allowance": "Risparmio dall'indennità di ferie",
+      "savings_goal": "Obiettivo di risparmio"
     }
   }
 }

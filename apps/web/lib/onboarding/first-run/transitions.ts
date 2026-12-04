@@ -60,6 +60,17 @@ export function markFirstRunCompleted(
   return next;
 }
 
+/**
+ * Saves first run as completed and says whether this call is the one that completed it: no
+ * completion had been saved before. Arriving on the completion step already reads as completed
+ * (`parseFirstRunState`), so the saved completion time is what tells a first save from a repeat.
+ */
+export function saveFirstRunCompletion(userId?: string): boolean {
+  const firstSave = !getFirstRunState(userId).completedAt;
+  markFirstRunCompleted(userId);
+  return firstSave;
+}
+
 export function shouldShowFirstRunOnboarding(userId?: string): boolean {
   return getFirstRunState(userId).status !== "completed";
 }

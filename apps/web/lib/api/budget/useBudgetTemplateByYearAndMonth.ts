@@ -46,6 +46,8 @@ export interface BudgetCategory {
 }
 
 export type BudgetIncome = {
+  /** Sent by current servers; the oldest income has the lowest key. */
+  budgetTemplateIncomeKey?: number;
   name: string;
   amount: number;
   recurrency: string;
@@ -60,7 +62,8 @@ export interface TemplateBudget {
   year: number;
   accounts: {
     accountKey: number;
-    accountName: string;
+    /** Null when the account has no name. */
+    accountName: string | null;
   }[];
   categories: BudgetCategory[];
   incomes: BudgetIncome[];

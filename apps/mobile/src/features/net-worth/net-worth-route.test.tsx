@@ -211,10 +211,29 @@ describe('NetWorthRoute', () => {
     expect(mockPush).toHaveBeenCalledWith(`/budgets/7/${now.getFullYear()}/${now.getMonth() + 1}`)
   })
 
-  it('shows the setup checklist from accounts, reviewed transactions, budgets and portfolios', async () => {
+  it('shows the setup checklist from accounts, real transactions, budgets and portfolios', async () => {
     const view = await renderRoute()
     // An account exists; nothing else does yet.
     expect(view.getByText('1 of 4 steps complete')).toBeOnTheScreen()
+  })
+
+  it('asks for transactions until a real one exists, a manual account’s opening balance not counting', async () => {
+    const row = (transactionKey: number) => ({
+      transactionKey, transactionDate: '2026-11-03T10:00:00.000Z', accountKey: { accountKey: 1, accountName: 'Checking', currencyKey: { code: 'EUR' } },
+      description: 'Coffee shop', appuserSettlementAmount: -4.5, appuserCurrencyKey: { code: 'EUR' }, reviewed: false, appuserTransactionCategories: [], recurringSeries: null,
+    })
+    mocks.latest = loaded({ transactions: [row(-1)] })
+    const opening = await renderRoute()
+    expect(opening.getByText('1 of 4 steps complete')).toBeOnTheScreen()
+    await fireEvent.press(opening.getByRole('button', { name: 'Show onboarding steps' }))
+    expect(opening.getByRole('link', { name: 'Add your transactions, Incomplete' })).toBeOnTheScreen()
+    opening.unmount()
+
+    // Done once one exists, whether or not it has been reviewed.
+    mocks.latest = loaded({ transactions: [row(-1), row(5)] })
+    mocks.reviewSummary = loaded({ count: 1, currency: 'EUR', totalAbs: 4.5 })
+    const real = await renderRoute()
+    expect(real.getByText('2 of 4 steps complete')).toBeOnTheScreen()
   })
 
   it('hides the setup checklist once dismissed', async () => {

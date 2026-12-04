@@ -116,3 +116,25 @@ test("SignupForm forwards a safe calculator handoff next path to completeAuthAnd
     "/pt/budgets/from-calculator",
   );
 });
+
+test("SignupForm reached from a calculator handoff forwards its attribution with the review screen as next", async () => {
+  // Where `POST /api/calculator-handoff` sends a signed-out visitor
+  // (`lib/calculator-handoff/signup-redirect.ts`).
+  mocks.searchParams = new URLSearchParams(
+    "next=%2Fpt%2Fbudgets%2Ffrom-calculator&landing_source=toolNetSalary&referrer_class=search",
+  );
+  const user = userEvent.setup();
+  render(wrap(<SignupForm />));
+
+  await user.type(screen.getByLabelText(/email/i), "new@example.com");
+  await user.type(
+    screen.getByLabelText(/password/i, { selector: "input" }),
+    "StrongPass123!",
+  );
+  await user.click(screen.getByRole("button", { name: /join now/i }));
+
+  const [, body, , next] = mocks.completeAuthAndRedirect.mock.calls[0] ?? [];
+  assert.equal(next, "/pt/budgets/from-calculator");
+  assert.equal((body as { landingSource?: string }).landingSource, "toolNetSalary");
+  assert.equal((body as { referrerClass?: string }).referrerClass, "search");
+});

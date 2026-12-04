@@ -175,7 +175,7 @@ function LinkDialogBody({
         ? "installments.link-description-all"
         : "installments.link-description",
     {
-      account: plan.accountName,
+      account: plan.accountName ?? t("unknown"),
       date: formatPlanDay(installment.scheduledDate, { alwaysShowYear: true }),
       amount: formatCurrency(installment.amount, plan.currency),
     },

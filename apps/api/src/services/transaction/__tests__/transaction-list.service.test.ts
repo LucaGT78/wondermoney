@@ -53,7 +53,7 @@ function request(overrides: Partial<TransactionListRequest> = {}): TransactionLi
 function transaction(transactionKey: number, accountKey: number) {
   return {
     accountKey: { accountFinancialInstitutionKey: { logoUrl: null }, accountKey, accountName: `Account ${accountKey}`, currencyKey: eur },
-    appuserTransactionCategories: { map: () => [] },
+    appuserTransactionCategories: { getItems: () => [] },
     balance: 10,
     description: 'Groceries',
     reviewed: true,
@@ -280,6 +280,16 @@ describe('listTransactions', () => {
     await listTransactions(request({ filters: { includeHidden: expectedFilters !== undefined }, scope }));
 
     expect(transactionFind()?.[2]?.filters).toEqual(expectedFilters);
+  });
+
+  it('sends an account stored with a blank name with no name, on its rows and on its opening-balance row', async () => {
+    db.many.set(Account, [{ ...account(1), accountName: '  ' }, { ...account(2), accountName: '' }]);
+    db.many.set(Transaction, [{ ...transaction(201, 1), accountKey: { ...transaction(201, 1).accountKey, accountName: '  ' } }]);
+    db.count.mockImplementation((_entity: unknown, where: { accountKey?: { accountKey?: number } }) => Promise.resolve(where.accountKey?.accountKey === 1 ? 1 : 0));
+
+    const page = await listTransactions(request());
+
+    expect(page.transactions.map((row) => [row.accountKey?.accountKey, row.accountKey?.accountName])).toEqual([[1, null], [2, null]]);
   });
 
   it('rejects an account the viewer cannot see', async () => {

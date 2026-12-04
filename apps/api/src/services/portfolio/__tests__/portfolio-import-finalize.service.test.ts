@@ -1,13 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { em } = vi.hoisted(() => {
-  const em = { find: vi.fn(), findOne: vi.fn(), flush: vi.fn().mockResolvedValue(undefined), persist: vi.fn(function () { return em; }), transactional: vi.fn(async (callback: (entityManager: typeof em) => Promise<unknown>) => callback(em)) };
+  // The fork reads the assets whose stock splits are fetched before the transaction; these tests
+  // cover the rows, so it finds none (the splits fetch has its own test against a database).
+  const splitAssetLookup = { find: vi.fn(() => Promise.resolve([])) };
+  const em = { find: vi.fn(), findOne: vi.fn(), flush: vi.fn().mockResolvedValue(undefined), fork: () => splitAssetLookup, persist: vi.fn(function () { return em; }), transactional: vi.fn(async (callback: (entityManager: typeof em) => Promise<unknown>) => callback(em)) };
   return { em };
 });
 const { createPortfolioTransaction } = vi.hoisted(() => ({ createPortfolioTransaction: vi.fn() }));
 
 vi.mock('@app/database/di', () => ({ DI: { em } }));
-vi.mock('../portfolio-transaction.service.js', () => ({ default: { createPortfolioTransaction } }));
+vi.mock('../portfolio-transaction.service.js', () => ({ default: { createPortfolioTransaction, syncStockSplitsForTradeAsset: vi.fn() } }));
 
 import { PortfolioImportRowStatus } from '@entity/PortfolioImportRow';
 import { PortfolioImportSessionStatus } from '@entity/PortfolioImportSession';

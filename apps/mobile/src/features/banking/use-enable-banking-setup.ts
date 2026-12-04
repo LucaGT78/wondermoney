@@ -37,7 +37,8 @@ export function useInvalidateEnableBankingCredential() {
 
 /**
  * Asks the server to generate a key pair and answers its certificate. The private key stays on
- * the server; the certificate is public, and lives only in the screen's state.
+ * the server; the certificate is public, and the server hands it out again with the waiting key
+ * (`pending.certificatePem`), so the setup can show it on coming back.
  */
 export function useCreateEnableBankingCertificate() {
   const { runtime } = useProductRuntime()

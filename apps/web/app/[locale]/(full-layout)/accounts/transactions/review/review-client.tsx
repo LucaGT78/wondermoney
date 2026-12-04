@@ -9,6 +9,7 @@ import AccountsTransactionsEmptyState from "@/components/account/AccountsTransac
 import TransactionReviewInbox from "@/components/account/TransactionReviewInbox";
 import { Spinner } from "@/components/ui/Spinner";
 import { readOnlyAccountKeys } from "@/lib/account/account-access";
+import { useOpenCreatedAccount } from "@/lib/account/useOpenCreatedAccount";
 import type { GetAccountsResponse } from "@/lib/api/account/useAccounts";
 import useAccounts from "@/lib/api/account/useAccounts";
 import type { GetTransactionsResponse } from "@/lib/api/account/useTransactions";
@@ -49,6 +50,8 @@ export default function ReviewTransactionsClient({
   const closeAccountAddOfflineModal = () => {
     setAccountAddOfflineModalIsOpen(false);
   };
+  // The new account opens on its own page, which offers its first transactions.
+  const openCreatedAccount = useOpenCreatedAccount();
 
   const { data: accountsData, isLoading: isLoadingAccountsData } = useAccounts(
     serverSeed(initialAccountsData, serverRenderedAt),
@@ -101,6 +104,7 @@ export default function ReviewTransactionsClient({
         <AccountAddOfflineModal
           isOpen={accountAddOfflineModalIsOpen}
           closeModal={closeAccountAddOfflineModal}
+          onSuccess={openCreatedAccount}
         />
       </>
     );

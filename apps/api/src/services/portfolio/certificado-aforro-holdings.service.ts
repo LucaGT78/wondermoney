@@ -1,3 +1,4 @@
+import type { EntityManager } from '@mikro-orm/postgresql';
 import * as Sentry from '@sentry/node';
 import { addQuarters } from 'date-fns';
 
@@ -28,8 +29,8 @@ export function isSavingsCertificateBatch(batch: HoldingBatch): boolean {
   return batch.financial_asset_type_name === SAVINGS_CERTIFICATE_TYPE_NAME;
 }
 
-async function loadRateAndPremiumData(assetKeys: number[], transactionKeys: number[]): Promise<RateAndPremiumData> {
-  const db = sqlQuery(DI.em);
+async function loadRateAndPremiumData(assetKeys: number[], transactionKeys: number[], em: EntityManager): Promise<RateAndPremiumData> {
+  const db = sqlQuery(em);
 
   const [rateRows, premiumRows, taxExemptRows] = await Promise.all([
     db.selectFrom('certificado_aforro_rate_period').selectAll().where(anyOf('financial_asset_key', assetKeys)).where('deleted_at', 'is', null).execute() as Promise<
@@ -90,6 +91,7 @@ export async function enrichSavingsCertificateHoldings(
   batches: HoldingBatch[],
   currency: string,
   asOfDate: Date = new Date(),
+  em: EntityManager = DI.em,
 ): Promise<PortfolioHolding[]> {
   const openBatches = batches.filter((b) => b.remaining_batch != null && b.remaining_batch > 0);
   if (openBatches.length === 0) return [];
@@ -108,12 +110,13 @@ export async function enrichSavingsCertificateHoldings(
   const { premiumSchedulesByAsset, ratePeriodsByAsset, taxExemptByTransactionKey } = await loadRateAndPremiumData(
     rateAndPremiumAssetKeys,
     transactionKeys,
+    em,
   );
 
   const eurExchangeRow =
     currency === 'EUR'
       ? null
-      : await sqlQuery(DI.em)
+      : await sqlQuery(em)
           .selectFrom('exchange_rate as er')
           .innerJoin('currency as from_c', 'er.from_currency_key', 'from_c.currency_key')
           .innerJoin('currency as to_c', 'er.to_currency_key', 'to_c.currency_key')

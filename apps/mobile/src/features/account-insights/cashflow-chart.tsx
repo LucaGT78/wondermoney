@@ -17,7 +17,7 @@ export function CashflowChart({ rows, locale, testID }: { rows: readonly Cashflo
   const { t } = useTranslation()
   const palette = usePalette()
   if (rows.length === 0) {
-    return <Text style={styles.empty} tone="muted" variant="meta">{t('accountsOverview.emptyTransactions')}</Text>
+    return <Text style={styles.empty} tone="muted" variant="meta">{t('accountsOverview.emptyChart')}</Text>
   }
   const months = [...rows].reverse().map((row, index) => ({
     x: index,

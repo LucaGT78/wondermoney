@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   IAS_2026_CENTS,
   NORMAL_AGE_2026_MONTHS,
+  NORMAL_AGE_2027_MONTHS,
   PENSION_HORIZON_AGE_MONTHS,
   STATE_PENSION_COMPARISON_EXAMPLE,
   STATE_PENSION_EXAMPLE,
@@ -15,6 +16,7 @@ import {
   validateStatePension,
   type StatePensionInput,
 } from "./statePension";
+import { PUBLISHED_RETIREMENT_AGES } from "./data/retirementAges";
 
 function run(overrides: Partial<StatePensionInput> = {}) {
   const outcome = computeStatePension({ ...STATE_PENSION_EXAMPLE, ...overrides });
@@ -26,6 +28,14 @@ describe("2026 reference values", () => {
   it("reuses the IAS of the unemployment calculator and the published ages", () => {
     expect(IAS_2026_CENTS).toBe(53_713);
     expect(NORMAL_AGE_2026_MONTHS).toBe(801);
+  });
+
+  it("reads the normal ages and their portaria from the dated table the retirement date tool uses", () => {
+    const row = (year: number) => PUBLISHED_RETIREMENT_AGES.find((entry) => entry.year === year);
+    expect(NORMAL_AGE_2026_MONTHS).toBe(row(2026)?.months);
+    expect(NORMAL_AGE_2027_MONTHS).toBe(row(2027)?.months);
+    expect(STATE_PENSION_SOURCES.ages).toBe(row(2027)?.url);
+    expect(row(2027)?.act).toBe("Portaria n.º 476/2025/1");
   });
 });
 

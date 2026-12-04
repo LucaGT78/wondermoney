@@ -236,7 +236,7 @@ describe('user controller', () => {
     });
 
     it('scopes the lookup to the authenticated user, not the :userId path param', async () => {
-      mocks.findOne.mockResolvedValue({ requisitionId: 'req-1' });
+      mocks.findOne.mockResolvedValue({ accounts: { getItems: () => [] }, requisitionId: 'req-1' });
       const { getRequisition } = await import('../user');
       const json = vi.fn();
       const req = {
@@ -271,15 +271,18 @@ describe('user controller', () => {
       });
     };
 
-    it('returns GoCardless requisitions unchanged when the user has no Enable Banking connections', async () => {
+    it('returns GoCardless requisitions by their keys, status, expiry and accounts when the user has no Enable Banking connections', async () => {
       const requisition = {
-        accounts: [],
-        appuserKey: 1,
+        accounts: { getItems: () => [{ accountKey: 11, accountName: 'Everyday', tenantKey: { tenantKey: 3 } }] },
+        appuserKey: { appuserKey: 1 },
+        createdAt: new Date('2025-07-01T00:00:00.000Z'),
         expiresAt: new Date('2026-01-01T00:00:00.000Z'),
         internalReference: 'ref-1',
         nordigenRequisitionKey: 1,
         requisitionId: 'req-1',
         status: 'linked',
+        tenantKey: { tenantKey: 3 },
+        updatedAt: new Date('2025-07-02T00:00:00.000Z'),
       };
       mockFind({ nordigenRequisitions: [requisition] });
       const { getRequisitions } = await import('../user');
@@ -287,23 +290,55 @@ describe('user controller', () => {
 
       await getRequisitions(buildReq(), { json } as unknown as Response);
 
-      // Pure spread + `provider: 'GoCardless'` — the legacy items keep their exact shape/values.
-      expect(json).toHaveBeenCalledWith({ requisitions: [{ ...requisition, provider: 'GoCardless' }] });
+      expect(json).toHaveBeenCalledWith({
+        requisitions: [{
+          accounts: [{ accountKey: 11, accountName: 'Everyday' }],
+          createdAt: requisition.createdAt,
+          expiresAt: requisition.expiresAt,
+          nordigenRequisitionKey: 1,
+          provider: 'GoCardless',
+          requisitionId: 'req-1',
+          status: 'linked',
+          updatedAt: requisition.updatedAt,
+        }],
+      });
       // Only the AccountFinancialInstitution lookup is skipped when there are no
       // Enable Banking connections to resolve institution info for.
       expect(mocks.find).toHaveBeenCalledTimes(2);
+    });
+
+    it('sends an account stored with a blank name with no name, for either provider', async () => {
+      const blankAccounts = { getItems: () => [{ accountKey: 11, accountName: '   ' }, { accountKey: 12, accountName: '' }, { accountKey: 13, accountName: 'Everyday' }] };
+      mockFind({
+        enableBankingConnections: [{ accessValidUntil: new Date('2026-12-01T00:00:00.000Z'), accounts: blankAccounts, aspspCountry: 'PT', aspspName: 'Test Bank', enableBankingConnectionKey: 5, status: 'linked' }],
+        nordigenRequisitions: [{ accounts: blankAccounts, nordigenRequisitionKey: 1, requisitionId: 'req-1', status: 'linked' }],
+      });
+      const { getRequisitions } = await import('../user');
+      const json = vi.fn();
+
+      await getRequisitions(buildReq(), { json } as unknown as Response);
+
+      const { requisitions } = json.mock.calls[0]?.[0] as { requisitions: { accounts: { accountKey: number; accountName: null | string }[] }[] };
+      expect(requisitions.map((requisition) => requisition.accounts)).toEqual([
+        [{ accountKey: 11, accountName: null }, { accountKey: 12, accountName: null }, { accountKey: 13, accountName: 'Everyday' }],
+        [{ accountKey: 11, accountName: null }, { accountKey: 12, accountName: null }, { accountKey: 13, accountName: 'Everyday' }],
+      ]);
     });
 
     it('includes an Enable Banking connection with its accessValidUntil mapped onto the shared expiresAt field', async () => {
       const accessValidUntil = new Date('2026-12-01T00:00:00.000Z');
       const connection = {
         accessValidUntil,
-        accounts: [],
-        appuserKey: 1,
+        accounts: { getItems: () => [] },
+        appuserKey: { appuserKey: 1 },
         aspspCountry: 'PT',
         aspspName: 'Test Bank',
+        createdAt: new Date('2026-06-01T00:00:00.000Z'),
         enableBankingConnectionKey: 5,
+        sessionId: 'session-1',
+        state: 'state-1',
         status: 'linked',
+        updatedAt: new Date('2026-06-02T00:00:00.000Z'),
       };
       mockFind({
         accountFinancialInstitutions: [{ id: 'enable_banking:pt:test-bank', logoUrl: 'https://logo.example/test-bank.png' }],
@@ -317,12 +352,18 @@ describe('user controller', () => {
       expect(json).toHaveBeenCalledWith({
         requisitions: [
           {
-            ...connection,
+            accounts: [],
+            aspspCountry: 'PT',
+            aspspName: 'Test Bank',
             consentStatus: expect.any(String),
+            createdAt: connection.createdAt,
             daysUntilExpiry: expect.any(Number),
+            enableBankingConnectionKey: 5,
             expiresAt: accessValidUntil,
             institution: { country: 'PT', logoUrl: 'https://logo.example/test-bank.png', name: 'Test Bank' },
             provider: 'EnableBanking',
+            status: 'linked',
+            updatedAt: connection.updatedAt,
           },
         ],
       });
@@ -332,7 +373,7 @@ describe('user controller', () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date('2026-07-31T12:00:00.000Z'));
       try {
-        const base = { accounts: [], appuserKey: 1, aspspCountry: 'PT', aspspName: 'Test Bank' };
+        const base = { accounts: { getItems: () => [] }, appuserKey: 1, aspspCountry: 'PT', aspspName: 'Test Bank' };
         mockFind({
           accountFinancialInstitutions: [],
           enableBankingConnections: [
@@ -361,7 +402,7 @@ describe('user controller', () => {
     it('falls back to a null logo when no matching AccountFinancialInstitution row exists', async () => {
       const connection = {
         accessValidUntil: new Date('2026-12-01T00:00:00.000Z'),
-        accounts: [],
+        accounts: { getItems: () => [] },
         appuserKey: 1,
         aspspCountry: 'PT',
         aspspName: 'Unseen Bank',
@@ -386,7 +427,7 @@ describe('user controller', () => {
 
     it('returns both provider types together when a user has GoCardless and Enable Banking connections', async () => {
       const requisition = {
-        accounts: [],
+        accounts: { getItems: () => [] },
         appuserKey: 1,
         expiresAt: new Date('2026-01-01T00:00:00.000Z'),
         internalReference: 'ref-1',
@@ -396,7 +437,7 @@ describe('user controller', () => {
       };
       const connection = {
         accessValidUntil: new Date('2026-12-01T00:00:00.000Z'),
-        accounts: [],
+        accounts: { getItems: () => [] },
         appuserKey: 1,
         aspspCountry: 'ES',
         aspspName: 'Another Bank',
@@ -411,7 +452,7 @@ describe('user controller', () => {
 
       expect(json).toHaveBeenCalledWith({
         requisitions: [
-          { ...requisition, provider: 'GoCardless' },
+          expect.objectContaining({ nordigenRequisitionKey: 1, provider: 'GoCardless' }),
           expect.objectContaining({ enableBankingConnectionKey: 7, provider: 'EnableBanking' }),
         ],
       });

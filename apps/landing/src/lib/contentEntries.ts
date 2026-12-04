@@ -4,7 +4,7 @@
  * same locale, and the plain text of its Markdown body. Pure functions over the entries, so
  * they are tested without Astro; `contentCollections.ts` feeds them `getCollection()`.
  */
-import type { GlossaryTermData, GuideData, MonthlyData } from "@/content/schemas";
+import type { GlossaryTermData, GuideData, MonthlyData, MonthlyItemData, MonthlyUpcomingData } from "@/content/schemas";
 import { htmlToPlain } from "./articleOutline";
 import { resolveCalculatorRouteIdFromLegacy, SUPPORTED_LANGS, type Lang } from "./routes";
 
@@ -42,10 +42,18 @@ export type GlossaryTermEntry = Omit<GlossaryTermData, "relatedTerms" | "related
     relatedGuideTitle?: string;
   };
 
-export type MonthlyContent = Omit<MonthlyData, "publishedAt" | "ogImage"> &
+/** A change in a monthly edition, its effective date as `YYYY-MM-DD`. */
+export type MonthlyItem = Omit<MonthlyItemData, "effectiveDate"> & { effectiveDate: string };
+/** A date under "Próximas datas", as `YYYY-MM-DD`. */
+export type MonthlyUpcoming = Omit<MonthlyUpcomingData, "date"> & { date: string };
+
+export type MonthlyContent = Omit<MonthlyData, "publishedAt" | "ogImage" | "items" | "upcoming"> &
   Located & {
     publishedAt?: string;
     ogImageUrl?: string;
+    items: MonthlyItem[];
+    /** By date. */
+    upcoming: MonthlyUpcoming[];
   };
 
 /** The locale and slug of an entry id, which must be `<locale>/<slug>`. */
@@ -152,12 +160,30 @@ export function buildGlossaryTerms(
     .sort((a, b) => byText(a.term, b.term) || a.id.localeCompare(b.id));
 }
 
-/** Every monthly item, latest month first. */
+/** A frontmatter date (midnight UTC, as YAML reads `2027-01-01`) as `YYYY-MM-DD`. */
+const isoDay = (date: Date) => date.toISOString().slice(0, 10);
+
+/**
+ * Every monthly item, latest month first, with its items' dates as `YYYY-MM-DD` and each related
+ * calculator checked in the edition's own locale.
+ */
 export function buildMonthlyItems(items: ReadonlyArray<ContentEntry<MonthlyData>>): MonthlyContent[] {
   return items
     .map((entry) => {
-      const { publishedAt, ogImage, ...data } = entry.data;
-      return { ...data, ...located(entry), publishedAt: publishedAt?.toISOString(), ogImageUrl: ogImage };
+      const { publishedAt, ogImage, items: changes, upcoming, ...data } = entry.data;
+      const place = located(entry);
+      const from = `monthly/${entry.id}`;
+      const tool = (value: string | undefined) => value && checkCalculator(from, place.locale, value);
+      return {
+        ...data,
+        ...place,
+        publishedAt: publishedAt?.toISOString(),
+        ogImageUrl: ogImage,
+        items: changes.map((item) => ({ ...item, effectiveDate: isoDay(item.effectiveDate), relatedCalculator: tool(item.relatedCalculator) })),
+        upcoming: upcoming
+          .map((date) => ({ ...date, date: isoDay(date.date), relatedCalculator: tool(date.relatedCalculator) }))
+          .sort((a, b) => a.date.localeCompare(b.date)),
+      };
     })
     .sort((a, b) => b.year - a.year || b.month - a.month || a.id.localeCompare(b.id));
 }

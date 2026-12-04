@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   HOUSEHOLDS,
   IAS_2026_CENTS,
@@ -165,6 +166,7 @@ function UnemploymentBenefitCalculator() {
               </p>
               <p>{t(k("result.estimate"))}</p>
             </div>
+            <ResultSignupLink topic="budget" />
           </>
         )}
         <div className="border-t border-border pt-4">

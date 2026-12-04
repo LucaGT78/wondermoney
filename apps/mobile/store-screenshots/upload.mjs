@@ -28,7 +28,10 @@
  * the script never creates a version or cancels a review. For each localization that maps to a
  * composed locale it replaces the 6.9" iPhone set (APP_IPHONE_67, which takes 1320×2868) and the
  * 13" iPad set (APP_IPAD_PRO_3GEN_129, 2064×2752): deletes the old screenshots, then reserves,
- * uploads and commits each new one, waits for Apple to process them and sets their order.
+ * uploads and commits each new one, waits for Apple to process them and sets their order. It also
+ * deletes the localization's 6.5" iPhone set (APP_IPHONE_65), which would otherwise be shown on
+ * 6.5" devices instead of the 6.9" set. `--dry-run` lists every replacement and deletion and
+ * changes nothing. The plan is `app-store-plan.mjs`.
  */
 import { Buffer } from "node:buffer";
 import {
@@ -41,6 +44,13 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
+
+import {
+  ASC_LOCALES,
+  ASC_SETS,
+  describeStep,
+  planAppStoreUpload,
+} from "./app-store-plan.mjs";
 
 const { values: args, positionals } = parseArgs({
   allowPositionals: true,
@@ -67,17 +77,6 @@ const PLAY_LANGUAGES = {
   es: ["es-ES", "es-419"],
   it: ["it-IT"],
 };
-const ASC_LOCALES = {
-  en: ["en-US", "en-GB"],
-  "pt-PT": ["pt-PT"],
-  es: ["es-ES", "es-MX"],
-  it: ["it"],
-};
-
-const ASC_SETS = [
-  { target: "app-store-iphone-6.9", displayType: "APP_IPHONE_67" },
-  { target: "app-store-ipad-13", displayType: "APP_IPAD_PRO_3GEN_129" },
-];
 const ASC_EDITABLE = new Set([
   "PREPARE_FOR_SUBMISSION",
   "DEVELOPER_REJECTED",
@@ -371,39 +370,92 @@ async function uploadAppStore() {
     (localization) => localization.attributes.locale,
   );
   console.log(`Localizations of ${args.version}: ${listed.join(", ")}`);
-  const mapped = new Set();
-
-  for (const locale of selectedLocales(ASC_LOCALES)) {
-    for (const ascLocale of ASC_LOCALES[locale]) {
-      const localization = localizations.find(
-        (candidate) => candidate.attributes.locale === ascLocale,
+  const withSets = [];
+  for (const localization of localizations) {
+    const sets = await ascList(
+      `${ASC_API}/appStoreVersionLocalizations/${localization.id}/appScreenshotSets?fields[appScreenshotSets]=screenshotDisplayType&limit=50`,
+      token,
+    );
+    const described = [];
+    for (const set of sets) {
+      const screenshots = await ascList(
+        `${ASC_API}/appScreenshotSets/${set.id}/appScreenshots?fields[appScreenshots]=fileName&limit=50`,
+        token,
       );
-      if (!localization) continue;
-      mapped.add(ascLocale);
-      for (const { target, displayType } of ASC_SETS) {
-        const files = await imagesOf(target, locale);
-        if (files.length === 0 || files.length > 10)
-          fail(
-            `${target}/${locale} has ${files.length} images; the App Store takes 1 to 10.`,
-          );
-        if (args["dry-run"]) {
-          console.log(
-            `  ${ascLocale} ${displayType} ← ${target}/${locale}: ${files.length} screenshots`,
-          );
-          continue;
-        }
-        await replaceScreenshotSet(token, localization.id, displayType, files);
-        console.log(
-          `  ${ascLocale} ${displayType}: replaced with ${files.length} screenshots`,
-        );
-      }
+      described.push({
+        id: set.id,
+        displayType: set.attributes.screenshotDisplayType,
+        count: screenshots.length,
+      });
+    }
+    withSets.push({
+      id: localization.id,
+      locale: localization.attributes.locale,
+      sets: described,
+    });
+  }
+
+  const images = new Map();
+  for (const locale of selectedLocales(ASC_LOCALES))
+    for (const { target } of ASC_SETS)
+      images.set(`${target}/${locale}`, await imagesOf(target, locale));
+  let plan;
+  try {
+    plan = planAppStoreUpload({
+      locales: selectedLocales(ASC_LOCALES),
+      localizations: withSets,
+      imagesOf: (target, locale) => images.get(`${target}/${locale}`) ?? [],
+    });
+  } catch (error) {
+    fail(error.message);
+  }
+
+  console.log(args["dry-run"] ? "Would change:" : "Changing:");
+  for (const step of plan.steps) {
+    if (args["dry-run"]) {
+      console.log(describeStep(step));
+      continue;
+    }
+    if (step.kind === "replace") {
+      await replaceScreenshotSet(
+        token,
+        step.localizationId,
+        step.displayType,
+        step.files,
+      );
+      console.log(
+        `  ${step.ascLocale} ${step.displayType}: replaced with ${step.files.length} screenshots`,
+      );
+    } else {
+      await deleteScreenshotSet(token, step.setId);
+      console.log(
+        `  ${step.ascLocale} ${step.displayType}: deleted the set and its ${step.count} screenshots`,
+      );
     }
   }
   const untouched = args.locale
     ? []
-    : listed.filter((locale) => !mapped.has(locale));
+    : listed.filter((locale) => !plan.mapped.includes(locale));
   if (untouched.length)
     console.log(`Left unchanged (no composed locale): ${untouched.join(", ")}`);
+  if (args["dry-run"]) console.log("Dry run: nothing changed.");
+}
+
+/** Deletes a screenshot set: its screenshots first, then the set itself. */
+async function deleteScreenshotSet(token, setId) {
+  const screenshots = await ascList(
+    `${ASC_API}/appScreenshotSets/${setId}/appScreenshots?limit=50`,
+    token,
+  );
+  for (const screenshot of screenshots)
+    await request(`${ASC_API}/appScreenshots/${screenshot.id}`, {
+      method: "DELETE",
+      token,
+    });
+  await request(`${ASC_API}/appScreenshotSets/${setId}`, {
+    method: "DELETE",
+    token,
+  });
 }
 
 async function replaceScreenshotSet(token, localizationId, displayType, files) {

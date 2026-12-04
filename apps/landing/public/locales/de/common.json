@@ -400,6 +400,7 @@
       "subgroups": {
         "planAndSave": "Planen und sparen",
         "salaryAndBenefits": "Gehalt und Sozialleistungen",
+        "selfEmployed": "Selbstständige Arbeit",
         "pricesAndInflation": "Preise und Inflation",
         "homeLoan": "Baufinanzierung",
         "buyingAndTaxes": "Hauskauf und Steuern",
@@ -516,6 +517,16 @@
       "carryToBudget": "Ins Budget übernehmen",
       "carryToGoal": "Als Ziel übernehmen",
       "privacyNote": "Ihre Zahlen werden beim Fortfahren privat übermittelt und erscheinen niemals in URLs oder in der Analytik."
+    },
+    "resultSignup": {
+      "default": "In WonderMoney verfolgen",
+      "budget": "In einem WonderMoney-Budget planen",
+      "dividends": "Ihre Dividenden in WonderMoney verfolgen",
+      "electricity": "Ihre Stromrechnungen in WonderMoney verfolgen",
+      "investments": "Ihre Anlagen in WonderMoney verfolgen",
+      "loans": "Ihre Kredite in WonderMoney verfolgen",
+      "netWorth": "Ihr Vermögen in WonderMoney verfolgen",
+      "savings": "Ihre Ersparnisse in WonderMoney verfolgen"
     },
     "familyAllowance": {
       "title": "Rechner für das portugiesische Kindergeld",
@@ -643,7 +654,7 @@
       },
       "nextStepHeadline": "Das Kindergeld ins Haushaltsbudget holen",
       "nextStepDescription": "WonderMoney ergänzt das Kindergeld zum Gehalt und zu den Ausgaben des Monats, damit Sie sehen, was am Ende übrig bleibt.",
-      "nextStepCta": "Haushaltsbudget öffnen"
+      "nextStepCta": "Haushaltsbudget planen"
     },
     "investmentTax": {
       "title": "Steuerrechner für Aktien und ETFs",
@@ -961,7 +972,7 @@
         "sourceRates": "Código do IMI, Artikel 112: Sätze (abgerufen am 19. November 2026)",
         "sourcePayment": "Código do IMI, Artikel 120: Zahlung in Raten (abgerufen am 19. November 2026)",
         "sourceExemption": "Código do IMI, Artikel 11-A: Befreiung bei niedrigem Einkommen (abgerufen am 20. November 2026)",
-        "reviewed": "Regeln geprüft am 20. November 2026 für die 2026 und 2027 zu zahlende IMI. Die Beträge der IMI Familiar stammen aus Artikel 112-A des Código do IMI (Portal das Finanças).",
+        "reviewed": "Regeln geprüft am {{reviewed}} für die 2026 und 2027 zu zahlende IMI. Die Beträge der IMI Familiar stammen aus Artikel 112-A des Código do IMI (Portal das Finanças).",
         "methodMinimum": "Liegt die einzuziehende Steuer nach einer etwaigen IMI-Familiar-Ermäßigung unter 10 €, wird keine IMI festgesetzt, und der Rechner zeigt 0 € mit einem Hinweis (Artikel 113 Nr. 6 des Código do IMI).",
         "sourceMinimum": "Código do IMI, Artikel 113: Festsetzung, keine IMI unter 10 € (abgerufen am 19. November 2026)",
         "sourceEbf": "Steuervergünstigungsstatut (EBF), Artikel 46: Befreiung für den Hauptwohnsitz, in der Fassung der Lei n.º 82/2023, gleichlautend mit dem konsolidierten Text im Diário da República (abgerufen am 20. November 2026)",
@@ -1694,6 +1705,63 @@
         "scope": "Planung in ganzen Monaten mit konstantem Grundbedarf und Betreuungsbeitrag. Das Beispiel nimmt Elterngeld im allgemeinen System und Anspruch auf Familienbeihilfe an; der Anspruch wird nicht aus dem aktuellen Einkommen abgeleitet. Vorgeburtliche Beihilfe, Steuerabzüge, Sonderzahlungen, Inflation sowie verspätete oder rückwirkende Zahlungen werden nicht ergänzt. Passen Sie die Werte bei Änderungen der Jahresregeln an.",
         "sources": "Offizielle Quellen geprüft am {{date}}. Die Beihilfebeträge gelten seit dem 1. Januar 2026; der Beginn setzt einen Antrag innerhalb von sechs Monaten nach der Geburt voraus. Die Regeln zur kostenlosen Betreuung gelten seit dem 1. September 2022 und hängen vom Platz und den gedeckten Leistungen ab.",
         "nextBody": "Ersetzen Sie die Annahmen mit diesen Schätzungen und verfolgen Sie Ihre tatsächlichen Familienausgaben in der App. Tragen Sie Ihre Beträge dort erneut ein:"
+      },
+      "freelancer": {
+        "heading": "Budget für Selbstständige (recibos verdes)",
+        "plannersLabel": "Jahresplaner",
+        "intro": "Zwölf Monate mit schwankendem Einkommen in {{year}} nach portugiesischen Regeln: was Sie für Sozialversicherung und IRS zurücklegen und welches Polster Sie für schwache Monate brauchen. Die Zahlen bleiben in Ihrem Browser.",
+        "reset": "Beispiel für Selbstständige wiederherstellen",
+        "quarterly": "Einnahmen pro Quartal",
+        "fill": "Die 12 Monate ausfüllen",
+        "receiptsLegend": "Einnahmen pro Monat (brutto, ohne MwSt.)",
+        "previousQuarter": "Okt.–Dez. {{year}}",
+        "expenses": "Grundausgaben / Monat",
+        "activity": "IRS-Koeffizient",
+        "activities": {
+          "listed": "Beruf nach Art. 151 (0,75)",
+          "other": "Andere Dienstleistungen (0,35)"
+        },
+        "exempt": "Erste 12 Monate der Tätigkeit (keine Sozialversicherung)",
+        "withholding": "IRS-Einbehalt durch Kunden",
+        "withholdings": {
+          "none": "Keiner",
+          "full": "23 %",
+          "reduced": "11,5 %"
+        },
+        "setAside": "Jeden Monat zurücklegen",
+        "socialSecurityYear": "Sozialversicherung {{year}}",
+        "irsYear": "Geschätzte IRS-Steuer für {{year}}",
+        "refund": "Erwartete IRS-Erstattung {{year}}",
+        "toPay": "IRS-Nachzahlung {{year}}",
+        "openingBuffer": "Polster für schwache Monate",
+        "yearBalance": "Übrig in {{year}}",
+        "tableCaption": "{{year}}, Monat für Monat",
+        "monthLabel": "Monat",
+        "receipts": "Einnahmen",
+        "socialSecurity": "Sozialversicherung",
+        "irs": "IRS",
+        "expensesColumn": "Ausgaben",
+        "balance": "Saldo",
+        "cumulative": "Kumuliert",
+        "useHeading": "Monatsbudget",
+        "use": "Übernehmen",
+        "useMonth": "{{month}} ins Monatsbudget übernehmen",
+        "loaded": "Das Monatsbudget oben enthält jetzt {{month}}.",
+        "rows": {
+          "receipts": "Einnahmen aus Selbstständigkeit",
+          "baseline": "Grundausgaben",
+          "socialSecurity": "Sozialversicherung",
+          "irsWithheld": "Einbehaltene IRS-Steuer",
+          "irsReserve": "IRS-Rücklage"
+        },
+        "estimate": "Eine Schätzung nach den portugiesischen Regeln für {{year}}, nicht der IRS-Steuerbescheid.",
+        "guideLink": "So wird die Rücklage berechnet",
+        "sources": "Quellen:",
+        "socialSecuritySource": "Leitfaden 1009 der Segurança Social",
+        "coefficientsSource": "CIRS, Art. 31",
+        "bracketsSource": "CIRS, Art. 68",
+        "withholdingSource": "CIRS, Art. 101",
+        "recibosLink": "Sozialversicherung für ein Quartal berechnen"
       }
     },
     "mortgage": {
@@ -4605,6 +4673,159 @@
         "max": "Sie können bis zu {{max}} Fahrzeuge hinzufügen."
       }
     },
+    "isv": {
+      "title": "ISV-Rechner für den Autoimport nach Portugal",
+      "shortName": "ISV Zulassungssteuer",
+      "description": "Schätzen Sie die ISV für einen Gebrauchtwagen aus der EU oder einen Neuwagen, Posten für Posten.",
+      "pageTitle": "ISV-Rechner 2026: Zulassungssteuer in Portugal",
+      "pageDescription": "Schätzen Sie die ISV für einen Gebrauchtwagen aus der EU oder einen Neuwagen nach Hubraum, CO2, Kraftstoff und Alter, Posten für Posten.",
+      "subtitle": "Schätzen Sie die ISV für einen Gebrauchtwagen aus einem anderen EU-Land oder einen Neuwagen, mit jedem Posten der Steuer und dem Tag, an dem die nächste Altersstufe beginnt.",
+      "nextStepHeadline": "Planen Sie das Auto vor dem Kauf",
+      "nextStepDescription": "WonderMoney führt Ihre Konten und Sparziele an einem Ort zusammen, damit Sie Preis und Steuer zurücklegen, bevor das Auto kommt.",
+      "nextStepCta": "Für das Auto sparen",
+      "presets": {
+        "label": "Beispiele",
+        "euDiesel": "Diesel aus der EU, 5 Jahre",
+        "newPetrol": "Neuer Benziner",
+        "phev": "Plug-in-Hybrid",
+        "electric": "Elektro"
+      },
+      "fields": {
+        "scenario": "Auto",
+        "powertrain": "Antrieb",
+        "firstRegistration": "Datum der Erstzulassung",
+        "fuel": "Kraftstoff",
+        "electricRange": "Elektrische Reichweite",
+        "euro6eBis": "Nach Euro 6e-bis typgenehmigt",
+        "lowParticles": "Partikel unter 0,001 g/km",
+        "purchasePrice": "Kaufpreis (optional)"
+      },
+      "scenarios": {
+        "euImport": "Gebraucht, aus der EU",
+        "new": "Neu"
+      },
+      "powertrains": {
+        "combustion": "Benzin- oder Dieselmotor",
+        "hybrid": "Hybrid",
+        "phev": "Plug-in-Hybrid",
+        "naturalGas": "Nur Erdgas",
+        "electric": "Elektro"
+      },
+      "fuels": {
+        "petrol": "Benzin",
+        "diesel": "Diesel"
+      },
+      "errors": {
+        "required": "Füllen Sie dieses Feld aus.",
+        "zero": "Geben Sie einen Wert über null ein.",
+        "negative": "Geben Sie einen positiven Wert ein.",
+        "tooLarge": "Geben Sie einen Wert bis {{max}} ein.",
+        "invalid": "Geben Sie ein gültiges Datum ein.",
+        "future": "Geben Sie ein Datum ein, das nicht in der Zukunft liegt.",
+        "tooEarly": "Dieser Rechner deckt Autos mit Erstzulassung ab dem {{date}} ab.",
+        "summary": "Prüfen Sie die markierten Felder, um die Schätzung zu sehen."
+      },
+      "result": {
+        "total": "Zu zahlende ISV",
+        "exempt": "Elektroautos fallen nicht unter die ISV.",
+        "engine": "Hubraum",
+        "co2": "CO2",
+        "diesel": "Dieselzuschlag",
+        "rate": "Ermäßigter Satz, zahlt {{percent}}",
+        "rateNone": "Kein ermäßigter Satz",
+        "rateRules": {
+          "hybrid": "Hybrid",
+          "phev": "Plug-in-Hybrid",
+          "phevEuro6eBis": "Plug-in-Hybrid, Euro 6e-bis",
+          "phevEu2015To2020": "Plug-in-Hybrid, in der EU von 2015 bis 2020 zugelassen",
+          "naturalGas": "Erdgas"
+        },
+        "rateNotMet": {
+          "hybrid": "Erfordert mehr als {{range}} km und unter {{co2}} g/km",
+          "phev": "Erfordert {{range}} km oder mehr und unter {{co2}} g/km"
+        },
+        "age": "Altersabschlag, {{percent}}",
+        "band": "Mehr als {{from}} bis {{to}} Jahre",
+        "bandFirst": "Bis 1 Jahr",
+        "bandOver": "Mehr als {{from}} Jahre",
+        "nextBand": "{{percent}} ab {{date}}",
+        "minimum": "Aufstockung auf das Minimum",
+        "budget": "Preis mit ISV",
+        "budgetDetail": "{{price}} + {{isv}}",
+        "noVat": "Ohne Mehrwertsteuer und Befreiungen.",
+        "iucLink": "Die jährliche IUC für dieses Auto berechnen",
+        "loanLink": "Den Autokredit simulieren"
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiele",
+        "example": "Ein neuer Benziner mit {{cc}} cm³ und {{co2}} g/km CO2 nach WLTP zahlt {{engine}} für den Hubraum und {{co2Part}} für die Emissionen: {{total}} ISV.",
+        "exampleImport": "Ein Diesel mit {{importCc}} cm³ und {{importCo2}} g/km nach WLTP, am {{registration}} in einem anderen EU-Land erstmals zugelassen und am {{day}} angemeldet: Die Steuer nach Tabela A, {{tableA}}, plus der Dieselzuschlag von {{surcharge}} ergibt {{beforeAge}}. Das Auto liegt in der Stufe „{{band}}“, also gehen {{percent}} ab, {{reduction}}, und es bleiben {{importTotal}}. Ab dem {{nextDate}} angemeldet, bekäme es {{nextPercent}}.",
+        "figureTableA": "Tabela A",
+        "methodTitle": "So wird die Steuer berechnet",
+        "formulasLabel": "Formel",
+        "formula": {
+          "tableA": "Tabela A",
+          "engine": "Hubraumanteil",
+          "co2": "CO2-Anteil",
+          "tax": "ISV",
+          "rate": "ermäßigter Satz",
+          "surcharge": "Dieselzuschlag",
+          "age": "Altersabschlag",
+          "toPay": "zu zahlende ISV",
+          "max": "max"
+        },
+        "engineTerm": "Hubraumanteil",
+        "engineBody": "Tabela A in Artikel 7.º des Código do ISV: der Hubraum in cm³ mal dem Satz der Stufe, abzüglich des Abzugsbetrags der Stufe. Die Stufen reichen bis 1.000 cm³, von 1.001 bis 1.250 cm³ und über 1.250 cm³.",
+        "co2Term": "CO2-Anteil",
+        "co2Body": "Die offiziellen CO2-Emissionen in g/km mal dem Satz der Stufe, abzüglich ihres Abzugsbetrags, aus der Tabelle des Prüfzyklus in der Übereinstimmungsbescheinigung des Autos: WLTP oder NEDC. Benzin und Diesel haben eigene Tabellen; ein Auto, das nur mit Erdgas, Autogas oder Bioethanol fährt, nutzt die für Benzin (Art. 7.º, n.º 8). Bei niedrigen Emissionen ist das Ergebnis negativ, und Art. 7.º, n.º 4 zieht es vom Hubraumanteil ab.",
+        "dieselTerm": "Dieselzuschlag",
+        "dieselBody": "Ein Dieselauto zahlt {{surcharge}} mehr (Art. 7.º, n.º 3), es sei denn, seine Übereinstimmungsbescheinigung oder ersatzweise seine Typgenehmigung weist Partikelemissionen unter {{particles}} g/km aus.",
+        "rateTerm": "Ermäßigte Sätze",
+        "rateBody": "Artikel 8.º lässt manche Autos nur einen Teil der Steuer nach Tabela A zahlen. Ein Plug-in-Hybrid zahlt {{phevPercent}} bei einer elektrischen Reichweite von {{phevRange}} km oder mehr und Emissionen unter {{co2Limit}} g/km, oder unter {{euro6eBisLimit}} g/km bei Typgenehmigung nach Euro 6e-bis (Staatshaushalt 2026). Ein Plug-in-Hybrid, der zwischen dem {{olderFrom}} und dem {{olderTo}} in einem anderen EU-Land erstmals zugelassen wurde, zahlt {{phevPercent}} ab {{olderRange}} km. Andere Hybride zahlen {{hybridPercent}} bei mehr als {{hybridRange}} km und Emissionen unter {{co2Limit}} g/km; die Euro-6e-bis-Grenze sieht das Gesetz nur für Plug-in-Hybride vor. Ein Auto, das nur mit Erdgas fährt, zahlt {{gasPercent}}. Ein Hybrid, der die Bedingungen nicht erfüllt, zahlt die volle Steuer.",
+        "ageTerm": "Altersabschlag",
+        "ageBody": "Ein Auto, das bereits in einem anderen EU-Mitgliedstaat zugelassen ist, zahlt die Steuer abzüglich eines Prozentsatzes, der mit der Nutzungsdauer steigt (Art. 11.º, Tabela D): {{firstPercent}} bis zu einem Jahr, bis zu {{lastPercent}} nach zehn Jahren. Die Nutzungsdauer läuft von der Erstzulassung bis zum Ende der Frist für die Zollanmeldung des Fahrzeugs (DAV), die eine Privatperson innerhalb von 20 Arbeitstagen nach der Einfuhr des Autos nach Portugal einreicht (Art. 20.º). Der Rechner zählt bis heute. Eine Stufe endet am Jahrestag der Erstzulassung, die nächste beginnt am Tag danach.",
+        "minimumTerm": "Mindestbetrag",
+        "minimumBody": "Die zu zahlende Steuer liegt nie unter {{minimum}} (Art. 7.º, n.º 4), was immer die Tabellen ergeben.",
+        "orderTerm": "Reihenfolge der Schritte",
+        "orderBody": "Der ermäßigte Satz ist ein Anteil an „der Steuer aus Tabela A“ (Art. 8.º) und lässt den Dieselzuschlag daher unberührt, den Art. 7.º, n.º 3 „zum Gesamtbetrag der zu zahlenden Steuer“ hinzufügt. Der Altersabschlag gilt für die Steuer einschließlich dieses Zuschlags (Art. 11.º, n.º 1). Der Mindestbetrag von {{minimum}} begrenzt „die zu zahlende Gesamtsteuer“, daher wendet der Rechner ihn zuletzt an, nach dem Altersabschlag. Jeder Schritt wird auf den Cent gerundet.",
+        "electricTerm": "Elektroautos",
+        "electricBody": "Reine Elektroautos fallen nicht unter die ISV (Art. 2.º, n.º 2, a)): sie zahlen nichts, ob neu oder importiert.",
+        "scopeTitle": "Was der Rechner nicht abdeckt",
+        "scope": {
+          "vatTerm": "Mehrwertsteuer",
+          "vatBody": "Nicht enthalten. Der Preis eines Neuwagens enthält sie meist; ein in einem anderen EU-Land gekauftes Auto kann in Portugal zusätzlich Mehrwertsteuer schulden, wenn es für die Mehrwertsteuer noch als neu gilt.",
+          "exemptionsTerm": "Befreiungen",
+          "exemptionsBody": "Die Befreiungen und Ermäßigungen der Artikel 51.º bis 63.º-A: Menschen mit Behinderung, kinderreiche Familien, Umzug des Wohnsitzes nach Portugal, Taxis und Mietwagen und weitere.",
+          "vehiclesTerm": "Andere Fahrzeuge",
+          "vehiclesBody": "Leichte Nutzfahrzeuge und Fahrzeuge mit gemischter Nutzung, Wohnmobile und Motorräder, für die andere Tabellen und Sätze gelten (Tabelas B und C, Artikel 7.º, 9.º und 10.º).",
+          "valuationTerm": "Bewertungsformel",
+          "valuationBody": "Statt Tabela D können Sie beim Zollamt eine Formel auf Basis des Handelswerts des Autos beantragen (Art. 11.º, n.º 3), die für ein Auto mit überdurchschnittlichem Wertverlust weniger ergeben kann. Der Rechner nutzt nur Tabela D.",
+          "nonEuTerm": "Autos von außerhalb der EU",
+          "nonEuBody": "Ein Auto aus einem Drittland zahlt bei der Einfuhr zusätzlich Zoll und Mehrwertsteuer, und Tabela D gilt nur für Autos, die in einem anderen EU-Mitgliedstaat zugelassen sind.",
+          "olderTerm": "Vor 1970 gebaute Autos",
+          "olderBody": "Sie zahlen nur nach Hubraum (Art. 4.º, n.º 1, c)). Der Rechner nimmt Erstzulassungen ab 1970 an."
+        },
+        "iucLink": "Jährliche IUC für dasselbe Auto",
+        "loanLink": "Autokredit und laufende Kosten",
+        "tablesTitle": "ISV-Tabellen {{taxYear}}",
+        "tableEngine": "Hubraumanteil",
+        "tableCo2": "CO2-Anteil, {{cycle}}, {{fuel}}",
+        "tableBand": "Stufe ({{unit}})",
+        "tableRate": "Satz je {{unit}}",
+        "tableDeduction": "Abzugsbetrag",
+        "tableUpTo": "Bis {{value}}",
+        "tableBetween": "{{from}} bis {{to}}",
+        "tableOver": "Über {{value}}",
+        "tableAge": "Altersabschlag (Tabela D)",
+        "tableAgeBand": "Nutzungsdauer",
+        "tableAgeReduction": "Abschlag",
+        "sourcesTitle": "Quellen",
+        "sourceCode": "Código do ISV, konsolidierte Fassung (AT, Zollportal, PDF): Artikel 2.º, 4.º, 7.º, 8.º und 11.º",
+        "sourceBudget": "Lei n.º 73-A/2025 (Staatshaushalt 2026), Artikel 82.º (Diário da República)",
+        "sourceCircular": "AT, Ofício Circulado n.º 25099/2026: die Änderungen 2026 am Código do ISV (PDF)",
+        "reviewed": "Tabellen und Links am {{reviewed}} im konsolidierten Gesetz geprüft. Der Staatshaushalt {{nextYear}} kann sie ändern."
+      }
+    },
     "propertyCapitalGains": {
       "title": "Rechner für den Veräußerungsgewinn beim Hausverkauf",
       "shortName": "Veräußerungsgewinn Immobilie",
@@ -5121,6 +5342,79 @@
           "netPay": "Nettogehalt",
           "netPension": "Nettorente"
         }
+      }
+    },
+    "retirementDate": {
+      "title": "Renteneintrittsalter und Rentenbeginn in Portugal",
+      "shortName": "Rentenalter",
+      "description": "Finden Sie anhand Ihres Geburtsdatums heraus, an welchem Tag Sie das Regelalter für die Rente in Portugal erreichen.",
+      "pageTitle": "Rentenalter in Portugal: Ihr Rentenbeginn",
+      "pageDescription": "Geben Sie Ihr Geburtsdatum ein und sehen Sie, wann Sie das Regelalter für die Altersrente erreichen – per Portaria festgelegt oder geschätzt.",
+      "subtitle": "Geben Sie Ihr Geburtsdatum ein und sehen Sie den Tag, an dem Sie das Regelalter für die Altersrente erreichen.",
+      "nextStepHeadline": "Planen Sie die Jahre bis dahin",
+      "nextStepDescription": "WonderMoney bündelt Ihre Konten, Investitionen und Ihr Vermögen an einem Ort, damit Sie sehen, wie weit Sie von dem Einkommen entfernt sind, das Sie nach dem Berufsleben brauchen.",
+      "nextStepCta": "Ruhestand planen",
+      "fields": {
+        "birth": "Geburtsdatum"
+      },
+      "status": {
+        "portaria": "Per Portaria festgelegt",
+        "estimate": "Schätzung"
+      },
+      "result": {
+        "date": "Regulärer Rentenbeginn",
+        "age": "Regelalter {{year}}",
+        "remaining": "Verbleibende Zeit",
+        "reached": "Bereits erreicht",
+        "rule": "Quelle",
+        "ruleProjection": "Formel mit dem INE-Wert von {{value}} Jahren ({{period}})",
+        "ruleHeld": "Projektion für {{year}}, beibehalten",
+        "confirmBy": "Die Portaria für {{year}} erscheint im Dezember {{published}}.",
+        "pensionLink": "Altersrente schätzen"
+      },
+      "errors": {
+        "required": "Geben Sie Ihr Geburtsdatum ein.",
+        "invalid": "Geben Sie ein gültiges Datum ein.",
+        "tooEarly": "Dieser Rechner deckt Geburtsdaten ab dem {{date}} ab. Wer früher geboren ist, hat das Regelalter vor 2014 erreicht.",
+        "future": "Geben Sie ein Geburtsdatum ein, das nicht in der Zukunft liegt.",
+        "summary": "Geben Sie Ihr Geburtsdatum ein, um das Datum zu sehen."
+      },
+      "guide": {
+        "exampleTitle": "Beispiel",
+        "example": "Geburt am {{birth}}. {{previousYear}} beträgt das Regelalter {{previousAge}}; diese Person erreicht es erst am {{previousDate}}, das Alter von {{previousYear}} gilt also nie. {{year}} sind es {{age}} ({{act}}), erreicht am {{date}}.",
+        "exampleEstimate": "Bei Geburt am {{estimateBirth}} fällt das Datum ins Jahr {{estimateYear}}, für das noch keine Portaria ein Alter festgelegt hat. Der Rechner behält das für {{projectedYear}} projizierte Alter von {{estimateAge}} bei und zeigt den {{estimateDate}} als Schätzung.",
+        "figureBirth": "Geburtsdatum",
+        "methodTitle": "So wird das Datum berechnet",
+        "formulasLabel": "Formel",
+        "formula": {
+          "normalAge": "Regelalter im Jahr n",
+          "age2014": "Alter 2014 (66 Jahre)",
+          "months": "hinzukommende Monate",
+          "lifeExpectancy": "Lebenserwartung mit 65 im Jahr n − 2"
+        },
+        "ageTerm": "Regelalter",
+        "ageBody": "Das Alter, ab dem das allgemeine System der portugiesischen Sozialversicherung die Altersrente ohne Abschlag zahlt. Es lag 2014 und 2015 bei 66 Jahren und folgt seither der Lebenserwartung mit 65 (Decreto-Lei n.º 187/2007, Art. 20.º): Für jedes seit 2012 ({{base}} Jahre) gewonnene Jahr Lebenserwartung kommen 8 Monate hinzu, zwei Drittel des Zugewinns, auf den nächsten Monat gerundet.",
+        "yearTerm": "Das maßgebliche Jahr",
+        "yearBody": "Es gilt das Regelalter des Jahres, in dem die Rente beginnt (Art. 21.º). Das Datum ist daher der erste Tag, an dem Sie mindestens das Alter dieses Jahres haben. Weil das Alter 2023 gesunken ist, hatte jemand mit Geburtsdatum {{januaryBirth}} die {{januaryAge}} von 2023 schon am {{januaryDate}}.",
+        "birthdayTerm": "Geburtstage am Monatsende",
+        "birthdayBody": "Hat der Monat, in dem Sie das Alter erreichen, keinen entsprechenden Tag – etwa den 29. Februar außerhalb eines Schaltjahres oder den 31. in einem Monat mit 30 Tagen –, ist das Datum der letzte Tag dieses Monats (portugiesisches Código Civil, Art. 279.º).",
+        "estimateTerm": "Schätzung",
+        "estimateBody": "Jedes Alter wird zwei Jahre im Voraus per Portaria festgelegt, sobald das INE die vorläufige Lebenserwartung mit 65 veröffentlicht. Das letzte veröffentlichte Alter gilt für {{lastYear}}. Für {{projectedYear}} wendet der Rechner die Formel auf den vorläufigen INE-Wert von {{value}} Jahren für {{period}} an; das ergibt {{projectedAge}}. Spätere Jahre behalten dieses Alter bei; tatsächlich folgt es der Lebenserwartung, ein Datum in diesen Jahren ist daher nur ein Richtwert.",
+        "updateTerm": "Jährliche Aktualisierung",
+        "updateBody": "Jeden Dezember veröffentlicht die Regierung die Portaria mit dem Alter für das übernächste Jahr. Sobald sie erscheint, ersetzt ihr Alter hier die Schätzung, und der nächste INE-Wert schiebt die Schätzung um ein Jahr weiter. Die Portaria für {{projectedYear}} erscheint im Dezember {{publishYear}}.",
+        "scopeTerm": "Nicht berücksichtigt",
+        "scopeBody": "Das persönliche Rentenalter, das für jedes Beitragsjahr über 40 hinaus um 4 Monate sinkt, aber nie unter 60; der vorgezogene Ruhestand und seine Abschläge; Beamte in der CGA und Sondersysteme. Das Datum ist der Tag, an dem Sie das Regelalter erreichen, keine Entscheidung der Segurança Social, die außerdem 15 Beitragsjahre verlangt.",
+        "tableTitle": "Regelalter nach Jahr",
+        "tableYear": "Jahr",
+        "tableAge": "Regelalter",
+        "tableSource": "Festgelegt durch",
+        "tableEstimate": "Schätzung (INE, {{period}})",
+        "sourcesTitle": "Quellen",
+        "sourceLaw": "Decreto-Lei n.º 187/2007, konsolidierte Fassung: Artikel 20.º und 21.º (Diário da República)",
+        "sourceAmendment": "Decreto-Lei n.º 167-E/2013: die Formel zur Lebenserwartung (Diário da República)",
+        "sourceIne": "INE: vorläufige Lebenserwartung mit 65, {{period}}",
+        "sourceCivilCode": "Portugiesisches Código Civil, Artikel 279.º (Diário da República)",
+        "reviewed": "Alter, Werte und Links am {{reviewed}} im Diário da República und auf der Website des INE geprüft. Jede Portaria ist in der Tabelle oben verlinkt."
       }
     },
     "sp500History": {
@@ -6166,7 +6460,8 @@
         "yearly": "Hochgerechnet auf zwölf Monate",
         "per100": "Kosten pro 100 km",
         "nothing": "Ohne gefahrene Strecke fallen keine Tankkosten an.",
-        "budget": "{{amount}} im Monat ist der Spritposten Ihres Verkehrsbudgets. Stellen Sie die übrigen Autokosten daneben, um das ganze Bild zu sehen."
+        "budget": "{{amount}} im Monat ist der Spritposten Ihres Verkehrsbudgets. Stellen Sie die übrigen Autokosten daneben, um das ganze Bild zu sehen.",
+        "tripCostLink": "Kraftstoff und Maut einer Fahrt pro Person aufteilen"
       },
       "notes": {
         "assumptions": "Schätzung: Strecke mal Verbrauch mal Literpreis. Sie nimmt auf jeder Fahrt denselben Verbrauch und den ganzen Monat denselben Preis an. Keine Beratung."
@@ -6327,6 +6622,246 @@
           "attribution": "Quellenangaben ein- oder ausblenden",
           "popupClose": "Schließen"
         }
+      }
+    },
+    "tripCost": {
+      "title": "Fahrtkostenrechner für Autofahrten",
+      "shortName": "Fahrtkosten",
+      "description": "Teilen Sie Kraftstoff oder Strom und die Maut einer Autofahrt unter den Mitfahrenden auf.",
+      "pageTitle": "Fahrtkosten mit dem Auto: Kraftstoff, Maut, pro Person",
+      "pageDescription": "Was eine Autofahrt in Portugal jede Person kostet: Kraftstoff zum DGEG-Durchschnittspreis oder Strom zum ERSE-Preis, plus Maut, einfach oder hin und zurück.",
+      "subtitle": "Geben Sie Strecke, Auto und Maut ein, um zu sehen, was die Fahrt jede Person im Auto kostet.",
+      "nextStepHeadline": "Nehmen Sie Ihre Fahrten ins Budget",
+      "nextStepDescription": "Fahrten summieren sich. Erfassen Sie Kraftstoff und Maut mit Ihren anderen Mobilitätskosten in einem WonderMoney-Budget und sehen Sie, was jeden Monat übrig bleibt.",
+      "nextStepCta": "Mobilitätskosten budgetieren",
+      "energies": {
+        "diesel": "Diesel",
+        "gasoline95": "Benzin 95",
+        "lpg": "Autogas",
+        "electric": "Elektro"
+      },
+      "fields": {
+        "energy": "Antrieb",
+        "direction": "Fahrt",
+        "oneWay": "Einfach",
+        "return": "Hin und zurück",
+        "distance": "Strecke einfach",
+        "consumption": "Verbrauch",
+        "consumptionPresets": "Vorgeschlagene Verbrauchswerte",
+        "priceLitre": "Preis pro Liter",
+        "priceKwh": "Preis pro kWh",
+        "resetPrice": {
+          "dgeg": "DGEG-Durchschnitt verwenden ({{price}})",
+          "erse": "Regulierten ERSE-Preis verwenden ({{price}})"
+        },
+        "tolls": "Maut für die ganze Fahrt",
+        "travellers": "Personen, Fahrer eingeschlossen",
+        "travellersPresets": "Anzahl der Personen"
+      },
+      "tollCalculators": {
+        "viaVerde": "Mautrechner von Via Verde",
+        "ip": "Mautrechner von IP"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "negative": "Das darf nicht negativ sein.",
+        "tooLarge": "Geben Sie {{max}} oder weniger ein.",
+        "zero": "Geben Sie einen Wert über null ein.",
+        "notWhole": "Geben Sie eine ganze Zahl an Personen ein.",
+        "summary": "Prüfen Sie die markierten Felder, um die Kosten zu sehen."
+      },
+      "result": {
+        "perPerson": "Kosten pro Person",
+        "split": "Aufteilung",
+        "total": "Kosten der Fahrt",
+        "fuelCost": "Kraftstoff",
+        "electricityCost": "Strom",
+        "tolls": "Maut",
+        "distance": "Gefahrene Strecke",
+        "fuelUsed": "Kraftstoffverbrauch",
+        "electricityUsed": "Stromverbrauch",
+        "fuelPricesLink": "Aktuelle Kraftstoffpreise und die günstigsten Tankstellen ansehen"
+      },
+      "notes": {
+        "price": {
+          "dgeg": "Preis: landesweiter DGEG-Durchschnitt vom {{date}}.",
+          "erse": "Preis: regulierter ERSE-Tarif seit dem {{date}}, mit IEC und Mehrwertsteuer."
+        },
+        "ownPrice": "Preis: Ihr eingegebener Wert."
+      },
+      "guide": {
+        "exampleTitle": "Beispiel",
+        "example": "{{travellers}} Personen fahren {{distance}} hin und ebenso viel zurück, in einem Dieselauto mit {{consumption}}, zum DGEG-Durchschnitt von {{price}} vom {{asOf}}. Die Maut für die ganze Fahrt, in beide Richtungen, beträgt {{tolls}}.",
+        "exampleSplit": "{{total}} lässt sich nicht in gleiche Cent-Beträge für {{travellers}} Personen teilen, daher sind die Anteile {{split}}, die zusammen genau {{total}} ergeben.",
+        "exampleEven": "{{total}} lässt sich gleich aufteilen: Jede der {{travellers}} Personen zahlt {{perPerson}}.",
+        "exampleOneWay": "Mit Einfach halbiert sich der Kraftstoff auf {{oneWayFuel}}, die Maut bleibt aber bei {{tolls}}: Der Rechner übernimmt die Maut so, wie Sie sie eingeben, für die ganze Fahrt. Geben Sie also nur die Maut der Richtung ein, die Sie fahren.",
+        "methodTitle": "So werden die Kosten berechnet",
+        "formulasLabel": "Formeln",
+        "formula": {
+          "used": "verbrauchter Kraftstoff oder Strom",
+          "distance": "gefahrene Strecke",
+          "consumption": "Verbrauch",
+          "cost": "Kosten für Kraftstoff oder Strom",
+          "price": "Preis",
+          "total": "Kosten der Fahrt",
+          "tolls": "Maut",
+          "perPerson": "Kosten pro Person",
+          "travellers": "Personen"
+        },
+        "distanceTerm": "Gefahrene Strecke",
+        "distanceBody": "Die einfache Strecke, die Sie eingeben, bei Hin und zurück doppelt. Nehmen Sie sie aus einem Routenplaner; die Kraftstoffkosten folgen ihr im gleichen Verhältnis.",
+        "fuelPriceTerm": "Kraftstoffpreis",
+        "fuelPriceBody": "Der Preis beginnt beim landesweiten DGEG-Durchschnitt für den Kraftstoff, {{price}} für Diesel am {{asOf}}: der Tagesdurchschnitt für das portugiesische Festland, gewichtet nach verkauften Mengen und einschließlich der Rabatte der Tankstellen. Ändern Sie ihn auf das, was Sie an der Zapfsäule zahlen. Die vorgeschlagenen Verbrauchswerte sind runde Zahlen zum Start, keine Daten eines Modells; der Bordcomputer Ihres Autos liefert einen genaueren Wert.",
+        "electricPriceTerm": "Strompreis",
+        "electricPriceBody": "Bei einem Elektroauto wechseln die Einheiten zu kWh, und der Preis beginnt beim Energiepreis des regulierten ERSE-Einheitstarifs seit dem {{erseFrom}}, {{energy}}, plus der Stromverbrauchsteuer (IEC) von {{iec}}, mit {{vat}} Mehrwertsteuer: {{electricPrice}}. Das entspricht dem Laden zu Hause in diesem Tarif, wo die kWh des Autos {{vat}} zahlen, sobald die ersten {{reducedKwh}} kWh pro {{reducedDays}} Tage des Haushalts den ermäßigten Satz von {{reducedVat}} hatten. Ein Tarif des freien Markts, ein indexierter Tarif oder eine öffentliche Ladesäule kostet etwas anderes: Geben Sie Ihren Preis ein.",
+        "tollsTerm": "Maut",
+        "tollsBody": "Geben Sie die Maut der ganzen Fahrt ein, in beide Richtungen, wenn Sie zurückfahren. Hin und zurück verdoppelt sie nie, da die Rückfahrt über eine andere Straße führen kann oder über eine ohne Maut. Die Mautrechner von Via Verde und Infraestruturas de Portugal nennen den Betrag für eine Strecke und eine Fahrzeugklasse; die meisten Autos sind Klasse 1.",
+        "splitTerm": "Kosten pro Person",
+        "splitBody": "Die Kosten der Fahrt geteilt durch die Personen, Fahrer eingeschlossen, auf den Cent gerundet. Jeder Anteil ist in ganzen Cent: Alle zahlen die Kosten geteilt durch die Personen, auf den Cent abgerundet, und die übrigen Cent gehen einzeln an die ersten Personen. So ergeben die Anteile genau die Gesamtkosten und unterscheiden sich um höchstens einen Cent.",
+        "scopeTerm": "Nicht enthalten",
+        "scopeBody": "Verschleiß und Wartung, Parken, Fähren, Gebühren für einen Ladevorgang oder eine Ladekarte und Maut, die Sie nicht eingeben: Der Rechner ermittelt keine Maut für eine Strecke. Der Preis bleibt während der ganzen Fahrt gleich.",
+        "sourcesTitle": "Quellen",
+        "sourceDgeg": "DGEG: täglicher Durchschnittspreis der Kraftstoffe (portugiesisches Festland)",
+        "sourceErse": "ERSE, Diretiva n.º 4/2026: regulierte Strompreise seit dem {{erseFrom}}",
+        "sourceErseCharges": "ERSE: Handbuch des Preissimulators, mit der IEC und den übrigen Posten der Rechnung",
+        "sourceErseVat": "ERSE: Anwendung der Mehrwertsteuer auf die Stromrechnung",
+        "sourceTolls": {
+          "viaVerde": "Via Verde: Mautrechner",
+          "ip": "Infraestruturas de Portugal: Mautrechner"
+        },
+        "reviewed": "Kraftstoffpreise: DGEG-Wert vom {{asOf}}. Strompreise gültig seit dem {{erseFrom}}, geprüft am {{erseChecked}}. Links zu den Mautrechnern geprüft am {{tollsChecked}}."
+      }
+    },
+    "applianceCost": {
+      "title": "Stromkostenrechner für Haushaltsgeräte",
+      "shortName": "Stromkosten von Geräten",
+      "description": "Was ein Gerät im Monat an Strom kostet, nach seiner Leistung oder seinem EU-Energielabel.",
+      "pageTitle": "Stromkosten von Haushaltsgeräten: € und kWh pro Monat",
+      "pageDescription": "Was ein Heizlüfter, Kühlschrank, eine Waschmaschine oder ein Fernseher in Portugal im Monat kostet, nach Watt oder EU-Energielabel, zum ERSE-Preis pro kWh.",
+      "subtitle": "Geben Sie Leistung und Stunden oder den Wert des Energielabels ein und sehen Sie, was das Gerät im Monat kostet.",
+      "nextStepHeadline": "Sehen Sie, wohin Ihr Stromgeld geht",
+      "nextStepDescription": "Verfolgen Sie die Stromrechnung in einem WonderMoney-Budget mit Ihren anderen Haushaltskosten und sehen Sie, was jeden Monat übrig bleibt.",
+      "nextStepCta": "Haushaltsrechnungen budgetieren",
+      "modes": {
+        "power": "Leistung (W)",
+        "label": "Energielabel"
+      },
+      "fields": {
+        "mode": "Berechnen nach",
+        "powerPresets": "Beispiele",
+        "labelCategories": "Gerät",
+        "watts": "Leistung",
+        "hoursPerDay": "Stunden pro Tag",
+        "daysPerWeek": "Tage pro Woche",
+        "figure": "Verbrauch auf dem Label",
+        "cyclesPerWeek": "Zyklen pro Woche",
+        "price": "Preis pro kWh",
+        "resetPrice": "Regulierten ERSE-Preis verwenden ({{price}})"
+      },
+      "units": {
+        "perYear": "kWh/Jahr",
+        "per100Cycles": "kWh/100 Zyklen",
+        "per1000Hours": "kWh/1000 h"
+      },
+      "powerPresets": {
+        "kettle": "Wasserkocher",
+        "oven": "Backofen",
+        "heater": "Heizlüfter",
+        "airConditioner": "Klimagerät",
+        "computer": "Computer"
+      },
+      "labelCategories": {
+        "fridge": "Kühlschrank",
+        "washingMachine": "Waschmaschine",
+        "dishwasher": "Geschirrspüler",
+        "tumbleDryer": "Wäschetrockner",
+        "tv": "Fernseher"
+      },
+      "errors": {
+        "required": "Geben Sie eine gültige Zahl ein.",
+        "negative": "Das darf nicht negativ sein.",
+        "tooLarge": "Geben Sie {{max}} oder weniger ein.",
+        "zero": "Geben Sie einen Wert über null ein.",
+        "summary": "Prüfen Sie die markierten Felder, um die Kosten zu sehen."
+      },
+      "result": {
+        "month": "Pro Monat",
+        "perUse": {
+          "session": "Pro Nutzung, {{hours}}",
+          "cycle": "Pro Zyklus",
+          "day": "Pro Tag"
+        },
+        "year": "Pro Jahr",
+        "tariffLink": "Stromtarife vergleichen und weniger pro kWh zahlen"
+      },
+      "notes": {
+        "price": "Preis: regulierter ERSE-Einheitstarif seit dem {{date}}, mit IEC und {{vat}} Mehrwertsteuer.",
+        "ownPrice": "Preis: Ihr eingegebener Wert."
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiele",
+        "examplePower": "Ein Heizlüfter mit {{watts}}, der {{hours}} am Tag an {{days}} Tagen pro Woche läuft, verbraucht an jedem Betriebstag {{perUse}}, also {{perUseCost}}: {{yearKwh}} im Jahr, {{monthKwh}} im Monat. Zum regulierten ERSE-Preis von {{price}} sind das {{month}} im Monat und {{year}} im Jahr.",
+        "exampleLabel": "Eine Waschmaschine mit {{figure}} auf dem Label verbraucht {{perCycle}} pro Zyklus, also {{perCycleCost}}. Bei {{cycles}} Zyklen pro Woche sind das {{labelMonthKwh}} im Monat: {{labelMonth}} im Monat und {{labelYear}} im Jahr zum selben Preis.",
+        "flowMonthKwh": "kWh pro Monat",
+        "methodTitle": "So werden die Kosten berechnet",
+        "formulasLabel": "Formeln",
+        "formula": {
+          "yearPower": "kWh pro Jahr, nach Leistung",
+          "power": "Leistung in W",
+          "hoursPerDay": "Stunden pro Tag",
+          "daysPerWeek": "Tage pro Woche",
+          "yearCycles": "kWh pro Jahr, je 100 Zyklen",
+          "labelCycles": "Label in kWh/100 Zyklen",
+          "cyclesPerWeek": "Zyklen pro Woche",
+          "yearHours": "kWh pro Jahr, je 1000 h",
+          "labelHours": "Label in kWh/1000 h",
+          "monthCost": "Kosten pro Monat",
+          "yearKwh": "kWh pro Jahr",
+          "price": "Preis pro kWh"
+        },
+        "powerTerm": "Leistung",
+        "powerBody": "Die Watt auf dem Typenschild des Geräts oder in der Anleitung: das Höchste, was es aufnimmt. Ein Gerät mit Thermostat wie ein Backofen, ein Heizlüfter oder ein Klimagerät schaltet sich ein und aus, mit der vollen Leistung ist das Ergebnis also das Höchste, was es kosten kann. Die Leistungsbeispiele sind runde Werte zum Einstieg, keine Durchschnitte: Ersetzen Sie sie durch die Ihres Geräts.",
+        "labelTerm": "Energielabel",
+        "labelBody": "Jedes EU-Energielabel nennt den Verbrauch in seiner eigenen Einheit, gemessen in einer Normprüfung: ein Kühl- oder Gefriergerät in kWh pro Jahr, was schon jeden Tag zählt; eine Waschmaschine, ein Waschtrockner, ein Geschirrspüler oder ein Wäschetrockner in kWh je 100 Zyklen des Eco-Programms; ein Fernseher in kWh je 1000 Stunden SDR-Inhalt. Wählen Sie das Gerät und geben Sie den Wert vom Label ein, oder aus seinem EPREL-Eintrag hinter dem QR-Code des Labels. Das Label eines Waschtrockners hat zwei Werte: Nehmen Sie den für Waschen und Trocknen, wenn Sie trocknen, und den für Waschen, wenn Sie nur waschen. Der HDR-Wert eines Fernsehers liegt über dem SDR-Wert.",
+        "typicalTerm": "Typische Werte",
+        "typicalBody": "Jedes Gerät beginnt beim Durchschnitt der Europäischen Kommission für die {{labelsYear}} in der EU verkauften Geräte, aus ihrer Ökodesign-Wirkungsbilanz (Ecodesign Impact Accounting); die Tabelle unten nennt sie mit ihren Quellen. Das Label Ihres Geräts liegt näher. Ein Wäschetrockner mit Heizstab statt Wärmepumpe verbraucht deutlich mehr. Die Zyklen pro Woche und die Stunden pro Tag des Fernsehers sind runde Werte zum Einstieg.",
+        "priceTerm": "Preis pro kWh",
+        "priceBody": "Der Preis beginnt beim Energiepreis des regulierten ERSE-Einheitstarifs seit dem {{erseFrom}}, {{energy}}, plus der Stromverbrauchsteuer (IEC) von {{iec}}, mit {{vat}} Mehrwertsteuer: {{price}}. Den kWh-Preis Ihres Tarifs finden Sie auf der Rechnung: Geben Sie ihn mit Mehrwertsteuer ein. Ein Tarif des freien Markts oder ein indexierter Tarif kostet etwas anderes.",
+        "periodTerm": "Pro Nutzung, Monat und Jahr",
+        "periodBody": "Ein Jahr hat 365 Tage, also 365/7 Wochen, und ein Monat ist ein Zwölftel des Jahres. Eine Nutzung sind die Stunden eines Tages bei einem Gerät, das nach Leistung berechnet wird, ein Zyklus bei einer Waschmaschine, einem Geschirrspüler oder Trockner und ein Tag bei einem Kühlschrank oder Fernseher. Die Kosten werden auf den Cent gerundet, unter 10 Cent auf den Zehntelcent.",
+        "labelsTitle": "Was das Label angibt",
+        "labelsIntro": "Die Einheit jedes Labels und die Verordnung, die sie festlegt, mit dem Wert, bei dem jedes Gerät beginnt: dem EU-Durchschnitt für die {{labelsYear}} verkauften Geräte.",
+        "tableAppliance": "Gerät",
+        "tableUnit": "Einheit auf dem Label",
+        "tableRegulation": "Verordnung",
+        "tableTypical": "Typisch ({{labelsYear}})",
+        "tableUse": "Startnutzung",
+        "regulation": "Verordnung (EU) {{number}}",
+        "use": {
+          "cyclesPerWeek": "{{count}} Zyklen pro Woche",
+          "hoursPerDay": "{{count}} h pro Tag",
+          "always": "Ganzjährig"
+        },
+        "labelsDerived": "* Aus den Zahlen der Kommission berechnet: bei der Waschmaschine {{wmKwh}} kWh pro Jahr bei {{wmCycles}} Zyklen; beim Fernseher {{tvWatts}} W je dm² Bildschirm bei einem 16:9-Bildschirm mit {{tvInches}} Zoll, {{tvArea}} dm².",
+        "scopeTitle": "Was der Rechner nicht berücksichtigt",
+        "scope": {
+          "periodsTerm": "Tarifzeiten",
+          "periodsBody": "Zwei- und Dreizeittarife berechnen eine kWh je nach Tageszeit unterschiedlich; der Rechner nimmt einen Preis für jede kWh. Geben Sie Ihren Nachtpreis ein, um zu sehen, was ein Gerät nachts kostet.",
+          "standbyTerm": "Bereitschaft",
+          "standbyBody": "Was ein Gerät ausgeschaltet oder in Bereitschaft aufnimmt, bleibt außen vor, außer das Label zählt es schon: Der Wert eines Kühlschranks deckt den ganzen Tag ab.",
+          "powerChargeTerm": "Fester Leistungspreis",
+          "powerChargeBody": "Der Tagesbetrag für die vertragliche Leistung ändert sich durch ein Gerät nicht und bleibt daher außen vor. Der Stromtarifvergleich zählt ihn mit dem Rest der Rechnung.",
+          "vatTerm": "6 % Mehrwertsteuer",
+          "vatBody": "Bis 6,9 kVA zahlen die ersten {{reducedKwh}} kWh je {{reducedDays}} Tage {{reducedVat}} Mehrwertsteuer und der Rest {{vat}}. Der Rechner setzt {{vat}} für jede kWh an, weil die kWh eines Geräts meist über diese Stufe hinaus hinzukommen; in einem Haushalt mit wenig Verbrauch kosten die ersten kWh weniger."
+        },
+        "tariffLink": "Stromtarife für Ihren gesamten Verbrauch vergleichen",
+        "sourcesTitle": "Quellen",
+        "sourceErse": "ERSE, Diretiva n.º 4/2026: regulierte Strompreise seit dem {{erseFrom}}",
+        "sourceErseCharges": "ERSE: Handbuch des Preissimulators, mit der IEC",
+        "sourceErseVat": "ERSE: Mehrwertsteuer auf der Stromrechnung",
+        "sourceLabel": "{{appliance}}:",
+        "sourceCommission": "Europäische Kommission, Produktseite ({{report}})",
+        "reviewed": "Strompreise gültig seit dem {{erseFrom}}, geprüft am {{erseChecked}}. Label-Einheiten und typische Werte geprüft am {{labelsChecked}}."
       }
     },
     "bankAccountsShared": {
@@ -7382,7 +7917,7 @@
       },
       "nextStepHeadline": "Von der neuen Miete zum Budget des Monats",
       "nextStepDescription": "Übernehmen Sie die angepasste Miete in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allen Ausgaben übrig bleibt.",
-      "nextStepCta": "Das Haushaltsbudget öffnen"
+      "nextStepCta": "Haushaltsbudget planen"
     },
     "irsAnnual": {
       "title": "IRS-Jahresausgleich Portugal 2026",
@@ -7676,7 +8211,7 @@
       },
       "nextStepHeadline": "Von der Kita ins Monatsbudget",
       "nextStepDescription": "Übertragen Sie die Nettokosten in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allen Ausgaben bleibt.",
-      "nextStepCta": "Haushaltsbudget öffnen"
+      "nextStepCta": "Haushaltsbudget planen"
     },
     "parentalLeave": {
       "title": "Elternzeit-Rechner Portugal 2026 (licença parental)",
@@ -7993,7 +8528,7 @@
       },
       "nextStepHeadline": "Von der Unterstützung zum Monatsbudget",
       "nextStepDescription": "Übertragen Sie die Miete, die für Sie bleibt, in das Haushaltsbudget von WonderMoney und sehen Sie, was nach allem anderen übrig bleibt.",
-      "nextStepCta": "Haushaltsbudget öffnen"
+      "nextStepCta": "Haushaltsbudget planen"
     },
     "nextSteps": {
       "title": "Nächste Schritte",
@@ -8050,7 +8585,44 @@
         "debtPayoffGuide": "Leitfaden lesen: Ein strukturierter Plan zum Schuldenabbau",
         "electricityToBudget": "Aktualisierte Stromkosten in das Haushaltsbudget übernehmen",
         "electricityToIndex": "Mit den aktuellen Strompreisen in Portugal vergleichen",
-        "electricityToEmergencyFund": "Prüfen Sie, wie niedrigere Nebenkosten Ihr Notgroschen-Ziel verändern"
+        "electricityToEmergencyFund": "Prüfen Sie, wie niedrigere Nebenkosten Ihr Notgroschen-Ziel verändern",
+        "vatExemptionToIrs": "Die jährliche IRS auf Ihr Einkommen als Selbstständige schätzen",
+        "vatExemptionToBudget": "Mehrwertsteuer und Steuern im Haushaltsbudget zurücklegen",
+        "vatExemptionToRecibosVerdes": "Beiträge für Recibos Verdes und eine monatliche Rücklage schätzen"
+      }
+    },
+    "printSummary": {
+      "generatedOn": "Erstellt am {{date}}",
+      "reviewedOn": "Daten geprüft am {{dates}}",
+      "reviewedItem": "{{date}} ({{label}})",
+      "pageUrl": "Rechner: {{url}}",
+      "assumptionsTitle": "Ihre Annahmen",
+      "resultTitle": "Ergebnis",
+      "sourcesTitle": "Quellen",
+      "disclaimer": "Eine Schätzung zu Lernzwecken, in Ihrem Browser aus den Zahlen oben berechnet. Sie ist keine Steuer-, Rechts- oder Finanzberatung: Prüfen Sie die Regeln in den amtlichen Quellen, bevor Sie entscheiden.",
+      "yes": "Ja",
+      "no": "Nein",
+      "irsAnnual": {
+        "irsJovem": "IRS Jovem",
+        "irsJovemValue": "Einkommensjahr {{year}}, Alter {{age}}",
+        "reviewedRules": "IRS-Regeln",
+        "reviewedJovem": "IRS Jovem"
+      },
+      "purchaseTaxes": {
+        "reviewedTaxes": "Steuern",
+        "reviewedCharges": "Registrierung und Bankgebühren"
+      },
+      "mortgage": {
+        "scheduleTitle": "Jahr für Jahr"
+      },
+      "netSalary": {
+        "irsJovem": "IRS Jovem",
+        "irsJovemValue": "Einkommensjahr {{year}}, Alter {{age}}",
+        "reviewedTables": "Quellensteuertabellen",
+        "reviewedJovem": "IRS Jovem"
+      },
+      "savingsCertificates": {
+        "reviewedRate": "Basiszins der Série F für {{month}}"
       }
     },
     "irsJovem": {
@@ -8175,6 +8747,349 @@
       },
       "description": "Schätzen Sie die IRS 2026 auf Verkäufe gegen Euro mit Gebühren und der 365-Tage-Ausnahme.",
       "shortName": "Kryptogewinnsteuer"
+    },
+    "vatExemption": {
+      "title": "Mehrwertsteuerbefreiung für Selbstständige prüfen",
+      "shortName": "MwSt.-Befreiung (Art. 53)",
+      "description": "Prüfen Sie, ob Sie die Mehrwertsteuerbefreiung nach Artikel 53 in Portugal nutzen können und ab wann Ihr Umsatz Mehrwertsteuer verlangt.",
+      "subtitle": "Geben Sie den Umsatz in Portugal im Vorjahr und im laufenden Jahr ein. Sie sehen, ob Sie ohne Mehrwertsteuer abrechnen, wie viel Spielraum bleibt und welche Fristen gelten.",
+      "pageTitle": "Mehrwertsteuerbefreiung Portugal (Artikel 53) prüfen 2026",
+      "pageDescription": "Mehrwertsteuerbefreiung nach Artikel 53 in Portugal prüfen: 15.000 € im Vorjahr, 18.750 € im laufenden Jahr, Ausfuhren und Fristen.",
+      "nextStepHeadline": "Mehrwertsteuer und Steuern im Budget einplanen",
+      "nextStepDescription": "Nutzen Sie das Ergebnis, um in WonderMoney eine Steuerrücklage neben Ihren übrigen Haushaltsausgaben zu planen.",
+      "nextStepCta": "Budget in der App planen",
+      "fields": {
+        "status": "Ihre Situation heute",
+        "year": "Zu prüfendes Jahr",
+        "previousTurnover": "Umsatz {{previous}}",
+        "currentTurnover": {
+          "exempt": "Umsatz {{year}}, abgerechnet oder erwartet",
+          "normal": "Erwarteter Umsatz {{year}}",
+          "starting": "Erwarteter Umsatz vom Beginn bis 31. Dezember {{year}}"
+        }
+      },
+      "statuses": {
+        "exempt": "Befreit (Art. 53)",
+        "normal": "Mit MwSt.",
+        "starting": "Ich starte"
+      },
+      "circumstances": {
+        "title": "Ihre Umstände",
+        "domiciledInPortugal": "Mein Wohnsitz oder Sitz ist in Portugal",
+        "exports": "Ich führe Waren aus oder übe damit verbundene Tätigkeiten aus",
+        "optedWithinFiveYears": "Ich habe mich vor weniger als {{optionYears}} Jahren für die Mehrwertsteuer entschieden",
+        "restartedWithin12Months": "Ich habe in den letzten {{months}} Monaten eine Tätigkeit mit Mehrwertsteuer beendet",
+        "ceasedLastYearOverThreshold": "Ich habe {{previous}} eine Tätigkeit beendet, nachdem ich in dem Jahr über {{threshold}} abgerechnet hatte"
+      },
+      "errors": {
+        "amount": "Geben Sie einen Betrag ab 0 € ein.",
+        "year": "Wählen Sie ein Jahr, das die Prüfung abdeckt.",
+        "summary": "Korrigieren Sie die markierten Felder, um das Ergebnis zu sehen."
+      },
+      "verdicts": {
+        "exempt": {
+          "title": "{{year}} befreit",
+          "body": "Ihr Umsatz bleibt innerhalb von {{threshold}}: Sie rechnen dieses Jahr ohne Mehrwertsteuer ab und, auf diesem Niveau, auch im nächsten."
+        },
+        "exemptUntilYearEnd": {
+          "title": "{{year}} befreit, ab {{next}} Mehrwertsteuer",
+          "body": "{{year}} liegt über {{threshold}}, aber nicht über {{ceiling}}: Sie bleiben bis 31. Dezember befreit und berechnen ab 1. Januar {{next}} Mehrwertsteuer."
+        },
+        "lostDuringYear": {
+          "title": "Die Befreiung endet {{year}}",
+          "body": "Die Rechnung, mit der die Jahressumme {{ceiling}} übersteigt, enthält bereits Mehrwertsteuer, ebenso jede weitere."
+        },
+        "lostFromJanuary": {
+          "title": "{{year}} nicht befreit",
+          "body": "{{previous}} lag über {{threshold}}, daher ist die Mehrwertsteuer seit 1. Januar {{year}} auf Ihre Umsätze fällig."
+        },
+        "exportExcluded": {
+          "title": "Ausfuhren beenden die Befreiung",
+          "body": "Ausfuhren und damit verbundene Tätigkeiten schließen Sie ab dem Tag, an dem Sie sie ausführen, von der Regelung aus."
+        },
+        "canSwitch": {
+          "title": "Befreiung ab {{next}} möglich",
+          "body": "Liegt {{year}} bei höchstens {{threshold}}, können Sie mit einer Änderungserklärung im Januar {{next}} zur Befreiung zurückkehren."
+        },
+        "staysNormal": {
+          "title": "Sie berechnen weiter Mehrwertsteuer",
+          "body": "Die Befreiung verlangt ein Jahr bis {{threshold}} und keine Ausfuhren, daher bleiben Sie in der Regelbesteuerung."
+        },
+        "optionLocked": {
+          "title": "Vorerst weiter mit Mehrwertsteuer",
+          "body": "Nach der Wahl der Regelbesteuerung bleiben Sie mindestens {{optionYears}} Jahre darin und können dann in einem Januar zurückkehren."
+        },
+        "startExempt": {
+          "title": "Von Beginn an befreit",
+          "body": "Eine Schätzung bis {{threshold}} für den Rest von {{year}} erlaubt den Start ohne Mehrwertsteuer. Die Schätzung wird nicht mehr auf ein volles Jahr hochgerechnet."
+        },
+        "startNormal": {
+          "title": "Von Beginn an mit Mehrwertsteuer",
+          "body": "Mit einer Schätzung über {{threshold}} oder mit Ausfuhren starten Sie in der Regelbesteuerung."
+        },
+        "restartBlocked": {
+          "title": "Mit Mehrwertsteuer nach der Wiederaufnahme",
+          "body": "Wer kurz nach der Beendigung einer Tätigkeit wieder beginnt, bleibt vorerst in der Regelbesteuerung. Nach einem Jahr, das die Bedingungen erfüllt, ist der Wechsel im Januar möglich."
+        },
+        "outOfScope": {
+          "title": "Außerhalb dieser Prüfung",
+          "body": "Die nationale Befreiung gilt nur bei Wohnsitz oder Sitz in Portugal. Unternehmen aus anderen EU-Ländern nutzen die grenzüberschreitende Regelung, die diese Prüfung nicht abdeckt."
+        }
+      },
+      "result": {
+        "thisYear": "{{year}}",
+        "nextYear": "{{next}}",
+        "thisYearValues": {
+          "exempt": "Ohne MwSt. (befreit)",
+          "normal": "Mit MwSt.",
+          "partial": "Befreit, dann MwSt.",
+          "unknown": "Nicht geprüft"
+        },
+        "nextYearValues": {
+          "exempt": "Ohne MwSt. (befreit)",
+          "normal": "Mit MwSt.",
+          "canSwitch": "Befreit bei Erklärung im Januar",
+          "unknown": "Nicht geprüft"
+        },
+        "headroomThreshold": "Spielraum bis {{threshold}}",
+        "headroomCeiling": "Spielraum bis {{ceiling}}",
+        "stepsTitle": "Wichtige Termine",
+        "conditionsTitle": "Bedingungen",
+        "scope": "Schätzung nach den Artikeln 53 bis 58 des CIVA für den Umsatz in Portugal ohne Mehrwertsteuer, in der Fassung, die am im Leitfaden genannten Datum gilt. Sie ersetzt weder die Einstufung durch die AT noch die Beratung durch eine Steuerberatung."
+      },
+      "steps": {
+        "reviewYearEnd": "Summieren Sie {{year}}: über {{threshold}} heißt Mehrwertsteuer ab 1. Januar {{next}}; über {{ceiling}} im Jahresverlauf heißt Mehrwertsteuer ab dieser Rechnung.",
+        "chargeFromJanuary": "Ab jetzt Mehrwertsteuer auf Rechnungen ausweisen.",
+        "declareByDeadline": "Letzter Tag für die Änderungserklärung ({{days}} Arbeitstage nach dem 31. Dezember).",
+        "chargeSinceJanuary": "Ab diesem Datum ist Mehrwertsteuer auf Ihre Umsätze fällig.",
+        "declareSinceJanuary": "Frist der Änderungserklärung ({{days}} Arbeitstage nach dem 31. Dezember {{previous}}). Ist sie verstrichen, reichen Sie sie jetzt ein.",
+        "chargeFromInvoice": "Die Rechnung, mit der {{year}} {{ceiling}} übersteigt, enthält bereits Mehrwertsteuer.",
+        "declareAfterInvoice": "Reichen Sie die Änderungserklärung binnen {{days}} Arbeitstagen nach dieser Rechnung ein.",
+        "chargeFromExport": "Ab der ersten Ausfuhr berechnen Sie Mehrwertsteuer auf steuerpflichtige Rechnungen. Die Ausfuhr selbst bleibt ohne Mehrwertsteuer.",
+        "declareAfterExport": "Reichen Sie die Änderungserklärung binnen {{days}} Arbeitstagen nach der Ausfuhr ein.",
+        "switchWindowOpens": "Das Januarfenster öffnet: Reichen Sie die Änderungserklärung ein, um ab 1. Januar {{next}} befreit zu sein.",
+        "switchWindowCloses": "Letzter Tag des Fensters. Außerhalb des Januars ist der Wechsel nicht möglich.",
+        "optionEnds": "Nach {{optionYears}} Jahren in der Regelbesteuerung reichen Sie die Erklärung in einem folgenden Januar ein. Hat sich Ihre Tätigkeit wesentlich geändert, können Sie es früher beim Finanzamt beantragen.",
+        "chargeFromStart": "Berechnen Sie ab Ihrem Startdatum Mehrwertsteuer auf Rechnungen."
+      },
+      "conditions": {
+        "domicile": {
+          "met": "Wohnsitz oder Sitz in Portugal",
+          "unmet": "Kein Wohnsitz oder Sitz in Portugal"
+        },
+        "exports": {
+          "met": "Keine Ausfuhren oder damit verbundene Tätigkeiten",
+          "unmet": "Ausfuhren oder damit verbundene Tätigkeiten"
+        },
+        "previousYear": {
+          "met": "{{previous}} bis {{threshold}}",
+          "unmet": "{{previous}} über {{threshold}}"
+        },
+        "currentYear": {
+          "met": "{{year}} bis {{threshold}}",
+          "warning": "{{year}} über {{threshold}}, bis {{ceiling}}",
+          "unmet": "{{year}} über {{ceiling}}"
+        },
+        "switchYear": {
+          "met": "{{year}} bis {{threshold}}",
+          "unmet": "{{year}} über {{threshold}}"
+        },
+        "estimate": {
+          "met": "Schätzung bis {{threshold}}",
+          "unmet": "Schätzung über {{threshold}}"
+        },
+        "option": {
+          "met": "Nicht an die {{optionYears}}-Jahres-Option gebunden",
+          "unmet": "Weniger als {{optionYears}} Jahre nach der Wahl der Mehrwertsteuer"
+        },
+        "restart": {
+          "met": "Kein Hindernis durch Wiederaufnahme",
+          "unmet": "Ein Hindernis durch Wiederaufnahme gilt"
+        }
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Eine selbstständige Designerin in der Befreiung hat {{previous}} {{previousTurnover}} abgerechnet und erwartet {{year}} {{currentTurnover}}. {{previous}} blieb unter {{threshold}}, also beginnt {{year}} befreit. {{year}} übersteigt {{threshold}}, bleibt aber {{headroom}} unter {{ceiling}}, daher gehen alle Rechnungen von {{year}} ohne Mehrwertsteuer hinaus. Ab 1. Januar {{next}} enthalten die Rechnungen Mehrwertsteuer, und die Änderungserklärung ist bis {{deadline}} fällig.",
+        "figureHeadroom": "Spielraum bis {{ceiling}}",
+        "figureDeadline": "Frist der Änderungserklärung",
+        "rulesTitle": "Grenzen und Prüftermine",
+        "rulesRule": "Regel",
+        "rulesFigure": "Wert",
+        "rulesWhen": "Was passiert und wann prüfen",
+        "rules": {
+          "threshold": {
+            "rule": "Umsatz des Vorjahres (Art. 53 Abs. 1 und 58 Abs. 2 a)",
+            "figure": "{{threshold}}",
+            "when": "Bis zu diesem Betrag in diesem Jahr befreit. Darüber Mehrwertsteuer ab 1. Januar des Folgejahres, Erklärung binnen {{days}} Arbeitstagen nach dem 31. Dezember."
+          },
+          "ceiling": {
+            "rule": "Laufende Summe des Jahres (Art. 58 Abs. 2 b)",
+            "figure": "{{ceiling}}",
+            "when": "{{threshold}} plus {{tolerance}}. Vor jeder Rechnung prüfen: Die Rechnung, die die Grenze überschreitet, enthält bereits Mehrwertsteuer, Erklärung binnen {{days}} Arbeitstagen."
+          },
+          "switch": {
+            "rule": "Rückkehr aus der Regelbesteuerung (Art. 54)",
+            "figure": "Januar",
+            "when": "Nach einem Jahr bis {{threshold}} die Änderungserklärung im Januar einreichen. Sie wirkt ab 1. Januar."
+          },
+          "option": {
+            "rule": "Nach der Wahl der Mehrwertsteuer (Art. 55)",
+            "figure": "{{optionYears}} Jahre",
+            "when": "Mindestdauer in der Regelbesteuerung vor der Rückkehr in einem Januar."
+          },
+          "restart": {
+            "rule": "Wiederaufnahme nach Beendigung (Art. 56)",
+            "figure": "{{months}} Monate",
+            "when": "Wer binnen {{months}} Monaten nach einer Beendigung mit Mehrwertsteuer oder im Jahr nach einer Beendigung in einem Jahr über {{threshold}} wieder beginnt, startet in der Regelbesteuerung."
+          }
+        },
+        "deadlinesIntro": "Nach einem Jahr über {{threshold}} ist die Änderungserklärung {{days}} Arbeitstage nach dem 31. Dezember fällig:",
+        "deadlineRow": "nach {{year}}: bis {{date}}",
+        "methodTitle": "So funktioniert die Prüfung",
+        "terms": {
+          "turnover": "Was als Umsatz zählt",
+          "turnoverText": "Lieferungen und Leistungen in Portugal ohne Mehrwertsteuer, die außerhalb der Befreiung besteuert würden, sowie die in Artikel 52-B genannten befreiten Umsätze, etwa nicht nebensächliche Finanz- und Immobilienumsätze. Der Verkauf Ihrer eigenen Arbeitsmittel zählt nicht.",
+          "excluded": "Nach Artikel 9 befreite Tätigkeit",
+          "excludedText": "Ist ein Teil Ihrer Arbeit nach Artikel 9 befreit, etwa Gesundheitsleistungen, zählt nur der steuerpflichtige Teil. Beispiel der AT: Ein Arzt mit 50.000 € Sprechstunden und 7.500 € Schulungen bleibt für die Schulungen befreit.",
+          "starting": "Start im laufenden Jahr",
+          "startingText": "Geben Sie den erwarteten Umsatz vom Startdatum bis 31. Dezember ein. Seit der Reform 2025 wird er nicht mehr auf ein volles Jahr hochgerechnet.",
+          "transition": "Seit wann diese Regeln gelten",
+          "transitionText": "Das Decreto-Lei 35/2025 hat die Artikel 53 bis 59 neu gefasst. Die neue Regelung gilt seit {{regimeFrom}}. Sie öffnete die Befreiung für Personen mit doppelter Buchführung, für Importe und für Tätigkeiten aus Anhang E und führte die Grenze von {{ceiling}} im laufenden Jahr ein.",
+          "workingDays": "Arbeitstage",
+          "workingDaysText": "Die Fristen zählen Wochenenden und nationale Feiertage nicht mit. Kommunale Feiertage sind nicht berücksichtigt, reichen Sie also früher ein, wenn einer in den Zeitraum fällt.",
+          "invoices": "Rechnungen während der Befreiung",
+          "invoicesText": "Befreite Rechnungen müssen den Vermerk „IVA - regime de isenção“ tragen, und Sie können die Mehrwertsteuer auf Ihre Einkäufe nicht abziehen."
+        },
+        "limitsTitle": "Was die Prüfung nicht abdeckt",
+        "limitsText": "Die Befreiung in anderen EU-Ländern oder Unternehmen aus anderen EU-Ländern, die sie in Portugal nutzen; einmalige Umsätze (ato isolado); neue Fahrzeuge, die in andere EU-Länder geliefert werden; von der AT im Schätzungsweg festgesetzte Umsätze; und die Berichtigung der abgezogenen Mehrwertsteuer auf Ausrüstung und Vorräte bei der Rückkehr zur Befreiung. Die Ergebnisse folgen dem am {{reviewed}} geltenden Recht; ein späteres Haushaltsgesetz kann die Grenze ändern.",
+        "sourcesTitle": "Amtliche Quellen",
+        "sourceCode": "Mehrwertsteuergesetz (CIVA), konsolidierte Fassung, Artikel 52-A bis 59",
+        "sourceCessation": "CIVA Artikel 58: Ende der Befreiung",
+        "sourceEntry": "CIVA Artikel 54: Rückkehr zur Befreiung",
+        "sourceDecree": "Decreto-Lei 35/2025 vom 24. März",
+        "sourceCircular": "Ofício-Circulado 25062/2025 der AT, mit Beispielen",
+        "reviewed": "Regeln geprüft am {{reviewed}}."
+      }
+    },
+    "categoryBRegime": {
+      "title": "Vereinfachte Regelung oder Buchführung",
+      "shortName": "Vereinfacht oder Buchführung",
+      "description": "Vergleichen Sie ein Jahr IRS und Sozialversicherung auf Recibos Verdes in der vereinfachten Regelung und mit Buchführung.",
+      "pageTitle": "Vereinfachte Regelung oder Buchführung in Portugal",
+      "pageDescription": "Was kostet bei Kategorie-B-Einkünften in Portugal weniger: die vereinfachte Regelung oder die Buchführung? IRS, Sozialversicherung und Break-even-Ausgaben.",
+      "subtitle": "Geben Sie Umsatz, Tätigkeit und Ausgaben ein und sehen Sie, welche Regelung im Jahr weniger kostet und ab welchen Ausgaben sich die Buchführung lohnt.",
+      "nextStepHeadline": "Planen Sie das Jahr rund um Ihre Regelung",
+      "nextStepDescription": "Mit Recibos Verdes schwankt das Einkommen von Monat zu Monat. Erfassen Sie IRS, Sozialversicherung und Steuerberater in einem WonderMoney-Budget und sehen Sie, was jeden Monat bleibt.",
+      "nextStepCta": "Ihr Freelancer-Budget planen",
+      "fields": {
+        "revenue": "Jahresumsatz ohne MwSt.",
+        "activity": "Tätigkeit",
+        "expenses": "Betriebsausgaben in e-fatura",
+        "year": "Jahr der Tätigkeit",
+        "otherIncome": "Ich habe dieses Jahr auch Lohn- oder Renteneinkünfte",
+        "accountant": "Jahreshonorar des Steuerberaters"
+      },
+      "activities": {
+        "professional": "Beruf nach Art. 151 · {{coefficient}}",
+        "services": "Andere Dienstleistungen · {{coefficient}}",
+        "sales": "Verkauf, Gastronomie, Hotellerie · {{coefficient}}"
+      },
+      "years": {
+        "first": "1. Jahr",
+        "second": "2. Jahr",
+        "later": "3. oder später"
+      },
+      "errors": {
+        "required": "Geben Sie einen gültigen Betrag ein.",
+        "zero": "Geben Sie einen Betrag über null ein.",
+        "negative": "Der Betrag darf nicht negativ sein.",
+        "tooLarge": "Geben Sie höchstens {{max}} ein.",
+        "summary": "Geben Sie den Jahresumsatz ein, um die beiden Regelungen zu vergleichen."
+      },
+      "result": {
+        "verdict": {
+          "organised": "Die Buchführung kostet weniger",
+          "simplified": "Die vereinfachte Regelung kostet weniger",
+          "same": "Beide Regelungen kosten gleich viel"
+        },
+        "perYear": "weniger im Jahr",
+        "caption": "IRS und Sozialversicherung des Jahres in jeder Regelung",
+        "simplified": "Vereinfacht",
+        "organised": "Buchführung",
+        "none": "—",
+        "rows": {
+          "taxable": "Steuerpflichtiges Einkommen",
+          "addBack": "Zuschlag der 15-%-Regel",
+          "irs": "IRS",
+          "socialSecurity": "Sozialversicherung",
+          "accountant": "Steuerberater",
+          "total": "Summe im Jahr"
+        },
+        "breakEven": {
+          "from": "Die Buchführung kostet ab {{amount}} Ausgaben im Jahr weniger.",
+          "always": "Die Buchführung kostet auch ohne Ausgaben weniger.",
+          "never": "Die Buchführung kostet selbst mit Ausgaben in Höhe des Umsatzes nicht weniger."
+        },
+        "notes": {
+          "noAccountant": "Kein Steuerberaterhonorar eingegeben: Die Buchführung wird ohne diese Kosten gezeigt.",
+          "startCut": "Beginn der Tätigkeit: Koeffizient {{coefficient}} statt {{base}}.",
+          "firstYear": "Erste 12 Monate: keine Sozialversicherungsbeiträge.",
+          "aboveLimit": "Über {{limit}} im Jahr endet die vereinfachte Regelung: siehe Leitfaden."
+        }
+      },
+      "guide": {
+        "exampleTitle": "Rechenbeispiel",
+        "example": "Eine Fachkraft aus der Tabelle des Art. 151 stellt {{year}} {{revenue}} in Rechnung, mit {{expenses}} Betriebsausgaben in e-fatura und einem Steuerberater für {{accountant}} im Jahr. In der vereinfachten Regelung betragen die Sozialversicherungsbeiträge {{simplifiedSs}}; der Teil über 10 % des Umsatzes, {{contributionsDeduction}}, wird vom Anteil von {{coefficient}} abgezogen, sodass {{simplifiedTaxable}} steuerpflichtig bleiben und {{simplifiedIrs}} IRS anfallen. Mit Buchführung beträgt der Gewinn {{organisedTaxable}}, mit {{organisedIrs}} IRS und {{organisedSs}} Sozialversicherung.",
+        "exampleBreakEven": "Hier kostet die vereinfachte Regelung {{difference}} weniger. Die Buchführung würde ab {{breakEven}} Ausgaben im Jahr weniger kosten: Jeder Euro Ausgaben mindert den Gewinn, während der Koeffizient der vereinfachten Regelung sie bereits berücksichtigt.",
+        "differenceLabel": "Differenz",
+        "methodTitle": "So wird jede Regelung berechnet",
+        "formulasLabel": "Formeln",
+        "formula": {
+          "simplifiedTaxable": "steuerpflichtiges Einkommen (vereinfacht)",
+          "revenue": "Umsatz",
+          "coefficient": "Koeffizient",
+          "contributionsDeduction": "Beiträge über 10 %",
+          "addBack": "15-%-Regel",
+          "contributionsKept": "Beiträge bis 10 %",
+          "expenses": "Ausgaben",
+          "organisedTaxable": "steuerpflichtiger Gewinn",
+          "accountant": "Steuerberater",
+          "simplifiedSs": "Sozialversicherung (vereinfacht)",
+          "organisedSs": "Sozialversicherung (Buchführung)",
+          "total": "Summe",
+          "irs": "IRS",
+          "socialSecurity": "Sozialversicherung"
+        },
+        "coefficientTerm": "Koeffizient",
+        "coefficientBody": "Die vereinfachte Regelung besteuert einen festen Anteil des Umsatzes (CIRS Art. 31 Nr. 1): {{coefficient}} für die Berufe in der Tabelle des Art. 151, {{services}} für andere Dienstleistungen und {{sales}} für den Verkauf von Waren sowie Gastronomie- und Hotelleistungen. Im Jahr des Beginns der Tätigkeit und im folgenden sinken die Koeffizienten {{coefficient}} und {{services}} um 50 % bzw. 25 % (Nr. 10), sofern Sie in dem Jahr nicht auch Lohn- oder Renteneinkünfte haben. Die Kürzung gilt nicht, wenn Sie vor weniger als fünf Jahren eine Tätigkeit beendet haben (Nr. 11); der Rechner geht davon aus, dass das nicht der Fall ist.",
+        "contributionsTerm": "Beiträge über 10 %",
+        "contributionsBody": "Mit den Koeffizienten {{coefficient}} und {{services}} werden die Sozialversicherungsbeiträge, die 10 % des Umsatzes übersteigen, vom steuerpflichtigen Einkommen abgezogen (Art. 31 Nr. 2). Der Rechner zieht sie ab, da Sie sie in der vereinfachten Regelung zahlen: Mit {{rate}} auf {{serviceShare}} des Umsatzes machen sie bis zur Obergrenze fast 15 % davon aus. Die Beiträge bis 10 % zählen stattdessen für die 15-%-Regel.",
+        "fifteenTerm": "15-%-Regel",
+        "fifteenBody": "Mit den Koeffizienten {{coefficient}} und {{services}} müssen {{justified}} des Umsatzes durch Ausgaben belegt sein (Art. 31 Nr. 13). Was fehlt, wird dem steuerpflichtigen Einkommen zugeschlagen: {{justified}} des Umsatzes, abzüglich {{specific}} (8,54 × IAS von {{ias}}, Art. 25) oder, wenn höher, der Beiträge bis 10 % des Umsatzes, abzüglich der Ausgaben. Ohne Beiträge wird unter {{threshold}} Umsatz nichts zugeschlagen. Ausgaben sind die e-fatura-Rechnungen, die Sie der Tätigkeit zuordnen, Mieten, Personalkosten, 1,5 % des Steuerwerts eigener Immobilien, die Sie für die Tätigkeit nutzen, und Einfuhren; nur teilweise betriebliche zählen zu 25 %. Geben Sie die Summe ein.",
+        "organisedTerm": "Buchführung",
+        "organisedBody": "Mit Buchführung (CIRS Art. 28 und 32) ist der steuerpflichtige Gewinn der Umsatz abzüglich der belegten Ausgaben, hier vereinfacht behandelt: ohne Abschreibungen und ohne weitere Anpassungen. Das Honorar des Steuerberaters ist ebenfalls eine Betriebsausgabe und mindert daher den Gewinn. Sie können sie bei Aufnahme der Tätigkeit oder bis Ende März für das laufende Jahr wählen.",
+        "socialSecurityTerm": "Sozialversicherung",
+        "socialSecurityBody": "In der vereinfachten Regelung zahlen Selbstständige {{rate}} auf {{serviceShare}} der Dienstleistungen ({{goodsShare}} bei Verkauf, Gastronomie und Hotellerie), vierteljährlich erklärt: mindestens {{minimum}} im Monat, auf eine Bemessungsgrundlage von höchstens {{maxBase}} im Monat (Código Contributivo Art. 162 und 163). Der Rechner verteilt den Jahresumsatz gleichmäßig auf die Quartale. Mit Buchführung ist die monatliche Bemessungsgrundlage ein Zwölftel des steuerpflichtigen Gewinns, mindestens {{minBase}} (1,5 × IAS) und höchstens {{maxBase}}. Das Gesetz nimmt den Gewinn des Vorjahres; der Rechner verwendet näherungsweise den desselben Jahres. Nach der jährlichen Mitteilung können Sie stattdessen die vierteljährliche Erklärung beantragen (Art. 164 Nr. 3).",
+        "firstYearTerm": "Erstes Jahr",
+        "firstYearBody": "Bei einer ersten Tätigkeit fallen bis zum ersten Tag des 12. Monats nach Beginn keine Beiträge an (Código Contributivo Art. 145): Der Rechner zählt im ersten Jahr keine und im zweiten ein volles Jahr, wie bei einem Beginn im Januar. Angestellte und Rentner können befreit sein oder weniger zahlen; das berücksichtigt der Rechner nicht.",
+        "irsTerm": "IRS",
+        "irsBody": "Das steuerpflichtige Einkommen jeder Regelung durchläuft die Tarifstufen {{year}} (CIRS Art. 68), mit dem Solidaritätszuschlag über {{surchargeFrom}}. Für die Berufe in der Tabelle des Art. 151 senkt der Abzug für das Existenzminimum (Art. 70) die Steuer auf kleine Einkommen. Die Kategorie-B-Einkünfte werden für sich besteuert: andere Einkünfte und die Steuerabzüge, etwa für Kinder, Gesundheit und allgemeine Ausgaben, bleiben außen vor, da sie in beiden Regelungen fast gleich sind.",
+        "limitTerm": "Umsatzgrenze",
+        "limitBody": "Die vereinfachte Regelung gilt, solange der Umsatz des Vorjahres {{limit}} nicht übersteigt (CIRS Art. 28 Nr. 2). Sie endet, wenn er zwei Jahre in Folge oder in einem Jahr um mehr als 25 % überschritten wird; ab dem Folgejahr gilt dann die Buchführung (Nr. 6).",
+        "scopeTerm": "Nicht berücksichtigt",
+        "scopeBody": "Gemeinsame Veranlagung, IRS Jovem, Pauschalbesteuerung, Abschreibungen, Mehrwertsteuer, Madeira und die Azoren sowie andere Einkünfte als Kategorie-B-Dienstleistungen. Dies ist eine Schätzung zum Vergleich der beiden Regelungen, keine Steuerberatung: Lassen Sie Ihren Fall von einem zertifizierten Steuerberater oder der Steuerbehörde bestätigen.",
+        "sourcesTitle": "Quellen",
+        "sourceArt25": "Portal das Finanças: CIRS Art. 25 (8,54 × IAS)",
+        "sourceArt28": "Portal das Finanças: CIRS Art. 28 (vereinfachte Regelung und Buchführung)",
+        "sourceArt31": "Portal das Finanças: CIRS Art. 31 (Koeffizienten und 15-%-Regel)",
+        "sourceArt32": "Portal das Finanças: CIRS Art. 32 (Gewinn mit Buchführung)",
+        "sourceArt68": "Portal das Finanças: CIRS Art. 68 (IRS-Tarif)",
+        "sourceArt70": "Portal das Finanças: CIRS Art. 70 (Existenzminimum)",
+        "sourceContributoryCode": "Diário da República: Código dos Regimes Contributivos (Art. 145, 162 und 163)",
+        "sourceSocialSecurityGuide": "Segurança Social: Praxisleitfaden für Selbstständige",
+        "sourceIas": "Diário da República: Portaria n.º 480-A/2025/1 (IAS 2026)",
+        "reviewed": "Regeln für Einkünfte {{year}}, geprüft am {{reviewed}}."
+      }
     },
     "treasuryBonds": {
       "title": "Rendite portugiesischer Staatsanleihen",
@@ -8660,7 +9575,33 @@
       "whoShouldCare": "Wen es betrifft",
       "trendChart": "Trend",
       "chartType": "Diagrammtyp",
-      "dataSources": "Datenquellen"
+      "dataSources": "Datenquellen",
+      "edition": {
+        "essentials": "Das Wichtigste",
+        "sections": {
+          "taxes": "Steuern",
+          "pay": "Löhne und Renten",
+          "housing": "Wohnen und Zinsen",
+          "savings": "Sparen",
+          "energy": "Energie",
+          "deadlines": "Fristen"
+        },
+        "pending": "Noch nicht veröffentlicht",
+        "upcoming": "Nächste Termine",
+        "status": {
+          "in-force": "In Kraft",
+          "published": "Veröffentlicht",
+          "approved": "Beschlossen",
+          "proposal": "Vorschlag"
+        },
+        "effectiveDate": "Inkrafttreten",
+        "before": "Vorher",
+        "after": "Nachher",
+        "source": "Quelle",
+        "latest": "Neueste Ausgabe",
+        "readEdition": "Vollständige Ausgabe lesen",
+        "previous": "Frühere Ausgaben"
+      }
     }
   },
   "category": {
@@ -10382,6 +11323,10 @@
     "debtPayoff": {
       "title": "Plan zum Schuldenabbau: Schrittweise wieder die Kontrolle gewinnen",
       "description": "Erstellen Sie eine klare Strategie aus Mindestraten und gezielten Sondertilgungen."
+    },
+    "freelancerBudget": {
+      "title": "Budget für Selbstständige mit schwankendem Einkommen: Was Sie jeden Monat zurücklegen",
+      "description": "Bei schwankendem Einkommen beginnt das Budget bei den Grundausgaben, legt Sozialversicherung und IRS vor dem Ausgeben zurück und hält ein Polster für schwache Monate. Ein portugiesisches Beispiel mit 6.000 € pro Quartal, mit den Zahlen für 2026."
     }
   },
   "learnGuideNextSteps": {
@@ -10409,6 +11354,11 @@
       "headline": "Prüfen Sie Ihre aktuelle Schuldenquote",
       "description": "Stellen Sie alle monatlichen Kreditraten Ihrem Nettoeinkommen gegenüber, bevor Sie die Tilgungsreihenfolge festlegen.",
       "ctaText": "Schuldenquoten-Rechner öffnen"
+    },
+    "freelancerBudget": {
+      "headline": "Planen Sie Ihre 12 Monate",
+      "description": "Geben Sie Ihre Quartalseinnahmen, Grundausgaben und Ihren Koeffizienten ein und sehen Sie, was Sie monatlich zurücklegen sollten und welches Polster schwache Monate brauchen.",
+      "ctaText": "Planer für Selbstständige öffnen"
     }
   }
 }

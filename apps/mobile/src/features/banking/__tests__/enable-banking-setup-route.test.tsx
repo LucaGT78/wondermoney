@@ -116,6 +116,23 @@ describe('EnableBankingSetupRoute', () => {
     expect(view.getByTestId('enable-banking-setup-application_id')).toBeOnTheScreen()
   })
 
+  it("reopened with a key waiting, copies and shares the server's certificate again, without making a new one", async () => {
+    const device = jest.requireMock<{ copyText: jest.Mock; shareCertificate: jest.Mock }>('../enable-banking-setup-device')
+    device.copyText.mockClear(); device.shareCertificate.mockClear()
+    mockCredential = { data: { ...PENDING, pending: { ...PENDING.pending, certificatePem: CERTIFICATE } }, isLoading: false }
+    const { view } = await renderRoute()
+    await press(view, 'Back')
+    await press(view, 'Back')
+
+    expect(view.getByTestId('enable-banking-setup-create_application')).toBeOnTheScreen()
+    await press(view, 'Copy certificate')
+    expect(device.copyText).toHaveBeenCalledWith(CERTIFICATE)
+    await press(view, 'Share certificate')
+    expect(device.shareCertificate).toHaveBeenCalledWith(CERTIFICATE, 'Enable Banking certificate')
+    expect(view.queryByRole('button', { name: 'Create certificate' })).not.toBeOnTheScreen()
+    expect(mockCreate).not.toHaveBeenCalled()
+  })
+
   it('shows a household viewer the read-only notice, not the steps', async () => {
     mockViewerRole = 'viewer'
     const { view } = await renderRoute()

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorResult from "./CalculatorResult";
+import ResultSignupLink from "./ResultSignupLink";
 import {
   NORMAL_AGE_2026_MONTHS,
   PENSION_HORIZON_AGE_MONTHS,
@@ -202,6 +203,7 @@ function StatePensionCalculator() {
               {result.gapCents > 0 ? t(k("result.gapSome"), { gap: money(result.gapCents) }) : t(k("result.gapNone"))}
             </p>
             {comparison && <Comparison comparison={comparison} />}
+            <ResultSignupLink />
           </>
         )}
         <p className="text-sm text-muted-foreground">

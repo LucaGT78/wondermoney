@@ -29,6 +29,18 @@ import {
 } from "@/lib/goals/form";
 import { formatLocaleNumberInput } from "@/lib/utils/number";
 
+/** `date` plus whole months, on the month's last day when it is shorter (31 January + 1 is 28 February). */
+function addMonths(date: Date, months: number): Date {
+  const result = new Date(date.getFullYear(), date.getMonth() + months, 1);
+  const lastDay = new Date(
+    result.getFullYear(),
+    result.getMonth() + 1,
+    0,
+  ).getDate();
+  result.setDate(Math.min(date.getDate(), lastDay));
+  return result;
+}
+
 interface CalculatorGoalHandoffReviewProps {
   readonly handoff: CalculatorGoalHandoffPayload;
 }
@@ -63,7 +75,12 @@ export function CalculatorGoalHandoffReview({
       ? formatLocaleNumberInput(handoff.goal.monthlyContributionTarget, locale)
       : "",
   );
-  const [targetDate, setTargetDate] = useState("");
+  // A period from the calculator (the savings goal's) becomes the target date, counted from today.
+  const [targetDate, setTargetDate] = useState(() =>
+    handoff.goal.targetMonths
+      ? formatGoalDateInput(addMonths(new Date(), handoff.goal.targetMonths))
+      : "",
+  );
   const [priority, setPriority] = useState<GoalPriority>(0);
   const [description, setDescription] = useState("");
   const [showValidation, setShowValidation] = useState(false);

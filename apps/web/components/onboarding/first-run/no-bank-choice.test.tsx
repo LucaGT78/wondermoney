@@ -9,7 +9,10 @@ import type { ReactNode } from "react";
 import { afterEach, beforeAll, beforeEach, test, vi } from "vitest";
 
 import { queryClientWithInstance } from "@/lib/api/instance/instance-fixture";
-import { getFirstRunState } from "@/lib/onboarding/firstRunOnboarding";
+import {
+  getFirstRunState,
+  patchFirstRunState,
+} from "@/lib/onboarding/firstRunOnboarding";
 
 import commonMessages from "../../../messages/en/common.json";
 import onboardingMessages from "../../../messages/en/onboarding.json";
@@ -38,6 +41,8 @@ const h = vi.hoisted(() => ({
   importAvailable: true,
   importFlow: null as null | ImportFlowProps,
   accounts: [] as { accountKey: number; myAccess?: "owner" | "read" | "write" }[],
+  createMutate: vi.fn(),
+  client: null as null | import("@tanstack/react-query").QueryClient,
 }));
 
 vi.mock("@/lib/analytics/track", () => ({ track: h.capture }));
@@ -64,7 +69,7 @@ vi.mock("@/lib/api/account/useAccounts", () => ({
   default: () => ({ data: { accounts: h.accounts }, isSuccess: true }),
 }));
 vi.mock("@/lib/api/account/useCreateOfflineAccount", () => ({
-  default: () => ({ mutate: vi.fn(), isPending: false }),
+  default: () => ({ mutate: h.createMutate, isPending: false }),
 }));
 vi.mock("@/components/account/StatementImportFlow", () => ({
   useStatementImportAvailable: () => h.importAvailable,
@@ -117,11 +122,14 @@ afterEach(() => {
   h.importAvailable = true;
   h.importFlow = null;
   h.accounts = [];
+  h.createMutate.mockReset();
+  h.client = null;
 });
 
 function withProviders(node: ReactNode) {
+  h.client ??= queryClientWithInstance();
   return (
-    <QueryClientProvider client={queryClientWithInstance()}>
+    <QueryClientProvider client={h.client}>
       <NextIntlClientProvider locale="en" messages={messages}>
         {node}
       </NextIntlClientProvider>
@@ -234,4 +242,43 @@ test("an account shared only to view is not one of the person's own: going on is
   await pressFooter(copy.noBank.skip);
 
   assert.deepEqual(h.capture.mock.calls, [["onboarding_step_skipped", { step: "account" }]]);
+});
+
+test("an account added by hand is kept, so the completion can open it on its first transactions", async () => {
+  await skipTheBank();
+  h.client!.setQueryData(["accounts"], { accounts: [{ accountKey: 4 }] });
+  // The create refreshes the list before its success runs: the new account is the one not there before.
+  h.createMutate.mockImplementation((_input, { onSuccess }: { onSuccess: () => void }) => {
+    h.client!.setQueryData(["accounts"], { accounts: [{ accountKey: 4 }, { accountKey: 9 }] });
+    onSuccess();
+  });
+  await userEvent.click(screen.getByRole("button", { name: new RegExp(copy.noBank.manual) }));
+  await userEvent.click(screen.getByRole("button", { name: copy.connect.manualSubmit }));
+
+  const state = getFirstRunState("user-1");
+  assert.equal(state.accountStep, "manual_added");
+  assert.equal(state.manualAccountKey, 9);
+  assert.deepEqual(h.push.mock.calls, [["/onboarding/sync"]]);
+});
+
+test("an import after an account added by hand keeps no account to open: completion has none to show empty", async () => {
+  await skipTheBank();
+  // A manual account added earlier, then Back to the choice and a statement imported.
+  patchFirstRunState({ accountStep: "manual_added", manualAccountKey: 9 }, "user-1");
+  await userEvent.click(screen.getByRole("button", { name: new RegExp(copy.noBank.import) }));
+  h.accounts = [{ accountKey: 9, myAccess: "owner" }, { accountKey: 10, myAccess: "owner" }];
+  act(() => h.importFlow!.onImported());
+
+  assert.equal(getFirstRunState("user-1").manualAccountKey, undefined);
+});
+
+test("going on from the choice with an account keeps no stale account to open", async () => {
+  h.accounts = [{ accountKey: 9, myAccess: "owner" }];
+  await skipTheBank();
+  patchFirstRunState({ accountStep: "manual_added", manualAccountKey: 9 }, "user-1");
+  await pressFooter(copy.noBank.skip);
+
+  const state = getFirstRunState("user-1");
+  assert.equal(state.accountStep, "manual_added");
+  assert.equal(state.manualAccountKey, undefined);
 });

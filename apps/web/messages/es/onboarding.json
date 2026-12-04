@@ -150,6 +150,7 @@
         "connectedCelebrationDescription": "Tu panel seguirá aclarándose a medida que se sincronicen los saldos y las transacciones recientes.",
         "skippedCelebrationDescription": "Puedes explorar ahora. Añade una cuenta cuando estés listo para desbloquear saldos reales, transacciones, información sobre gasto y patrimonio neto.",
         "connectInstead": "Conectar una cuenta en su lugar",
+        "addTransactions": "Añadir tus transacciones",
         "cta": "Ir al panel",
         "summary": {
           "goalsSelected": "Objetivo seleccionado",

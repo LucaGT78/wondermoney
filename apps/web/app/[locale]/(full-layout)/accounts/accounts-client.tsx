@@ -1,7 +1,13 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Landmark, Plus, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  Download,
+  Landmark,
+  Plus,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -17,13 +23,13 @@ import AccountTransactionAddModal from "@/components/account/AccountTransactionA
 import AccountTransactionImportModal from "@/components/account/AccountTransactionImportModal";
 import BankAccountSyncStatusBanner from "@/components/account/BankAccountSyncStatusBanner";
 import BankConnectionResultNotice from "@/components/account/BankConnectionResultNotice";
+import { FirstTransactionsActions } from "@/components/account/FirstTransactionsActions";
 import MetricsCards from "@/components/account/MetricsCards";
 import { clampSyncedAt } from "@/components/account/sync-time";
 import TransactionsList from "@/components/account/TransactionsList";
 import TimeframeSelect from "@/components/dashboard/TimeframeSelect";
 import { AccountsOnboarding } from "@/components/onboarding/AccountsOnboarding";
 import { Amount } from "@/components/ui/Amount";
-import { Button } from "@/components/ui/button";
 import { DataProvenance } from "@/components/ui/DataProvenance";
 import { Link } from "@/components/ui/Link";
 import { StatCardsSkeleton } from "@/components/ui/PageSkeleton";
@@ -39,7 +45,11 @@ import {
   getAccountsOverviewCurrencyCode,
 } from "@/lib/account/accounts-overview-state";
 import { useBankConnectionResult } from "@/lib/account/useBankConnectionResult";
-import type { GetAccountsResponse } from "@/lib/api/account/useAccounts";
+import { useOpenCreatedAccount } from "@/lib/account/useOpenCreatedAccount";
+import type {
+  Account,
+  GetAccountsResponse,
+} from "@/lib/api/account/useAccounts";
 import useAccounts from "@/lib/api/account/useAccounts";
 import useAccountsCashflow from "@/lib/api/account/useAccountsCashflow";
 import useAccountsMetrics from "@/lib/api/account/useAccountsMetrics";
@@ -89,6 +99,7 @@ export default function AccountsClient({
   const t = useTranslations();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const openCreatedAccount = useOpenCreatedAccount();
   const queryClient = useQueryClient();
   const user = useUser();
   // Back from a bank connection this page started.
@@ -213,7 +224,9 @@ export default function AccountsClient({
   const closeAccountAddOfflineModal = () => {
     setAccountAddOfflineModalIsOpen(false);
   };
-  const handleOfflineAccountSuccess = async () => {
+  // A statement waiting on an account opens on it; mid onboarding the account step goes on;
+  // otherwise the new account opens on its own page, which offers its first transactions.
+  const handleOfflineAccountSuccess = async (account: Account | null) => {
     if (pendingCsvImport) {
       setPendingCsvImport(false);
       setIsImportModalOpen(true);
@@ -228,7 +241,10 @@ export default function AccountsClient({
       )
     ) {
       router.replace(getFirstRunStepRoute("sync_value"));
+      return;
     }
+
+    openCreatedAccount(account);
   };
 
   const handleCsvImportSuccess = () => {
@@ -397,6 +413,21 @@ export default function AccountsClient({
           />
           <div className="flex items-center gap-1 sm:gap-2">
             {hasEditableAccounts ? (
+              <AccountTransactionImportModal
+                isOpen={isImportModalOpen}
+                setOpen={setRecoveryImportModalOpen}
+                accounts={editableAccounts}
+                onImportSuccess={handleCsvImportSuccess}
+                trigger={
+                  <ToolbarAction
+                    variant="outline"
+                    label={t("import-transactions")}
+                    icon={<Download className="size-4" />}
+                  />
+                }
+              />
+            ) : null}
+            {hasEditableAccounts ? (
               <AccountTransactionAddModal
                 isOpen={isAddManualTransactionModalOpen}
                 setOpen={(open) =>
@@ -529,7 +560,7 @@ export default function AccountsClient({
           ) : (
             <div className="flex h-50 items-center justify-center">
               <p className="text-muted-foreground text-sm">
-                {t("empty-transactions-description")}
+                {t("empty-chart-description")}
               </p>
             </div>
           )}
@@ -573,10 +604,10 @@ export default function AccountsClient({
                     {t("empty-transactions-description")}
                   </p>
                   {hasEditableAccounts ? (
-                    <Button onClick={openAddManualTransactionModal}>
-                      <Plus className="size-4" />
-                      {t("add-transaction")}
-                    </Button>
+                    <FirstTransactionsActions
+                      onAdd={openAddManualTransactionModal}
+                      onImport={() => setIsImportModalOpen(true)}
+                    />
                   ) : null}
                 </div>
               </div>
@@ -602,7 +633,7 @@ export default function AccountsClient({
           ) : (
             <div className="flex h-50 items-center justify-center">
               <p className="text-muted-foreground text-sm">
-                {t("empty-transactions-description")}
+                {t("empty-chart-description")}
               </p>
             </div>
           )}
@@ -623,14 +654,6 @@ export default function AccountsClient({
           setIsRecoveryCsvImport(false);
         }}
       />
-      {hasEditableAccounts ? (
-        <AccountTransactionImportModal
-          isOpen={isImportModalOpen}
-          setOpen={setRecoveryImportModalOpen}
-          accounts={editableAccounts}
-          onImportSuccess={handleCsvImportSuccess}
-        />
-      ) : null}
       <footer className="order-last">
         {/* § 9 rule 6. A total summed from bank connections with no "as of"
             invites the reader to assume it is live. The timestamp is the

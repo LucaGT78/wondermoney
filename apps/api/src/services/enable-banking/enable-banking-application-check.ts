@@ -96,18 +96,31 @@ export async function checkEnableBankingCredential(credential: DecryptedEnableBa
   }
 }
 
+/**
+ * Our own error for what Enable Banking answered. A classified one keeps Enable Banking's error
+ * code and HTTP status (`enableBankingError`, without its message), so the activation's analytics
+ * can say which refusal it was (`bankKeyActivationProviderCode`); the response carries neither.
+ */
 function classifyCallError(error: unknown): unknown {
   const code = enableBankingErrorOf(error)?.code;
-  if (code && NOT_ACTIVATED_CODES.has(code)) return new EnableBankingApplicationNotActivatedError();
-  if (isUnknownApplication(error)) return new EnableBankingApplicationNotFoundError();
+  if (code && NOT_ACTIVATED_CODES.has(code)) return keepProviderAnswer(new EnableBankingApplicationNotActivatedError(), error);
+  if (isUnknownApplication(error)) return keepProviderAnswer(new EnableBankingApplicationNotFoundError(), error);
   const status = providerStatusOf(error);
-  if (status !== undefined && status >= 400 && status < 500 && status !== 429) return new EnableBankingCredentialRefusedError();
+  if (status !== undefined && status >= 400 && status < 500 && status !== 429) return keepProviderAnswer(new EnableBankingCredentialRefusedError(), error);
   return error;
 }
 
 function isUnknownApplication(error: unknown): boolean {
   const info = enableBankingErrorOf(error);
   return Boolean(info?.code && UNKNOWN_APPLICATION_CODES.has(info.code) && UNKNOWN_APPLICATION_STATUSES.has(info.status ?? 0));
+}
+
+function keepProviderAnswer<E extends Error>(classified: E, error: unknown): E {
+  const info = enableBankingErrorOf(error);
+  if (!info) return classified;
+  return Object.assign(classified, {
+    enableBankingError: { ...(info.code === undefined ? {} : { code: info.code }), ...(info.status === undefined ? {} : { status: info.status }) },
+  });
 }
 
 /** The HTTP status Enable Banking answered, as the client recorded it. */

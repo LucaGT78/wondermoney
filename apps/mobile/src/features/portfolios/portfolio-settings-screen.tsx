@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, BackHandler, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { EntityMark, portfolioMark } from '@/components/ui/entity-mark'
 import { FormBar } from '@/components/ui/form-bar'
 import { FormGroup, FormSwitchRow, FormTextRow } from '@/components/ui/form-row'
@@ -318,7 +319,7 @@ function ReviewChanges({ payload, accounts, linkedAccountName }: { payload: Read
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[10] },
-  page: { width: '100%', maxWidth: 720, alignSelf: 'center', gap: themeTokens.spacing[6], paddingTop: themeTokens.spacing[2] },
+  page: { ...pageColumn, gap: themeTokens.spacing[6], paddingTop: themeTokens.spacing[2] },
   identity: { flexDirection: 'row', alignItems: 'center', gap: themeTokens.spacing[3] },
   identityText: { flex: 1, minWidth: 0, gap: themeTokens.spacing[1] },
   form: { gap: themeTokens.spacing[4] },

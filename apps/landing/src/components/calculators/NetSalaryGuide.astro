@@ -6,6 +6,7 @@ import GuideFigures from "./GuideFigures.astro";
 import GuideTermList from "./GuideTermList.astro";
 import IrsJovemGuide from "./IrsJovemGuide.astro";
 import { buildNetSalaryGuide } from "./salaryGuides";
+import { netSalarySources } from "./calculatorSources";
 import type { Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
 
@@ -17,12 +18,7 @@ const { locale } = Astro.props;
 const t = getTranslations(locale);
 const k = (key: string) => `tools.netSalary.guide.${key}`;
 const guide = buildNetSalaryGuide(locale);
-const sources = [
-  ["sourceDespacho", "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/Despachos_SEAF/Documents/Despacho-SEAF-2026-01-05-XXV.pdf"],
-  ["sourceRegional", "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/tabela_ret_doclib/Pages/default.aspx"],
-  ["sourceMeal", "https://www.portaldasfinancas.gov.pt/"],
-  ["sourceSocialSecurity", "https://www.seg-social.pt/"],
-] as const;
+const sources = netSalarySources(t);
 ---
 
 <ToolGuide>
@@ -42,9 +38,9 @@ const sources = [
     </ul>
     <h3 class="font-semibold text-foreground">{t(k("sourcesTitle"))}</h3>
     <ul class="list-disc space-y-2 pl-6">
-      {sources.map(([key, href]) => (
+      {sources.map(({ label, url }) => (
         <li>
-          <a href={href} rel="noopener">{t(k(key))}</a>
+          <a href={url} rel="noopener">{label}</a>
         </li>
       ))}
     </ul>

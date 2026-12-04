@@ -91,7 +91,8 @@ const goalActivityTypeSchema = tolerantEnum([
   'transaction_funding_reversed',
 ], 'unknown')
 
-const activityCurrencySchema = z.union([
+// Servers before the activity named its currency by code sent the stored currency reference.
+const legacyActivityCurrencySchema = z.union([
   z.number().int().positive(),
   z.object({
     code: z.string().regex(/^[A-Z]{3}$/).optional(),
@@ -105,13 +106,14 @@ export const goalActivitySchema = z.object({
   amount: finiteNullable.optional(),
   occurredAt: z.iso.datetime(),
   note: z.string().nullable().optional(),
-  currencyKey: activityCurrencySchema,
+  currencyCode: z.string().regex(/^[A-Z]{3}$/).nullable().optional(),
+  currencyKey: legacyActivityCurrencySchema,
   // Set on a spent_from_goal entry whose transaction the bank has since dropped while this goal
   // still pays for it. Optional: older servers never send it.
   transactionExpired: z.boolean().optional(),
-}).transform(({ currencyKey, ...activity }) => ({
+}).transform(({ currencyCode, currencyKey, ...activity }) => ({
   ...activity,
-  currencyCode: typeof currencyKey === 'object' && currencyKey !== null ? currencyKey.code : undefined,
+  currencyCode: currencyCode ?? (typeof currencyKey === 'object' && currencyKey !== null ? currencyKey.code : undefined),
 }))
 
 export const goalActivityResponseSchema = z.object({

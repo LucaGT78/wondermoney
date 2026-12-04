@@ -7,12 +7,11 @@ import { useEffect, useRef } from "react";
 import { RulePresetOffer } from "@/components/rules/RulePresetOffer";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
-import { track } from "@/lib/analytics/track";
+import { createdAccountHref } from "@/lib/account/offline-account-success";
 import useCompleteVersionedOnboarding from "@/lib/api/user/useCompleteVersionedOnboarding";
 import { useUser } from "@/lib/auth/user-context";
 import {
   getFirstRunState,
-  getFirstRunStepRoute,
   markFirstRunCompleted,
 } from "@/lib/onboarding/firstRunOnboarding";
 import { cn } from "@/lib/utils";
@@ -21,6 +20,14 @@ import { useFormatCurrency } from "@/lib/utils/useFormatCurrency";
 import { EXAMPLE_FIGURES } from "./exampleFigures";
 import { useFirstRunOnboardingFooter } from "./FirstRunOnboardingRouteShell";
 import { FirstRunCentered } from "./FirstRunStepScaffold";
+import { useRecordFirstRunCompletion } from "./useRecordFirstRunCompletion";
+
+/**
+ * Where "Connect an account instead" goes once first run is done: the accounts page with its
+ * add-account dialog open, which knows the server's bank providers. Onboarding's own account
+ * step is no way back, since a completed first run leaves onboarding for the dashboard.
+ */
+const CONNECT_INSTEAD_HREF = "/accounts?add=true";
 
 export default function FirstRunCompleteStep() {
   const t = useTranslations("onboarding.firstRun");
@@ -33,7 +40,7 @@ export default function FirstRunCompleteStep() {
   const setFooter = useFirstRunOnboardingFooter();
   const state = getFirstRunState(user?.id);
   const markedRef = useRef(false);
-  const completeVersionedOnboarding = useCompleteVersionedOnboarding();
+  const recordCompletion = useRecordFirstRunCompletion();
 
   useEffect(() => {
     setFooter(<FirstRunCompleteFooter />);
@@ -45,7 +52,8 @@ export default function FirstRunCompleteStep() {
   // on mount (idempotent) so the flag can't be lost if the user closes the tab
   // or navigates away without pressing the final CTA — otherwise an
   // account-less (skipped) user would be redirected back into the wizard on the
-  // next hard load, forever. The CTA still marks + fires analytics.
+  // next hard load, forever. This is also where the completion is counted:
+  // most people never press the CTA.
   //
   // Also report completion to the server (versioned onboarding contract) so
   // `appuser.onboardingCompletedAt` gets persisted — the local flag alone is
@@ -55,10 +63,8 @@ export default function FirstRunCompleteStep() {
     if (markedRef.current) return;
     if (!user?.id) return;
     markedRef.current = true;
-    markFirstRunCompleted(user.id);
-    completeVersionedOnboarding.mutate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- mutate identity is stable per mutation instance; including it would refire on every render
-  }, [user?.id]);
+    recordCompletion(user.id);
+  }, [recordCompletion, user?.id]);
 
   // `skipped` rows say so with a dash, not the success tick: a step the user
   // passed over is not a step that went well.
@@ -159,14 +165,20 @@ function FirstRunCompleteFooter() {
   const state = getFirstRunState(user?.id);
   const completeVersionedOnboarding = useCompleteVersionedOnboarding();
 
-  const handleComplete = () => {
+  // An account added by hand has no transactions yet: its page offers the first ones.
+  const manualAccountKey =
+    state.accountStep === "manual_added" ? state.manualAccountKey : undefined;
+
+  // Leaving the screen. The mount effect above already saved and counted the completion; saving
+  // again covers a local flag lost meanwhile, and the server call is idempotent.
+  const leaveTo = (href: string) => {
     markFirstRunCompleted(user?.id);
-    // Idempotent server-side: safe to call again even though the
-    // mount effect above already reported completion once.
     completeVersionedOnboarding.mutate();
-    track("onboarding_completed");
-    router.replace("/");
+    router.replace(href);
   };
+
+  const buttonClass =
+    "min-h-11 transition-transform duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 
   return (
     <div className="flex items-center gap-2">
@@ -174,19 +186,31 @@ function FirstRunCompleteFooter() {
         <Button
           type="button"
           variant="outline"
-          className="min-h-11 transition-transform duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
-          onClick={() => router.push(getFirstRunStepRoute("account"))}
+          className={buttonClass}
+          onClick={() => leaveTo(CONNECT_INSTEAD_HREF)}
         >
           {t("completion.connectInstead")}
         </Button>
       ) : null}
       <Button
         type="button"
-        className="min-h-11 transition-transform duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
-        onClick={handleComplete}
+        variant={manualAccountKey ? "outline" : "default"}
+        className={buttonClass}
+        onClick={() => leaveTo("/")}
       >
         {t("completion.cta")}
       </Button>
+      {manualAccountKey ? (
+        <Button
+          type="button"
+          className={buttonClass}
+          onClick={() =>
+            leaveTo(createdAccountHref({ accountKey: manualAccountKey }))
+          }
+        >
+          {t("completion.addTransactions")}
+        </Button>
+      ) : null}
     </div>
   );
 }

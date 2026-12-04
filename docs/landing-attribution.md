@@ -11,7 +11,14 @@ section "PostHog") and `apps/docs/content/docs/{en,pt,es}/settings-security-priv
 A tool or list page's **route id** (`toolMortgage`, `resourcePodcasts`; `ROUTE_SLUGS` in
 `apps/landing/src/lib/routes.ts`) is its source, the same in every locale. `ToolDetailPage.astro`
 and `CuratedListPage.astro` pass it to the layout as `landingSource`, which puts it on
-`<body data-landing-source>`.
+`<body data-landing-source>`. The FIRE calculator is a top-level page, not under `/tools`, and
+is credited the same way as `pageFireCalculator`: `TopLevelPage.astro` passes
+`topLevelLandingSource(routeId)` (`landingSource.ts`), which is undefined for every other
+top-level page.
+
+A tool page's closing card (`nextStepCtaByRouteId` in `ToolDetailPage.astro`) links the app's
+signup, or another tool page, never a signed-in app route such as `/portfolio` or `/budgets`: a
+signed-out visitor would land on the login with no attribution (`toolEndCards.test.ts`).
 
 ## Where the visit came from
 
@@ -41,7 +48,7 @@ event. The account never holds any of them.
 |---|---|---|---|
 | Visit | website, PostHog | `$pageview` with `landing_source` and `referrer_class` | site **Analytics** off |
 | Use | website | `tool_used` (tools), `curated_list_viewed` and `curated_list_entry_click` (lists) | site **Analytics** off |
-| Next step | website | `cta_click` (`cta_position` `cta_banner` or `tool_result`) | site **Analytics** off |
+| Next step | website | `cta_click` (`cta_position` `cta_banner`, or `result` for the line under a calculator's result), `calculator_handoff_started` (a calculator's result carried into the app) | site **Analytics** off |
 | Signup | API outbox | `signup` with `landing_source` and `referrer_class` | site **or** app analytics off |
 | Visitor to account | API, `analytics.visitor-alias` job | PostHog `alias`: the website visitor's id joins the new account's person | site **or** app analytics off, or the account's **Usage analytics** off |
 | Onboarding, screens | web and mobile | usage events, identified with the account's distinct id | **Usage analytics** off (in the browser or on the account) |
@@ -55,6 +62,16 @@ event. The account never holds any of them.
   pages) and `?referrer_class=<class>` (every page) on it if analytics is on on the site at that
   moment, and takes both off otherwise. Besides PostHog's own storage, the only thing
   the site keeps in the browser is the visit's referrer class, as above.
+- **Calculator handoffs** (`apps/landing/src/components/calculators/CalculatorHandoffCard.tsx`,
+  `apps/web/app/api/calculator-handoff/route.ts`, `lib/calculator-handoff/signup-redirect.ts`). A
+  calculator that carries its result into the app posts a form, not a link, so the form sends the
+  same three values as hidden fields (`landing_source`, `referrer_class`, `landing_visitor`),
+  filled as it is submitted while the site's analytics is on and left out otherwise. The app keeps
+  the figures in its short-lived cookie and sends a signed-out visitor to its signup page with the
+  review screen as `next` and those three values on the URL, each dropped unless it has the
+  expected shape; from there the signup is the same as one from a signup link. A signed-in person
+  goes straight to the review screen, and the values are ignored. A new account then lands on the
+  review screen before the first-run onboarding.
 - **Docs site** (`apps/docs/lib/analytics.ts`, `components/analytics.tsx`). PostHog is set up as
   on the website, so its cookie on `.wonder.money` gives docs.wonder.money the same id: page
   views in the docs between a website visit and a signup from the website belong to the same
@@ -153,7 +170,8 @@ counts jump at that date.
 
 ## Changing it
 
-- A new tool or list needs nothing: its route id flows from the page archetype.
+- A new tool or list needs nothing: its route id flows from the page archetype. A calculator
+  outside `/tools`, like the FIRE calculator, is added to `TOP_LEVEL_LANDING_SOURCES`.
 - A new signup path in the app (another sign-in provider, a page other than `/auth/signup`)
   forwards `getConsentedLandingSource(searchParams)` the same way `SignupForm.tsx` does.
 - Keep the route id, the referrer class and the visitor's PostHog id the only things the link

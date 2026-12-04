@@ -41,7 +41,8 @@ export interface Transaction extends FxFields {
    */
   transferDestination?: TransferDestinationRow | null;
   accountKey: {
-    accountName: string;
+    /** Null when the account has no name. */
+    accountName: string | null;
     accountKey: number;
     accountFinancialInstitutionKey?: { logoUrl?: string }; // fake transactions dont have this
     currencyKey: { code: SupportedCurrencyCodes }; // fake transactions do have this

@@ -147,6 +147,105 @@ test("rejects invalid tools, amounts, unknown fields, and tampered cookies", () 
   assert.equal(decodeCalculatorHandoffCookie("!!!invalid!!!"), null);
 });
 
+test("accepts the net salary, allowance and savings goal handoffs", () => {
+  const netSalary = parseCalculatorHandoffPayload({
+    currency: "EUR",
+    incomes: [
+      { amount: 1234.56, id: "net_salary", recurrency: "MONTHLY" },
+      { amount: 2200.02, id: "salary_allowances", recurrency: "ANNUALLY" },
+    ],
+    items: [],
+    locale: "pt",
+    source: "toolNetSalary",
+    target: "budget",
+    version: 1,
+  });
+  assert.ok(netSalary && netSalary.target === "budget");
+  assert.deepEqual(
+    netSalary.incomes?.map((income) => [income.id, income.amount]),
+    [
+      ["net_salary", 1234.56],
+      ["salary_allowances", 2200.02],
+    ],
+  );
+
+  for (const [source, presetKey] of [
+    ["toolChristmasAllowance", "christmas_allowance"],
+    ["toolHolidayAllowance", "holiday_allowance"],
+  ] as const) {
+    const allowance = parseCalculatorHandoffPayload({
+      currency: "EUR",
+      goal: { presetKey, targetAmount: 987.65 },
+      locale: "en",
+      source,
+      target: "goal",
+      version: 1,
+    });
+    assert.ok(allowance && allowance.target === "goal");
+    assert.equal(allowance.goal.presetKey, presetKey);
+  }
+
+  const savings = parseCalculatorHandoffPayload({
+    currency: "EUR",
+    goal: {
+      monthlyContributionTarget: 151.23,
+      presetKey: "savings_goal",
+      targetAmount: 10000,
+      targetMonths: 60,
+    },
+    locale: "es",
+    source: "toolSavingsGoal",
+    target: "goal",
+    version: 1,
+  });
+  assert.ok(savings && savings.target === "goal");
+  assert.equal(savings.goal.targetMonths, 60);
+});
+
+test("rejects an empty budget handoff, unknown incomes and out-of-range goal periods", () => {
+  const budget = {
+    currency: "EUR",
+    items: [],
+    locale: "pt",
+    source: "toolNetSalary",
+    target: "budget",
+    version: 1,
+  };
+  assert.equal(parseCalculatorHandoffPayload(budget), null);
+  assert.equal(parseCalculatorHandoffPayload({ ...budget, incomes: [] }), null);
+  assert.equal(
+    parseCalculatorHandoffPayload({
+      ...budget,
+      incomes: [{ amount: 100, id: "bonus", recurrency: "MONTHLY" }],
+    }),
+    null,
+  );
+  assert.equal(
+    parseCalculatorHandoffPayload({
+      ...budget,
+      incomes: [{ amount: 0, id: "net_salary", recurrency: "MONTHLY" }],
+    }),
+    null,
+  );
+
+  const goal = {
+    currency: "EUR",
+    locale: "pt",
+    source: "toolSavingsGoal",
+    target: "goal",
+    version: 1,
+  };
+  for (const targetMonths of [0, 1.5, 1201]) {
+    assert.equal(
+      parseCalculatorHandoffPayload({
+        ...goal,
+        goal: { presetKey: "savings_goal", targetAmount: 1000, targetMonths },
+      }),
+      null,
+    );
+  }
+});
+
 test("destination paths never contain query parameters, hashes, or personal amounts", () => {
   const budgetPath = calculatorHandoffDestinationPath({
     locale: "pt",

@@ -400,6 +400,7 @@
       "subgroups": {
         "planAndSave": "Plan and save",
         "salaryAndBenefits": "Salary and benefits",
+        "selfEmployed": "Freelance work",
         "pricesAndInflation": "Prices and inflation",
         "homeLoan": "Home loans",
         "buyingAndTaxes": "Buying and property taxes",
@@ -516,6 +517,16 @@
       "carryToBudget": "Carry into budget",
       "carryToGoal": "Carry into goal",
       "privacyNote": "Your figures are sent privately when you continue and never appear in URLs or analytics."
+    },
+    "resultSignup": {
+      "default": "Track this in WonderMoney",
+      "budget": "Plan it in a WonderMoney budget",
+      "dividends": "Track your dividends in WonderMoney",
+      "electricity": "Track your electricity bills in WonderMoney",
+      "investments": "Track your investments in WonderMoney",
+      "loans": "Track your loans in WonderMoney",
+      "netWorth": "Track your net worth in WonderMoney",
+      "savings": "Track your savings in WonderMoney"
     },
     "familyAllowance": {
       "title": "Family allowance calculator",
@@ -643,7 +654,7 @@
       },
       "nextStepHeadline": "Take the allowance into the household budget",
       "nextStepDescription": "WonderMoney adds the allowance to the month's pay and bills, so you can see what is left at the end.",
-      "nextStepCta": "Open the household budget"
+      "nextStepCta": "Plan the household budget"
     },
     "investmentTax": {
       "title": "Shares and ETF tax calculator",
@@ -961,7 +972,7 @@
         "sourceRates": "Código do IMI, article 112: rates (consulted 19 November 2026)",
         "sourcePayment": "Código do IMI, article 120: payment in instalments (consulted 19 November 2026)",
         "sourceExemption": "Código do IMI, article 11-A: low-income exemption (consulted 20 November 2026)",
-        "reviewed": "Rules reviewed on 20 November 2026 for the IMI payable in 2026 and 2027. The IMI Familiar amounts come from article 112-A of the Código do IMI (Portal das Finanças).",
+        "reviewed": "Rules reviewed on {{reviewed}} for the IMI payable in 2026 and 2027. The IMI Familiar amounts come from article 112-A of the Código do IMI (Portal das Finanças).",
         "methodMinimum": "If the tax to collect, after any IMI Familiar reduction, is below €10, no IMI is assessed and the calculator shows €0 with a note (article 113(6) of the Código do IMI).",
         "sourceMinimum": "Código do IMI, article 113: assessment, no IMI below €10 (consulted 19 November 2026)",
         "sourceEbf": "Tax benefits statute (EBF), article 46: own-home exemption, in the wording of Lei n.º 82/2023, the same as the Diário da República consolidated text (consulted 20 November 2026)",
@@ -1694,6 +1705,63 @@
         "scope": "Whole-month cash planning with constant essentials and childcare fees. The example assumes general-regime parental subsidy and eligible family allowance; eligibility is not inferred from current income. No prenatal allowance, tax credits, bonuses, inflation or delayed/backdated payments are added. Update inputs if the year’s rules change.",
         "sources": "Official sources checked {{date}}. Allowance amounts apply from 1 January 2026; the start month assumes a request within six months of birth. Free childcare rules apply from 1 September 2022 and depend on the place and services covered.",
         "nextBody": "Use the estimates below to replace the assumptions, then track your actual family spending in the app. Re-enter your amounts there:"
+      },
+      "freelancer": {
+        "heading": "Freelancer budget",
+        "plannersLabel": "Year planners",
+        "intro": "Twelve months of variable income in {{year}}: what to set aside for Social Security and IRS, and the buffer for lean months. The figures stay in your browser.",
+        "reset": "Restore freelancer example",
+        "quarterly": "Receipts per quarter",
+        "fill": "Fill the 12 months",
+        "receiptsLegend": "Receipts per month (gross, without VAT)",
+        "previousQuarter": "Oct–Dec {{year}}",
+        "expenses": "Baseline expenses / month",
+        "activity": "IRS coefficient",
+        "activities": {
+          "listed": "Art. 151 profession (0.75)",
+          "other": "Other services (0.35)"
+        },
+        "exempt": "First 12 months of activity (no Social Security)",
+        "withholding": "IRS withheld by clients",
+        "withholdings": {
+          "none": "None",
+          "full": "23%",
+          "reduced": "11.5%"
+        },
+        "setAside": "Set aside each month",
+        "socialSecurityYear": "Social Security in {{year}}",
+        "irsYear": "Estimated IRS for {{year}}",
+        "refund": "Expected IRS refund in {{year}}",
+        "toPay": "IRS left to pay in {{year}}",
+        "openingBuffer": "Buffer for lean months",
+        "yearBalance": "Left over in {{year}}",
+        "tableCaption": "{{year}}, month by month",
+        "monthLabel": "Month",
+        "receipts": "Receipts",
+        "socialSecurity": "Social Security",
+        "irs": "IRS",
+        "expensesColumn": "Expenses",
+        "balance": "Balance",
+        "cumulative": "Cumulative",
+        "useHeading": "Monthly budget",
+        "use": "Use",
+        "useMonth": "Use {{month}} in the monthly budget",
+        "loaded": "The monthly budget above now holds {{month}}.",
+        "rows": {
+          "receipts": "Freelance receipts",
+          "baseline": "Baseline expenses",
+          "socialSecurity": "Social Security",
+          "irsWithheld": "IRS withheld",
+          "irsReserve": "IRS reserve"
+        },
+        "estimate": "An estimate on the {{year}} rules, not your IRS assessment.",
+        "guideLink": "How the reserve is worked out",
+        "sources": "Sources:",
+        "socialSecuritySource": "Segurança Social guide 1009",
+        "coefficientsSource": "CIRS art. 31",
+        "bracketsSource": "CIRS art. 68",
+        "withholdingSource": "CIRS art. 101",
+        "recibosLink": "Check one quarter's Social Security"
       }
     },
     "mortgage": {
@@ -4605,6 +4673,159 @@
         "max": "You can add up to {{max}} vehicles."
       }
     },
+    "isv": {
+      "title": "Car import tax (ISV) calculator",
+      "shortName": "ISV car tax",
+      "description": "Estimate the ISV on a used car from the EU or a new car, itemised.",
+      "pageTitle": "ISV calculator 2026: car import tax in Portugal",
+      "pageDescription": "Estimate the ISV on a used car from another EU country or a new car, from engine size, CO2, fuel and age, itemised, with price plus tax.",
+      "subtitle": "Estimate the ISV on a used car from another EU country or a new car, with each part of the tax and the date the next age band starts.",
+      "nextStepHeadline": "Plan the car before you buy it",
+      "nextStepDescription": "WonderMoney tracks your accounts and savings goals in one place, so you can put the price and the tax aside before the car arrives.",
+      "nextStepCta": "Start saving for the car",
+      "presets": {
+        "label": "Examples",
+        "euDiesel": "EU diesel, 5 years",
+        "newPetrol": "New petrol",
+        "phev": "Plug-in hybrid",
+        "electric": "Electric"
+      },
+      "fields": {
+        "scenario": "Car",
+        "powertrain": "Powertrain",
+        "firstRegistration": "Date of first registration",
+        "fuel": "Fuel",
+        "electricRange": "Electric range",
+        "euro6eBis": "Approved under Euro 6e-bis",
+        "lowParticles": "Particles below 0.001 g/km",
+        "purchasePrice": "Purchase price (optional)"
+      },
+      "scenarios": {
+        "euImport": "Used, from the EU",
+        "new": "New"
+      },
+      "powertrains": {
+        "combustion": "Petrol or diesel engine",
+        "hybrid": "Hybrid",
+        "phev": "Plug-in hybrid",
+        "naturalGas": "Natural gas only",
+        "electric": "Electric"
+      },
+      "fuels": {
+        "petrol": "Petrol",
+        "diesel": "Diesel"
+      },
+      "errors": {
+        "required": "Fill in this field.",
+        "zero": "Enter a value above zero.",
+        "negative": "Enter a positive value.",
+        "tooLarge": "Enter a value up to {{max}}.",
+        "invalid": "Enter a valid date.",
+        "future": "Enter a date that is not in the future.",
+        "tooEarly": "This calculator covers cars first registered from {{date}}.",
+        "summary": "Check the highlighted fields to see the estimate."
+      },
+      "result": {
+        "total": "ISV to pay",
+        "exempt": "Electric cars are outside ISV.",
+        "engine": "Engine size",
+        "co2": "CO2",
+        "diesel": "Diesel surcharge",
+        "rate": "Reduced rate, pays {{percent}}",
+        "rateNone": "No reduced rate",
+        "rateRules": {
+          "hybrid": "Hybrid",
+          "phev": "Plug-in hybrid",
+          "phevEuro6eBis": "Plug-in hybrid, Euro 6e-bis",
+          "phevEu2015To2020": "Plug-in hybrid registered in the EU in 2015 to 2020",
+          "naturalGas": "Natural gas"
+        },
+        "rateNotMet": {
+          "hybrid": "Needs more than {{range}} km and under {{co2}} g/km",
+          "phev": "Needs {{range}} km or more and under {{co2}} g/km"
+        },
+        "age": "Age reduction, {{percent}}",
+        "band": "More than {{from}} to {{to}} years",
+        "bandFirst": "Up to 1 year",
+        "bandOver": "More than {{from}} years",
+        "nextBand": "{{percent}} from {{date}}",
+        "minimum": "Top-up to the minimum",
+        "budget": "Price plus ISV",
+        "budgetDetail": "{{price}} + {{isv}}",
+        "noVat": "Excludes VAT and exemptions.",
+        "iucLink": "Work out this car's yearly IUC",
+        "loanLink": "Simulate the car loan"
+      },
+      "guide": {
+        "exampleTitle": "Worked examples",
+        "example": "A new petrol car with {{cc}} cm³ and {{co2}} g/km of CO2 under WLTP pays {{engine}} for its engine size and {{co2Part}} for its emissions: {{total}} of ISV.",
+        "exampleImport": "A {{importCc}} cm³ diesel at {{importCo2}} g/km WLTP, first registered in another EU country on {{registration}} and declared on {{day}}: the Tabela A tax of {{tableA}} plus the {{surcharge}} diesel surcharge makes {{beforeAge}}. The car is in the band \"{{band}}\", so {{percent}} comes off, {{reduction}}, leaving {{importTotal}}. Declared from {{nextDate}}, it would get {{nextPercent}}.",
+        "figureTableA": "Tabela A",
+        "methodTitle": "How the tax is worked out",
+        "formulasLabel": "Formula",
+        "formula": {
+          "tableA": "Tabela A",
+          "engine": "engine size part",
+          "co2": "CO2 part",
+          "tax": "ISV",
+          "rate": "reduced rate",
+          "surcharge": "diesel surcharge",
+          "age": "age reduction",
+          "toPay": "ISV to pay",
+          "max": "max"
+        },
+        "engineTerm": "Engine size part",
+        "engineBody": "Tabela A of article 7.º of the Código do ISV: the engine size in cm³ times the band's rate, less the band's deduction. The bands are up to 1 000 cm³, from 1 001 to 1 250 cm³ and above 1 250 cm³.",
+        "co2Term": "CO2 part",
+        "co2Body": "The official CO2 emissions in g/km times the band's rate, less its deduction, from the table of the test cycle in the car's certificate of conformity: WLTP or NEDC. Petrol and diesel have tables of their own; a car that runs only on natural gas, LPG or bioethanol uses the petrol one (art. 7.º, n.º 8). At low emissions the result is negative, and art. 7.º, n.º 4 deducts it from the engine size part.",
+        "dieselTerm": "Diesel surcharge",
+        "dieselBody": "A diesel car pays {{surcharge}} more (art. 7.º, n.º 3), unless its certificate of conformity, or failing that its type approval, shows particle emissions below {{particles}} g/km.",
+        "rateTerm": "Reduced rates",
+        "rateBody": "Article 8.º charges some cars a share of the Tabela A tax. A plug-in hybrid pays {{phevPercent}} with an electric range of {{phevRange}} km or more and emissions below {{co2Limit}} g/km, or below {{euro6eBisLimit}} g/km when approved under Euro 6e-bis (State Budget for 2026). A plug-in hybrid first registered in another EU country between {{olderFrom}} and {{olderTo}} pays {{phevPercent}} with {{olderRange}} km or more. Another hybrid pays {{hybridPercent}} with more than {{hybridRange}} km and emissions below {{co2Limit}} g/km; the law sets the Euro 6e-bis threshold for plug-in hybrids only. A car that runs only on natural gas pays {{gasPercent}}. A hybrid that misses the conditions pays the full tax.",
+        "ageTerm": "Age reduction",
+        "ageBody": "A car already registered in another EU member state pays the tax less a percentage that grows with its time in use (art. 11.º, Tabela D): {{firstPercent}} up to one year, rising to {{lastPercent}} after ten years. The time in use runs from the first registration to the end of the period for the vehicle customs declaration (DAV), which a private buyer files within 20 working days of the car entering Portugal (art. 20.º). The calculator counts to today. A band ends on the anniversary of the first registration, and the next starts the day after.",
+        "minimumTerm": "Minimum",
+        "minimumBody": "The tax to pay is never below {{minimum}} (art. 7.º, n.º 4), whatever the tables give.",
+        "orderTerm": "Order of the steps",
+        "orderBody": "The reduced rate is a share of \"the tax resulting from Tabela A\" (art. 8.º), so it leaves the diesel surcharge whole: art. 7.º, n.º 3 adds it \"to the total amount of tax to pay\". The age reduction applies to the tax including that surcharge (art. 11.º, n.º 1). The {{minimum}} minimum bounds \"the total of the tax to pay\", so the calculator applies it last, after the age reduction. Each step is rounded to the cent.",
+        "electricTerm": "Electric cars",
+        "electricBody": "Fully electric cars are outside ISV (art. 2.º, n.º 2, a)): they pay nothing, new or imported.",
+        "scopeTitle": "What the calculator leaves out",
+        "scope": {
+          "vatTerm": "VAT",
+          "vatBody": "Not included. A new car's price usually includes it; a car bought in another EU country can also owe VAT in Portugal when it still counts as new for VAT.",
+          "exemptionsTerm": "Exemptions",
+          "exemptionsBody": "The exemptions and reductions of articles 51.º to 63.º-A: people with disabilities, large families, a move of residence to Portugal, taxis and rental cars, among others.",
+          "vehiclesTerm": "Other vehicles",
+          "vehiclesBody": "Light goods and mixed-use vehicles, motorhomes and motorcycles, which use other tables and rates (Tabelas B and C, articles 7.º, 9.º and 10.º).",
+          "valuationTerm": "Valuation formula",
+          "valuationBody": "Instead of Tabela D, the importer can ask the customs office to apply a formula based on the car's commercial value (art. 11.º, n.º 3), which can give less for a car that lost more value than average. The calculator uses Tabela D only.",
+          "nonEuTerm": "Cars from outside the EU",
+          "nonEuBody": "A car from a third country also pays customs duty and VAT on import, and Tabela D covers only cars registered in another EU member state.",
+          "olderTerm": "Cars made before 1970",
+          "olderBody": "They pay on engine size only (art. 4.º, n.º 1, c)). The calculator takes first registrations from 1970."
+        },
+        "iucLink": "Yearly IUC on the same car",
+        "loanLink": "Car loan and running costs",
+        "tablesTitle": "ISV tables for {{taxYear}}",
+        "tableEngine": "Engine size part",
+        "tableCo2": "CO2 part, {{cycle}}, {{fuel}}",
+        "tableBand": "Band ({{unit}})",
+        "tableRate": "Rate per {{unit}}",
+        "tableDeduction": "Deduction",
+        "tableUpTo": "Up to {{value}}",
+        "tableBetween": "{{from}} to {{to}}",
+        "tableOver": "Above {{value}}",
+        "tableAge": "Age reduction (Tabela D)",
+        "tableAgeBand": "Time in use",
+        "tableAgeReduction": "Reduction",
+        "sourcesTitle": "Sources",
+        "sourceCode": "Código do ISV, consolidated (AT, customs portal, PDF): articles 2.º, 4.º, 7.º, 8.º and 11.º",
+        "sourceBudget": "Lei n.º 73-A/2025 (State Budget for 2026), article 82.º (Diário da República)",
+        "sourceCircular": "AT, Ofício Circulado n.º 25099/2026: the 2026 changes to the Código do ISV (PDF)",
+        "reviewed": "Tables and links checked on {{reviewed}} in the consolidated code. The State Budget for {{nextYear}} can change them."
+      }
+    },
     "propertyCapitalGains": {
       "title": "Property capital gains calculator",
       "shortName": "Property capital gains",
@@ -5121,6 +5342,79 @@
           "netPay": "net pay",
           "netPension": "net pension"
         }
+      }
+    },
+    "retirementDate": {
+      "title": "Portugal retirement age and date",
+      "shortName": "Retirement age",
+      "description": "Find the day you reach Portugal's normal retirement age from your date of birth.",
+      "pageTitle": "Retirement age in Portugal: your retirement date",
+      "pageDescription": "Enter your date of birth to see when you reach the normal age of access to the old-age pension, with the portaria that sets it or a labelled estimate.",
+      "subtitle": "Enter your date of birth to see the day you reach the normal age of access to the old-age pension.",
+      "nextStepHeadline": "Plan the years until then",
+      "nextStepDescription": "WonderMoney tracks your accounts, investments and net worth in one place, so you can see how far you are from the income you will need when you stop working.",
+      "nextStepCta": "Start planning for retirement",
+      "fields": {
+        "birth": "Date of birth"
+      },
+      "status": {
+        "portaria": "Set by portaria",
+        "estimate": "Estimate"
+      },
+      "result": {
+        "date": "Normal retirement date",
+        "age": "Normal age in {{year}}",
+        "remaining": "Time left",
+        "reached": "Already reached",
+        "rule": "Source",
+        "ruleProjection": "Formula on INE's {{value}} years ({{period}})",
+        "ruleHeld": "{{year}} projection, held",
+        "confirmBy": "The portaria for {{year}} is due in December {{published}}.",
+        "pensionLink": "Estimate your state pension"
+      },
+      "errors": {
+        "required": "Enter your date of birth.",
+        "invalid": "Enter a valid date.",
+        "tooEarly": "This calculator covers dates of birth from {{date}}. Anyone born earlier reached the normal age before 2014.",
+        "future": "Enter a date of birth that is not in the future.",
+        "summary": "Enter your date of birth to see the date."
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "Born on {{birth}}. The normal age in {{previousYear}} is {{previousAge}}, which this person only reaches on {{previousDate}}, so {{previousYear}}'s age never applies. In {{year}} it is {{age}} ({{act}}), reached on {{date}}.",
+        "exampleEstimate": "For someone born on {{estimateBirth}}, the date falls in {{estimateYear}}, a year no portaria has set yet. The calculator keeps the age projected for {{projectedYear}}, {{estimateAge}}, and shows {{estimateDate}} as an estimate.",
+        "figureBirth": "Date of birth",
+        "methodTitle": "How the date is worked out",
+        "formulasLabel": "Formula",
+        "formula": {
+          "normalAge": "Normal age in year n",
+          "age2014": "age in 2014 (66 years)",
+          "months": "months added",
+          "lifeExpectancy": "life expectancy at 65 in year n − 2"
+        },
+        "ageTerm": "Normal age",
+        "ageBody": "The age at which the general Social Security regime pays the old-age pension without a penalty. It was 66 in 2014 and 2015 and has since followed life expectancy at 65 (Decreto-Lei n.º 187/2007, art. 20.º): for each year of life expectancy gained since 2012 ({{base}} years), it adds 8 months, two thirds of the gain, rounded to the nearest month.",
+        "yearTerm": "The year that counts",
+        "yearBody": "The age that applies is the one in force in the year the pension starts (art. 21.º). So the date is the first day on which you are at least that year's age. Because the age fell in 2023, someone born on {{januaryBirth}} already had 2023's {{januaryAge}} on {{januaryDate}}.",
+        "birthdayTerm": "Births at the end of a month",
+        "birthdayBody": "When the month you reach the age has no matching day, such as 29 February outside a leap year or the 31st in a 30-day month, the date is that month's last day (Código Civil, art. 279.º).",
+        "estimateTerm": "Estimate",
+        "estimateBody": "Each age is set by portaria two years ahead, once INE publishes its provisional life expectancy at 65. The last published age is for {{lastYear}}. For {{projectedYear}}, the calculator applies the formula to INE's provisional {{value}} years for {{period}}, which gives {{projectedAge}}. Later years keep that age; in practice it moves with life expectancy, so take a date in those years as a guide only.",
+        "updateTerm": "Yearly update",
+        "updateBody": "Each December the government publishes the portaria with the age for two years later. Once it is out, its age replaces the estimate here, and INE's next figure moves the estimate on by a year. The portaria for {{projectedYear}} is due in December {{publishYear}}.",
+        "scopeTerm": "Not covered",
+        "scopeBody": "The personal age, 4 months lower for each year of contributions beyond 40 but never below 60; early retirement and its penalties; civil servants in the CGA and special regimes. The date is when you reach the normal age, not a decision by Segurança Social, which also requires 15 years of contributions.",
+        "tableTitle": "Normal age by year",
+        "tableYear": "Year",
+        "tableAge": "Normal age",
+        "tableSource": "Set by",
+        "tableEstimate": "Estimate (INE, {{period}})",
+        "sourcesTitle": "Sources",
+        "sourceLaw": "Decreto-Lei n.º 187/2007, consolidated: articles 20.º and 21.º (Diário da República)",
+        "sourceAmendment": "Decreto-Lei n.º 167-E/2013: the life expectancy formula (Diário da República)",
+        "sourceIne": "INE: provisional life expectancy at 65, {{period}}",
+        "sourceCivilCode": "Código Civil, article 279.º (Diário da República)",
+        "reviewed": "Ages, figures and links checked on {{reviewed}} in the Diário da República and on INE's site. Each portaria is linked in the table above."
       }
     },
     "sp500History": {
@@ -6166,7 +6460,8 @@
         "yearly": "About twelve such months",
         "per100": "Cost per 100 km",
         "nothing": "With no distance driven there is no fuel cost.",
-        "budget": "{{amount}} a month is the fuel line of your transport budget. Add the other car costs next to it to see the whole picture."
+        "budget": "{{amount}} a month is the fuel line of your transport budget. Add the other car costs next to it to see the whole picture.",
+        "tripCostLink": "Split a trip's fuel and tolls per person"
       },
       "notes": {
         "assumptions": "Estimate: distance times consumption times price per litre. It assumes the same consumption on every trip and the same price all month. Not advice."
@@ -6327,6 +6622,246 @@
           "attribution": "Show or hide the attribution",
           "popupClose": "Close"
         }
+      }
+    },
+    "tripCost": {
+      "title": "Car trip cost calculator",
+      "shortName": "Trip cost",
+      "description": "Split a car trip's fuel or electricity and its tolls between the people in the car.",
+      "pageTitle": "Car trip cost calculator: fuel, tolls, per person",
+      "pageDescription": "What a car trip in Portugal costs each person: fuel at DGEG's average price or electricity at ERSE's, plus tolls, one way or return.",
+      "subtitle": "Enter the distance, the car and the tolls to see what the trip costs each person in the car.",
+      "nextStepHeadline": "Put your trips in your budget",
+      "nextStepDescription": "Trips add up. Add fuel and tolls to a WonderMoney budget with your other transport costs and see what is left each month.",
+      "nextStepCta": "Budget your transport costs",
+      "energies": {
+        "diesel": "Diesel",
+        "gasoline95": "Petrol 95",
+        "lpg": "LPG",
+        "electric": "Electric"
+      },
+      "fields": {
+        "energy": "Fuel type",
+        "direction": "Trip",
+        "oneWay": "One way",
+        "return": "Return",
+        "distance": "Distance one way",
+        "consumption": "Consumption",
+        "consumptionPresets": "Consumption presets",
+        "priceLitre": "Price per litre",
+        "priceKwh": "Price per kWh",
+        "resetPrice": {
+          "dgeg": "Use DGEG's average ({{price}})",
+          "erse": "Use ERSE's regulated price ({{price}})"
+        },
+        "tolls": "Tolls for the whole trip",
+        "travellers": "Travellers, driver included",
+        "travellersPresets": "Number of travellers"
+      },
+      "tollCalculators": {
+        "viaVerde": "Via Verde toll calculator",
+        "ip": "IP toll calculator"
+      },
+      "errors": {
+        "required": "Enter a valid number.",
+        "negative": "This cannot be negative.",
+        "tooLarge": "Enter {{max}} or less.",
+        "zero": "Enter a value above zero.",
+        "notWhole": "Enter a whole number of people.",
+        "summary": "Check the highlighted fields to see the cost."
+      },
+      "result": {
+        "perPerson": "Cost per person",
+        "split": "Split",
+        "total": "Trip total",
+        "fuelCost": "Fuel",
+        "electricityCost": "Electricity",
+        "tolls": "Tolls",
+        "distance": "Distance driven",
+        "fuelUsed": "Fuel used",
+        "electricityUsed": "Electricity used",
+        "fuelPricesLink": "See today's fuel prices and the cheapest stations"
+      },
+      "notes": {
+        "price": {
+          "dgeg": "Price: DGEG's national average on {{date}}.",
+          "erse": "Price: ERSE's regulated tariff from {{date}}, with IEC and VAT."
+        },
+        "ownPrice": "Price: the one you entered."
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "{{travellers}} people drive {{distance}} each way and back in a diesel car that uses {{consumption}}, at DGEG's average of {{price}} on {{asOf}}. The tolls for the whole trip, both ways, come to {{tolls}}.",
+        "exampleSplit": "{{total}} does not split into equal cents between {{travellers}} people, so the shares are {{split}}, which add up to {{total}} exactly.",
+        "exampleEven": "{{total}} splits evenly: each of the {{travellers}} pays {{perPerson}}.",
+        "exampleOneWay": "With One way, the fuel halves to {{oneWayFuel}} but the tolls stay at {{tolls}}: the calculator takes the tolls as you enter them, for the whole trip, so enter only those of the way you drive.",
+        "methodTitle": "How the cost is worked out",
+        "formulasLabel": "Formulas",
+        "formula": {
+          "used": "fuel or electricity used",
+          "distance": "distance driven",
+          "consumption": "consumption",
+          "cost": "fuel or electricity cost",
+          "price": "price",
+          "total": "trip total",
+          "tolls": "tolls",
+          "perPerson": "cost per person",
+          "travellers": "travellers"
+        },
+        "distanceTerm": "Distance driven",
+        "distanceBody": "The one-way distance you enter, twice with Return. Take it from a route planner; the fuel cost follows it in proportion.",
+        "fuelPriceTerm": "Fuel price",
+        "fuelPriceBody": "The price starts at DGEG's national average for the fuel, {{price}} for diesel on {{asOf}}: the daily average of mainland Portugal, weighted by the quantities sold and including station discounts. Change it to what you pay at the pump. The consumption presets are round figures to start from, not any model's data; your car's trip computer gives a closer one.",
+        "electricPriceTerm": "Electricity price",
+        "electricPriceBody": "For an electric car the units switch to kWh, and the price starts at ERSE's regulated simple-rate energy price from {{erseFrom}}, {{energy}}, plus the electricity consumption tax (IEC) of {{iec}}, with {{vat}} VAT: {{electricPrice}}. That is charging at home on that tariff, where the kWh a car adds pay {{vat}} once the home's first {{reducedKwh}} kWh per {{reducedDays}} days have had the reduced {{reducedVat}}. A free-market or indexed tariff, or a public charger, costs something else: enter your price.",
+        "tollsTerm": "Tolls",
+        "tollsBody": "Enter the tolls of the whole trip, both ways if you come back. Return never doubles them, since the way back may take another road, or one without tolls. Via Verde's and Infraestruturas de Portugal's toll calculators give the amount for a route and a vehicle class; most cars are class 1.",
+        "splitTerm": "Cost per person",
+        "splitBody": "The trip total divided by the travellers, the driver included, rounded to the cent. Each share is in whole cents: everyone pays the total divided by the travellers, rounded down to the cent, and the cents left over go one each to the first travellers. The shares then add up to the total exactly and differ by a cent at most.",
+        "scopeTerm": "Not included",
+        "scopeBody": "Wear and maintenance, parking, ferries, charging session or charging card fees, and any toll you do not enter: the calculator does not work tolls out for a route. The price stays the same for the whole trip.",
+        "sourcesTitle": "Sources",
+        "sourceDgeg": "DGEG: daily average price of road fuels (mainland Portugal)",
+        "sourceErse": "ERSE, Diretiva n.º 4/2026: regulated electricity prices from {{erseFrom}}",
+        "sourceErseCharges": "ERSE: price simulator manual, with the IEC and the bill's other charges",
+        "sourceErseVat": "ERSE: how VAT applies to the electricity bill",
+        "sourceTolls": {
+          "viaVerde": "Via Verde: toll calculator",
+          "ip": "Infraestruturas de Portugal: toll calculator"
+        },
+        "reviewed": "Fuel prices: DGEG's figure of {{asOf}}. Electricity prices in force from {{erseFrom}}, checked on {{erseChecked}}. Toll calculator links checked on {{tollsChecked}}."
+      }
+    },
+    "applianceCost": {
+      "title": "Appliance running cost calculator",
+      "shortName": "Appliance cost",
+      "description": "What an appliance costs to run each month, from its power or its EU energy label.",
+      "pageTitle": "Appliance running cost calculator: € and kWh a month",
+      "pageDescription": "What a heater, fridge, washing machine or TV costs to run each month in Portugal, from its watts or its EU energy label, at ERSE's price per kWh.",
+      "subtitle": "Enter the power and the hours, or the figure on the energy label, to see what the appliance costs a month.",
+      "nextStepHeadline": "See where your electricity money goes",
+      "nextStepDescription": "Track the electricity bill in a WonderMoney budget with your other household costs and see what is left each month.",
+      "nextStepCta": "Budget your household bills",
+      "modes": {
+        "power": "Power (W)",
+        "label": "Energy label"
+      },
+      "fields": {
+        "mode": "Calculate from",
+        "powerPresets": "Examples",
+        "labelCategories": "Appliance",
+        "watts": "Power",
+        "hoursPerDay": "Hours a day",
+        "daysPerWeek": "Days a week",
+        "figure": "Consumption on the label",
+        "cyclesPerWeek": "Cycles a week",
+        "price": "Price per kWh",
+        "resetPrice": "Use ERSE's regulated price ({{price}})"
+      },
+      "units": {
+        "perYear": "kWh/year",
+        "per100Cycles": "kWh/100 cycles",
+        "per1000Hours": "kWh/1000 h"
+      },
+      "powerPresets": {
+        "kettle": "Kettle",
+        "oven": "Oven",
+        "heater": "Heater",
+        "airConditioner": "Air conditioner",
+        "computer": "Computer"
+      },
+      "labelCategories": {
+        "fridge": "Fridge",
+        "washingMachine": "Washing machine",
+        "dishwasher": "Dishwasher",
+        "tumbleDryer": "Tumble dryer",
+        "tv": "TV"
+      },
+      "errors": {
+        "required": "Enter a valid number.",
+        "negative": "This cannot be negative.",
+        "tooLarge": "Enter {{max}} or less.",
+        "zero": "Enter a value above zero.",
+        "summary": "Check the highlighted fields to see the cost."
+      },
+      "result": {
+        "month": "Per month",
+        "perUse": {
+          "session": "Each use, {{hours}}",
+          "cycle": "Each cycle",
+          "day": "Each day"
+        },
+        "year": "Per year",
+        "tariffLink": "Compare electricity tariffs to pay less per kWh"
+      },
+      "notes": {
+        "price": "Price: ERSE's regulated simple tariff from {{date}}, with IEC and {{vat}} VAT.",
+        "ownPrice": "Price: the one you entered."
+      },
+      "guide": {
+        "exampleTitle": "Worked examples",
+        "examplePower": "A {{watts}} heater on for {{hours}} a day, {{days}} days a week, uses {{perUse}} each day it runs, {{perUseCost}}: {{yearKwh}} a year, {{monthKwh}} a month. At ERSE's regulated price of {{price}} that is {{month}} a month and {{year}} a year.",
+        "exampleLabel": "A washing machine whose label reads {{figure}} uses {{perCycle}} a cycle, {{perCycleCost}}. At {{cycles}} cycles a week that is {{labelMonthKwh}} a month: {{labelMonth}} a month and {{labelYear}} a year at the same price.",
+        "flowMonthKwh": "kWh a month",
+        "methodTitle": "How the cost is worked out",
+        "formulasLabel": "Formulas",
+        "formula": {
+          "yearPower": "kWh a year, from the power",
+          "power": "power in W",
+          "hoursPerDay": "hours a day",
+          "daysPerWeek": "days a week",
+          "yearCycles": "kWh a year, per 100 cycles",
+          "labelCycles": "label in kWh/100 cycles",
+          "cyclesPerWeek": "cycles a week",
+          "yearHours": "kWh a year, per 1000 h",
+          "labelHours": "label in kWh/1000 h",
+          "monthCost": "cost a month",
+          "yearKwh": "kWh a year",
+          "price": "price per kWh"
+        },
+        "powerTerm": "Power",
+        "powerBody": "The watts on the appliance's rating plate or in its manual: the most it draws. An appliance with a thermostat, such as an oven, a heater or an air conditioner, switches on and off, so at its full rating the result is the most it can cost. The power examples are round figures to start from, not averages: replace them with your appliance's.",
+        "labelTerm": "Energy label",
+        "labelBody": "Each EU energy label prints the consumption in its own unit, from a standard test: a fridge or freezer in kWh a year, which already counts every day; a washing machine, washer-dryer, dishwasher or tumble dryer in kWh per 100 cycles of its eco programme; a TV in kWh per 1000 hours of SDR content. Pick the appliance and type the figure from its label, or from its EPREL entry behind the label's QR code. A washer-dryer's label has two figures: take the wash-and-dry one when you dry, the wash one when you only wash. A TV's HDR figure is higher than its SDR one.",
+        "typicalTerm": "Typical figures",
+        "typicalBody": "Each appliance starts at the European Commission's average for appliances sold in the EU in {{labelsYear}}, from its Ecodesign Impact Accounting; the table below lists them and their sources. Your own appliance's label is closer. A tumble dryer with a heating element instead of a heat pump uses far more. The cycles a week and the TV's hours a day are round figures to start from.",
+        "priceTerm": "Price per kWh",
+        "priceBody": "The price starts at ERSE's regulated simple-rate energy price from {{erseFrom}}, {{energy}}, plus the electricity consumption tax (IEC) of {{iec}}, with {{vat}} VAT: {{price}}. Your tariff's price per kWh is on your bill: enter it with VAT. A free-market or indexed tariff costs something else.",
+        "periodTerm": "Per use, month and year",
+        "periodBody": "A year has 365 days, so 365/7 weeks, and a month is a twelfth of a year. A use is one day's hours of an appliance costed from its power, one cycle of a washing machine, dishwasher or dryer, and one day of a fridge or TV. Costs are rounded to the cent, or to a tenth of a cent under 10 cents.",
+        "labelsTitle": "What the label shows",
+        "labelsIntro": "Each label's unit and the regulation that sets it, with the figure each appliance starts from: the EU average for appliances sold in {{labelsYear}}.",
+        "tableAppliance": "Appliance",
+        "tableUnit": "Label unit",
+        "tableRegulation": "Regulation",
+        "tableTypical": "Typical ({{labelsYear}})",
+        "tableUse": "Starting use",
+        "regulation": "Regulation (EU) {{number}}",
+        "use": {
+          "cyclesPerWeek": "{{count}} cycles a week",
+          "hoursPerDay": "{{count}} h a day",
+          "always": "All year"
+        },
+        "labelsDerived": "* Worked out from the Commission's figures: for a washing machine, {{wmKwh}} kWh a year over {{wmCycles}} cycles; for a TV, {{tvWatts}} W per dm² of screen on a {{tvInches}}-inch 16:9 screen, {{tvArea}} dm².",
+        "scopeTitle": "What the calculator leaves out",
+        "scope": {
+          "periodsTerm": "Tariff periods",
+          "periodsBody": "Bi-hourly and tri-hourly tariffs price a kWh by the time of day; the calculator uses one price for every kWh. Enter your off-peak price to see what running an appliance at night costs.",
+          "standbyTerm": "Standby",
+          "standbyBody": "What an appliance draws while off or waiting is left out, except where the label counts it: a fridge's figure covers the whole day.",
+          "powerChargeTerm": "Fixed power charge",
+          "powerChargeBody": "The daily charge for the contracted power does not change with one appliance, so it is left out. The electricity tariff comparison counts it with the rest of the bill.",
+          "vatTerm": "6% VAT",
+          "vatBody": "Up to 6.9 kVA, the first {{reducedKwh}} kWh per {{reducedDays}} days pay {{reducedVat}} VAT and the rest {{vat}}. The calculator prices every kWh at {{vat}}, as an appliance's kWh usually come on top of that band; in a home that uses little, its first kWh cost less."
+        },
+        "tariffLink": "Compare electricity tariffs for your whole consumption",
+        "sourcesTitle": "Sources",
+        "sourceErse": "ERSE, Diretiva n.º 4/2026: regulated electricity prices from {{erseFrom}}",
+        "sourceErseCharges": "ERSE: price simulator manual, with the IEC",
+        "sourceErseVat": "ERSE: how VAT applies to the electricity bill",
+        "sourceLabel": "{{appliance}}:",
+        "sourceCommission": "European Commission, product page ({{report}})",
+        "reviewed": "Electricity prices in force from {{erseFrom}}, checked on {{erseChecked}}. Label units and typical figures checked on {{labelsChecked}}."
       }
     },
     "goldPrice": {
@@ -7382,7 +7917,7 @@
       },
       "nextStepHeadline": "From the new rent to the month's budget",
       "nextStepDescription": "Take the updated rent into the WonderMoney household budget and see what is left after every expense.",
-      "nextStepCta": "Open the household budget"
+      "nextStepCta": "Plan the household budget"
     },
     "irsAnnual": {
       "title": "Portugal annual IRS calculator 2026",
@@ -7676,7 +8211,7 @@
       },
       "nextStepHeadline": "From the creche to the month's budget",
       "nextStepDescription": "Take the net cost to WonderMoney's household budget and see what is left after every expense.",
-      "nextStepCta": "Open the household budget"
+      "nextStepCta": "Plan the household budget"
     },
     "parentalLeave": {
       "title": "Portugal parental leave calculator 2026 (licença parental)",
@@ -7993,7 +8528,7 @@
       },
       "nextStepHeadline": "From the grant to the month's budget",
       "nextStepDescription": "Take the rent you are left paying into WonderMoney's household budget and see what is left after everything else.",
-      "nextStepCta": "Open the household budget"
+      "nextStepCta": "Plan the household budget"
     },
     "nextSteps": {
       "title": "Next steps",
@@ -8050,7 +8585,44 @@
         "debtPayoffGuide": "Read the guide: a simple system to pay off debt",
         "electricityToBudget": "Bring your updated electricity bill into the household budget",
         "electricityToIndex": "Compare with recent Portuguese household electricity prices",
-        "electricityToEmergencyFund": "Check how lower monthly bills affect your emergency fund target"
+        "electricityToEmergencyFund": "Check how lower monthly bills affect your emergency fund target",
+        "vatExemptionToIrs": "Estimate the annual IRS on your freelance income",
+        "vatExemptionToBudget": "Set aside VAT and tax in your household budget",
+        "vatExemptionToRecibosVerdes": "Estimate your Recibos Verdes contributions and a monthly reserve"
+      }
+    },
+    "printSummary": {
+      "generatedOn": "Generated on {{date}}",
+      "reviewedOn": "Data reviewed on {{dates}}",
+      "reviewedItem": "{{date}} ({{label}})",
+      "pageUrl": "Calculator: {{url}}",
+      "assumptionsTitle": "Your assumptions",
+      "resultTitle": "Result",
+      "sourcesTitle": "Sources",
+      "disclaimer": "An educational estimate worked out in your browser from the figures above. It is not tax, legal or financial advice: check the rules against the official sources before you decide.",
+      "yes": "Yes",
+      "no": "No",
+      "irsAnnual": {
+        "irsJovem": "IRS Jovem",
+        "irsJovemValue": "Income year {{year}}, age {{age}}",
+        "reviewedRules": "IRS rules",
+        "reviewedJovem": "IRS Jovem"
+      },
+      "purchaseTaxes": {
+        "reviewedTaxes": "taxes",
+        "reviewedCharges": "registration and bank charges"
+      },
+      "mortgage": {
+        "scheduleTitle": "Year by year"
+      },
+      "netSalary": {
+        "irsJovem": "IRS Jovem",
+        "irsJovemValue": "Income year {{year}}, age {{age}}",
+        "reviewedTables": "withholding tables",
+        "reviewedJovem": "IRS Jovem"
+      },
+      "savingsCertificates": {
+        "reviewedRate": "Série F base rate for {{month}}"
       }
     },
     "irsJovem": {
@@ -8175,6 +8747,349 @@
       },
       "description": "Estimate 2026 IRS on supported cash sales, with fees and the 365-day exclusion.",
       "shortName": "Crypto gains tax"
+    },
+    "vatExemption": {
+      "title": "VAT exemption check for freelancers",
+      "shortName": "VAT exemption (art. 53)",
+      "description": "Check whether you qualify for Portugal's article 53 VAT exemption and when your turnover means charging VAT.",
+      "subtitle": "Enter last year's and this year's turnover in Portugal. See whether you invoice without VAT, how much room is left and the dates to file.",
+      "pageTitle": "Portugal VAT exemption checker (article 53) 2026",
+      "pageDescription": "Check Portugal's article 53 VAT exemption: €15,000 last year, the €18,750 limit this year, exports, restarts and the dates to file.",
+      "nextStepHeadline": "Plan for VAT and tax in your budget",
+      "nextStepDescription": "Use the result to plan a tax reserve in WonderMoney alongside your other household expenses.",
+      "nextStepCta": "Plan my budget in the app",
+      "fields": {
+        "status": "Your situation today",
+        "year": "Year to check",
+        "previousTurnover": "Turnover in {{previous}}",
+        "currentTurnover": {
+          "exempt": "Turnover in {{year}}, billed or expected",
+          "normal": "Expected turnover in {{year}}",
+          "starting": "Expected turnover from your start to 31 December {{year}}"
+        }
+      },
+      "statuses": {
+        "exempt": "Exempt (art. 53)",
+        "normal": "Charging VAT",
+        "starting": "Starting now"
+      },
+      "circumstances": {
+        "title": "Your circumstances",
+        "domiciledInPortugal": "My domicile or registered seat is in Portugal",
+        "exports": "I export goods or carry out related activities",
+        "optedWithinFiveYears": "I chose to charge VAT less than {{optionYears}} years ago",
+        "restartedWithin12Months": "I closed an activity in the last {{months}} months while charging VAT",
+        "ceasedLastYearOverThreshold": "I closed an activity in {{previous}} after billing over {{threshold}} that year"
+      },
+      "errors": {
+        "amount": "Enter an amount of €0 or more.",
+        "year": "Choose a year the check covers.",
+        "summary": "Check the marked fields to see the result."
+      },
+      "verdicts": {
+        "exempt": {
+          "title": "Exempt in {{year}}",
+          "body": "Your turnover stays within {{threshold}}, so you invoice without VAT this year and, at this level, next year too."
+        },
+        "exemptUntilYearEnd": {
+          "title": "Exempt in {{year}}, VAT from {{next}}",
+          "body": "{{year}} goes above {{threshold}} but not above {{ceiling}}: you stay exempt until 31 December and charge VAT from 1 January {{next}}."
+        },
+        "lostDuringYear": {
+          "title": "The exemption ends during {{year}}",
+          "body": "The invoice that takes the year's total above {{ceiling}} already carries VAT, and so does every invoice after it."
+        },
+        "lostFromJanuary": {
+          "title": "Not exempt in {{year}}",
+          "body": "{{previous}} went above {{threshold}}, so VAT is due on your operations since 1 January {{year}}."
+        },
+        "exportExcluded": {
+          "title": "Exports end the exemption",
+          "body": "Exports and related activities exclude you from the regime from the day you carry them out."
+        },
+        "canSwitch": {
+          "title": "You can be exempt from {{next}}",
+          "body": "At or under {{threshold}} in {{year}}, you can return to the exemption by filing a change declaration in January {{next}}."
+        },
+        "staysNormal": {
+          "title": "You keep charging VAT",
+          "body": "The exemption needs a year at or under {{threshold}} and no exports, so you stay in the normal regime."
+        },
+        "optionLocked": {
+          "title": "You keep charging VAT for now",
+          "body": "After choosing the normal regime you stay in it for at least {{optionYears}} years, then you can return in a January."
+        },
+        "startExempt": {
+          "title": "Exempt from the start",
+          "body": "An estimate up to {{threshold}} for the rest of {{year}} lets you start without charging VAT. The estimate is not converted to a full year."
+        },
+        "startNormal": {
+          "title": "Charge VAT from the start",
+          "body": "With an estimate above {{threshold}}, or with exports, you start in the normal regime."
+        },
+        "restartBlocked": {
+          "title": "Charge VAT after the restart",
+          "body": "Restarting soon after closing an activity keeps you in the normal regime for now. After a qualifying year you can switch in January."
+        },
+        "outOfScope": {
+          "title": "Outside this check",
+          "body": "The national exemption only covers people with their domicile or seat in Portugal. Businesses established elsewhere in the EU use the cross-border scheme, which this check does not cover."
+        }
+      },
+      "result": {
+        "thisYear": "In {{year}}",
+        "nextYear": "In {{next}}",
+        "thisYearValues": {
+          "exempt": "No VAT (exempt)",
+          "normal": "Charge VAT",
+          "partial": "Exempt, then VAT",
+          "unknown": "Not assessed"
+        },
+        "nextYearValues": {
+          "exempt": "No VAT (exempt)",
+          "normal": "Charge VAT",
+          "canSwitch": "Exempt if you file in January",
+          "unknown": "Not assessed"
+        },
+        "headroomThreshold": "Left before {{threshold}}",
+        "headroomCeiling": "Left before {{ceiling}}",
+        "stepsTitle": "Dates to keep",
+        "conditionsTitle": "Conditions",
+        "scope": "Estimate under CIVA articles 53 to 58 for turnover in Portugal net of VAT, as in force on the date in the guide. It does not replace your registration with AT or an accountant's advice."
+      },
+      "steps": {
+        "reviewYearEnd": "Add up {{year}}: above {{threshold}} means VAT from 1 January {{next}}; above {{ceiling}} during the year means VAT from that invoice.",
+        "chargeFromJanuary": "Start charging VAT on your invoices.",
+        "declareByDeadline": "Last day to file the change declaration ({{days}} working days after 31 December).",
+        "chargeSinceJanuary": "VAT is due on your operations from this date.",
+        "declareSinceJanuary": "Deadline for the change declaration ({{days}} working days after 31 December {{previous}}). If it has passed, file it now.",
+        "chargeFromInvoice": "The invoice that takes {{year}} above {{ceiling}} already carries VAT.",
+        "declareAfterInvoice": "File the change declaration within {{days}} working days of that invoice.",
+        "chargeFromExport": "From the first export, charge VAT on your taxable invoices. The export itself stays VAT-free.",
+        "declareAfterExport": "File the change declaration within {{days}} working days of the export.",
+        "switchWindowOpens": "The January window opens: file the change declaration to be exempt from 1 January {{next}}.",
+        "switchWindowCloses": "Last day of the window. Outside January the switch is not possible.",
+        "optionEnds": "Once {{optionYears}} years in the normal regime are complete, file in a following January. If your activity changed substantially, you can ask the tax office earlier.",
+        "chargeFromStart": "Charge VAT on your invoices from your start date."
+      },
+      "conditions": {
+        "domicile": {
+          "met": "Domicile or seat in Portugal",
+          "unmet": "No domicile or seat in Portugal"
+        },
+        "exports": {
+          "met": "No exports or related activities",
+          "unmet": "Exports or related activities"
+        },
+        "previousYear": {
+          "met": "{{previous}} at or under {{threshold}}",
+          "unmet": "{{previous}} above {{threshold}}"
+        },
+        "currentYear": {
+          "met": "{{year}} at or under {{threshold}}",
+          "warning": "{{year}} above {{threshold}}, at or under {{ceiling}}",
+          "unmet": "{{year}} above {{ceiling}}"
+        },
+        "switchYear": {
+          "met": "{{year}} at or under {{threshold}}",
+          "unmet": "{{year}} above {{threshold}}"
+        },
+        "estimate": {
+          "met": "Estimate at or under {{threshold}}",
+          "unmet": "Estimate above {{threshold}}"
+        },
+        "option": {
+          "met": "Not bound by the {{optionYears}}-year option",
+          "unmet": "Within {{optionYears}} years of choosing to charge VAT"
+        },
+        "restart": {
+          "met": "No restart impediment",
+          "unmet": "A restart impediment applies"
+        }
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "A freelance designer in the exemption billed {{previousTurnover}} in {{previous}} and expects {{currentTurnover}} in {{year}}. {{previous}} stayed under {{threshold}}, so {{year}} starts exempt. {{year}} passes {{threshold}} but stays {{headroom}} under {{ceiling}}, so every {{year}} invoice goes out without VAT. From 1 January {{next}} the invoices carry VAT, and the change declaration is due by {{deadline}}.",
+        "figureHeadroom": "Room left before {{ceiling}}",
+        "figureDeadline": "Change declaration due",
+        "rulesTitle": "Thresholds and review dates",
+        "rulesRule": "Rule",
+        "rulesFigure": "Figure",
+        "rulesWhen": "What happens and when to check",
+        "rules": {
+          "threshold": {
+            "rule": "Last year's turnover (art. 53(1) and 58(2)(a))",
+            "figure": "{{threshold}}",
+            "when": "At or under it, exempt this year. Above it, VAT from 1 January of the following year, declared within {{days}} working days after 31 December."
+          },
+          "ceiling": {
+            "rule": "This year's running total (art. 58(2)(b))",
+            "figure": "{{ceiling}}",
+            "when": "{{threshold}} plus {{tolerance}}. Check it before each invoice: the one that crosses it already carries VAT, declared within {{days}} working days."
+          },
+          "switch": {
+            "rule": "Returning from the normal regime (art. 54)",
+            "figure": "January",
+            "when": "After a year at or under {{threshold}}, file the change declaration during January. It applies from 1 January."
+          },
+          "option": {
+            "rule": "After choosing to charge VAT (art. 55)",
+            "figure": "{{optionYears}} years",
+            "when": "Minimum stay in the normal regime before returning in a January."
+          },
+          "restart": {
+            "rule": "Restarting after closing (art. 56)",
+            "figure": "{{months}} months",
+            "when": "Restarting within {{months}} months of closing while charging VAT, or in the year after closing a year above {{threshold}}, starts in the normal regime."
+          }
+        },
+        "deadlinesIntro": "After a year above {{threshold}}, the change declaration is due {{days}} working days after 31 December:",
+        "deadlineRow": "after {{year}}: by {{date}}",
+        "methodTitle": "How the check works",
+        "terms": {
+          "turnover": "What counts as turnover",
+          "turnoverText": "Sales and services in Portugal, net of VAT, that would be taxed outside the exemption, plus the exempt operations listed in article 52-B, such as financial and property operations that are not incidental. Sales of your own business equipment do not count.",
+          "excluded": "Work exempt under article 9",
+          "excludedText": "If part of your work is exempt under article 9, such as health care, count only the taxable part. AT's example: a doctor with €50,000 of consultations and €7,500 of training stays exempt on the training.",
+          "starting": "Starting during the year",
+          "startingText": "Enter the turnover you expect from your start date to 31 December. Since the 2025 reform it is no longer converted to a full year.",
+          "transition": "When these rules apply",
+          "transitionText": "Decreto-Lei 35/2025 rewrote articles 53 to 59. The new regime applies from {{regimeFrom}}. It opened the exemption to people with organised accounts, importers and Annex E activities, and added the {{ceiling}} limit within the year.",
+          "workingDays": "Working days",
+          "workingDaysText": "Deadlines skip weekends and national public holidays. Municipal holidays are not counted, so file earlier if one falls in the period.",
+          "invoices": "Invoicing while exempt",
+          "invoicesText": "Exempt invoices must say “IVA - regime de isenção”, and you cannot deduct the VAT on your purchases."
+        },
+        "limitsTitle": "What the check leaves out",
+        "limitsText": "Using the exemption in other EU countries, or a business from another EU country using it in Portugal; one-off transactions (ato isolado); new means of transport sent to other EU countries; turnover set by AT through indirect methods; and the adjustment of VAT deducted on equipment and stock when you return to the exemption. Results reflect the law in force on {{reviewed}}; a later budget law can change the threshold.",
+        "sourcesTitle": "Official sources",
+        "sourceCode": "VAT Code (CIVA), consolidated text, articles 52-A to 59",
+        "sourceCessation": "CIVA article 58: when the exemption ends",
+        "sourceEntry": "CIVA article 54: returning to the exemption",
+        "sourceDecree": "Decreto-Lei 35/2025, of 24 March",
+        "sourceCircular": "AT Ofício-Circulado 25062/2025, with worked examples",
+        "reviewed": "Rules checked on {{reviewed}}."
+      }
+    },
+    "categoryBRegime": {
+      "title": "Simplified regime or organised accounting",
+      "shortName": "Simplified or organised",
+      "description": "Compare a year of IRS and Social Security on recibos verdes under the simplified regime and under organised accounting.",
+      "pageTitle": "Simplified regime vs organised accounting in Portugal",
+      "pageDescription": "Which costs less on Category B income in Portugal: the simplified regime or organised accounting? IRS, Social Security and the break-even expenses.",
+      "subtitle": "Enter your revenue, activity and expenses to see which regime costs less a year, and from what expenses organised accounting pays off.",
+      "nextStepHeadline": "Plan the year around your regime",
+      "nextStepDescription": "Freelance income moves from month to month. Put IRS, Social Security and the accountant in a WonderMoney budget and see what is left each month.",
+      "nextStepCta": "Plan your freelance budget",
+      "fields": {
+        "revenue": "Annual revenue, without VAT",
+        "activity": "Activity",
+        "expenses": "Business expenses on e-fatura",
+        "year": "Year of activity",
+        "otherIncome": "I also have employment or pension income this year",
+        "accountant": "Accountant's annual fee"
+      },
+      "activities": {
+        "professional": "Art. 151 profession · {{coefficient}}",
+        "services": "Other services · {{coefficient}}",
+        "sales": "Sales, restaurants, hotels · {{coefficient}}"
+      },
+      "years": {
+        "first": "1st year",
+        "second": "2nd year",
+        "later": "3rd or later"
+      },
+      "errors": {
+        "required": "Enter a valid amount.",
+        "zero": "Enter an amount above zero.",
+        "negative": "This cannot be negative.",
+        "tooLarge": "Enter {{max}} or less.",
+        "summary": "Enter your annual revenue to compare the two regimes."
+      },
+      "result": {
+        "verdict": {
+          "organised": "Organised accounting costs less",
+          "simplified": "The simplified regime costs less",
+          "same": "Both regimes cost the same"
+        },
+        "perYear": "less a year",
+        "caption": "IRS and Social Security for the year under each regime",
+        "simplified": "Simplified",
+        "organised": "Organised",
+        "none": "—",
+        "rows": {
+          "taxable": "Taxable income",
+          "addBack": "Added by the 15% rule",
+          "irs": "IRS",
+          "socialSecurity": "Social Security",
+          "accountant": "Accountant",
+          "total": "Total a year"
+        },
+        "breakEven": {
+          "from": "Organised accounting costs less from {{amount}} of expenses a year.",
+          "always": "Organised accounting costs less even with no expenses.",
+          "never": "Organised accounting does not cost less even with expenses as high as the revenue."
+        },
+        "notes": {
+          "noAccountant": "No accountant's fee entered: organised accounting is shown without one.",
+          "startCut": "Start of activity: coefficient {{coefficient}} instead of {{base}}.",
+          "firstYear": "First 12 months: no Social Security contributions.",
+          "aboveLimit": "Above {{limit}} a year the simplified regime ends: see the guide."
+        }
+      },
+      "guide": {
+        "exampleTitle": "Worked example",
+        "example": "A professional in the art. 151 table invoices {{revenue}} in {{year}}, with {{expenses}} of business expenses on e-fatura and an accountant at {{accountant}} a year. Under the simplified regime, Social Security comes to {{simplifiedSs}}; the part above 10% of the revenue, {{contributionsDeduction}}, comes off the {{coefficient}} share, leaving {{simplifiedTaxable}} taxable and {{simplifiedIrs}} of IRS. Under organised accounting the profit is {{organisedTaxable}}, with {{organisedIrs}} of IRS and {{organisedSs}} of Social Security.",
+        "exampleBreakEven": "Here the simplified regime costs {{difference}} less. Organised accounting would cost less from {{breakEven}} of expenses a year: each euro of expenses comes off its profit, while the simplified regime's coefficient already allows for them.",
+        "differenceLabel": "Difference",
+        "methodTitle": "How each regime is worked out",
+        "formulasLabel": "Formulas",
+        "formula": {
+          "simplifiedTaxable": "simplified taxable income",
+          "revenue": "revenue",
+          "coefficient": "coefficient",
+          "contributionsDeduction": "contributions above 10%",
+          "addBack": "15% rule",
+          "contributionsKept": "contributions up to 10%",
+          "expenses": "expenses",
+          "organisedTaxable": "taxable profit",
+          "accountant": "accountant",
+          "simplifiedSs": "simplified regime Social Security",
+          "organisedSs": "organised accounting Social Security",
+          "total": "total",
+          "irs": "IRS",
+          "socialSecurity": "Social Security"
+        },
+        "coefficientTerm": "Coefficient",
+        "coefficientBody": "The simplified regime taxes a fixed share of the revenue (CIRS art. 31, n.º 1): {{coefficient}} for the professions in the art. 151 table, {{services}} for other services and {{sales}} for sales of goods and restaurant and hotel services. In the year the activity starts and the next, the {{coefficient}} and {{services}} coefficients are cut by 50% and 25% (n.º 10), unless you also have employment or pension income that year. The cut does not apply after closing an activity less than five years before (n.º 11); the calculator assumes you did not.",
+        "contributionsTerm": "Contributions above 10%",
+        "contributionsBody": "With the {{coefficient}} and {{services}} coefficients, the Social Security contributions above 10% of the revenue come off the taxable income (art. 31, n.º 2). The calculator deducts them, since the simplified regime has you pay them: at {{rate}} of {{serviceShare}} of the revenue they come to almost 15% of it until the cap. The contributions up to 10% count towards the 15% rule instead.",
+        "fifteenTerm": "15% rule",
+        "fifteenBody": "With the {{coefficient}} and {{services}} coefficients, {{justified}} of the revenue must be backed by expenses (art. 31, n.º 13). What is missing is added to the taxable income: {{justified}} of the revenue, less {{specific}} (8.54 × the IAS of {{ias}}, art. 25) or the contributions up to 10% of the revenue when higher, less the expenses. With no contributions, nothing is added below {{threshold}} of revenue. The expenses are the e-fatura invoices you flag for the activity, rent, staff costs, 1.5% of the taxable value of property you own and use for the work, and imports; those only partly for the activity count at 25%. Enter their total.",
+        "organisedTerm": "Organised accounting",
+        "organisedBody": "With organised accounting (CIRS arts. 28 and 32) the taxable profit is the revenue less the documented expenses, here with a simplified treatment: no depreciation and no other adjustment. The accountant's fee is a business expense too, so it comes off the profit. You can opt for it when you open the activity, or by the end of March for that year.",
+        "socialSecurityTerm": "Social Security",
+        "socialSecurityBody": "In the simplified regime an independent worker pays {{rate}} on {{serviceShare}} of the services ({{goodsShare}} for sales, restaurants and hotels), declared every quarter: at least {{minimum}} a month, on a base of at most {{maxBase}} a month (Código Contributivo arts. 162 and 163). The calculator spreads the year's revenue evenly over the quarters. With organised accounting the monthly base is a twelfth of the taxable profit, at least {{minBase}} (1.5 × IAS) and at most {{maxBase}}. The law takes the previous year's profit; the calculator uses the same year's as a proxy. After the yearly notice you can ask to declare quarterly instead (art. 164, n.º 3).",
+        "firstYearTerm": "First year",
+        "firstYearBody": "A first activity owes no Social Security until the first day of the 12th month after it starts (Código Contributivo art. 145): the calculator counts none in the first year and a full year in the second, as when you start in January. Employees and pensioners can be exempt or pay less; the calculator leaves that out.",
+        "irsTerm": "IRS",
+        "irsBody": "Each regime's taxable income goes through the {{year}} brackets (CIRS art. 68), with the solidarity surcharge above {{surchargeFrom}}. For the professions in the art. 151 table, the minimum-existence abatement (art. 70) lowers the tax on small incomes. The Category B income is taxed on its own: other income and the deductions from tax, such as dependants, health and general expenses, are left out, as they are much the same under both regimes.",
+        "limitTerm": "Revenue limit",
+        "limitBody": "The simplified regime applies while the previous year's revenue does not exceed {{limit}} (CIRS art. 28, n.º 2). It ends when that is exceeded two years running, or by more than 25% in one year, and organised accounting applies from the next year (n.º 6).",
+        "scopeTerm": "Not included",
+        "scopeBody": "Joint filing, IRS Jovem, autonomous taxation, depreciation, VAT, Madeira and the Azores, and income other than Category B services. This is an estimate to compare the two regimes, not tax advice: confirm your case with a certified accountant or the Tax Authority.",
+        "sourcesTitle": "Sources",
+        "sourceArt25": "Portal das Finanças: CIRS art. 25 (8.54 × IAS)",
+        "sourceArt28": "Portal das Finanças: CIRS art. 28 (simplified regime and organised accounting)",
+        "sourceArt31": "Portal das Finanças: CIRS art. 31 (coefficients and the 15% rule)",
+        "sourceArt32": "Portal das Finanças: CIRS art. 32 (profit under organised accounting)",
+        "sourceArt68": "Portal das Finanças: CIRS art. 68 (IRS brackets)",
+        "sourceArt70": "Portal das Finanças: CIRS art. 70 (minimum existence)",
+        "sourceContributoryCode": "Diário da República: Código dos Regimes Contributivos (arts. 145, 162 and 163)",
+        "sourceSocialSecurityGuide": "Segurança Social: practical guide for independent workers",
+        "sourceIas": "Diário da República: Portaria n.º 480-A/2025/1 (IAS for 2026)",
+        "reviewed": "Rules for {{year}} income, checked on {{reviewed}}."
+      }
     },
     "treasuryBonds": {
       "title": "Portuguese Treasury bond yield",
@@ -8660,7 +9575,33 @@
       "whoShouldCare": "Who should pay attention",
       "trendChart": "Trend",
       "chartType": "Chart type",
-      "dataSources": "Data sources"
+      "dataSources": "Data sources",
+      "edition": {
+        "essentials": "The essentials",
+        "sections": {
+          "taxes": "Taxes",
+          "pay": "Pay and pensions",
+          "housing": "Housing and interest rates",
+          "savings": "Savings",
+          "energy": "Energy",
+          "deadlines": "Deadlines"
+        },
+        "pending": "Not yet published",
+        "upcoming": "Coming up",
+        "status": {
+          "in-force": "In force",
+          "published": "Published",
+          "approved": "Approved",
+          "proposal": "Proposal"
+        },
+        "effectiveDate": "Takes effect",
+        "before": "Before",
+        "after": "After",
+        "source": "Source",
+        "latest": "Latest edition",
+        "readEdition": "Read the full edition",
+        "previous": "Earlier editions"
+      }
     }
   },
   "category": {
@@ -10382,6 +11323,10 @@
     "debtPayoff": {
       "title": "Debt Payoff Plan: A Simple System to Regain Control",
       "description": "Create a focused debt strategy using minimum payments plus a targeted extra-payment method."
+    },
+    "freelancerBudget": {
+      "title": "A Freelancer Budget for Variable Income: What to Set Aside Each Month",
+      "description": "On variable income, the budget starts from your baseline spending, reserves Social Security and IRS before you spend, and keeps a buffer for lean months. A worked Portuguese example with €6,000 a quarter, on the 2026 figures."
     }
   },
   "learnGuideNextSteps": {
@@ -10409,6 +11354,11 @@
       "headline": "Check your current debt-to-income ratio",
       "description": "Add up your monthly repayments against take-home pay to see where you stand before deciding which loan to tackle first.",
       "ctaText": "Open the debt-to-income calculator"
+    },
+    "freelancerBudget": {
+      "headline": "Plan your own 12 months",
+      "description": "Enter what you receive each quarter, your baseline spending and your coefficient to see what to set aside each month and the buffer your lean months need.",
+      "ctaText": "Open the freelancer planner"
     }
   }
 }

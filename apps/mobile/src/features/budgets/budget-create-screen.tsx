@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { FormBar } from '@/components/ui/form-bar'
 import { FormGroup, FormSelectRow, FormTextRow } from '@/components/ui/form-row'
 import { Icon } from '@/components/ui/icon'
@@ -227,7 +228,7 @@ const styles = StyleSheet.create({
   progressTrack: { width: 160, height: 8, borderRadius: themeTokens.radius.pill, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: themeTokens.radius.pill },
   content: { flexGrow: 1, paddingHorizontal: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[10] },
-  page: { width: '100%', maxWidth: 672, alignSelf: 'center', gap: themeTokens.spacing[6] },
+  page: { ...pageColumn, gap: themeTokens.spacing[6] },
   step: { gap: themeTokens.spacing[6] },
   stepHeading: { gap: themeTokens.spacing[2] },
   shrink: { flexShrink: 1 },

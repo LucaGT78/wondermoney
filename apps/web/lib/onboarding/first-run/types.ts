@@ -53,6 +53,11 @@ export interface FirstRunOnboardingState {
   budgetStep: FirstRunBudgetStep;
   portfolioStep: FirstRunPortfolioStep;
   activeHandoff?: FirstRunHandoff;
+  /**
+   * The account added by hand on the account step, so the completion can lead into its first
+   * transactions. Absent when none was, or before this was kept.
+   */
+  manualAccountKey?: number;
   startedAt?: string;
   completedAt?: string;
 }

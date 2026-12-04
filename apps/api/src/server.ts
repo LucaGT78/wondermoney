@@ -1,4 +1,5 @@
 import { assertEnv } from '@app/config/env';
+import { routeAiSdkWarningsToLogger } from '@service/ai/ai-sdk-warnings';
 import { reportCountryDatabase } from '@service/analytics/signup-country';
 import { closeBetterAuthPool } from '@service/auth/better-auth';
 import { setupGracefulShutdown } from '@utils/graceful-shutdown';
@@ -12,6 +13,8 @@ const startServer = async () => {
   // secret degrades silently — e.g. a missing auth secret could produce an API that boots
   // cleanly, serves traffic, and fails to validate credentials correctly.
   assertEnv('api');
+  // AI SDK warnings go to the log, not to `console.error`, where Sentry reports them as errors.
+  routeAiSdkWarningsToLogger();
 
   const application = new Application();
   await application.connect();

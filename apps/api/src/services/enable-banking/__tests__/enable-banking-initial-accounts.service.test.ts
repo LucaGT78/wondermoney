@@ -59,6 +59,15 @@ describe('createInitialEnableBankingAccounts', () => {
     expect(result.accounts[0]?.tenantKey).toEqual({ tenantKey: 3 });
   });
 
+  it.each([
+    ['empty', ''],
+    ['whitespace-only', '  '],
+  ])('names a session account after its bank when the bank sends an %s name', async (_label, name) => {
+    const em = createEm();
+    const result = await createInitialEnableBankingAccounts(em as unknown as EntityManager, connection(), [{ currency: 'EUR', name, uid: 'acc-1' }]);
+    expect(result.accounts[0]?.accountName).toBe('Test Bank');
+  });
+
   it('types a session account the provider reports as a card', async () => {
     const accountType = { description: 'CREDIT_CARD' };
     const em = createEm({ accountType });

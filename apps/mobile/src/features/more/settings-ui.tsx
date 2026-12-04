@@ -10,6 +10,7 @@ import {
   type TextInputProps,
 } from 'react-native'
 
+import { pageColumn } from '@/components/ui/content-column'
 import { FormScrollView } from '@/components/ui/form-scroll-view'
 import { BackControl } from '@/components/ui/back-control'
 import { FLOATING_ACTION_SIZE } from '@/components/ui/floating-action-button'
@@ -432,7 +433,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
   contentUnderButton: { paddingBottom: FLOATING_ACTION_SIZE + themeTokens.spacing[8] },
-  page: { width: '100%', maxWidth: 680, alignSelf: 'center' },
+  page: { ...pageColumn },
   head: { gap: themeTokens.spacing[2] },
   body: { paddingTop: themeTokens.spacing[8] },
   // Space, not rules, between sections: 40pt and a 20/600 heading.

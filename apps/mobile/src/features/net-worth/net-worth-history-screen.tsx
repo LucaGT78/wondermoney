@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 
 import { Amount } from '@/components/ui/amount'
 import { BackControl } from '@/components/ui/back-control'
+import { pageColumn } from '@/components/ui/content-column'
 import { HeadlineFigure } from '@/components/ui/headline-figure'
 import { List, ListRow } from '@/components/ui/list-row'
 import { PageHeader } from '@/components/ui/page-header'
@@ -202,7 +203,7 @@ function TrendRow({ point, label, money, locale, currency }: {
 const styles = StyleSheet.create({
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[12] },
   // Space, not rules, between the figure, the chart, the stats and the months.
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[8] },
+  page: { ...pageColumn, gap: themeTokens.spacing[8] },
   head: { gap: themeTokens.spacing[2] },
   netChange: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: themeTokens.spacing[4], paddingVertical: themeTokens.spacing[3] },
 })

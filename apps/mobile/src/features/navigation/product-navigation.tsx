@@ -11,6 +11,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { BesideScreensProvider } from '@/components/ui/content-column'
 import { Icon, type IconName } from '@/components/ui/icon'
 import { themeTokens, type Palette } from '@/theme/tokens'
 import { textStyles } from '@/theme/typography'
@@ -144,22 +145,25 @@ export function ProductNavigation({ labels, availableWidth }: ProductNavigationP
   const wide = (availableWidth ?? window.width) >= WIDE_BREAKPOINT
 
   return (
-    <Tabs
-      backBehavior="history"
-      tabBar={(props) => <ProductTabBar {...props} wide={wide} palette={palette} mainNavigationLabel={labels.mainNavigation} />}
-      screenOptions={{
-        animation: 'none',
-        headerShown: false,
-        sceneStyle: { backgroundColor: palette.background },
-        tabBarPosition: wide ? 'left' : 'bottom',
-      }}
-    >
-      <Tabs.Screen name="index" options={{ title: labels.home }} />
-      <Tabs.Screen name="accounts" options={{ title: labels.accounts }} />
-      <Tabs.Screen name="budgets" options={{ title: labels.budgets }} />
-      <Tabs.Screen name="portfolio" options={{ title: labels.portfolio }} />
-      <Tabs.Screen name="more" options={{ title: labels.more }} />
-    </Tabs>
+    // The rail takes its width from the tab screens; what floats over them keeps to their column.
+    <BesideScreensProvider width={wide ? RAIL_WIDTH : 0}>
+      <Tabs
+        backBehavior="history"
+        tabBar={(props) => <ProductTabBar {...props} wide={wide} palette={palette} mainNavigationLabel={labels.mainNavigation} />}
+        screenOptions={{
+          animation: 'none',
+          headerShown: false,
+          sceneStyle: { backgroundColor: palette.background },
+          tabBarPosition: wide ? 'left' : 'bottom',
+        }}
+      >
+        <Tabs.Screen name="index" options={{ title: labels.home }} />
+        <Tabs.Screen name="accounts" options={{ title: labels.accounts }} />
+        <Tabs.Screen name="budgets" options={{ title: labels.budgets }} />
+        <Tabs.Screen name="portfolio" options={{ title: labels.portfolio }} />
+        <Tabs.Screen name="more" options={{ title: labels.more }} />
+      </Tabs>
+    </BesideScreensProvider>
   )
 }
 

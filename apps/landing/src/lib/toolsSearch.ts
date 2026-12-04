@@ -146,6 +146,28 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			it: ["dichiarazione dei redditi Portogallo", "rimborso IRS", "lavoratore autonomo", "detrazioni fiscali"],
 		},
 	},
+	vatExemption: {
+		shared: ["IVA", "VAT", "artigo 53", "recibos verdes"],
+		byLocale: {
+			pt: ["isenção de IVA", "regime de isenção", "15 000 euros", "trabalhador independente", "volume de negócios"],
+			en: ["VAT exemption", "small business VAT", "self-employed", "freelancer VAT", "turnover threshold"],
+			es: ["exención de IVA", "autónomos", "umbral de facturación", "régimen de franquicia"],
+			fr: ["franchise de TVA", "exonération de TVA", "indépendant", "seuil de chiffre d'affaires"],
+			de: ["Mehrwertsteuerbefreiung", "Kleinunternehmerregelung", "Selbstständige", "Umsatzgrenze"],
+			it: ["esenzione IVA", "franchigia IVA", "lavoratore autonomo", "soglia di fatturato"],
+		},
+	},
+	categoryBRegime: {
+		shared: ["categoria B", "recibos verdes", "regime simplificado", "contabilidade organizada"],
+		byLocale: {
+			pt: ["regime simplificado ou contabilidade organizada", "coeficiente 0,75", "regra dos 15%", "trabalhador independente", "contabilista certificado"],
+			en: ["simplified regime", "organised accounting", "self-employed tax regime", "freelancer accounting", "15% rule"],
+			es: ["régimen simplificado", "contabilidad organizada", "autónomos", "regla del 15 %"],
+			fr: ["régime simplifié", "comptabilité organisée", "indépendant", "règle des 15 %"],
+			de: ["vereinfachte Regelung", "Buchführung", "Selbstständige", "15-%-Regel"],
+			it: ["regime semplificato", "contabilità organizzata", "lavoratore autonomo", "regola del 15%"],
+		},
+	},
 	unemploymentBenefit: {
 		shared: ["IAS", "Segurança Social"],
 		byLocale: {
@@ -231,6 +253,28 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			fr: ["essence", "gazole", "diesel", "stations-service moins chères"],
 			de: ["Benzin", "Diesel", "Autogas", "günstigste Tankstellen"],
 			it: ["benzina", "diesel", "gasolio", "distributori più economici"],
+		},
+	},
+	applianceCost: {
+		shared: ["kWh", "W"],
+		byLocale: {
+			pt: ["consumo de eletrodomésticos", "custo de eletricidade", "etiqueta energética", "quanto gasta um aquecedor", "gasto de luz"],
+			en: ["appliance energy cost", "electricity cost", "energy label", "running cost", "how much does a heater cost to run"],
+			es: ["consumo de electrodomésticos", "coste de la luz", "etiqueta energética"],
+			fr: ["consommation électroménager", "coût de l'électricité", "étiquette énergie"],
+			de: ["Stromverbrauch Haushaltsgeräte", "Stromkosten", "Energielabel"],
+			it: ["consumo elettrodomestici", "costo dell'elettricità", "etichetta energetica"],
+		},
+	},
+	tripCost: {
+		shared: ["Via Verde", "km"],
+		byLocale: {
+			pt: ["custo da viagem", "dividir gasolina", "portagens", "boleia", "custo por pessoa", "viagem de carro"],
+			en: ["trip cost", "road trip cost", "split fuel cost", "tolls", "carpool cost", "cost per person"],
+			es: ["coste del viaje", "dividir gasolina", "peajes", "coste por persona"],
+			fr: ["coût du trajet", "partager les frais d'essence", "péages", "covoiturage"],
+			de: ["Fahrtkosten", "Spritkosten teilen", "Maut", "Kosten pro Person"],
+			it: ["costo del viaggio", "dividere la benzina", "pedaggi", "costo a persona"],
 		},
 	},
 	freeBankAccounts: {
@@ -408,6 +452,17 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			it: ["bollo auto Portogallo", "tassa automobilistica Portogallo"],
 		},
 	},
+	isv: {
+		shared: ["ISV", "DAV"],
+		byLocale: {
+			pt: ["imposto sobre veículos", "importar carro", "carro importado", "legalização automóvel", "ISV usados"],
+			en: ["car import tax Portugal", "vehicle registration tax", "import a car to Portugal"],
+			es: ["impuesto de matriculación Portugal", "importar coche a Portugal"],
+			fr: ["taxe d'immatriculation Portugal", "importer une voiture au Portugal"],
+			de: ["Zulassungssteuer Portugal", "Auto nach Portugal einführen"],
+			it: ["tassa di immatricolazione Portogallo", "importare auto in Portogallo"],
+		},
+	},
 	propertyCapitalGains: {
 		shared: ["IRS"],
 		byLocale: {
@@ -527,6 +582,17 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			fr: ["pension de retraite Portugal", "âge de la retraite"],
 			de: ["Altersrente Portugal", "Rentenalter", "gesetzliche Rente"],
 			it: ["pensione di vecchiaia Portogallo", "età pensionabile"],
+		},
+	},
+	retirementDate: {
+		shared: ["Segurança Social", "Portaria"],
+		byLocale: {
+			pt: ["idade da reforma", "idade legal da reforma", "data da reforma", "idade normal de acesso à pensão"],
+			en: ["retirement age Portugal", "retirement date", "state pension age"],
+			es: ["edad de jubilación Portugal", "fecha de jubilación"],
+			fr: ["âge légal de la retraite Portugal", "date de départ à la retraite"],
+			de: ["Renteneintrittsalter Portugal", "Rentenbeginn"],
+			it: ["età pensionabile Portogallo", "data della pensione"],
 		},
 	},
 	termDeposit: {

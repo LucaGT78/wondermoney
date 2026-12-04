@@ -7,7 +7,7 @@ import GuideFigures from "./GuideFigures.astro";
 import GuideFormula from "./GuideFormula.astro";
 import GuideTermList from "./GuideTermList.astro";
 import { PURCHASE_TAXES_GUIDE_IDS, buildPurchaseTaxesGuide } from "./purchaseTaxesGuide";
-import { HOME_PURCHASE_COSTS, PURCHASE_TAXES_TABLE } from "@/lib/calculators/purchaseTaxes";
+import { purchaseTaxesSources } from "./calculatorSources";
 import type { Lang } from "@/lib/routes";
 import { getTranslations } from "@/lib/translations";
 
@@ -19,6 +19,7 @@ const { locale } = Astro.props;
 const t = getTranslations(locale);
 const k = (key: string) => `tools.purchaseTaxes.guide.${key}`;
 const guide = buildPurchaseTaxesGuide(locale);
+const sources = purchaseTaxesSources(t);
 const { values } = guide;
 const cell = "px-3 py-2.5 text-right font-mono whitespace-nowrap text-foreground";
 const link = "font-medium text-primary underline underline-offset-4 hover:opacity-80";
@@ -64,19 +65,12 @@ const link = "font-medium text-primary underline underline-offset-4 hover:opacit
     <p class="text-sm">
       {t(k("sourcesTitle"))}
       {" "}
-      <a class={link} href={PURCHASE_TAXES_TABLE.sources.cimt}>{t(k("sourceImt"))}</a>
-      {" · "}
-      <a class={link} href={PURCHASE_TAXES_TABLE.sources.circular}>{t(k("sourceCircular"))}</a>
-      {" · "}
-      <a class={link} href={PURCHASE_TAXES_TABLE.sources.stampDuty}>{t(k("sourceStamp"))}</a>
-      {" · "}
-      <a class={link} href={HOME_PURCHASE_COSTS.sources.registration}>{t(k("sourceRegistration"))}</a>
-      {" · "}
-      <a class={link} href={HOME_PURCHASE_COSTS.sources.cgd}>{t(k("sourceCgd"))}</a>
-      {" · "}
-      <a class={link} href={HOME_PURCHASE_COSTS.sources.millenniumBcp}>{t(k("sourceMillennium"))}</a>
-      {" · "}
-      <a class={link} href={HOME_PURCHASE_COSTS.sources.ltv}>{t(k("sourceLtv"))}</a>
+      {sources.map(({ label, url }, index) => (
+        <>
+          {index > 0 && " · "}
+          <a class={link} href={url}>{label}</a>
+        </>
+      ))}
     </p>
     <p class="text-sm">{t(k("review"), values)}</p>
     <h3 class="font-semibold text-foreground">{t(k("assumptionsTitle"))}</h3>

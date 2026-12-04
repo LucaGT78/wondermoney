@@ -12,8 +12,9 @@ const mockOccurrences = jest.fn()
 const mockCategories = jest.fn()
 const mockMutation = jest.fn()
 const mockBlockAccess = jest.fn()
+const mockPush = jest.fn()
 let mockScreenProps: Record<string, unknown>
-jest.mock('expo-router', () => ({ useRouter: () => ({ replace: jest.fn() }) }))
+jest.mock('expo-router', () => ({ useRouter: () => ({ replace: jest.fn(), push: mockPush }) }))
 jest.mock('@/components/providers/product-runtime-provider', () => ({ useProductRuntime: () => ({ blockAccess: mockBlockAccess }) }))
 jest.mock('@/features/accounts/use-accounts', () => ({ useAccounts: () => mockAccounts() }))
 jest.mock('@/features/categories/use-categories', () => ({ useCategories: () => mockCategories() }))
@@ -25,13 +26,23 @@ jest.mock('./recurring-screen', () => ({ RecurringScreen: (props: { state: { sta
 
 const base = { isAccessTransition: false, isLoading: false, isRefreshFailure: false, isRefreshing: false, error: null, refetch: jest.fn() }
 describe('RecurringRoute', () => {
-  beforeEach(() => { mockAccounts.mockReset(); mockItems.mockReset(); mockSummary.mockReset(); mockOccurrences.mockReset(); mockOccurrences.mockReturnValue({ ...base, refetch: jest.fn().mockResolvedValue({ isError: false }), data: { items: [] } }); mockBlockAccess.mockReset(); mockCategories.mockReturnValue({ ...base, data: { categories: [] }, isError: false }); mockMutation.mockReturnValue({ isPending: false, variables: undefined, mutateAsync: jest.fn() }) })
+  beforeEach(() => { mockAccounts.mockReset(); mockItems.mockReset(); mockSummary.mockReset(); mockOccurrences.mockReset(); mockOccurrences.mockReturnValue({ ...base, refetch: jest.fn().mockResolvedValue({ isError: false }), data: { items: [] } }); mockBlockAccess.mockReset(); mockPush.mockReset(); mockCategories.mockReturnValue({ ...base, data: { categories: [] }, isError: false }); mockMutation.mockReturnValue({ isPending: false, variables: undefined, mutateAsync: jest.fn() }) })
   it('maps no-account separately from an empty recurring list', async () => {
     mockAccounts.mockReturnValue({ ...base, data: { accounts: [] } })
     mockItems.mockReturnValue({ ...base, data: { items: [] } })
     mockSummary.mockReturnValue({ ...base, data: recurringSummaryFixture })
     const view = await render(<RecurringRoute />)
     expect(view.getByText('no-account')).toBeOnTheScreen()
+  })
+  it('adds an account through the shared create screen, which opens the new account on its first transactions', async () => {
+    mockAccounts.mockReturnValue({ ...base, data: { accounts: [] } })
+    mockItems.mockReturnValue({ ...base, data: { items: [] } })
+    mockSummary.mockReturnValue({ ...base, data: recurringSummaryFixture })
+    await render(<RecurringRoute />)
+    const addAccount = mockScreenProps.onAddAccount as () => void
+    addAccount()
+    // `/accounts/create` is OfflineAccountCreateRoute: its own tests cover opening the new account.
+    expect(mockPush).toHaveBeenCalledWith('/accounts/create')
   })
   it('maps loaded and retained stale states', async () => {
     mockAccounts.mockReturnValue({ ...base, data: { accounts: [{ accountKey: 2, accountName: 'Daily account' }] } })

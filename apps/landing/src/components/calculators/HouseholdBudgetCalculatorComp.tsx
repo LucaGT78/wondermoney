@@ -1,11 +1,13 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { ReactTranslationsProvider, useTranslations } from "@/lib/reactTranslations";
 import CalculatorLayout from "./CalculatorLayout";
 import CalculatorNextSteps from "./CalculatorNextSteps";
+import ResultSignupLink from "./ResultSignupLink";
 import NumericInput from "./NumericInput";
 import BudgetSankey from "./BudgetSankey";
 import BabyBudgetPlanner from "./BabyBudgetPlanner";
+import FreelancerBudgetPlanner from "./FreelancerBudgetPlanner";
 import {
   BUDGET_CATEGORIES,
   BUDGET_MAX_AMOUNT,
@@ -69,11 +71,11 @@ function HouseholdBudgetCalculatorContent() {
   // One "tool_used" event per page view, on the visitor's first edit. It carries
   // no figures: what people type stays in the browser.
   const reportedUse = useRef(false);
-  const markUsed = () => {
+  const markUsed = useCallback(() => {
     if (reportedUse.current) return;
     reportedUse.current = true;
     pushGtmEvent({ event: "tool_used", tool: "household_budget", page_type: getPageType() });
-  };
+  }, []);
 
   const result = useMemo(() => computeHouseholdBudget({ incomes, expenses }), [incomes, expenses]);
 
@@ -108,12 +110,17 @@ function HouseholdBudgetCalculatorContent() {
   };
 
   const categoryName = (category: BudgetCategory) => t(k(`categories.${category}`));
-  const useBabyMonth = (budget: HouseholdBudgetParams) => {
-    setIncomes(budget.incomes.map((row) => ({ ...row, label: t(k(`baby.${row.id}`)) })));
-    setExpenses(budget.expenses.map((row) => ({ ...row, label: t(k(`baby.${row.id}`)) })));
+  // Stable handlers, so typing in the monthly budget does not re-render the year planners
+  // (memoized components with twelve-row tables) on every keystroke.
+  const loadMonth = useCallback((budget: HouseholdBudgetParams, labels: "baby" | "freelancer.rows") => {
+    const label = (id: string) => t(`tools.householdBudget.${labels}.${id}`);
+    setIncomes(budget.incomes.map((row) => ({ ...row, label: label(row.id) })));
+    setExpenses(budget.expenses.map((row) => ({ ...row, label: label(row.id) })));
     document.getElementById("household-monthly-budget")?.scrollIntoView?.({ behavior: "instant", block: "start" });
     document.getElementById("hbIncomeHeading")?.focus();
-  };
+  }, [t]);
+  const loadBabyMonth = useCallback((budget: HouseholdBudgetParams) => loadMonth(budget, "baby"), [loadMonth]);
+  const loadFreelancerMonth = useCallback((budget: HouseholdBudgetParams) => loadMonth(budget, "freelancer.rows"), [loadMonth]);
   const incomeName = (row: IncomeEntry) => row.label.trim() || t(k("newIncomeLabel"));
   const expenseName = (row: ExpenseEntry) => row.label.trim() || t(k("newExpenseLabel"));
 
@@ -140,7 +147,10 @@ function HouseholdBudgetCalculatorContent() {
 
   return (
     <div id="household-monthly-budget" className="scroll-mt-24 space-y-8">
-      <a href="#baby-budget" className="text-sm font-medium text-primary underline underline-offset-4">{t(k("baby.heading"))}</a>
+      <nav aria-label={t(k("freelancer.plannersLabel"))} className="flex flex-wrap gap-x-4 gap-y-2">
+        <a href="#baby-budget" className="text-sm font-medium text-primary underline underline-offset-4">{t(k("baby.heading"))}</a>
+        <a href="#freelancer-budget" className="text-sm font-medium text-primary underline underline-offset-4">{t(k("freelancer.heading"))}</a>
+      </nav>
       <CalculatorLayout>
         {/* Inputs */}
         <div className="space-y-6 rounded-card border border-border bg-background p-6 shadow-sm">
@@ -256,6 +266,7 @@ function HouseholdBudgetCalculatorContent() {
             )}
           </figure>
 
+          {result.status !== "empty" && <ResultSignupLink topic="budget" />}
           <CalculatorNextSteps routeId="toolHouseholdBudget" />
         </div>
       </CalculatorLayout>
@@ -267,7 +278,8 @@ function HouseholdBudgetCalculatorContent() {
         percent={percent}
         categoryName={categoryName}
       />
-      <BabyBudgetPlanner onUseMonth={useBabyMonth} onEdit={markUsed} />
+      <BabyBudgetPlanner onUseMonth={loadBabyMonth} onEdit={markUsed} />
+      <FreelancerBudgetPlanner onUseMonth={loadFreelancerMonth} onEdit={markUsed} />
     </div>
   );
 }

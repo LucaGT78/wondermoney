@@ -96,12 +96,20 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolVehicleTax",
   },
   {
+    sources: ["toolVehicleTax", "toolCarLoan", "toolElectricVsFuel"],
+    destination: "toolIsv",
+  },
+  {
     sources: ["toolPurchaseTaxes", "toolPropertyTax", "toolMortgage"],
     destination: "toolPropertyCapitalGains",
   },
   {
     sources: ["toolCompoundInterest", "toolInvestmentReturn", "toolNetSalary"],
     destination: "toolStatePension",
+  },
+  {
+    sources: ["toolStatePension", "toolPprComparison"],
+    destination: "toolRetirementDate",
   },
   {
     sources: ["toolCompoundInterest", "toolInvestmentReturn", "toolInvestorProfile"],
@@ -144,8 +152,16 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
     destination: "toolElectricityTariffComparison",
   },
   {
+    sources: ["toolElectricityTariffComparison", "toolElectricityIndex", "toolHouseholdBudget"],
+    destination: "toolApplianceCost",
+  },
+  {
     sources: ["toolCarLoan", "toolVehicleTax", "toolHouseholdBudget"],
     destination: "toolFuelPrices",
+  },
+  {
+    sources: ["toolFuelPrices", "toolElectricVsFuel", "toolCarLoan"],
+    destination: "toolTripCost",
   },
   {
     sources: ["toolNetWorth", "toolInflation", "toolInvestmentReturn"],
@@ -166,6 +182,14 @@ const CONTENT_TOOL_LINKS: ReadonlyArray<{
   {
     sources: ["toolInvestmentTax"],
     destination: "toolCryptoTax",
+  },
+  {
+    sources: ["toolIrsAnnual", "toolNetSalary"],
+    destination: "toolVatExemption",
+  },
+  {
+    sources: ["toolRecibosVerdes", "toolVatExemption", "toolIrsAnnual"],
+    destination: "toolCategoryBRegime",
   },
   {
     sources: ["toolHouseholdBudget", "toolNetSalary", "toolSavingsGoal"],
@@ -236,6 +260,11 @@ export const TOOL_LEARN_GUIDES: ReadonlyArray<{
     copyKey: "debtPayoff",
     slugs: { pt: "plano-para-pagar-dividas", en: "debt-payoff-plan" },
   },
+  {
+    sources: ["toolRecibosVerdes"],
+    copyKey: "freelancerBudget",
+    slugs: { pt: "orcamento-com-recibos-verdes", en: "freelancer-variable-income-budget" },
+  },
 ];
 
 export type ToolLearnGuideCopyKey =
@@ -243,7 +272,8 @@ export type ToolLearnGuideCopyKey =
   | "monthlyBudget"
   | "cashToBuyHome"
   | "emergencyFund"
-  | "debtPayoff";
+  | "debtPayoff"
+  | "freelancerBudget";
 
 /** Resolve one learn guide by its registry key for a locale, or null when that locale has no guide. */
 export function resolveLearnGuide(

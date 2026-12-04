@@ -4,6 +4,7 @@ import { Alert, Modal, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Amount } from '@/components/ui/amount'
 import { Button } from '@/components/ui/button'
+import { paddedPageColumn } from '@/components/ui/content-column'
 import { FormBar } from '@/components/ui/form-bar'
 import { FormGroup, FormSelectRow, FormSwitchRow, FormTextRow } from '@/components/ui/form-row'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
@@ -310,7 +311,7 @@ function unitsToDecimalText(units: bigint): string {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1, gap: 2 },
-  content: { padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8], gap: themeTokens.spacing[6], width: '100%', maxWidth: 760, alignSelf: 'center' },
+  content: { padding: themeTokens.layout.screenPadding, paddingBottom: themeTokens.spacing[8], gap: themeTokens.spacing[6], ...paddedPageColumn },
   summary: { gap: themeTokens.spacing[2] },
   section: { gap: themeTokens.spacing[3] },
   group: { borderWidth: 1, borderRadius: themeTokens.radius.lg, overflow: 'hidden' },

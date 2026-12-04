@@ -430,7 +430,7 @@
       "incomplete": "Da completare",
       "steps": {
         "account": "Collega o aggiungi i tuoi conti",
-        "transactions": "Rivedi le tue transazioni",
+        "transactions": "Aggiungi le tue transazioni",
         "budget": "Crea il tuo primo budget",
         "portfolio": "Segui i tuoi investimenti"
       }
@@ -4495,6 +4495,7 @@
       },
       "signIn": {
         "body": "Enable Banking collega la tua banca a WonderMoney, in sola lettura. Inserisci lì la tua email: ti invia un link per accedere, senza password da creare.",
+        "why": "Le banche condividono i dati solo con le app registrate. Enable Banking registra la tua gratuitamente, per uso personale.",
         "mailHint": "Apri il link dell'email su questo telefono, poi torna qui.",
         "open": "Apri Enable Banking"
       },
@@ -4502,7 +4503,11 @@
         "certificateIntro": "WonderMoney crea la chiave e ti dà il suo certificato, la metà pubblica, da registrare con la tua applicazione.",
         "createCertificate": "Crea certificato",
         "recreate": "Crea un nuovo certificato",
-        "pendingNotice": "Un certificato è già in attesa fino al {{date}}. Se l'hai registrato, continua. Un nuovo certificato lo sostituisce.",
+        "replaceTitle": "Creare un nuovo certificato?",
+        "replaceMessage": "Il certificato che hai già registrato su Enable Banking smetterà di funzionare. Dovrai registrare anche quello nuovo nella tua applicazione lì.",
+        "replaceConfirm": "Crea un nuovo certificato",
+        "pendingNotice": "Un certificato è in attesa fino al {{date}}, ma questo server non può mostrarlo di nuovo. Se non l'hai registrato su Enable Banking, creane uno nuovo.",
+        "waitingSame": "Questo certificato attende l'ID dell'applicazione fino al {{date}}. Se l'hai già registrato su Enable Banking, continua.",
         "copyCertificate": "Copia certificato",
         "shareCertificate": "Condividi certificato",
         "shareTitle": "Certificato Enable Banking",
@@ -4532,7 +4537,14 @@
       "copyFailed": "Impossibile copiare. Tieni premuto il valore per copiarlo.",
       "activate": {
         "body": "Nella pagina dell'applicazione su Enable Banking, scegli “Activate by linking accounts” e collega uno dei tuoi conti bancari. Così si attiva per il tuo uso personale.",
-        "warning": "Non “Request activation”: è per le aziende e richiede verifiche aziendali."
+        "warning": "Non “Request activation”: è per le aziende e richiede verifiche aziendali.",
+        "refused": {
+          "title": "Enable Banking ha rifiutato questa applicazione. Di solito significa che:",
+          "unfinished": "L'attivazione non è ancora completata.",
+          "requested": "È stato scelto “Request activation” invece di “Activate by linking accounts”.",
+          "linking": "Il collegamento del tuo conto bancario è ancora in corso presso la banca.",
+          "then": "Quando l'applicazione è attiva su Enable Banking, continua e incolla di nuovo l'ID."
+        }
       },
       "applicationId": {
         "body": "Copia l'ID dell'applicazione dalla sua pagina su Enable Banking, poi incollalo qui.",
@@ -4540,6 +4552,14 @@
         "placeholder": "es. 6b1b3c2a-4e9d-4f2a-9c1b-1234567890ab",
         "paste": "Incolla",
         "pasteEmpty": "Gli appunti non contengono testo da incollare.",
+        "invalid": "Non sembra un ID dell'applicazione. Copialo dalla pagina dell'applicazione su Enable Banking.",
+        "notFound": {
+          "title": "Enable Banking non riconosce questo ID dell'applicazione con questo certificato. Controlla che:",
+          "id": "L'ID sia stato copiato dall'applicazione giusta.",
+          "certificate": "Il certificato registrato in quell'applicazione sia quello di questa configurazione.",
+          "certificateAgain": "Copialo o condividilo di nuovo qui sotto.",
+          "production": "Sia l'applicazione Production che hai attivato collegando i conti."
+        },
         "waiting": "Il certificato attende il suo ID dell'applicazione fino al {{date}}.",
         "submit": "Attiva",
         "submitting": "Attivazione…"
@@ -4552,7 +4572,7 @@
         "applicationNotFound": "Enable Banking non riconosce questo ID dell'applicazione con questo certificato. Controlla l'ID e di aver registrato l'applicazione con questo certificato.",
         "sandbox": "Questa è un'applicazione Sandbox, che non raggiunge nessuna banca reale. Registra una nuova applicazione con Environment su Production.",
         "notActivated": "Questa applicazione non è ancora attiva. Scegli “Activate by linking accounts”, collega uno dei tuoi conti bancari e riprova.",
-        "refused": "Enable Banking ha rifiutato questa chiave. Riprova più tardi o registra di nuovo l'applicazione.",
+        "refused": "Enable Banking ha rifiutato questa chiave. Controlla che l'applicazione sia attivata con “Activate by linking accounts”, poi riprova.",
         "pendingMissing": "Questo certificato è scaduto o è stato sostituito. Crea un nuovo certificato e registralo di nuovo.",
         "totpRequired": "Inserisci il codice dell'autenticatore per continuare.",
         "invalidTotp": "Quel codice dell'autenticatore non è valido. Inserisci quello attuale.",
@@ -5120,6 +5140,7 @@
     "emptyCategorySpending": "Le spese per categoria compariranno qui quando avrai spese categorizzate in questo periodo.",
     "balanceGrowth": "Crescita del saldo",
     "emptyTransactions": "Il tuo flusso di cassa comparirà qui quando ci saranno transazioni. Collega un conto bancario, aggiungi transazioni a mano o importa un estratto conto per iniziare a seguire entrate e uscite.",
+    "emptyChart": "Si riempirà quando ci saranno delle transazioni.",
     "accounts": "Conti",
     "reorder": "Riordina",
     "done": "Fatto",
@@ -5143,6 +5164,9 @@
     "linkedDescription": "Importa automaticamente le transazioni contabilizzate per una riconciliazione semplice.",
     "unlinkedDescription": "Parti dal saldo attuale e prendi il controllo inserendo tu le transazioni.",
     "importTransactions": "Importa transazioni",
+    "importStatement": "Importa un estratto conto",
+    "firstTransactions": "Aggiungi a mano le transazioni di questo conto o importa un estratto conto della tua banca.",
+    "firstTransactionsNoImport": "Aggiungi le transazioni di questo conto per seguire entrate e uscite.",
     "actionsFor": "Azioni per {{name}}",
     "justNow": "proprio ora",
     "editAccount": "Modifica conto",

@@ -1,10 +1,13 @@
 import { databaseUrlOrThrow } from '@app/config/database-target';
+import { readCommittedStartupOptions } from '@app/database/read-committed';
 
 type EnvLike = Partial<Record<string, string | undefined>>;
 
 interface PgBossConfig {
   connectionString: string;
   migrate: boolean;
+  /** `pg` startup options (`database/read-committed.ts`); pg-boss hands its whole config to `pg.Pool`. */
+  options: string;
   persistWarnings: boolean;
   schedule: boolean;
   schema: string;
@@ -23,6 +26,7 @@ const parseBoolean = (name: string, value: string | undefined, fallback: boolean
 export const buildPgBossConfig = (env: EnvLike = process.env): PgBossConfig => ({
   connectionString: pgBossConnectionString(env),
   migrate: parseBoolean('PGBOSS_MIGRATE', env['PGBOSS_MIGRATE'], false),
+  options: readCommittedStartupOptions(undefined, env),
   persistWarnings: parseBoolean('PGBOSS_PERSIST_WARNINGS', env['PGBOSS_PERSIST_WARNINGS'], true),
   schedule: parseBoolean('PGBOSS_SCHEDULE', env['PGBOSS_SCHEDULE'], false),
   schema: env['PGBOSS_SCHEMA'] ?? 'pgboss',

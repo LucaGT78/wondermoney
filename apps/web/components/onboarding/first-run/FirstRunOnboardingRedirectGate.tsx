@@ -27,6 +27,15 @@ function isAllowedHandoffPath(pathname: string, activeHandoff?: string) {
   return false;
 }
 
+// The review screens of a calculator handoff from the website: a visitor who signed up from a
+// calculator lands there with their figures waiting, before any onboarding.
+function isCalculatorHandoffPath(pathname: string) {
+  return (
+    pathname.endsWith("/budgets/from-calculator") ||
+    pathname.endsWith("/goals/from-calculator")
+  );
+}
+
 export default function FirstRunOnboardingRedirectGate({
   children,
 }: {
@@ -94,6 +103,7 @@ export default function FirstRunOnboardingRedirectGate({
     if (pathname === FIRST_RUN_PATH || pathname.endsWith(FIRST_RUN_PATH))
       return;
     if (isOnboardingPath(pathname)) return;
+    if (isCalculatorHandoffPath(pathname)) return;
 
     const { activeHandoff } = getFirstRunState(user.id);
     if (isAllowedHandoffPath(pathname, activeHandoff)) return;

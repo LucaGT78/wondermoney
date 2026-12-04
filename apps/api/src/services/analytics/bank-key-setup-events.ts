@@ -1,8 +1,9 @@
 import { createHmac } from 'node:crypto';
 
-import type { AnalyticsEventProperties } from '@wondermoney/shared';
+import { ANALYTICS_EVENTS, type AnalyticsEventProperties } from '@wondermoney/shared';
 
 import { loadAuthConfiguration } from '@config/configuration';
+import { enableBankingErrorOf } from '@service/enable-banking/enable-banking-error';
 import { ERROR_CODE } from '@utils/errors';
 
 export type BankKeyActivationFailureReason = AnalyticsEventProperties<'bank_key_activation_failed'>['reason'];
@@ -28,6 +29,23 @@ const REASON_OF_CODE: Readonly<Record<string, BankKeyActivationFailureReason>> =
 export function bankKeyActivationFailureReason(error: unknown): BankKeyActivationFailureReason {
   const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
   return (typeof code === 'string' && Object.hasOwn(REASON_OF_CODE, code) && REASON_OF_CODE[code]) || 'unknown';
+}
+
+/**
+ * What Enable Banking answered to a refused activation, as the catalogue's `provider_code`: its
+ * own error code (`UNAUTHORIZED_ACCESS`), or the HTTP status when it sent none. Undefined when the
+ * API refused before asking Enable Banking, or got no answer from it. Never its message: the code
+ * is read from the error the Enable Banking client attached (`enableBankingErrorOf`), and kept
+ * only when it matches the catalogue's pattern.
+ */
+export function bankKeyActivationProviderCode(error: unknown): string | undefined {
+  const answer = enableBankingErrorOf(error);
+  if (!answer) return undefined;
+  const { pattern } = ANALYTICS_EVENTS.bank_key_activation_failed.properties.provider_code;
+  for (const candidate of [answer.code, answer.status === undefined ? undefined : String(answer.status)]) {
+    if (typeof candidate === 'string' && pattern.test(candidate)) return candidate;
+  }
+  return undefined;
 }
 
 /**

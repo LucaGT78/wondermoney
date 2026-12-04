@@ -11,6 +11,7 @@ import { Portfolio } from '@entity/Portfolio';
 import backgroundOperationService from '@service/operations/background-operation.service';
 import portfolioSnapshotService from '@service/portfolio/portfolio-snapshot.service';
 import { createWorkerEnqueueAdapter, type PartialBossLike } from '@service/queue/enqueue';
+import logger from '@utils/logger';
 
 interface BgDeps { attachQueueJob?: (correlationId: string, queueJobId: string) => Promise<boolean>; claimJobStart: (correlationId: string, queueJobId: string) => Promise<boolean>; createQueuedOperation: (input: { correlationId: string; operationType: string; resourceId: string; retryable?: boolean }) => Promise<unknown>; finishJob: (correlationId: string, queueJobId: string, input: { retryable?: boolean; stage?: string; status: BackgroundOperationStatus }) => Promise<boolean>; heartbeatJob: (correlationId: string, queueJobId: string, input: { progress?: Record<string, unknown>; stage?: string }) => Promise<boolean>; }
 
@@ -65,8 +66,16 @@ export const handlePortfolioSnapshotAutoJob = async (job: Job<PortfolioSnapshotA
     );
     let processed = 0;
     let nextCursor = cursor;
+    // The queue does not retry, so a portfolio that throws is logged and passed over: the rest of
+    // the page and the later pages still get tonight's row, and the page fails once it is done.
+    const failures: { error: unknown; portfolioKey: number }[] = [];
     for (const portfolio of portfolios) {
-      await (deps.portfolioSnapshotService ?? portfolioSnapshotService).updateSnapshotForToday(portfolio.portfolioKey);
+      try {
+        await (deps.portfolioSnapshotService ?? portfolioSnapshotService).updateSnapshotForToday(portfolio.portfolioKey);
+      } catch (error) {
+        failures.push({ error, portfolioKey: portfolio.portfolioKey });
+        logger.error({ error, portfolioKey: portfolio.portfolioKey }, 'Nightly portfolio snapshot failed');
+      }
       processed += 1;
       nextCursor = portfolio.portfolioKey;
       if (processed % HEARTBEAT_EVERY === 0) {
@@ -83,7 +92,13 @@ export const handlePortfolioSnapshotAutoJob = async (job: Job<PortfolioSnapshotA
         { correlationId: `portfolio.snapshot.auto:${runId}:cursor:${nextCursor}`, cursor: nextCursor, runId },
       );
     }
-    await bg.heartbeatJob(correlationId, job.id, { progress: { continued, cursor: nextCursor, processed }, stage: 'portfolio.snapshot:auto:page-complete' });
+    await bg.heartbeatJob(correlationId, job.id, { progress: { continued, cursor: nextCursor, failed: failures.length, processed }, stage: 'portfolio.snapshot:auto:page-complete' });
+    if (failures.length > 0) {
+      throw new Error(
+        `Nightly snapshot failed for ${failures.length} of ${portfolios.length} portfolios (${failures.map((failure) => failure.portfolioKey).join(', ')})`,
+        { cause: failures[0]?.error },
+      );
+    }
     return await finish(bg, correlationId, job.id, BackgroundOperationStatus.SUCCEEDED, false, 'portfolio.snapshot:auto:completed');
   } catch (error) {
     await finish(bg, correlationId, job.id, BackgroundOperationStatus.FAILED, false, 'portfolio.snapshot:auto:failed');

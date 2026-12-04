@@ -4,6 +4,7 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Amount } from '@/components/ui/amount'
 import { Button } from '@/components/ui/button'
+import { pageColumn } from '@/components/ui/content-column'
 import { FLOATING_ACTION_SIZE, FloatingActionButton } from '@/components/ui/floating-action-button'
 import { HeadlineFigure } from '@/components/ui/headline-figure'
 import { Badge } from '@/components/ui/badge'
@@ -38,6 +39,7 @@ import type { TransactionViewModel } from '@/features/transactions/transactions-
 
 import { canWriteAccount } from './account-access'
 import { aggregateFreshness } from './account-freshness'
+import { FirstTransactionsActions } from './first-transactions-actions'
 import { freshnessStatus } from './balances-provenance'
 import type { AccountSummaryViewModel } from './accounts-view-model'
 import { FailureState, LoadingState, SectionMessage } from './screen-states'
@@ -157,6 +159,8 @@ export function AccountsScreen({
 
   const { accounts, insights } = state.data
   const hasAccounts = accounts.length > 0
+  // Transactions go only into accounts the person may change (web's `hasEditableAccounts`).
+  const hasWritableAccounts = accounts.some(canWriteAccount)
   const currency = accounts[0]?.primaryCurrencyCode ?? 'EUR'
   const timeframe = insights?.timeframe ?? 'YTD'
   // Reorder mode: the saved order, then any account created since it was opened.
@@ -417,7 +421,7 @@ export function AccountsScreen({
                 render={(rows) => rows.length === 0 ? (
                   <View style={styles.emptyBlock}>
                     <Text style={styles.center} tone="muted" variant="meta">{t('accountsOverview.emptyTransactions')}</Text>
-                    {onCreateTransaction ? <Button icon="plus" label={t('accountsOverview.addTransaction')} onPress={onCreateTransaction} /> : null}
+                    <FirstTransactionsActions onAdd={hasWritableAccounts ? onCreateTransaction : undefined} onImport={hasWritableAccounts ? onImportTransactions : undefined} />
                   </View>
                 ) : (
                   <List>
@@ -612,7 +616,7 @@ const styles = StyleSheet.create({
   badges: { flexDirection: 'row', alignItems: 'center', gap: themeTokens.spacing[2] },
   safeArea: { flex: 1 },
   content: { flexGrow: 1, padding: themeTokens.layout.screenPadding, paddingBottom: FLOATING_ACTION_SIZE + themeTokens.spacing[8] },
-  page: { width: '100%', maxWidth: 760, alignSelf: 'center', gap: themeTokens.spacing[10] },
+  page: { ...pageColumn, gap: themeTokens.spacing[10] },
   headerBlock: { gap: themeTokens.spacing[3] },
   overflow: { marginRight: -11, marginVertical: -6 },
   controls: { flexDirection: 'row', alignItems: 'center' },

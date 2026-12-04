@@ -5,8 +5,10 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as gtm from "@/lib/gtm";
 import type { Lang } from "@/lib/i18nLocale";
+import ApplianceCostCalculatorComp from "./ApplianceCostCalculatorComp";
 import BorrowingCapacityCalculatorComp from "./BorrowingCapacityCalculatorComp";
 import BuyVsRentCalculatorComp from "./BuyVsRentCalculatorComp";
+import CategoryBRegimeCalculatorComp from "./CategoryBRegimeCalculatorComp";
 import CompoundInterestCalculatorComp from "./CompoundInterestCalculatorComp";
 import DebtToIncomeCalculatorComp from "./DebtToIncomeCalculatorComp";
 import EarlyRepaymentCalculatorComp from "./EarlyRepaymentCalculatorComp";
@@ -23,16 +25,42 @@ import Porta65CalculatorComp from "./Porta65CalculatorComp";
 import SavingsGoalCalculatorComp from "./SavingsGoalCalculatorComp";
 import SavingsRateCalculatorComp from "./SavingsRateCalculatorComp";
 import TermDepositCalculatorComp from "./TermDepositCalculatorComp";
+import TripCostCalculatorComp from "./TripCostCalculatorComp";
+import BabyBudgetPlanner from "./BabyBudgetPlanner";
+import FreelancerBudgetPlanner from "./FreelancerBudgetPlanner";
+import { ReactTranslationsProvider } from "@/lib/reactTranslations";
 
-const CALCULATORS: Array<[string, ComponentType<{ locale: Lang }>]> = [
+/** The household budget's year planners, each standalone as the page nests it. */
+const yearPlanner = (Planner: typeof BabyBudgetPlanner) =>
+  function YearPlanner({ locale }: { locale: Lang }) {
+    return (
+      <ReactTranslationsProvider locale={locale}>
+        <Planner onUseMonth={() => {}} onEdit={() => {}} />
+      </ReactTranslationsProvider>
+    );
+  };
+
+/**
+ * Which of the page's number fields a case types into. The household budget's case covers its
+ * monthly rows only: its two year planners (about thirty more fields) have cases of their own,
+ * so no single case types into forty fields one keystroke at a time.
+ */
+type FieldFilter = (field: HTMLInputElement) => boolean;
+const notInYearPlanner: FieldFilter = (field) => !field.closest("#baby-budget, #freelancer-budget");
+
+const CALCULATORS: Array<[string, ComponentType<{ locale: Lang }>, FieldFilter?]> = [
+  ["appliance cost", ApplianceCostCalculatorComp],
   ["buy versus rent", BuyVsRentCalculatorComp],
   ["borrowing capacity", BorrowingCapacityCalculatorComp],
+  ["simplified regime or organised accounting", CategoryBRegimeCalculatorComp],
   ["compound interest", CompoundInterestCalculatorComp],
   ["debt-to-income", DebtToIncomeCalculatorComp],
   ["early repayment", EarlyRepaymentCalculatorComp],
   ["emergency fund", EmergencyFundCalculatorComp],
   ["FIRE", FireCalculatorComp],
-  ["household budget", HouseholdBudgetCalculatorComp],
+  ["household budget", HouseholdBudgetCalculatorComp, notInYearPlanner],
+  ["baby budget planner", yearPlanner(BabyBudgetPlanner)],
+  ["freelancer budget planner", yearPlanner(FreelancerBudgetPlanner)],
   ["investment return", InvestmentReturnCalculatorComp],
   ["mortgage", MortgageCalculatorComp],
   ["mortgage transfer", MortgageTransferCalculatorComp],
@@ -43,6 +71,7 @@ const CALCULATORS: Array<[string, ComponentType<{ locale: Lang }>]> = [
   ["savings goal", SavingsGoalCalculatorComp],
   ["savings rate", SavingsRateCalculatorComp],
   ["term deposit", TermDepositCalculatorComp],
+  ["trip cost", TripCostCalculatorComp],
 ];
 
 beforeAll(() => {
@@ -65,11 +94,13 @@ function expectNoBrokenFigures() {
   expect(document.body.innerHTML).not.toMatch(/NaN|Infinity/);
 }
 
-describe.each(CALCULATORS)("%s calculator", (_name, Calculator) => {
+describe.each(CALCULATORS)("%s calculator", (_name, Calculator, only: FieldFilter = () => true) => {
+  const numberFields = () => (screen.getAllByRole("spinbutton") as HTMLInputElement[]).filter(only);
+
   it("keeps every cleared field empty, one at a time, without a broken figure", async () => {
     const user = userEvent.setup();
     render(<Calculator locale="en" />);
-    const fields = screen.getAllByRole("spinbutton") as HTMLInputElement[];
+    const fields = numberFields();
     expect(fields.length).toBeGreaterThan(0);
 
     for (const field of fields) {
@@ -77,7 +108,8 @@ describe.each(CALCULATORS)("%s calculator", (_name, Calculator) => {
       await user.clear(field);
       expect(field.value).toBe("");
       expectNoBrokenFigures();
-      await user.type(field, before);
+      // A field that starts empty (an optional fee) has nothing to type back.
+      if (before) await user.type(field, before);
     }
   });
 
@@ -85,7 +117,7 @@ describe.each(CALCULATORS)("%s calculator", (_name, Calculator) => {
     const user = userEvent.setup();
     render(<Calculator locale="pt" />);
     // Checked as each is cleared: the emergency fund puts its default months back on blur.
-    for (const field of screen.getAllByRole("spinbutton") as HTMLInputElement[]) {
+    for (const field of numberFields()) {
       await user.clear(field);
       expect(field.value).toBe("");
     }
@@ -95,7 +127,7 @@ describe.each(CALCULATORS)("%s calculator", (_name, Calculator) => {
   it("takes a decimal typed with a comma in every field", async () => {
     const user = userEvent.setup();
     render(<Calculator locale="pt" />);
-    for (const field of screen.getAllByRole("spinbutton") as HTMLInputElement[]) {
+    for (const field of numberFields()) {
       await user.clear(field);
       await user.type(field, "3,25");
       expect(field.value).toBe("3,25");
@@ -543,4 +575,81 @@ describe("rate revision calculator", () => {
       expect((button as HTMLButtonElement).disabled).toBe(true);
     }
   });
+});
+
+describe("trip cost calculator", () => {
+  it("counts empty tolls as none", async () => {
+    const user = userEvent.setup();
+    render(<TripCostCalculatorComp locale="en" />);
+    await user.clear(screen.getByLabelText("Tolls for the whole trip"));
+    expect(document.getElementById("trip-tolls-total")?.textContent).toBe("€0.00");
+    expect(document.getElementById("trip-per-person")).toBeTruthy();
+  });
+
+  it.each(["Distance one way", "Consumption", "Price per litre", "Travellers, driver included"])(
+    "asks for a value instead of a result while %s is empty",
+    async (label) => {
+      const user = userEvent.setup();
+      render(<TripCostCalculatorComp locale="en" />);
+      await user.clear(screen.getByLabelText(label));
+      expect(document.getElementById("trip-per-person")).toBeNull();
+      expect(screen.getByText("Check the highlighted fields to see the cost.")).toBeTruthy();
+      expectNoBrokenFigures();
+    },
+  );
+});
+
+describe("simplified regime or organised accounting calculator", () => {
+  it("starts with the accountant's fee empty and says the comparison leaves it out", () => {
+    render(<CategoryBRegimeCalculatorComp locale="en" />);
+    expect((screen.getByLabelText("Accountant's annual fee") as HTMLInputElement).value).toBe("");
+    expect(screen.getByText("No accountant's fee entered: organised accounting is shown without one.")).toBeTruthy();
+    expect(document.getElementById("categoryB-organised-accountant")?.textContent).toBe("€0.00");
+  });
+
+  it("counts empty expenses as none", async () => {
+    const user = userEvent.setup();
+    render(<CategoryBRegimeCalculatorComp locale="en" />);
+    await user.clear(screen.getByLabelText("Business expenses on e-fatura"));
+    expect(document.getElementById("categoryB-organised-taxable")?.textContent).toBe("€30,000.00");
+    expectNoBrokenFigures();
+  });
+
+  it("asks for the revenue instead of a result while it is empty", async () => {
+    const user = userEvent.setup();
+    render(<CategoryBRegimeCalculatorComp locale="en" />);
+    await user.clear(screen.getByLabelText("Annual revenue, without VAT"));
+    expect(document.getElementById("categoryB-verdict")).toBeNull();
+    expect(screen.getByText("Enter your annual revenue to compare the two regimes.")).toBeTruthy();
+    expectNoBrokenFigures();
+  });
+});
+
+describe("appliance cost calculator", () => {
+  it.each(["Power", "Hours a day", "Days a week", "Price per kWh"])(
+    "keeps %s empty once cleared and asks for a value instead of a result",
+    async (label) => {
+      const user = userEvent.setup();
+      render(<ApplianceCostCalculatorComp locale="en" />);
+      await user.clear(screen.getByLabelText(label));
+      expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe("");
+      expect(document.getElementById("appliance-month-cost")).toBeNull();
+      expect(screen.getByText("Check the highlighted fields to see the cost.")).toBeTruthy();
+      expectNoBrokenFigures();
+    },
+  );
+
+  it.each(["Consumption on the label", "Cycles a week"])(
+    "keeps the label mode's %s empty once cleared, without a broken figure",
+    async (label) => {
+      const user = userEvent.setup();
+      render(<ApplianceCostCalculatorComp locale="en" />);
+      await user.click(screen.getByRole("radio", { name: "Energy label" }));
+      await user.click(screen.getByRole("button", { name: "Washing machine" }));
+      await user.clear(screen.getByLabelText(label));
+      expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe("");
+      expect(document.getElementById("appliance-month-cost")).toBeNull();
+      expectNoBrokenFigures();
+    },
+  );
 });

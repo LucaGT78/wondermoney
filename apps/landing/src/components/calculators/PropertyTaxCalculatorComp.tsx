@@ -2,12 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import CalculatorInput from "./CalculatorInput";
 import CalculatorHandoffCard from "./CalculatorHandoffCard";
 import CalculatorLayout from "./CalculatorLayout";
+import CalculatorPrintSummary, { formatSummaryRate, type PrintSummaryContent } from "./CalculatorPrintSummary";
 import CalculatorResult from "./CalculatorResult";
+import { propertyTaxSources } from "./calculatorSources";
 import { buildPropertyTaxHandoffs } from "@/lib/calculatorHandoff";
 import {
   computePropertyTax,
   PROPERTY_TAX_EXAMPLE,
   PROPERTY_TAX_LIMITS,
+  PROPERTY_TAX_REVIEWED,
+  RUSTIC_RATE,
   URBAN_RATE_MAX,
   URBAN_RATE_MIN,
   type PropertyKind,
@@ -47,6 +51,56 @@ function PropertyTaxCalculator() {
 
   const money = (value: number) => formatMoney(locale, value, { decimals: 2 });
   const result = calculation.ok ? calculation.result : null;
+  const rusticNote = t(k("rusticNote"), { rate: formatPercent(locale, RUSTIC_RATE, { decimals: 1 }) });
+
+  /** The result ledger, shown in the result panel and printed in the summary. */
+  const resultItems = result
+    ? [
+        { label: t(k("result.annualTax")), value: money(result.annualTax), highlight: true, id: "propertyTax-annualTax" },
+        ...(result.deduction > 0
+          ? [
+              { label: t(k("result.grossTax")), value: money(result.grossTax) },
+              { label: t(k("result.deduction")), value: `−${money(result.deduction)}` },
+            ]
+          : []),
+        { label: t(k("result.monthlyProvision")), value: money(result.monthlyProvision) },
+      ]
+    : [];
+  const nothingDueNote = result && result.schedule.length === 0
+    ? t(k(result.belowMinimum ? "result.belowMinimum" : "result.nothingDue"))
+    : null;
+
+  const printSummary = ((): PrintSummaryContent | null => {
+    if (!result) return null;
+    return {
+      title: t(k("title")),
+      reviewed: [{ date: PROPERTY_TAX_REVIEWED }],
+      inputs: [
+        {
+          rows: [
+            { label: t(k("fields.kind")), value: t(k(`kinds.${input.kind}`)) },
+            { label: t(k("fields.vpt")), value: money(input.vpt) },
+            ...(urban
+              ? [
+                  { label: t(k("fields.rate")), value: formatSummaryRate(locale, input.rate) },
+                  { label: t(k("fields.dependants")), value: t(k(`dependantsOptions.${input.dependants}`)) },
+                ]
+              : []),
+          ],
+          notes: urban ? [] : [rusticNote],
+        },
+      ],
+      results: [
+        { rows: resultItems.map(({ label, value, highlight }) => ({ label, value, total: highlight })) },
+        {
+          title: t(k("result.scheduleTitle")),
+          rows: result.schedule.map((row) => ({ label: t(k(`months.${row.month}`)), value: money(row.amount) })),
+          notes: nothingDueNote ? [nothingDueNote] : [],
+        },
+      ],
+      sources: propertyTaxSources(t),
+    };
+  })();
 
   return (
     <CalculatorLayout>
@@ -121,34 +175,18 @@ function PropertyTaxCalculator() {
             </div>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            {t(k("rusticNote"), { rate: formatPercent(locale, 0.8, { decimals: 1 }) })}
-          </p>
+          <p className="text-sm text-muted-foreground">{rusticNote}</p>
         )}
       </div>
       <div className="space-y-5 rounded-card border border-border bg-background p-6 lg:sticky lg:top-24">
         {!result && <p className="text-sm text-muted-foreground">{t(k("errors.summary"))}</p>}
         {result && (
           <>
-            <CalculatorResult
-              items={[
-                {
-                  label: t(k("result.annualTax")),
-                  value: money(result.annualTax),
-                  highlight: true,
-                  id: "propertyTax-annualTax",
-                },
-                ...(result.deduction > 0 ? [
-                  { label: t(k("result.grossTax")), value: money(result.grossTax) },
-                  { label: t(k("result.deduction")), value: `−${money(result.deduction)}` },
-                ] : []),
-                { label: t(k("result.monthlyProvision")), value: money(result.monthlyProvision) },
-              ]}
-            />
+            <CalculatorResult items={resultItems} />
             <div>
               <p className="text-sm font-medium text-foreground">{t(k("result.scheduleTitle"))}</p>
               {result.schedule.length === 0 ? (
-                <p className="mt-2 text-sm text-muted-foreground">{t(k(result.belowMinimum ? "result.belowMinimum" : "result.nothingDue"))}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{nothingDueNote}</p>
               ) : (
                 <ul className="mt-2 divide-y divide-border text-sm">
                   {result.schedule.map((row) => (
@@ -172,6 +210,7 @@ function PropertyTaxCalculator() {
           {result ? `${t(k("result.annualTax"))}: ${money(result.annualTax)}` : ""}
         </p>
       </div>
+      {printSummary && <CalculatorPrintSummary routeId="toolPropertyTax" {...printSummary} />}
     </CalculatorLayout>
   );
 }

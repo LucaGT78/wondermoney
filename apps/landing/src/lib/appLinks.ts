@@ -31,19 +31,13 @@ export function appSignupUrl(locale: Lang): string {
   return appUrl(locale, SIGNUP_PATH);
 }
 
-/** Family budgets on the hosted app; signed-out visitors authenticate there. */
-export function appBudgetUrl(locale: Lang): string {
-  return appUrl(locale, "/budgets");
-}
-
-/** Existing portfolio sales, where the local tax-review file is downloaded. */
+/**
+ * Existing portfolio sales, where the local tax-review file is downloaded. A route for signed-in
+ * users: a signed-out visitor lands on the app's login, with no signup attribution, so a link for
+ * new visitors goes to `appSignupUrl` instead (`signedInAppLinks.test.tsx` allows each use).
+ */
 export function appPortfolioUrl(locale: Lang): string {
   return appUrl(locale, "/portfolio");
-}
-
-/** Savings goals, where a regular contribution can become a personal plan. */
-export function appGoalsUrl(locale: Lang): string {
-  return appUrl(locale, "/goals");
 }
 
 /**

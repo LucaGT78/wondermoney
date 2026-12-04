@@ -17,6 +17,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/Typography";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useBankConnectionResult } from "@/lib/account/useBankConnectionResult";
+import { useOpenCreatedAccount } from "@/lib/account/useOpenCreatedAccount";
 import useAccounts from "@/lib/api/account/useAccounts";
 import useBudget from "@/lib/api/budget/useBudget";
 import useBudgetAccounts from "@/lib/api/budget/useBudgetAccounts";
@@ -149,6 +150,9 @@ export default function BudgetLayout({ children }: { children: ReactNode }) {
   const closeAccountAddOfflineModal = () => {
     setAccountAddOfflineModalIsOpen(false);
   };
+  // The new account opens on its own page, which offers its first transactions. The dialog has
+  // already refreshed the account list, so this budget's account picker lists it on return.
+  const openCreatedAccount = useOpenCreatedAccount();
 
   const closeAccountAddSyncModal = () => {
     setAccountAddSyncModalIsOpen(false);
@@ -204,6 +208,7 @@ export default function BudgetLayout({ children }: { children: ReactNode }) {
             <AccountAddOfflineModal
               isOpen={accountAddOfflineModalIsOpen}
               closeModal={closeAccountAddOfflineModal}
+              onSuccess={openCreatedAccount}
             />
             <AccountAddSyncModal
               isOpen={accountAddSyncModalIsOpen}

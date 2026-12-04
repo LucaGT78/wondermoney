@@ -148,6 +148,8 @@ export interface BankProviderTransaction {
   stableIdFields?: BankStableIdFields;
   /** Set by `withStableIdOccurrences`: the nth (0-based) id-less row with this content in its fetch. */
   stableIdOccurrence?: number;
+  /** Set by `withStableIdOccurrences` on a row with two hashes: its number under the other one (`otherSchemeStableId`). */
+  otherSchemeStableIdOccurrence?: number;
   transactionAmount?: { amount?: string; currency?: string };
   transactionDate?: string;
   transactionId?: string;

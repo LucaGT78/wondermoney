@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -14,6 +15,7 @@ import { Text } from '@/components/ui/text'
 import type { InsightDto, SpendingVsNormalFactsDto } from '@/features/insights/insights-contract'
 import type { LoanDto } from '@/features/loans/loans-contract'
 import { MerchantAvatar } from '@/features/merchants/merchant-avatar'
+import { hasRealTransaction } from '@/features/transactions/real-transactions'
 import { transactionMark, transactionMerchantAvatar } from '@/features/transactions/transaction-mark'
 import type { TransactionDto, TransactionReviewSummaryDto } from '@/features/transactions/transactions-contract'
 import { resolveFxState } from '@/lib/api/fx-status'
@@ -34,6 +36,7 @@ import {
   measureGeometry,
   type BalanceSheet,
   type BalanceSheetGroup,
+  type BalanceSheetRow,
   type CashflowView,
   type MonthSummary,
   type SavingsSummary,
@@ -305,7 +308,7 @@ export function BalanceSheetSection({ sheet, currency, locale, accountMarks, por
   // A portfolio row already inside an account's balance names that account.
   const accountNames = new Map([...sheet.own, ...sheet.owe]
     .filter((group) => group.type === 'accounts')
-    .flatMap((group) => group.rows.flatMap((row) => (row.id === undefined ? [] : [[row.id, row.label] as const]))))
+    .flatMap((group) => group.rows.flatMap((row) => (row.id === undefined ? [] : [[row.id, sheetRowLabel(row, group.type, t)] as const]))))
   return (
     <Section title={t('home.sheet.title')} variant="open" testID="home-balance-sheet">
       {notice ? <View style={styles.sheetNotice}>{notice}</View> : null}
@@ -317,6 +320,14 @@ export function BalanceSheetSection({ sheet, currency, locale, accountMarks, por
       </View>
     </Section>
   )
+}
+
+/**
+ * A row's name. An account the server sends without one (a bank can send none) reads "Unnamed
+ * account"; the other rows always have a name, so theirs falls back to a dash.
+ */
+function sheetRowLabel(row: BalanceSheetRow, type: BalanceSheetGroup['type'], t: TFunction): string {
+  return row.label.trim() || (type === 'accounts' ? t('accounts.unnamed') : '—')
 }
 
 function SheetSide({ title, groups, total, currency, locale, liability = false, accountMarks, accountNames, portfolioMarks }: {
@@ -348,6 +359,7 @@ function SheetSide({ title, groups, total, currency, locale, liability = false, 
         <View key={group.type}>
           <Text style={styles.groupHeading} tone="muted" variant="metaStrong">{t(`home.sheet.groups.${group.type}`)}</Text>
           {group.rows.map((row) => {
+            const label = sheetRowLabel(row, group.type, t)
             const formatted = formatMoney(row.amount, { locale, currency })
             // Already inside the account's balance: shown, never added to a total.
             const countedIn = row.countedInAccountId === undefined ? null : t('home.sheet.countedIn', { account: accountNames?.get(row.countedInAccountId) ?? '' })
@@ -357,13 +369,13 @@ function SheetSide({ title, groups, total, currency, locale, liability = false, 
               <View
                 key={row.key}
                 accessible
-                accessibilityLabel={`${row.label}, ${formatted}, ${currency}${share ? `, ${share}` : ''}${countedIn ? `, ${countedIn}` : ''}${liability ? `, ${t('netWorth.liabilityCue')}` : ''}`}
+                accessibilityLabel={`${label}, ${formatted}, ${currency}${share ? `, ${share}` : ''}${countedIn ? `, ${countedIn}` : ''}${liability ? `, ${t('netWorth.liabilityCue')}` : ''}`}
                 style={[styles.sheetRow, { borderBottomColor: palette.border }]}
               >
                 <View style={styles.sheetLabel}>
                   <EntityMark {...markFor(group.type, row.id)} size="sm" testID="balance-sheet-mark" />
                   <View style={styles.flex}>
-                    <Text numberOfLines={1} variant="body">{row.label}</Text>
+                    <Text numberOfLines={1} variant="body">{label}</Text>
                     {share ? <Text numberOfLines={1} tone="muted" variant="meta">{share}</Text> : null}
                     {countedIn ? <Text numberOfLines={1} tone="muted" variant="meta">{countedIn}</Text> : null}
                   </View>
@@ -625,7 +637,7 @@ export function LatestTransactionsSection({ state, locale, onNavigate, onRetry }
   }
   // An offline account with only its opening balance has no real transaction (that row's key is
   // negative), so the review status stays out of it, exactly as for an empty account.
-  const hasTransactions = transactions.some((transaction) => transaction.transactionKey > 0)
+  const hasTransactions = hasRealTransaction(transactions)
   return (
     <Section title={title} variant="open" testID="home-latest-transactions">
       <View>

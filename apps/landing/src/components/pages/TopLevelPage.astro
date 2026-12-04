@@ -25,6 +25,7 @@ import NotABank from "@/components/shared/NotABank";
 import RelatedSeoPages from "@/components/landing/sections/RelatedSeoPages";
 import type { Lang } from "@/lib/i18nLocale";
 import { getTranslations } from "@/lib/translations";
+import { topLevelLandingSource } from "@/lib/landingSource";
 import { buildAlternateLinks, type RouteId } from "@/lib/routes";
 import { buildSoftwarePageSchema, isSoftwarePageRouteId } from "@/lib/structuredData";
 import type { TopLevelRouteId } from "@/lib/pageStaticPaths";
@@ -151,6 +152,7 @@ const structuredData = isSoftwarePageRouteId(routeId)
   ogImage={ogImage?.src}
   ogImageAlt={ogImage?.alt}
   alternateLinks={alternateLinks}
+  landingSource={topLevelLandingSource(routeId)}
 >
   <Header locale={locale} client:load />
   <main class="relative">
