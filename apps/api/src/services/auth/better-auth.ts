@@ -267,6 +267,10 @@ const auth = betterAuth({
     // Legacy bcrypt hashes verify through the shim; new and reset passwords use
     // better-auth's own default hasher.
     password: { hash: hashPasswordShim, verify: verifyPasswordShim },
+    // A reset proves the inbox, so it ends every session issued before it, QR-paired phones
+    // included, in the same transaction as the new password (and their push devices with them,
+    // through the session delete hook above).
+    revokeSessionsOnPasswordReset: true,
     // In-process, in the account's language, landing on the reset page in its locale. better-auth
     // calls this only for an address with an account and answers the same either way, so the
     // language lookup never throws (services/auth/auth-email-language.ts).
