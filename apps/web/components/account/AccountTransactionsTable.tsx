@@ -1246,9 +1246,14 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                 return (
                   <div className="px-1">
                     <Checkbox
+                      aria-label={t("transactionBulk.select-row")}
                       checked={row.getIsSelected()}
                       disabled={!row.getCanSelect()}
-                      onCheckedChange={row.getToggleSelectedHandler()}
+                      // Radix passes the new state, not an event: TanStack's
+                      // getToggleSelectedHandler() would read event.target.
+                      onCheckedChange={(value) =>
+                        row.toggleSelected(value === true)
+                      }
                     />
                   </div>
                 );
