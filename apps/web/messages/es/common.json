@@ -2990,6 +2990,8 @@
   "counts-as-spending-parent-off": "Su categoría principal no cuenta como gasto, así que esta tampoco.",
   "expand-all-categories": "Expandir todas las categorías",
   "collapse-all-categories": "Contraer todas las categorías",
+  "expand-category": "Expandir {name}",
+  "collapse-category": "Contraer {name}",
   "transferEdit": {
     "mark-as-transfer": "Marcar como transferencia",
     "mark-as-transfer-description": "Dinero movido entre tus propias cuentas, ahorros o inversiones. Las transferencias quedan fuera del gasto, los ingresos y los presupuestos.",
