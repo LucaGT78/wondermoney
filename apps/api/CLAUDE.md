@@ -262,7 +262,8 @@ Every integration is optional and fails closed: unconfigured, its feature report
   images, so it needs a model named for it (`AI_MODEL_STATEMENT_IMPORT`) on an OpenAI-compatible
   endpoint; on Azure it falls back to the OCR deployment, never the assistant's. The assistant
   streams through `services/ai/ai-model.ts`; every other feature calls `completeJson` in
-  `services/ai/complete-json.ts` (`generateObject`).
+  `services/ai/complete-json.ts` (`generateText` with `Output.object`). The SDK's warnings go to
+  the logger at warn level (`services/ai/ai-sdk-warnings.ts`), never to `console.error`.
 - **Email** (`services/email/email-transport.ts`): Resend when `RESEND_API_KEY` is set, SMTP
   when `SMTP_HOST` is, otherwise the log driver writes the whole message, links included, to
   the log. `EMAIL_DRIVER` overrides; `EMAIL_FROM`/`EMAIL_FROM_NAME` set the sender (`RESEND_FROM_*`
