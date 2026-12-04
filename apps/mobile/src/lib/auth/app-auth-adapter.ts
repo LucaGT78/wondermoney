@@ -139,6 +139,18 @@ const errorCode = (error: unknown): string | null => {
   return null
 }
 
+/** On a 429, the API limiter that refused the request (`family` in its body). */
+const errorFamily = (error: unknown): string | null => {
+  const like = asErrorLike(error) as ErrorLike & { family?: unknown }
+  if (typeof like.family === 'string') return like.family
+  const body = like.error
+  if (typeof body === 'object' && body !== null) {
+    const nested = (body as { family?: unknown }).family
+    if (typeof nested === 'string') return nested
+  }
+  return null
+}
+
 /** better-auth's two-factor refusals (`TWO_FACTOR_ERROR_CODES`), as the app's outcomes. */
 const classifyMfaVerifyError = (error: unknown): Exclude<MfaVerifyOutcome, { status: 'verified' }> => {
   const code = errorCode(error)
@@ -216,7 +228,10 @@ const passkeyAddRefusal = (error: unknown): PasskeyAddOutcome => {
   if (code === 'SESSION_NOT_FRESH') return { status: 'session-not-fresh' }
   if (code === 'totp_required') return { status: 'totp-required' }
   if (code === 'invalid_totp') return { status: 'invalid-totp' }
-  if (errorStatus(error) === 429) return { status: 'too-many-codes' }
+  if (errorStatus(error) === 429) {
+    // Only the wrong-code budgets (`sensitiveTotpFailure*`) are about the code.
+    return errorFamily(error)?.startsWith('sensitiveTotpFailure') ? { status: 'too-many-codes' } : { status: 'rate-limited' }
+  }
   return { status: 'unavailable' }
 }
 
@@ -478,7 +493,8 @@ export function createAppAuthAdapter(
     addPasskey: async (input): Promise<PasskeyAddOutcome> => {
       const request = client.$fetch
       if (!request || !passkeys.isSupported()) return { status: 'unavailable' }
-      // A two-factor account's code goes on both registration requests, as the API asks for it.
+      // A two-factor account's code goes on the options request: the API checks it there and
+      // lets this session finish the registration without it.
       const totpCode = input?.totpCode?.trim()
       const stepUp = totpCode ? { headers: { [TOTP_CODE_HEADER]: totpCode } } : {}
       try {
@@ -496,7 +512,6 @@ export function createAppAuthAdapter(
         const verified = await request('/passkey/verify-registration', {
           method: 'POST',
           body: { response: credentialBody(credential) },
-          ...stepUp,
           throw: false,
         })
         if (verified.error) return passkeyAddRefusal(verified.error)

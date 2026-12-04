@@ -117,6 +117,7 @@ describe('PasskeysSection', () => {
       ['totp-required', 'Enter your authenticator code to add a passkey.'],
       ['invalid-totp', 'That authenticator code is not valid.'],
       ['too-many-codes', 'Too many wrong codes. Wait a few minutes and try again.'],
+      ['rate-limited', 'Too many attempts. Wait a few minutes and try again.'],
     ] as const) {
       const { view } = await renderSection({ askForCode: true, notice })
       expect(view.getByRole('alert')).toHaveTextContent(message)

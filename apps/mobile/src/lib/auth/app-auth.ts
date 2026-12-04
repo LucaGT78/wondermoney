@@ -160,6 +160,8 @@ export type PasskeyAddOutcome =
   | { status: 'invalid-totp' }
   /** Too many wrong codes: the server answers 429 for a while. */
   | { status: 'too-many-codes' }
+  /** Any other 429: too many requests for now. */
+  | { status: 'rate-limited' }
   | { status: 'unavailable' }
 
 export type PasskeyDeleteOutcome =

@@ -594,7 +594,7 @@ describe('app auth adapter — passkeys', () => {
     })
   })
 
-  it('sends a two-factor account\'s authenticator code on both registration requests', async () => {
+  it('sends a two-factor account\'s authenticator code on the options request only', async () => {
     const registerOptions = { challenge: 'c', rp: { id: 'money.example.com', name: 'WonderMoney' }, user: { id: 'dXNlcg', name: 'ana' } }
     const credential = { id: 'new-cred', response: { attestationObject: 'ao', clientDataJSON: 'cd' }, clientExtensionResults: {} }
     const $fetch = fakeFetch({
@@ -611,15 +611,21 @@ describe('app auth adapter — passkeys', () => {
       headers: { 'x-totp-code': '123456' },
       throw: false,
     })
-    expect($fetch).toHaveBeenNthCalledWith(2, '/passkey/verify-registration', expect.objectContaining({
-      headers: { 'x-totp-code': '123456' },
-    }))
+    // The API checked the code on the options request; the verification goes without it.
+    expect($fetch).toHaveBeenNthCalledWith(2, '/passkey/verify-registration', {
+      method: 'POST',
+      body: { response: { id: 'new-cred', response: { attestationObject: 'ao', clientDataJSON: 'cd' } } },
+      throw: false,
+    })
   })
 
   it.each([
     [errorLike(403, 'totp_required'), 'totp-required'],
     [errorLike(403, 'invalid_totp'), 'invalid-totp'],
-    [errorLike(429, 'RATE_LIMITED'), 'too-many-codes'],
+    [{ ...errorLike(429, 'RATE_LIMITED'), family: 'sensitiveTotpFailure' }, 'too-many-codes'],
+    [{ ...errorLike(429, 'RATE_LIMITED'), family: 'sensitiveTotpFailureIp' }, 'too-many-codes'],
+    [{ ...errorLike(429, 'RATE_LIMITED'), family: 'authRead' }, 'rate-limited'],
+    [errorLike(429), 'rate-limited'],
   ])('tells why the server refused the code (%o)', async (error, status) => {
     const port = createPort()
     port.$fetch = fakeFetch({ '/passkey/generate-register-options': { data: null, error } })

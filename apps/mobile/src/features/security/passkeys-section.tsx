@@ -22,6 +22,7 @@ export type PasskeysNotice =
   | 'totp-required'
   | 'invalid-totp'
   | 'too-many-codes'
+  | 'rate-limited'
   | 'delete-failed'
 
 export type PasskeysSectionProps = Readonly<{
@@ -52,6 +53,7 @@ const NOTICE_KEYS: Record<PasskeysNotice, { key: string; tone: 'default' | 'dest
   'totp-required': { key: 'security.passkeys.errors.totpRequired', tone: 'destructive' },
   'invalid-totp': { key: 'security.passkeys.errors.invalidTotp', tone: 'destructive' },
   'too-many-codes': { key: 'security.passkeys.errors.tooManyCodes', tone: 'destructive' },
+  'rate-limited': { key: 'security.errors.rate-limited', tone: 'destructive' },
   'delete-failed': { key: 'security.passkeys.errors.delete', tone: 'destructive' },
 }
 
