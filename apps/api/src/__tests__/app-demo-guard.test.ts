@@ -176,7 +176,6 @@ describe('demo guard and tenant scope on authenticated mounts', () => {
 
   it.each(GUARDED_MOUNTS)('%s lets the demo account read and a regular user write', async (mount) => {
     const host = await loadApp();
-    // `/bank/:id/start` is a demo-blocked GET; any other path is a plain read.
     const readPath = `${mount}/connections`;
 
     const demoRead = await request(host).get(readPath).set('authorization', 'Bearer t').set('x-test-user', 'demo');
@@ -197,14 +196,14 @@ describe('demo guard and tenant scope on authenticated mounts', () => {
     expect(reached).not.toHaveBeenCalled();
   });
 
-  it('blocks the demo account from starting a bank connection, which is a GET', async () => {
+  it('blocks the demo account from starting a bank connection', async () => {
     const host = await loadApp();
 
-    const demo = await request(host).get('/v1/banking/bank/SOME_BANK/start').set('authorization', 'Bearer t').set('x-test-user', 'demo');
+    const demo = await request(host).post('/v1/banking/bank/SOME_BANK/start').set('authorization', 'Bearer t').set('x-test-user', 'demo');
     expect(demo.status).toBe(403);
     expect(reached).not.toHaveBeenCalled();
 
-    const regular = await request(host).get('/v1/banking/bank/SOME_BANK/start').set('authorization', 'Bearer t');
+    const regular = await request(host).post('/v1/banking/bank/SOME_BANK/start').set('authorization', 'Bearer t');
     expect(regular.status).toBe(200);
   });
 

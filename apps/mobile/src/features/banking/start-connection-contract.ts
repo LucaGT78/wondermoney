@@ -1,14 +1,13 @@
 import { z } from 'zod'
 
-import { readEndpoint } from '@/lib/api/runtime-schema'
+import { writeEndpoint } from '@/lib/api/runtime-schema'
 
 /**
- * `GET /v1/banking/bank/:bankId/start` is a GET by HTTP method
- * (hence `readEndpoint`, not `writeEndpoint`) but is NOT idempotent: each
- * call creates a new pending Enable Banking authorization server-side.
- * Callers must invoke it through a mutation (see use-start-bank-connection),
- * never through a cached `useQuery`, or refetch/retry semantics would
- * silently spawn duplicate authorizations.
+ * `POST /v1/banking/bank/:bankId/start` starts a bank link: each call creates a new pending
+ * Enable Banking authorization in the household, so it is a write (a household viewer is refused
+ * with 403 `household_read_only`). Callers invoke it through a mutation (see
+ * use-start-bank-connection), never a cached `useQuery`, so a refetch or retry cannot spawn
+ * duplicate authorizations.
  *
  * The response carries the Enable Banking-hosted consent `redirectUrl` —
  * never log this value (or the response at all); it is a bearer-style,
@@ -30,8 +29,8 @@ export const startBankConnectionResponseSchema = z.object({
 export function createStartBankConnectionEndpoint(bankId: string) {
   const trimmed = bankId.trim()
   if (!trimmed) throw new Error('A bank id is required to start a connection.')
-  return readEndpoint({
-    method: 'GET',
+  return writeEndpoint({
+    method: 'POST',
     path: `/v1/banking/bank/${encodeURIComponent(trimmed)}/start?returnTo=mobile`,
     schema: startBankConnectionResponseSchema,
   })

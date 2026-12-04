@@ -93,6 +93,24 @@ const personalKeys = new Set(VIEWER_PERSONAL_WRITES.map(routeKey));
 /** A concrete request path for a route pattern. */
 const concrete = (path: string) => path.replaceAll(/:[A-Za-z]+/gu, '7');
 
+/**
+ * The GETs that change state, by route key, each with why a viewer may make it. A GET passes
+ * `blockViewerWrite` for a viewer whatever it does, so a route that creates or changes household
+ * data is a POST, PUT, PATCH or DELETE, never a GET: none is listed. Starting a bank link was one
+ * and is now a POST.
+ */
+const STATE_CHANGING_GETS: ReadonlyMap<string, string> = new Map<string, string>([]);
+/** A verb ending a route's last literal segment (`/start`, `/proposals/:id/apply`): a GET named so likely changes state. */
+const ACTION_WORDS = new Set([
+  'accept', 'activate', 'apply', 'approve', 'cancel', 'claim', 'complete', 'confirm', 'connect', 'create', 'delete',
+  'disable', 'dismiss', 'enable', 'link', 'pair', 'recalculate', 'reconnect', 'refresh', 'reject', 'remove', 'resend',
+  'reset', 'restore', 'retry', 'revoke', 'rotate', 'run', 'send', 'start', 'sync', 'trigger', 'unlink', 'update',
+]);
+const namesAnAction = (path: string) => {
+  const literal = path.split('/').filter((segment) => segment && !segment.startsWith(':')).at(-1) ?? '';
+  return ACTION_WORDS.has(literal.split(/[-_.]/u).at(-1)?.toLowerCase() ?? '');
+};
+
 describe('a household viewer reads only', () => {
   it('blocks every mounted write route except the viewer’s own', async () => {
     const writes = (await allRoutes()).filter(isWrite);
@@ -114,6 +132,23 @@ describe('a household viewer reads only', () => {
       .filter((route) => !isWrite(route) && !viewerMayRequest(route.mount, route.method, concrete(route.path)))
       .map(routeKey);
     expect(refused).toEqual([]);
+  });
+
+  // A viewer reaches every GET, so a GET that changes state would be a write open to them.
+  it('has no GET named for an action unless it is listed as a state-changing GET', async () => {
+    const unlisted = (await allRoutes())
+      .filter((route) => !isWrite(route) && namesAnAction(route.path) && !STATE_CHANGING_GETS.has(routeKey(route)))
+      .map(routeKey);
+    expect(unlisted).toEqual([]);
+  });
+
+  it('has no dead state-changing GET entry', async () => {
+    const reads = new Set((await allRoutes()).filter((route) => !isWrite(route)).map(routeKey));
+    expect([...STATE_CHANGING_GETS.keys()].filter((key) => !reads.has(key))).toEqual([]);
+  });
+
+  it('refuses a viewer the bank-link start, which creates household accounts', () => {
+    expect(viewerMayRequest('/v1/banking', 'POST', concrete('/bank/:bankId/start'))).toBe(false);
   });
 
   /** The guard as mounted: in front of a router, where Express gives it the mount and the rest of the path. */

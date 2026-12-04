@@ -17,7 +17,9 @@ router.get('/sync/:incidentId/status', getBankSyncStatus);
 router.post('/simplefin/connections', blockDemoStateChange, bankConnectRateLimit(), connectSimplefinBank);
 router.get('/simplefin/connections/:connectionId/syncs', getSimplefinConnectionSyncs);
 router.delete('/simplefin/connections/:connectionId', disconnectSimplefinBank);
-router.get('/bank/:bankId/start', blockDemoStateChange, startBankConnection);
+// Starting a link creates a connection, and at consent the household's accounts: a write, so a
+// POST, which `blockViewerWrite` and the Origin check cover like every other write.
+router.post('/bank/:bankId/start', blockDemoStateChange, startBankConnection);
 router.delete('/requisition/:requisitionId', unlinkRequisition);
 
 export default router;

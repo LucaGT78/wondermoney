@@ -1340,7 +1340,7 @@
       }
     },
     "/v1/banking/bank/{bankId}/start": {
-      "get": {
+      "post": {
         "description": "",
         "parameters": [
           {
