@@ -2992,6 +2992,8 @@
   "collapse-all-categories": "Collapse all categories",
   "expand-category": "Expand {name}",
   "collapse-category": "Collapse {name}",
+  "edit-category-named": "Edit {name}",
+  "delete-category-named": "Delete {name}",
   "transferEdit": {
     "mark-as-transfer": "Mark as transfer",
     "mark-as-transfer-description": "Money moved between your own accounts, savings or investments. Transfers are left out of spending, income and budgets.",

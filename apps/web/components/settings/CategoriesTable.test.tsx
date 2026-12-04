@@ -7,6 +7,7 @@ import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, test, vi } from "vitest";
 
+import enCategories from "../../messages/en/categories.json";
 import enCommon from "../../messages/en/common.json";
 import CategoriesTable from "./CategoriesTable";
 import type { CategoryWithUI } from "./types";
@@ -17,8 +18,16 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+// The delete action calls the API through this hook; the tests only need to
+// see which category it was asked to delete.
+const deleteCategory = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/api/category/useDeleteCategory", () => ({
+  default: () => ({ mutate: deleteCategory, isPending: false }),
+}));
+
 afterEach(() => {
   cleanup();
+  deleteCategory.mockReset();
 });
 
 function category(
@@ -43,14 +52,34 @@ const categories = [
   category(2, "Travel", [category(21, "Flights")]),
 ];
 
-function renderTable() {
+function renderTable({
+  rows = categories,
+  onEditCategory = () => {},
+}: {
+  rows?: CategoryWithUI[];
+  onEditCategory?: (category: CategoryWithUI) => void;
+} = {}) {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <NextIntlClientProvider locale="en" messages={enCommon}>
-        <CategoriesTable categories={categories} onEditCategory={() => {}} />
+      <NextIntlClientProvider
+        locale="en"
+        messages={{ ...enCommon, ...enCategories }}
+      >
+        <CategoriesTable categories={rows} onEditCategory={onEditCategory} />
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
+}
+
+// Presses Tab until `target` has focus, failing if it never gets there.
+async function tabTo(
+  user: ReturnType<typeof userEvent.setup>,
+  target: Element,
+) {
+  for (let i = 0; i < 50 && document.activeElement !== target; i++) {
+    await user.tab();
+  }
+  assert.equal(document.activeElement, target, "not reachable with Tab");
 }
 
 const subcategories = ["Groceries", "Rent", "Flights"];
@@ -150,4 +179,64 @@ test("subcategory names are indented under their parent", () => {
 
   assert.equal(indent("Groceries"), "2rem");
   assert.equal(indent("Household"), "");
+});
+
+test("edit and delete are buttons reached with Tab and pressed with Enter or Space", async () => {
+  const user = userEvent.setup();
+  const onEditCategory = vi.fn();
+  renderTable({ onEditCategory });
+
+  const edit = screen.getByRole("button", { name: "Edit Groceries" });
+  await tabTo(user, edit);
+  await user.keyboard("{Enter}");
+  assert.equal(onEditCategory.mock.calls.length, 1);
+  assert.equal(onEditCategory.mock.calls[0][0].categoryKey, 11);
+
+  await user.keyboard(" ");
+  assert.equal(onEditCategory.mock.calls.length, 2);
+
+  const remove = screen.getByRole("button", { name: "Delete Groceries" });
+  await user.tab();
+  assert.equal(document.activeElement, remove);
+  await user.keyboard(" ");
+  assert.equal(deleteCategory.mock.calls.length, 1);
+  assert.deepEqual(deleteCategory.mock.calls[0][0], { categoryKey: 11 });
+
+  await user.keyboard("{Enter}");
+  assert.equal(deleteCategory.mock.calls.length, 2);
+
+  // The icons are decoration: the button's label names the action.
+  assert.equal(edit.querySelector("svg")?.getAttribute("aria-hidden"), "true");
+  assert.equal(
+    remove.querySelector("svg")?.getAttribute("aria-hidden"),
+    "true",
+  );
+});
+
+test("a system category's edit and delete stay focusable but do nothing", async () => {
+  const user = userEvent.setup();
+  const onEditCategory = vi.fn();
+  renderTable({
+    rows: [{ ...category(3, "income"), isSystemCategory: true }],
+    onEditCategory,
+  });
+
+  const edit = screen.getByRole("button", { name: "Edit Income" });
+  const remove = screen.getByRole("button", { name: "Delete Income" });
+  // aria-disabled rather than disabled, so the tooltip saying why can still
+  // be reached by keyboard and pointer.
+  assert.equal(edit.getAttribute("aria-disabled"), "true");
+  assert.equal(remove.getAttribute("aria-disabled"), "true");
+
+  await tabTo(user, edit);
+  await user.keyboard("{Enter}");
+  await user.keyboard(" ");
+  await user.tab();
+  assert.equal(document.activeElement, remove);
+  await user.keyboard("{Enter}");
+  await user.click(edit);
+  await user.click(remove);
+
+  assert.equal(onEditCategory.mock.calls.length, 0);
+  assert.equal(deleteCategory.mock.calls.length, 0);
 });
