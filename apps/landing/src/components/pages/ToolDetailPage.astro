@@ -100,6 +100,8 @@ import FreeBankAccountsComp from "@/components/calculators/FreeBankAccountsComp"
 import FreeBankAccountsGuide from "@/components/calculators/FreeBankAccountsGuide.astro";
 import RemuneratedAccountsComp from "@/components/calculators/RemuneratedAccountsComp";
 import RemuneratedAccountsGuide from "@/components/calculators/RemuneratedAccountsGuide.astro";
+import FinancialInsuranceComp from "@/components/calculators/FinancialInsuranceComp";
+import FinancialInsuranceGuide from "@/components/calculators/FinancialInsuranceGuide.astro";
 import BrokerFeesComp from "@/components/calculators/BrokerFeesComp";
 import BrokerFeesGuide from "@/components/calculators/BrokerFeesGuide.astro";
 import PprComparisonComp from "@/components/calculators/PprComparisonComp";
@@ -403,6 +405,11 @@ const nextStepCtaByRouteId: Partial<
     description: t("tools.remuneratedAccounts.nextStepDescription"),
     ctaText: t("tools.remuneratedAccounts.nextStepCta"),
   },
+  toolFinancialInsurance: {
+    headline: t("tools.financialInsurance.nextStepHeadline"),
+    description: t("tools.financialInsurance.nextStepDescription"),
+    ctaText: t("tools.financialInsurance.nextStepCta"),
+  },
   toolBrokerFees: {
     headline: t("tools.brokerFees.nextStepHeadline"),
     description: t("tools.brokerFees.nextStepDescription"),
@@ -564,6 +571,7 @@ const schema = await buildToolStructuredData(routeId, locale);
         {routeId === "toolTermDepositOffers" && <TermDepositOffersComp locale={locale} client:load />}
         {routeId === "toolFreeBankAccounts" && <FreeBankAccountsComp locale={locale} client:load />}
         {routeId === "toolRemuneratedAccounts" && <RemuneratedAccountsComp locale={locale} client:load />}
+        {routeId === "toolFinancialInsurance" && <FinancialInsuranceComp locale={locale} client:load />}
         {routeId === "toolBrokerFees" && <BrokerFeesComp locale={locale} client:load />}
         {routeId === "toolPprComparison" && <PprComparisonComp locale={locale} client:load />}
         {routeId === "toolInvestmentTax" && <InvestmentTaxCalculatorComp locale={locale} client:load />}
@@ -629,6 +637,7 @@ const schema = await buildToolStructuredData(routeId, locale);
           {routeId === "toolTermDepositOffers" && <TermDepositOffersGuide locale={locale} />}
           {routeId === "toolFreeBankAccounts" && <FreeBankAccountsGuide locale={locale} />}
           {routeId === "toolRemuneratedAccounts" && <RemuneratedAccountsGuide locale={locale} />}
+          {routeId === "toolFinancialInsurance" && <FinancialInsuranceGuide locale={locale} />}
           {routeId === "toolBrokerFees" && <BrokerFeesGuide locale={locale} />}
           {routeId === "toolPprComparison" && <PprComparisonGuide locale={locale} />}
           {routeId === "toolInvestmentTax" && <InvestmentTaxGuide locale={locale} />}

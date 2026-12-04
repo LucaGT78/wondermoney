@@ -168,6 +168,7 @@ const TOOL_FIGURES: Readonly<Record<string, FigureName>> = {
   toolGoldPrice: "safe",
   toolFreeBankAccounts: "wallet",
   toolRemuneratedAccounts: "wallet",
+  toolFinancialInsurance: "jar",
   toolPersonalLoan: "wallet",
   toolTermDeposit: "safe",
   toolTermDepositOffers: "safe",

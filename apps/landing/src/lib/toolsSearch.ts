@@ -661,6 +661,17 @@ export const TOOL_SEARCH_ALIASES: Record<ToolCatalogKey, ToolSearchAliases> = {
 			it: ["conti remunerati", "conti risparmio", "interessi conto"],
 		},
 	},
+	financialInsurance: {
+		shared: ["TANB", "PPR", "Euribor"],
+		byLocale: {
+			pt: ["seguros financeiros", "seguro de capitalização", "taxa garantida", "PPR seguro"],
+			en: ["capitalisation insurance", "guaranteed rate savings", "insurance savings Portugal"],
+			es: ["seguros de ahorro", "seguro de capitalización", "tipo garantizado"],
+			fr: ["assurance épargne", "contrat de capitalisation", "taux garanti"],
+			de: ["Kapitalversicherung", "Garantiezins", "Sparversicherung Portugal"],
+			it: ["assicurazione risparmio", "polizza di capitalizzazione", "tasso garantito"],
+		},
+	},
 	brokerFees: {
 		shared: ["ETF"],
 		byLocale: {

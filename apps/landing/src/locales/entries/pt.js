@@ -419,6 +419,7 @@ self.__WM_TRANSLATIONS__.pt = {
         "freeBankAccounts": "Contas à ordem gratuitas e as condições de cada uma",
         "termDepositOffers": "Ofertas de depósitos por prazo e montante, com juro líquido",
         "remuneratedAccounts": "Contas remuneradas e de poupança, com juro líquido de IRS",
+        "financialInsurance": "Seguros com taxa garantida, ano a ano, com comissões e condições de resgate",
         "brokerFees": "Comissões de custódia, negociação e câmbio das corretoras em Portugal",
         "pprComparison": "Fundos, seguros e fundos de pensões PPR por risco, custos e rentabilidade",
         "fuelPrices": "Preço médio oficial e os postos mais baratos no teu distrito e concelho"
@@ -7292,6 +7293,134 @@ self.__WM_TRANSLATIONS__.pt = {
         },
         "start": "Início de cada período",
         "end": "Fim de cada período"
+      }
+    },
+    "financialInsurance": {
+      "title": "Comparador de seguros financeiros: seguros de capitalização com taxa garantida",
+      "shortName": "Seguros financeiros",
+      "subtitle": "Compara seguros de capitalização e PPR em forma de seguro, em Portugal, pela taxa garantida de cada ano, mínimo, comissões e condições de resgate, com o juro do primeiro ano.",
+      "description": "Seguros de capitalização e PPR com taxa garantida, por taxa, comissões e resgate.",
+      "pageTitle": "Seguros financeiros: comparador de taxas garantidas",
+      "pageDescription": "Compara seguros de capitalização e PPR com taxa garantida: taxa de cada ano, prazo, mínimo, comissões de subscrição e de resgate e juro do 1.º ano.",
+      "list": {
+        "title": "Seguros financeiros, da maior taxa no 1.º ano para a menor",
+        "caption": "Seguros financeiros por taxa do 1.º ano, taxas seguintes, juro do 1.º ano e condições"
+      },
+      "filters": {
+        "amount": "Prémio único",
+        "ppr": "Produto",
+        "pprOptions": {
+          "all": "Todos",
+          "ppr": "PPR",
+          "notPpr": "Outros"
+        },
+        "conditions": "Condições",
+        "topUps": "Aceita reforços",
+        "noSubscriptionFee": "Sem comissão de subscrição"
+      },
+      "errors": {
+        "amountRequired": "Indica um prémio acima de zero para veres o juro.",
+        "amountPositive": "O prémio tem de ser acima de zero.",
+        "amountTooLarge": "Indica {{max}} ou menos."
+      },
+      "count": "A mostrar {{count}} de {{total}} produtos.",
+      "none": "Nenhum produto corresponde a estes filtros. Experimenta um prémio maior ou tira uma condição.",
+      "columns": {
+        "firstYear": "1.º ano",
+        "product": "Seguradora e produto",
+        "nextYears": "Anos seguintes",
+        "interest": "Juro do 1.º ano",
+        "conditions": "Condições",
+        "term": "Prazo",
+        "minimum": "Mínimo",
+        "subscription": "Comissão de subscrição",
+        "redemption": "Comissões de resgate"
+      },
+      "rates": {
+        "year": "{{year}}.º ano",
+        "years": "Anos {{from}} a {{to}}",
+        "fromYear": "A partir do {{year}}.º ano"
+      },
+      "noTerm": "Sem prazo fixo",
+      "termYears": "{{years}} anos",
+      "minimum": "Desde {{amount}}",
+      "topUps": {
+        "yes": "Aceita reforços",
+        "no": "Sem reforços"
+      },
+      "noFee": "Sem comissão de subscrição",
+      "feeMax": "Subscrição até {{fee}}",
+      "pprBadge": "PPR",
+      "belowMinimum": "Abaixo do mínimo",
+      "redemptionNone": "Sem comissão de resgate indicada",
+      "originalLabel": "Condições originais em português",
+      "notices": {
+        "asOf": "Condições compiladas a {{date}}.",
+        "assumptions": "Juro do 1.º ano: o prémio, menos a comissão de subscrição máxima, à taxa do 1.º ano, que já é líquida da comissão de gestão. É antes de IRS.",
+        "guarantee": "São contratos de seguro: o capital e a taxa são garantidos pela seguradora, não pelo Fundo de Garantia de Depósitos.",
+        "tax": "O ganho só é tributado quando resgatas, a uma taxa mais baixa quanto mais tempo mantiveres o contrato.",
+        "taxLink": "Vê como no guia da poupança",
+        "ppr": "Um PPR tem regras fiscais e condições de resgate próprias.",
+        "pprLink": "Compara todos os PPR",
+        "confirm": "As taxas depois dos primeiros anos mudam; confirma todas as condições com a seguradora antes de subscreveres.",
+        "educational": "Apenas informativo: não é uma recomendação nem aconselhamento financeiro, e nenhuma seguradora é recomendada. Sem links de afiliados."
+      },
+      "sourceNote": "Condições compiladas pela WonderMoney a partir das ofertas publicadas pelas seguradoras. As taxas depois dos anos fixos e as comissões de resgate aparecem como publicadas.",
+      "nextStepHeadline": "Acompanha os teus seguros com o resto da poupança",
+      "nextStepDescription": "Junta o teu seguro de capitalização ou PPR à WonderMoney para o veres ao lado das contas e depósitos.",
+      "nextStepCta": "Acompanhar a minha poupança",
+      "guide": {
+        "read": {
+          "title": "Como ler o comparador",
+          "what": "A tabela tem {{count}} seguros financeiros com taxa garantida à venda em Portugal a {{date}}: seguros de capitalização e PPR em forma de seguro. Cada linha mostra a taxa do primeiro ano, as taxas ou regras dos anos seguintes e o juro que o primeiro ano daria ao prémio que indicas.",
+          "noRecommendation": "A lista está ordenada pela taxa do primeiro ano, não pela qualidade. Um primeiro ano mais alto pode vir com taxas mais baixas depois, um prazo longo ou uma comissão de resgate que leva os juros. Lê as condições e compara as ofertas em vigor."
+        },
+        "example": {
+          "title": "Exemplo",
+          "body": "O {{product}} da {{entity}} cobra até {{fee}} de subscrição. Em {{amount}}, são {{feeAmount}}, por isso ficam investidos {{invested}}. A {{rate}} no primeiro ano, rende {{interest}} de juros antes de IRS."
+        },
+        "columns": {
+          "title": "O que quer dizer cada coluna",
+          "rateTerm": "Taxa do 1.º ano",
+          "rateBody": "A TANB do primeiro ano do contrato, líquida da comissão de gestão: a taxa que é mesmo creditada.",
+          "laterTerm": "Anos seguintes",
+          "laterBody": "Uma taxa fixa, quando a seguradora já a definiu. Senão, a regra da seguradora: uma taxa atualizada em janeiro ou uma parte da Euribor, muitas vezes com um mínimo.",
+          "interestTerm": "Juro do 1.º ano",
+          "interestBody": "O prémio menos a comissão de subscrição máxima, vezes a taxa do 1.º ano. Um produto cujo mínimo está acima do teu prémio não mostra juro.",
+          "subscriptionTerm": "Comissão de subscrição",
+          "subscriptionBody": "Uma percentagem retirada a cada prémio. A tabela indica o máximo, e é esse que o cálculo usa.",
+          "redemptionTerm": "Comissões de resgate",
+          "redemptionBody": "O que pagas para levantar o dinheiro antes do tempo: uma percentagem, ou os juros ganhos até aí. Costuma descer até zero ao fim de alguns anos.",
+          "topUpsTerm": "Reforços",
+          "topUpsBody": "Se podes juntar mais prémios depois do primeiro."
+        },
+        "tax": {
+          "title": "Impostos",
+          "body": "Os seguros não retêm imposto sobre os juros todos os anos: o ganho é tributado quando levantas, a 28 %. Se mantiveste o contrato mais de 5 e até 8 anos, exclui-se um quinto do ganho (22,4 %), e depois de 8 anos excluem-se três quintos (11,2 %), se pelo menos 35 % dos prémios tiverem sido pagos na primeira metade do contrato (CIRS, art. 5.º, n.º 3). Um PPR segue regras próprias, explicadas no comparador de PPR."
+        },
+        "data": {
+          "title": "Dados e fontes",
+          "source": "Condições compiladas pela WonderMoney a partir das ofertas publicadas pelas seguradoras, a {{date}}. As regras das taxas e as comissões de resgate aparecem com o texto original.",
+          "refresh": "A lista é atualizada à mão quando as condições voltam a ser compiladas, e a data acima mostra sempre quando. Nada é obtido enquanto usas a página: confirma a data."
+        },
+        "limits": {
+          "title": "O que o comparador deixa de fora",
+          "items": {
+            "a": "As taxas depois dos anos fixos dependem da Euribor ou da decisão da seguradora, por isso só o primeiro ano é calculado.",
+            "b": "Os juros aparecem antes de IRS; o imposto depende de quanto tempo manténs o contrato.",
+            "c": "As campanhas acabam e as séries fecham a novas subscrições: os valores são um retrato, não uma proposta.",
+            "d": "A solidez da seguradora e as outras cláusulas do contrato não são comparadas. Não é aconselhamento financeiro nem fiscal."
+          }
+        },
+        "related": {
+          "title": "Continua",
+          "pprComparisonLink": "Comparador de PPR",
+          "pprComparisonBody": "Todos os fundos, seguros e fundos de pensões PPR por risco, custos e rentabilidade, com a dedução no IRS.",
+          "termDepositOffersLink": "Comparador de depósitos a prazo",
+          "termDepositOffersBody": "Depósitos dos bancos por prazo e montante, com os juros depois de IRS.",
+          "savingsGuideLink": "Onde guardar a poupança",
+          "savingsGuideBody": "Certificados, contas, depósitos, seguros e PPR lado a lado: garantia, levantamentos e impostos."
+        }
       }
     },
     "brokerFees": {
