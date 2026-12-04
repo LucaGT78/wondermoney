@@ -2988,6 +2988,8 @@
   "counts-as-spending": "Counts as spending",
   "counts-as-spending-description": "When this is off, rows in this category are left out of spending in reports, budgets and the home cash flow.",
   "counts-as-spending-parent-off": "Its parent category doesn't count as spending, so neither does this one.",
+  "expand-all-categories": "Expand all categories",
+  "collapse-all-categories": "Collapse all categories",
   "transferEdit": {
     "mark-as-transfer": "Mark as transfer",
     "mark-as-transfer-description": "Money moved between your own accounts, savings or investments. Transfers are left out of spending, income and budgets.",
