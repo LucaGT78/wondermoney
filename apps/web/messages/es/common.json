@@ -2992,6 +2992,8 @@
   "collapse-all-categories": "Contraer todas las categorías",
   "expand-category": "Expandir {name}",
   "collapse-category": "Contraer {name}",
+  "edit-category-named": "Editar {name}",
+  "delete-category-named": "Eliminar {name}",
   "transferEdit": {
     "mark-as-transfer": "Marcar como transferencia",
     "mark-as-transfer-description": "Dinero movido entre tus propias cuentas, ahorros o inversiones. Las transferencias quedan fuera del gasto, los ingresos y los presupuestos.",

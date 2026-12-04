@@ -2992,6 +2992,8 @@
   "collapse-all-categories": "Recolher todas as categorias",
   "expand-category": "Expandir {name}",
   "collapse-category": "Recolher {name}",
+  "edit-category-named": "Editar {name}",
+  "delete-category-named": "Eliminar {name}",
   "transferEdit": {
     "mark-as-transfer": "Marcar como transferência",
     "mark-as-transfer-description": "Dinheiro movido entre as tuas contas, poupanças ou investimentos. As transferências ficam fora das despesas, das receitas e dos orçamentos.",

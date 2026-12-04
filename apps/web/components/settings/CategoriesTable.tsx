@@ -42,6 +42,51 @@ const ExpandChevron = ({ expanded }: { expanded: boolean }) =>
     <ChevronRight className="size-4" aria-hidden />
   );
 
+// An icon button with its tooltip. A locked one (a system category's) is
+// aria-disabled rather than disabled: it stays focusable and hoverable, so the
+// tooltip saying why it does nothing still reaches keyboard and pointer users.
+const ActionButton = ({
+  label,
+  tooltip,
+  locked,
+  className,
+  onClick,
+  children,
+}: {
+  label: string;
+  tooltip: string;
+  locked: boolean;
+  className: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) => (
+  <TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={label}
+          aria-disabled={locked || undefined}
+          className={cn(
+            className,
+            locked &&
+              "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-current active:scale-100",
+          )}
+          onClick={() => {
+            if (!locked) onClick();
+          }}
+        >
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <Text>{tooltip}</Text>
+      </TooltipContent>
+    </Tooltip>
+  </TooltipProvider>
+);
+
 interface CategoriesTableProps {
   categories: CategoryWithUI[];
   onEditCategory: (category: CategoryWithUI) => void;
@@ -208,59 +253,29 @@ const CategoriesTable: React.FC<CategoriesTableProps> = ({
       header: t("actions"),
       id: "actions",
       cell: (info) => {
+        const category = info.row.original;
+        const name = categoryName(category);
+        const locked = category.isSystemCategory;
         return (
-          <div className="flex items-center gap-2">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Pencil
-                    className={cn(
-                      "hover:text-info-text size-4 cursor-pointer",
-                      info.row.original.isSystemCategory &&
-                        "cursor-not-allowed opacity-20",
-                    )}
-                    onClick={() => {
-                      if (!info.row.original.isSystemCategory) {
-                        onEditCategory(info.row.original);
-                      }
-                    }}
-                  />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <Text>
-                    {info.row.original.isSystemCategory
-                      ? t("edit-category-system")
-                      : t("edit-category")}
-                  </Text>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Trash
-                    className={cn(
-                      "hover:text-destructive-text size-4 cursor-pointer",
-                      info.row.original.isSystemCategory &&
-                        "cursor-not-allowed opacity-20",
-                    )}
-                    onClick={() => {
-                      if (!info.row.original.isSystemCategory) {
-                        onDeleteCategory(info.row.original.categoryKey);
-                      }
-                    }}
-                  />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <Text>
-                    {info.row.original.isSystemCategory
-                      ? t("delete-category-system")
-                      : t("delete-category")}
-                  </Text>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+          <div className="flex items-center gap-1">
+            <ActionButton
+              label={t("edit-category-named", { name })}
+              tooltip={t(locked ? "edit-category-system" : "edit-category")}
+              locked={locked}
+              className="hover:text-info-text"
+              onClick={() => onEditCategory(category)}
+            >
+              <Pencil className="size-4" aria-hidden />
+            </ActionButton>
+            <ActionButton
+              label={t("delete-category-named", { name })}
+              tooltip={t(locked ? "delete-category-system" : "delete-category")}
+              locked={locked}
+              className="hover:text-destructive-text"
+              onClick={() => onDeleteCategory(category.categoryKey)}
+            >
+              <Trash className="size-4" aria-hidden />
+            </ActionButton>
           </div>
         );
       },

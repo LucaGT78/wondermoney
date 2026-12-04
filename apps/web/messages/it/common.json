@@ -2992,6 +2992,8 @@
   "collapse-all-categories": "Comprimi tutte le categorie",
   "expand-category": "Espandi {name}",
   "collapse-category": "Comprimi {name}",
+  "edit-category-named": "Modifica {name}",
+  "delete-category-named": "Elimina {name}",
   "transferEdit": {
     "mark-as-transfer": "Segna come trasferimento",
     "mark-as-transfer-description": "Denaro spostato tra i tuoi conti, risparmi o investimenti. I trasferimenti sono esclusi da spese, entrate e budget.",
