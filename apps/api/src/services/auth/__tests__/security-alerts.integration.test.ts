@@ -87,7 +87,7 @@ function fixture({ swallowErrors = false }: { swallowErrors?: boolean } = {}) {
         appName: 'WonderMoney',
         appUrl: `${appOrigin}/`,
         stepUp: {
-          getSession: (headers): Promise<null | PasskeyStepUpSession> => auth.api.getSession({ headers }),
+          getSession: (headers): Promise<null | PasskeyStepUpSession> => auth.api.getSession({ headers, query: { disableCookieCache: true, disableRefresh: true } }),
           verifyTotp: async (headers, code): Promise<void> => {
             await auth.api.verifyTOTP({ body: { code }, headers });
           },

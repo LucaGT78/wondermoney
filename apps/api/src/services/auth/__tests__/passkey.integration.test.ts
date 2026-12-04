@@ -76,7 +76,7 @@ function fixture({ androidCertFingerprints: fingerprints = [] }: { androidCertFi
         appName: 'WonderMoney',
         appUrl: `${appOrigin}/`,
         stepUp: {
-          getSession: (headers): Promise<null | PasskeyStepUpSession> => auth.api.getSession({ headers }),
+          getSession: (headers): Promise<null | PasskeyStepUpSession> => auth.api.getSession({ headers, query: { disableCookieCache: true, disableRefresh: true } }),
           verifyTotp: async (headers, code): Promise<void> => {
             await auth.api.verifyTOTP({ body: { code }, headers });
           },
@@ -125,15 +125,16 @@ function fixture({ androidCertFingerprints: fingerprints = [] }: { androidCertFi
   };
 
   /**
-   * Both registration requests, with `headers` on each (the authenticator code), as the web and
-   * mobile apps send them. `origin` is where the ceremony runs: the web app's page by default.
+   * Both registration requests, as the web and mobile apps send them: `headers` (the
+   * authenticator code) on the options request only. `origin` is where the ceremony runs: the
+   * web app's page by default.
    */
   const registerPasskey = async (jar: Jar, { headers = {}, name, origin = appOrigin }: { headers?: Record<string, string>; name?: string; origin?: string } = {}) => {
     const authenticator = softAuthenticator({ origin });
     const optionsResponse = await call(jar, '/passkey/generate-register-options', undefined, headers);
     if (!optionsResponse.ok) return { authenticator, options: optionsResponse, verification: null };
     const options = await optionsResponse.json() as RegistrationOptions;
-    const verification = await call(jar, '/passkey/verify-registration', { name, response: authenticator.register(options) }, headers);
+    const verification = await call(jar, '/passkey/verify-registration', { name, response: authenticator.register(options) });
     return { authenticator, options: optionsResponse, verification };
   };
 
@@ -374,22 +375,35 @@ describe('adding a passkey to a two-factor account', () => {
     return jar;
   };
 
-  it('refuses both registration requests without the authenticator code, and stores nothing', async () => {
+  /** Registration options, fetched while the account had no two-factor yet: no step-up recorded. */
+  const optionsBeforeTwoFactor = async (f: ReturnType<typeof fixture>, email = 'bea@example.test') => {
+    const jar = await f.signUp(email);
+    const options = await f.call(jar, '/passkey/generate-register-options');
+    expect(options.status).toBe(200);
+    await f.enableTotp(email);
+    return { jar, options: await options.json() as RegistrationOptions };
+  };
+
+  it('refuses the options request without the authenticator code', async () => {
     const f = fixture();
     const jar = await twoFactorSession(f);
 
     const withoutCode = await f.call(jar, '/passkey/generate-register-options');
     expect(withoutCode.status).toBe(403);
     expect(await errorCode(withoutCode)).toBe('totp_required');
+  });
 
-    // Options fetched with the code do not let the verification through without one.
-    const options = await f.call(jar, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp() });
-    expect(options.status).toBe(200);
-    const registration = softAuthenticator({ origin: appOrigin }).register(await options.json() as RegistrationOptions);
+  it('refuses the verification without a step-up passed on the options request, and stores nothing', async () => {
+    const f = fixture();
+    const { jar, options } = await optionsBeforeTwoFactor(f);
+    const registration = softAuthenticator({ origin: appOrigin }).register(options);
+
     const verification = await f.call(jar, '/passkey/verify-registration', { response: registration });
     expect(verification.status).toBe(403);
     expect(await errorCode(verification)).toBe('totp_required');
-
+    // A code on the verification itself does not stand in for the step-up.
+    const withCode = await f.call(jar, '/passkey/verify-registration', { response: registration }, { 'x-totp-code': totp() });
+    expect(withCode.status).toBe(403);
     expect(f.db['passkey']).toEqual([]);
   });
 
@@ -420,7 +434,7 @@ describe('adding a passkey to a two-factor account', () => {
     expect(f.db['passkey']).toEqual([]);
   });
 
-  it('adds the passkey with the current code on both requests, and it then signs in', async () => {
+  it('adds the passkey with the code on the options request only, and it then signs in', async () => {
     const f = fixture();
     const jar = await twoFactorSession(f);
 
@@ -431,6 +445,50 @@ describe('adding a passkey to a two-factor account', () => {
     const signIn = await f.signInWithPasskey(authenticator);
     expect(signIn.response.status).toBe(200);
     expect(await f.sessionUser(signIn.jar)).toBe('bea@example.test');
+  });
+
+  it('lets one passed step-up finish one registration only', async () => {
+    const f = fixture();
+    const jar = await twoFactorSession(f);
+    const options = await f.call(jar, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp() });
+    const challenge = await options.json() as RegistrationOptions;
+
+    const first = await f.call(jar, '/passkey/verify-registration', { response: softAuthenticator({ origin: appOrigin }).register(challenge) });
+    expect(first.status).toBe(200);
+    const second = await f.call(jar, '/passkey/verify-registration', { response: softAuthenticator({ origin: appOrigin }).register(challenge) });
+    expect(second.status).toBe(403);
+    expect(await errorCode(second)).toBe('totp_required');
+    expect(f.db['passkey']).toHaveLength(1);
+  });
+
+  it('refuses the verification once the passed step-up has expired', async () => {
+    const f = fixture();
+    const jar = await twoFactorSession(f);
+    const options = await f.call(jar, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp() });
+    const challenge = await options.json() as RegistrationOptions;
+    for (const row of f.db['verification'] ?? []) {
+      if (String(row['identifier']).startsWith('passkey-registration-step-up:')) row['expiresAt'] = new Date(Date.now() - 1000);
+    }
+
+    const verification = await f.call(jar, '/passkey/verify-registration', { response: softAuthenticator({ origin: appOrigin }).register(challenge) });
+    expect(verification.status).toBe(403);
+    expect(await errorCode(verification)).toBe('totp_required');
+    expect(f.db['passkey']).toEqual([]);
+  });
+
+  it('does not let one session finish a registration with another session\'s step-up', async () => {
+    const f = fixture();
+    const jar = await twoFactorSession(f);
+    const other = await f.signInWithPassword('bea@example.test');
+    expect((await f.call(other.jar, '/two-factor/verify-totp', { code: totp() })).status).toBe(200);
+    expect((await f.call(jar, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp() })).status).toBe(200);
+
+    const options = await (await f.call(other.jar, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp() })).json() as RegistrationOptions;
+    // The second session's own step-up is used up by its first verification...
+    expect((await f.call(other.jar, '/passkey/verify-registration', { response: softAuthenticator({ origin: appOrigin }).register(options) })).status).toBe(200);
+    // ...and the first session's step-up does not carry over to it.
+    const again = await f.call(other.jar, '/passkey/verify-registration', { response: softAuthenticator({ origin: appOrigin }).register(options) });
+    expect(again.status).toBe(403);
   });
 
   it('counts wrong codes against the step-up budget, then answers 429 even to the right code', async () => {
@@ -444,13 +502,33 @@ describe('adding a passkey to a two-factor account', () => {
 
     const refused = await f.call(jar, '/passkey/generate-register-options', undefined, { 'x-totp-code': totp() });
     expect(refused.status).toBe(429);
-    expect(await errorCode(refused)).toBe('RATE_LIMITED');
+    expect(await refused.clone().json()).toMatchObject({ code: 'RATE_LIMITED', family: 'sensitiveTotpFailure' });
     expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
 
     // Someone else's budget is their own.
     const other = await twoFactorSession(f, 'cara@example.test');
     const { verification } = await f.registerPasskey(other, { headers: { 'x-totp-code': totp() } });
     expect(verification?.status).toBe(200);
+  });
+
+  it('keys the per-address budget on the client address the API resolved', async () => {
+    const f = fixture();
+    const fromAddress = (address: string) => ({ 'x-wondermoney-client-ip': address });
+    // Six people, five wrong codes each, from one address: its budget of 30 is spent.
+    for (let person = 0; person < 6; person += 1) {
+      const jar = await twoFactorSession(f, `person${person}@example.test`);
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const wrong = await f.call(jar, '/passkey/generate-register-options', undefined, { ...fromAddress('192.0.2.10'), 'x-totp-code': totp(10) });
+        expect(wrong.status).toBe(403);
+      }
+    }
+
+    const next = await twoFactorSession(f, 'next@example.test');
+    const sameAddress = await f.call(next, '/passkey/generate-register-options', undefined, { ...fromAddress('192.0.2.10'), 'x-totp-code': totp() });
+    expect(sameAddress.status).toBe(429);
+    expect(await sameAddress.clone().json()).toMatchObject({ family: 'sensitiveTotpFailureIp' });
+    const otherAddress = await f.call(next, '/passkey/generate-register-options', undefined, { ...fromAddress('198.51.100.7'), 'x-totp-code': totp() });
+    expect(otherAddress.status).toBe(200);
   });
 
   it('leaves a session too old to add a passkey to the plugin, before asking for a code', async () => {

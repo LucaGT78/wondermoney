@@ -356,7 +356,7 @@ const auth = betterAuth({
       appUrl: FRONTEND_URL,
       // Called from a hook once a request is under way, by which time `auth` exists.
       stepUp: {
-        getSession: (headers): Promise<null | PasskeyStepUpSession> => auth.api.getSession({ headers }),
+        getSession: (headers): Promise<null | PasskeyStepUpSession> => auth.api.getSession({ headers, query: { disableCookieCache: true, disableRefresh: true } }),
         verifyTotp: async (headers, code): Promise<void> => {
           await auth.api.verifyTOTP({ body: { code }, headers });
         },

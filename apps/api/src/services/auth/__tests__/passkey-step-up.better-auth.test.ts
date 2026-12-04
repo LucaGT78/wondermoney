@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 
+import { RequestContext } from '@mikro-orm/postgresql';
 import { symmetricDecrypt } from 'better-auth/crypto';
 import express from 'express';
 import request from 'supertest';
@@ -18,6 +19,7 @@ vi.mock('@service/email/email', async (importOriginal) => ({
 }));
 
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
+import { DI } from '@app/database/di';
 import { Currency } from '@entity/Currency';
 import { TenantStatus } from '@entity/TenantStatus';
 import { resetTotpStepUpFailures } from '@service/auth/totp-step-up';
@@ -35,11 +37,14 @@ const totpFor = (key: string): string => {
   return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 };
 
+/** A six-digit code that is not `right`. */
+const wrongCode = (right: string) => (right === '000000' ? '111111' : '000000');
+
 /*
  * Adding a passkey through the instance's own better-auth configuration: a two-factor account
- * needs its authenticator code on both registration requests, whether its session arrives as a
- * cookie or as a bearer token; an account without two-factor needs none. Needs a real server
- * (`TEST_POSTGRES_URL`).
+ * needs its authenticator code on the options request, whether its session arrives as a cookie or
+ * as a bearer token, and its wrong codes count against the budget the `/v1` sensitive actions use;
+ * an account without two-factor needs none. Needs a real server (`TEST_POSTGRES_URL`).
  */
 describe.runIf(process.env['TEST_POSTGRES_URL'])('adding a passkey through the configured better-auth', () => {
   const db = useTestDatabase({ postgresUrl: process.env['TEST_POSTGRES_URL'], schema: 'migrations' });
@@ -58,10 +63,25 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('adding a passkey through the c
       DB_USERNAME: decodeURIComponent(server.username),
     });
     const auth = await import('@service/auth/better-auth');
+    const { configureClientIp } = await import('@middleware/client-ip');
+    const { authedTenant } = await import('@middleware/stacks');
+    const { errorHandler } = await import('@middleware/error-handler');
+    const authRoutes = (await import('@route/auth')).default;
+    const userRoutes = (await import('@route/user')).default;
     appOrigin = new URL((await import('@utils/constants')).FRONTEND_URL).origin;
     closePool = auth.closeBetterAuthPool;
+    // Mounted as app.ts mounts them, behind one proxy that names the client in X-Forwarded-For.
     app = express();
+    configureClientIp(app, 1);
     app.all('/api/auth/*splat', auth.authHandler);
+    app.use((_req, _res, next) => {
+      if (!DI.orm) throw new Error('Test database is not started');
+      RequestContext.create(DI.orm.em, next);
+    });
+    app.use(express.json());
+    app.use('/v1/auth', authRoutes);
+    app.use('/v1/user', ...authedTenant(), userRoutes);
+    app.use(errorHandler);
   }, 60_000);
 
   afterAll(async () => {
@@ -69,6 +89,7 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('adding a passkey through the c
   });
 
   beforeEach(async () => {
+    DI.em = db.orm.em;
     await resetTotpStepUpFailures();
     const em = db.em();
     em.create(Currency, { code: 'EUR', num: '978' }, { partial: true });
@@ -81,9 +102,14 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('adding a passkey through the c
     .map((cookie) => cookie.split(';')[0])
     .join('; ');
 
-  const signUp = async (email: string) => cookieOf(
-    await request(app).post('/api/auth/sign-up/email').set('Origin', appOrigin).send({ email, name: email, password: PASSWORD }).expect(200),
-  );
+  /** A new account with its household, as the web app's sign-up leaves it. */
+  const signUp = async (email: string) => {
+    const cookie = cookieOf(
+      await request(app).post('/api/auth/sign-up/email').set('Origin', appOrigin).send({ email, name: email, password: PASSWORD }).expect(200),
+    );
+    await request(app).post('/v1/auth/callback').set('Origin', appOrigin).set('Cookie', cookie).send({ locale: 'en' }).expect(200);
+    return cookie;
+  };
 
   const totp = async (email: string) => {
     const [row] = await sql<{ secret: string }>(
@@ -115,24 +141,36 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('adding a passkey through the c
     expect([byCookie.status, byCookie.body.code]).toEqual([403, 'totp_required']);
     const byBearer = await registerOptions({ Authorization: `Bearer ${bearer}` });
     expect([byBearer.status, byBearer.body.code]).toEqual([403, 'totp_required']);
-    const wrong = await registerOptions({ Cookie: cookie, 'x-totp-code': '000000' === await totp(email) ? '111111' : '000000' });
+    const wrong = await registerOptions({ Cookie: cookie, 'x-totp-code': wrongCode(await totp(email)) });
     expect([wrong.status, wrong.body.code]).toEqual([403, 'invalid_totp']);
 
     const options = await registerOptions({ Cookie: cookie, 'x-totp-code': await totp(email) }).expect(200);
     const challengeCookie = [cookie, cookieOf(options)].filter(Boolean).join('; ');
     const registration = softAuthenticator({ origin: appOrigin }).register(options.body as RegistrationOptions);
-    const verify = (headers: Record<string, string>) => {
-      const call = request(app).post('/api/auth/passkey/verify-registration').set('Origin', appOrigin).set('Cookie', challengeCookie);
-      for (const [name, value] of Object.entries(headers)) call.set(name, value);
-      return call.send({ name: 'Laptop', response: registration });
-    };
 
-    const withoutCode = await verify({});
-    expect([withoutCode.status, withoutCode.body.code]).toEqual([403, 'totp_required']);
-    await verify({ 'x-totp-code': await totp(email) }).expect(200);
+    // The code was checked on the options request; the verification needs none.
+    await request(app).post('/api/auth/passkey/verify-registration').set('Origin', appOrigin).set('Cookie', challengeCookie)
+      .send({ name: 'Laptop', response: registration }).expect(200);
 
     expect(await sql('select p.name from better_auth.passkey p join better_auth."user" u on u.id = p."userId" where u.email = ?', [email]))
       .toEqual([{ name: 'Laptop' }]);
+  });
+
+  it('counts wrong passkey codes against the budget creating an API token uses', async () => {
+    const email = 'cara@example.test';
+    const { cookie } = await turnOnTwoFactor(email, await signUp(email));
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const wrong = await registerOptions({ Cookie: cookie, 'X-Forwarded-For': '192.0.2.30', 'x-totp-code': wrongCode(await totp(email)) });
+      expect([wrong.status, wrong.body.code]).toEqual([403, 'invalid_totp']);
+    }
+
+    const token = await request(app).post('/v1/user/api-tokens').set('Origin', appOrigin).set('Cookie', cookie)
+      .set('X-Forwarded-For', '198.51.100.30').set('x-totp-code', await totp(email))
+      .send({ expiresInDays: 30, name: 'Script', scopes: ['read'] });
+    expect(token.status).toBe(429);
+    expect(token.body).toMatchObject({ code: 'RATE_LIMITED', family: 'sensitiveTotpFailure' });
+    expect(Number(token.headers['retry-after'])).toBeGreaterThan(0);
   });
 
   it('still lets an account without two-factor add a passkey without a code', async () => {
