@@ -2,6 +2,8 @@ import express from 'express';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { rawClient } from '@app/__tests__/__helpers__/raw-http';
+
 const makeRouter = () => {
   const router = express.Router();
   router.all('/', (_req, res) => res.status(200).json({ ok: true }));
@@ -229,6 +231,25 @@ describe('Auth endpoint rate limiting', () => {
     for (let i = 0; i < AUTH_LIMIT + 5; i += 1) {
       const res = await request(app.host).get('/api/auth/get-session');
       expect(res.status).not.toBe(429);
+    }
+  });
+
+  it.each([
+    '/api/auth/get-session/../sign-in/email',
+    '/api/auth/get-session/%2e%2e/two-factor/verify-totp',
+    '/api/auth/get-session\\..\\passkey/verify-authentication',
+  ])('never lets %s, which better-auth would run as a budgeted route, reach the handler outside the budget', async (path) => {
+    const app = await loadApp();
+    // `loadApp` resets the module registry: this is the handler double the app just mounted.
+    const { authHandler } = await import('@service/auth/better-auth');
+    const client = await rawClient(app.host);
+    try {
+      for (let i = 0; i < AUTH_LIMIT + 5; i += 1) {
+        expect((await client.send('POST', path, { body: { email: 'a@b.com', password: 'x' } })).status).toBe(400);
+      }
+      expect(authHandler).not.toHaveBeenCalled();
+    } finally {
+      await client.close();
     }
   });
 });

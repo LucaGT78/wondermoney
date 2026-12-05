@@ -203,7 +203,10 @@ The suite is split into vitest projects (`vitest.config.ts`); `pnpm test` (`vite
   `e2e-household-flow.sh`.
 - `blockDemoMutation` keeps the demo account read-only; demo is recognised by
   `Appuser.accountType` / `tenantType === DEMO`. `blockDemoAuthAccountChanges` does the same on
-  better-auth's own `/api/auth` routes. `POST /v1/auth/demo` (`DEMO_SIGN_IN_ENABLED`, off by
+  better-auth's own `/api/auth` routes. `rejectNonCanonicalAuthPath` (`middleware/auth-path.ts`),
+  mounted first under `/api/auth`, answers 400 to a path better-auth would route differently from
+  the one Express matched (dot segments, backslashes, encoded separators), so the checks after it
+  may decide on `req.path`. `POST /v1/auth/demo` (`DEMO_SIGN_IN_ENABLED`, off by
   default) signs in the one demo account without a password after the checks in
   `services/auth/demo-sign-in.service.ts`; every demo session ends two hours after it starts
   (`services/auth/demo-session.ts`). `pnpm demo:seed` creates the account on a real database.
