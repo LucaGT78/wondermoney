@@ -13627,7 +13627,7 @@
     },
     "/v1/budget/{budgetKey}/category": {
       "post": {
-        "description": "**Required scope:** `write`.\n\nAnswers 201 with no body. Read the budget's categories from `GET /v1/budget/{budgetKey}/{year}/{month}`.",
+        "description": "**Required scope:** `write`.\n\nAdds a subcategory to the budget, for every month of the current year and of any later year the budget already has. A budget holds subcategories only: a top-level category, whose figures are the sum of its subcategories', answers 404 as an unknown one does. Answers 201 with no body. Read the budget's categories from `GET /v1/budget/{budgetKey}/{year}/{month}`.",
         "security": [
           {
             "bearerAuth": []
@@ -19544,7 +19544,7 @@
     },
     "/v1/mcp": {
       "post": {
-        "description": "**Required scope:** any of `mcp:read`, `mcp:propose`.\n\nUses JSON-RPC over the MCP Streamable HTTP transport. Notifications may return HTTP 202 with no body. `mcp:read` exposes the read-only tools; `mcp:propose` exposes the `propose_*` tools, which draft a change the person applies or dismisses in the app. No tool can apply a change. With `MCP_OAUTH_ENABLED` on, an OAuth access token carrying `mcp:read` is accepted too (the read tools only), and a 401 carries `WWW-Authenticate` with the protected resource metadata URL.",
+        "description": "**Required scope:** any of `mcp:read`, `mcp:propose`.\n\nUses JSON-RPC over the MCP Streamable HTTP transport. Notifications may return HTTP 202 with no body. `mcp:read` exposes the read-only tools; `mcp:propose` exposes the `propose_*` tools, which draft a change the person applies or dismisses in the app. Without `mcp:read`, a `propose_*` tool answers with the proposal id, status, a generic summary and the expiry, with no preview of the transactions. No tool can apply a change. With `MCP_OAUTH_ENABLED` on, an OAuth access token carrying `mcp:read` is accepted too (the read tools only), and a 401 carries `WWW-Authenticate` with the protected resource metadata URL.",
         "security": [
           {
             "bearerAuth": []

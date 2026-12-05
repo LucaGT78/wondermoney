@@ -6,6 +6,7 @@ import { DI } from '@app/database/di';
 import { EnableBankingReturnTo } from '@app/types/enable-banking-return-to';
 import { AccountFinancialInstitutionProvider } from '@entity/AccountFinancialInstitution';
 import { Appuser } from '@entity/Appuser';
+import { AppuserTenant } from '@entity/AppuserTenant';
 import { BankConnection } from '@entity/BankConnection';
 import { EnableBankingConnection, EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
 import { Tenant } from '@entity/Tenant';
@@ -16,11 +17,12 @@ import { enableBankingCredentialService } from '@service/enable-banking/enable-b
 import { enableBankingErrorOf } from '@service/enable-banking/enable-banking-error';
 import { createInitialEnableBankingAccounts } from '@service/enable-banking/enable-banking-initial-accounts.service';
 import { createEnableBankingSyncAdapter } from '@service/enable-banking/enable-banking-sync-adapter';
+import { householdCan } from '@service/household/household-permissions';
 import { getRef } from '@utils/em-helpers';
 import { buildEnableBankingInstitutionRecordId, decodeEnableBankingInstitutionId, encodeEnableBankingInstitutionId } from '@utils/enable-banking-institution-id';
-import { BadRequestError, ConflictError, InternalServerError, NotFoundError } from '@utils/errors';
+import { BadRequestError, ConflictError, ERROR_CODE, ForbiddenError, GatewayTimeoutError, InternalServerError, NotFoundError } from '@utils/errors';
 
-import { BankProviderError, ConsentExpiredError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
+import { BankProviderError, ConsentExpiredError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
 import type {
   BankAccountsResult,
   BankCompleteConnectionInput,
@@ -73,6 +75,13 @@ export class EnableBankingProvider implements BankProvider {
       || connection.status === EnableBankingConnectionStatus.EXPIRED
     ) {
       throw new ConflictError('Enable Banking connection is no longer pending');
+    }
+    // The callback has no session: the link creates the household's accounts on behalf of the
+    // person who started it, so only while they may still change the household's shared data.
+    // Checked before the code is exchanged, so a refused link never fetches the bank's data.
+    if (!(await initiatorMayWrite(connection))) {
+      await repository.changeToError(connection);
+      throw new ForbiddenError('The person who started this bank link can no longer change this household.', ERROR_CODE.HOUSEHOLD_READ_ONLY);
     }
 
     let client;
@@ -287,6 +296,20 @@ export class EnableBankingProvider implements BankProvider {
   }
 }
 
+/**
+ * Whether the person who started a link is still an active member of its household with a role
+ * that changes shared data. Read fresh: their role may have changed while they were at the bank.
+ */
+async function initiatorMayWrite(connection: EnableBankingConnection): Promise<boolean> {
+  if (!connection.tenantKey) return false;
+  const membership = await DI.em.findOne(
+    AppuserTenant,
+    { appuserKey: connection.appuserKey, deletedAt: null, recordActive: true, tenantKey: connection.tenantKey },
+    { filters: false, refresh: true },
+  );
+  return householdCan(membership?.role, 'writeSharedData');
+}
+
 /** The `bankConnectionKey` of an Enable Banking row, throwing if the backfill has not run. */
 function bankConnectionKeyOf(connection: EnableBankingConnection): number {
   const key = (connection.bankConnectionKey as unknown as undefined | { bankConnectionKey?: number })?.bankConnectionKey;
@@ -303,6 +326,9 @@ const SESSION_ENDED_CODES = new Set(['CLOSED_SESSION', 'EXPIRED_SESSION', 'REVOK
 
 /** The bank's own rate limit, relayed by Enable Banking under whatever HTTP status. */
 const RATE_LIMIT_CODES = new Set(['ASPSP_RATE_LIMIT_EXCEEDED']);
+
+/** Enable Banking's own call to the bank timed out ("Timeout interacting with ASPSP"). */
+const TIMEOUT_CODES = new Set(['ASPSP_TIMEOUT']);
 
 /**
  * Map Enable Banking/Axios failures onto the interface's typed errors. `status` is kept so the
@@ -326,6 +352,11 @@ function mapToProviderError(error: unknown): BankProviderError {
   const code = enableBankingErrorOf(error)?.code;
   if (status === 429 || (code && RATE_LIMIT_CODES.has(code))) return new RateLimitedError('Enable Banking rate limit reached', retryAfterOf(error));
   if (status === 401 || (code && SESSION_ENDED_CODES.has(code))) return new ConsentExpiredError('Enable Banking credential or consent is no longer valid');
+  // A slow bank, not Enable Banking being down: either Enable Banking's own call to the bank timed
+  // out (it answered `ASPSP_TIMEOUT` or 408), or our request did while Enable Banking waited on the
+  // bank (the client's `GatewayTimeoutError`; an HTTP 5xx from Enable Banking is a `BadGatewayError`).
+  if ((code && TIMEOUT_CODES.has(code)) || enableBankingErrorOf(error)?.status === 408) return new ProviderTimeoutError('Enable Banking timed out waiting for the bank');
+  if (error instanceof GatewayTimeoutError) return new ProviderTimeoutError('Enable Banking request timed out waiting for the bank');
   if (status === 400) return new RequestRejectedError('Enable Banking rejected the request');
   if (status === 404) return new UserActionRequiredError('Enable Banking rejected the request; the user must reconnect');
   if (status === 502 || status === 503 || status === 504) return new UnavailableError('Enable Banking is temporarily unavailable');

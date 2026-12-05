@@ -15,8 +15,8 @@ export interface McpRequestIdentity {
   appuser: Appuser;
   credential: McpCredential;
   /**
-   * `mcp:read` exposes the read tools, `mcp:propose` the `propose_*` tools. An OAuth token only
-   * ever carries `mcp:read`.
+   * `mcp:read` exposes the read tools, `mcp:propose` the `propose_*` tools, which show a
+   * proposal's preview only alongside `mcp:read`. An OAuth token only ever carries `mcp:read`.
    */
   scopes: readonly ApiTokenScope[];
   tenant: Tenant;

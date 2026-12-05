@@ -25,6 +25,7 @@ const appOrigin = 'https://money.example.test';
 const callbackURL = `${appOrigin}/en/auth/complete`;
 const errorCallbackURL = `${appOrigin}/en/auth/auth-code-error`;
 const password = 'correct horse battery staple';
+const INVITE_TOKEN = 'c0ffee'.padEnd(64, '0');
 
 type MemoryDB = Record<string, Row[]> & { account: Row[]; session: Row[]; twoFactor: Row[]; user: Row[]; verification: Row[] };
 type Row = Record<string, unknown>;
@@ -87,7 +88,8 @@ function fixture(env: Record<string, string> = {}, { signupMode = 'open' }: { si
   const db: MemoryDB = { account: [], session: [], twoFactor: [], user: [], verification: [] };
   /** What `onAdminClaim` wrote: the instance-admin flag per better-auth user id. */
   const admins = new Map<string, boolean>();
-  const invites = new Set<string>();
+  /** Pending household invites: token to the address it was sent to. */
+  const invites = new Map<string, string>();
   const auth = betterAuth({
     // Better Auth turns these off under NODE_ENV=test; keep the production checks on.
     advanced: { disableCSRFCheck: false, disableOriginCheck: false },
@@ -98,7 +100,8 @@ function fixture(env: Record<string, string> = {}, { signupMode = 'open' }: { si
       signupPolicy({
         deps: {
           hasAnyUser: () => Promise.resolve(db.user.length > 0),
-          hasPendingInvite: (email) => Promise.resolve(invites.has(email)),
+          hasPendingInvite: (email) => Promise.resolve([...invites.values()].includes(email)),
+          isPendingInviteFor: (token, email) => Promise.resolve(invites.get(token) === email),
           lockFirstUserSignup: () => Promise.resolve(),
         },
         env: { SIGNUP_MODE: signupMode },
@@ -114,9 +117,9 @@ function fixture(env: Record<string, string> = {}, { signupMode = 'open' }: { si
     trustedOrigins: [appOrigin],
   });
 
-  const call = async (jar: Jar, path: string, body?: unknown) => {
+  const call = async (jar: Jar, path: string, body?: unknown, headers: Record<string, string> = {}) => {
     const response = await auth.handler(new Request(`${apiURL}/api/auth${path}`, {
-      headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), cookie: jar.header(), origin: appOrigin },
+      headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), cookie: jar.header(), origin: appOrigin, ...headers },
       method: body === undefined ? 'GET' : 'POST',
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     }));
@@ -143,8 +146,8 @@ function fixture(env: Record<string, string> = {}, { signupMode = 'open' }: { si
     return body?.user ?? null;
   };
 
-  const signUpWithPassword = async (email: string) => {
-    const response = await call(new Jar(), '/sign-up/email', { email, name: email, password });
+  const signUpWithPassword = async (email: string, headers: Record<string, string> = {}) => {
+    const response = await call(new Jar(), '/sign-up/email', { email, name: email, password }, headers);
     return { body: await response.json() as { user?: { id: string } }, status: response.status };
   };
 
@@ -324,11 +327,32 @@ describe('OIDC single sign-on', () => {
       expect(f.db.user).toHaveLength(1);
     });
 
-    it('admits an invited address in invite mode', async () => {
+    it('admits an invited address the provider verified in invite mode, without the invite token', async () => {
       const f = fixture({}, { signupMode: 'invite' });
       seedFirstUser(f);
-      f.invites.add('ada@example.com');
+      f.invites.set(INVITE_TOKEN, 'ada@example.com');
       expect((await f.signIn(person())).error).toBeNull();
+    });
+
+    it('refuses an invited address the provider has not verified in invite mode', async () => {
+      const f = fixture({ OIDC_ALLOW_UNVERIFIED_EMAIL: 'true' }, { signupMode: 'invite' });
+      seedFirstUser(f);
+      f.invites.set(INVITE_TOKEN, 'ada@example.com');
+
+      const { error, jar } = await f.signIn(person({ email_verified: false }));
+
+      expect(error).toBe('SIGNUP_DISABLED');
+      expect(await f.sessionUser(jar)).toBeNull();
+      expect(f.db.user).toHaveLength(1);
+    });
+
+    it('admits a password sign-up as an invited address on the same server only with its invite token', async () => {
+      const f = fixture({}, { signupMode: 'invite' });
+      seedFirstUser(f);
+      f.invites.set(INVITE_TOKEN, 'ada@example.com');
+
+      expect((await f.signUpWithPassword('ada@example.com')).status).toBe(403);
+      expect((await f.signUpWithPassword('ada@example.com', { 'x-invite-token': INVITE_TOKEN })).status).toBe(200);
     });
 
     it('lets the first person in on an empty instance whatever the mode', async () => {

@@ -8,7 +8,7 @@ import { encodeEnableBankingInstitutionId } from '@utils/enable-banking-institut
 
 /** The in-app banner's view of a bank sync alert (`GET /v1/banking/alerts`). */
 export interface InAppBankSyncAlertDto {
-  /** The id `GET /v1/banking/bank/:bankId/start` takes to connect this bank again. */
+  /** The id `POST /v1/banking/bank/:bankId/start` takes to connect this bank again. */
   bankId: null | string;
   /** Whole days until the consent ends (`consent_expiring`). */
   daysUntilExpiry: null | number;

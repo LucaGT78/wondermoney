@@ -78,6 +78,8 @@ export function SecurityRoute() {
   const addPasskey = useAddPasskey()
   const deletePasskey = useDeletePasskey()
   const [passkeyNotice, setPasskeyNotice] = useState<PasskeysNotice | null>(null)
+  // The server asked for a code this screen did not know was needed (two-factor turned on elsewhere).
+  const [askForPasskeyTotp, setAskForPasskeyTotp] = useState(false)
 
   // A deletion in flight must not be interrupted by a back gesture.
   usePreventRemove(mutation.isPending)
@@ -131,17 +133,19 @@ export function SecurityRoute() {
         status: passkeys.isLoading ? 'loading' : passkeys.isError ? 'error' : 'ready',
         passkeys: passkeys.data ?? [],
         canAdd: canAddPasskey,
+        askForCode: mfaStatus === 'on' || askForPasskeyTotp,
         adding: addPasskey.isPending,
         deletingId: deletePasskey.isPending ? (deletePasskey.variables ?? null) : null,
         notice: passkeyNotice,
         locale: i18n.language,
         onRetry: () => { void passkeys.refetch() },
-        onAdd: async () => {
+        onAdd: async (totpCode) => {
           setPasskeyNotice(null)
-          const result = await addPasskey.mutateAsync()
+          const result = await addPasskey.mutateAsync(totpCode ? { totpCode } : undefined)
+          if (result.status === 'totp-required') setAskForPasskeyTotp(true)
           if (result.status === 'added') setPasskeyNotice('added')
-          else if (result.status === 'session-not-fresh') setPasskeyNotice('session-not-fresh')
           else if (result.status === 'unavailable') setPasskeyNotice('add-failed')
+          else if (result.status !== 'cancelled') setPasskeyNotice(result.status)
           // A closed prompt says nothing.
         },
         onDelete: async (id) => {

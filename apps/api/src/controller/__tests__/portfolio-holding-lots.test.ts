@@ -143,7 +143,7 @@ describe('portfolio holding lots', () => {
     await expect(db.em().findOneOrFail(Portfolio, { portfolioKey: setup.portfolio.portfolioKey }, { filters: false }))
       .resolves.toMatchObject({ costBasisMethod: 'AVERAGE' });
     expect(send).toHaveBeenCalledWith(
-      'portfolio.snapshot.manual',
+      'portfolio.snapshot.rebuild',
       expect.objectContaining({ portfolioId: setup.portfolio.portfolioKey }),
       expect.objectContaining({ singletonKey: expect.any(String) }),
     );

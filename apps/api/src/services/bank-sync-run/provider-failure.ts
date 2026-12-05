@@ -1,4 +1,4 @@
-import { BankProviderError, type BankReportedErrorCode, type ProviderErrorInfo, ProviderReportedError, RateLimitedError, RequestRejectedError, UnavailableError } from '@service/bank-providers/errors';
+import { BankProviderError, type BankReportedErrorCode, type ProviderErrorInfo, ProviderReportedError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError } from '@service/bank-providers/errors';
 
 /**
  * Provider failure signals the sync phases read from a per-account error before they swallow it.
@@ -56,6 +56,15 @@ function statusOf(error: unknown): number | undefined {
  */
 export function providerReportedCodeOf(error: unknown): BankReportedErrorCode | undefined {
   return error instanceof ProviderReportedError ? error.reportedCode : undefined;
+}
+
+/**
+ * True when the bank took too long to answer (`ProviderTimeoutError`). A phase records its run as
+ * `timeout` only when every account it failed on failed this way; one slow account among others
+ * that failed for another reason keeps the phase's own code.
+ */
+export function isProviderTimeout(error: unknown): boolean {
+  return error instanceof ProviderTimeoutError;
 }
 
 /**

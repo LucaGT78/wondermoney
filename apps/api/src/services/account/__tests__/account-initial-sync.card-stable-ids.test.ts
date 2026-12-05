@@ -64,11 +64,13 @@ describe('stable ids of id-less rows on a card account', () => {
 describe('syncing id-less rows on a card account', () => {
   const db = useTestDatabase({ schema: 'migrations' });
   let testAppuserId = 0;
+  let testTenantId = 0;
 
   async function linkedHousehold({ card }: { card: boolean }) {
     const em = db.em();
     const household = await seedHousehold(em);
     testAppuserId = household.appuser.appuserKey;
+    testTenantId = household.tenant.tenantKey;
     if (!(await em.findOne(TransactionType, { name: 'CARD_PAYMENT' }))) em.create(TransactionType, { displayName: 'Card payment', name: 'CARD_PAYMENT' }, { partial: true });
     const credential = em.create(EnableBankingCredential, { applicationId: `app-${household.appuser.appuserKey}`, appuserKey: household.appuser, encryptionKeyVersion: 1, privateKeyAuthTag: 'tag', privateKeyCiphertext: 'cipher', privateKeyIv: 'iv', tenantKey: household.tenant }, { partial: true });
     const connection = em.create(EnableBankingConnection, { accessValidUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), appuserKey: household.appuser, aspspCountry: 'PT', aspspName: 'Bank', enableBankingCredentialKey: credential, sessionId: 'session-1', state: 'state-1', status: EnableBankingConnectionStatus.LINKED, tenantKey: household.tenant }, { partial: true });
@@ -94,7 +96,7 @@ describe('syncing id-less rows on a card account', () => {
     // A provider whose rows are keyed by the generic id column (`nordigenInternalTransactionId`).
     if (genericIdColumn) Object.assign(provider, { transactionIdentity: { column: 'nordigenInternalTransactionId', prefix: 'nordigen' } });
     // A fresh entity manager, as each sync job gets: the account's type is read from the database.
-    return service.syncTransactionsForRequisition({ connection: conn(connectionKey, { appuserId: testAppuserId }), fetchWindowDays: 3650 }, { em: db.em().fork(), provider });
+    return service.syncTransactionsForRequisition({ connection: conn(connectionKey, { appuserId: testAppuserId, tenantId: testTenantId }), fetchWindowDays: 3650 }, { em: db.em().fork(), provider });
   }
 
   const storedRows = async () => (await db.em().fork().find(Transaction, { deletedAt: undefined }, { filters: false, orderBy: { transactionKey: 'ASC' }, populate: ['transactionStatusKey'] }));

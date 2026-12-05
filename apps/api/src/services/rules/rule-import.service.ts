@@ -6,7 +6,7 @@ import { Rule } from '@entity/Rule';
 import { Tag } from '@entity/Tag';
 import { Tenant } from '@entity/Tenant';
 import { TransactionMerchant } from '@entity/TransactionMerchant';
-import { visibleAccountWhere } from '@service/account/account-access';
+import { writableAccountWhere } from '@service/account/account-access';
 import { getRef } from '@utils/em-helpers';
 import { BadRequestError } from '@utils/errors';
 
@@ -34,8 +34,8 @@ import { type Actor, createRule, MAX_RULES_PER_HOUSEHOLD } from './rule.service'
  * Resolution rules:
  * - a missing custom category is reported, and created when `createCategories` is confirmed;
  * - a missing system category or tag skips the rule (it cannot be represented);
- * - a missing account imports the rule switched off, without that account condition, because
- *   the account may exist on the other instance but not here.
+ * - a missing account, or one the importer can only view, imports the rule switched off, without
+ *   that account condition, because the account may exist on the other instance but not here.
  *
  * Replace mode removes the household's existing rules in the same transaction that creates the
  * new ones, and only after every rule has been validated, so a failed import leaves the
@@ -211,7 +211,8 @@ export function parseImportFile(file: unknown): RulesExportFile {
 async function loadLookups(em: EntityManager, actor: Actor): Promise<Lookups> {
   const tenant = getRef(em, Tenant, actor.tenantKey);
   const [accounts, categories, merchants, tags] = await Promise.all([
-    em.find(Account, { ...visibleAccountWhere(actor.appuserKey), deletedAt: null, tenantKey: tenant }),
+    // Only accounts the importer can change: a rule may name no other (`assertReferencesVisible`).
+    em.find(Account, { ...writableAccountWhere(actor.appuserKey), deletedAt: null, tenantKey: tenant }),
     em.find(Category, { $or: [{ tenantKey: tenant }, { tenantKey: null }], deletedAt: null }),
     em.find(TransactionMerchant, { deletedAt: null, tenantKey: tenant }),
     em.find(Tag, { deletedAt: null, tenantKey: tenant }),

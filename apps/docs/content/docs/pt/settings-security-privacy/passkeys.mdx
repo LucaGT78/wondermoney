@@ -13,11 +13,12 @@ As chaves de acesso funcionam na aplicação web e, na aplicação móvel, no se
 
 1. Abre **Definições → Segurança** e encontra a secção **Chaves de acesso**.
 2. Seleciona **Adicionar uma chave de acesso**.
-3. Segue o pedido do navegador. Pode pedir a impressão digital, o rosto, o PIN do dispositivo, um telemóvel ou uma chave de segurança.
+3. Se usas a autenticação de dois fatores, introduz o código do autenticador e seleciona **Continuar**.
+4. Segue o pedido do navegador. Pode pedir a impressão digital, o rosto, o PIN do dispositivo, um telemóvel ou uma chave de segurança.
 
-Adicionar uma chave de acesso exige um início de sessão recente. Se iniciaste sessão há mais de um dia, a aplicação pede-te que inicies sessão outra vez primeiro.
+Adicionar uma chave de acesso exige um início de sessão recente e, se usas a autenticação de dois fatores, o código do autenticador, tal como criar um token de API. Uma chave de acesso inicia sessão sem o código, por isso o código é pedido quando a adicionas. Se iniciaste sessão há mais de um dia, a aplicação pede-te que inicies sessão outra vez primeiro.
 
-Depois de iniciares sessão com a palavra-passe, a aplicação oferece uma vez adicionar uma chave de acesso, se o navegador suportar chaves de acesso e ainda não tiveres nenhuma. Seleciona **Agora não** para a dispensar; esse navegador não volta a perguntar.
+Depois de iniciares sessão com a palavra-passe, a aplicação oferece uma vez adicionar uma chave de acesso, se o navegador suportar chaves de acesso e ainda não tiveres nenhuma. Com a autenticação de dois fatores ativa, a oferta também pede o código do autenticador. Seleciona **Agora não** para a dispensar; esse navegador não volta a perguntar.
 
 ## Iniciar sessão com uma chave de acesso
 
@@ -29,7 +30,7 @@ Não há email nem palavra-passe para escrever.
 
 Um início de sessão com chave de acesso não pede o código do autenticador. Uma chave de acesso já prova duas coisas: tens o dispositivo, e desbloqueaste-o com a impressão digital, o rosto ou o PIN.
 
-Iniciar sessão com a palavra-passe continua a pedir o código quando a autenticação de dois fatores está ativa.
+Iniciar sessão com a palavra-passe continua a pedir o código quando a autenticação de dois fatores está ativa, e adicionar uma chave de acesso também.
 
 ## Gerir as tuas chaves de acesso
 
@@ -48,7 +49,7 @@ As chaves de acesso fazem parte da aplicação móvel a partir da versão 1.0.3.
 
 No ecrã de início de sessão da aplicação para iOS e Android, toca em **Iniciar sessão com uma chave de acesso** e desbloqueia a chave com a impressão digital, o rosto ou o PIN do dispositivo. Uma chave de acesso que adicionaste na web funciona na aplicação quando o telemóvel a tem, por exemplo através do Porta-chaves iCloud ou do Gestor de palavras-passe da Google, e uma adicionada na aplicação funciona na web.
 
-Na aplicação, **Definições → Segurança → Chaves de acesso** lista as tuas chaves de acesso. Toca em **Adicionar uma chave de acesso** para criar uma no telemóvel, ou em **Eliminar** para remover uma. Para mudar o nome, usa a aplicação web.
+Na aplicação, **Definições → Segurança → Chaves de acesso** lista as tuas chaves de acesso. Toca em **Adicionar uma chave de acesso** para criar uma no telemóvel, ou em **Eliminar** para remover uma. Com a autenticação de dois fatores ativa, introduz primeiro o código do autenticador no campo por cima de **Adicionar uma chave de acesso**. Para mudar o nome, usa a aplicação web.
 
 A aplicação só oferece chaves de acesso no servidor para o qual foi compilada: a aplicação publicada, no wonder.money. Ligada a um servidor alojado por ti, a aplicação oculta **Iniciar sessão com uma chave de acesso** e **Adicionar uma chave de acesso**, e inicias sessão com a palavra-passe, a Google, a Apple ou o início de sessão único. [Usar a aplicação móvel com o teu servidor](/pt/docs/self-hosting/mobile-app) explica porquê.
 

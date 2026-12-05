@@ -16,6 +16,8 @@ export function startBankConnectionFailureMessageKey(failure: StartBankConnectio
 export function classifyStartBankConnectionFailure(error: unknown): StartBankConnectionFailure {
   if (!(error instanceof ApiError)) return 'general'
   if (error.code === 'mfa-required') return 'mfa'
+  // A household viewer may not link a bank: it adds accounts the whole household sees.
+  if (error.code === 'household-read-only') return 'access'
   if (
     error.code === 'auth-session'
     || (error.code === 'http' && (error.status === 401 || error.status === 403))
@@ -26,13 +28,11 @@ export function classifyStartBankConnectionFailure(error: unknown): StartBankCon
 }
 
 /**
- * Starts an Enable Banking authorization. The underlying call is a
- * GET (`GET /v1/banking/bank/:bankId/start`) but it is a mutation in every
- * way that matters: it creates a new pending authorization server-side each
- * call, so it is dispatched through useMutation (no caching, no retry, no
- * concurrent dispatch) rather than a useQuery, even though it goes through
- * `apiClient.read` at the transport level. The resolved `{ redirectUrl }` is
- * a bearer-style, single-use consent URL — callers must never log it.
+ * Starts an Enable Banking authorization (`POST /v1/banking/bank/:bankId/start`). Each call
+ * creates a new pending authorization server-side, so it is dispatched through useMutation (no
+ * caching, no retry, no concurrent dispatch). The resolved `{ redirectUrl }` is a bearer-style,
+ * single-use consent URL — callers must never log it. Nothing is cached from it, so the write
+ * commits nothing.
  */
 export function useStartBankConnection() {
   const { runtime, blockAccess } = useProductRuntime()
@@ -46,7 +46,7 @@ export function useStartBankConnection() {
       if (inFlight.current) throw new Error('A bank connection is already starting.')
       inFlight.current = true
       try {
-        return await runtime.apiClient.read(createStartBankConnectionEndpoint(bankId))
+        return await runtime.apiClient.write(createStartBankConnectionEndpoint(bankId), { commit: () => undefined })
       } finally {
         inFlight.current = false
       }

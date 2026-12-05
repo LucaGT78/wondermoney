@@ -60,7 +60,7 @@ export const bankConnectionSchema = z
     // SimpleFIN rows only. Optional: an older API does not send it, and then the row names no
     // accounts at all (rather than saying it has none).
     accounts: z.array(bankConnectionAccountSchema).optional(),
-    // The id `GET /v1/banking/bank/:bankId/start` takes, so the row can offer "Reconnect".
+    // The id `POST /v1/banking/bank/:bankId/start` takes, so the row can offer "Reconnect".
     // Optional: an older API does not send it, and then the row has no reconnect action.
     bankId: z.string().min(1).nullable().optional(),
     connectionId: z.number().int().positive().nullable().optional(),

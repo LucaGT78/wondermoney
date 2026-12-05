@@ -1,3 +1,5 @@
+import { EodhdError } from '@wondermoney/shared';
+
 import type { MarketDataProviderId } from '@config/market-data-providers';
 import { BadGatewayError, BadRequestError, GatewayTimeoutError, InternalServerError, NotFoundError, TooManyRequestsError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -19,6 +21,17 @@ export class MarketDataProviderError extends Error {
     super(message);
     this.name = 'MarketDataProviderError';
   }
+}
+
+/**
+ * Whether a failed market-data call means the provider does not know the symbol (EODHD's 404, a
+ * free provider's `not_found`), or that no listed provider covers it: an answer about the symbol,
+ * which asking again will not change, rather than an outage.
+ */
+export function isMarketDataNotFound(error: unknown): boolean {
+  if (error instanceof MarketDataProviderError) return error.code === 'not_found';
+  if (error instanceof EodhdError) return error.status === 404;
+  return error instanceof NotFoundError;
 }
 
 const RATE_LIMIT_RETRY_AFTER_SECONDS = 60;

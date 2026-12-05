@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { handWrittenXlsx } from '@app/__tests__/__helpers__/xlsx-fixtures';
 import type { Appuser } from '@entity/Appuser';
 
 const mocked = vi.hoisted(() => ({
@@ -17,10 +18,11 @@ const mocked = vi.hoisted(() => ({
 }));
 
 vi.mock('@app/database/di', () => ({ DI: { em: { flush: vi.fn().mockResolvedValue(undefined), persist: mocked.persist } } }));
-vi.mock('@service/account/csv-upload-boundary.service', () => ({ getLimitedCsvObjectText: mocked.getLimitedCsvObjectText, parseCsvRows: mocked.parseCsvRows }));
+vi.mock('@service/account/csv-upload-boundary.service', async (importOriginal) => ({ ...(await importOriginal<typeof import('@service/account/csv-upload-boundary.service')>()), getLimitedCsvObjectText: mocked.getLimitedCsvObjectText, parseCsvRows: mocked.parseCsvRows }));
 vi.mock('../portfolio-import-session.service', () => ({ default: { getOwnedSession: mocked.getOwnedSession, isExpired: mocked.isExpired } }));
 vi.mock('../portfolio-import-asset-resolution.service', () => ({ default: { resolveImportSessionAssets: mocked.resolveImportSessionAssets } }));
-vi.mock('../portfolio-import-parser-spec.service', () => ({
+vi.mock('../portfolio-import-parser-spec.service', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   default: { findActiveSpecForShape: mocked.findActiveSpecForShape, recordSpecFailure: mocked.recordSpecFailure, recordSpecSuccess: mocked.recordSpecSuccess },
   parsePortfolioImportParserSpecPayload: (value: unknown) => value,
   recordSpecFailure: mocked.recordSpecFailure,
@@ -131,19 +133,42 @@ describe('portfolio csv column mapping service', () => {
     expect(mocked.persist).toHaveBeenCalledWith(expect.objectContaining({ columnMappingJson: expect.objectContaining({ parserSpecKey: 77, source: 'spec' }) }));
   });
 
-  it('restores complete cross-tenant global payload without llm', async () => {
+  it('suggests only the columns and layout of a global spec, with a currency read from its own price column', async () => {
     mocked.getOwnedSession.mockResolvedValue(buildSession({ financialBrokerKey: { financialBrokerKey: 7 } }));
     mocked.getLimitedCsvObjectText.mockResolvedValue('csv');
-    mocked.parseCsvRows.mockReturnValue([{ Asset: 'ACME', Date: '2025-01-01', Price: '10', Qty: '-2' }]);
-    const globalSpec = { portfolioImportParserSpecKey: 701, scope: 'global', specJson: { columns: { assetName: { normalizedHeader: 'asset' }, quantity: { normalizedHeader: 'qty' }, transactionDate: { normalizedHeader: 'date' }, unitPrice: { normalizedHeader: 'price' } }, derivedValues: { transactionType: 'quantitySign' }, fixedValueOrigins: {}, fixedValues: { currency: 'EUR' }, layout: { dataStartRowIndex: 1, headerRowIndex: 0 }, parser: 'column-mapping-v2', transformations: { decimalSeparator: '.' } } };
+    mocked.parseCsvRows.mockReturnValue([{ Asset: 'ACME', Date: '2025-01-01', 'Price EUR': '10', Qty: '2', Type: 'BUY' }]);
+    const globalSpec = { portfolioImportParserSpecKey: 701, scope: 'global', specJson: { columns: { assetName: { normalizedHeader: 'asset' }, quantity: { normalizedHeader: 'qty' }, transactionDate: { normalizedHeader: 'date' }, transactionType: { normalizedHeader: 'type' }, unitPrice: { normalizedHeader: 'price eur' } }, derivedValues: { transactionType: 'quantitySign' }, fixedValueOrigins: { currency: 'embedded_header' }, fixedValues: { currency: 'EUR' }, layout: { dataStartRowIndex: 1, headerRowIndex: 0 }, parser: 'column-mapping-v2', transformations: { dateFormat: 'MM/dd/yyyy', decimalSeparator: ',', thousandsSeparator: '.' } } };
     mocked.findActiveSpecForShape.mockResolvedValue(globalSpec);
-    mocked.resolveSpecColumnMapping.mockReturnValue({ assetName: 'Asset', quantity: 'Qty', transactionDate: 'Date', unitPrice: 'Price' });
+    mocked.resolveSpecColumnMapping.mockReturnValue({ assetName: 'Asset', quantity: 'Qty', transactionDate: 'Date', transactionType: 'Type', unitPrice: 'Price EUR' });
 
     const { default: service } = await import('../portfolio-csv-column-mapping.service');
-    await expect(service.suggestColumnMapping({ appuser: { appuserKey: 2 } as Appuser, importSessionId: 11, tenant: { tenantKey: 99 } }, { getObjectText: () => Promise.resolve('csv'), parseCsvRows: mocked.parseCsvRows })).resolves.toMatchObject({ columnMapping: { derivedValues: { transactionType: 'quantitySign' }, fixedValues: { currency: 'EUR' }, layout: { dataStartRowIndex: 1, headerRowIndex: 0 }, transformations: { decimalSeparator: '.' } }, mappingSource: 'saved_spec' });
+    const result = await service.suggestColumnMapping({ appuser: { appuserKey: 2 } as Appuser, importSessionId: 11, tenant: { tenantKey: 99 } }, { getObjectText: () => Promise.resolve('csv'), parseCsvRows: mocked.parseCsvRows });
+
+    expect(result.mappingSource).toBe('saved_spec');
+    expect(result.columnMapping?.columnMapping).toEqual({ assetName: 'Asset', quantity: 'Qty', transactionDate: 'Date', transactionType: 'Type', unitPrice: 'Price EUR' });
+    expect(result.columnMapping?.derivedValues).toEqual({});
+    expect(result.columnMapping?.fixedValues).toEqual({ currency: 'EUR' });
+    expect(result.columnMapping?.transformations).toEqual({});
+    expect(result.columnMapping?.layout).toEqual({ dataStartRowIndex: 1, headerRowIndex: 0 });
     expect(mocked.findActiveSpecForShape).toHaveBeenCalledWith(expect.objectContaining({ broker: { financialBrokerKey: 7 }, tenant: { tenantKey: 99 } }));
     expect(mocked.requestPortfolioColumnMappingSuggestion).not.toHaveBeenCalled();
-    expect(mocked.recordSpecSuccess).not.toHaveBeenCalled();
+  });
+
+  it('passes over a global spec whose columns alone leave out a required field, without counting it against the spec', async () => {
+    mocked.getOwnedSession.mockResolvedValue(buildSession({ financialBrokerKey: { financialBrokerKey: 7 } }));
+    mocked.getLimitedCsvObjectText.mockResolvedValue('csv');
+    mocked.parseCsvRows.mockReturnValue([{ Asset: 'ACME', Date: '2025-01-01', 'Price EUR': '10', Qty: '-2' }]);
+    // No buy/sell column: its households read the direction from the quantity's sign, a rule a shared spec does not pass on.
+    const globalSpec = { portfolioImportParserSpecKey: 702, scope: 'global', specJson: { columns: { assetName: { normalizedHeader: 'asset' }, quantity: { normalizedHeader: 'qty' }, transactionDate: { normalizedHeader: 'date' }, unitPrice: { normalizedHeader: 'price eur' } }, derivedValues: { transactionType: 'quantitySign' }, fixedValueOrigins: { currency: 'embedded_header' }, fixedValues: { currency: 'EUR' }, layout: { dataStartRowIndex: 1, headerRowIndex: 0 }, parser: 'column-mapping-v2', transformations: {} } };
+    mocked.findActiveSpecForShape.mockResolvedValue(globalSpec);
+    mocked.resolveSpecColumnMapping.mockReturnValue({ assetName: 'Asset', quantity: 'Qty', transactionDate: 'Date', unitPrice: 'Price EUR' });
+
+    const { default: service } = await import('../portfolio-csv-column-mapping.service');
+    const result = await service.suggestColumnMapping({ allowModel: false, appuser: { appuserKey: 2 } as Appuser, importSessionId: 11, tenant: { tenantKey: 99 } }, { getObjectText: () => Promise.resolve('csv'), parseCsvRows: mocked.parseCsvRows });
+
+    expect(result.mappingSource).toBe('disabled');
+    expect(result.columnMapping).toBeUndefined();
+    expect(mocked.recordSpecFailure).not.toHaveBeenCalled();
   });
 
   it('falls back to llm when spec validation fails and records failure', async () => {
@@ -293,5 +318,26 @@ describe('portfolio csv column mapping service', () => {
     expect(mocked.persist).toHaveBeenCalledWith(expect.objectContaining({ portfolioImportSessionKey: 11, s3Bucket: 'bucket', s3Key: 'key.csv' }));
     expect(mocked.persist).not.toHaveBeenCalledWith(expect.objectContaining({ rawJson: expect.anything() }));
     expect(mocked.persist).not.toHaveBeenCalledWith(expect.objectContaining({ internalTransactionId: expect.anything() }));
+  });
+
+  it('refuses a spreadsheet past the row limit as a bad request, without building its rows', async () => {
+    mocked.getOwnedSession.mockResolvedValue(buildSession());
+    mocked.getLimitedCsvObjectText.mockRejectedValue(new Error('Not text'));
+    const upload = handWrittenXlsx({ cells: { A1: 'Date', B1: 'Ticker' }, dimension: 'A1:XFD1048576' });
+
+    const { default: service } = await import('../portfolio-csv-column-mapping.service');
+    await expect(service.suggestColumnMapping({ appuser: { appuserKey: 1 } as Appuser, importSessionId: 11, tenant: { tenantKey: 2 } }, { getObjectBuffer: () => Promise.resolve(upload), getObjectSize: () => Promise.resolve(upload.length) })).rejects.toMatchObject({ message: 'CSV exceeds max row count of 10000', status: 400 });
+
+    expect(mocked.requestPortfolioColumnMappingSuggestion).not.toHaveBeenCalled();
+  });
+
+  it('keeps the csv error for a text file past the limits, never reading it as a spreadsheet', async () => {
+    const { CsvLimitError } = await import('@service/account/csv-upload-boundary.service');
+    mocked.getOwnedSession.mockResolvedValue(buildSession());
+    mocked.getLimitedCsvObjectText.mockRejectedValue(new CsvLimitError('CSV exceeds max row count of 10000'));
+    const upload = Buffer.from('ID;PWXL\nC;Y1;X1000000000;K"x"\nE\n');
+
+    const { default: service } = await import('../portfolio-csv-column-mapping.service');
+    await expect(service.suggestColumnMapping({ appuser: { appuserKey: 1 } as Appuser, importSessionId: 11, tenant: { tenantKey: 2 } }, { getObjectBuffer: () => Promise.resolve(upload), getObjectSize: () => Promise.resolve(upload.length) })).rejects.toMatchObject({ message: 'CSV exceeds max row count of 10000', status: 400 });
   });
 });

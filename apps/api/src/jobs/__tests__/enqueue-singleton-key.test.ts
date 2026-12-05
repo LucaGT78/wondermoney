@@ -12,7 +12,7 @@ import { enqueueFinancialEmailCoordinator, enqueueFinancialEmailUser } from '../
 import { enqueueFxReconvertJob } from '../fx-reconvert.queue';
 import { enqueuePortfolioCsvImportConfirmedJob } from '../portfolio-csv-import-confirmed.queue';
 import { enqueuePortfolioCsvParsePreviewJob } from '../portfolio-csv-parse-preview.queue';
-import { enqueuePortfolioSnapshotAutoContinuation, enqueuePortfolioSnapshotManualJob } from '../portfolio-snapshot.queue';
+import { enqueuePortfolioSnapshotAutoContinuation, enqueuePortfolioSnapshotRebuildJob } from '../portfolio-snapshot.queue';
 import { enqueueFoundationJob } from '../queue';
 import { enqueueRuleApplyJob } from '../rule-apply.queue';
 import { enqueueTransactionEnrichmentGptJob } from '../transaction-enrichment.queue';
@@ -176,8 +176,8 @@ const ENQUEUE_HELPERS: { invoke: (recorder: Recorder) => Promise<unknown>; name:
     name: 'enqueuePortfolioSnapshotAutoContinuation',
   },
   {
-    invoke: (r) => Promise.resolve(enqueuePortfolioSnapshotManualJob({ correlationId: 'corr-1', portfolioId: 9 }, asEnqueueDeps(r))),
-    name: 'enqueuePortfolioSnapshotManualJob',
+    invoke: (r) => Promise.resolve(enqueuePortfolioSnapshotRebuildJob({ correlationId: 'corr-1', portfolioId: 9 }, asEnqueueDeps(r))),
+    name: 'enqueuePortfolioSnapshotRebuildJob',
   },
   {
     invoke: (r) => enqueueRuleApplyJob({ correlationId: 'rule.apply:1' }, asEnqueueDeps(r)),

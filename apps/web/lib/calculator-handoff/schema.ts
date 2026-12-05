@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Category } from "@/lib/api/category/useCategories";
 import {
   countsAsSpending,
-  getSelectableCategories,
+  getBudgetableCategories,
 } from "@/lib/utils/categories";
 
 /**
@@ -258,14 +258,15 @@ function normalizeCategoryName(name: string): string {
 }
 
 /**
- * Picks the best matching selectable category key from the user's WonderMoney categories
- * for a calculator's suggested category, preferring spending categories first.
+ * Picks the best matching subcategory key from the user's WonderMoney categories for a
+ * calculator's suggested category, preferring spending categories first. A budget holds
+ * subcategories only.
  */
 export function resolveSuggestedCategoryKey(
   suggestedCategory: CalculatorHandoffCategoryKey,
   categories: Category[],
 ): number | null {
-  const selectable = getSelectableCategories(categories);
+  const selectable = getBudgetableCategories(categories);
   if (selectable.length === 0) return null;
 
   const parentByChildKey = new Map<number, Category>();

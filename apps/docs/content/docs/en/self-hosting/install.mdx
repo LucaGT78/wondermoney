@@ -29,8 +29,8 @@ sh install.sh
 Or do the same steps by hand, from the release tag:
 
 ```sh
-# v1.26.0 here: the release you want
-git clone --depth 1 --branch v1.26.0 https://github.com/wondermoney/wondermoney.git
+# v1.26.1 here: the release you want
+git clone --depth 1 --branch v1.26.1 https://github.com/wondermoney/wondermoney.git
 cd wondermoney/apps/api/deploy/selfhost
 ./generate-env.sh
 docker compose up -d
@@ -57,7 +57,7 @@ After the first account, `SIGNUP_MODE` in `.env` decides who else can sign up:
 | Value | Who can sign up |
 |---|---|
 | `open` | Anyone who can reach the web app |
-| `invite` | Only people invited to a household |
+| `invite` | Only people invited to a household, signing up from their invite link (or with Google, Apple or single sign-on, when the provider has verified the invited address) |
 | `closed` | Nobody; existing accounts keep working |
 
 ## Before you set up email

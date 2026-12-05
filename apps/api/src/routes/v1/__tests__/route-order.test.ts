@@ -311,7 +311,7 @@ describe('route ordering', () => {
         handler: 'getBankSyncStatus',
         params: { incidentId: 'incident-1' },
       });
-      await expect(dispatch(app, 'get', '/bank/bank-1/start')).resolves.toEqual({
+      await expect(dispatch(app, 'post', '/bank/bank-1/start')).resolves.toEqual({
         handler: 'startBankConnection',
         params: { bankId: 'bank-1' },
       });

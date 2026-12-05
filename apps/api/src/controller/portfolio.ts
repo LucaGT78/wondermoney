@@ -5,7 +5,6 @@ import type { Request, Response } from 'express';
 import { pick } from 'lodash-es';
 
 import { PortfolioCostBasisMethod } from '@app/constants/portfolio-cost-basis';
-import { enqueuePortfolioSnapshotManualJob } from '@app/jobs/portfolio-snapshot.queue';
 import { zParse } from '@app/validators/parser';
 import {
   createPortfolioImportSessionRequestSchema,
@@ -47,11 +46,11 @@ import { Portfolio } from '@entity/Portfolio';
 import { PortfolioImportSessionType } from '@entity/PortfolioImportSession';
 import { authedContext } from '@middleware/authed-context';
 import { marketData } from '@service/market-data/registry';
-import backgroundOperationService from '@service/operations/background-operation.service';
 import { loadVisiblePortfolioAccountLinks, setPortfolioAccountLink } from '@service/portfolio/portfolio-account-link';
 import { latestImportBrokers } from '@service/portfolio/portfolio-brokers';
 import portfolioImportSessionService from '@service/portfolio/portfolio-import-session.service';
 import { aggregatePortfolioKeys, memberPortfolioKeys } from '@service/portfolio/portfolio-member-scope';
+import { requestPortfolioSnapshotRebuild } from '@service/portfolio/portfolio-snapshot-rebuild.service';
 import s3Service from '@service/storage/s3';
 import { BadRequestError, InternalServerError, NotFoundError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -525,7 +524,7 @@ export async function updatePortfolioTransaction(req: Request, res: Response) {
 /**
  * Queues the full snapshot rebuild behind `POST /:portfolioId/snapshot/rebuild`. A cost-basis
  * method change reuses it: every historical snapshot's cost basis was computed under the old
- * method.
+ * method. A rebuild of the portfolio already waiting or running absorbs the request.
  */
 async function queuePortfolioSnapshotRebuild(
   req: Request,
@@ -533,31 +532,7 @@ async function queuePortfolioSnapshotRebuild(
   portfolioId: number,
   tenantKey: number,
 ): Promise<string> {
-  const correlationId = randomUUID();
-  await backgroundOperationService.createQueuedOperation({
-    appuserKey: portfolio.portfolioOwnerAppuserKey,
-    correlationId,
-    operationType: 'portfolio.snapshot',
-    resourceId: `portfolio:${portfolio.portfolioKey}`,
-    retryable: false,
-    tenantKey,
-  });
-  try {
-    const jobId = await enqueuePortfolioSnapshotManualJob({ correlationId, portfolioId }, { enqueue: req.enqueue, singletonKey: correlationId });
-    if (!jobId) {
-      await backgroundOperationService.markNeedsAction(correlationId, 'portfolio.snapshot:enqueue-null', 'portfolio.snapshot:queueing');
-      throw new InternalServerError('Portfolio snapshot queue returned no job id');
-    }
-    const attached = await backgroundOperationService.attachQueueJob(correlationId, String(jobId));
-    if (!attached) {
-      await backgroundOperationService.markNeedsAction(correlationId, 'portfolio.snapshot:attach-false', 'portfolio.snapshot:queueing');
-      throw new InternalServerError('Portfolio snapshot job accepted but could not be attached');
-    }
-  } catch (error) {
-    if (!(error instanceof InternalServerError)) await backgroundOperationService.markNeedsAction(correlationId, 'portfolio.snapshot:queue-error', 'portfolio.snapshot:queueing');
-    throw error;
-  }
-  return correlationId;
+  return requestPortfolioSnapshotRebuild({ appuserKey: portfolio.portfolioOwnerAppuserKey, enqueue: req.enqueue, portfolioId, tenantKey });
 }
 
 // Dashboard endpoints - Aggregate (all portfolios)

@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { authClient } from "./client";
+import { withPasskeyStepUpCode } from "./passkey-step-up";
 
 /**
  * Passkeys, through better-auth's passkey plugin on the API (`/api/auth/passkey/*`).
@@ -24,11 +25,19 @@ export interface Passkey {
 /** A failed passkey call, carrying better-auth's error code where it gave one. */
 export class PasskeyError extends Error {
   readonly code: string | undefined;
+  /** On a 429 from the API, the limiter that refused it. */
+  readonly family: string | undefined;
   readonly status: number | undefined;
 
-  constructor(error: { code?: string; message?: string; status?: number }) {
+  constructor(error: {
+    code?: string;
+    family?: unknown;
+    message?: string;
+    status?: number;
+  }) {
     super(error.message ?? "Passkey request failed");
     this.code = error.code;
+    this.family = typeof error.family === "string" ? error.family : undefined;
     this.status = error.status;
   }
 }
@@ -50,6 +59,62 @@ export function isPasskeyCancelled(error: unknown): boolean {
 /** True when the API wants a recent sign-in before a passkey is added. */
 export function isSessionNotFresh(error: unknown): boolean {
   return error instanceof PasskeyError && error.code === "SESSION_NOT_FRESH";
+}
+
+/**
+ * Why the API refused the authenticator code a two-factor account adds a passkey with: none was
+ * sent, it was wrong, or too many wrong ones were (the same answers as for an API token). Only a
+ * 429 from the wrong-code budgets (`sensitiveTotpFailure*`) is about the code.
+ */
+export function passkeyCodeProblem(
+  error: unknown,
+): "invalid" | "required" | "too-many" | null {
+  if (!(error instanceof PasskeyError)) return null;
+  if (error.code === "totp_required") return "required";
+  if (error.code === "invalid_totp") return "invalid";
+  if (
+    error.status === 429 &&
+    error.family?.startsWith("sensitiveTotpFailure")
+  ) {
+    return "too-many";
+  }
+  return null;
+}
+
+/**
+ * The message key for a failed attempt to add a passkey, or null when the person closed the
+ * browser's prompt, which is not an error to report.
+ */
+export function addPasskeyErrorKey(
+  error: unknown,
+):
+  | "passkeys-error-add"
+  | "passkeys-error-invalid-totp"
+  | "passkeys-error-session-not-fresh"
+  | "passkeys-error-too-many-codes"
+  | "passkeys-error-totp-required"
+  | "rate-limited-title"
+  | null {
+  if (isPasskeyCancelled(error)) return null;
+  if (isSessionNotFresh(error)) return "passkeys-error-session-not-fresh";
+  switch (passkeyCodeProblem(error)) {
+    case "invalid":
+      return "passkeys-error-invalid-totp";
+    case "required":
+      return "passkeys-error-totp-required";
+    case "too-many":
+      return "passkeys-error-too-many-codes";
+    default:
+      return error instanceof PasskeyError && error.status === 429
+        ? "rate-limited-title"
+        : "passkeys-error-add";
+  }
+}
+
+/** Whether the signed-in account has two-factor on, so adding a passkey needs its code. */
+export function useTwoFactorEnabled(): boolean {
+  const { data } = authClient.useSession();
+  return Boolean(data?.user?.twoFactorEnabled);
 }
 
 /**
@@ -107,7 +172,12 @@ export function passkeyLabel(
 
 type AuthResult<T> = {
   data: T | null;
-  error: null | { code?: string; message?: string; status?: number };
+  error: null | {
+    code?: string;
+    family?: unknown;
+    message?: string;
+    status?: number;
+  };
 };
 
 function unwrap<T>(result: AuthResult<T>): T {
@@ -123,8 +193,13 @@ export async function listPasskeys(): Promise<Passkey[]> {
   return unwrap(await authClient.passkey.listUserPasskeys()) as Passkey[];
 }
 
-export async function addPasskey(): Promise<void> {
-  unwrap(await authClient.passkey.addPasskey());
+/** Adds a passkey; `totpCode` is the authenticator code a two-factor account needs for it. */
+export async function addPasskey(totpCode?: string): Promise<void> {
+  unwrap(
+    await withPasskeyStepUpCode(totpCode, () =>
+      authClient.passkey.addPasskey(),
+    ),
+  );
 }
 
 export async function renamePasskey(input: {
@@ -159,6 +234,7 @@ function usePasskeyMutation<TInput>(
   });
 }
 
-export const useAddPasskey = () => usePasskeyMutation<void>(addPasskey);
+export const useAddPasskey = () =>
+  usePasskeyMutation<string | undefined>(addPasskey);
 export const useRenamePasskey = () => usePasskeyMutation(renamePasskey);
 export const useDeletePasskey = () => usePasskeyMutation(deletePasskey);

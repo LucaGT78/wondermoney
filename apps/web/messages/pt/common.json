@@ -3045,6 +3045,7 @@
   },
   "bank-sync": {
     "errors": {
+      "account-in-other-household": "As tuas contas neste banco ficam com um agregado de que saíste, por isso não foram adicionadas aqui.",
       "account-phase-failed": "O teu banco não enviou a lista de contas.",
       "authentication": "O acesso ao teu banco tem de ser configurado novamente.",
       "balance-unavailable": "As tuas transações foram sincronizadas, mas o teu banco não enviou o saldo.",
@@ -3213,6 +3214,11 @@
   "passkeys-deleted": "Chave de acesso eliminada.",
   "passkeys-error-add": "Não foi possível adicionar a chave de acesso. Tenta novamente.",
   "passkeys-error-session-not-fresh": "Termina sessão e volta a iniciar sessão antes de adicionares uma chave de acesso.",
+  "passkeys-totp-label": "Código do autenticador",
+  "passkeys-totp-hint": "A tua conta usa autenticação de dois fatores, por isso adicionar uma chave de acesso pede o código do teu autenticador.",
+  "passkeys-error-totp-required": "Introduz o código do teu autenticador para adicionares uma chave de acesso.",
+  "passkeys-error-invalid-totp": "Esse código do autenticador não é válido.",
+  "passkeys-error-too-many-codes": "Demasiados códigos errados. Espera alguns minutos e tenta novamente.",
   "passkeys-error-rename": "Não foi possível mudar o nome da chave de acesso. Tenta novamente.",
   "passkeys-error-delete": "Não foi possível eliminar a chave de acesso. Tenta novamente.",
   "passkeys-sign-in": "Iniciar sessão com uma chave de acesso",

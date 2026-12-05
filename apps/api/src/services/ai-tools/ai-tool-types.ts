@@ -15,8 +15,12 @@ export interface AiToolContext {
   /**
    * Who is calling, recorded on a proposal a `propose_*` tool drafts: the in-app assistant, or an
    * MCP client and the token it holds. Absent means the assistant. Read tools ignore it.
+   *
+   * An MCP client's `canRead` says whether its credential carries `mcp:read`. Without it a
+   * `propose_*` tool answers with the proposal id, status, a generic summary and the expiry only,
+   * never the transactions' descriptions, dates or current values.
    */
-  origin?: { apiTokenKey?: number; source: 'assistant' | 'mcp' };
+  origin?: { apiTokenKey?: number; canRead: boolean; source: 'mcp' } | { source: 'assistant' };
   tenantKey: number;
 }
 

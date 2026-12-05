@@ -1340,6 +1340,24 @@
       }
     },
     "/v1/banking/bank/{bankId}/start": {
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "bankId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
       "get": {
         "description": "",
         "parameters": [
@@ -3346,6 +3364,26 @@
         }
       }
     },
+    "/v1/financial-markets/ticker/{ticker}/quote": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/v1/financial-markets/ticker/{ticker}/financials": {
       "get": {
         "description": "",
@@ -3382,26 +3420,6 @@
         "responses": {
           "default": {
             "description": ""
-          }
-        }
-      }
-    },
-    "/v1/financial-markets/ticker/{ticker}/quote": {
-      "get": {
-        "description": "",
-        "parameters": [
-          {
-            "name": "ticker",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
           }
         }
       }

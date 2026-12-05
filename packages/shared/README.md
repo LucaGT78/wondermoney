@@ -10,7 +10,13 @@ subpath entries listed below, straight from source. Build it with
 ## What is included
 
 - **CSV and spreadsheet parsing** (`csv`): bank and broker statement parsers
-  (`getBankParser`, `getBrokerParser`), `parseExcel` and `parseCsv`.
+  (`getBankParser`, `getBrokerParser`), `parseExcel` and `parseCsv`. `parseExcel` reads only xlsx,
+  xls and HTML tables (`UnsupportedSpreadsheetError` for anything else: xlsb, ODS, text), checks
+  the file against `DEFAULT_SPREADSHEET_LIMITS` (or the limits passed to it) before SheetJS reads
+  it, asks SheetJS for the first sheet's values only, and cuts each text cell to `maxFieldLength`
+  (refusing rows past `MAX_TEXT_CHARACTERS` of text in all). The checks are in
+  `lib/csv/parsers/spreadsheet-guard.ts`; a file past them gets a `SpreadsheetLimitError`. The API
+  also runs it in a worker thread with a heap limit and a deadline (`parseSpreadsheetRows`).
 - **Transaction file import** (`transactionImport`): adapters for OFX, QIF, CAMT.053, YNAB and
   Actual exports and generic CSV, with the review helpers the import flow uses.
 - **Transaction helpers**: `generateInternalTransactionId` (a stable id used to de-duplicate

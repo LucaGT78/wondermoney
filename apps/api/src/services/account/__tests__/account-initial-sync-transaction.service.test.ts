@@ -22,10 +22,11 @@ vi.mock('@service/transaction/transfer-matching.service', () => ({ reconcileTran
 import { BankConnectionStatus } from '@entity/BankConnection';
 import type { EnableBankingConnection } from '@entity/EnableBankingConnection';
 import { connectionRef as conn, providerFromClient } from '@service/bank-providers/__tests__/helpers';
+import { ProviderTimeoutError, UserActionRequiredError } from '@service/bank-providers/errors';
 import type { EnableBankingClient } from '@service/enable-banking/enable-banking-client.service';
 import { createEnableBankingSyncAdapter } from '@service/enable-banking/enable-banking-sync-adapter';
 
-import service from '../account-initial-sync-transaction.service';
+import service, { SyncedTransactionNotStoredError } from '../account-initial-sync-transaction.service';
 
 type Em = NonNullable<SyncDeps['em']>;
 type SyncDeps = NonNullable<Parameters<typeof service.syncTransactionsForRequisition>[1]>;
@@ -80,7 +81,7 @@ describe('account initial sync transaction service', () => {
   it('fails when the connection is not linked / no provider / tenant missing / no accounts', async () => {
     await expect(service.syncTransactionsForRequisition({ connection: conn(1, { status: BankConnectionStatus.CREATED }) }, { em: asEm(createEm()), provider: bankSyncFactory() })).rejects.toThrow('Bank connection is not linked');
     await expect(service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm()) })).rejects.toThrow('Bank sync provider is not configured');
-    await expect(service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm({ tenant: null })), provider: bankSyncFactory() })).rejects.toThrow('Active tenant not found for requisition');
+    await expect(service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm({ tenant: null })), provider: bankSyncFactory() })).rejects.toThrow('Bank connection owner is not an active member of its household');
     await expect(service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm({ accounts: [] })), provider: bankSyncFactory() })).resolves.toMatchObject({ accountsTotal: 0, status: 'failed' });
   });
 
@@ -117,6 +118,31 @@ describe('account initial sync transaction service', () => {
     await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: bankSyncFactory({ 'acc-1': { booked: [{ amount: '10', bookingDate: '2026-01-01', currency: 'EUR', transactionId: 'tx-1' }], pending: [{ amount: '10', bookingDate: '2026-01-01', currency: 'EUR', transactionId: 'tx-1' }] }, 'acc-2': { booked: [], pending: [] } }) });
     const updated = em.persist.mock.calls[0]?.[0] as Record<string, unknown>;
     expect(updated).toMatchObject({ enableBankingTransactionId: 'tx-1', externalTransactionId: 'tx-1', reviewed: true, transactionStatusKey: expect.objectContaining({ name: 'BOOKED' }) });
+  });
+
+  it('updates a stored transaction without changing its household', async () => {
+    const existing: Record<string, unknown> = { accountKey: { accountKey: 11 }, appuserKey: tenant.appuserKey, enableBankingTransactionId: 'tx-same', settlementAmount: -10, tenantKey: { tenantKey: 3 }, transactionKey: 96 };
+    const em = createEm({ existing });
+    await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: bankSyncFactory({ 'acc-1': { booked: [{ amount: '-12.75', bookingDate: '2026-01-03', currency: 'EUR', transactionId: 'tx-same' }], pending: [] }, 'acc-2': { booked: [], pending: [] } }) });
+    expect(em.persist).toHaveBeenCalledWith(existing);
+    expect(existing['settlementAmount']).toBe(-12.75);
+    expect(existing['tenantKey']).toEqual({ tenantKey: 3 });
+  });
+
+  it('gives a stored transaction with no household the household of its account', async () => {
+    const existing: Record<string, unknown> = { accountKey: { accountKey: 11 }, appuserKey: tenant.appuserKey, enableBankingTransactionId: 'tx-none', settlementAmount: -10, transactionKey: 94 };
+    const em = createEm({ existing });
+    await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: bankSyncFactory({ 'acc-1': { booked: [{ amount: '-12.75', bookingDate: '2026-01-03', currency: 'EUR', transactionId: 'tx-none' }], pending: [] }, 'acc-2': { booked: [], pending: [] } }) });
+    expect(existing['tenantKey']).toEqual(tenant.tenantKey);
+  });
+
+  it('leaves alone a stored transaction of another household and skips it', async () => {
+    const existing: Record<string, unknown> = { accountKey: { accountKey: 11 }, appuserKey: tenant.appuserKey, enableBankingTransactionId: 'tx-other', notes: 'kept', settlementAmount: -10, tenantKey: { tenantKey: 4 }, transactionKey: 95 };
+    const em = createEm({ existing });
+    const result = await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: bankSyncFactory({ 'acc-1': { booked: [{ amount: '-12.75', bookingDate: '2026-01-03', currency: 'EUR', transactionId: 'tx-other' }], pending: [] }, 'acc-2': { booked: [], pending: [] } }) });
+    expect(em.persist).not.toHaveBeenCalledWith(existing);
+    expect(existing).toMatchObject({ settlementAmount: -10, tenantKey: { tenantKey: 4 } });
+    expect(result).toMatchObject({ failedAccountIds: [], transactionsFailed: 0, transactionsSkipped: 1 });
   });
 
   it('keeps a user-edited amount when the bank re-sends the transaction', async () => {
@@ -392,6 +418,66 @@ describe('account initial sync transaction service', () => {
       expect.objectContaining({ message: 'fail' }),
       { tags: { accountId: 'acc-2', requisitionId: 'sess-1', stage: 'transaction-phase' } },
     );
+  });
+
+  describe('what a failed account says about the run', () => {
+    const failingWith = (errors: Record<string, Error>) => providerFromClient({ account: (accountId: string) => ({ getTransactions: () => (errors[accountId] ? Promise.reject(errors[accountId]) : Promise.resolve({ transactions: { booked: [], pending: [] } })) }) });
+    const slow = () => new ProviderTimeoutError('Enable Banking request timed out waiting for the bank');
+
+    it('is recorded as timeout when every account it failed on timed out', async () => {
+      const result = await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm()), provider: failingWith({ 'acc-1': slow(), 'acc-2': slow() }) });
+      expect(result).toMatchObject({ reportedErrorCode: 'timeout', status: 'failed' });
+    });
+
+    it('is recorded as timeout when the only account that failed timed out', async () => {
+      const result = await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm()), provider: failingWith({ 'acc-2': slow() }) });
+      expect(result).toMatchObject({ reportedErrorCode: 'timeout', status: 'partial' });
+    });
+
+    it('keeps the generic code when another account failed for another reason, so a timeout hides nothing', async () => {
+      const result = await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm()), provider: failingWith({ 'acc-1': new UserActionRequiredError('reconnect'), 'acc-2': slow() }) });
+      expect(result.status).toBe('failed');
+      expect(result.reportedErrorCode).toBeUndefined();
+    });
+
+    it('starts no account once the run has reached its deadline, and records that as the bank being slow', async () => {
+      const result = await service.syncTransactionsForRequisition({ connection: conn(1) }, { deadlineAt: Date.now() - 1, em: asEm(createEm()), provider: bankSyncFactory() });
+      expect(getTransactionsMock).not.toHaveBeenCalled();
+      expect(result).toMatchObject({ failedAccountIds: ['acc-1', 'acc-2'], reportedErrorCode: 'timeout', status: 'failed' });
+    });
+  });
+
+  describe('a row the sync could not store', () => {
+    const rowsFor = () => bankSyncFactory({ 'acc-1': { booked: [{ amount: '10', bookingDate: '2026-01-01', currency: 'EUR', transactionId: 'x' }], pending: [] }, 'acc-2': { booked: [], pending: [] } });
+    const notNull = Object.assign(new Error('insert into "transaction" ... values (12.50, \'Corner Shop\') - null value in column "x" violates not-null constraint'), { code: '23502', column: 'x', name: 'NotNullConstraintViolationException' });
+
+    it('is logged and reported as an account failure, not only counted', async () => {
+      const warn = vi.fn();
+      const reportAccountFailure = vi.fn();
+      const result = await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm({ persistRejects: [notNull] })), logger: { error: vi.fn(), info: vi.fn(), warn }, provider: rowsFor(), reportAccountFailure });
+
+      expect(result.failedAccountIds).toEqual(['acc-1']);
+      expect(warn).toHaveBeenCalledWith(expect.objectContaining({ accountId: 'acc-1', rowsFailed: 1 }), 'Account initial sync could not store synced transactions');
+      expect(reportAccountFailure).toHaveBeenCalledWith(expect.any(SyncedTransactionNotStoredError), expect.objectContaining({ tags: expect.objectContaining({ accountId: 'acc-1', stage: 'transaction-persist' }) }));
+    });
+
+    it('reaches Sentry with the driver error named, but never the row it quoted', async () => {
+      const reportAccountFailure = vi.fn();
+      await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm({ persistRejects: [notNull] })), provider: rowsFor(), reportAccountFailure });
+
+      const [error] = reportAccountFailure.mock.calls[0] as [Error];
+      expect(error.message).toContain('NotNullConstraintViolationException');
+      expect(error.message).toContain('23502');
+      // What Sentry reads: the message, the cause chain and the error's own fields.
+      expect(JSON.stringify({ cause: error.cause, fields: Object.entries(error), message: error.message })).not.toMatch(/Corner Shop|12\.50/);
+    });
+
+    it('names the reason for a row it refused before writing, such as an unknown currency', async () => {
+      const reportAccountFailure = vi.fn();
+      await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm({ currency: null })), provider: bankSyncFactory(), reportAccountFailure });
+
+      expect(reportAccountFailure).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('unknown currency EUR') }), expect.anything());
+    });
   });
 
   it('returns failed when all account fetches fail', async () => {

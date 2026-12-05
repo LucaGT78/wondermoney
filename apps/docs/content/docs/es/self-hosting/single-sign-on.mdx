@@ -75,7 +75,7 @@ Añade las variables al archivo `.env` junto a `docker-compose.yml` y ejecuta `d
 
 Con `OIDC_ALLOWED_GROUPS=family,friends`, solo los miembros de `family` o `friends` pueden iniciar sesión a través del proveedor. Los miembros de un grupo de administración siempre pueden. La comprobación se hace en cada inicio de sesión, así que a quien saques de los grupos se le rechaza la vez siguiente, con un mensaje que dice que su cuenta no está en un grupo que pueda usar este servidor. Las sesiones que ya tenga siguen funcionando hasta que cierre sesión o caduquen; elimina su cuenta de WonderMoney para cortarle el acceso de inmediato.
 
-Las cuentas nuevas siguen `SIGNUP_MODE` como cualquier otro registro: con `invite` solo entran direcciones invitadas, y con `closed` no entra nadie nuevo. Define `OIDC_AUTO_SIGNUP=true` para que decida tu proveedor: quien pueda iniciar sesión allí obtiene una cuenta en su primer inicio de sesión. El registro con contraseña sigue a `SIGNUP_MODE`. La primera cuenta de un servidor vacío siempre se permite, sea cual sea el modo.
+Las cuentas nuevas siguen `SIGNUP_MODE` como cualquier otro registro: con `invite` solo entran direcciones invitadas que tu proveedor ha verificado, y con `closed` no entra nadie nuevo. Define `OIDC_AUTO_SIGNUP=true` para que decida tu proveedor: quien pueda iniciar sesión allí obtiene una cuenta en su primer inicio de sesión. El registro con contraseña sigue a `SIGNUP_MODE`. La primera cuenta de un servidor vacío siempre se permite, sea cual sea el modo.
 
 ## Administradores
 

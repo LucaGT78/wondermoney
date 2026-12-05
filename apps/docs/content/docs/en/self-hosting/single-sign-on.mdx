@@ -75,7 +75,7 @@ Add the variables to the `.env` file next to `docker-compose.yml` and run `docke
 
 With `OIDC_ALLOWED_GROUPS=family,friends`, only members of `family` or `friends` may sign in through the provider. Members of an admin group may always sign in. The check runs at every sign-in, so someone you remove from the groups is refused the next time, with a message saying their account is not in a group that may use this server. Sessions they already have keep working until they sign out or the session expires; delete their WonderMoney account to cut them off at once.
 
-New accounts follow `SIGNUP_MODE` like any other sign-up: with `invite` only invited addresses get in, and with `closed` nobody new does. Set `OIDC_AUTO_SIGNUP=true` to let your provider decide instead: anyone who may sign in there gets an account on their first sign-in. Password sign-up still follows `SIGNUP_MODE`. The first account on an empty server is always allowed, whatever the mode.
+New accounts follow `SIGNUP_MODE` like any other sign-up: with `invite` only invited addresses that your provider has verified get in, and with `closed` nobody new does. Set `OIDC_AUTO_SIGNUP=true` to let your provider decide instead: anyone who may sign in there gets an account on their first sign-in. Password sign-up still follows `SIGNUP_MODE`. The first account on an empty server is always allowed, whatever the mode.
 
 ## Admins
 

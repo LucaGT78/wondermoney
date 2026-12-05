@@ -185,6 +185,7 @@ const BANK_SYNC_PROPERTIES = {
   error_code: {
     type: 'enum',
     values: [
+      'account_in_other_household',
       'account_phase_failed',
       'authentication',
       'balance_unavailable',

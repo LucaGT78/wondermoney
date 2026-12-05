@@ -92,7 +92,8 @@ export type ProductRuntimeContextValue = Readonly<{
   signInWithSso: () => Promise<BrowserSignInOutcome>
   /** "Sign in with a passkey"; same admission rules. A passkey sign-in is a full session. */
   signInWithPasskey: () => Promise<PasskeySignInOutcome>
-  signUp: (email: string, password: string) => Promise<SignUpOutcome>
+  /** `inviteToken`: the household invite the sign-up started from (the invite link). */
+  signUp: (email: string, password: string, inviteToken?: string) => Promise<SignUpOutcome>
   signOut: () => Promise<void>
   retrySignOut: () => Promise<void>
   blockAccess: (reason: 'mfa-required') => void
@@ -116,7 +117,7 @@ export type ProductRuntimeContextValue = Readonly<{
   listPasskeys: () => Promise<PasskeyListOutcome>
   /** When the current session was created (ISO), or null when unknown. */
   sessionStartedAt: () => Promise<string | null>
-  addPasskey: () => Promise<PasskeyAddOutcome>
+  addPasskey: (input?: { totpCode?: string }) => Promise<PasskeyAddOutcome>
   deletePasskey: (id: string) => Promise<PasskeyDeleteOutcome>
   /** Thin proxy to the injected auth adapter's resend-verification-email operation. */
   sendVerificationEmail: (email: string) => Promise<SendVerificationEmailOutcome>
@@ -427,11 +428,11 @@ export function ProductRuntimeProvider({
     return auth.signInWithPasskey()
   }, [auth])
 
-  const signUp = useCallback(async (email: string, password: string) => {
+  const signUp = useCallback(async (email: string, password: string, inviteToken?: string) => {
     if (terminalFlight.current) return { status: 'unavailable' as const }
     terminalLocked.current = false
     setActivationError(null)
-    return auth.signUp(email, password, signupLocale.current)
+    return auth.signUp(email, password, signupLocale.current, inviteToken)
   }, [auth])
 
   const clearActivationError = useCallback(() => setActivationError(null), [])
@@ -480,7 +481,7 @@ export function ProductRuntimeProvider({
   const sendVerificationEmail = useCallback((email: string) => auth.sendVerificationEmail(email), [auth])
   const listPasskeys = useCallback(() => auth.listPasskeys(), [auth])
   const sessionStartedAt = useCallback(() => auth.sessionStartedAt(), [auth])
-  const addPasskey = useCallback(() => auth.addPasskey(), [auth])
+  const addPasskey = useCallback((input?: { totpCode?: string }) => auth.addPasskey(input), [auth])
   const deletePasskey = useCallback((id: string) => auth.deletePasskey(id), [auth])
   const validateHouseholdInvite = useCallback(
     (token: string) => validateHouseholdInviteToken(transport, token),

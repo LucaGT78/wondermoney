@@ -154,6 +154,14 @@ export type PasskeyAddOutcome =
   | { status: 'cancelled' }
   /** The server wants a recent sign-in before a passkey is added (`SESSION_NOT_FRESH`). */
   | { status: 'session-not-fresh' }
+  /** A two-factor account adds a passkey with its authenticator code, and none was sent (`totp_required`). */
+  | { status: 'totp-required' }
+  /** The authenticator code was wrong (`invalid_totp`). */
+  | { status: 'invalid-totp' }
+  /** Too many wrong codes: the server answers 429 for a while. */
+  | { status: 'too-many-codes' }
+  /** Any other 429: too many requests for now. */
+  | { status: 'rate-limited' }
   | { status: 'unavailable' }
 
 export type PasskeyDeleteOutcome =
@@ -197,15 +205,20 @@ export type AppAuthAdapter = AuthSessionPort<AuthSession>
      * to sign in again before the person starts one.
      */
     sessionStartedAt: () => Promise<string | null>
-    /** Creates a passkey on this device for the signed-in user. */
-    addPasskey: () => Promise<PasskeyAddOutcome>
+    /**
+     * Creates a passkey on this device for the signed-in user. A two-factor account sends its
+     * authenticator code (`totpCode`), as for its other sensitive actions.
+     */
+    addPasskey: (input?: { totpCode?: string }) => Promise<PasskeyAddOutcome>
     /** Removes one of the signed-in user's passkeys from the server (the device keeps its copy). */
     deletePasskey: (id: string) => Promise<PasskeyDeleteOutcome>
     /**
      * Email/password sign-up. `locale` is the app language: the API mails the verification link,
-     * which goes out before the account exists, in it.
+     * which goes out before the account exists, in it. `inviteToken` is the household invite the
+     * sign-up started from: a server that signs up only invited people (`SIGNUP_MODE=invite`)
+     * admits the account on it, not on the address typed.
      */
-    signUp: (email: string, password: string, locale?: SignupLocale) => Promise<SignUpOutcome>
+    signUp: (email: string, password: string, locale?: SignupLocale, inviteToken?: string) => Promise<SignUpOutcome>
     signOutLocal: () => Promise<{ error: unknown | null }>
     /**
      * Enrolls a TOTP factor on the caller's current session. The secret is

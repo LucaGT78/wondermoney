@@ -380,6 +380,30 @@ describe('rate-limit families', () => {
     });
   });
 
+  describe('account statement imports', () => {
+    // Express routes case-insensitively, so the budget must match the path the same way.
+    it('counts a statement import against the import budget whatever the path\'s case, and leaves other account routes to theirs', async () => {
+      const { accountImportRateLimit, resolveFamilyLimit } = await loadRateLimitModule(PRODUCTION_ENV);
+      const app = express();
+      app.use((req, _res, next) => {
+        req.authUser = { session: { createdAt: new Date(), id: 'importer' }, user: { email: 'importer@example.com', emailVerified: true, id: 'importer' } };
+        next();
+      });
+      app.use('/v1/account', accountImportRateLimit(), (_req, res) => {
+        res.sendStatus(200);
+      });
+
+      const paths = ['/v1/account/1/transaction/import/preview', '/V1/Account/1/Transaction/IMPORT', '/v1/account/2/TRANSACTION/import/Preview/'];
+      const statuses: number[] = [];
+      for (let i = 0; i < resolveFamilyLimit('importSession'); i += 1) statuses.push((await request(app).post(paths[i % paths.length]!)).status);
+
+      expect(statuses.every((status) => status === 200)).toBe(true);
+      expect((await request(app).post('/V1/Account/1/Transaction/IMPORT')).status).toBe(429);
+      expect((await request(app).post('/v1/account/1/balance')).status).toBe(200);
+      expect((await request(app).get('/v1/account/1/transaction/import')).status).toBe(200);
+    });
+  });
+
   describe('shared egress exemption', () => {
     it('with MCP_OAUTH_ENABLED set but an API address that cannot be an OAuth resource, keeps every junk token under the backstop', async () => {
       const { globalBackstopRateLimit, mcpBearerRateLimit } = await loadRateLimitModule({ ...PRODUCTION_ENV, API_URL: 'http://192.0.2.10:3001', MCP_OAUTH_ENABLED: 'true' });

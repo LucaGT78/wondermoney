@@ -11,13 +11,18 @@ const eodhdMocks = vi.hoisted(() => ({
   getQuote: vi.fn(),
 }));
 
+const warn = vi.hoisted(() => vi.fn());
+
 vi.mock('@app/database/di', () => ({ DI: { em: emMocks } }));
+vi.mock('@utils/logger', () => ({ default: { debug: vi.fn(), error: vi.fn(), info: vi.fn(), warn } }));
 vi.mock('@service/market-data/eodhd.service', () => ({
   default: {
     getEndOfDayPrices: eodhdMocks.getEndOfDayPrices,
     getQuote: eodhdMocks.getQuote,
   },
 }));
+
+import { EodhdError } from '@wondermoney/shared';
 
 import { DI } from '@app/database/di';
 import { FinancialAsset } from '@entity/FinancialAsset';
@@ -118,6 +123,28 @@ describe('fetchAndSaveAssetPrice', () => {
       source: 'eodhd',
       volume: 4444,
     });
+  });
+
+  it('returns null and warns, without saving, when the provider does not know the symbol', async () => {
+    mockedGetQuote.mockRejectedValueOnce(new EodhdError('EODHD API Error (404): Ticker Not Found', 'client_error', 404));
+
+    await expect(assetPriceService.fetchAndSaveAssetPrice(financialAsset)).resolves.toBeNull();
+
+    expect(mockedEm.upsert).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toMatchObject({ financialAssetKey: 7, symbol: 'AAPL' });
+  });
+
+  it.each([
+    ['a server error', new EodhdError('EODHD API Error (503): Service Unavailable', 'server_error', 503)],
+    ['a rate limit', new EodhdError('EODHD API Error (429): Too Many Requests', 'rate_limit', 429, undefined, 60)],
+    ['a refused key', new EodhdError('EODHD API Error (401): Unauthorized', 'auth_error', 401)],
+    ['a network failure', new EodhdError('fetch failed', 'unknown')],
+  ])('passes %s on to the caller', async (_name, failure) => {
+    mockedGetQuote.mockRejectedValueOnce(failure);
+
+    await expect(assetPriceService.fetchAndSaveAssetPrice(financialAsset)).rejects.toBe(failure);
+    expect(mockedEm.upsert).not.toHaveBeenCalled();
   });
 
   it('returns null and does not upsert when the quote close is not finite', async () => {

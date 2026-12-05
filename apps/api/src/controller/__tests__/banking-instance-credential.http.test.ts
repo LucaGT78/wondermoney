@@ -90,7 +90,7 @@ describe('instance-wide Enable Banking credentials', () => {
   };
   const signedAs = (method: string) => provider.calls.filter((call) => call.method === method).map((call) => call.applicationId);
   const listBanks = (who: Appuser) => banking.as(who).get('/v1/banking/bank?country=PT');
-  const startLink = (who: Appuser) => banking.as(who).get(`/v1/banking/bank/${BANK_ID}/start`);
+  const startLink = (who: Appuser) => banking.as(who).post(`/v1/banking/bank/${BANK_ID}/start`);
   const credentialsFor = async (who: Appuser) => ((await user.as(who).get('/v1/user/me/profile')).body as { profile: { bankSyncCredentials: string } }).profile.bankSyncCredentials;
   /** A user's own application ID: a UUID, as Enable Banking assigns them. */
   const ownApp = (who: Appuser) => `00000000-0000-4000-8000-${String(who.appuserKey).padStart(12, '0')}`;

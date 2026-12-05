@@ -15,12 +15,17 @@ import {
   isPasskeyOfferPending,
   markPasskeyOfferPending,
 } from "@/lib/auth/passkey-offer";
+import { pendingPasskeyStepUpCode } from "@/lib/auth/passkey-step-up";
 
 import enCommon from "../../messages/en/common.json";
 import PasskeyOffer from "./PasskeyOffer";
 
-const { authClient, toast } = vi.hoisted(() => ({
-  authClient: { passkey: { addPasskey: vi.fn(), listUserPasskeys: vi.fn() } },
+const { authClient, session, toast } = vi.hoisted(() => ({
+  authClient: {
+    passkey: { addPasskey: vi.fn(), listUserPasskeys: vi.fn() },
+    useSession: vi.fn(),
+  },
+  session: { twoFactorEnabled: false },
   toast: { error: vi.fn(), success: vi.fn() },
 }));
 
@@ -46,6 +51,12 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  session.twoFactorEnabled = false;
+  authClient.useSession.mockImplementation(() => ({
+    data: {
+      user: { id: "user-1", twoFactorEnabled: session.twoFactorEnabled },
+    },
+  }));
   window.localStorage.clear();
   window.sessionStorage.clear();
   Object.defineProperty(window, "isSecureContext", {
@@ -159,4 +170,37 @@ test("no offer on a server or in a browser without passkeys", async () => {
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.equal(offer(), null);
   assert.equal(authClient.passkey.listUserPasskeys.mock.calls.length, 0);
+});
+
+test("a two-factor account adds the passkey from the offer with its authenticator code", async () => {
+  session.twoFactorEnabled = true;
+  markPasskeyOfferPending();
+  const sent: (null | string)[] = [];
+  authClient.passkey.addPasskey.mockImplementation(() => {
+    sent.push(pendingPasskeyStepUpCode());
+    return Promise.resolve({ data: { id: "pk-1" }, error: null });
+  });
+  renderOffer();
+  await waitFor(() => assert.ok(offer()));
+
+  const add = screen.getByRole("button", {
+    name: enCommon["passkeys-offer-add"],
+  });
+  assert.equal((add as HTMLButtonElement).disabled, true);
+  await userEvent.type(
+    screen.getByLabelText(enCommon["passkeys-totp-label"]),
+    "123456",
+  );
+  await userEvent.click(add);
+
+  await waitFor(() => assert.equal(offer(), null));
+  assert.deepEqual(sent, ["123456"]);
+});
+
+test("an account without two-factor is not asked for a code in the offer", async () => {
+  markPasskeyOfferPending();
+  renderOffer();
+  await waitFor(() => assert.ok(offer()));
+
+  assert.equal(screen.queryByLabelText(enCommon["passkeys-totp-label"]), null);
 });

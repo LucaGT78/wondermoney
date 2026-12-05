@@ -58,9 +58,11 @@ export async function addBudgetCategory(req: Request, res: Response, next: NextF
   if (!budget) {
     next(new NotFoundError('Budget not found')); return;
   }
+  // Only a subcategory is budgeted: a parent category's figures are the sum of its subcategories'.
   const category = await DI.em.findOne(Category, {
     categoryKey,
     deletedAt: undefined,
+    parentCategory: { $ne: null },
   });
   if (!category) {
     next(new NotFoundError('Category not found')); return;

@@ -22,8 +22,9 @@ export enum RuleMatchMode {
  *
  * Both members of a household see and manage every rule. A rule acts only on transactions its
  * owner can see (the `Transaction` tenant filter's private-account rule), so it never touches the
- * other member's private accounts. Whoever last changed a rule's conditions or actions becomes
- * its owner: a member cannot reach into the other's private accounts by editing their rule.
+ * other member's private accounts. Whoever last changed what a rule matches (its conditions,
+ * actions or match mode, or switching it back on) becomes its owner: a member cannot reach into
+ * the other's private accounts by editing their rule.
  */
 @Entity()
 @Filter({ args: false, cond: tenantScopedCond, default: true, name: TENANT_FILTER })

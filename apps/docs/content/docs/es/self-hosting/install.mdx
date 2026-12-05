@@ -29,8 +29,8 @@ sh install.sh
 O haz los mismos pasos a mano, desde la etiqueta de la versión:
 
 ```sh
-# v1.26.0: la versión que quieras
-git clone --depth 1 --branch v1.26.0 https://github.com/wondermoney/wondermoney.git
+# v1.26.1: la versión que quieras
+git clone --depth 1 --branch v1.26.1 https://github.com/wondermoney/wondermoney.git
 cd wondermoney/apps/api/deploy/selfhost
 ./generate-env.sh
 docker compose up -d
@@ -57,7 +57,7 @@ Después de la primera cuenta, `SIGNUP_MODE` en el `.env` decide quién más pue
 | Valor | Quién puede registrarse |
 |---|---|
 | `open` | Cualquier persona que pueda acceder a la aplicación web |
-| `invite` | Solo personas invitadas a un hogar |
+| `invite` | Solo personas invitadas a un hogar, que se registran desde el enlace de su invitación (o con Google, Apple o inicio de sesión único, cuando el proveedor ha verificado la dirección invitada) |
 | `closed` | Nadie; las cuentas existentes siguen funcionando |
 
 ## Antes de configurar el correo

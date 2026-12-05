@@ -3,11 +3,12 @@ import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { Account } from '@entity/Account';
 import { AccountFinancialInstitution, AccountFinancialInstitutionProvider } from '@entity/AccountFinancialInstitution';
 import { AccountType } from '@entity/AccountType';
+import { AppuserTenant } from '@entity/AppuserTenant';
 import { Currency } from '@entity/Currency';
 import { EnableBankingConnection } from '@entity/EnableBankingConnection';
 import { accountNameOrNull, bankAccountName } from '@utils/account-name';
 import { buildEnableBankingInstitutionRecordId } from '@utils/enable-banking-institution-id';
-import { InternalServerError } from '@utils/errors';
+import { ConflictError, InternalServerError } from '@utils/errors';
 import logger from '@utils/logger';
 
 /**
@@ -68,6 +69,11 @@ const DUPLICATE_ERROR_CODES = new Set(['23505']);
  * not fatal to the whole batch: there is no HTTP response to fail, and letting the rest of the
  * bank's accounts link is strictly better than aborting all of them over one bad row.
  *
+ * **One household.** Accounts are created, revived and updated only in the connection's household,
+ * and only while its owner is still an active member of it. An account the owner holds in another
+ * household (one they left, when the bank reissues the same `uid`) stays there: it is skipped, never
+ * moved, and a second row for the same `uid` and owner cannot exist.
+ *
  * **Reconnecting.** Renewing a consent means a brand-new connection and session, and the bank may
  * give every account a new `uid`. Before creating an account, a session account with an IBAN is
  * matched to an existing *active* account of the same owner, household, bank and currency, so the
@@ -84,6 +90,12 @@ export async function createInitialEnableBankingAccounts(
     throw new InternalServerError('Enable Banking connection is missing tenant ownership; refusing to create accounts without a tenant');
   }
   const tenantKey = connection.tenantKey;
+  const membership = await em.findOne(AppuserTenant, { appuserKey: connection.appuserKey, deletedAt: undefined, recordActive: true, tenantKey });
+  if (!membership) {
+    logger.warn({ enableBankingConnectionKey: connection.enableBankingConnectionKey }, 'Enable Banking link refused: the connection\'s owner is not an active member of its household');
+    throw new ConflictError('Bank connection owner is not an active member of its household');
+  }
+  const household = { accountOwnerAppuserKey: connection.appuserKey, tenantKey };
 
   const institutionId = buildEnableBankingInstitutionRecordId({ country: connection.aspspCountry, name: connection.aspspName });
   let institution = await em.findOne(AccountFinancialInstitution, { deletedAt: undefined, id: institutionId });
@@ -125,15 +137,22 @@ export async function createInitialEnableBankingAccounts(
       continue;
     }
 
-    // Soft-delete revival + accountId/owner keying, then the reconnect match by IBAN.
-    const existingDeleted = await em.findOne(Account, { accountId, accountOwnerAppuserKey: connection.appuserKey, deletedAt: { $ne: null } });
-    const existingActive = existingDeleted
-      ?? await em.findOne(Account, { accountId, accountOwnerAppuserKey: connection.appuserKey, deletedAt: undefined })
+    // Soft-delete revival + accountId/owner keying, then the reconnect match by IBAN, all within the
+    // connection's household. A `uid` the owner holds in another household is left there.
+    const existingDeleted = await em.findOne(Account, { accountId, ...household, deletedAt: { $ne: null } });
+    const existingById = existingDeleted ?? await em.findOne(Account, { accountId, ...household, deletedAt: undefined });
+    if (!existingById && await em.findOne(Account, { accountId, accountOwnerAppuserKey: connection.appuserKey, tenantKey: { $ne: primaryKeyOf(tenantKey) } }, { filters: false })) {
+      skippedReasons.push(`account ${accountId} belongs to another household`);
+      logger.warn({ accountId, enableBankingConnectionKey: connection.enableBankingConnectionKey }, 'Enable Banking session account is held by its owner in another household — skipping');
+      continue;
+    }
+    const existingActive = existingById
       ?? await findReconnectedAccount(em, { claimedAccountKeys, connection, currency, iban: sessionAccount.account_id?.iban, institution, tenantKey });
     const previousConnectionKey = existingActive?.enableBankingConnectionKey?.enableBankingConnectionKey;
     if (previousConnectionKey !== undefined && previousConnectionKey !== connection.enableBankingConnectionKey) previousConnectionKeys.add(previousConnectionKey);
     if (existingActive?.accountKey !== undefined) claimedAccountKeys.add(existingActive.accountKey);
-    const account = existingActive ?? em.create(Account, { accountId });
+    // A new account belongs to the connection's household; an existing one is already in it.
+    const account = existingActive ?? em.create(Account, { accountId, tenantKey });
     account.accountId = accountId;
     account.accountOwnerAppuserKey = connection.appuserKey;
     // A bank can send an empty name; the account is then named after the bank.
@@ -144,7 +163,6 @@ export async function createInitialEnableBankingAccounts(
     account.accountFinancialInstitutionKey = institution;
     account.enableBankingConnectionKey = connection;
     if (connection.bankConnectionKey) account.bankConnectionKey = connection.bankConnectionKey;
-    account.tenantKey = tenantKey;
     // Enable Banking reports the ISO 20022 cash account type here, and only here: the session
     // response is the one place it hands back account identity. `CARD` is a credit card.
     if (sessionAccount.cash_account_type === 'CARD') {
@@ -157,7 +175,7 @@ export async function createInitialEnableBankingAccounts(
       await em.persist(account).flush();
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error;
-      const reloaded = await em.findOne(Account, { accountId, accountOwnerAppuserKey: connection.appuserKey, deletedAt: undefined });
+      const reloaded = await em.findOne(Account, { accountId, ...household, deletedAt: undefined });
       if (!reloaded) throw error;
       reloaded.accountName = account.accountName;
       reloaded.accountNumber = account.accountNumber;
@@ -166,7 +184,6 @@ export async function createInitialEnableBankingAccounts(
       reloaded.accountFinancialInstitutionKey = account.accountFinancialInstitutionKey;
       reloaded.enableBankingConnectionKey = account.enableBankingConnectionKey;
       reloaded.bankConnectionKey = account.bankConnectionKey;
-      reloaded.tenantKey = account.tenantKey;
       await em.persist(reloaded).flush();
       accounts.push(reloaded);
       continue;
@@ -211,6 +228,10 @@ function isUniqueConstraintError(error: unknown) {
     if (typeof code === 'string' && DUPLICATE_ERROR_CODES.has(code)) return true;
   }
   return false;
+}
+
+function primaryKeyOf(tenant: NonNullable<EnableBankingConnection['tenantKey']>): number {
+  return typeof tenant === 'number' ? tenant : tenant.tenantKey;
 }
 
 /** Soft-deletes the earlier connections (same owner and household) left with no active account. */

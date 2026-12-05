@@ -64,7 +64,7 @@ const { recoverOnceMock } = vi.hoisted(() => ({
 }));
 // Every handler built by `instrumentedBatch`, so a test can tell an instrumented consumer
 // from one registered raw (whose failures would never reach Sentry).
-const { instrumentedHandlers } = vi.hoisted(() => ({ instrumentedHandlers: new WeakSet<object>() }));
+const { instrumentedHandlers, instrumentedOptions } = vi.hoisted(() => ({ instrumentedHandlers: new WeakSet<object>(), instrumentedOptions: new Map<string, undefined | { expectedRetry?: (error: unknown) => boolean }>() }));
 const getWorkHandler = (queue: string) => {
   const call = workMock.mock.calls.find(([name]) => name === queue);
   if (!call) return undefined;
@@ -88,6 +88,7 @@ vi.mock('@app/jobs/job-instrumentation', async (importOriginal) => {
     instrumentedBatch: ((...args: Parameters<typeof actual.instrumentedBatch>) => {
       const handler = actual.instrumentedBatch(...args);
       instrumentedHandlers.add(handler);
+      instrumentedOptions.set(args[0], args[2]);
       return handler;
     }) as typeof actual.instrumentedBatch,
   };
@@ -137,6 +138,7 @@ import {
 import { enqueueFoundationJob } from '@app/jobs/queue';
 import { QUEUE_DEPTH_MONITOR_QUEUE } from '@app/jobs/queue-depth-monitor.queue';
 import { CONTAINER_STOP_GRACE_MS, createWorker, WORKER_SHUTDOWN_TIMEOUT_MS } from '@app/jobs/worker';
+import { BankSyncRunOutcomeError } from '@service/bank-sync-run/bank-sync-run';
 
 describe('worker startup bootstrap', () => {
   it('captures startup failures in sentry before exiting', async () => {
@@ -230,6 +232,7 @@ describe('createWorker', () => {
       'portfolio.csv-parse-preview',
       'portfolio.snapshot.auto',
       'portfolio.snapshot.manual',
+      'portfolio.snapshot.rebuild',
       'account.auto-sync.schedule',
       'account.auto-sync.requisition',
       'analytics.outbox',
@@ -297,6 +300,7 @@ describe('createWorker', () => {
     expect(workMock).toHaveBeenCalledWith('asset-price.historical-backfill', expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('portfolio.snapshot.auto', expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('portfolio.snapshot.manual', expect.any(Function));
+    expect(workMock).toHaveBeenCalledWith('portfolio.snapshot.rebuild', expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('bank-recovery.send', { includeMetadata: true }, expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('bank-recovery.dispatch', expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('transaction.enrichment.gpt', { includeMetadata: true }, expect.any(Function));
@@ -318,6 +322,7 @@ describe('createWorker', () => {
       'asset-price.historical-backfill',
       'portfolio.snapshot.auto',
       'portfolio.snapshot.manual',
+      'portfolio.snapshot.rebuild',
       'certificado-aforro.rate-sync',
       'crypto-wallet.sync',
       'budget.year-extension',
@@ -625,6 +630,22 @@ describe('createWorker', () => {
     expect(workMock).toHaveBeenCalled();
     expect(scheduleMock).not.toHaveBeenCalled();
     expect(unscheduleMock).not.toHaveBeenCalled();
+  });
+
+  // A failed bank-sync run is reported once, by `runBankSyncPhases`; the error that only asks pg-boss
+  // for a retry would be a second Sentry event for the same run.
+  it.each(['account.auto-sync.requisition', 'account.initial-sync'])('keeps the retry of a failed bank-sync run on %s out of Sentry, but not a crash', async (queue) => {
+    const worker = createWorker({
+      backgroundOperationService: backgroundOperationServiceMock(),
+      createBoss: vi.fn(() => createBossMock()),
+      logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
+    });
+
+    await worker.start();
+
+    const expectedRetry = instrumentedOptions.get(queue)?.expectedRetry;
+    expect(expectedRetry?.(new BankSyncRunOutcomeError(`${queue}:failed`))).toBe(true);
+    expect(expectedRetry?.(new Error('bug'))).toBe(false);
   });
 
   it('delegates both bank recovery queues inside request contexts and supplies queue transport', async () => {

@@ -3045,6 +3045,7 @@
   },
   "bank-sync": {
     "errors": {
+      "account-in-other-household": "I tuoi conti di questa banca restano in una famiglia che hai lasciato, quindi non sono stati aggiunti qui.",
       "account-phase-failed": "La tua banca non ha inviato l'elenco dei conti.",
       "authentication": "L'accesso alla tua banca va configurato di nuovo.",
       "balance-unavailable": "Le tue transazioni sono state sincronizzate, ma la tua banca non ha inviato il saldo.",
@@ -3213,6 +3214,11 @@
   "passkeys-deleted": "Passkey eliminata.",
   "passkeys-error-add": "Impossibile aggiungere la passkey. Riprova.",
   "passkeys-error-session-not-fresh": "Esci e accedi di nuovo prima di aggiungere una passkey.",
+  "passkeys-totp-label": "Codice dell'app di autenticazione",
+  "passkeys-totp-hint": "Il tuo account usa l'autenticazione a due fattori, quindi per aggiungere una passkey serve il codice dell'app di autenticazione.",
+  "passkeys-error-totp-required": "Inserisci il codice dell'app di autenticazione per aggiungere una passkey.",
+  "passkeys-error-invalid-totp": "Il codice dell'app di autenticazione non è valido.",
+  "passkeys-error-too-many-codes": "Troppi codici errati. Attendi qualche minuto e riprova.",
   "passkeys-error-rename": "Impossibile rinominare la passkey. Riprova.",
   "passkeys-error-delete": "Impossibile eliminare la passkey. Riprova.",
   "passkeys-sign-in": "Accedi con una passkey",

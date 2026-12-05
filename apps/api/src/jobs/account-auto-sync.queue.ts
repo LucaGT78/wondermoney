@@ -9,7 +9,10 @@ export const ACCOUNT_AUTO_SYNC_REQUISITION_OPERATION_TYPE = 'account.auto-sync.r
 // scheduled scan picks it up again (see `lastSyncAttemptAt`).
 const ACCOUNT_AUTO_SYNC_SCHEDULE_MAX_RETRIES = 3;
 // Explicit rather than pg-boss's 900 s default: a requisition job does the same shape of
-// provider work as an initial sync, so both are sized to the work.
+// provider work as an initial sync, so both are sized to the work. A slow bank does not decide it:
+// the run stops starting accounts after `BANK_SYNC_RUN_BUDGET_MS` (50 min, `bank-sync-run.ts`) and
+// finishes partial; only an account already started when the budget runs out can take it past
+// the hour.
 const ACCOUNT_AUTO_SYNC_BASE_OPTIONS = {
   expireInSeconds: 3_600,
   retentionSeconds: 1_209_600,

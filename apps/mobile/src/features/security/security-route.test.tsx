@@ -190,6 +190,35 @@ describe('SecurityRoute', () => {
       expect(view.queryByText('Passkey added.')).toBeNull()
     })
 
+    it('adds a passkey to a two-factor account with its authenticator code', async () => {
+      mockServerPasskeys = true
+      mockCanAddPasskey = true
+      mockFactorStatus = { isLoading: false, isError: false, data: { hasVerifiedFactor: true, verifiedFactorId: 'f1' } }
+      mockAddPasskey.mockResolvedValue({ status: 'added' })
+      const view = await renderRoute()
+
+      // The first code field is the passkeys section's: it comes before the account deletion.
+      await fireEvent.changeText(view.getAllByLabelText('Authenticator code')[0]!, '123456')
+      await fireEvent.press(view.getByRole('button', { name: 'Add a passkey' }))
+
+      expect(mockAddPasskey).toHaveBeenCalledWith({ totpCode: '123456' })
+      expect(await view.findByText('Passkey added.')).toBeOnTheScreen()
+    })
+
+    it('asks for the code when the server wants one the screen did not expect', async () => {
+      mockServerPasskeys = true
+      mockCanAddPasskey = true
+      mockAddPasskey.mockResolvedValue({ status: 'totp-required' })
+      const view = await renderRoute()
+
+      expect(view.queryByLabelText('Authenticator code')).toBeNull()
+      await fireEvent.press(view.getByRole('button', { name: 'Add a passkey' }))
+
+      expect(mockAddPasskey).toHaveBeenCalledWith(undefined)
+      expect(await view.findByText('Enter your authenticator code to add a passkey.')).toBeOnTheScreen()
+      expect(view.getByLabelText('Authenticator code')).toBeOnTheScreen()
+    })
+
     it('lists passkeys on a server the app has no passkeys for, and deletes one after confirming', async () => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { Alert } = require('react-native') as typeof import('react-native')

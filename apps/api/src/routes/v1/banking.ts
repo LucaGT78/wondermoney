@@ -17,6 +17,13 @@ router.get('/sync/:incidentId/status', getBankSyncStatus);
 router.post('/simplefin/connections', blockDemoStateChange, bankConnectRateLimit(), connectSimplefinBank);
 router.get('/simplefin/connections/:connectionId/syncs', getSimplefinConnectionSyncs);
 router.delete('/simplefin/connections/:connectionId', disconnectSimplefinBank);
+// Starting a link creates a connection, and at consent the household's accounts: a write, so a
+// POST, which `blockViewerWrite` and the Origin check cover like every other write.
+router.post('/bank/:bankId/start', blockDemoStateChange, startBankConnection);
+// Deprecated: mobile builds already in the stores start a link with a GET. Same controller, so its
+// role check refuses a viewer here too (`blockViewerWrite` lets every GET through). Listed in
+// `STATE_CHANGING_GETS` (household-viewer-policy.test.ts). Remove it once the minimum supported
+// mobile version sends POST.
 router.get('/bank/:bankId/start', blockDemoStateChange, startBankConnection);
 router.delete('/requisition/:requisitionId', unlinkRequisition);
 

@@ -90,6 +90,7 @@ const ACTIONS: Record<string, ForeignKeyAction> = { a: 'no action', c: 'cascade'
 /** Where files are kept for rows: each lists the stored object of a marked row of its table. */
 const FILE_COLUMNS: { bucket?: string; key: string; table: string; url?: string }[] = [
   { key: 'storage_key', table: 'public.transaction_attachment' },
+  { key: 'storage_key', table: 'public.transaction_attachment_upload' },
   { key: 'file_key', table: 'public.transaction_ocr_import', url: 'file_url' },
   { bucket: 's3_bucket', key: 's3_key', table: 'public.portfolio_import_session' },
   { bucket: 's3_bucket', key: 's3_key', table: 'public.transaction_import_session' },

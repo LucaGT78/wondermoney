@@ -30,7 +30,7 @@ import { aiRequiresVerifiedEmail, verificationLinkLandingOnApp } from '@service/
 import { syncInstanceAdmin } from '@service/auth/instance-admin.service';
 import { mcpOAuthPlugins, mcpOAuthRevocationPlugin } from '@service/auth/mcp-oauth';
 import { OIDC_PROVIDER_ID, oidcPlugins } from '@service/auth/oidc';
-import { androidCertFingerprints, passkeyPlugins } from '@service/auth/passkey';
+import { androidCertFingerprints, passkeyPlugins, type PasskeyStepUpSession } from '@service/auth/passkey';
 import { securityAlertHandlers } from '@service/auth/security-alert-handlers';
 import { securityAlerts } from '@service/auth/security-alerts';
 import { signUpLocale } from '@service/auth/sign-up-locale';
@@ -198,6 +198,17 @@ const signupPolicyDeps: SignupPolicyDeps = {
     `.execute(authQueryExecutor());
     return rows[0]?.exists ?? false;
   },
+  // Looked up by the token, as validateInviteForEmail does, and only then held to the address.
+  isPendingInviteFor: async (token, email) => {
+    const { rows } = await sql<{ exists: boolean }>`
+      select exists(
+        select 1 from public.household_invite
+        where token = ${token} and lower(email_address) = ${email}
+          and status = 'pending' and expires_at > now() and deleted_at is null
+      ) as "exists"
+    `.execute(authQueryExecutor());
+    return rows[0]?.exists ?? false;
+  },
   lockFirstUserSignup: async () => {
     const trx = currentAuthTransaction.getStore();
     if (!trx) {
@@ -226,6 +237,16 @@ const accountLanguageOf: AccountLanguageLookup = async (user) => {
   );
   return rows[0]?.language ?? null;
 };
+
+/**
+ * The session a request's headers carry, read from inside a plugin's before-hook the way an
+ * endpoint reads it: a bearer token first, then the session cookie. `getSessionFromCtx` cannot
+ * stand in for it there, since `bearer()`'s header change reaches only the endpoint, not the
+ * other hooks. Uncached and unrefreshed: the cookie a refresh sets would be lost. Called once a
+ * request is under way, by which time `auth` exists.
+ */
+const sessionInHook = (headers: Headers): Promise<null | PasskeyStepUpSession> =>
+  auth.api.getSession({ headers, query: { disableCookieCache: true, disableRefresh: true } });
 
 // `auth` is kept module-internal on purpose: its fully-inferred type transitively
 // names zod's `zod/v4` subpath, which isn't portable in the emitted .d.ts (TS2742).
@@ -343,6 +364,13 @@ const auth = betterAuth({
       androidCertFingerprints: androidCertFingerprints(process.env['ANDROID_APP_CERT_SHA256']),
       appName: instanceName(),
       appUrl: FRONTEND_URL,
+      // Called from a hook once a request is under way, by which time `auth` exists.
+      stepUp: {
+        getSession: sessionInHook,
+        verifyTotp: async (headers, code): Promise<void> => {
+          await auth.api.verifyTOTP({ body: { code }, headers });
+        },
+      },
     }),
     // Security emails (new sign-in, password, two-factor, passkeys; services/auth/security-alerts.ts).
     // After twoFactor and twoFactorOAuthGuard, so a sign-in still waiting for its code is not one.
@@ -354,6 +382,7 @@ const auth = betterAuth({
       ? mcpOAuthPlugins({
         appUrl: FRONTEND_URL,
         clearGrantEnd: (clientId) => clearMcpOAuthClientGrantEnd(clientId),
+        getSession: sessionInHook,
         householdReferenceOf: async (userId) => {
           const household = await householdOfUser(userId);
           return household === null ? null : mcpOAuthHouseholdReference(household);

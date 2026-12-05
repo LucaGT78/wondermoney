@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { columnName, exportedStatementXlsx, handWrittenXlsx, STATEMENT_CELLS } from '@app/__tests__/__helpers__/xlsx-fixtures';
 import {
   assertCsvTextLimits,
   buildCsvObjectKey,
@@ -7,6 +8,10 @@ import {
   getLimitedCsvObjectBuffer,
   getLimitedCsvObjectText,
   parseCsvRows,
+  parseSpreadsheetRows,
+  SPREADSHEET_PARSE_BOUND_MESSAGE,
+  SPREADSHEET_PARSE_SLOTS,
+  SpreadsheetBusyError,
   validateCsvObjectKey,
 } from '@service/account/csv-upload-boundary.service';
 
@@ -138,4 +143,71 @@ describe('csv upload boundary service', () => {
   it('rejects a row whose column count does not match the header', () => {
     expect(() => parseCsvRows('a,b\n1,2,3')).toThrow();
   });
+
+  it('holds a spreadsheet to the row and column limits it is given, refusing it with the error a CSV gets', async () => {
+    const upload = handWrittenXlsx({ cells: STATEMENT_CELLS });
+
+    await expect(parseSpreadsheetRows(upload, { maxRows: 1 })).rejects.toThrow('CSV exceeds max row count of 1');
+    await expect(parseSpreadsheetRows(upload, { maxColumns: 2 })).rejects.toThrow('CSV exceeds max column count of 2');
+    expect(() => { assertCsvTextLimits('Date,Description,Amount\n02/01/2026,Coffee,-2.4', { maxRows: 1 }); }).toThrow('CSV exceeds max row count of 1');
+    await expect(parseSpreadsheetRows(upload, { maxColumns: 3, maxRows: 2 })).resolves.toEqual([['Date', 'Description', 'Amount'], ['02/01/2026', 'Coffee', -2.4]]);
+  });
+
+  // The read runs in a worker with a deadline and a heap limit, for whatever the reader's own
+  // checks let through.
+  it('stops a spreadsheet read that outlasts its deadline, and refuses the file as past the limits', async () => {
+    const bounds = { maxHeapMb: 1024, timeoutMs: 1_000 };
+    // A million date cells: within the row and column limits, seconds to read.
+    const slow = exportedStatementXlsx({ columns: 100, dates: true, rows: 9_999, textColumns: 0 });
+
+    await expect(parseSpreadsheetRows(handWrittenXlsx({ cells: STATEMENT_CELLS }), {}, bounds)).resolves.toHaveLength(2);
+    await expect(parseSpreadsheetRows(slow, {}, bounds)).rejects.toThrow(SPREADSHEET_PARSE_BOUND_MESSAGE);
+  }, 60_000);
+
+  it('stops a spreadsheet read that outgrows its heap, and refuses the file as past the limits', async () => {
+    const bounds = { maxHeapMb: 32, timeoutMs: 30_000 };
+    const large = handWrittenXlsx({ cells: {}, sheetData: `<row>${'<c><v>1</v></c>'.repeat(50)}</row>`.repeat(10_000) });
+
+    await expect(parseSpreadsheetRows(large, {}, bounds)).rejects.toThrow(SPREADSHEET_PARSE_BOUND_MESSAGE);
+    await expect(parseSpreadsheetRows(handWrittenXlsx({ cells: STATEMENT_CELLS }), {}, bounds)).resolves.toHaveLength(2);
+  });
+
+  // Each cell that names a shared string becomes its own copy once the rows leave the worker.
+  it('refuses a shared string longer than a cell may hold, and cuts each text cell to the field length', async () => {
+    const cellsNaming = (count: number) => [1, 2, 3, 4].map((row) => `<row r="${row}">${Array.from({ length: count }, (_, column) => `<c r="${columnName(column)}${row}" t="s"><v>0</v></c>`).join('')}</row>`).join('');
+    const oneMegabyte = handWrittenXlsx({ cells: {}, sharedStrings: ['A'.repeat(1_000_000)], sheetData: cellsNaming(100) });
+    const long = handWrittenXlsx({ cells: {}, sharedStrings: ['A'.repeat(30_000)], sheetData: cellsNaming(100) });
+
+    await expect(parseSpreadsheetRows(oneMegabyte)).rejects.toThrow('Spreadsheet holds text past the max length of 32767 characters');
+    const rows = await parseSpreadsheetRows(long);
+    expect(rows.flat()).toHaveLength(400);
+    expect(rows.flat().every((cell) => cell === 'A'.repeat(DEFAULT_CSV_UPLOAD_LIMITS.maxFieldLength))).toBe(true);
+  });
+
+  it.each([
+    ['an all-text statement of 9,999 rows', { columns: 8, rows: 9_999, textColumns: 8 }],
+    ['a 50-column export of 9,999 rows', { codeColumns: 10, columns: 50, rows: 9_999, textColumns: 10 }],
+    ['an export with 64,000 cell styles', { columns: 8, rows: 9_999, styles: 64_000, textColumns: 3 }],
+    ['10,000 rows of 90 numbers', { columns: 90, rows: 9_999, textColumns: 0 }],
+  ])('reads %s as Excel writes it', async (_, spec) => {
+    await expect(parseSpreadsheetRows(exportedStatementXlsx(spec))).resolves.toHaveLength(spec.rows + 1);
+  }, 60_000);
+
+  it('refuses a read past the waiting queue, or one that waits too long, as busy rather than unreadable', async () => {
+    const file = exportedStatementXlsx({ columns: 8, rows: 2_000, textColumns: 8 });
+    const { maxWaiting, running, waitMs } = SPREADSHEET_PARSE_SLOTS;
+
+    const queued = Array.from({ length: running + maxWaiting }, () => parseSpreadsheetRows(file));
+    await expect(parseSpreadsheetRows(file)).rejects.toBeInstanceOf(SpreadsheetBusyError);
+    await expect(Promise.all(queued)).resolves.toHaveLength(running + maxWaiting);
+
+    SPREADSHEET_PARSE_SLOTS.waitMs = 1;
+    try {
+      const reading = Array.from({ length: running }, () => parseSpreadsheetRows(file));
+      await expect(parseSpreadsheetRows(file)).rejects.toMatchObject({ name: 'SpreadsheetBusyError', status: 429 });
+      await Promise.all(reading);
+    } finally {
+      SPREADSHEET_PARSE_SLOTS.waitMs = waitMs;
+    }
+  }, 60_000);
 });

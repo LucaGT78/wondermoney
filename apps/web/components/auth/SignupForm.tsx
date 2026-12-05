@@ -42,6 +42,7 @@ import { useHydrated } from "@/lib/utils/useHydrated";
 import {
   canBypassRecaptchaClientFailure,
   deriveNameFromEmail,
+  INVITE_TOKEN_HEADER,
   isRecaptchaConfigured,
   type SignupFormSchema,
   signupFormSchema,
@@ -174,11 +175,21 @@ export default function SignupForm({
     // New signups never have 2FA enabled yet, so signUp.email establishes a
     // full session immediately (unlike signIn.email, which can pause on a
     // twoFactorRedirect) — provisioning can run right away.
+    // From an invite, the token goes along too: on a server that signs up only
+    // invited people (SIGNUP_MODE=invite), the invite itself is what admits the
+    // account, not the address typed.
     const { data, error } = await authClient.signUp.email({
       email: values.email,
       password: values.password,
       name: deriveNameFromEmail(values.email),
       callbackURL: getEmailVerificationCallbackURL(locale),
+      ...(values.inviteToken
+        ? {
+            fetchOptions: {
+              headers: { [INVITE_TOKEN_HEADER]: values.inviteToken },
+            },
+          }
+        : {}),
     });
 
     if (error || !data?.user) {

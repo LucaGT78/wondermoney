@@ -101,7 +101,7 @@ An export can be loaded back into WonderMoney, on the same server or another one
 
 1. Open **Settings > Privacy > Restore from an export**, or choose **Restore from an export** on the first screen after you sign up.
 2. Choose the `wondermoney-export-YYYY-MM-DD.zip` file (up to 64 MB) and select **Check file**. For a password-protected export, enter its password when asked.
-3. WonderMoney checks the whole file before it writes anything: that it is a WonderMoney export, that no file was changed, added or removed since it was exported (against the checksums in `manifest.json`), and that every row can be read. It then shows what the export holds and anything to know before restoring.
+3. WonderMoney checks the whole file before it writes anything: that it is a WonderMoney export, that no file was changed, added or removed since it was exported (against the checksums in `manifest.json`), and that every row can be read. It then shows what the export holds and anything to know before restoring. A trade or manual price dated before 1 January 1900 cannot be restored: correct its date where you exported from, or remove it, and export again.
 4. Select **Restore now**. Everything is written at once: if anything fails, nothing is kept and the household stays empty.
 
 What to expect afterwards:

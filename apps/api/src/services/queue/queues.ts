@@ -30,7 +30,7 @@ export type QueueName =
   | 'portfolio.csv-import-confirmed'
   | 'portfolio.csv-parse-preview'
   | 'portfolio.snapshot.auto'
-  | 'portfolio.snapshot.manual'
+  | 'portfolio.snapshot.rebuild'
   | 'push-send'
   | 'rule.apply'
   | 'transaction-import'

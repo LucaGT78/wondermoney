@@ -4089,6 +4089,8 @@
       "adding": "A adicionar…",
       "added": "Chave de acesso adicionada.",
       "unsupported": "Este dispositivo não pode usar chaves de acesso aqui. Podes adicionar uma na aplicação web.",
+      "totpLabel": "Código do autenticador",
+      "totpHint": "Da tua app de autenticação, porque tens a autenticação de dois fatores ativa.",
       "delete": "Eliminar",
       "deleteNamed": "Eliminar {{name}}",
       "deleteTitle": "Eliminar esta chave de acesso?",
@@ -4098,6 +4100,9 @@
       "errors": {
         "add": "Não foi possível adicionar a chave de acesso. Tenta novamente.",
         "sessionNotFresh": "Termina sessão e volta a iniciar sessão antes de adicionares uma chave de acesso.",
+        "totpRequired": "Introduz o código do teu autenticador para adicionares uma chave de acesso.",
+        "invalidTotp": "Esse código do autenticador não é válido.",
+        "tooManyCodes": "Demasiados códigos errados. Espera alguns minutos e tenta novamente.",
         "delete": "Não foi possível eliminar a chave de acesso. Tenta novamente."
       }
     }
@@ -5355,6 +5360,7 @@
   },
   "bank-sync": {
     "errors": {
+      "account-in-other-household": "As tuas contas neste banco ficam com um agregado de que saíste, por isso não foram adicionadas aqui.",
       "account-phase-failed": "O teu banco não enviou a lista de contas.",
       "authentication": "O acesso ao teu banco tem de ser configurado novamente.",
       "balance-unavailable": "As tuas transações foram sincronizadas, mas o teu banco não enviou o saldo.",

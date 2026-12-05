@@ -264,13 +264,23 @@ export function buildRateLimitKey(req: Request, scope: RateLimitFamily['scope'])
     if (mcpIdentity) return mcpCredentialKey(mcpIdentity.credential);
     return `ip:${ipKeyGenerator(req.ip ?? 'unknown')}`;
   }
-  if (scope === 'identity') {
-    const subject = req.authUser?.user.id ?? req.user?.appuserKey;
-    if (subject !== undefined && String(subject).length > 0) {
-      return `u:${String(subject)}`;
-    }
+  return subjectRateLimitKey(scope, { ip: req.ip, userId: req.authUser?.user.id ?? req.user?.appuserKey });
+}
+
+/** Who a request is, for a limiter outside Express: the verified person, if any, and the client address. */
+export interface RateLimitSubject {
+  /** The resolved client address (`req.ip`, which better-auth reads from `x-wondermoney-client-ip`). */
+  ip: string | undefined;
+  /** The verified person: better-auth's user id, as `req.authUser` carries it. */
+  userId: number | string | undefined;
+}
+
+/** The counter key for an identity- or address-scoped family. */
+function subjectRateLimitKey(scope: RateLimitFamily['scope'], { ip, userId }: RateLimitSubject): string {
+  if (scope === 'identity' && userId !== undefined && String(userId).length > 0) {
+    return `u:${String(userId)}`;
   }
-  return `ip:${ipKeyGenerator(req.ip ?? 'unknown')}`;
+  return `ip:${ipKeyGenerator(ip ?? 'unknown')}`;
 }
 
 /** Build the middleware for one named family. */
@@ -356,32 +366,53 @@ function buildLimitHandler(family: RateLimitFamilyName) {
     // express-rate-limit augments `express.Request` with `rateLimit`, but this project ships
     // its own `Express.Request` augmentation, which shadows it. Narrow locally instead.
     const info = (req as Request & { rateLimit?: RateLimitInfo }).rateLimit;
-    const remainingMs = info?.resetTime ? info.resetTime.getTime() - Date.now() : RATE_LIMIT_FAMILIES[family].windowMs;
-    const retryAfter = Math.max(1, Math.ceil(remainingMs / 1000));
-
+    const { body, retryAfter } = rateLimitRefusal(family, info, { method: req.method, mount: req.baseUrl, path: req.path });
     res.setHeader('Retry-After', String(retryAfter));
-    logger.warn(
-      { family, limit: info?.limit, method: req.method, mount: req.baseUrl, path: req.path, retryAfter },
-      'Rate limit exceeded',
-    );
+    res.status(StatusCodes.TOO_MANY_REQUESTS).json(body);
+  };
+}
 
-    // A breadcrumb, not an event: if this request later fails for a real reason, the 429s
-    // that preceded it are visible in that error's trail without generating traffic of
-    // their own.
-    Sentry.addBreadcrumb({
-      category: 'rate-limit',
-      data: { family, limit: info?.limit, method: req.method, mount: req.baseUrl, retryAfter },
-      level: 'warning',
-      message: `Rate limit exceeded for "${family}"`,
-    });
-    recordBreach(family, info?.limit);
+/** A 429 to send: its JSON body and the `Retry-After` seconds that go with it. */
+export interface RateLimitRefusal {
+  body: { code: typeof ERROR_CODE.TOO_MANY_REQUESTS; family: RateLimitFamilyName; message: string; retryAfter: number };
+  retryAfter: number;
+}
 
-    res.status(StatusCodes.TOO_MANY_REQUESTS).json({
-      code: ERROR_CODE.TOO_MANY_REQUESTS,
-      family,
-      message: 'Too many requests. Please retry shortly.',
-      retryAfter,
-    });
+/** How a refused request is named in the log: its method, its router's mount and its path below it. */
+export interface RateLimitRequestLabel {
+  method: string;
+  mount?: string;
+  path: string;
+}
+
+/** Log, record and describe one refused request; the caller sends it (Express) or throws it (better-auth). */
+function rateLimitRefusal(
+  family: RateLimitFamilyName,
+  info: Partial<Pick<RateLimitInfo, 'limit' | 'resetTime'>> | undefined,
+  where: RateLimitRequestLabel,
+): RateLimitRefusal {
+  const remainingMs = info?.resetTime ? info.resetTime.getTime() - Date.now() : RATE_LIMIT_FAMILIES[family].windowMs;
+  const retryAfter = Math.max(1, Math.ceil(remainingMs / 1000));
+
+  logger.warn(
+    { family, limit: info?.limit, method: where.method, mount: where.mount, path: where.path, retryAfter },
+    'Rate limit exceeded',
+  );
+
+  // A breadcrumb, not an event: if this request later fails for a real reason, the 429s
+  // that preceded it are visible in that error's trail without generating traffic of
+  // their own.
+  Sentry.addBreadcrumb({
+    category: 'rate-limit',
+    data: { family, limit: info?.limit, method: where.method, mount: where.mount, retryAfter },
+    level: 'warning',
+    message: `Rate limit exceeded for "${family}"`,
+  });
+  recordBreach(family, info?.limit);
+
+  return {
+    body: { code: ERROR_CODE.TOO_MANY_REQUESTS, family, message: 'Too many requests. Please retry shortly.', retryAfter },
+    retryAfter,
   };
 }
 
@@ -399,13 +430,37 @@ export interface AuthFailureBudget {
 }
 
 /**
+ * The same kind of budget, read by a caller outside Express (a better-auth hook), which throws
+ * the refusal instead of sending it.
+ */
+export interface SubjectAuthFailureBudget {
+  /** The key has used its budget: the next failure would be refused. */
+  overBudget: boolean;
+  /** The 429 to answer while over budget. */
+  refusal: () => RateLimitRefusal;
+  /** Count one failed check: the 429 to answer when that takes the key past its budget, else null. */
+  failed: () => Promise<null | RateLimitRefusal>;
+}
+
+/** One failure budget, readable from Express (`check`) and from outside it (`checkSubject`), sharing one count. */
+export interface AuthFailureLimiter {
+  check: (req: Request) => Promise<AuthFailureBudget>;
+  /**
+   * The budget of the person and address a request outside Express names, under the same key
+   * `check` reads for an Express request from them. `where` names the request in the log.
+   */
+  checkSubject: (subject: RateLimitSubject, where: RateLimitRequestLabel) => Promise<SubjectAuthFailureBudget>;
+  reset: () => Promise<void>;
+}
+
+/**
  * A budget on failed credential checks, keyed as the family's scope says (per address, or per
  * verified person), in the same kind of store as every other family (express-rate-limit's
  * in-process `MemoryStore`, one per limiter). Unlike a limiter it counts only what the caller
  * reports as a failure, and it lets the caller read the count before looking anything up, so a
  * key over budget can be turned away before any database work.
  */
-export function createAuthFailureLimiter(family: RateLimitFamilyName): { check: (req: Request) => Promise<AuthFailureBudget>; reset: () => Promise<void> } {
+export function createAuthFailureLimiter(family: RateLimitFamilyName): AuthFailureLimiter {
   const { scope, windowMs } = RATE_LIMIT_FAMILIES[family];
   const limit = resolveFamilyLimit(family);
   const store = new MemoryStore();
@@ -427,6 +482,18 @@ export function createAuthFailureLimiter(family: RateLimitFamilyName): { check: 
         },
         overBudget: (current?.totalHits ?? 0) >= limit,
         refuse: (res) => { refuse(req, res, current?.resetTime); },
+      };
+    },
+    checkSubject: async (subject, where) => {
+      const key = subjectRateLimitKey(scope, subject);
+      const current = await store.get(key);
+      return {
+        failed: async () => {
+          const info = await store.increment(key);
+          return info.totalHits <= limit ? null : rateLimitRefusal(family, { limit, resetTime: info.resetTime }, where);
+        },
+        overBudget: (current?.totalHits ?? 0) >= limit,
+        refusal: () => rateLimitRefusal(family, { limit, resetTime: current?.resetTime }, where),
       };
     },
     reset: async () => {
@@ -582,6 +649,17 @@ export const apiTokenRateLimit = (): RequestHandler => createRateLimiter({ famil
 
 /** `/v1/portfolio-import-sessions` and `/v1/transaction-import-sessions` — polling on the read budget, mutations on their own. */
 export const importSessionRateLimit = (): RequestHandler => createMethodScopedRateLimiter('read', 'importSession');
+
+/**
+ * `POST /v1/account/:accountId/transaction/import` and `.../import/preview` read the uploaded
+ * statement, spreadsheets in a worker of their own, so they spend the `importSession` budget; the
+ * other account routes pass through to the mount's ordinary limiter. Mount after `authedTenant`.
+ */
+export const accountImportRateLimit = (): RequestHandler =>
+  // Case-insensitive, as Express routes: `/1/Transaction/IMPORT` reaches the same handler.
+  createRateLimiter({ family: 'importSession', skip: (req) => req.method.toUpperCase() !== 'POST' || !ACCOUNT_IMPORT_PATH.test(req.path) });
+
+const ACCOUNT_IMPORT_PATH = /^\/[^/]+\/transaction\/import(?:\/preview)?\/?$/i;
 
 /** Reads that reach the paid market-data provider; called per route group. */
 export const marketDataRateLimit = (): RequestHandler => createRateLimiter({ family: 'marketData' });

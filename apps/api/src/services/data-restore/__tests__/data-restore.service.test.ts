@@ -106,11 +106,15 @@ describe('data restore service', () => {
       await expect(ctx.service().get(target.appuser.appuserKey, restore.id)).resolves.toMatchObject({ status: 'restored', summary: expect.objectContaining({ counts: expect.objectContaining({ transactions: 6 }) }) });
       expect((await householdRowCounts(db.em(), target.tenant.tenantKey))['transaction']).toBe(6);
       expect(ctx.objects.size).toBe(0);
-      expect(ctx.sent.map((entry) => entry.queue)).toEqual(expect.arrayContaining(['fx.reconvert', 'portfolio.snapshot.manual', 'user.data-restore.cleanup']));
+      expect(ctx.sent.map((entry) => entry.queue)).toEqual(expect.arrayContaining(['fx.reconvert', 'portfolio.snapshot.rebuild', 'user.data-restore.cleanup']));
       // The restored exchange-rate override's pair is converted again, as after adding it in the app,
       // and each portfolio's history is rebuilt from its start, which takes in the restored prices.
       expect(ctx.sent.filter((entry) => entry.queue === 'fx.reconvert').map((entry) => (entry.data as { override?: unknown }).override)).toEqual(expect.arrayContaining([{ fromCurrency: 'USD', tenantKey: target.tenant.tenantKey, toCurrency: 'EUR' }]));
-      expect(ctx.sent.filter((entry) => entry.queue === 'portfolio.snapshot.manual').map((entry) => (entry.data as { startDate?: string }).startDate)).toEqual([undefined]);
+      expect(ctx.sent.filter((entry) => entry.queue === 'portfolio.snapshot.rebuild').map((entry) => (entry.data as { startDate?: string }).startDate)).toEqual([undefined]);
+      // Tracked in the restored household, like a rebuild asked for in the app.
+      const [rebuild] = ctx.sent.filter((entry) => entry.queue === 'portfolio.snapshot.rebuild');
+      const operation = await backgroundOperationService.findByCorrelation((rebuild?.data as { correlationId: string }).correlationId);
+      expect(operation?.tenantKey?.tenantKey).toBe(target.tenant.tenantKey);
     });
 
     it('treats a second commit as the first, and runs the restore once', async () => {

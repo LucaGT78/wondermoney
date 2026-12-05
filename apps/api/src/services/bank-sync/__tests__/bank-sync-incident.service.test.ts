@@ -360,6 +360,17 @@ describe('BankSyncIncidentService', () => {
     expect(incident.eligibleAfter).toBeUndefined();
   });
 
+  it('sends no recovery for a first sync whose every account stays with a household its owner left', async () => {
+    const h = harness();
+    const incident = await h.service.allocateIncident(identity);
+    await h.service.startAttempt({ incidentId: incident.incidentId, queueAttempt: 1, queueJobId: 'held' });
+
+    const result = await h.service.finalizeAttempt({ attempt: 1, errorCategory: 'data_validation', errorCode: 'account_in_other_household', final: true, incidentId: incident.incidentId, result: 'failed', treatmentMode: 'live' });
+
+    expect(result.scheduleIntent).toBeUndefined();
+    expect(h.deliveries).toHaveLength(0);
+  });
+
   it('never schedules eligibility for non-terminal or scheduled attempts', async () => {
     for (const [flow, producer] of [['initial-add', 'pgboss-initial'], ['scheduled-refresh', 'pgboss-scheduled']] as const) {
       const h = harness();

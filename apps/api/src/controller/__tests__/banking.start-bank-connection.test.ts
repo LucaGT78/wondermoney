@@ -14,9 +14,10 @@ vi.mock('@service/enable-banking/enable-banking-credential.service', () => ({
   enableBankingCredentialService: { resolveForNewLink },
 }));
 
+import { HouseholdRole } from '@entity/AppuserTenant';
 import { ENABLE_BANKING_CALLBACK_URL } from '@utils/constants';
 import { encodeEnableBankingInstitutionId } from '@utils/enable-banking-institution-id';
-import { BadRequestError, InternalServerError, NotFoundError } from '@utils/errors';
+import { BadRequestError, ERROR_CODE, ForbiddenError, InternalServerError, NotFoundError } from '@utils/errors';
 
 import { mockReq, mockRes } from '../../__tests__/__helpers__/mock-request';
 import { startBankConnection } from '../banking';
@@ -24,8 +25,9 @@ import { startBankConnection } from '../banking';
 const credentialEntity = { enableBankingCredentialKey: 7 };
 const decryptedCredential = { applicationId: 'app-1', privateKeyPem: 'pem' };
 
-const createReq = (bankId: string, tenant: null | { tenantKey: number } = { tenantKey: 113 }, query: Record<string, string> = {}) =>
+const createReq = (bankId: string, tenant: null | { tenantKey: number } = { tenantKey: 113 }, query: Record<string, string> = {}, householdRole: HouseholdRole | null = HouseholdRole.MEMBER) =>
   Object.assign(mockReq({ params: { bankId }, query }), {
+    householdRole: householdRole ?? undefined,
     tenant: tenant ?? undefined,
     user: { appuserKey: 1, externalUserId: '6b1d5f0e-8f4a-4c55-9d2e-3a7b9c0d1e2f' },
   });
@@ -52,6 +54,20 @@ describe('startBankConnection (Enable Banking)', () => {
 
     expect(error).toBeInstanceOf(InternalServerError);
     expect(resolveForNewLink).not.toHaveBeenCalled();
+  });
+
+  // Linking a bank adds shared accounts to the household, whatever HTTP method reaches it.
+  it.each([HouseholdRole.VIEWER, null])('refuses a %s role with 403 household_read_only before resolving a credential', async (role) => {
+    const bankId = encodeEnableBankingInstitutionId({ country: 'PT', name: 'Bank A' });
+    const res = createRes();
+
+    const error = await startBankConnection(createReq(bankId, undefined, {}, role), res).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ForbiddenError);
+    expect(error).toMatchObject({ code: ERROR_CODE.HOUSEHOLD_READ_ONLY });
+    expect(resolveForNewLink).not.toHaveBeenCalled();
+    expect(createConnection).not.toHaveBeenCalled();
+    expect(res.json).not.toHaveBeenCalled();
   });
 
   it('rejects a malformed institution id', async () => {

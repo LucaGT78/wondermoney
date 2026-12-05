@@ -10,6 +10,7 @@ import accountInitialSyncAccountService from '@service/account/account-initial-s
 import accountInitialSyncTransactionService from '@service/account/account-initial-sync-transaction.service';
 import { bankConnectionRef, getBankProvider } from '@service/bank-providers/registry';
 import {
+  BankSyncRunOutcomeError,
   classifyBankSyncError,
   runBankSyncPhases,
   safeAccountCount,
@@ -48,7 +49,9 @@ interface WorkerDeps {
   sendAfter?: PgBossSendAfterLike['sendAfter'];
 }
 
-class BankSyncOutcomeError extends Error {}
+// The run's outcome is on its incident and its failure already reported (`runBankSyncPhases`):
+// thrown only so pg-boss retries, so the job wrapper keeps it out of Sentry.
+class BankSyncOutcomeError extends BankSyncRunOutcomeError {}
 class BankSyncPersistenceError extends Error {}
 
 export const handleAccountInitialSyncJob = async (job: JobWithMetadata<AccountInitialSyncJobPayload>, deps: WorkerDeps = {}) => {
@@ -166,7 +169,8 @@ export const handleAccountInitialSyncJob = async (job: JobWithMetadata<AccountIn
     });
     if (phases.status === 'failed') {
       const errorCode = phases.rateLimited ? 'rate_limited' : phases.reportedErrorCode ?? (phases.failedAt === 'account' ? 'account_phase_failed' : 'transaction_phase_failed');
-      const final = await finalize('failed', errorCode, false, phases.account);
+      // A run every account of which stays with another household is finished, not retried.
+      const final = await finalize('failed', errorCode, phases.failureRetryable === false, phases.account);
       if (final) return false;
       throw new BankSyncOutcomeError(`account.initial-sync:${phases.failedAt}-phase-failed`);
     }

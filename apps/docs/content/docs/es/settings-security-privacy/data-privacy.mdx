@@ -101,7 +101,7 @@ Una exportación se puede volver a cargar en WonderMoney, en el mismo servidor o
 
 1. Abre **Configuración > Privacidad > Restaurar desde una exportación**, o elige **Restaurar desde una exportación** en la primera pantalla después de registrarte.
 2. Elige el archivo `wondermoney-export-AAAA-MM-DD.zip` (hasta 64 MB) y selecciona **Comprobar archivo**. En una exportación protegida con contraseña, introduce la contraseña cuando se pida.
-3. WonderMoney comprueba el archivo entero antes de escribir nada: que es una exportación de WonderMoney, que ningún archivo se modificó, añadió ni eliminó desde la exportación (con las sumas de comprobación de `manifest.json`) y que todas las filas se pueden leer. Después muestra lo que contiene la exportación y lo que conviene saber antes de restaurar.
+3. WonderMoney comprueba el archivo entero antes de escribir nada: que es una exportación de WonderMoney, que ningún archivo se modificó, añadió ni eliminó desde la exportación (con las sumas de comprobación de `manifest.json`) y que todas las filas se pueden leer. Después muestra lo que contiene la exportación y lo que conviene saber antes de restaurar. Una operación o un precio manual con fecha anterior al 1 de enero de 1900 no se puede restaurar: corrige la fecha donde hiciste la exportación, o elimínalo, y exporta de nuevo.
 4. Selecciona **Restaurar ahora**. Todo se escribe de una vez: si algo falla, no se guarda nada y el hogar sigue vacío.
 
 Qué esperar después:

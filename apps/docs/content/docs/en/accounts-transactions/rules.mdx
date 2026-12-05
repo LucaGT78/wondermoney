@@ -66,7 +66,7 @@ To run every active rule over the transactions you already have (for example aft
 
 - Anything you set by hand: a category you chose, a merchant or description you edited, and notes you wrote. The rule still counts as a match, but leaves those fields alone.
 - The transaction type. Only transfer matching marks a transaction as a transfer.
-- Transactions on accounts the rule's member can't edit. A rule acts for the member who last changed its conditions or actions, and only on transactions that member can see and edit: never on private accounts hidden from them or that they can only view.
+- Transactions on accounts the rule's member can't edit. A rule acts for the member who last changed its conditions, its actions or whether it matches all conditions or any, or who switched it back on. It acts only on transactions that member can see and edit: never on private accounts hidden from them or that they can only view. Renaming a rule, switching it off or changing **Stop after this rule** leaves its member as it was. A rule can only name accounts you can edit, so you can't make one of those changes to a rule that names an account you can't edit.
 
 ## Order
 
@@ -112,7 +112,7 @@ The file has no internal ids. A rule names what it refers to: accounts, merchant
 **The dry run.** Before anything is written, the import shows the rules it will create, the rules it will skip because a rule with that name already exists, and the references it could not find. Then:
 
 - A missing custom category can be created, if you tick the box.
-- A rule naming an account this household does not have is imported switched off, without that account condition.
+- A rule naming an account this household does not have, or one you can't edit, is imported switched off, without that account condition.
 - A rule naming a missing system category or tag is skipped.
 
 A file that is not a WonderMoney rules export, is over 1 MB, or holds more than 1,000 rules is refused with a message saying why.

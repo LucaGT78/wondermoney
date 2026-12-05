@@ -287,6 +287,23 @@ test("resolves suggested categories against the user's real WonderMoney categori
   assert.equal(resolveSuggestedCategoryKey("EDUCATION", SAMPLE_CATEGORIES), null);
 });
 
+test("resolves suggested categories to subcategories only, never a household's own group", () => {
+  const ownGroup: Category = {
+    bgColor: "#eee",
+    categoryKey: 3,
+    childCategory: [],
+    isSystemCategory: false,
+    name: "Insurance",
+    textColor: "#111",
+  };
+
+  assert.equal(
+    resolveSuggestedCategoryKey("INSURANCE", [ownGroup, ...SAMPLE_CATEGORIES]),
+    22,
+  );
+  assert.equal(resolveSuggestedCategoryKey("INSURANCE", [ownGroup]), null);
+});
+
 test("calculates monthly equivalents for monthly and annual recurrencies", () => {
   assert.equal(calculatorHandoffMonthlyEquivalent(600, "MONTHLY"), 600);
   assert.equal(calculatorHandoffMonthlyEquivalent(1200, "ANNUALLY"), 100);

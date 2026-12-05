@@ -102,11 +102,12 @@ export function buildBudgetSpendingQuery(db: Kysely<SqlDatabase>, input: BudgetS
         WHEN 'BI_ANNUALLY' THEN 2 WHEN 'ANNUALLY' THEN 1 ELSE 1 END / 12, 0))`
     : sql<number>`SUM(COALESCE(child_category_amounts.category_budgeted_amount, 0))`;
 
+  // A parent row adds up its subcategories' rows of this budget only (`child_category_amounts`,
+  // bound to the budget's rows and the household): any other join here would repeat those rows.
   const parentCategoryAmounts = db
     .selectFrom('category as parent_category')
     .leftJoin('category as child_category', 'parent_category.category_key', 'child_category.parent_category_category_key')
     .leftJoin('child_category_amounts', 'child_category.category_key', 'child_category_amounts.child_category_key')
-    .leftJoin('budget_template_category as bc', 'parent_category.category_key', 'bc.category_key')
     .select([
       'parent_category.category_key as parent_category_key',
       'parent_category.name as parent_category_name',

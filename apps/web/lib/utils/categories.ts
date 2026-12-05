@@ -47,6 +47,13 @@ export const getSelectableCategories = (categories: Category[]): Category[] =>
   categories.flatMap(getSelectableCategoriesForGroup);
 
 /**
+ * The categories a budget can hold: subcategories only. A group's budget
+ * figures are the sum of its subcategories', so the API refuses a group.
+ */
+export const getBudgetableCategories = (categories: Category[]): Category[] =>
+  categories.flatMap((category) => category.childCategory ?? []);
+
+/**
  * Whether rows in `category` count as spending in reports, budgets and the
  * home cash flow: its own "Counts as spending" flag and its parent's must both
  * be on. A missing flag (an older payload) reads as on.

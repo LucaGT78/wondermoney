@@ -1,12 +1,11 @@
 import * as Sentry from '@sentry/node';
-import { csv } from '@wondermoney/shared';
 
 import { DI } from '@app/database/di';
 import type { Appuser } from '@entity/Appuser';
 import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { PortfolioImportRow, PortfolioImportRowStatus } from '@entity/PortfolioImportRow';
 import { PortfolioImportSessionStatus } from '@entity/PortfolioImportSession';
-import { getLimitedCsvObjectBuffer } from '@service/account/csv-upload-boundary.service';
+import { getLimitedCsvObjectBuffer, isRefusedUpload, isSpreadsheetUpload, parseSpreadsheetRows, SpreadsheetBusyError } from '@service/account/csv-upload-boundary.service';
 import { getLimitedCsvObjectText, parseCsvRows } from '@service/account/csv-upload-boundary.service';
 import { BadRequestError, ConflictError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -17,7 +16,7 @@ import { type PortfolioColumnMapping, portfolioColumnMappingFields, type Portfol
 import { buildPortfolioColumnMappingPromptInput, generatePortfolioImportInternalTransactionId, inferEmbeddedCurrency, normalizePortfolioColumnMappingSuggestion, parseMappedNumber } from './portfolio-csv-column-mapping.utils';
 import { applyPortfolioCsvLayout, normalizeCsvHeader, parseRawCsvRowsForLayout } from './portfolio-csv-layout.utils';
 import type { PortfolioImportAssetResolutionResult } from './portfolio-import-asset-resolution.service';
-import portfolioImportParserSpecService, { buildPortfolioImportParserSpecPayload, hashPortfolioImportParserSpecPayload, parsePortfolioImportParserSpecPayload, resolveSpecColumnMapping } from './portfolio-import-parser-spec.service';
+import portfolioImportParserSpecService, { buildPortfolioImportParserSpecPayload, hashPortfolioImportParserSpecPayload, parsePortfolioImportParserSpecPayload, portfolioImportSpecSuggestionValues, resolveSpecColumnMapping } from './portfolio-import-parser-spec.service';
 import { buildPositionsHeuristicSuggestion, isPositionsSession, OPENING_POSITION_NOTE, validateConfirmedPositionsColumnMapping } from './portfolio-import-positions';
 import { canConfirm, recomputeImportSessionStatus } from './portfolio-import-session-state';
 import portfolioImportSessionService from './portfolio-import-session.service';
@@ -70,13 +69,21 @@ class PortfolioCsvColumnMappingService {
     if (session.status !== PortfolioImportSessionStatus.NEEDS_COLUMN_MAPPING) throw new ConflictError('Import session does not need column mapping');
 
     const positions = isPositionsSession(session);
-    const confirmed = positions
-      ? validateConfirmedPositionsColumnMapping({ asOfDate: input.asOfDate, columnMapping: input.columnMapping, fixedValues: input.fixedValues, transformations: input.transformations })
-      : validateConfirmedPortfolioColumnMapping({ columnMapping: input.columnMapping, derivedValues: input.derivedValues, fixedValues: input.fixedValues, transformations: input.transformations });
+    let confirmed: ReturnType<typeof validateConfirmedPortfolioColumnMapping>;
+    try {
+      confirmed = positions
+        ? validateConfirmedPositionsColumnMapping({ asOfDate: input.asOfDate, columnMapping: input.columnMapping, fixedValues: input.fixedValues, transformations: input.transformations })
+        : validateConfirmedPortfolioColumnMapping({ columnMapping: input.columnMapping, derivedValues: input.derivedValues, fixedValues: input.fixedValues, transformations: input.transformations });
+    } catch (error) {
+      // A mapping that leaves out a required field is the client's to fix, so it answers 400.
+      if (error instanceof BadRequestError) throw error;
+      throw new BadRequestError(error instanceof Error ? error.message : 'Invalid column mapping');
+    }
     let parsed: { rawRows?: string[][]; rows: Record<string, string>[] };
     try {
       parsed = await parseColumnMappingRows({ bucket: session.s3Bucket, key: session.s3Key, layout: input.layout }, deps);
-    } catch {
+    } catch (error) {
+      if (error instanceof SpreadsheetBusyError) throw error;
       throw new BadRequestError('Invalid CSV layout');
     }
     const { rawRows, rows } = parsed;
@@ -247,8 +254,13 @@ class PortfolioCsvColumnMappingService {
         return undefined;
       }
 
-      const suggestion = portfolioColumnMappingSuggestionSchema.parse({ columnMapping: resolvedColumns, confidence: 1, derivedValues: payload.derivedValues, detectedBroker: null, fixedValues: payload.fixedValues, layout: payload.layout, transformations: payload.transformations, warnings: [] });
-      validateConfirmedPortfolioColumnMapping({ columnMapping: suggestion.columnMapping, derivedValues: suggestion.derivedValues, fixedValues: suggestion.fixedValues, transformations: suggestion.transformations });
+      // The spec is checked whole against this file; a failure here counts against it.
+      validateConfirmedPortfolioColumnMapping({ columnMapping: resolvedColumns, derivedValues: payload.derivedValues, fixedValues: payload.fixedValues, transformations: payload.transformations });
+      const suggestion = portfolioColumnMappingSuggestionSchema.parse({ columnMapping: resolvedColumns, confidence: 1, detectedBroker: null, ...portfolioImportSpecSuggestionValues(input.activeSpec, payload, resolvedColumns), warnings: [] });
+      // A shared spec suggests columns only, which may leave out a field its households set
+      // another way (a direction rule, say). Such a suggestion is not offered: the local guess and
+      // the model get their turn, and the spec is not at fault.
+      if (!isCompletePortfolioColumnMapping(suggestion)) return undefined;
       return { parserSpecKey: input.activeSpec.portfolioImportParserSpecKey, suggestion };
     } catch {
       await portfolioImportParserSpecService.recordSpecFailure(input.activeSpec);
@@ -582,6 +594,15 @@ async function defaultResolveImportSessionAssets(input: { importSessionId: numbe
   return service.resolveImportSessionAssets(input);
 }
 
+function isCompletePortfolioColumnMapping(suggestion: PortfolioColumnMappingSuggestion) {
+  try {
+    validateConfirmedPortfolioColumnMapping({ columnMapping: suggestion.columnMapping, derivedValues: suggestion.derivedValues, fixedValues: suggestion.fixedValues, transformations: suggestion.transformations });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function isPlainDefaultLayout(layout: PortfolioCsvLayout) {
   return layout.headerRowIndex === 0 && layout.dataStartRowIndex === 1 && layout.footerRowCount === undefined && layout.footerMatchers === undefined;
 }
@@ -599,7 +620,7 @@ async function parseColumnMappingRows(input: { bucket: string; key: string; layo
     return { rawRows, rows: applyPortfolioCsvLayout(rawRows, input.layout) };
   } catch (textError) {
     if (deps.parseCsvRows || deps.getObjectText && !deps.getObjectBuffer) throw textError;
-    const rawRows = await parseSpreadsheetObjectRows(input, deps);
+    const rawRows = await parseSpreadsheetObjectRows(input, deps, textError);
     return { rawRows, rows: useDefaultParseRows ? csvRowsToRecords(rawRows) : applyPortfolioCsvLayout(rawRows, input.layout) };
   }
 }
@@ -613,16 +634,27 @@ async function parseColumnMappingSuggestionRows(input: { bucket: string; key: st
     return { rawRows, rows };
   } catch (textError) {
     if (deps.parseCsvRows || deps.getObjectText && !deps.getObjectBuffer) throw textError;
-    const rawRows = await parseSpreadsheetObjectRows(input, deps);
+    const rawRows = await parseSpreadsheetObjectRows(input, deps, textError);
     let rows: Record<string, string>[];
     try { rows = csvRowsToRecords(rawRows); } catch { rows = []; }
     return { rawRows, rows };
   }
 }
 
-async function parseSpreadsheetObjectRows(input: { bucket: string; key: string }, deps: { getObjectBuffer?: (bucket: string, key: string) => Promise<Buffer>; getObjectSize?: (bucket: string, key: string) => Promise<number | undefined> }): Promise<string[][]> {
+/**
+ * The upload read as a spreadsheet, once it did not read as CSV text (`textError`). A file that is
+ * not a spreadsheet keeps the text's error; one past the limits, or in a format the import does not
+ * read, is a bad request.
+ */
+async function parseSpreadsheetObjectRows(input: { bucket: string; key: string }, deps: { getObjectBuffer?: (bucket: string, key: string) => Promise<Buffer>; getObjectSize?: (bucket: string, key: string) => Promise<number | undefined> }, textError: unknown): Promise<string[][]> {
   const buffer = await getLimitedCsvObjectBuffer({ bucket: input.bucket, key: input.key }, { getObjectBuffer: deps.getObjectBuffer, getObjectSize: deps.getObjectSize });
-  return normalizeSpreadsheetRows(await csv.parseExcel(buffer) as unknown[][]);
+  if (!isSpreadsheetUpload(buffer)) throw isRefusedUpload(textError) ? new BadRequestError(textError.message) : textError;
+  try {
+    return normalizeSpreadsheetRows(await parseSpreadsheetRows(buffer));
+  } catch (error) {
+    if (isRefusedUpload(error)) throw new BadRequestError(error.message);
+    throw error;
+  }
 }
 
 function resolveConfirmColumnMappingResult(session: { portfolioImportSessionKey: number; status: PortfolioImportSessionStatus; summaryJson?: Record<string, unknown> }, fallback: { blockingRows: number; canConfirm: boolean; duplicateRows: number; invalidRows: number; readyRows: number; skippedRows: number; totalRows: number }) {

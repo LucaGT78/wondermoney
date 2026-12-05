@@ -16,13 +16,20 @@ import { Transaction } from './Transaction';
  * only the metadata. Reads are always through a short-lived presigned URL, never a public object
  * URL, so the store can stay private.
  *
- * Scoped to the household. Deleting one soft-deletes the row and removes the object; the file is
- * never reachable from another household, whatever key a client sends back.
+ * Scoped to the household. A row is created only for a key the API issued for that transaction
+ * (`TransactionAttachmentUpload`) or generated itself (the OCR receipt copy), and one stored object
+ * belongs to at most one live row. Deleting one soft-deletes the row and removes the object unless
+ * another live row still names it; the file is never reachable from another household, whatever
+ * key a client sends back.
  */
 @Entity({ tableName: 'transaction_attachment' })
 @Filter({ args: false, cond: tenantScopedCond, default: true, name: TENANT_FILTER })
 @Index({ name: 'transaction_attachment_storage_key_index', properties: ['storageKey'] })
 @Index({ properties: ['transactionKey'] })
+@Index({
+  expression: 'CREATE UNIQUE INDEX transaction_attachment_storage_key_live_unique ON transaction_attachment (storage_key) WHERE deleted_at IS NULL',
+  name: 'transaction_attachment_storage_key_live_unique',
+})
 export class TransactionAttachment extends Base {
   @Property({ length: 255 })
   fileName!: string;

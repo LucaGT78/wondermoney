@@ -3,7 +3,7 @@ import express from 'express';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { addAccount, addPartner, addShare, addTransaction, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
+import { addAccount, addCategory, addPartner, addShare, addTransaction, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { DI } from '@app/database/di';
 import { ApiToken } from '@entity/ApiToken';
@@ -319,6 +319,110 @@ describe('POST /v1/mcp', () => {
       const response = await proposeReviewed(token, [transaction.transactionKey]);
 
       expect(response.body.error ?? response.body.result?.isError).toBeTruthy();
+      expect(await db.em().count(AssistantProposal, {}, { filters: false })).toBe(0);
+    });
+
+    const callTool = (token: string, name: string, args: Record<string, unknown>) => post(token, {
+      id: 12,
+      jsonrpc: '2.0',
+      method: 'tools/call',
+      params: { arguments: args, name },
+    });
+
+    /** A categorised transaction whose description, note and category name carry a marker. */
+    async function seedMarkedTransaction(household: Awaited<ReturnType<typeof seedHousehold>>) {
+      const em = db.em();
+      const category = await addCategory(em, household, 'Marker category');
+      const target = await addCategory(em, household, 'Marker target');
+      const transaction = await addTransaction(em, household, { amount: -12, category, date: new Date('2026-11-02T12:00:00Z'), status: 'BOOKED' });
+      await em.nativeUpdate(Transaction, { transactionKey: transaction.transactionKey }, { description: 'Marker payee', notes: 'Marker note' });
+      return { target, transaction };
+    }
+
+    const proposeEach = async (token: string, transactionId: number, categoryId: number) => [
+      await callTool(token, 'propose_categorize_transactions', { categoryId, transactionIds: [transactionId] }),
+      await callTool(token, 'propose_mark_transactions_reviewed', { transactionIds: [transactionId] }),
+      await callTool(token, 'propose_update_transaction_note', { note: '', transactionId }),
+    ];
+
+    it('answers a token without mcp:read with the proposal id, status, a generic summary and the expiry, never the transaction', async () => {
+      const { household, token } = await seedToken(['mcp:propose']);
+      const { target, transaction } = await seedMarkedTransaction(household);
+
+      const responses = await proposeEach(token, transaction.transactionKey, target.categoryKey);
+
+      const fields = [];
+      for (const response of responses) {
+        expect(response.body.result.isError).toBeUndefined();
+        const serialised = JSON.stringify(response.body.result);
+        for (const marker of ['Marker', '2026-11-02', 'before']) expect(serialised).not.toContain(marker);
+        const data = JSON.parse(response.body.result.content[0].text) as { proposal: Record<string, unknown>; status: string };
+        expect(response.body.result.structuredContent).toEqual(data);
+        expect(Object.keys(data).sort()).toEqual(['proposal', 'status']);
+        expect(data.status).toBe('proposed');
+        expect(Object.keys(data.proposal).sort()).toEqual(['changeCount', 'expiresAt', 'field', 'id', 'status', 'summary']);
+        expect(data.proposal).toMatchObject({ changeCount: 1, expiresAt: expect.any(String), id: expect.any(Number), status: 'pending', summary: expect.any(String) });
+        fields.push(data.proposal['field']);
+      }
+      expect(fields).toEqual(['category', 'reviewed', 'note']);
+      expect(await db.em().count(AssistantProposal, { status: AssistantProposalStatus.PENDING }, { filters: false })).toBe(3);
+    });
+
+    it('keeps the before/after preview for a token that also carries mcp:read', async () => {
+      const { household, token } = await seedToken(['mcp:read', 'mcp:propose']);
+      const { target, transaction } = await seedMarkedTransaction(household);
+
+      const responses = await proposeEach(token, transaction.transactionKey, target.categoryKey);
+
+      const changes = responses.map((response) => (JSON.parse(response.body.result.content[0].text) as { proposal: { changes: unknown[] } }).proposal.changes[0]);
+      const common = { description: 'Marker payee', transactionDate: '2026-11-02T12:00:00.000Z', transactionId: transaction.transactionKey };
+      expect(changes).toEqual([
+        { ...common, after: 'Marker target', before: 'Marker category', field: 'category' },
+        { ...common, after: true, before: false, field: 'reviewed' },
+        { ...common, after: null, before: 'Marker note', field: 'note' },
+      ]);
+    });
+
+    it('refuses an unknown, another household\'s, a hidden private and a read-only transaction with one identical answer', async () => {
+      const em = db.em();
+      const { household, partner, token } = await seedToken(['mcp:propose']);
+      const mine = await addTransaction(em, household, { amount: -5, date: new Date('2026-11-01T12:00:00Z'), status: 'BOOKED' });
+      const category = await addCategory(em, household, 'Usable');
+      const hiddenPrivate = await addAccount(em, household, { isPrivate: true, name: 'Partner private', owner: partner });
+      const readOnly = await addAccount(em, household, { isPrivate: true, name: 'Shared to read', owner: partner });
+      await addShare(em, household, readOnly, household.appuser, 'read');
+      const other = await seedHousehold(em);
+      const date = new Date('2026-11-02T12:00:00Z');
+      const foreignRow = await addTransaction(em, other, { amount: -40, date, status: 'BOOKED' });
+      const hiddenRow = await addTransaction(em, household, { account: hiddenPrivate, amount: -50, appuser: partner, date, status: 'BOOKED' });
+      const readOnlyRow = await addTransaction(em, household, { account: readOnly, amount: -60, appuser: partner, date, status: 'BOOKED' });
+      const unknownId = Math.max(foreignRow.transactionKey, hiddenRow.transactionKey, readOnlyRow.transactionKey) + 1000;
+
+      const answers = [];
+      for (const id of [unknownId, foreignRow.transactionKey, hiddenRow.transactionKey, readOnlyRow.transactionKey]) {
+        const alone = await proposeEach(token, id, category.categoryKey);
+        // One bad id among good ones refuses the whole proposal, the same way.
+        const mixed = await callTool(token, 'propose_mark_transactions_reviewed', { transactionIds: [mine.transactionKey, id] });
+        answers.push(JSON.stringify([...alone, mixed].map((response): unknown => response.body.result)));
+      }
+
+      expect(new Set(answers).size).toBe(1);
+      expect(JSON.parse(answers[0] ?? '[]')).toEqual(Array.from({ length: 4 }, (): unknown => expect.objectContaining({ structuredContent: { reason: 'transaction_unavailable', status: 'refused' } })));
+      expect(await db.em().count(AssistantProposal, {}, { filters: false })).toBe(0);
+    });
+
+    it('refuses an unusable category the same way whether or not the transaction is one the token may change', async () => {
+      const em = db.em();
+      const { household, token } = await seedToken(['mcp:propose']);
+      const mine = await addTransaction(em, household, { amount: -5, date: new Date('2026-11-01T12:00:00Z'), status: 'BOOKED' });
+      const other = await seedHousehold(em);
+      const foreignCategory = await addCategory(em, other, 'Not ours');
+
+      const categorize = (id: number) => callTool(token, 'propose_categorize_transactions', { categoryId: foreignCategory.categoryKey, transactionIds: [id] });
+      const withMine = await categorize(mine.transactionKey);
+      const withUnknown = await categorize(mine.transactionKey + 1000);
+
+      expect(withMine.body.result).toEqual(withUnknown.body.result);
       expect(await db.em().count(AssistantProposal, {}, { filters: false })).toBe(0);
     });
 

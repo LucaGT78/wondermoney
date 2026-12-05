@@ -9,14 +9,16 @@ import {
 import { zParse } from '@app/validators/parser';
 import { EnableBankingConnection } from '@entity/EnableBankingConnection';
 import { authedUser } from '@middleware/authed-context';
+import { HOUSEHOLD_READ_ONLY_MESSAGE } from '@middleware/household';
 import { bankConnectionFailureReason } from '@service/analytics/bank-connection-events';
 import { recordServiceEvent, requestPlatform } from '@service/analytics/service-events.service';
 import { BankProviderError } from '@service/bank-providers/errors';
 import { toHttpError } from '@service/bank-providers/http-errors';
 import { ENABLE_BANKING_PROVIDER_ID, requireBankProvider } from '@service/bank-providers/registry';
 import { BankSyncStatusService } from '@service/bank-sync/bank-sync-status.service';
+import { householdCan } from '@service/household/household-permissions';
 import { ENABLE_BANKING_CALLBACK_URL } from '@utils/constants';
-import { InternalServerError, NotFoundError } from '@utils/errors';
+import { ERROR_CODE, ForbiddenError, InternalServerError, NotFoundError } from '@utils/errors';
 
 import { DI } from '../app';
 
@@ -57,6 +59,11 @@ export async function startBankConnection(req: Request, res: Response) {
   // operating in, so the controller must never reach the repository without one.
   if (!req.tenant || !Number.isInteger(req.tenant.tenantKey) || req.tenant.tenantKey <= 0) {
     throw new InternalServerError('Authenticated tenant is required to start a bank connection');
+  }
+  // A link adds accounts every member sees: a write on shared data, refused to a viewer here and
+  // not only by the route's method (`blockViewerWrite`).
+  if (!householdCan(req.householdRole, 'writeSharedData')) {
+    throw new ForbiddenError(HOUSEHOLD_READ_ONLY_MESSAGE, ERROR_CODE.HOUSEHOLD_READ_ONLY);
   }
 
   let redirectUrl: string;

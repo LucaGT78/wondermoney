@@ -6,7 +6,10 @@ import { anyOf, sqlQuery, toDate } from '@app/database/sql';
 import { isMarketDataProviderId, type MarketDataProviderId } from '@config/market-data-providers';
 import { FinancialAsset } from '@entity/FinancialAsset';
 import { FinancialAssetPrice } from '@entity/FinancialAssetPrice';
-import { marketData } from '@service/market-data/registry';
+import { isMarketDataNotFound } from '@service/market-data/errors';
+import type { MarketQuote } from '@service/market-data/providers/types';
+import { marketData, type MarketDataAnswer } from '@service/market-data/registry';
+import logger from '@utils/logger';
 
 export interface EffectivePrice {
   date: Date;
@@ -161,12 +164,22 @@ class AssetPriceService {
    * Fetch the asset's latest price from the market-data registry and save it, with the provider
    * that supplied it as its `source`.
    * Returns null (rather than persisting a NULL price, which violates the not-null constraint)
-   * when no provider has a usable price/timestamp for the symbol.
+   * when no provider has a usable price/timestamp for the symbol, or none knows the symbol at all
+   * (delisted, renamed, mistyped): the asset keeps its last stored price, and a warning names it.
+   * Any other provider failure is thrown, so an outage stays visible.
    * @param financialAsset - Financial asset entity
    * @returns Saved asset price entity, or null when the provider returned no usable price
    */
   async fetchAndSaveAssetPrice(financialAsset: FinancialAsset): Promise<FinancialAssetPrice | null> {
-    const { provider, value: quote } = await marketData().quote(financialAsset.symbol);
+    let answer: MarketDataAnswer<MarketQuote>;
+    try {
+      answer = await marketData().quote(financialAsset.symbol);
+    } catch (error) {
+      if (!isMarketDataNotFound(error)) throw error;
+      logger.warn({ financialAssetKey: financialAsset.financialAssetKey, symbol: financialAsset.symbol }, 'No market-data provider knows this symbol; its last stored price stands');
+      return null;
+    }
+    const { provider, value: quote } = answer;
     // A provider can omit or null `close`/`timestamp`/`volume` for thinly-traded or delisted
     // symbols (EODHD's own types claim they are always numbers) — widen to `unknown` so these
     // defensive checks are real guards rather than lint-flagged dead conditions.

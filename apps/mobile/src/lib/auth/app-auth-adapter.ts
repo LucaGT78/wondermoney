@@ -1,3 +1,5 @@
+import { TOTP_CODE_HEADER } from '@/lib/api/client'
+
 import {
   TOTP_FACTOR_ID,
   type AppAuthAdapter,
@@ -91,6 +93,7 @@ export type BetterAuthClientPort = Readonly<{
   $fetch?: (path: string, options: {
     method: 'GET' | 'POST'
     body?: Record<string, unknown>
+    headers?: Record<string, string>
     query?: Record<string, string>
     throw: false
   }) => Promise<AuthResult<unknown>>
@@ -106,6 +109,8 @@ const INVALID_SESSION_STATUSES = new Set([401, 403])
 
 /** better-auth codes whose only honest classification is "user's fault, retry input". */
 const INVALID_CREDENTIALS_CODES = new Set(['INVALID_EMAIL_OR_PASSWORD', 'INVALID_EMAIL', 'USER_NOT_FOUND'])
+/** Carries the household invite a sign-up started from; with `SIGNUP_MODE=invite` the API admits a password sign-up only with it. */
+const INVITE_TOKEN_HEADER = 'x-invite-token'
 const EMAIL_TAKEN_CODES = new Set(['USER_ALREADY_EXISTS', 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL'])
 const WEAK_PASSWORD_CODES = new Set(['PASSWORD_TOO_SHORT', 'PASSWORD_TOO_LONG'])
 const INVALID_CODE_CODES = new Set(['INVALID_CODE', 'INVALID_BACKUP_CODE', 'OTP_HAS_EXPIRED'])
@@ -129,6 +134,18 @@ const errorCode = (error: unknown): string | null => {
   const body = asErrorLike(error).error
   if (typeof body === 'object' && body !== null) {
     const nested = (body as { code?: unknown }).code
+    if (typeof nested === 'string') return nested
+  }
+  return null
+}
+
+/** On a 429, the API limiter that refused the request (`family` in its body). */
+const errorFamily = (error: unknown): string | null => {
+  const like = asErrorLike(error) as ErrorLike & { family?: unknown }
+  if (typeof like.family === 'string') return like.family
+  const body = like.error
+  if (typeof body === 'object' && body !== null) {
+    const nested = (body as { family?: unknown }).family
     if (typeof nested === 'string') return nested
   }
   return null
@@ -203,6 +220,19 @@ const asText = (value: unknown): string | null => {
   if (typeof value === 'string' && value) return value
   if (value instanceof Date) return value.toISOString()
   return null
+}
+
+/** Why the server refused to add a passkey, as the Security screen tells it. */
+const passkeyAddRefusal = (error: unknown): PasskeyAddOutcome => {
+  const code = errorCode(error)
+  if (code === 'SESSION_NOT_FRESH') return { status: 'session-not-fresh' }
+  if (code === 'totp_required') return { status: 'totp-required' }
+  if (code === 'invalid_totp') return { status: 'invalid-totp' }
+  if (errorStatus(error) === 429) {
+    // Only the wrong-code budgets (`sensitiveTotpFailure*`) are about the code.
+    return errorFamily(error)?.startsWith('sensitiveTotpFailure') ? { status: 'too-many-codes' } : { status: 'rate-limited' }
+  }
+  return { status: 'unavailable' }
 }
 
 const toPasskeySummary = (row: unknown): PasskeySummary | null => {
@@ -460,14 +490,16 @@ export function createAppAuthAdapter(
       }
     },
 
-    addPasskey: async (): Promise<PasskeyAddOutcome> => {
+    addPasskey: async (input): Promise<PasskeyAddOutcome> => {
       const request = client.$fetch
       if (!request || !passkeys.isSupported()) return { status: 'unavailable' }
+      // A two-factor account's code goes on the options request: the API checks it there and
+      // lets this session finish the registration without it.
+      const totpCode = input?.totpCode?.trim()
+      const stepUp = totpCode ? { headers: { [TOTP_CODE_HEADER]: totpCode } } : {}
       try {
-        const options = await request('/passkey/generate-register-options', { method: 'GET', throw: false })
-        if (options.error) {
-          return errorCode(options.error) === 'SESSION_NOT_FRESH' ? { status: 'session-not-fresh' } : { status: 'unavailable' }
-        }
+        const options = await request('/passkey/generate-register-options', { method: 'GET', ...stepUp, throw: false })
+        if (options.error) return passkeyAddRefusal(options.error)
         if (typeof options.data !== 'object' || options.data === null) return { status: 'unavailable' }
         let credential: WebAuthnJson | null
         try {
@@ -482,9 +514,7 @@ export function createAppAuthAdapter(
           body: { response: credentialBody(credential) },
           throw: false,
         })
-        if (verified.error) {
-          return errorCode(verified.error) === 'SESSION_NOT_FRESH' ? { status: 'session-not-fresh' } : { status: 'unavailable' }
-        }
+        if (verified.error) return passkeyAddRefusal(verified.error)
         return verified.data ? { status: 'added' } : { status: 'unavailable' }
       } catch {
         return { status: 'unavailable' }
@@ -511,16 +541,20 @@ export function createAppAuthAdapter(
       }
     },
 
-    signUp: async (email, password, locale): Promise<SignUpOutcome> => {
+    signUp: async (email, password, locale, inviteToken): Promise<SignUpOutcome> => {
       try {
         // better-auth requires a name; like the web form, the address's local part stands in.
         // The app sends no callback page, so the API reads the sign-up's language from
         // Accept-Language: its verification email goes out before the account exists.
+        const headers: Record<string, string> = {
+          ...(locale ? { 'Accept-Language': locale } : {}),
+          ...(inviteToken ? { [INVITE_TOKEN_HEADER]: inviteToken } : {}),
+        }
         const { data, error } = await client.signUp.email({
           email,
           password,
           name: email.split('@')[0] || email,
-          ...(locale ? { fetchOptions: { headers: { 'Accept-Language': locale } } } : {}),
+          ...(Object.keys(headers).length > 0 ? { fetchOptions: { headers } } : {}),
         })
         if (error) {
           const code = errorCode(error)

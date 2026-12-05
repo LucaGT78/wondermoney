@@ -41,7 +41,7 @@ export interface BankConnection {
    * account). Absent from other providers' rows and from an older API.
    */
   accounts?: BankConnectionAccount[];
-  /** The bank id `GET /v1/banking/bank/:bankId/start` takes; null for GoCardless and SimpleFIN. */
+  /** The bank id `POST /v1/banking/bank/:bankId/start` takes; null for GoCardless and SimpleFIN. */
   bankId?: string | null;
   /**
    * The id the connection's own routes take. Enable Banking and SimpleFIN are separate id

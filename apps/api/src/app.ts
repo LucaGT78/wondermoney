@@ -20,6 +20,7 @@ import { enableBankingCallback } from '@controller/enable-banking-callback';
 import { validateInviteController } from '@controller/household';
 import { getMcpAuthorizationServerMetadataAtIssuer } from '@controller/mcp';
 import { adminAuth, optionalAuth } from '@middleware/auth';
+import { rejectNonCanonicalAuthPath } from '@middleware/auth-path';
 import { requireCalendarFeedToken } from '@middleware/calendar-feed';
 import { configureClientIp } from '@middleware/client-ip';
 import { csrfOriginProtection } from '@middleware/csrf-origin';
@@ -27,6 +28,7 @@ import { blockDemoAuthAccountChanges } from '@middleware/demo-auth-guard';
 import { errorHandler } from '@middleware/error-handler';
 import { requireInstanceAdmin } from '@middleware/instance-admin';
 import {
+  accountImportRateLimit,
   adminApiRateLimit,
   assistantRateLimit,
   authExchangeRateLimit,
@@ -162,6 +164,11 @@ export default class Application {
       this.host.use(globalBackstopRateLimit());
       this.host.use(compression());
 
+      // Every check below decides on the path as sent, and better-auth routes on the path a URL
+      // parser makes of it (dot segments resolved, `\` read as `/`), so a request whose two paths
+      // differ is refused before any of them; see the middleware.
+      this.host.use('/api/auth', rejectNonCanonicalAuthPath);
+
       // Rate-limit the sensitive better-auth subpaths ahead of the handler mount
       // below: sign-in (incl. /email), password reset (forget/reset-password) and
       // two-factor. Prefix matching covers the nested paths (e.g. /sign-in/email,
@@ -215,7 +222,7 @@ export default class Application {
       // The invite token is a guessable secret, so this keeps a strict per-IP budget.
       this.host.get('/v1/household/invites/validate', inviteLookupRateLimit(), validateInviteController);
 
-      this.host.use('/v1/account', ...authedTenant(), accountRoutes);
+      this.host.use('/v1/account', ...authedTenant(), accountImportRateLimit(), accountRoutes);
       // Read from the web app's admin page as well as by scripts, so it takes an instance admin
       // session or the admin API key, and answers 404 to everyone else. Ahead of `/v1/admin`,
       // whose API-key-only gate would otherwise answer first.

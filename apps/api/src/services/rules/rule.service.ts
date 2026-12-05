@@ -9,7 +9,7 @@ import { Tag } from '@entity/Tag';
 import { Tenant } from '@entity/Tenant';
 import { TransactionMerchant } from '@entity/TransactionMerchant';
 import { TransactionType } from '@entity/TransactionType';
-import { visibleAccountWhere } from '@service/account/account-access';
+import { writableAccountWhere } from '@service/account/account-access';
 import { findAssignableCategory } from '@service/transaction/household-category';
 import { getRef } from '@utils/em-helpers';
 import { BadRequestError, ConflictError, ERROR_CODE, NotFoundError } from '@utils/errors';
@@ -21,10 +21,10 @@ import { RULE_DEFINITION_VERSION, type RuleAction, type RuleCondition, type Rule
  * Managing a household's rules: create, change, delete and reorder.
  *
  * Every read and write is scoped by the explicit tenant passed in (and, in a request, by the
- * tenant filter too). Whatever a rule names (accounts, categories, merchants, tags) must be
- * something its owner can see in the household; a reference that is not is refused with a 400
- * naming the condition or action, whether it is unknown, deleted, another household's or the
- * other member's private account. Running rules lives elsewhere (`rule-application.service.ts`).
+ * tenant filter too). Whatever a rule names (categories, merchants, tags) must be something its
+ * owner can see in the household, and an account one they can change; a reference that is not is
+ * refused with a 400 naming the condition or action, whether it is unknown, deleted, another
+ * household's, or a private account the owner cannot see or can only view. Running rules lives elsewhere (`rule-application.service.ts`).
  */
 
 /** Bounds the rules evaluated per transaction. */
@@ -65,6 +65,8 @@ const toRuleDto = (rule: Rule): RuleDto => ({
   updatedAt: rule.updatedAt,
 });
 
+const toMatchMode = (match: RuleMatch): RuleMatchMode => (match === 'any' ? RuleMatchMode.ANY : RuleMatchMode.ALL);
+
 /** The household's live rules in run order. */
 export async function listRules(em: EntityManager, tenantKey: number): Promise<RuleDto[]> {
   return (await findLiveRules(em, tenantKey)).map(toRuleDto);
@@ -84,7 +86,7 @@ export async function createRule(em: EntityManager, actor: Actor, input: CreateR
     rule.actions = input.actions;
     rule.active = input.active;
     rule.conditions = input.conditions;
-    rule.match = input.match === 'any' ? RuleMatchMode.ANY : RuleMatchMode.ALL;
+    rule.match = toMatchMode(input.match);
     rule.name = input.name;
     rule.ownerAppuserKey = getRef(em, Appuser, actor.appuserKey);
     rule.position = Math.max(-1, ...existing.map((other) => other.position)) + 1;
@@ -103,12 +105,21 @@ export async function createRule(em: EntityManager, actor: Actor, input: CreateR
 }
 
 /**
- * Change a rule. Changing its conditions or actions makes the actor its owner, and the whole
- * resulting rule must then name only what the actor can see.
+ * Change a rule. A change that can widen what the rule matches makes the actor its owner, and the
+ * whole resulting rule must then name only what the actor may use: new conditions or actions, a
+ * different match mode, or switching the rule back on. Otherwise a member could point the other's
+ * rule at that member's private account while it still acts as them. Renaming the rule, switching
+ * it off, changing its stop setting, or sending the values it already has keeps its owner: the stop
+ * setting only changes how the owner's own rules combine, as reordering and deleting do.
  */
 export async function updateRule(em: EntityManager, actor: Actor, ruleKey: number, input: UpdateRuleInput): Promise<RuleDto> {
   const rule = await findLiveRule(em, actor.tenantKey, ruleKey);
-  if (input.conditions !== undefined || input.actions !== undefined) {
+  const match = input.match === undefined ? undefined : toMatchMode(input.match);
+  const widens = input.conditions !== undefined
+    || input.actions !== undefined
+    || (match !== undefined && match !== rule.match)
+    || (input.active === true && !rule.active);
+  if (widens) {
     const conditions = input.conditions ?? rule.conditions;
     const actions = input.actions ?? rule.actions;
     await assertReferencesVisible(em, actor, conditions, actions);
@@ -118,7 +129,7 @@ export async function updateRule(em: EntityManager, actor: Actor, ruleKey: numbe
     rule.version = RULE_DEFINITION_VERSION;
   }
   if (input.active !== undefined) rule.active = input.active;
-  if (input.match !== undefined) rule.match = input.match === 'any' ? RuleMatchMode.ANY : RuleMatchMode.ALL;
+  if (match !== undefined) rule.match = match;
   if (input.name !== undefined) rule.name = input.name;
   if (input.stopProcessing !== undefined) rule.stopProcessing = input.stopProcessing;
   await em.flush();
@@ -160,8 +171,10 @@ async function findLiveRule(em: EntityManager, tenantKey: number, ruleKey: numbe
 }
 
 /**
- * Refuse a rule naming anything the actor cannot see in their household. The message names the
- * offending condition or action, like a validation error.
+ * Refuse a rule naming anything the actor cannot see in their household, or an account they
+ * cannot change: a rule acts only on accounts its owner can change, so an account they can only
+ * view would leave the rule silently doing nothing there. The message names the offending
+ * condition or action, like a validation error.
  */
 export async function assertReferencesVisible(em: EntityManager, actor: Actor, conditions: RuleCondition[], actions: RuleAction[]): Promise<void> {
   const refuse = (path: string, what: string) => {
@@ -172,7 +185,7 @@ export async function assertReferencesVisible(em: EntityManager, actor: Actor, c
     const path = `body.conditions[${index}].values`;
     switch (condition.field) {
       case 'account':
-        if (!(await accountsVisible(em, actor, condition.values))) refuse(path, 'Account');
+        if (!(await accountsWritable(em, actor, condition.values))) refuse(path, 'Account');
         break;
       case 'category':
         for (const value of condition.values) {
@@ -218,10 +231,10 @@ export async function assertReferencesVisible(em: EntityManager, actor: Actor, c
   }
 }
 
-/** Accounts of the household that are shared or the actor's own: the `Account` filter's rule, stated explicitly. */
-async function accountsVisible(em: EntityManager, actor: Actor, accountKeys: number[]): Promise<boolean> {
+/** Accounts of the household the actor can change: shared ones, their own, and private ones shared with them for writing. */
+async function accountsWritable(em: EntityManager, actor: Actor, accountKeys: number[]): Promise<boolean> {
   const found = await em.count(Account, {
-    ...visibleAccountWhere(actor.appuserKey),
+    ...writableAccountWhere(actor.appuserKey),
     accountKey: { $in: accountKeys },
     deletedAt: null,
     tenantKey: getRef(em, Tenant, actor.tenantKey),
