@@ -77,6 +77,20 @@ describe('portfolio snapshot date bounds', () => {
     expect(await storedSnapshotDays()).toEqual(['1900-01-01', '1900-01-02']);
   });
 
+  it('drops days stored before 1900 when the whole history is rebuilt, and keeps them on a partial one', async () => {
+    await storedBuy('1850-06-01', 2);
+    await addAssetPrice(setup.em, setup.asset, '1850-06-01', 10);
+    const em = db.em();
+    em.create(PortfolioSnapshot, { currencyKey: setup.portfolio.currencyKey, portfolioKey: setup.portfolio, snapshotDate: day('1850-06-01'), totalValue: 20 }, { partial: true });
+    await em.flush();
+
+    await portfolioSnapshotService.backfillSnapshotsForPortfolio(setup.portfolio.portfolioKey, day('1900-01-02'), day('1900-01-02'), db.em());
+    expect(await storedSnapshotDays()).toEqual(['1850-06-01', '1900-01-02']);
+
+    await portfolioSnapshotService.backfillSnapshotsForPortfolio(setup.portfolio.portfolioKey, undefined, day('1900-01-02'), db.em());
+    expect(await storedSnapshotDays()).toEqual(['1900-01-01', '1900-01-02']);
+  });
+
   it('writes a history longer than one write batch once, every day, and rewrites it whole', async () => {
     await storedBuy('2020-01-01', 1);
     await addAssetPrice(setup.em, setup.asset, '2020-01-01', 10);

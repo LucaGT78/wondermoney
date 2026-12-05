@@ -59,6 +59,11 @@ class PortfolioSnapshotService {
     // EntityManager loaded before another change committed.
     await em.transactional(async (tx) => {
       await this.takeSnapshotTurn(tx, portfolioId);
+      // A full rebuild replaces the whole history, so it also drops days before the first one a
+      // history can have, written before rebuilds started there.
+      if (fromDate === undefined) {
+        await tx.nativeDelete(PortfolioSnapshot, { portfolioKey: { portfolioKey: portfolioId }, snapshotDate: { $lt: MIN_PORTFOLIO_DATE } });
+      }
       const plan = await this.computeSnapshotsForPortfolio(portfolioId, fromDate, toDate, tx);
       if (!plan) return;
       const { endDate, snapshots, startDate } = plan;
