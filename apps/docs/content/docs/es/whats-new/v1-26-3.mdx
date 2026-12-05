@@ -1,0 +1,20 @@
+---
+title: WonderMoney 1.26.3
+description: Una cuenta cerrada en el banco ya no rompe la sincronización de su conexión, una posición cuyo símbolo ya no se reconoce conserva su último precio y lo indica, y una sincronización bancaria lenta ya no se queda atascada.
+---
+
+[Notas de la versión en GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.3)
+
+## Actualizar
+
+Nada que hacer: dos migraciones añaden cada una una columna opcional, no cambian ninguna fila y no hace falta copia de seguridad. No hay ajustes nuevos.
+
+## Correcciones
+
+- **Cuentas cerradas en el banco.** Cuando una cuenta se ha cerrado en el banco, las demás cuentas de la misma conexión siguen sincronizándose, y la conexión indica "Una de tus cuentas ya no está disponible en tu banco". Antes, cada sincronización de esa conexión fallaba y se reintentaba. Cuando todas las cuentas de una conexión han desaparecido, se comprueba el consentimiento y sigue llegando la alerta habitual de sincronización fallida.
+- **Símbolos que ya no se reconocen.** Una posición cuyo símbolo el proveedor de datos de mercado ya no conoce (por ejemplo, tras una exclusión de bolsa) conserva su último precio guardado, y una pequeña indicación junto al precio lo señala, en la web y en la app. El servidor vuelve a consultar ese símbolo una vez a la semana, o en cuanto hay una operación, una edición o una importación de CSV.
+- **Sincronizaciones bancarias lentas.** Una sincronización que supera su tiempo límite ya no deja atascada la sincronización de la conexión, y un fallo final sigue enviando el correo de recuperación.
+
+## Agradecimientos
+
+- @nip10
