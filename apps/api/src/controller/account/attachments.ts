@@ -13,12 +13,12 @@ import { zParse } from '@validators/parser';
 /** `POST /v1/account/transaction/:transactionId/attachments/upload-url` */
 export async function createTransactionAttachmentUploadUrl(req: Request, res: Response, next: NextFunction) {
   try {
-    const { tenantKey } = authedContext(req);
+    const { appuserKey, tenantKey } = authedContext(req);
     const {
       body: { contentType, fileName, sizeBytes },
       params: { transactionId },
     } = await zParse(createAttachmentUploadUrlRequestSchema, req);
-    const upload = await createAttachmentUploadUrl({ contentType, fileName, sizeBytes, tenantKey, transactionKey: transactionId });
+    const upload = await createAttachmentUploadUrl({ appuserKey, contentType, fileName, sizeBytes, tenantKey, transactionKey: transactionId });
     return res.json(upload);
   } catch (error) {
     next(error);

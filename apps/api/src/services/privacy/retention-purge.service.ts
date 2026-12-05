@@ -29,6 +29,7 @@ import { storageKeyFromUrl } from './row-erasure';
  * | `analyticsEvents` | our copy of a service event | it was delivered to PostHog |
  * | `receiptScans` | a receipt image sent for reading, with its file | it was read |
  * | `portfolioImports` | an imported portfolio file, its rows and its file | the import last changed |
+ * | `attachmentUploads` | an attachment upload never confirmed, with its file | its deadline to be confirmed passed |
  *
  * A few records outlive the period only while deleting them would undo what they are for (a
  * dedupe whose message could otherwise go again, a key a live bank connection signs with, a file
@@ -106,6 +107,7 @@ export async function runRetentionPurge(input: RetentionPurgeInput): Promise<Ret
     ['analyticsEvents', () => purgeDeliveredAnalyticsEvents(em, now, limits)],
     ['receiptScans', () => purgeReceiptScans(em, now, storage, limits)],
     ['portfolioImports', () => purgePortfolioImports(em, now, storage, limits)],
+    ['attachmentUploads', () => purgeExpiredAttachmentUploads(em, now, storage, limits)],
   ];
   const result: RetentionPurgeResult = { failed: [], steps: {} };
   for (const [name, step] of steps) {
@@ -374,6 +376,46 @@ export async function purgePortfolioImports(em: EntityManager, now: Date, storag
       const gone = sessions.filter((session) => !failedFiles.has(`${session.bucket}\u0000${session.s3_key}`)).map((session) => session.key);
       const deleted = gone.length === 0 ? 0 : affected(await connection.execute(`delete from portfolio_import_session where portfolio_import_session_key in (${placeholders(gone)})`, gone, 'run', context));
       return { deleted, fileErrors: sessions.length - gone.length, files, scanned: sessions.length };
+    });
+    result.deleted += outcome.deleted;
+    result.fileErrors += outcome.fileErrors;
+    result.files += outcome.files;
+    if (outcome.scanned < limits.batchSize || outcome.deleted === 0) return result;
+  }
+  return { ...result, more: true };
+}
+
+/**
+ * Attachment uploads the API issued and nobody confirmed (`transaction_attachment_upload`), with
+ * the file a client may have put in the store, once their deadline to be confirmed has passed
+ * (`services/transaction/transaction-attachment.service.ts`). A confirmed upload has no row left;
+ * should an attachment name the key all the same, the file stays with it and only the row goes.
+ */
+export async function purgeExpiredAttachmentUploads(em: EntityManager, now: Date, storage: RetentionStorage, limits: Limits = defaultLimits()): Promise<FileBackedDelete> {
+  const result: FileBackedDelete = { deleted: 0, fileErrors: 0, files: 0, more: false };
+  for (let batch = 0; batch < limits.maxBatches; batch += 1) {
+    const outcome = await em.fork().transactional(async (tx) => {
+      const connection = tx.getConnection();
+      const context = tx.getTransactionContext();
+      const rows = await connection.execute<{ key: number; storage_key: string }[]>(
+        `select transaction_attachment_upload_key as key, storage_key from transaction_attachment_upload
+          where expires_at <= ? order by transaction_attachment_upload_key limit ? for update skip locked`,
+        [now, limits.batchSize],
+        'all',
+        context,
+      );
+      const keep = new Set<number>();
+      let files = 0;
+      for (const row of rows) {
+        const attached = await connection.execute<unknown[]>('select 1 from transaction_attachment where storage_key = ? and deleted_at is null limit 1', [row.storage_key], 'all', context);
+        if (attached.length > 0) continue;
+        const removed = await removeFile(storage, null, row.storage_key);
+        if (removed === 'failed') keep.add(row.key);
+        if (removed === 'removed') files += 1;
+      }
+      const gone = rows.map((row) => row.key).filter((key) => !keep.has(key));
+      const deleted = gone.length === 0 ? 0 : affected(await connection.execute(`delete from transaction_attachment_upload where transaction_attachment_upload_key in (${placeholders(gone)})`, gone, 'run', context));
+      return { deleted, fileErrors: keep.size, files, scanned: rows.length };
     });
     result.deleted += outcome.deleted;
     result.fileErrors += outcome.fileErrors;
