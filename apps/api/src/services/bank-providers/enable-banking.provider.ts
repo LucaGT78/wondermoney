@@ -20,9 +20,9 @@ import { createEnableBankingSyncAdapter } from '@service/enable-banking/enable-b
 import { householdCan } from '@service/household/household-permissions';
 import { getRef } from '@utils/em-helpers';
 import { buildEnableBankingInstitutionRecordId, decodeEnableBankingInstitutionId, encodeEnableBankingInstitutionId } from '@utils/enable-banking-institution-id';
-import { BadRequestError, ConflictError, ERROR_CODE, ForbiddenError, InternalServerError, NotFoundError } from '@utils/errors';
+import { BadRequestError, ConflictError, ERROR_CODE, ForbiddenError, GatewayTimeoutError, InternalServerError, NotFoundError } from '@utils/errors';
 
-import { BankProviderError, ConsentExpiredError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
+import { BankProviderError, ConsentExpiredError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
 import type {
   BankAccountsResult,
   BankCompleteConnectionInput,
@@ -327,6 +327,9 @@ const SESSION_ENDED_CODES = new Set(['CLOSED_SESSION', 'EXPIRED_SESSION', 'REVOK
 /** The bank's own rate limit, relayed by Enable Banking under whatever HTTP status. */
 const RATE_LIMIT_CODES = new Set(['ASPSP_RATE_LIMIT_EXCEEDED']);
 
+/** Enable Banking's own call to the bank timed out ("Timeout interacting with ASPSP"). */
+const TIMEOUT_CODES = new Set(['ASPSP_TIMEOUT']);
+
 /**
  * Map Enable Banking/Axios failures onto the interface's typed errors. `status` is kept so the
  * pre-existing `provider-failure.ts` classifiers keep working unchanged.
@@ -349,6 +352,11 @@ function mapToProviderError(error: unknown): BankProviderError {
   const code = enableBankingErrorOf(error)?.code;
   if (status === 429 || (code && RATE_LIMIT_CODES.has(code))) return new RateLimitedError('Enable Banking rate limit reached', retryAfterOf(error));
   if (status === 401 || (code && SESSION_ENDED_CODES.has(code))) return new ConsentExpiredError('Enable Banking credential or consent is no longer valid');
+  // A slow bank, not Enable Banking being down: either Enable Banking's own call to the bank timed
+  // out (it answered `ASPSP_TIMEOUT` or 408), or our request did while Enable Banking waited on the
+  // bank (the client's `GatewayTimeoutError`; an HTTP 5xx from Enable Banking is a `BadGatewayError`).
+  if ((code && TIMEOUT_CODES.has(code)) || enableBankingErrorOf(error)?.status === 408) return new ProviderTimeoutError('Enable Banking timed out waiting for the bank');
+  if (error instanceof GatewayTimeoutError) return new ProviderTimeoutError('Enable Banking request timed out waiting for the bank');
   if (status === 400) return new RequestRejectedError('Enable Banking rejected the request');
   if (status === 404) return new UserActionRequiredError('Enable Banking rejected the request; the user must reconnect');
   if (status === 502 || status === 503 || status === 504) return new UnavailableError('Enable Banking is temporarily unavailable');

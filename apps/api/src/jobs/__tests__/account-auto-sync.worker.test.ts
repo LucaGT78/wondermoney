@@ -18,9 +18,14 @@ vi.mock('@service/bank-providers/registry', () => ({
 }));
 const em = vi.hoisted(() => ({ findOne: vi.fn() }));
 vi.mock('@app/database/di', () => ({ DI: { em } }));
+const sentry = vi.hoisted(() => ({ captureException: vi.fn() }));
+vi.mock('@sentry/node', () => ({ captureException: sentry.captureException }));
 
+import { ACCOUNT_AUTO_SYNC_REQUISITION_QUEUE } from '@app/jobs/account-auto-sync.queue';
 import { handleAccountAutoSyncRequisitionJob, handleAccountAutoSyncScheduleJob } from '@app/jobs/account-auto-sync.worker';
-import { UserActionRequiredError } from '@service/bank-providers/errors';
+import { instrumentedBatch } from '@app/jobs/job-instrumentation';
+import { ProviderTimeoutError, UserActionRequiredError } from '@service/bank-providers/errors';
+import { type AccountFailureReporter, isBankSyncRunOutcome } from '@service/bank-sync-run/bank-sync-run';
 
 import { pgBossJob } from '../../__tests__/__helpers__/pgboss-job';
 
@@ -55,7 +60,7 @@ describe('scheduled bank sync producer contract worker', () => {
     expect(h.order).toEqual(['start', 'attempt', 'provider', 'finalize']);
     expect(h.connectionSyncState.markAttempt).toHaveBeenCalledWith(12);
     expect(h.bankSyncIncidentService.finalizeAttempt).toHaveBeenCalledWith(expect.objectContaining({ final: true, result: 'full_success', treatmentEligible: false }));
-    expect(h.transactionService.syncTransactionsForRequisition).toHaveBeenCalledWith(expect.any(Object), { enqueue, provider });
+    expect(h.transactionService.syncTransactionsForRequisition).toHaveBeenCalledWith(expect.any(Object), expect.objectContaining({ enqueue, provider }));
   });
 
   it('finalizes partial nonterminal before throwing and never enables recovery treatment', async () => {
@@ -135,8 +140,8 @@ describe('scheduled bank sync producer contract worker', () => {
       const enqueue = { send: vi.fn(), sendAfter: vi.fn() };
       await expect(handleAccountAutoSyncRequisitionJob(pgBossJob(bankPayload(), { id: 'eb-job-1', retryCount: 0, retryLimit: 3 }) as Parameters<typeof handleAccountAutoSyncRequisitionJob>[0], { ...h, enqueue } as unknown as Parameters<typeof handleAccountAutoSyncRequisitionJob>[1])).resolves.toBe(true);
       expect(provider.preflight).toHaveBeenCalledWith(expect.objectContaining({ bankConnectionKey: 20 }));
-      expect(h.accountService.syncAccountsForRequisition).toHaveBeenCalledWith(expect.objectContaining({ connection: expect.objectContaining({ bankConnectionKey: 20 }) }), { provider });
-      expect(h.transactionService.syncTransactionsForRequisition).toHaveBeenCalledWith(expect.objectContaining({ connection: expect.objectContaining({ bankConnectionKey: 20 }) }), { enqueue, provider });
+      expect(h.accountService.syncAccountsForRequisition).toHaveBeenCalledWith(expect.objectContaining({ connection: expect.objectContaining({ bankConnectionKey: 20 }) }), expect.objectContaining({ provider }));
+      expect(h.transactionService.syncTransactionsForRequisition).toHaveBeenCalledWith(expect.objectContaining({ connection: expect.objectContaining({ bankConnectionKey: 20 }) }), expect.objectContaining({ enqueue, provider }));
       expect(h.bankSyncIncidentService.finalizeAttempt).toHaveBeenCalledWith(expect.objectContaining({ final: true, result: 'full_success' }));
     });
 
@@ -204,6 +209,42 @@ describe('scheduled bank sync producer contract worker', () => {
       h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ status: 'failed' });
       await expect(run(h, 'eb-ordinary-failure')).rejects.toThrow('failed');
       expect(h.connectionSyncState.checkConsent).not.toHaveBeenCalled();
+    });
+
+    // A bank too slow for every account: each scheduled run failed with one Sentry event per account
+    // plus one for the retry the worker asked pg-boss for, and read "Enable Banking is temporarily
+    // unavailable" in the sync history.
+    describe('a run the bank was too slow for', () => {
+      function timedOutOnEveryAccount() {
+        const h = harness();
+        h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ balanceUnavailableAccountIds: ['acc-1', 'acc-2'], failedAccountIds: [], status: 'partial' } as { status: string });
+        h.transactionService.syncTransactionsForRequisition.mockImplementationOnce((_input: unknown, deps: { reportAccountFailure: AccountFailureReporter }) => {
+          for (const accountId of ['acc-1', 'acc-2']) deps.reportAccountFailure(new ProviderTimeoutError('Enable Banking request timed out waiting for the bank'), { tags: { accountId, requisitionId: 'session-20', stage: 'transaction-phase' } });
+          return Promise.resolve({ failedAccountIds: ['acc-1', 'acc-2'], reportedErrorCode: 'timeout', status: 'failed' });
+        });
+        return h;
+      }
+      // As `jobs/worker.ts` registers the queue.
+      const work = (h: ReturnType<typeof harness>, id: string) => instrumentedBatch(
+        ACCOUNT_AUTO_SYNC_REQUISITION_QUEUE,
+        (job: Parameters<typeof handleAccountAutoSyncRequisitionJob>[0]) => handleAccountAutoSyncRequisitionJob(job, h as unknown as Parameters<typeof handleAccountAutoSyncRequisitionJob>[1]),
+        { expectedRetry: isBankSyncRunOutcome },
+      )([pgBossJob(bankPayload(), { id, retryCount: 0, retryLimit: 1 }) as Parameters<typeof handleAccountAutoSyncRequisitionJob>[0]]);
+
+      it('records it as the bank timing out, and still retries it', async () => {
+        const h = timedOutOnEveryAccount();
+        await expect(work(h, 'eb-slow-1')).rejects.toThrow('failed');
+        expect(h.bankSyncIncidentService.finalizeAttempt).toHaveBeenCalledWith(expect.objectContaining({ errorCategory: 'timeout', errorCode: 'timeout', final: false, result: 'failed' }));
+      });
+
+      it('sends Sentry one event, the timeout, rather than one per account and one for the retry', async () => {
+        const h = timedOutOnEveryAccount();
+        await expect(work(h, 'eb-slow-2')).rejects.toThrow('failed');
+        expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.any(ProviderTimeoutError), expect.objectContaining({
+          extra: expect.objectContaining({ accountsFailedThisWay: 2 }),
+          tags: expect.objectContaining({ accountId: 'acc-1', correlationId: 'account.auto-sync.requisition:run-1:20', stage: 'transaction-phase' }),
+        }));
+      });
     });
 
     it('records what the aggregator reported instead of a generic code for a partial or failed run', async () => {

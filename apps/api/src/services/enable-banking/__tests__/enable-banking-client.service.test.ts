@@ -2,6 +2,7 @@ import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  create: vi.fn(),
   get: vi.fn(),
   post: vi.fn(),
   signEnableBankingJwt: vi.fn(),
@@ -13,7 +14,7 @@ vi.mock('axios', async (importOriginal) => {
     ...actual,
     default: {
       ...actual.default,
-      create: vi.fn(() => ({
+      create: mocks.create.mockImplementation(() => ({
         get: mocks.get,
         post: mocks.post,
       })),
@@ -116,6 +117,45 @@ describe('createEnableBankingClient', () => {
     expect(mocks.get).toHaveBeenCalledWith('/accounts/account-1/transactions', {
       headers: { Authorization: 'Bearer signed.jwt.token' },
       params: { continuation_key: 'ck-1', date_from: '2027-01-01', date_to: '2027-01-31' },
+      timeout: 90_000,
+    });
+  });
+
+  // A slow bank answered balances and transactions in over 15 s, and every scheduled sync of its
+  // accounts failed on our own timeout. Calls Enable Banking answers itself stay short.
+  it('waits 90 s for the calls Enable Banking relays to the bank, and 15 s for the rest', async () => {
+    const { createEnableBankingClient } = await importClient();
+    mocks.get.mockResolvedValue({ data: {} });
+
+    const client = createEnableBankingClient({ applicationId: 'app-123', privateKeyPem: 'test-pem' });
+    await client.getAccountBalances('account-1');
+    await client.getAccountTransactions('account-1', {});
+    await client.getSession('session-1');
+
+    expect(mocks.create).toHaveBeenCalledWith(expect.objectContaining({ timeout: 15_000 }));
+    const timeoutOf = (path: string) => (mocks.get.mock.calls.find(([url]) => url === path)?.[1] as { timeout?: number }).timeout;
+    expect(timeoutOf('/accounts/account-1/balances')).toBe(90_000);
+    expect(timeoutOf('/accounts/account-1/transactions')).toBe(90_000);
+    expect(timeoutOf('/sessions/session-1')).toBeUndefined();
+  });
+
+  describe('a timeout', () => {
+    const noResponse = (code: string) => new AxiosError('timeout of 90000ms exceeded', code);
+    const withBody = (status: number, data: unknown) => new AxiosError('Request failed', String(status), undefined, undefined, {
+      config: { headers: new AxiosHeaders() }, data, headers: new AxiosHeaders(), status, statusText: 'error',
+    } as AxiosResponse);
+
+    it.each([
+      ['our request timed out (axios ECONNABORTED)', noResponse('ECONNABORTED')],
+      ['our socket timed out (ETIMEDOUT)', noResponse('ETIMEDOUT')],
+      ['Enable Banking answered 408', withBody(408, { error: 'ASPSP_TIMEOUT', message: 'Timeout interacting with ASPSP' })],
+      ['Enable Banking answered ASPSP_TIMEOUT under another status', withBody(500, { error: 'ASPSP_TIMEOUT', message: 'Timeout interacting with ASPSP' })],
+    ])('is a gateway timeout, not an outage, when %s', async (_case, error) => {
+      const { createEnableBankingClient } = await importClient();
+      mocks.get.mockRejectedValueOnce(error);
+      const client = createEnableBankingClient({ applicationId: 'app-123', privateKeyPem: 'test-pem' });
+
+      await expect(client.getAccountTransactions('account-1', {})).rejects.toMatchObject({ name: 'GatewayTimeoutError', status: 504 });
     });
   });
 

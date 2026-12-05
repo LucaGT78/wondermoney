@@ -12,8 +12,8 @@ import { FxStatus } from '@entity/Transaction';
 import { recordAccountCreated } from '@service/analytics/service-events.service';
 import type { BankReportedErrorCode } from '@service/bank-providers/errors';
 import type { BankConnectionRef, BankProvider, BankProviderBalance } from '@service/bank-providers/types';
-import type { BankSyncRunErrorCode } from '@service/bank-sync-run/bank-sync-run';
-import { isProviderRejection, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf, skippableBalanceFailureCodeOf } from '@service/bank-sync-run/provider-failure';
+import { type AccountFailureReporter, type BankSyncRunErrorCode, captureAccountFailure } from '@service/bank-sync-run/bank-sync-run';
+import { isProviderRejection, isProviderTimeout, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf, skippableBalanceFailureCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { convertWithStatus, type FxConversion, rateScope } from '@service/currency/exchange-rate';
 import backgroundOperationService from '@service/operations/background-operation.service';
@@ -108,6 +108,10 @@ interface Deps {
    * from the registry (`bank-providers/registry.ts`).
    */
   provider?: BankProvider;
+  /** Where an account the phase failed on goes; a run reports them once (`runBankSyncPhases`). */
+  reportAccountFailure?: AccountFailureReporter;
+  /** Epoch ms after which no further account is started (`runBankSyncPhases`). */
+  deadlineAt?: number;
 }
 
 /**
@@ -144,6 +148,7 @@ class AccountInitialSyncAccountService {
     const em: NonNullable<Deps['em']> = deps.em ?? DI.em;
     const log = deps.logger ?? logger;
     const bg = deps.backgroundOperationService ?? backgroundOperationService;
+    const reportAccountFailure = deps.reportAccountFailure ?? captureAccountFailure;
 
     const target = this.resolveSyncTarget(input, deps);
     const { appuserRef, client, connection, provider, requisitionId, requisitionKey } = target;
@@ -200,8 +205,18 @@ class AccountInitialSyncAccountService {
     let rateLimited: ProviderRateLimit | undefined;
     let rejectedCount = 0;
     let reportedErrorCode = providerAccounts.reportedErrorCode;
+    // Accounts that failed because the bank took too long: a timeout, or the run's deadline reached
+    // before they were started. The phase says `timeout` only when they are all that failed.
+    const timedOutAccountIds = new Set<string>();
     for (const [index, providerAccount] of providerAccounts.accounts.entries()) {
       const accountId = providerAccount.externalId;
+      if (deps.deadlineAt !== undefined && Date.now() >= deps.deadlineAt) {
+        const rest = accountIds.slice(index);
+        failedAccountIds.push(...rest);
+        for (const id of rest) timedOutAccountIds.add(id);
+        log.warn({ accountsLeft: rest.length, requisitionId }, 'Account initial sync stopped: the run reached its deadline');
+        break;
+      }
       // The balance fields as they were before this account's update, put back if it fails (below).
       const balanceBefore: { account: Account; fields: Pick<Account, BalanceField> }[] = [];
       try {
@@ -349,6 +364,7 @@ class AccountInitialSyncAccountService {
         for (const { account: touched, fields } of balanceBefore) Object.assign(touched, fields);
         failedAccountIds.push(accountId);
         if (isProviderRejection(error)) rejectedCount += 1;
+        if (isProviderTimeout(error)) timedOutAccountIds.add(accountId);
         reportedErrorCode ??= providerReportedCodeOf(error);
         rateLimited = providerRateLimitOf(error);
         if (rateLimited) {
@@ -361,7 +377,7 @@ class AccountInitialSyncAccountService {
         log.warn({ accountId, error: sanitizeError(error), requisitionId }, 'Account initial sync account fetch failed');
         const providerResponse = sanitizeProviderResponse(error);
         const providerError = providerErrorInfoOf(error);
-        Sentry.captureException(error, {
+        reportAccountFailure(error, {
           ...(providerResponse || providerError ? { extra: { ...(providerError ? { providerError } : {}), ...(providerResponse ? { providerResponse } : {}) } } : {}),
           tags: { accountId, requisitionId, stage: 'account-phase' },
         });
@@ -392,7 +408,11 @@ class AccountInitialSyncAccountService {
       status: accountIds.length === 0 || accountsFetched === 0 ? 'failed' : failedAccountIds.length === 0 && balanceUnavailableAccountIds.length === 0 && !reportedErrorCode ? 'completed' : 'partial',
       ...(accountsFetched === 0 && accountsToSync > 0 && rejectedCount === accountsToSync ? { everyAccountRejected: true } : {}),
       ...(rateLimited ? { rateLimited } : {}),
-      ...(everyAccountHeldElsewhere ? { reportedErrorCode: 'account_in_other_household' as const } : reportedErrorCode ? { reportedErrorCode } : {}),
+      ...(everyAccountHeldElsewhere
+        ? { reportedErrorCode: 'account_in_other_household' as const }
+        : reportedErrorCode
+          ? { reportedErrorCode }
+          : failedAccountIds.length > 0 && failedAccountIds.every((id) => timedOutAccountIds.has(id)) ? { reportedErrorCode: 'timeout' as const } : {}),
     };
 
     if (input.correlationId && input.queueJobId) {

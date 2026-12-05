@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const sentry = vi.hoisted(() => ({ captureException: vi.fn() }));
+vi.mock('@sentry/node', () => ({ captureException: sentry.captureException }));
+
 import { connectionRef, providerFromClient } from '@service/bank-providers/__tests__/helpers';
+import { ProviderTimeoutError, UserActionRequiredError } from '@service/bank-providers/errors';
 import {
+  BANK_SYNC_RUN_BUDGET_MS,
   classifyBankSyncError,
   runBankSyncPhases,
   safeAccountCount,
@@ -112,7 +117,7 @@ describe('runBankSyncPhases', () => {
     expect(result.status).toBe('full_success');
     expect(result.account).toEqual({ accountsTotal: 3, institutionIds: ['inst-1'], status: 'full_success' });
     expect(result.failedAt).toBeUndefined();
-    expect(h.transactionService.syncTransactionsForRequisition).toHaveBeenCalledWith(expect.any(Object), { enqueue, provider });
+    expect(h.transactionService.syncTransactionsForRequisition).toHaveBeenCalledWith(expect.any(Object), expect.objectContaining({ enqueue, provider }));
   });
 
   it('returns failed at the account phase without running transaction', async () => {
@@ -267,6 +272,92 @@ describe('runBankSyncPhases', () => {
       transactionService: h.transactionService,
     });
     expect(result).toMatchObject({ everyAccountRejected: true, failedAt: 'account', status: 'failed' });
+  });
+
+  describe('reporting the accounts a run failed on', () => {
+    type Reporter = (error: unknown, context: { extra?: Record<string, unknown>; tags: Record<string, string | undefined> }) => void;
+    interface Deps { deadlineAt: number; reportAccountFailure: Reporter }
+    const run = (h: ReturnType<typeof harness>) => runBankSyncPhases({ accountService: h.accountService, connection, correlationId, fetchWindowDays: 5, provider, queueJobId, transactionService: h.transactionService });
+    const tags = (accountId: string, stage: string) => ({ tags: { accountId, requisitionId: 'sess-1', stage } });
+    const slow = () => new ProviderTimeoutError('Enable Banking request timed out waiting for the bank');
+
+    it('sends one event per kind of provider failure, with how many accounts it hit', async () => {
+      const h = harness();
+      const firstTimeout = slow();
+      h.accountService.syncAccountsForRequisition.mockImplementationOnce((_input: unknown, deps: Deps) => {
+        deps.reportAccountFailure(firstTimeout, { extra: { providerError: { code: 'X' } }, ...tags('acc-1', 'account-phase') });
+        return Promise.resolve({ failedAccountIds: ['acc-1'], status: 'partial' });
+      });
+      h.transactionService.syncTransactionsForRequisition.mockImplementationOnce((_input: unknown, deps: Deps) => {
+        deps.reportAccountFailure(slow(), tags('acc-1', 'transaction-phase'));
+        deps.reportAccountFailure(slow(), tags('acc-2', 'transaction-phase'));
+        deps.reportAccountFailure(new UserActionRequiredError('reconnect'), tags('acc-3', 'transaction-phase'));
+        return Promise.resolve({ status: 'failed' });
+      });
+
+      await run(h);
+
+      expect(sentry.captureException).toHaveBeenCalledTimes(2);
+      expect(sentry.captureException).toHaveBeenCalledWith(firstTimeout, {
+        extra: { accountsFailedThisWay: 2, providerError: { code: 'X' }, runStatus: 'failed' },
+        tags: { accountId: 'acc-1', correlationId, requisitionId: 'sess-1', stage: 'account-phase' },
+      });
+      expect(sentry.captureException).toHaveBeenCalledWith(expect.any(UserActionRequiredError), expect.objectContaining({ extra: expect.objectContaining({ accountsFailedThisWay: 1 }) }));
+    });
+
+    it('reports a failure of our own straight away, so a timeout on other accounts never hides it', async () => {
+      const h = harness();
+      const bug = new Error('cannot read properties of undefined');
+      h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ status: 'completed' });
+      h.transactionService.syncTransactionsForRequisition.mockImplementationOnce((_input: unknown, deps: Deps) => {
+        deps.reportAccountFailure(slow(), tags('acc-1', 'transaction-phase'));
+        deps.reportAccountFailure(bug, tags('acc-2', 'transaction-phase'));
+        expect(sentry.captureException).toHaveBeenCalledWith(bug, tags('acc-2', 'transaction-phase'));
+        return Promise.resolve({ status: 'failed' });
+      });
+
+      await run(h);
+
+      expect(sentry.captureException).toHaveBeenCalledTimes(2);
+      expect(sentry.captureException).toHaveBeenCalledWith(expect.any(ProviderTimeoutError), expect.anything());
+    });
+
+    it('still reports what it collected when a later phase throws', async () => {
+      const h = harness();
+      h.accountService.syncAccountsForRequisition.mockImplementationOnce((_input: unknown, deps: Deps) => {
+        deps.reportAccountFailure(slow(), tags('acc-1', 'account-phase'));
+        return Promise.resolve({ failedAccountIds: ['acc-1'], status: 'partial' });
+      });
+      h.transactionService.syncTransactionsForRequisition.mockRejectedValueOnce(new Error('database went away'));
+
+      await expect(run(h)).rejects.toThrow('database went away');
+
+      expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.any(ProviderTimeoutError), expect.objectContaining({ extra: expect.objectContaining({ runStatus: 'threw' }) }));
+    });
+
+    it('sends nothing for a run no account failed in', async () => {
+      const h = harness();
+      h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ status: 'completed' });
+      h.transactionService.syncTransactionsForRequisition.mockResolvedValueOnce({ status: 'completed' });
+
+      await run(h);
+
+      expect(sentry.captureException).not.toHaveBeenCalled();
+    });
+
+    it('gives both phases one deadline, the run budget from when it started', async () => {
+      const h = harness();
+      h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ status: 'completed' });
+      h.transactionService.syncTransactionsForRequisition.mockResolvedValueOnce({ status: 'completed' });
+      const before = Date.now();
+
+      await run(h);
+
+      const accountDeadline = (h.accountService.syncAccountsForRequisition.mock.calls[0]?.[1] as Deps).deadlineAt;
+      expect(accountDeadline).toBeGreaterThanOrEqual(before + BANK_SYNC_RUN_BUDGET_MS);
+      expect(accountDeadline).toBeLessThanOrEqual(Date.now() + BANK_SYNC_RUN_BUDGET_MS);
+      expect((h.transactionService.syncTransactionsForRequisition.mock.calls[0]?.[1] as Deps).deadlineAt).toBe(accountDeadline);
+    });
   });
 
   it('runs prePhase before the account phase', async () => {
