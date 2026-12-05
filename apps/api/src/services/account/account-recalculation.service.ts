@@ -14,6 +14,8 @@ import { accountAccessOf, canWrite } from '@service/account/account-access';
 import { convertWithStatus, rateScope } from '@service/currency/exchange-rate';
 import { reconvertAccountRows } from '@service/currency/fx-reconvert.service';
 import backgroundOperationService from '@service/operations/background-operation.service';
+import type { JobLease } from '@service/operations/job-lease';
+import { finishLeasedJob } from '@service/operations/leased-job';
 import type { Enqueue } from '@service/queue/enqueue';
 import { isBankLinkedAccount, loadChainRows, recalculateChainFromAccountBalance } from '@service/transaction/balance-chain.service';
 import { TransactionAuditService } from '@service/transaction/transaction-audit.service';
@@ -232,29 +234,30 @@ export async function startAccountRecalculation(
 }
 
 /**
- * The job: claim the operation (or take it back after a dead worker), rebuild the account and
- * finish the operation with the result as its progress. Returns false when the operation was not
- * this job's to run. Throws when the rebuild fails, after its rollback; the worker decides whether
- * pg-boss retries.
+ * The job, once its delivery holds the operation (`runWithJobLease` with `resume`: a delivery
+ * takes the run back from an earlier one that died or outlived its expiry): rebuild the account
+ * and finish the operation with the result as its progress. Throws when the rebuild fails, after
+ * its rollback; the worker decides whether pg-boss retries. The rebuild is safe to repeat, so a
+ * delivery that lost the run only finds it can no longer finish it (`JobLeaseError`).
  */
-export async function runAccountRecalculation(em: EntityManager, correlationId: string, queueJobId: string, options: { now?: Date } = {}): Promise<boolean> {
+export async function runAccountRecalculation(em: EntityManager, lease: JobLease, options: { now?: Date } = {}): Promise<boolean> {
   const bg = backgroundOperationService;
-  if (!(await bg.claimJobStartOrResume(correlationId, queueJobId))) return false;
+  const { correlationId } = lease;
   const operation = await em.fork().findOneOrFail(BackgroundOperation, { correlationId, deletedAt: null }, { filters: false, populate: ['appuserKey', 'tenantKey'] });
   const accountKey = accountKeyOf(operation.resourceId);
   const appuserKey = operation.appuserKey?.appuserKey;
   const tenantKey = operation.tenantKey?.tenantKey;
   if (accountKey === null || appuserKey === undefined || tenantKey === undefined) throw new Error('account.recalculate operation has no scope');
 
-  await bg.heartbeatJob(correlationId, queueJobId, { stage: 'account.recalculate:running' });
+  await bg.heartbeatJobLease(lease, { stage: 'account.recalculate:running' });
   const result = await recalculateAccount(em, accountKey, { now: options.now, visibleTo: { appuserKey, tenantKey } });
   if (!result) {
-    await bg.finishJob(correlationId, queueJobId, { errorCode: 'account.recalculate:account-not-found', stage: 'account.recalculate:failed', status: BackgroundOperationStatus.FAILED });
+    await finishLeasedJob(bg, lease, { errorCode: 'account.recalculate:account-not-found', stage: 'account.recalculate:failed', status: BackgroundOperationStatus.FAILED });
     return true;
   }
 
-  await bg.heartbeatJob(correlationId, queueJobId, { progress: { ...result }, stage: 'account.recalculate:complete' });
-  if (!(await bg.finishJob(correlationId, queueJobId, { stage: 'account.recalculate:complete', status: BackgroundOperationStatus.SUCCEEDED }))) throw new Error('account.recalculate job could not finish');
+  await bg.heartbeatJobLease(lease, { progress: { ...result }, stage: 'account.recalculate:complete' });
+  await finishLeasedJob(bg, lease, { stage: 'account.recalculate:complete', status: BackgroundOperationStatus.SUCCEEDED });
   logger.info({ accountKey, correlationId, rowsChanged: result.rowsChanged, rowsScanned: result.rowsScanned }, 'Recalculated account balances');
   return true;
 }

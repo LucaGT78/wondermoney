@@ -109,6 +109,53 @@ describe('a pg-boss delivery holding a background operation', () => {
     expect(await stored('op-recovered')).toMatchObject({ queueJobId: 'recovered-job', stage: 'recovery:requeued', status: BackgroundOperationStatus.QUEUED });
   });
 
+  it('lets a later delivery of a resumable job take the operation over, after which the earlier one moves nothing', async () => {
+    await queuedOperation('op-resume');
+    const first = await claim('op-resume', 1);
+
+    const resumed = await service.claimJobLease('op-resume', JOB, 2, { resume: true });
+    if (!resumed.claimed) throw new Error('expected the later delivery to take the operation over');
+    expect(resumed.lease.token).toBeGreaterThan(first.token);
+
+    await expect(service.heartbeatJobLease(first, { progress: { cursor: 99 }, stage: 'late' })).resolves.toBe(false);
+    await expect(service.finishJobLease(first, { stage: 'late', status: BackgroundOperationStatus.SUCCEEDED })).resolves.toBe(false);
+    await expect(service.releaseJobLease(first, { stage: 'late' })).resolves.toBe('lost');
+    expect(await stored('op-resume')).toMatchObject({ attemptCount: resumed.lease.token, progress: null, queueAttempt: 2, status: BackgroundOperationStatus.RUNNING });
+
+    await expect(service.heartbeatJobLease(resumed.lease, { progress: { cursor: 3 } })).resolves.toBe(true);
+    await expect(service.finishJobLease(resumed.lease, { stage: 'done', status: BackgroundOperationStatus.SUCCEEDED })).resolves.toBe(true);
+    expect(await stored('op-resume')).toMatchObject({ progress: { cursor: 3 }, stage: 'done', status: BackgroundOperationStatus.SUCCEEDED });
+  });
+
+  it('takes over neither the same delivery again, nor an earlier one, nor another job\'s operation', async () => {
+    await queuedOperation('op-resume-refused');
+    await claim('op-resume-refused', 2);
+
+    await expect(service.claimJobLease('op-resume-refused', JOB, 2, { resume: true })).resolves.toMatchObject({ claimed: false });
+    await expect(service.claimJobLease('op-resume-refused', JOB, 1, { resume: true })).resolves.toMatchObject({ claimed: false });
+    await expect(service.claimJobLease('op-resume-refused', 'job-2', 3, { resume: true })).resolves.toMatchObject({ claimed: false });
+    expect(await stored('op-resume-refused')).toMatchObject({ attemptCount: 1, queueAttempt: 2, queueJobId: JOB, status: BackgroundOperationStatus.RUNNING });
+  });
+
+  it('does not hand back to the queue an operation finished while its holder still ran', async () => {
+    await queuedOperation('op-given-up');
+    const lease = await claim('op-given-up', 1);
+    await expect(service.markNeedsAction('op-given-up', 'recovery_gave_up')).resolves.toBe(true);
+
+    await expect(service.releaseJobLease(lease, { errorCode: 'internal' })).resolves.toBe('lost');
+    expect(await stored('op-given-up')).toMatchObject({ errorCode: 'recovery_gave_up', status: BackgroundOperationStatus.NEEDS_ACTION });
+  });
+
+  it('finishes an operation only once, and only for its holder', async () => {
+    await queuedOperation('op-finish');
+    const lease = await claim('op-finish', 1);
+
+    await expect(service.finishJobLease(lease, { errorCode: 'boom', stage: 'failed', status: BackgroundOperationStatus.FAILED })).resolves.toBe(true);
+    await expect(service.finishJobLease(lease, { stage: 'done', status: BackgroundOperationStatus.SUCCEEDED })).resolves.toBe(false);
+    await expect(service.finishJobLease({ ...lease, queueJobId: 'job-2' }, { stage: 'done', status: BackgroundOperationStatus.SUCCEEDED })).resolves.toBe(false);
+    expect(await stored('op-finish')).toMatchObject({ errorCode: 'boom', stage: 'failed', status: BackgroundOperationStatus.FAILED });
+  });
+
   it('moves only the operation it holds, never another household\'s', async () => {
     await queuedOperation('op-mine');
     await queuedOperation('op-theirs');

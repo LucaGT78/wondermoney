@@ -609,7 +609,9 @@ export const createWorker = (deps: WorkerDeps = {}) => {
 
     await boss.work<{ correlationId?: string }>(
       EXCHANGE_RATE_REFRESH_QUEUE,
-      workCronJobs<Job<{ correlationId?: string }>>(
+      // The delivery count (`retryCount`) is what its job lease is held by.
+      { includeMetadata: true },
+      workCronJobs<JobWithMetadata<{ correlationId?: string }>>(
         EXCHANGE_RATE_REFRESH_QUEUE,
         { checkinMarginMinutes: 120, maxRuntimeMinutes: 30, monitorSlug: EXCHANGE_RATE_REFRESH_QUEUE, schedule: EXCHANGE_RATE_REFRESH_CRON },
         async (job) => {
@@ -652,7 +654,9 @@ export const createWorker = (deps: WorkerDeps = {}) => {
 
     await boss.work<Partial<FxReconvertPayload>>(
       FX_RECONVERT_QUEUE,
-      workJobs<Job<Partial<FxReconvertPayload>>>(FX_RECONVERT_QUEUE, async (job) => {
+      // The delivery count (`retryCount`) is what its job lease is held by.
+      { includeMetadata: true },
+      workJobs<JobWithMetadata<Partial<FxReconvertPayload>>>(FX_RECONVERT_QUEUE, async (job) => {
         const { handleFxReconvertJob } = await import('@app/jobs/fx-reconvert.worker');
         await runInRequestContext(() => handleFxReconvertJob(job));
       }),
