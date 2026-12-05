@@ -6,10 +6,10 @@ import * as Sentry from '@sentry/node';
 import { ADVISORY_LOCK_NAMESPACE } from '@app/database/advisory-locks';
 import { type DataRestoreMode, enqueueDataRestoreCleanupJob, enqueueDataRestoreJob } from '@app/jobs/data-restore.queue';
 import { enqueueFxReconvertJob } from '@app/jobs/fx-reconvert.queue';
-import { enqueuePortfolioSnapshotManualJob } from '@app/jobs/portfolio-snapshot.queue';
 import { BackgroundOperation, BackgroundOperationStatus } from '@entity/BackgroundOperation';
 import backgroundOperationService from '@service/operations/background-operation.service';
 import { OperationSecretService } from '@service/operations/operation-secret.service';
+import { requestPortfolioSnapshotRebuild } from '@service/portfolio/portfolio-snapshot-rebuild.service';
 import type { Enqueue } from '@service/queue/enqueue';
 import s3Service from '@service/storage/s3';
 import { BadRequestError, ConflictError, ERROR_CODE, FeatureDisabledError, ForbiddenError, NotFoundError, TooManyRequestsError } from '@utils/errors';
@@ -385,8 +385,7 @@ export class DataRestoreService {
         await enqueueFxReconvertJob({ correlationId: `fx.reconvert:${correlationId}:${pair.fromCurrency}-${pair.toCurrency}`, override: { ...pair, tenantKey: target.tenantKey } }, { enqueue });
       }
       for (const portfolioId of outcome.portfolioKeys) {
-        const snapshot = `portfolio.snapshot:${correlationId}:${portfolioId}`;
-        await enqueuePortfolioSnapshotManualJob({ correlationId: snapshot, portfolioId }, { enqueue, singletonKey: snapshot });
+        await requestPortfolioSnapshotRebuild({ appuserKey: target.appuserKey, enqueue, portfolioId, tenantKey: target.tenantKey });
       }
     } catch (error) {
       // The restore is done; balances and snapshots also catch up on their own schedules.

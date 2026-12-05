@@ -146,9 +146,12 @@ class BackgroundOperationService {
     return DI.em.findOne(BackgroundOperation, { correlationId, deletedAt: undefined });
   }
 
-  /** The household's newest queued or running operation of a type on a resource, if any. */
+  /**
+   * The household's open operation of a type on a resource: the newest queued one, else the newest
+   * running one. Null when there is neither.
+   */
   async findOpenOperation(input: { operationType: string; resourceId: string; tenantKey: number }) {
-    return DI.em.findOne(
+    const open = await DI.em.find(
       BackgroundOperation,
       {
         deletedAt: undefined,
@@ -159,6 +162,7 @@ class BackgroundOperationService {
       },
       { orderBy: { createdAt: 'desc' } },
     );
+    return open.find((operation) => operation.status === BackgroundOperationStatus.QUEUED) ?? open[0] ?? null;
   }
 
   async finish(correlationId: string, input: FinishInput) {

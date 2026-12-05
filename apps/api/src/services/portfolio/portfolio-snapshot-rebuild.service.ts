@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { enqueuePortfolioSnapshotManualJob, portfolioSnapshotRebuildKey } from '@app/jobs/portfolio-snapshot.queue';
+import { enqueuePortfolioSnapshotRebuildJob } from '@app/jobs/portfolio-snapshot.queue';
 import type { Appuser } from '@entity/Appuser';
 import { BackgroundOperationStatus } from '@entity/BackgroundOperation';
 import backgroundOperationService from '@service/operations/background-operation.service';
@@ -11,11 +11,13 @@ const OPERATION_TYPE = 'portfolio.snapshot';
 
 /**
  * Queues a full rebuild of a portfolio's snapshots on the worker and answers the correlation id
- * of the background operation that tracks it.
+ * of the background operation that tracks it. Every producer of these rebuilds goes through here,
+ * so each queued rebuild has an operation in the portfolio's household.
  *
- * One rebuild per portfolio waits at a time: while one is queued or running, the request joins it
- * instead of queuing another, and answers that rebuild's operation. Its own operation is closed
- * with the stage `portfolio.snapshot:coalesced`.
+ * A portfolio has at most one rebuild waiting (`portfolioSnapshotRebuildKey`). A request made
+ * while one waits joins it, since that rebuild has read nothing yet, and answers its operation;
+ * its own operation is closed with the stage `portfolio.snapshot:coalesced`. A request made while
+ * a rebuild only runs queues the next one, so a change the running one may have missed is not lost.
  */
 export async function requestPortfolioSnapshotRebuild(input: {
   appuserKey: Appuser | number;
@@ -28,9 +30,9 @@ export async function requestPortfolioSnapshotRebuild(input: {
   const resourceId = `portfolio:${portfolioId}`;
   await backgroundOperationService.createQueuedOperation({ appuserKey, correlationId, operationType: OPERATION_TYPE, resourceId, retryable: false, tenantKey });
   try {
-    const jobId = await enqueuePortfolioSnapshotManualJob({ correlationId, portfolioId }, { enqueue, singletonKey: portfolioSnapshotRebuildKey(portfolioId) });
+    const jobId = await enqueuePortfolioSnapshotRebuildJob({ correlationId, portfolioId }, { enqueue });
     if (!jobId) {
-      // Closed first, so the lookup below finds the rebuild this request joins, not itself.
+      // Closed first, so the lookup below finds the waiting rebuild this request joins, not itself.
       await backgroundOperationService.finish(correlationId, { stage: 'portfolio.snapshot:coalesced', status: BackgroundOperationStatus.SUCCEEDED });
       const open = await backgroundOperationService.findOpenOperation({ operationType: OPERATION_TYPE, resourceId, tenantKey });
       return open?.correlationId ?? correlationId;

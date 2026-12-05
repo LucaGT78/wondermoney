@@ -180,9 +180,11 @@ import {
 import {
   ensurePortfolioSnapshotAutoQueue,
   ensurePortfolioSnapshotManualQueue,
+  ensurePortfolioSnapshotRebuildQueue,
   PORTFOLIO_SNAPSHOT_AUTO_CRON,
   PORTFOLIO_SNAPSHOT_AUTO_QUEUE,
   PORTFOLIO_SNAPSHOT_MANUAL_QUEUE,
+  PORTFOLIO_SNAPSHOT_REBUILD_QUEUE,
   schedulePortfolioSnapshotAutoJob,
 } from '@app/jobs/portfolio-snapshot.queue';
 import {
@@ -363,6 +365,7 @@ export const createWorker = (deps: WorkerDeps = {}) => {
     await ensurePortfolioCsvParsePreviewQueue(boss);
     await ensurePortfolioSnapshotAutoQueue(boss);
     await ensurePortfolioSnapshotManualQueue(boss);
+    await ensurePortfolioSnapshotRebuildQueue(boss);
     await ensureAccountAutoSyncScheduleQueue(boss);
     await ensureAccountAutoSyncRequisitionQueue(boss);
     await ensureAnalyticsOutboxQueue(boss);
@@ -693,17 +696,21 @@ export const createWorker = (deps: WorkerDeps = {}) => {
       ),
     );
 
-    await boss.work<{ correlationId: string; portfolioId: number }>(
-      PORTFOLIO_SNAPSHOT_MANUAL_QUEUE,
-      workJobs<Job<{ correlationId: string; portfolioId: number }>>(PORTFOLIO_SNAPSHOT_MANUAL_QUEUE, async (job) => {
-        const { handlePortfolioSnapshotManualJob } = await import('@app/jobs/portfolio-snapshot.worker');
-        await runInRequestContext(() =>
-          handlePortfolioSnapshotManualJob(job, {
-            backgroundOperationService: backgroundOperationServiceImpl,
-          }),
-        );
-      }),
-    );
+    // One handler for both: the manual queue only drains rebuilds queued before the rebuild queue
+    // existed (see PORTFOLIO_SNAPSHOT_MANUAL_QUEUE for when to remove it).
+    for (const queue of [PORTFOLIO_SNAPSHOT_REBUILD_QUEUE, PORTFOLIO_SNAPSHOT_MANUAL_QUEUE]) {
+      await boss.work<{ correlationId: string; portfolioId: number }>(
+        queue,
+        workJobs<Job<{ correlationId: string; portfolioId: number }>>(queue, async (job) => {
+          const { handlePortfolioSnapshotManualJob } = await import('@app/jobs/portfolio-snapshot.worker');
+          await runInRequestContext(() =>
+            handlePortfolioSnapshotManualJob(job, {
+              backgroundOperationService: backgroundOperationServiceImpl,
+            }),
+          );
+        }),
+      );
+    }
 
     await boss.work<Record<string, never>>(
       CERTIFICADO_AFORRO_RATE_SYNC_QUEUE,

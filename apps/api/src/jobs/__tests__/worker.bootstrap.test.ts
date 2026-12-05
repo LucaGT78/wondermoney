@@ -230,6 +230,7 @@ describe('createWorker', () => {
       'portfolio.csv-parse-preview',
       'portfolio.snapshot.auto',
       'portfolio.snapshot.manual',
+      'portfolio.snapshot.rebuild',
       'account.auto-sync.schedule',
       'account.auto-sync.requisition',
       'analytics.outbox',
@@ -297,6 +298,7 @@ describe('createWorker', () => {
     expect(workMock).toHaveBeenCalledWith('asset-price.historical-backfill', expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('portfolio.snapshot.auto', expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('portfolio.snapshot.manual', expect.any(Function));
+    expect(workMock).toHaveBeenCalledWith('portfolio.snapshot.rebuild', expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('bank-recovery.send', { includeMetadata: true }, expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('bank-recovery.dispatch', expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('transaction.enrichment.gpt', { includeMetadata: true }, expect.any(Function));
@@ -318,6 +320,7 @@ describe('createWorker', () => {
       'asset-price.historical-backfill',
       'portfolio.snapshot.auto',
       'portfolio.snapshot.manual',
+      'portfolio.snapshot.rebuild',
       'certificado-aforro.rate-sync',
       'crypto-wallet.sync',
       'budget.year-extension',

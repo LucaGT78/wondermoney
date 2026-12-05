@@ -104,7 +104,7 @@ describe('household price overrides', () => {
     expect(put.body).toMatchObject({ currency: 'USD', date: '2026-01-02', override: { note: 'manual close', price: 30 }, price: 30, source: 'manual' });
 
     // Only household A's portfolio is rebuilt, whole, as the one rebuild that portfolio may have waiting.
-    expect(queuedRebuilds()).toEqual([{ correlationId: expect.any(String), portfolioId: portfolioA.portfolioKey, queue: 'portfolio.snapshot.manual', singletonKey: portfolioSnapshotRebuildKey(portfolioA.portfolioKey) }]);
+    expect(queuedRebuilds()).toEqual([{ correlationId: expect.any(String), portfolioId: portfolioA.portfolioKey, queue: 'portfolio.snapshot.rebuild', singletonKey: portfolioSnapshotRebuildKey(portfolioA.portfolioKey) }]);
     await runQueuedRebuilds();
     expect(await snapshotValues(portfolioA)).toEqual([20, 60, 60]);
     expect(await snapshotValues(portfolioB)).toEqual([30, 33, 33]);

@@ -425,13 +425,13 @@ describe('portfolio controller scenarios', () => {
     expect(json).toHaveBeenCalledWith({ correlationId: expect.any(String), status: 'queued' });
   });
 
-  it('enqueues the manual snapshot on the exclusive queue', async () => {
+  it('enqueues the snapshot rebuild on the rebuild queue', async () => {
     mocked.findOne.mockResolvedValueOnce({ portfolioKey: 1, portfolioOwnerAppuserKey: { appuserKey: 1 }, tenantKey: { tenantKey: 9 } });
     const status = vi.fn().mockReturnThis();
     const json = vi.fn();
 
     await rebuildPortfolioSnapshot({ enqueue: requestEnqueue, params: { portfolioId: '1' }, user: { appuserKey: 1 } } as unknown as Parameters<typeof rebuildPortfolioSnapshot>[0], mockRes({ json, status }));
-    expect(mocked.send).toHaveBeenCalledWith('portfolio.snapshot.manual', { correlationId: expect.any(String), portfolioId: '1' }, { singletonKey: expect.any(String) });
+    expect(mocked.send).toHaveBeenCalledWith('portfolio.snapshot.rebuild', { correlationId: expect.any(String), portfolioId: '1' }, { singletonKey: expect.any(String) });
     expect(status).toHaveBeenCalledWith(202);
   });
 

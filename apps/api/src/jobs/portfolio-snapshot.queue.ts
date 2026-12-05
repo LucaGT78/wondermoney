@@ -1,5 +1,16 @@
 export const PORTFOLIO_SNAPSHOT_AUTO_QUEUE = 'portfolio.snapshot.auto';
+/**
+ * The rebuild queue before `portfolio.snapshot.rebuild`. Nothing sends to it any more; the worker
+ * still works it so jobs queued before the upgrade run. Remove it, its `ensure` and its worker
+ * registration in the release after the one that introduced `portfolio.snapshot.rebuild`, once
+ * every instance has drained it (its jobs expire after an hour regardless).
+ */
 export const PORTFOLIO_SNAPSHOT_MANUAL_QUEUE = 'portfolio.snapshot.manual';
+/**
+ * On-demand rebuilds of one portfolio's history (the rebuild route, a cost-basis method change, a
+ * manual price change, a restore). `stately`: per singleton key, one job waiting and one running.
+ */
+export const PORTFOLIO_SNAPSHOT_REBUILD_QUEUE = 'portfolio.snapshot.rebuild';
 export const PORTFOLIO_SNAPSHOT_AUTO_CRON = '0 3 * * *';
 
 export interface PortfolioSnapshotManualJobPayload {
@@ -26,8 +37,15 @@ export const ensurePortfolioSnapshotAutoQueue = (boss: { createQueue: (queue: st
 export const ensurePortfolioSnapshotManualQueue = (boss: { createQueue: (queue: string, options?: Record<string, unknown>) => Promise<unknown> }) =>
   boss.createQueue(PORTFOLIO_SNAPSHOT_MANUAL_QUEUE, { expireInSeconds: 3_600, policy: 'exclusive', retryLimit: 0 });
 
+/**
+ * pg-boss never changes an existing queue's policy, which is why this is a new queue rather than
+ * the manual one made `stately`.
+ */
+export const ensurePortfolioSnapshotRebuildQueue = (boss: { createQueue: (queue: string, options?: Record<string, unknown>) => Promise<unknown> }) =>
+  boss.createQueue(PORTFOLIO_SNAPSHOT_REBUILD_QUEUE, { expireInSeconds: 3_600, policy: 'stately', retryLimit: 0 });
+
 QUEUE_REGISTRY.set(PORTFOLIO_SNAPSHOT_AUTO_QUEUE, { ensure: ensurePortfolioSnapshotAutoQueue, name: PORTFOLIO_SNAPSHOT_AUTO_QUEUE });
-QUEUE_REGISTRY.set(PORTFOLIO_SNAPSHOT_MANUAL_QUEUE, { ensure: ensurePortfolioSnapshotManualQueue, name: PORTFOLIO_SNAPSHOT_MANUAL_QUEUE });
+QUEUE_REGISTRY.set(PORTFOLIO_SNAPSHOT_REBUILD_QUEUE, { ensure: ensurePortfolioSnapshotRebuildQueue, name: PORTFOLIO_SNAPSHOT_REBUILD_QUEUE });
 
 /**
  * Enqueues the next page of the nightly sweep. The singleton key carries both the root
@@ -43,15 +61,15 @@ export const schedulePortfolioSnapshotAutoJob = (boss: { schedule: (name: string
   boss.schedule(PORTFOLIO_SNAPSHOT_AUTO_QUEUE, PORTFOLIO_SNAPSHOT_AUTO_CRON, {}, { key: PORTFOLIO_SNAPSHOT_AUTO_QUEUE, singletonKey: PORTFOLIO_SNAPSHOT_AUTO_QUEUE, tz: 'UTC' });
 
 /**
- * The singleton key of a portfolio's on-demand rebuild. The manual queue is `exclusive`, so while
- * one rebuild of a portfolio is queued or running, another request for it queues nothing (`send`
- * answers null): a queued rebuild reads every change committed before it starts.
+ * The singleton key of a portfolio's on-demand rebuild. On the `stately` rebuild queue a portfolio
+ * has at most one rebuild waiting and one running. A request while one is waiting queues nothing
+ * (`send` answers null) and loses nothing: the waiting rebuild has not read anything yet. A
+ * request while one is only running queues the next, which reads after the change.
  */
-export const portfolioSnapshotRebuildKey = (portfolioId: number) => `${PORTFOLIO_SNAPSHOT_MANUAL_QUEUE}:portfolio:${portfolioId}`;
+export const portfolioSnapshotRebuildKey = (portfolioId: number) => `${PORTFOLIO_SNAPSHOT_REBUILD_QUEUE}:portfolio:${portfolioId}`;
 
-export const enqueuePortfolioSnapshotManualJob = (
-  job: PortfolioSnapshotManualJobPayload,
-  deps: { enqueue: Enqueue; singletonKey?: string },
-) => deps.enqueue.send(PORTFOLIO_SNAPSHOT_MANUAL_QUEUE, job, { singletonKey: deps.singletonKey ?? job.correlationId });
+/** Queues a full rebuild of the portfolio's history, keyed by `portfolioSnapshotRebuildKey`. */
+export const enqueuePortfolioSnapshotRebuildJob = (job: PortfolioSnapshotManualJobPayload, deps: { enqueue: Enqueue }) =>
+  deps.enqueue.send(PORTFOLIO_SNAPSHOT_REBUILD_QUEUE, job, { singletonKey: portfolioSnapshotRebuildKey(job.portfolioId) });
 import type { Enqueue } from '@service/queue/enqueue';
 import { QUEUE_REGISTRY } from '@service/queue/queues';
