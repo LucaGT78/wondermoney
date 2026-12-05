@@ -1,4 +1,3 @@
-import * as Linking from 'expo-linking'
 import { type Href, usePreventRemove, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppLock } from '@/components/providers/app-lock-provider'
 import { useProductRuntime } from '@/components/providers/product-runtime-provider'
 import { useServerSwitch } from '@/components/providers/server-switch-provider'
+import { openExportDownloadOrAlert } from '@/features/more/open-external'
 import { useProfile } from '@/features/self/use-self-resource'
 import { requestReturnAfterSignIn } from '@/lib/auth/return-after-sign-in'
 import { useConfirmedFeature, usePasskeyAvailable } from '@/lib/server/use-instance'
@@ -217,7 +217,8 @@ export function SecurityRoute() {
         },
         onDownload: () => {
           // A short-lived link to the stored file that needs no sign-in; the browser downloads it.
-          if (latest?.downloadUrl) void Linking.openURL(latest.downloadUrl)
+          // Never rejects: a refused link opens in the in-app browser, else its address is shown.
+          if (latest?.downloadUrl) void openExportDownloadOrAlert(latest.downloadUrl, server, t)
         },
       }}
       appLock={{

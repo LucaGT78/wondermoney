@@ -86,6 +86,9 @@ let mockFileStorage = true
 let mockLatestExport: null | { id: string; status: string; delivery: string; downloadUrl: string | null; expiresAt: string | null; fileName: string } = null
 const mockStartExport = jest.fn()
 const mockOpenURL = jest.fn()
+const mockOpenBrowserAsync = jest.fn()
+// A ready export's link as the API's S3 client signs it, on the storage's public host.
+const EXPORT_LINK = 'https://files.example.test/export.zip?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=KEY%2F20261108%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261108T100000Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=abc123'
 let mockServerPasskeys = false
 let mockCanAddPasskey = false
 jest.mock('@/lib/server/use-instance', () => ({
@@ -115,6 +118,9 @@ jest.mock('./use-data-export', () => {
 })
 jest.mock('expo-linking', () => ({
   openURL: (url: string) => mockOpenURL(url),
+}))
+jest.mock('expo-web-browser', () => ({
+  openBrowserAsync: (url: string) => mockOpenBrowserAsync(url),
 }))
 
 async function renderRoute() {
@@ -154,6 +160,7 @@ describe('SecurityRoute', () => {
     mockLatestExport = null
     mockStartExport.mockReset()
     mockOpenURL.mockReset()
+    mockOpenBrowserAsync.mockReset()
   })
 
   describe('passkeys', () => {
@@ -272,10 +279,25 @@ describe('SecurityRoute', () => {
     })
 
     it('opens the short-lived link of a ready export', async () => {
-      mockLatestExport = { id: 'e1', status: 'ready', delivery: 'storage', downloadUrl: 'https://files.example.test/export.zip?signed', expiresAt: '2026-11-09T10:00:00.000Z', fileName: 'wondermoney-export-2026-11-08.zip' }
+      mockOpenURL.mockResolvedValue(true)
+      mockLatestExport = { id: 'e1', status: 'ready', delivery: 'storage', downloadUrl: EXPORT_LINK, expiresAt: '2026-11-09T10:00:00.000Z', fileName: 'wondermoney-export-2026-11-08.zip' }
       const view = await renderRoute()
       await fireEvent.press(view.getByRole('button', { name: 'Download export' }))
-      expect(mockOpenURL).toHaveBeenCalledWith('https://files.example.test/export.zip?signed')
+      expect(mockOpenURL).toHaveBeenCalledWith(EXPORT_LINK)
+    })
+
+    it('opens a refused export link in the in-app browser, and shows its address when that fails too', async () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { Alert } = require('react-native') as typeof import('react-native')
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined)
+      mockOpenURL.mockRejectedValue(new Error(`Unable to open URL: ${EXPORT_LINK}`))
+      mockOpenBrowserAsync.mockRejectedValue(new Error('No browser'))
+      mockLatestExport = { id: 'e1', status: 'ready', delivery: 'storage', downloadUrl: EXPORT_LINK, expiresAt: '2026-11-09T10:00:00.000Z', fileName: 'wondermoney-export-2026-11-08.zip' }
+      const view = await renderRoute()
+      await fireEvent.press(view.getByRole('button', { name: 'Download export' }))
+      await waitFor(() => expect(alert).toHaveBeenCalledWith('Could not open the download', expect.stringContaining(EXPORT_LINK)))
+      expect(mockOpenBrowserAsync).toHaveBeenCalledWith(EXPORT_LINK)
+      alert.mockRestore()
     })
 
     it('shows a stored export being prepared', async () => {

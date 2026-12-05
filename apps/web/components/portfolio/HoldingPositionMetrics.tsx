@@ -78,7 +78,9 @@ export function HoldingPositionMetrics({
             value: formatMaybeCurrency(summary.currentPrice, summary.currency),
             helper:
               summary.currentPrice === null
-                ? t("market-data-unavailable")
+                ? summary.symbolUnrecognised
+                  ? t("holding-symbol-unrecognised")
+                  : t("market-data-unavailable")
                 : summary.priceStale
                   ? t("holding-price-stale")
                   : null,

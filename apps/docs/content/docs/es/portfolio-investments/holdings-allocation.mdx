@@ -31,6 +31,8 @@ La distribución de posiciones muestra cómo se reparte tu cartera. El gráfico 
 
 Si el proveedor de datos de mercado deja de reconocer el símbolo de una posición (por ejemplo, tras una exclusión de bolsa o un cambio de ticker), la posición conserva su último precio de mercado guardado, y un pequeño icono de historial junto al precio lo indica. El servidor vuelve a consultar ese símbolo al proveedor una vez a la semana, y en cuanto añades o editas una operación suya o importas operaciones desde un archivo CSV. También puedes fijar un precio manual, como se explica abajo.
 
+Si nunca se guardó un precio para ese símbolo, la posición indica que el símbolo no se reconoce donde estaría el precio, en lugar de quedarse esperando uno: no llegará ningún precio mientras el proveedor no vuelva a reconocer el símbolo. Mientras tanto, un precio manual valora la posición.
+
 ## Fijar un precio manual
 
 Cuando el precio de mercado de un valor es erróneo, llega tarde o falta, puedes fijar el tuyo. Abre los detalles de una posición y elige **Fijar precio** en **Historial de precios**. Indica la fecha (desde el 1 de enero de 1900), el precio en la moneda del propio valor y, si quieres, una nota. Un precio manual solo se aplica a tu hogar: otro hogar con el mismo valor sigue viendo el precio de mercado.

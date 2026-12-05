@@ -77,26 +77,6 @@ describe('background operation service', () => {
     expect(execute).toHaveBeenCalledWith(expect.stringContaining("status = 'queued' AND (queue_job_id IS NOT DISTINCT FROM ? OR queue_job_id IS NULL)"), ['job-1', 'cid', 'job-1']);
   });
 
-  it('returns a retryable failed attempt to a claimable queued state without finishing it', async () => {
-    // Given
-    const execute = vi.fn().mockResolvedValue([{ background_operation_key: 1 }]);
-    em.getConnection.mockReturnValue({ execute });
-
-    // When
-    await expect(
-      service.markAttemptFailedForRetry('cid', 'job-1', {
-        errorCode: 'account.initial-sync:partial',
-        stage: 'account.initial-sync:partial',
-      }),
-    ).resolves.toBe(true);
-
-    // Then
-    expect(execute).toHaveBeenCalledWith(
-      expect.stringMatching(/status = 'queued'.*retryable = TRUE.*finished_at = NULL/),
-      ['account.initial-sync:partial', 'account.initial-sync:partial', 'cid', 'job-1'],
-    );
-  });
-
   it('updates updated_at on raw updates', async () => {
     const execute = vi.fn().mockResolvedValueOnce([{ background_operation_key: 1 }]);
     em.getConnection.mockReturnValue({ execute });

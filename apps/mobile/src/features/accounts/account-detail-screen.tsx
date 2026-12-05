@@ -32,7 +32,7 @@ import { InstallmentPlansSection, type InstallmentPlansSectionState } from '@/fe
 
 import { canWriteAccount } from './account-access'
 import { accountFreshness } from './account-freshness'
-import { type AccountDetailViewModel, balanceAsOfDate } from './account-detail-view-model'
+import { type AccountDetailViewModel, balanceAsOfDate, bankUnavailableSinceDate } from './account-detail-view-model'
 import { CreditCardStatementSection, type CreditCardStatementState } from './credit-card-statement-section'
 import { FirstTransactionsActions } from './first-transactions-actions'
 import { ForecastCard, type AccountForecastState } from './forecast-card'
@@ -154,6 +154,8 @@ function AccountDetailContent({ state, recentTransactions, onBack, onRetry, onRe
   const shared = !data.isOwnedByViewer && data.ownerFirstName ? t('accountsOverview.sharedBy', { name: data.ownerFirstName }) : null
   // The bank sent no balance, so it was derived from the transactions: say when the bank last gave one.
   const asOf = primaryValue === null ? null : balanceAsOfDate(data, locale)
+  // The bank no longer gives access to this account: said here, on the account, not only on its connection.
+  const goneSince = bankUnavailableSinceDate(data, locale)
   const balanceNote = primaryValue === null
     ? <Text tone="muted" variant="label">{t('accounts.balanceUnavailable')}</Text>
     : fxCopy ? <FxStatusLabel locale={locale} state={fx} testID="account-balance-fx-status" /> : null
@@ -210,8 +212,9 @@ function AccountDetailContent({ state, recentTransactions, onBack, onRetry, onRe
             <HeadlineFigure
               accessibilityLabel={[`${t('accountsOverview.accountBalance')}, ${primaryText}`, fxCopy ? `${fxCopy.label}. ${fxCopy.hint}` : null].filter(Boolean).join(', ')}
               currency={primaryCurrency}
-              footer={balanceNote || asOf ? (
+              footer={balanceNote || asOf || goneSince ? (
                 <>
+                  {goneSince ? <Text testID="account-bank-unavailable" tone="warning" variant="label">{t('accountDetail.bankUnavailable', { date: goneSince })}</Text> : null}
                   {balanceNote}
                   {asOf ? <Text testID="account-balance-as-of" tone="muted" variant="label">{t('accountsOverview.balanceAsOf', { date: asOf })}</Text> : null}
                 </>

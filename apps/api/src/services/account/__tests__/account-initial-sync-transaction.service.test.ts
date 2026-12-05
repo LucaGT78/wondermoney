@@ -1,4 +1,4 @@
-import { UniqueConstraintViolationException } from '@mikro-orm/core';
+import { NotNullConstraintViolationException, UniqueConstraintViolationException } from '@mikro-orm/core';
 import { generateInternalTransactionId } from '@wondermoney/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -477,6 +477,48 @@ describe('account initial sync transaction service', () => {
       await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm({ currency: null })), provider: bankSyncFactory(), reportAccountFailure });
 
       expect(reportAccountFailure).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('unknown currency EUR') }), expect.anything());
+    });
+  });
+
+  describe("a database error in an account's own step", () => {
+    /** What MikroORM throws: the query and Postgres' `detail` both quote the row. */
+    const quotingDriverError = () => new NotNullConstraintViolationException(Object.assign(
+      new Error('update "transaction" set "settlement_amount" = 12.50, "description" = \'Corner Shop\' - null value in column "x" violates not-null constraint'),
+      { code: '23502', column: 'x', constraint: 'transaction_x_not_null', detail: 'Failing row contains (12.50, Corner Shop).', severity: 'ERROR' },
+    ));
+
+    /** An em whose transaction reads fail: the account's step fails after the bank answered. */
+    function emFailingOnTransactions(error: Error) {
+      const em = createEm();
+      const reads = createEm().find;
+      em.find.mockImplementation((entity: unknown, where?: Record<string, unknown>, options?: Record<string, unknown>) => {
+        if ((entity as { name?: string }).name === 'Transaction') throw error;
+        return reads(entity, where, options);
+      });
+      return em;
+    }
+
+    it('reaches Sentry and the log by its name, SQLSTATE, constraint and column, never the row it quoted', async () => {
+      const warn = vi.fn();
+      const reportAccountFailure = vi.fn();
+      const result = await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(emFailingOnTransactions(quotingDriverError())), logger: { error: vi.fn(), info: vi.fn(), warn }, provider: bankSyncFactory(), reportAccountFailure });
+
+      expect(result.failedAccountIds).toContain('acc-1');
+      const [error, context] = reportAccountFailure.mock.calls[0] as [Error, { tags: Record<string, string> }];
+      expect(context.tags).toMatchObject({ accountId: 'acc-1', stage: 'transaction-phase' });
+      for (const part of ['NotNullConstraintViolationException', '23502', 'transaction_x_not_null', 'column x']) expect(error.message).toContain(part);
+      expect(warn).toHaveBeenCalledWith(expect.objectContaining({ accountId: 'acc-1', error: expect.objectContaining({ message: expect.stringContaining('23502') }) }), 'Account initial sync transaction fetch failed');
+      // What Sentry reads (the message, the stack, the cause chain and the error's own fields) and every log line.
+      const sent = (reportAccountFailure.mock.calls as [Error, unknown][]).map(([reported, extra]) => ({ cause: reported.cause, extra, fields: Object.entries(reported), message: reported.message, stack: reported.stack }));
+      expect(JSON.stringify({ logged: warn.mock.calls, sent })).not.toMatch(/Corner Shop|12\.50/);
+    });
+
+    it('reports any other error as it was thrown', async () => {
+      const bug = new TypeError("Cannot read properties of undefined (reading 'name')");
+      const reportAccountFailure = vi.fn();
+      await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(emFailingOnTransactions(bug)), provider: bankSyncFactory(), reportAccountFailure });
+
+      expect(reportAccountFailure.mock.calls[0]?.[0]).toBe(bug);
     });
   });
 

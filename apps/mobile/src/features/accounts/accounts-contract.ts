@@ -81,6 +81,9 @@ const accountSummaryObjectSchema = z.object({
   // Set while the balance is derived from the transactions because the bank sent none; the
   // balance then reads as of `refreshedAt`. Lenient: an older API omits it.
   balanceDerivedAt: z.iso.datetime().nullish().catch(null),
+  // Since when the bank no longer gives access to this account (closed there, or left out of the
+  // consent). Lenient: an older API omits it, and an unreadable date says nothing.
+  bankUnavailableSince: z.iso.datetime().nullish().catch(null),
   source: accountSourceSchema,
   csvImportFormat: csvImportFormatSchema.optional(),
   // Web reads these too (lib/api/account/useAccounts.ts). Each is optional and falls back to

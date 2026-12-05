@@ -139,6 +139,12 @@ export interface PortfolioHolding extends PortfolioAsset {
    */
   priceStale?: boolean;
   /**
+   * Set (true) only when no market-data provider knows the asset's symbol any more
+   * (`FinancialAsset.symbolNotFoundAt`) and there is no price to show at all, market or the
+   * household's own: the price is not pending, it will not come until the symbol is known again.
+   */
+  symbolUnrecognised?: boolean;
+  /**
    * Lifetime realized gain of this asset in scope (its sales' proceeds less the cost they
    * relieved), in the same amounts as `unrealizedGains`. Null for an oversold holding. Set by
    * the holdings reads.

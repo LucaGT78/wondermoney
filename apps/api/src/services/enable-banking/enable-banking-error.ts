@@ -20,6 +20,23 @@ const ERROR_MESSAGE_MAX_CHARS = 300;
 /** The bank's own failure, relayed: its message is the bank's text, not Enable Banking's. */
 const BANK_RELAYED_CODES = new Set(['ASPSP_ERROR']);
 
+const CALL_FAILURE = Symbol('enableBankingCallFailure');
+
+/**
+ * Marks an error the client threw because a call to Enable Banking failed: Enable Banking answered
+ * with an error, or the network failed on the way. Only these are the provider's failures; anything
+ * else thrown on the way (a bug in the client, the adapter or the provider) is our own.
+ */
+export function markEnableBankingCallFailure<E extends Error>(error: E): E {
+  Object.defineProperty(error, CALL_FAILURE, { value: true });
+  return error;
+}
+
+/** Whether the client threw this error because a call to Enable Banking failed ({@link markEnableBankingCallFailure}). */
+export function isEnableBankingCallFailure(error: unknown): boolean {
+  return Boolean(error && typeof error === 'object' && (error as { [CALL_FAILURE]?: unknown })[CALL_FAILURE] === true);
+}
+
 /** The Enable Banking error a failed call carried, when the client attached one. */
 export function enableBankingErrorOf(error: unknown): EnableBankingErrorInfo | undefined {
   if (!error || typeof error !== 'object') return undefined;

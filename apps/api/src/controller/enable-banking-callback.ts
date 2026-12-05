@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/node';
 import type { Request, Response } from 'express';
 
 import { DI } from '@app/database/di';
@@ -8,8 +9,10 @@ import { EnableBankingConnection } from '@entity/EnableBankingConnection';
 import accountInitialSyncEnqueueService, { AccountInitialSyncQueueError } from '@service/account/account-initial-sync-enqueue.service';
 import { type BankConnectionFailureReason, bankConnectionFailureReason, bankConnectionOutcomeEventId, enableBankingPlatform } from '@service/analytics/bank-connection-events';
 import { recordServiceEvent } from '@service/analytics/service-events.service';
+import { BankProviderError } from '@service/bank-providers/errors';
 import { ENABLE_BANKING_PROVIDER_ID, requireBankProvider } from '@service/bank-providers/registry';
 import { ENABLE_BANKING_CALLBACK_REDIRECT_URL } from '@utils/constants';
+import { scrubDatabaseError } from '@utils/database-error';
 import { sanitizeProviderResponse } from '@utils/error-sanitizer';
 import logger from '@utils/logger';
 import { enableBankingCallbackRequestSchema } from '@validators/enable-banking-callback';
@@ -72,6 +75,8 @@ export async function enableBankingCallback(req: Request, res: Response) {
   } catch (exchangeError) {
     const providerResponse = sanitizeProviderResponse(exchangeError);
     logger.warn({ providerResponse }, 'Enable Banking session exchange failed');
+    // The browser only ever sees the error page, so our own failure is reported here or nowhere.
+    if (isOwnFailure(exchangeError)) Sentry.captureException(scrubDatabaseError(exchangeError), { tags: { stage: 'enable-banking-callback' } });
     await recordFailure(bankConnectionFailureReason(exchangeError));
     res.redirect(ENABLE_BANKING_CALLBACK_REDIRECT_URL({ returnTo, status: 'error' }));
     return;
@@ -123,4 +128,14 @@ export async function enableBankingCallback(req: Request, res: Response) {
   }
 
   res.redirect(ENABLE_BANKING_CALLBACK_REDIRECT_URL({ returnTo: completed.returnTo === EnableBankingReturnTo.MOBILE ? EnableBankingReturnTo.MOBILE : null, status: 'success' }));
+}
+
+/**
+ * Whether a failed link is our own failure: not Enable Banking's (a `BankProviderError`) and not this
+ * link being refused on purpose (a 4xx such as an unknown, spent or no longer permitted state).
+ */
+function isOwnFailure(error: unknown): boolean {
+  if (error instanceof BankProviderError) return false;
+  const status = (error as null | { status?: unknown })?.status;
+  return !(typeof status === 'number' && status >= 400 && status < 500);
 }

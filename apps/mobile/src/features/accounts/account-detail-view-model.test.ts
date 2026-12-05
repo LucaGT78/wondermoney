@@ -1,5 +1,5 @@
 import type { AccountSummaryDto } from './accounts-contract'
-import { balanceAsOfDate, formatAccountFreshness, mapAccountDetail } from './account-detail-view-model'
+import { balanceAsOfDate, bankUnavailableSinceDate, formatAccountFreshness, mapAccountDetail } from './account-detail-view-model'
 
 const dto: AccountSummaryDto = {
   accountFinancialInstitutionKey: { displayName: 'Wonder Bank', logoUrl: null },
@@ -31,6 +31,7 @@ describe('account detail view model', () => {
       primaryCurrencyCode: 'EUR',
       refreshedAt: '2026-07-17T10:00:00.000Z',
       balanceDerivedAt: null,
+      bankUnavailableSince: null,
       source: 'open_banking',
       csvImportFormat: null,
       ownerFirstName: null,
@@ -51,6 +52,17 @@ describe('account detail view model', () => {
     const formatted = formatAccountFreshness(dto.refreshedAt!, 'en')
     expect(formatted).toContain('2026')
     expect(formatAccountFreshness(null, 'en')).toBeNull()
+  })
+})
+
+describe('bank unavailable date', () => {
+  it('gives the date the bank first said it no longer gives access to the account', () => {
+    expect(bankUnavailableSinceDate(mapAccountDetail({ ...dto, bankUnavailableSince: '2026-12-01T06:00:00.000Z' }), 'en')).toMatch(/Dec 1, 2026/)
+  })
+
+  it('is null while the bank gives access, or without a valid date', () => {
+    expect(bankUnavailableSinceDate(mapAccountDetail(dto), 'en')).toBeNull()
+    expect(bankUnavailableSinceDate({ bankUnavailableSince: 'garbage' }, 'en')).toBeNull()
   })
 })
 

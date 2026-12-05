@@ -47,7 +47,7 @@ import { buildEnableBankingInstitutionRecordId } from '@utils/enable-banking-ins
 import logger from '@utils/logger';
 
 import { EnableBankingProvider } from '../enable-banking.provider';
-import { type ProviderTimeoutError, UnavailableError } from '../errors';
+import { BankProviderError, type ProviderTimeoutError, UnavailableError } from '../errors';
 
 const BANK = { country: 'ES', name: 'Test Bank' };
 const ACCOUNT_UID = 'eb-account-1';
@@ -165,6 +165,38 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       queueJobId: 'job-1',
       transactionService: accountInitialSyncTransactionService,
     });
+  }
+
+  /** A second account behind the same connection. */
+  async function secondAccount(first: Account) {
+    const em = db.em();
+    const account = em.create(Account, {
+      accountFinancialInstitutionKey: first.accountFinancialInstitutionKey,
+      accountId: 'eb-account-2',
+      accountName: 'Savings',
+      accountOwnerAppuserKey: first.accountOwnerAppuserKey,
+      bankConnectionKey: first.bankConnectionKey,
+      closed: false,
+      currencyKey: first.currencyKey,
+      enableBankingConnectionKey: first.enableBankingConnectionKey,
+      isPrivate: false,
+      tenantKey: first.tenantKey,
+    }, { partial: true });
+    await em.flush();
+    return account;
+  }
+
+  /** Routes each account's `/balances` and `/transactions` to its own answers; records which were asked. */
+  function stubPerAccount(answers: Record<string, { balances: AxiosError | StubResponse; transactions: AxiosError | StubResponse }>) {
+    const calls: string[] = [];
+    http.get.mockImplementation((url: string) => {
+      const [, uid, endpoint] = /\/accounts\/([^/]+)\/(balances|transactions)$/.exec(url) ?? [];
+      const answer = uid && endpoint ? answers[uid]?.[endpoint as 'balances' | 'transactions'] : undefined;
+      if (uid && endpoint) calls.push(`${uid}/${endpoint}`);
+      if (!answer) return Promise.reject(enableBankingFailure(404, { message: 'not stubbed' }));
+      return answer instanceof AxiosError ? Promise.reject(answer) : Promise.resolve({ data: answer.data });
+    });
+    return { calls };
   }
 
   /** A member edits a row's amount through the transactions controller. */
@@ -514,25 +546,6 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
   });
 
   describe('when the bank is too slow to answer', () => {
-    /** A second account behind the same connection. */
-    async function secondAccount(first: Account) {
-      const em = db.em();
-      const account = em.create(Account, {
-        accountFinancialInstitutionKey: first.accountFinancialInstitutionKey,
-        accountId: 'eb-account-2',
-        accountName: 'Savings',
-        accountOwnerAppuserKey: first.accountOwnerAppuserKey,
-        bankConnectionKey: first.bankConnectionKey,
-        closed: false,
-        currencyKey: first.currencyKey,
-        enableBankingConnectionKey: first.enableBankingConnectionKey,
-        isPrivate: false,
-        tenantKey: first.tenantKey,
-      }, { partial: true });
-      await em.flush();
-      return account;
-    }
-
     it.each([
       ['our request times out', timeout],
       ['Enable Banking says its call to the bank timed out', () => enableBankingFailure(408, { code: 408, error: 'ASPSP_TIMEOUT', message: 'Timeout interacting with ASPSP' })],
@@ -572,41 +585,44 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
     });
   });
 
+  // A bug in our own code was reported as Enable Banking being down, in the same Sentry group as a
+  // real outage in that run, and only the first message survived.
+  describe('when our own code fails, not the bank', () => {
+    it("reports the adapter's pagination guard at once as our own error, apart from another account's outage", async () => {
+      const { account, connection, household } = await linkedBank();
+      await secondAccount(account);
+      stubPerAccount({
+        [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: { data: { continuation_key: 'again', transactions: [] }, status: 200 } },
+        'eb-account-2': { balances: balancesOk('80'), transactions: enableBankingFailure(503, {}) },
+      });
+
+      const result = await sync(household, connection, 5);
+
+      expect(result).toMatchObject({ failedAt: 'transaction', status: 'failed' });
+      expect(sentry.captureException).toHaveBeenCalledTimes(2);
+      const reported = sentry.captureException.mock.calls.map(([error]) => error as Error);
+      const ours = reported.filter((error) => !(error instanceof BankProviderError));
+      expect(ours).toEqual([expect.objectContaining({ message: expect.stringContaining('pagination') })]);
+      const outages = reported.filter((error) => error instanceof UnavailableError);
+      expect(outages).toEqual([expect.objectContaining({ incidentCode: 'provider_unavailable' })]);
+    });
+
+    it('still reports a connection Enable Banking could not be reached on as Enable Banking being unavailable', async () => {
+      const { connection, household } = await linkedBank();
+      const reset = new AxiosError('read ECONNRESET', 'ECONNRESET');
+      stubPerAccount({ [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: reset } });
+
+      const result = await sync(household, connection, 5);
+
+      expect(result).toMatchObject({ failedAt: 'transaction', status: 'failed' });
+      expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.any(UnavailableError), expect.objectContaining({ extra: expect.objectContaining({ accountsFailedThisWay: 1 }) }));
+    });
+  });
+
   // A closed account answered "Account not found" on every sync: the run ended partial, was retried,
   // and reached Sentry twice a day, while the household was never told the account was gone.
   describe('when the bank no longer gives access to an account', () => {
     const accountGone = (status = 400) => enableBankingFailure(status, { code: status, error: 'ASPSP_ACCOUNT_NOT_ACCESSIBLE', message: 'Account not found' });
-
-    async function secondAccount(first: Account) {
-      const em = db.em();
-      const account = em.create(Account, {
-        accountFinancialInstitutionKey: first.accountFinancialInstitutionKey,
-        accountId: 'eb-account-2',
-        accountName: 'Savings',
-        accountOwnerAppuserKey: first.accountOwnerAppuserKey,
-        bankConnectionKey: first.bankConnectionKey,
-        closed: false,
-        currencyKey: first.currencyKey,
-        enableBankingConnectionKey: first.enableBankingConnectionKey,
-        isPrivate: false,
-        tenantKey: first.tenantKey,
-      }, { partial: true });
-      await em.flush();
-      return account;
-    }
-
-    /** Routes each account's `/balances` and `/transactions` to its own answers; records which were asked. */
-    function stubPerAccount(answers: Record<string, { balances: AxiosError | StubResponse; transactions: AxiosError | StubResponse }>) {
-      const calls: string[] = [];
-      http.get.mockImplementation((url: string) => {
-        const [, uid, endpoint] = /\/accounts\/([^/]+)\/(balances|transactions)$/.exec(url) ?? [];
-        const answer = uid && endpoint ? answers[uid]?.[endpoint as 'balances' | 'transactions'] : undefined;
-        if (uid && endpoint) calls.push(`${uid}/${endpoint}`);
-        if (!answer) return Promise.reject(enableBankingFailure(404, { message: 'not stubbed' }));
-        return answer instanceof AxiosError ? Promise.reject(answer) : Promise.resolve({ data: answer.data });
-      });
-      return { calls };
-    }
 
     // Nothing synced, so the run is not fine: it fails under the phase's own code (never "one of your
     // accounts" with nothing else synced), and is marked every-account-rejected so the worker asks
@@ -662,6 +678,46 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       // The gone account keeps the last balance the bank gave.
       expect(goneAfter).toMatchObject({ balance: 500, refreshedAt: LAST_REFRESH });
       expect(goneAfter?.transactionsRefreshedAt).toBeFalsy();
+      // Named on the gone account only, so the clients can say which account it is.
+      expect(goneAfter?.bankUnavailableSince).toBeInstanceOf(Date);
+      expect(otherAfter?.bankUnavailableSince).toBeFalsy();
+    });
+
+    it('clears the mark once the bank sends the account again, even when one of its rows cannot be stored', async () => {
+      const { account, connection, household } = await linkedBank();
+      const reread = () => db.em().fork().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
+      stubPerAccount({ [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: accountGone() } });
+      await sync(household, connection, 5);
+      expect((await reread()).bankUnavailableSince).toBeInstanceOf(Date);
+
+      // A row in a currency the household does not know is refused; the bank still answered.
+      const unstorable = { ...booked('odd-1', '2026-11-20', '5.00', 'DBIT'), transaction_amount: { amount: '5.00', currency: 'ZZZ' } };
+      stubPerAccount({ [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: { data: { transactions: [unstorable] }, status: 200 } } });
+      const result = await sync(household, connection, 5);
+
+      expect(result.transaction?.status).toBe('failed');
+      expect((await reread()).bankUnavailableSince).toBeFalsy();
+    });
+
+    it('keeps the date the bank first said an account was gone, and clears it once the account syncs again', async () => {
+      const { account, connection, household } = await linkedBank();
+      const other = await secondAccount(account);
+      const otherSyncs = { balances: balancesOk('80'), transactions: { data: { transactions: [] }, status: 200 } };
+      const reread = () => db.em().fork().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
+
+      stubPerAccount({ [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: accountGone() }, 'eb-account-2': otherSyncs });
+      await sync(household, connection, 5);
+      const since = (await reread()).bankUnavailableSince;
+      expect(since).toBeInstanceOf(Date);
+
+      await sync(household, connection, 5);
+      expect((await reread()).bankUnavailableSince).toEqual(since);
+
+      stubPerAccount({ [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: { data: { transactions: [] }, status: 200 } }, 'eb-account-2': otherSyncs });
+      const result = await sync(household, connection, 5);
+      expect(result.status).toBe('full_success');
+      expect((await reread()).bankUnavailableSince).toBeFalsy();
+      expect((await db.em().fork().findOneOrFail(Account, { accountKey: other.accountKey }, { filters: false })).bankUnavailableSince).toBeFalsy();
     });
 
     it("does not hide another account's failure: the run keeps its code, its retry and its Sentry event", async () => {

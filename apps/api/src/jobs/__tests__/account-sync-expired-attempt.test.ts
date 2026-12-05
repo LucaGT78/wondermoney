@@ -127,8 +127,8 @@ describe('a bank sync attempt that outlives its job expiry', () => {
   }
 
   /** A recovery run late enough that every operation left open counts as stale. */
-  function recoverLater(state: string) {
-    const boss = { createQueue: vi.fn(), findJobs: vi.fn().mockResolvedValue([{ state }]), send: vi.fn().mockResolvedValue('recovered-job'), updateQueue: vi.fn() };
+  function recoverLater(state: string, send = vi.fn().mockResolvedValue('recovered-job')) {
+    const boss = { createQueue: vi.fn(), findJobs: vi.fn().mockResolvedValue([{ state }]), send, updateQueue: vi.fn() };
     return inWorker(() => recovery.recoverOnce({ boss, logger: logger(), now: new Date(Date.now() + 3 * 60 * 60 * 1000) }));
   }
 
@@ -239,5 +239,30 @@ describe('a bank sync attempt that outlives its job expiry', () => {
     expect(attempts).toHaveLength(1);
     expect(attempts[0]?.completedAt).toBeFalsy();
     expect(warnings(firstLog)).toEqual([expect.stringContaining('no longer holds its operation')]);
+  });
+
+  it('keeps the recovery email for the job recovery rebuilds while the old attempt is still open', async () => {
+    const ordinary = await initialSync();
+    await expect(runInitialSync(ordinary.delivery(3), { accountInitialSyncAccountService: bank(failed) as unknown as InitialSyncDeps['accountInitialSyncAccountService'], accountInitialSyncTransactionService: transactions() as unknown as InitialSyncDeps['accountInitialSyncTransactionService'], logger: logger() })).resolves.toBe(false);
+
+    const { correlationId, delivery } = await initialSync();
+    const slow = slowBank(completed);
+    const first = runInitialSync(delivery(0), { accountInitialSyncAccountService: slow.accounts as unknown as InitialSyncDeps['accountInitialSyncAccountService'], accountInitialSyncTransactionService: transactions() as unknown as InitialSyncDeps['accountInitialSyncTransactionService'], logger: logger() });
+    await slow.started;
+
+    // pg-boss failed the job for good; recovery rebuilds it, its incident's first attempt still open.
+    const send = vi.fn().mockResolvedValue('recovered-job');
+    await expect(recoverLater('failed', send)).resolves.toMatchObject({ reenqueued: 1 });
+    expect((await recoveryOf(correlationId)).treatment).toBeFalsy();
+
+    // The rebuilt job's only delivery fails for good.
+    const recovered = pgBossJob(send.mock.calls[0]?.[1], { id: 'recovered-job', retryCount: 3, retryLimit: 3 }) as unknown as InitialSyncJob;
+    await expect(runInitialSync(recovered, { accountInitialSyncAccountService: bank(failed) as unknown as InitialSyncDeps['accountInitialSyncAccountService'], accountInitialSyncTransactionService: transactions() as unknown as InitialSyncDeps['accountInitialSyncTransactionService'], logger: logger() })).resolves.toBe(false);
+    slow.answer();
+    await expect(first).resolves.toBe(false);
+
+    const expected = await recoveryOf(ordinary.correlationId);
+    expect(expected).toMatchObject({ deliveries: ['pending'], eligible: true });
+    expect(await recoveryOf(correlationId)).toEqual(expected);
   });
 });

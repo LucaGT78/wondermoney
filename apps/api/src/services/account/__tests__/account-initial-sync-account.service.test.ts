@@ -530,6 +530,28 @@ describe('account initial sync account service', () => {
     );
   });
 
+  it('reports a database error to Sentry and the log by its name, SQLSTATE, constraint and column, never the row it quoted', async () => {
+    const quoting = new UniqueConstraintViolationException(Object.assign(
+      new Error('insert into "account" ("account_name", "balance") values (\'Holiday savings\', 4321.09) - duplicate key value violates unique constraint "account_account_id_unique"'),
+      { code: '23505', constraint: 'account_account_id_unique', detail: 'Key (account_id)=(Holiday savings) already exists.', severity: 'ERROR' },
+    ));
+    const em = createEm();
+    const reads = createEm().findOne;
+    em.findOne.mockImplementation((entity: unknown, where: Record<string, unknown>) => {
+      if ((entity as { name?: string }).name === 'Account') throw quoting;
+      return reads(entity, where);
+    });
+    const warn = vi.fn();
+
+    await service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em), logger: { error: vi.fn(), info: vi.fn(), warn }, provider: providerFromClient(client()) });
+
+    const [reported, context] = sentry.captureException.mock.calls[0] as [Error, { tags: Record<string, string> }];
+    expect(context.tags).toMatchObject({ accountId: 'acc-1', stage: 'account-phase' });
+    for (const part of ['UniqueConstraintViolationException', '23505', 'account_account_id_unique']) expect(reported.message).toContain(part);
+    const sent = { cause: reported.cause, fields: Object.entries(reported), message: reported.message, stack: reported.stack };
+    expect(JSON.stringify({ logged: warn.mock.calls, sent })).not.toMatch(/Holiday savings|4321\.09/);
+  });
+
   /**
    * API-W6: 573 Axios 409s over six days, all reading "Request failed with status code 409" and
    * nothing else, because both the log line and the Sentry event dropped `error.response.data`.

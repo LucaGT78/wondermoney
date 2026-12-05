@@ -42,7 +42,7 @@ function harness() {
   const order: string[] = [];  const bankSyncIncidentService = { assertIncident: vi.fn().mockResolvedValue({}), completeOrAllocateLegacyIncident: vi.fn().mockResolvedValue({ incidentId: payload.incidentId }), finalizeAttempt: vi.fn(async () => { order.push('finalize'); }), startAttempt: vi.fn(async (input: { queueAttempt: number }) => { order.push('start'); return { attempt: input.queueAttempt }; }) };
   const accountService = { syncAccountsForRequisition: vi.fn(async (): Promise<{ status: string }> => { order.push('provider'); return { status: 'completed' }; }) };
   const transactionService = { syncTransactionsForRequisition: vi.fn().mockResolvedValue({ status: 'completed' }) };
-  const backgroundOperationService = { attachQueueJob: vi.fn(), claimJobLease: vi.fn(async (correlationId: string, queueJobId: string, queueAttempt: number) => ({ claimed: true as const, lease: { correlationId, queueAttempt, queueJobId, token: 1 } })), claimJobStart: vi.fn().mockResolvedValue(true), createQueuedOperation: vi.fn(), finishJob: vi.fn().mockResolvedValue(true), heartbeatJob: vi.fn().mockResolvedValue(true), markAttemptFailedForRetry: vi.fn().mockResolvedValue(true), releaseJobLease: vi.fn().mockResolvedValue('requeued' as const) };
+  const backgroundOperationService = { attachQueueJob: vi.fn(), claimJobLease: vi.fn(async (correlationId: string, queueJobId: string, queueAttempt: number) => ({ claimed: true as const, lease: { correlationId, queueAttempt, queueJobId, token: 1 } })), createQueuedOperation: vi.fn(), finishJobLease: vi.fn().mockResolvedValue(true), heartbeatJobLease: vi.fn().mockResolvedValue(true), releaseJobLease: vi.fn().mockResolvedValue('requeued' as const) };
   const connectionSyncState = { checkConsent: vi.fn().mockResolvedValue('active'), deferNextSync: vi.fn().mockResolvedValue(new Date()), markAttempt: vi.fn(async () => { order.push('attempt'); return new Date(); }) };
   return { accountService, backgroundOperationService, bankSyncIncidentService, connectionSyncState, order, transactionService };
 }
@@ -115,15 +115,15 @@ describe('scheduled bank sync producer contract worker', () => {
     const h = harness();
     const scheduler = { enqueueDueAccountSyncs: vi.fn().mockResolvedValue(scan) };
     await expect(handleAccountAutoSyncScheduleJob(pgBossJob({}, { id: 'schedule-terminal', retryCount: 3, retryLimit: 3 }) as Parameters<typeof handleAccountAutoSyncScheduleJob>[0], { backgroundOperationService: h.backgroundOperationService, schedulerService: scheduler })).resolves.toBe(false);
-    expect(h.backgroundOperationService.finishJob).toHaveBeenCalledWith(expect.any(String), 'schedule-terminal', expect.objectContaining({ retryable: false, status }));
-    expect(h.backgroundOperationService.markAttemptFailedForRetry).not.toHaveBeenCalled();
+    expect(h.backgroundOperationService.finishJobLease).toHaveBeenCalledWith(expect.objectContaining({ queueJobId: 'schedule-terminal' }), expect.objectContaining({ retryable: false, status }));
+    expect(h.backgroundOperationService.releaseJobLease).not.toHaveBeenCalled();
   });
 
   it('captures and returns false after an unexpected exhausted schedule failure is persisted', async () => {
     const h = harness();
     const scheduler = { enqueueDueAccountSyncs: vi.fn().mockRejectedValue(new Error('unexpected secret detail')) };
     await expect(handleAccountAutoSyncScheduleJob(pgBossJob({}, { id: 'schedule-terminal-error', retryCount: 3, retryLimit: 3 }) as Parameters<typeof handleAccountAutoSyncScheduleJob>[0], { backgroundOperationService: h.backgroundOperationService, schedulerService: scheduler })).resolves.toBe(false);
-    expect(h.backgroundOperationService.finishJob).toHaveBeenCalledWith(expect.any(String), 'schedule-terminal-error', expect.objectContaining({ retryable: false, status: 'failed' }));
+    expect(h.backgroundOperationService.finishJobLease).toHaveBeenCalledWith(expect.objectContaining({ queueJobId: 'schedule-terminal-error' }), expect.objectContaining({ retryable: false, status: 'failed' }));
   });
 
   describe('bank connections', () => {

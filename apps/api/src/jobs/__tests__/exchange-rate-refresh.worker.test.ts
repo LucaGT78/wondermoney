@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { pgBossJob } from '@app/__tests__/__helpers__/pgboss-job';
+import { pgBossJobWithMetadata } from '@app/__tests__/__helpers__/pgboss-job';
 
 import { handleExchangeRateRefreshJob } from '../exchange-rate-refresh.worker';
 
@@ -8,12 +8,11 @@ type Deps = NonNullable<Parameters<typeof handleExchangeRateRefreshJob>[1]>;
 
 function backgroundOperations() {
   return {
-    attachQueueJob: vi.fn().mockResolvedValue(true),
-    claimJobStart: vi.fn().mockResolvedValue(true),
+    claimJobLease: vi.fn((correlationId: string, queueJobId: string, queueAttempt: number) => Promise.resolve({ claimed: true, lease: { correlationId, queueAttempt, queueJobId, token: 1 } })),
     createQueuedOperation: vi.fn().mockResolvedValue(undefined),
-    finishJob: vi.fn().mockResolvedValue(true),
-    heartbeatJob: vi.fn().mockResolvedValue(true),
-    markAttemptFailedForRetry: vi.fn().mockResolvedValue(true),
+    finishJobLease: vi.fn().mockResolvedValue(true),
+    heartbeatJobLease: vi.fn().mockResolvedValue(true),
+    releaseJobLease: vi.fn().mockResolvedValue('requeued'),
   } as unknown as NonNullable<Deps['backgroundOperationService']>;
 }
 
@@ -31,7 +30,7 @@ describe('exchange-rate refresh job', () => {
     const { enqueue, sent } = recorder();
     const refresh = { refreshExchangeRates: vi.fn().mockResolvedValue({ failed: 0, inserted: 11, mode: 'daily', skipped: 0, totalRows: 11 }) } as unknown as NonNullable<Deps['exchangeRateRefreshService']>;
 
-    await handleExchangeRateRefreshJob(pgBossJob({ correlationId: 'exchange-rate.refresh:run-1' }, { id: 'job-1' }), { backgroundOperationService: backgroundOperations(), enqueue, exchangeRateRefreshService: refresh });
+    await handleExchangeRateRefreshJob(pgBossJobWithMetadata({ correlationId: 'exchange-rate.refresh:run-1' }, { id: 'job-1' }), { backgroundOperationService: backgroundOperations(), enqueue, exchangeRateRefreshService: refresh });
 
     expect(sent).toEqual([{ payload: { correlationId: 'fx.reconvert:exchange-rate.refresh:run-1' }, queue: 'fx.reconvert' }]);
   });
@@ -40,7 +39,7 @@ describe('exchange-rate refresh job', () => {
     const { enqueue, sent } = recorder();
     const refresh = { refreshExchangeRates: vi.fn().mockRejectedValue(new Error('ECB down')) } as unknown as NonNullable<Deps['exchangeRateRefreshService']>;
 
-    await expect(handleExchangeRateRefreshJob(pgBossJob({ correlationId: 'exchange-rate.refresh:run-2' }, { id: 'job-2' }), { backgroundOperationService: backgroundOperations(), enqueue, exchangeRateRefreshService: refresh })).rejects.toThrow('ECB down');
+    await expect(handleExchangeRateRefreshJob(pgBossJobWithMetadata({ correlationId: 'exchange-rate.refresh:run-2' }, { id: 'job-2' }), { backgroundOperationService: backgroundOperations(), enqueue, exchangeRateRefreshService: refresh })).rejects.toThrow('ECB down');
 
     expect(sent).toEqual([]);
   });
@@ -49,6 +48,6 @@ describe('exchange-rate refresh job', () => {
     const enqueue = { send: vi.fn().mockRejectedValue(new Error('queue unavailable')), sendAfter: vi.fn() } as unknown as NonNullable<Deps['enqueue']>;
     const refresh = { refreshExchangeRates: vi.fn().mockResolvedValue({ failed: 0, inserted: 0, mode: 'daily', skipped: 11, totalRows: 11 }) } as unknown as NonNullable<Deps['exchangeRateRefreshService']>;
 
-    await expect(handleExchangeRateRefreshJob(pgBossJob({ correlationId: 'exchange-rate.refresh:run-3' }, { id: 'job-3' }), { backgroundOperationService: backgroundOperations(), enqueue, exchangeRateRefreshService: refresh })).resolves.toBe(true);
+    await expect(handleExchangeRateRefreshJob(pgBossJobWithMetadata({ correlationId: 'exchange-rate.refresh:run-3' }, { id: 'job-3' }), { backgroundOperationService: backgroundOperations(), enqueue, exchangeRateRefreshService: refresh })).resolves.toBe(true);
   });
 });

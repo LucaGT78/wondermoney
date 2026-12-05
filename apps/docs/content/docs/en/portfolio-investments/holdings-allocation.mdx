@@ -31,6 +31,8 @@ Holdings allocation shows how your portfolio is distributed. The **Allocation** 
 
 If the market-data provider stops recognising a holding's symbol (for example after a delisting or a ticker change), the holding keeps its last stored market price, and a small history icon next to the price says so. The server asks the provider about that symbol again once a week, and straight away when you add or edit a trade in it or import trades from a CSV file. You can also set a manual price, as below.
 
+If no price was ever stored for the symbol, the holding says that the symbol is not recognised where the price would be, rather than that a price is on its way: none will arrive until the provider knows the symbol again. A manual price values the holding in the meantime.
+
 ## Set a manual price
 
 When the market price of a security is wrong, late or missing, you can set your own. Open a holding's details and choose **Set price** in **Price history**. Enter the date (1 January 1900 or later), the price in the security's own currency and, if you like, a note. A manual price applies to your household only: another household holding the same security keeps the market price.

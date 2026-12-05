@@ -22,6 +22,7 @@ const h = vi.hoisted(() => ({
   source: "manual" as "manual" | "open_banking",
   importOpen: false,
   addOpen: false,
+  bankUnavailableSince: null as null | string,
 }));
 
 const account = () => ({
@@ -40,6 +41,7 @@ const account = () => ({
   creditCard: null,
   refreshedAt: null,
   balanceDerivedAt: null,
+  bankUnavailableSince: h.bankUnavailableSince,
   syncStatus: null,
 });
 
@@ -92,12 +94,15 @@ vi.mock("@/components/ui/ObjectHeader", () => ({
   ObjectHeader: ({
     title,
     actions,
+    provenance,
   }: {
     title: string;
     actions?: ReactNode;
+    provenance?: ReactNode;
   }) => (
     <header>
       <h1>{title}</h1>
+      {provenance}
       {actions}
     </header>
   ),
@@ -129,6 +134,7 @@ afterEach(() => {
   h.source = "manual";
   h.importOpen = false;
   h.addOpen = false;
+  h.bankUnavailableSince = null;
 });
 
 function renderPage() {
@@ -220,4 +226,22 @@ test("a bank-linked account before its first sync is not asked for rows the sync
   screen.getByTestId("ledger");
   assert.equal(screen.queryByText(commonMessages["first-transactions-prompt"]), null);
   assert.equal(screen.queryByRole("button", { name: "Import a statement" }), null);
+});
+
+test("an account its bank no longer gives access to says so on its page, with since when", () => {
+  h.source = "open_banking";
+  h.bankUnavailableSince = "2026-12-01T06:00:00.000Z";
+  renderPage();
+
+  assert.match(
+    screen.getByTestId("account-bank-unavailable").textContent ?? "",
+    /has not been available at your bank since Dec 1, 2026/,
+  );
+});
+
+test("an account its bank still gives access to says nothing of the kind", () => {
+  h.source = "open_banking";
+  renderPage();
+
+  assert.equal(screen.queryByTestId("account-bank-unavailable"), null);
 });

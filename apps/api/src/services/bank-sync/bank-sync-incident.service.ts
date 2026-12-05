@@ -144,14 +144,17 @@ export class BankSyncIncidentService {
       if (!incident) return this.allocateIncident(input, em);
       assertLegacyKnownIdentity(incident, input);
       const identityComplete = Boolean(incident.distinctId && incident.environment && incident.flow && incident.producer && incident.requisitionId);
-      const attempt = await em.findOne(BankSyncIncidentAttempt, { deletedAt: undefined, incidentKey: incident });
-      const hasHistory = incident.attempts !== 0 || incident.result !== BankSyncResult.PENDING || Boolean(attempt);
+      const attempts = await em.find(BankSyncIncidentAttempt, { deletedAt: undefined, incidentKey: incident });
       if (identityComplete) {
-        await reconcileTask14Fields(em, incident, input.userVisible, hasHistory);
+        // Recovery and admin retries rebuild the job here, the old attempt possibly still open.
+        await reconcileTask14Fields(em, incident, input.userVisible, hasRecoveryTreatmentHistory(incident, attempts));
         assertIncidentIdentity(incident, input);
         return incident;
       }
-      if (hasHistory || incident.finality !== BankSyncFinality.NON_TERMINAL) {
+      // Stricter than the treatment rule: filling in an identity is safe only for an incident
+      // nothing has run under yet, not even an attempt still open.
+      const anyAttempt = incident.attempts !== 0 || incident.result !== BankSyncResult.PENDING || attempts.length > 0;
+      if (anyAttempt || incident.finality !== BankSyncFinality.NON_TERMINAL) {
         throw new Error('Legacy bank sync incident cannot be completed safely');
       }
       incident.distinctId ??= input.distinctId;
@@ -176,14 +179,10 @@ export class BankSyncIncidentService {
         throw new Error('Bank sync job payload does not match its incident');
       }
       assertPersistedContractIdentity(incident);
-      // An attempt still running is not history. pg-boss starts a retry while an attempt that
-      // outlived its expiry still runs, and the retry asserts the incident first: counting that
-      // attempt would stamp the treatment snapshot `OFF` before its outcome could take it.
-      // A counter with no attempt rows behind it is a legacy incident's history.
-      const attempt = await em.findOne(BankSyncIncidentAttempt, { deletedAt: undefined, incidentKey: incident });
-      const completed = await em.findOne(BankSyncIncidentAttempt, { completedAt: { $ne: null }, deletedAt: undefined, incidentKey: incident });
-      const hasHistory = (incident.attempts !== 0 && !attempt) || incident.result !== BankSyncResult.PENDING || Boolean(completed);
-      await reconcileTask14Fields(em, incident, input.userVisible, hasHistory);
+      // pg-boss's retry asserts the incident first, possibly while an attempt that outlived its
+      // expiry still runs.
+      const attempts = await em.find(BankSyncIncidentAttempt, { deletedAt: undefined, incidentKey: incident });
+      await reconcileTask14Fields(em, incident, input.userVisible, hasRecoveryTreatmentHistory(incident, attempts));
       return incident;
     });
   }
@@ -379,6 +378,21 @@ async function databaseNow(em: EntityManager): Promise<Date> {
   const value = rows[0]?.now;
   if (!value) throw new Error('Database did not return current time');
   return value instanceof Date ? value : new Date(value);
+}
+
+/**
+ * Whether an incident has a history from before its recovery treatment snapshot, so the snapshot
+ * is stamped `OFF` and its failure gets no recovery email: a completed attempt, a result past
+ * pending, or an attempt counter ahead of the attempt rows behind it (a legacy incident).
+ *
+ * An attempt still open is not history. pg-boss starts a retry, and recovery or an admin retry
+ * rebuilds the job, while an attempt that outlived its expiry may still run: counting it would
+ * stamp the snapshot `OFF` before its outcome, or the next attempt's, could take it.
+ */
+export function hasRecoveryTreatmentHistory(incident: Pick<BankSyncIncident, 'attempts' | 'result'>, attempts: readonly Pick<BankSyncIncidentAttempt, 'completedAt'>[]): boolean {
+  return incident.attempts > attempts.length
+    || incident.result !== BankSyncResult.PENDING
+    || attempts.some((attempt) => attempt.completedAt != null);
 }
 
 async function reconcileTask14Fields(em: EntityManager, incident: BankSyncIncident, userVisible: boolean, hasHistory: boolean): Promise<void> {

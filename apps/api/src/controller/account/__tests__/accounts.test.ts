@@ -162,6 +162,7 @@ describe('getAccount', () => {
         availableBalance: 0,
         balance: 0,
         balanceDerivedAt: null,
+        bankUnavailableSince: null,
         closed: false,
         creditCard: null,
         csvImportFormat: 'generic',
@@ -335,6 +336,7 @@ describe('getAccounts', () => {
           availableBalance: 0,
           balance: 0,
           balanceDerivedAt: null,
+          bankUnavailableSince: null,
           closed: false,
           creditCard: null,
           csvImportFormat: 'generic',
@@ -363,6 +365,7 @@ describe('getAccounts', () => {
           availableBalance: null,
           balance: null,
           balanceDerivedAt: null,
+          bankUnavailableSince: null,
           closed: false,
           creditCard: null,
           csvImportFormat: 'generic',
@@ -498,6 +501,11 @@ describe('mapAccountSummary', () => {
 
   it.each(['', '   '])('sends a blank stored name (%j) as no name, so clients show their unnamed fallback', (accountName) => {
     expect(mapAccountSummary(account({ accountName })).accountName).toBeNull();
+  });
+
+  it('says since when the bank no longer gives access to the account, and null while it does', () => {
+    expect(mapAccountSummary(account({ bankUnavailableSince: new Date('2026-12-01T06:00:00.000Z') })).bankUnavailableSince).toBe('2026-12-01T06:00:00.000Z');
+    expect(mapAccountSummary(account()).bankUnavailableSince).toBeNull();
   });
 
   // The DTO exposes privacy + ownership so the web can gate the

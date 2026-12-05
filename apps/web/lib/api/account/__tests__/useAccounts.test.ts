@@ -29,6 +29,7 @@ test("normalizes omitted legacy fields and derives source when omitted", () => {
     appuserCurrencyBalance: null,
     refreshedAt: null,
     balanceDerivedAt: null,
+    bankUnavailableSince: null,
     source: "manual",
     accountType: null,
     csvImportFormat: "generic",
@@ -62,6 +63,22 @@ test("reads when a balance was derived, and drops an unreadable date", () => {
   assert.deepEqual(
     response.accounts.map((account) => account.balanceDerivedAt),
     ["2026-11-20T08:00:00.000Z", null, null],
+  );
+});
+
+test("reads since when the bank no longer gives access, and reads an older API's silence as none", () => {
+  const response = normalizeAccountsResponse({
+    accounts: [
+      { ...requiredAccountFields(1), bankUnavailableSince: "2026-12-01T06:00:00.000Z" },
+      { ...requiredAccountFields(2), bankUnavailableSince: "not a date" },
+      { ...requiredAccountFields(3), bankUnavailableSince: null },
+      requiredAccountFields(4),
+    ],
+  });
+
+  assert.deepEqual(
+    response.accounts.map((account) => account.bankUnavailableSince),
+    ["2026-12-01T06:00:00.000Z", null, null, null],
   );
 });
 

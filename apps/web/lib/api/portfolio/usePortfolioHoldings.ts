@@ -19,6 +19,8 @@ export interface PortfolioHolding {
   financialAssetEsgScore?: number;
   /** Present (true) only when `currentPrice` is the last stored market price, because the market-data provider no longer knows the symbol. */
   priceStale?: boolean;
+  /** Present (true) only when the market-data provider doesn't recognise the symbol and there is no price at all: `currentPrice` is null and not pending. */
+  symbolUnrecognised?: boolean;
   /**
    * Present only for Savings Certificate (Certificado de Aforro) holdings.
    * `currentRateBps`/`premiumTierBps` come from a single representative lot

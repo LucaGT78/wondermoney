@@ -28,6 +28,7 @@ it('runs an initial producer through the real deterministic contract and outbox 
       (type === BankSyncIncidentAttempt ? attempts : incidents).push(row);
       return row;
     }),
+    find: vi.fn(async (type: unknown, where: Record<string, unknown>) => (type === BankSyncIncidentAttempt ? attempts : incidents).filter((row) => Object.entries(where).every(([key, value]) => row[key] === value))),
     findOne: vi.fn(async (type: unknown, where: Record<string, unknown>) => {
       const rows = type === BankSyncIncidentAttempt ? attempts : incidents;
       return rows.find((row) => Object.entries(where).every(([key, value]) => key === 'incidentKey' ? row[key] === value : row[key] === value)) ?? null;
@@ -63,6 +64,7 @@ it('runs a controlled initial failure through one safe deterministic outbox row'
   const outbox = vi.fn();
   const tx = {
     create: vi.fn((type: unknown, data: Record<string, unknown>) => { const row = Object.assign(new (type as new () => object)(), data) as Record<string, unknown>; (type === BankSyncIncidentAttempt ? attempts : incidents).push(row); return row; }),
+    find: vi.fn(async (type: unknown, where: Record<string, unknown>) => (type === BankSyncIncidentAttempt ? attempts : incidents).filter((row) => Object.entries(where).every(([key, value]) => row[key] === value))),
     findOne: vi.fn(async (type: unknown, where: Record<string, unknown>) => (type === BankSyncIncidentAttempt ? attempts : incidents).find((row) => Object.entries(where).every(([key, value]) => row[key] === value)) ?? null),
     flush: vi.fn(), getReference: vi.fn((_type: unknown, key: unknown): unknown => key),
     upsert: vi.fn(async (type: unknown, data: Record<string, unknown>) => { const row = Object.assign(new (type as new () => object)(), data) as Record<string, unknown>; incidents.push(row); return row; }),
