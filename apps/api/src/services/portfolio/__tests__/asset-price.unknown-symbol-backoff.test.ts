@@ -28,6 +28,7 @@ import { getRef } from '@utils/em-helpers';
 
 import assetPriceRefreshService from '../asset-price-refresh.service';
 import assetPriceService from '../asset-price.service';
+import portfolioImportMaintenanceService from '../portfolio-import-maintenance.service';
 import portfolioSnapshotService from '../portfolio-snapshot.service';
 import portfolioTransactionService from '../portfolio-transaction.service';
 
@@ -176,6 +177,75 @@ describe('a symbol the market-data provider does not know', () => {
       expect(eodhdClient.getQuote.mock.calls).toEqual([[UNKNOWN]]);
       expect((await stored(gone.financialAssetKey)).symbolNotFoundAt).toBeNull();
     });
+
+    it('stops asking at the first failure that is not a not-found, and leaves the marks it did not reach', async () => {
+      const { asset, em, gone } = await portfolioWithUnknownSymbol();
+      // Three imported assets with unknown symbols, asked in key order: gone, then the outage, then one never reached.
+      const failing = em.create(FinancialAsset, { currencyKey: asset.currencyKey, financialAssetTypeKey: asset.financialAssetTypeKey, name: 'Busy Corp', symbol: 'BUSY.US' }, { partial: true });
+      const unreached = em.create(FinancialAsset, { currencyKey: asset.currencyKey, financialAssetTypeKey: asset.financialAssetTypeKey, name: 'Later Corp', symbol: 'LATER.US' }, { partial: true });
+      await em.flush();
+      for (const key of [gone.financialAssetKey, failing.financialAssetKey, unreached.financialAssetKey]) await markNotFound(key, 2);
+      const markedBefore = await Promise.all([failing, unreached].map(async ({ financialAssetKey }) => (await stored(financialAssetKey)).symbolNotFoundAt));
+      eodhdClient.getQuote.mockImplementation((symbol: string) => Promise.reject(symbol === 'BUSY.US' ? new EodhdError('EODHD API Error (429): Too Many Requests', 'rate_limit', 429) : notFound()));
+      const before = Date.now();
+
+      await expect(assetPriceService.reaskUnknownSymbols([unreached.financialAssetKey, failing.financialAssetKey, gone.financialAssetKey])).resolves.toBeUndefined();
+
+      expect(eodhdClient.getQuote.mock.calls).toEqual([[UNKNOWN], ['BUSY.US']]);
+      // The not-found was an answer: marked again from now. The others keep the mark they had.
+      expect((await stored(gone.financialAssetKey)).symbolNotFoundAt?.getTime()).toBeGreaterThanOrEqual(before - 1000);
+      expect((await stored(failing.financialAssetKey)).symbolNotFoundAt).toEqual(markedBefore[0]);
+      expect((await stored(unreached.financialAssetKey)).symbolNotFoundAt).toEqual(markedBefore[1]);
+    });
+
+    it.each([
+      ['a not-found marks it', () => Promise.reject(notFound()), (mark: Date | null | undefined) => { expect(mark).not.toBeNull(); }],
+      ['a quote clears the mark', () => Promise.resolve(quote(70)), (mark: Date | null | undefined) => { expect(mark).toBeNull(); }],
+    ])('keeps another change pending on the asset in the entity manager that holds it, when %s', async (_name, answer, expectMark) => {
+      const { gone } = await portfolioWithUnknownSymbol();
+      await markNotFound(gone.financialAssetKey, 8);
+      const em = DI.em.fork();
+      const held = await em.findOneOrFail(FinancialAsset, { financialAssetKey: gone.financialAssetKey });
+      held.name = 'Gone Corporation (renamed)';
+      eodhdClient.getQuote.mockImplementation(answer);
+
+      await assetPriceService.fetchAndSaveAssetPrice(held, { force: true });
+      expect(held.name).toBe('Gone Corporation (renamed)');
+      await em.flush();
+
+      const row = await stored(gone.financialAssetKey);
+      expect(row.name).toBe('Gone Corporation (renamed)');
+      expectMark(row.symbolNotFoundAt);
+      expect(held.symbolNotFoundAt).toEqual(row.symbolNotFoundAt);
+    });
+  });
+
+  describe('importing trades', () => {
+    const backfill = { trigger: vi.fn().mockResolvedValue(undefined) };
+    const maintain = (portfolioId: number, importedAssetKeys: number[]) => portfolioImportMaintenanceService.triggerPostImportMaintenance(
+      { importedAssetKeys, portfolioId },
+      { enqueue, historicalAssetPriceBackfillClient: backfill },
+    );
+
+    it('asks again about an imported asset whose symbol was unknown, and not about one the portfolio already held', async () => {
+      const { appuser, asset, em, gone, portfolio, usd } = await portfolioWithUnknownSymbol();
+      // The import adds a trade in a second unknown symbol; the portfolio already held `gone`.
+      const imported = em.create(FinancialAsset, { currencyKey: usd, financialAssetTypeKey: asset.financialAssetTypeKey, name: 'Renamed Corp', symbol: 'RENAMED.US' }, { partial: true });
+      await em.flush();
+      await portfolioTransactionService.createPortfolioTransaction(appuser, {
+        assetSymbol: imported.symbol, financialAsset: imported, financialTransactionTypeId: FINANCIAL_TRANSACTION_TYPES.BUY, portfolioId: portfolio.portfolioKey,
+        quantity: 1, settlementCurrencyId: usd.currencyKey, skipMaintenance: true, transactionDate: new Date(`${ymd(-3)}T00:00:00Z`), unitPrice: 10,
+      }, em);
+      await markNotFound(gone.financialAssetKey, 1);
+      await markNotFound(imported.financialAssetKey, 1);
+      eodhdClient.getQuote.mockClear().mockResolvedValue(quote(12));
+
+      await maintain(portfolio.portfolioKey, [imported.financialAssetKey]);
+
+      expect(eodhdClient.getQuote.mock.calls).toEqual([['RENAMED.US']]);
+      expect((await stored(imported.financialAssetKey)).symbolNotFoundAt).toBeNull();
+      expect((await stored(gone.financialAssetKey)).symbolNotFoundAt).not.toBeNull();
+    });
   });
 
   describe('clearing the mark', () => {
@@ -228,7 +298,7 @@ describe('a symbol the market-data provider does not know', () => {
   });
 
   describe('the holdings a household reads', () => {
-    interface HoldingBody { financialAssetSymbol: string; priceStale?: boolean }
+    interface HoldingBody { currentPrice: null | number; financialAssetSymbol: string; priceStale?: boolean; symbolUnrecognised?: boolean }
     const bySymbol = (holdings: HoldingBody[]) => Object.fromEntries(holdings.map((holding) => [holding.financialAssetSymbol, holding]));
 
     it('say that the unknown symbol\'s price is stale, on one portfolio and across them, and nothing on the others', async () => {
@@ -242,6 +312,63 @@ describe('a symbol the market-data provider does not know', () => {
         expect(holdings[UNKNOWN]).toMatchObject({ priceStale: true });
         expect(holdings['AAPL']).not.toHaveProperty('priceStale');
       }
+    });
+
+    /** Adds a trade in an asset that has never had a price stored, marked unknown or not. */
+    async function holdUnpriced(setup: Awaited<ReturnType<typeof portfolioWithUnknownSymbol>>, symbol: string, marked: boolean) {
+      const { appuser, asset, em, portfolio, usd } = setup;
+      const unpriced = em.create(FinancialAsset, { currencyKey: usd, financialAssetTypeKey: asset.financialAssetTypeKey, name: `${symbol} Corp`, symbol }, { partial: true });
+      await em.flush();
+      await portfolioTransactionService.createPortfolioTransaction(appuser, {
+        assetSymbol: symbol, financialAsset: unpriced, financialTransactionTypeId: FINANCIAL_TRANSACTION_TYPES.BUY, portfolioId: portfolio.portfolioKey,
+        quantity: 3, settlementCurrencyId: usd.currencyKey, skipMaintenance: true, transactionDate: new Date(`${ymd(-30)}T00:00:00Z`), unitPrice: 20,
+      }, em);
+      // Creating the trade may have priced it; this asset has no price at all.
+      await DI.em.fork().nativeDelete(FinancialAssetPrice, { financialAssetKey: unpriced.financialAssetKey });
+      if (marked) await markNotFound(unpriced.financialAssetKey, 1);
+      return unpriced;
+    }
+
+    it('say the symbol is not recognised when there is no price at all, rather than that one is pending, on one portfolio and across them', async () => {
+      const setup = await portfolioWithUnknownSymbol();
+      await holdUnpriced(setup, 'NOPRICE.US', true);
+      await holdUnpriced(setup, 'WAITING.US', false);
+
+      for (const path of [`/v1/portfolio/${setup.portfolio.portfolioKey}/holdings`, '/v1/portfolio/holdings']) {
+        const response = await http.as(setup.appuser).get(path);
+        expect(response.status).toBe(200);
+        const holdings = bySymbol(response.body.holdings as HoldingBody[]);
+        expect(holdings['NOPRICE.US']).toMatchObject({ currentPrice: null, symbolUnrecognised: true });
+        expect(holdings['NOPRICE.US']).not.toHaveProperty('priceStale');
+        // Not marked: its price is still pending, as before.
+        expect(holdings['WAITING.US']).toMatchObject({ currentPrice: null });
+        expect(holdings['WAITING.US']).not.toHaveProperty('symbolUnrecognised');
+        // Marked, but with a stored price: stale, not unrecognised.
+        expect(holdings[UNKNOWN]).not.toHaveProperty('symbolUnrecognised');
+        expect(holdings['AAPL']).not.toHaveProperty('symbolUnrecognised');
+      }
+    });
+
+    it('say nothing about an unrecognised symbol once the household priced it itself', async () => {
+      const setup = await portfolioWithUnknownSymbol();
+      const unpriced = await holdUnpriced(setup, 'NOPRICE.US', true);
+      const em = DI.em.fork();
+      em.create(FinancialAssetPriceOverride, {
+        createdByAppuserKey: getRef(em, Appuser, setup.appuser.appuserKey),
+        currencyKey: getRef(em, Currency, setup.usd.currencyKey),
+        date: new Date(`${ymd(-1)}T00:00:00Z`),
+        financialAssetKey: getRef(em, FinancialAsset, unpriced.financialAssetKey),
+        price: 22,
+        tenantKey: getRef(em, Tenant, setup.household.tenant.tenantKey),
+      }, { partial: true });
+      await em.flush();
+
+      const response = await http.as(setup.appuser).get('/v1/portfolio/holdings');
+
+      const holding = bySymbol(response.body.holdings as HoldingBody[])['NOPRICE.US'];
+      expect(holding?.currentPrice).not.toBeNull();
+      expect(holding).not.toHaveProperty('symbolUnrecognised');
+      expect(holding).not.toHaveProperty('priceStale');
     });
 
     it('say nothing once the household priced it itself after the last market price', async () => {
@@ -287,6 +414,7 @@ describe('a symbol the market-data provider does not know', () => {
       const holdings = response.body.holdings as HoldingBody[];
       expect(holdings.map((holding) => holding.financialAssetSymbol)).toEqual(['AAPL']);
       expect(holdings[0]).not.toHaveProperty('priceStale');
+      expect(holdings[0]).not.toHaveProperty('symbolUnrecognised');
     });
   });
 });

@@ -238,31 +238,36 @@ class AssetPriceService {
 
   /**
    * Asks again now for each of these assets whose symbol no provider knew (a member imported trades
-   * in them), once each. A provider failure is logged and leaves that asset's mark as it was.
+   * in them), once each. A not-found is an answer, so the next asset is asked; any other provider
+   * failure (a rate limit, a timeout, an outage) stops the round there, as the next call would most
+   * likely fail the same way. It is logged, and leaves the mark of every asset not asked as it was.
    */
   async reaskUnknownSymbols(financialAssetKeys: readonly number[]): Promise<void> {
     if (financialAssetKeys.length === 0) return;
-    const assets = await DI.em.find(FinancialAsset, { financialAssetKey: { $in: [...new Set(financialAssetKeys)] }, symbolNotFoundAt: { $ne: null } });
-    for (const asset of assets) {
+    const assets = await DI.em.find(FinancialAsset, { financialAssetKey: { $in: [...new Set(financialAssetKeys)] }, symbolNotFoundAt: { $ne: null } }, { orderBy: { financialAssetKey: 'asc' } });
+    for (const [index, asset] of assets.entries()) {
       try {
         await this.fetchAndSaveAssetPrice(asset, { force: true });
       } catch (error) {
-        logger.warn({ error, financialAssetKey: asset.financialAssetKey, symbol: asset.symbol }, 'Could not ask the market-data providers again for an imported symbol');
+        logger.warn({ error, financialAssetKey: asset.financialAssetKey, notAsked: assets.length - index - 1, symbol: asset.symbol }, 'Could not ask the market-data providers again for an imported symbol; the rest wait for the weekly retry');
+        return;
       }
     }
   }
 
   /**
    * Writes the asset's not-found mark at once, whatever entity manager holds the asset (the price
-   * jobs never flush), then reloads the asset in the entity manager that holds it. Setting the
-   * field there instead would leave the asset changed, and that manager's next flush would write
-   * the value back over any newer one, such as another household's trade clearing the mark.
+   * jobs never flush), and sets it on the asset as that manager's saved copy too. That manager's
+   * next flush then sees no change to the mark, so it never writes the value back over a newer
+   * one (another household's trade clearing it), and still writes any other change pending on the
+   * asset. Reloading the asset instead would throw those changes away.
    */
   private async writeSymbolNotFound(financialAsset: FinancialAsset, at: Date | null): Promise<void> {
     await DI.em.nativeUpdate(FinancialAsset, { financialAssetKey: financialAsset.financialAssetKey }, { symbolNotFoundAt: at });
+    financialAsset.symbolNotFoundAt = at;
     const holder = wrap(financialAsset, true).__em;
-    if (holder) await holder.refresh(financialAsset);
-    else financialAsset.symbolNotFoundAt = at;
+    const saved = holder?.getUnitOfWork().getOriginalEntityData(financialAsset);
+    if (holder && saved) saved.symbolNotFoundAt = holder.getComparator().prepareEntity(financialAsset).symbolNotFoundAt;
   }
 
   /**
