@@ -45,10 +45,13 @@ function usePasskeyMutation<Input, Outcome extends { status: string }>(
   })
 }
 
-/** Creates a passkey on this device: the device's prompt, then the server's verification. */
+/**
+ * Creates a passkey on this device: the device's prompt, then the server's verification. A
+ * two-factor account passes its authenticator code.
+ */
 export function useAddPasskey() {
   const { addPasskey } = useProductRuntime()
-  return usePasskeyMutation<void, PasskeyAddOutcome>(() => addPasskey(), 'added')
+  return usePasskeyMutation<{ totpCode?: string } | undefined, PasskeyAddOutcome>((input) => addPasskey(input), 'added')
 }
 
 /** Removes a passkey from the account; the device or password manager keeps its copy. */

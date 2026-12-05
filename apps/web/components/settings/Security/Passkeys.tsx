@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 
+import { PasskeyCodeField } from "@/components/auth/PasskeyCodeField";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,19 +21,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/Label";
 import { Heading, Text } from "@/components/ui/Typography";
 import {
+  addPasskeyErrorKey,
   browserSupportsPasskeys,
-  isPasskeyCancelled,
-  isSessionNotFresh,
   type Passkey,
+  passkeyCodeProblem,
   passkeyLabel,
   useAddPasskey,
   useDeletePasskey,
   usePasskeys,
   useRenamePasskey,
+  useTwoFactorEnabled,
 } from "@/lib/auth/passkeys";
 import { formatShortDateForLocale } from "@/lib/utils/formatDate";
 
-/** Settings > Security > Passkeys: the user's passkeys, with add, rename and delete. */
+/**
+ * Settings > Security > Passkeys: the user's passkeys, with add, rename and delete. An account
+ * with two-factor on adds one with its authenticator code, asked for in a dialog first.
+ */
 export default function Passkeys() {
   const t = useTranslations();
   const locale = useLocale();
@@ -45,25 +50,36 @@ export default function Passkeys() {
   const [renaming, setRenaming] = useState<Passkey | null>(null);
   const [newName, setNewName] = useState("");
   const [deleting, setDeleting] = useState<Passkey | null>(null);
+  const twoFactorEnabled = useTwoFactorEnabled();
+  // The API asked for a code this page did not know was needed (two-factor turned on elsewhere).
+  const [codeAsked, setCodeAsked] = useState(false);
+  const [askingCode, setAskingCode] = useState(false);
+  const [totpCode, setTotpCode] = useState("");
 
   const label = (passkey: Passkey) =>
     passkeyLabel(passkey) ?? t("passkeys-default-name");
   const supported = browserSupportsPasskeys();
 
-  const onAdd = async () => {
+  const addWith = async (code: string | undefined) => {
+    // The code is used once: whatever the answer, the next attempt asks for a fresh one.
+    setTotpCode("");
     try {
-      await add.mutateAsync();
+      await add.mutateAsync(code);
       toast.success(t("passkeys-added"));
+      setAskingCode(false);
     } catch (error) {
-      if (isPasskeyCancelled(error)) return;
-      toast.error(
-        t(
-          isSessionNotFresh(error)
-            ? "passkeys-error-session-not-fresh"
-            : "passkeys-error-add",
-        ),
-      );
+      const problem = passkeyCodeProblem(error);
+      if (problem === "required") setCodeAsked(true);
+      // A wrong or missing code: ask again. Anything else ends this attempt.
+      setAskingCode(problem === "invalid" || problem === "required");
+      const key = addPasskeyErrorKey(error);
+      if (key) toast.error(t(key));
     }
+  };
+
+  const onAdd = () => {
+    if (twoFactorEnabled || codeAsked) setAskingCode(true);
+    else void addWith(undefined);
   };
 
   const onRename = async () => {
@@ -172,7 +188,7 @@ export default function Passkeys() {
             className="self-start"
             loading={add.isPending}
             disabled={add.isPending}
-            onClick={() => void onAdd()}
+            onClick={onAdd}
           >
             {t("passkeys-add")}
           </Button>
@@ -180,6 +196,41 @@ export default function Passkeys() {
           <Text variant="mutedText">{t("passkeys-unsupported")}</Text>
         )}
       </div>
+
+      <DrawerDialog
+        open={askingCode}
+        onOpenChange={(open) => {
+          if (open || add.isPending) return;
+          setAskingCode(false);
+          setTotpCode("");
+        }}
+        title={t("passkeys-add")}
+        footer={
+          <Button
+            type="submit"
+            form={`${id}-code`}
+            loading={add.isPending}
+            disabled={add.isPending || !totpCode.trim()}
+          >
+            {t("continue")}
+          </Button>
+        }
+      >
+        <form
+          id={`${id}-code`}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const code = totpCode.trim();
+            if (code) void addWith(code);
+          }}
+        >
+          <PasskeyCodeField
+            id={`${id}-totp`}
+            value={totpCode}
+            onChange={setTotpCode}
+          />
+        </form>
+      </DrawerDialog>
 
       <DrawerDialog
         open={renaming !== null}

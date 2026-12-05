@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
+import { PasskeyCodeField } from "@/components/auth/PasskeyCodeField";
 import { Button } from "@/components/ui/button";
 import { DrawerDialog } from "@/components/ui/dialog-responsive";
 import { useConfirmedFeature } from "@/lib/api/instance/useInstance";
@@ -14,11 +15,12 @@ import {
   markPasskeyOfferDone,
 } from "@/lib/auth/passkey-offer";
 import {
+  addPasskeyErrorKey,
   browserSupportsPasskeys,
-  isPasskeyCancelled,
-  isSessionNotFresh,
+  passkeyCodeProblem,
   useAddPasskey,
   usePasskeys,
+  useTwoFactorEnabled,
 } from "@/lib/auth/passkeys";
 import { useUser } from "@/lib/auth/user-context";
 
@@ -28,7 +30,8 @@ const subscribeNothing = () => () => {};
 /**
  * Offers once, right after a password sign-in, to add a passkey: only when the server and the
  * browser support passkeys, the account has none yet, and it has not answered the offer in
- * this browser before. Adding one or choosing "Not now" ends the offer for good.
+ * this browser before. Adding one or choosing "Not now" ends the offer for good. An account with
+ * two-factor on adds one with its authenticator code, typed into the offer.
  */
 export default function PasskeyOffer() {
   const user = useUser();
@@ -76,22 +79,25 @@ export default function PasskeyOffer() {
 
 function PasskeyOfferDialog({ onDone }: { onDone: () => void }) {
   const t = useTranslations();
+  const id = useId();
   const add = useAddPasskey();
+  const twoFactorEnabled = useTwoFactorEnabled();
+  const [codeAsked, setCodeAsked] = useState(false);
+  const [totpCode, setTotpCode] = useState("");
+  const needsCode = twoFactorEnabled || codeAsked;
 
   const onAdd = async () => {
+    const code = needsCode ? totpCode.trim() : undefined;
+    // The code is used once: whatever the answer, the next attempt asks for a fresh one.
+    setTotpCode("");
     try {
-      await add.mutateAsync();
+      await add.mutateAsync(code);
       toast.success(t("passkeys-added"));
       onDone();
     } catch (error) {
-      if (isPasskeyCancelled(error)) return;
-      toast.error(
-        t(
-          isSessionNotFresh(error)
-            ? "passkeys-error-session-not-fresh"
-            : "passkeys-error-add",
-        ),
-      );
+      if (passkeyCodeProblem(error) === "required") setCodeAsked(true);
+      const key = addPasskeyErrorKey(error);
+      if (key) toast.error(t(key));
     }
   };
 
@@ -107,15 +113,31 @@ function PasskeyOfferDialog({ onDone }: { onDone: () => void }) {
             {t("passkeys-offer-dismiss")}
           </Button>
           <Button
-            type="button"
+            type="submit"
+            form={`${id}-offer`}
             loading={add.isPending}
-            disabled={add.isPending}
-            onClick={() => void onAdd()}
+            disabled={add.isPending || (needsCode && !totpCode.trim())}
           >
             {t("passkeys-offer-add")}
           </Button>
         </>
       }
-    />
+    >
+      <form
+        id={`${id}-offer`}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void onAdd();
+        }}
+      >
+        {needsCode ? (
+          <PasskeyCodeField
+            id={`${id}-totp`}
+            value={totpCode}
+            onChange={setTotpCode}
+          />
+        ) : null}
+      </form>
+    </DrawerDialog>
   );
 }

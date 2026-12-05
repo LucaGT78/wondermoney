@@ -594,6 +594,47 @@ describe('app auth adapter — passkeys', () => {
     })
   })
 
+  it('sends a two-factor account\'s authenticator code on the options request only', async () => {
+    const registerOptions = { challenge: 'c', rp: { id: 'money.example.com', name: 'WonderMoney' }, user: { id: 'dXNlcg', name: 'ana' } }
+    const credential = { id: 'new-cred', response: { attestationObject: 'ao', clientDataJSON: 'cd' }, clientExtensionResults: {} }
+    const $fetch = fakeFetch({
+      '/passkey/generate-register-options': { data: registerOptions, error: null },
+      '/passkey/verify-registration': { data: { id: 'pk-1' }, error: null },
+    })
+    const port = createPort()
+    port.$fetch = $fetch
+    const authenticator = fakeAuthenticator({ create: jest.fn().mockResolvedValue(credential) })
+
+    await expect(createAppAuthAdapter(port, authenticator).addPasskey({ totpCode: ' 123456 ' })).resolves.toEqual({ status: 'added' })
+    expect($fetch).toHaveBeenNthCalledWith(1, '/passkey/generate-register-options', {
+      method: 'GET',
+      headers: { 'x-totp-code': '123456' },
+      throw: false,
+    })
+    // The API checked the code on the options request; the verification goes without it.
+    expect($fetch).toHaveBeenNthCalledWith(2, '/passkey/verify-registration', {
+      method: 'POST',
+      body: { response: { id: 'new-cred', response: { attestationObject: 'ao', clientDataJSON: 'cd' } } },
+      throw: false,
+    })
+  })
+
+  it.each([
+    [errorLike(403, 'totp_required'), 'totp-required'],
+    [errorLike(403, 'invalid_totp'), 'invalid-totp'],
+    [{ ...errorLike(429, 'RATE_LIMITED'), family: 'sensitiveTotpFailure' }, 'too-many-codes'],
+    [{ ...errorLike(429, 'RATE_LIMITED'), family: 'sensitiveTotpFailureIp' }, 'too-many-codes'],
+    [{ ...errorLike(429, 'RATE_LIMITED'), family: 'authRead' }, 'rate-limited'],
+    [errorLike(429), 'rate-limited'],
+  ])('tells why the server refused the code (%o)', async (error, status) => {
+    const port = createPort()
+    port.$fetch = fakeFetch({ '/passkey/generate-register-options': { data: null, error } })
+    const authenticator = fakeAuthenticator()
+
+    await expect(createAppAuthAdapter(port, authenticator).addPasskey({ totpCode: '000000' })).resolves.toEqual({ status })
+    expect(authenticator.create).not.toHaveBeenCalled()
+  })
+
   it('says when the server wants a recent sign-in before adding a passkey', async () => {
     const port = createPort()
     port.$fetch = fakeFetch({ '/passkey/generate-register-options': { data: null, error: errorLike(403, 'SESSION_NOT_FRESH') } })

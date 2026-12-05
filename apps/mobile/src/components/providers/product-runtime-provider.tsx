@@ -117,7 +117,7 @@ export type ProductRuntimeContextValue = Readonly<{
   listPasskeys: () => Promise<PasskeyListOutcome>
   /** When the current session was created (ISO), or null when unknown. */
   sessionStartedAt: () => Promise<string | null>
-  addPasskey: () => Promise<PasskeyAddOutcome>
+  addPasskey: (input?: { totpCode?: string }) => Promise<PasskeyAddOutcome>
   deletePasskey: (id: string) => Promise<PasskeyDeleteOutcome>
   /** Thin proxy to the injected auth adapter's resend-verification-email operation. */
   sendVerificationEmail: (email: string) => Promise<SendVerificationEmailOutcome>
@@ -481,7 +481,7 @@ export function ProductRuntimeProvider({
   const sendVerificationEmail = useCallback((email: string) => auth.sendVerificationEmail(email), [auth])
   const listPasskeys = useCallback(() => auth.listPasskeys(), [auth])
   const sessionStartedAt = useCallback(() => auth.sessionStartedAt(), [auth])
-  const addPasskey = useCallback(() => auth.addPasskey(), [auth])
+  const addPasskey = useCallback((input?: { totpCode?: string }) => auth.addPasskey(input), [auth])
   const deletePasskey = useCallback((id: string) => auth.deletePasskey(id), [auth])
   const validateHouseholdInvite = useCallback(
     (token: string) => validateHouseholdInviteToken(transport, token),

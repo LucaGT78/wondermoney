@@ -5,6 +5,7 @@ import { createAuthClient } from "better-auth/react";
 import { env } from "@/lib/utils/env";
 
 import { getBetterAuthCookiePrefix } from "./cookie-prefix";
+import { passkeyStepUpClient } from "./passkey-step-up";
 
 // better-auth's client appends its default `/api/auth` basePath itself
 // (see `withPath()` in better-auth/dist/utils/url.mjs), so `baseURL` must be
@@ -18,5 +19,5 @@ const API_URL = env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 export const authClient = createAuthClient({
   baseURL: API_URL,
   cookiePrefix: getBetterAuthCookiePrefix(API_URL),
-  plugins: [twoFactorClient(), passkeyClient()],
+  plugins: [twoFactorClient(), passkeyClient(), passkeyStepUpClient()],
 });

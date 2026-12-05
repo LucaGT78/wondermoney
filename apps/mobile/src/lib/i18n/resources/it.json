@@ -4089,6 +4089,8 @@
       "adding": "Aggiunta in corso…",
       "added": "Passkey aggiunta.",
       "unsupported": "Qui questo dispositivo non può usare le passkey. Puoi aggiungerne una dalla web app.",
+      "totpLabel": "Codice dell'autenticatore",
+      "totpHint": "Dalla tua app di autenticazione, perché hai attiva l'autenticazione a due fattori.",
       "delete": "Elimina",
       "deleteNamed": "Elimina {{name}}",
       "deleteTitle": "Eliminare questa passkey?",
@@ -4098,6 +4100,9 @@
       "errors": {
         "add": "Non è stato possibile aggiungere la passkey. Riprova.",
         "sessionNotFresh": "Esci e accedi di nuovo prima di aggiungere una passkey.",
+        "totpRequired": "Inserisci il codice dell'app di autenticazione per aggiungere una passkey.",
+        "invalidTotp": "Il codice dell'app di autenticazione non è valido.",
+        "tooManyCodes": "Troppi codici errati. Attendi qualche minuto e riprova.",
         "delete": "Non è stato possibile eliminare la passkey. Riprova."
       }
     }
