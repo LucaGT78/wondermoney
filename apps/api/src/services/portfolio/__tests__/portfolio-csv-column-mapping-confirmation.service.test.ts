@@ -20,7 +20,7 @@ const mocked = vi.hoisted(() => ({
 }));
 
 vi.mock('@app/database/di', () => ({ DI: { em: { find: mocked.find, findOne: mocked.findOne, flush: vi.fn().mockResolvedValue(undefined), persist: mocked.persist } } }));
-vi.mock('@service/account/csv-upload-boundary.service', () => ({ getLimitedCsvObjectText: mocked.getLimitedCsvObjectText, parseCsvRows: mocked.parseCsvRows }));
+vi.mock('@service/account/csv-upload-boundary.service', async (importOriginal) => ({ ...(await importOriginal<typeof import('@service/account/csv-upload-boundary.service')>()), getLimitedCsvObjectText: mocked.getLimitedCsvObjectText, parseCsvRows: mocked.parseCsvRows }));
 vi.mock('../portfolio-csv-layout.utils', () => ({ applyPortfolioCsvLayout: mocked.applyPortfolioCsvLayout, parseRawCsvRowsForLayout: mocked.parseRawCsvRowsForLayout }));
 vi.mock('../portfolio-import-session.service', () => ({ default: { getOwnedSession: mocked.getOwnedSession } }));
 vi.mock('../portfolio-import-asset-resolution.service', () => ({ default: { resolveImportSessionAssets: mocked.resolveImportSessionAssets } }));

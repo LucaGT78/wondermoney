@@ -7,7 +7,7 @@ import { authedContext } from '@middleware/authed-context';
 import { canUseAi } from '@middleware/email-verification';
 import { resolveAccountCsvImportFormat } from '@service/account/account-csv-import-format';
 import { detectStatement, toStatementPreview } from '@service/account/account-statement-detection.service';
-import { getLimitedCsvObjectBuffer, validateCsvObjectKey } from '@service/account/csv-upload-boundary.service';
+import { getLimitedCsvObjectBuffer, SpreadsheetBusyError, validateCsvObjectKey } from '@service/account/csv-upload-boundary.service';
 import { spendAiAllowance } from '@service/ai/ai-allowance.service';
 import { isAiAllowedFor } from '@service/ai/ai-availability';
 import s3Service from '@service/storage/s3';
@@ -140,6 +140,11 @@ export async function previewAccountCsvImport(req: Request, res: Response, next:
     });
     res.json(toStatementPreview(detection, account.currencyKey.code));
   } catch (error) {
+    // No spreadsheet reader free: a 429 the person can retry, not an unreadable file.
+    if (error instanceof SpreadsheetBusyError) {
+      next(error);
+      return;
+    }
     next(new BadRequestError(error instanceof Error ? error.message : 'Could not read the file'));
   }
 }

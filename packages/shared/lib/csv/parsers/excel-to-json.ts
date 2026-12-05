@@ -1,10 +1,60 @@
 import * as XLSX from 'xlsx';
-import type { Readable } from 'stream';
 
-const parseExcel = (file: Buffer | Uint8Array | Blob | string | Readable) =>
+import {
+  assertSpreadsheetWithinLimits,
+  SpreadsheetLimitError,
+  type SpreadsheetLimits,
+} from './spreadsheet-guard';
+
+export {
+  MAX_BYTES_PER_CELL,
+  MAX_STRING_LENGTH,
+  SpreadsheetLimitError,
+  type SpreadsheetLimits,
+  sniffSpreadsheet,
+  UnsupportedSpreadsheetError,
+} from './spreadsheet-guard';
+
+/** The rows and columns an imported file may have. The API's CSV upload limits use the same. */
+export const DEFAULT_SPREADSHEET_LIMITS: Required<SpreadsheetLimits> = {
+  maxColumns: 100,
+  maxFieldLength: 1_000,
+  maxRows: 10_000,
+};
+
+/**
+ * Characters of text the rows may hold in all, once each cell is cut to `maxFieldLength`. Many
+ * cells can name one long shared string; each is its own copy once the rows leave the reader.
+ */
+export const MAX_TEXT_CHARACTERS = 32 * 1024 * 1024;
+
+/**
+ * The first sheet of an xlsx, xls or HTML-table file as rows of cells (`null`
+ * for an empty one), from the top row down.
+ *
+ * SheetJS builds every cell a file holds, and the grid `sheet_to_json` builds
+ * spans the sheet's whole range, which comes from the file's own `<dimension>`
+ * or from its farthest cell. So the file is checked against the limits before
+ * SheetJS reads it (`assertSpreadsheetWithinLimits`: other formats, and text,
+ * are refused with an `UnsupportedSpreadsheetError`), SheetJS reads no row
+ * below `maxRows + 1`, and a sheet whose range is still taller or wider than
+ * the limits is refused with a `SpreadsheetLimitError` before any row is built.
+ */
+const parseExcel = (
+  file: Uint8Array,
+  limits: SpreadsheetLimits = DEFAULT_SPREADSHEET_LIMITS,
+) =>
   new Promise((resolve, reject) => {
+    assertSpreadsheetWithinLimits(file, limits);
     const parsingOpts: XLSX.ParsingOptions = {
       cellDates: true,
+      // Only what the rows need: the first sheet, its values and their text.
+      cellFormula: false,
+      cellHTML: false,
+      cellNF: false,
+      cellStyles: false,
+      sheetRows: limits.maxRows + 1,
+      sheets: 0,
       type: 'buffer',
     };
     const workBook = XLSX.read(file, parsingOpts);
@@ -16,54 +66,88 @@ const parseExcel = (file: Buffer | Uint8Array | Blob | string | Readable) =>
     if (!firstSheet) {
       return reject(new Error('No sheet found in the file'));
     }
-    if (isTypedFromText(workBook, file)) retypeTextDates(firstSheet);
+    const overLimit = rangeOverLimit(firstSheet, limits);
+    if (overLimit) {
+      return reject(
+        new SpreadsheetLimitError(
+          overLimit,
+          limits[overLimit === 'rows' ? 'maxRows' : 'maxColumns'],
+        ),
+      );
+    }
+    if (workBook.bookType === 'html') retypeTextDates(firstSheet);
     const conversionOpts: XLSX.Sheet2JSONOpts = {
       header: 1,
       range: 0,
       defval: null,
     };
-    const jsonData = XLSX.utils.sheet_to_json(firstSheet, conversionOpts);
+    const jsonData = XLSX.utils.sheet_to_json<unknown[]>(
+      firstSheet,
+      conversionOpts,
+    );
     if (!jsonData || jsonData.length === 0) {
       return reject(new Error('No data found in the file'));
     }
-    return resolve(jsonData);
+    return resolve(
+      cutText(
+        jsonData,
+        limits.maxFieldLength ?? DEFAULT_SPREADSHEET_LIMITS.maxFieldLength,
+      ),
+    );
   });
 
 export default parseExcel;
 
+/** Each text cell cut to `maxFieldLength`, refused past `MAX_TEXT_CHARACTERS` in all. */
+function cutText(rows: unknown[][], maxFieldLength: number) {
+  let characters = 0;
+  for (const row of rows)
+    for (let column = 0; column < row.length; column++) {
+      const cell = row[column];
+      if (typeof cell !== 'string') continue;
+      const text =
+        cell.length > maxFieldLength ? cell.slice(0, maxFieldLength) : cell;
+      characters += text.length;
+      if (characters > MAX_TEXT_CHARACTERS)
+        throw new SpreadsheetLimitError('text', MAX_TEXT_CHARACTERS);
+      row[column] = text;
+    }
+  return rows;
+}
+
+/**
+ * Which limit the sheet's range breaks, if any. `!ref` is the range SheetJS
+ * kept and `!fullref` the one the file declared when `sheetRows` cut it short.
+ * Rows count from the top of the sheet, as `range: 0` reads them.
+ */
+function rangeOverLimit(
+  sheet: XLSX.WorkSheet,
+  limits: SpreadsheetLimits,
+): 'columns' | 'rows' | undefined {
+  for (const ref of [sheet['!ref'], sheet['!fullref']]) {
+    if (!ref) continue;
+    const range = XLSX.utils.decode_range(ref);
+    if (range.e.r + 1 > limits.maxRows) return 'rows';
+    if (range.e.c - range.s.c + 1 > limits.maxColumns) return 'columns';
+  }
+  return undefined;
+}
+
 /*
  * Text-cell dates, kept as SheetJS 0.18 read them.
  *
- * In delimited text and HTML tables (the "xls" some banks export), every cell
- * is text and SheetJS guesses which ones are dates. 0.20 rewrote that guess:
- * in HTML it reads "01-09-2026" as year-month-day and lands in 1907, and in
- * both it now leaves "30.09.2026" as text, turns "2026-09-30T10:00:00Z" and
- * "12:30" into dates and "#N/A" into an empty cell. Binary formats (xlsx, xls,
- * ods) store real date serials and read the same in both versions.
+ * In HTML tables (the "xls" some banks export), every cell is text and
+ * SheetJS guesses which ones are dates. 0.20 rewrote that guess: it reads
+ * "01-09-2026" as year-month-day and lands in 1907, leaves "30.09.2026" as
+ * text, turns "2026-09-30T10:00:00Z" and "12:30" into dates and "#N/A" into an
+ * empty cell. Binary formats (xlsx, xls) store real date serials and read the
+ * same in both versions.
  *
- * So for text input, every cell SheetJS left as text, a date or an error is
+ * So for HTML, every cell SheetJS left as text, a date or an error is
  * re-read from its source text (`w`) with 0.18's rule, which keeps imports of
  * the same file unchanged. Numbers and booleans are decided the same way by
  * both versions and are left alone.
  */
-
-/**
- * HTML tables, and delimited text: SheetJS names no book type for CSV, nor for
- * BIFF and Lotus files, which these first bytes tell apart.
- */
-function isTypedFromText(workBook: XLSX.WorkBook, file: unknown) {
-  if (workBook.bookType === 'html') return true;
-  if (workBook.bookType !== undefined || !(file instanceof Uint8Array))
-    return false;
-  const ole =
-    file[0] === 0xd0 &&
-    file[1] === 0xcf &&
-    file[2] === 0x11 &&
-    file[3] === 0xe0;
-  const biff = file[0] === 0x09 && file[3] === 0x00; // BIFF2-4 BOF record
-  const lotus = file[0] === 0x00;
-  return !(ole || biff || lotus);
-}
 
 function retypeTextDates(sheet: XLSX.WorkSheet) {
   for (const [address, cell] of Object.entries(sheet) as [

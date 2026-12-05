@@ -2,8 +2,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { requestStatementMapping } = vi.hoisted(() => ({ requestStatementMapping: vi.fn() }));
 vi.mock('@service/account/account-statement-mapping-openai', () => ({ requestStatementMapping }));
+// The two readers, watched: the bank's own parser reads through the spreadsheet reader, and the
+// fallback reads the file by its columns.
+vi.mock('@service/account/csv-upload-boundary.service', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@service/account/csv-upload-boundary.service')>();
+  return { ...actual, parseSpreadsheetRows: vi.fn(actual.parseSpreadsheetRows) };
+});
+vi.mock('@service/account/account-statement-reader', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@service/account/account-statement-reader')>();
+  return { ...actual, readStatementGrid: vi.fn(actual.readStatementGrid) };
+});
 
+import { handWrittenXlsx, STATEMENT_CELLS } from '@app/__tests__/__helpers__/xlsx-fixtures';
 import { detectStatement } from '@service/account/account-statement-detection.service';
+import { readStatementGrid } from '@service/account/account-statement-reader';
+import { parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
 
 // Two number columns no name or value tells apart (the second is not a running balance): only the
 // model, or the person, can map them.
@@ -13,6 +26,22 @@ const NAMED = Buffer.from('Date;Description;Amount\n2026-01-02;Groceries;-12,40\
 describe('working out how to read a statement', () => {
   beforeEach(() => {
     requestStatementMapping.mockReset();
+    vi.mocked(parseSpreadsheetRows).mockClear();
+    vi.mocked(readStatementGrid).mockClear();
+  });
+
+  it('refuses a spreadsheet past the row limit for an account at a bank with its own parser, without reading it again by its columns', async () => {
+    await expect(detectStatement({ bankName: 'bpi', buffer: handWrittenXlsx({ cells: STATEMENT_CELLS, dimension: 'A1:XFD1048576' }) })).rejects.toThrow('CSV exceeds max row count of 10000');
+
+    expect(parseSpreadsheetRows).toHaveBeenCalledTimes(1);
+    expect(readStatementGrid).not.toHaveBeenCalled();
+  });
+
+  it('reads a text file for an account at a bank with its own parser by its columns, never as a spreadsheet', async () => {
+    const detection = await detectStatement({ bankName: 'bpi', buffer: NAMED });
+
+    expect(detection.source).toBe('columns');
+    expect(parseSpreadsheetRows).not.toHaveBeenCalled();
   });
 
   it('maps by column names without spending a model call', async () => {

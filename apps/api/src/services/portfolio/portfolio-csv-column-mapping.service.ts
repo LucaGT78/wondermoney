@@ -1,12 +1,11 @@
 import * as Sentry from '@sentry/node';
-import { csv } from '@wondermoney/shared';
 
 import { DI } from '@app/database/di';
 import type { Appuser } from '@entity/Appuser';
 import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { PortfolioImportRow, PortfolioImportRowStatus } from '@entity/PortfolioImportRow';
 import { PortfolioImportSessionStatus } from '@entity/PortfolioImportSession';
-import { getLimitedCsvObjectBuffer } from '@service/account/csv-upload-boundary.service';
+import { getLimitedCsvObjectBuffer, isRefusedUpload, isSpreadsheetUpload, parseSpreadsheetRows, SpreadsheetBusyError } from '@service/account/csv-upload-boundary.service';
 import { getLimitedCsvObjectText, parseCsvRows } from '@service/account/csv-upload-boundary.service';
 import { BadRequestError, ConflictError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -83,7 +82,8 @@ class PortfolioCsvColumnMappingService {
     let parsed: { rawRows?: string[][]; rows: Record<string, string>[] };
     try {
       parsed = await parseColumnMappingRows({ bucket: session.s3Bucket, key: session.s3Key, layout: input.layout }, deps);
-    } catch {
+    } catch (error) {
+      if (error instanceof SpreadsheetBusyError) throw error;
       throw new BadRequestError('Invalid CSV layout');
     }
     const { rawRows, rows } = parsed;
@@ -620,7 +620,7 @@ async function parseColumnMappingRows(input: { bucket: string; key: string; layo
     return { rawRows, rows: applyPortfolioCsvLayout(rawRows, input.layout) };
   } catch (textError) {
     if (deps.parseCsvRows || deps.getObjectText && !deps.getObjectBuffer) throw textError;
-    const rawRows = await parseSpreadsheetObjectRows(input, deps);
+    const rawRows = await parseSpreadsheetObjectRows(input, deps, textError);
     return { rawRows, rows: useDefaultParseRows ? csvRowsToRecords(rawRows) : applyPortfolioCsvLayout(rawRows, input.layout) };
   }
 }
@@ -634,16 +634,27 @@ async function parseColumnMappingSuggestionRows(input: { bucket: string; key: st
     return { rawRows, rows };
   } catch (textError) {
     if (deps.parseCsvRows || deps.getObjectText && !deps.getObjectBuffer) throw textError;
-    const rawRows = await parseSpreadsheetObjectRows(input, deps);
+    const rawRows = await parseSpreadsheetObjectRows(input, deps, textError);
     let rows: Record<string, string>[];
     try { rows = csvRowsToRecords(rawRows); } catch { rows = []; }
     return { rawRows, rows };
   }
 }
 
-async function parseSpreadsheetObjectRows(input: { bucket: string; key: string }, deps: { getObjectBuffer?: (bucket: string, key: string) => Promise<Buffer>; getObjectSize?: (bucket: string, key: string) => Promise<number | undefined> }): Promise<string[][]> {
+/**
+ * The upload read as a spreadsheet, once it did not read as CSV text (`textError`). A file that is
+ * not a spreadsheet keeps the text's error; one past the limits, or in a format the import does not
+ * read, is a bad request.
+ */
+async function parseSpreadsheetObjectRows(input: { bucket: string; key: string }, deps: { getObjectBuffer?: (bucket: string, key: string) => Promise<Buffer>; getObjectSize?: (bucket: string, key: string) => Promise<number | undefined> }, textError: unknown): Promise<string[][]> {
   const buffer = await getLimitedCsvObjectBuffer({ bucket: input.bucket, key: input.key }, { getObjectBuffer: deps.getObjectBuffer, getObjectSize: deps.getObjectSize });
-  return normalizeSpreadsheetRows(await csv.parseExcel(buffer) as unknown[][]);
+  if (!isSpreadsheetUpload(buffer)) throw isRefusedUpload(textError) ? new BadRequestError(textError.message) : textError;
+  try {
+    return normalizeSpreadsheetRows(await parseSpreadsheetRows(buffer));
+  } catch (error) {
+    if (isRefusedUpload(error)) throw new BadRequestError(error.message);
+    throw error;
+  }
 }
 
 function resolveConfirmColumnMappingResult(session: { portfolioImportSessionKey: number; status: PortfolioImportSessionStatus; summaryJson?: Record<string, unknown> }, fallback: { blockingRows: number; canConfirm: boolean; duplicateRows: number; invalidRows: number; readyRows: number; skippedRows: number; totalRows: number }) {

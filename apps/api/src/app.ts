@@ -28,6 +28,7 @@ import { blockDemoAuthAccountChanges } from '@middleware/demo-auth-guard';
 import { errorHandler } from '@middleware/error-handler';
 import { requireInstanceAdmin } from '@middleware/instance-admin';
 import {
+  accountImportRateLimit,
   adminApiRateLimit,
   assistantRateLimit,
   authExchangeRateLimit,
@@ -221,7 +222,7 @@ export default class Application {
       // The invite token is a guessable secret, so this keeps a strict per-IP budget.
       this.host.get('/v1/household/invites/validate', inviteLookupRateLimit(), validateInviteController);
 
-      this.host.use('/v1/account', ...authedTenant(), accountRoutes);
+      this.host.use('/v1/account', ...authedTenant(), accountImportRateLimit(), accountRoutes);
       // Read from the web app's admin page as well as by scripts, so it takes an instance admin
       // session or the admin API key, and answers 404 to everyone else. Ahead of `/v1/admin`,
       // whose API-key-only gate would otherwise answer first.

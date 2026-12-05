@@ -16,9 +16,13 @@ const resolverMock = vi.hoisted(() => ({
 vi.mock('@app/database/di', () => ({ DI: { em } }));
 vi.mock('../portfolio-import-asset-resolution.service', () => ({ default: { resolveImportSessionAssets: resolverMock.resolveImportSessionAssets } }));
 
+import { strToU8, zipSync } from 'fflate';
+
+import { fillSpreadsheetQueue, handWrittenXlsx } from '@app/__tests__/__helpers__/xlsx-fixtures';
 import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { PortfolioImportRow, PortfolioImportRowStatus } from '@entity/PortfolioImportRow';
 import { PortfolioImportSessionStatus } from '@entity/PortfolioImportSession';
+import { SpreadsheetBusyError } from '@service/account/csv-upload-boundary.service';
 
 import PortfolioCsvParsePreviewService from '../portfolio-csv-parse-preview.service';
 
@@ -239,6 +243,71 @@ describe('portfolio csv parse preview service', () => {
 
     expect(flattenPersisted().some((value) => hasSessionStatus(value, PortfolioImportSessionStatus.FAILED))).toBe(true);
     expect(flattenPersisted().some((value) => isRowLike(value as Record<string, unknown>, session))).toBe(false);
+  });
+
+  it('fails a spreadsheet past the row limit without building its rows, as a csv past it fails', async () => {
+    const session = buildSession();
+    em.findOne.mockResolvedValueOnce(session);
+    const upload = handWrittenXlsx({ cells: { A1: 'date', B1: 'assetSymbol' }, dimension: 'A1:XFD1048576' });
+
+    const service = new PortfolioCsvParsePreviewService();
+    await service.parseImportSession({ importSessionId: 456 }, { getObjectBuffer: vi.fn().mockResolvedValue(upload), getObjectSize: vi.fn().mockResolvedValue(upload.length) });
+
+    expect(sessionState(session).status).toBe(PortfolioImportSessionStatus.FAILED);
+    expect(sessionState(session).summaryJson).toEqual(expect.objectContaining({ errorCode: 'CSV_EXCEEDS_MAX_ROW_COUNT_OF_10000', failureReason: 'CSV exceeds max row count of 10000', totalRows: 0 }));
+    expect(flattenPersisted().some((value) => isRowLike(value as Record<string, unknown>, session))).toBe(false);
+  });
+
+  it('leaves the session to be parsed again when no spreadsheet reader is free', async () => {
+    const session = buildSession();
+    em.findOne.mockResolvedValueOnce(session);
+    const upload = handWrittenXlsx({ cells: { A1: 'date', B1: 'assetSymbol' } });
+    const queue = fillSpreadsheetQueue();
+
+    const service = new PortfolioCsvParsePreviewService();
+    await expect(service.parseImportSession({ importSessionId: 456 }, { getObjectBuffer: vi.fn().mockResolvedValue(upload), getObjectSize: vi.fn().mockResolvedValue(upload.length) })).rejects.toBeInstanceOf(SpreadsheetBusyError);
+
+    expect(sessionState(session).status).toBe(PortfolioImportSessionStatus.PARSING);
+    await queue;
+  }, 60_000);
+
+  it('fails a zip that is not an xlsx, such as an OpenDocument sheet, without building its rows', async () => {
+    const session = buildSession();
+    em.findOne.mockResolvedValueOnce(session);
+    const upload = Buffer.from(zipSync({ 'content.xml': strToU8('<office:document-content/>'), 'META-INF/manifest.xml': strToU8('<manifest/>') }));
+
+    const service = new PortfolioCsvParsePreviewService();
+    await service.parseImportSession({ importSessionId: 456 }, { getObjectBuffer: vi.fn().mockResolvedValue(upload), getObjectSize: vi.fn().mockResolvedValue(upload.length) });
+
+    expect(sessionState(session).status).toBe(PortfolioImportSessionStatus.FAILED);
+    expect(sessionState(session).summaryJson).toEqual(expect.objectContaining({ failureReason: 'Unsupported spreadsheet format', totalRows: 0 }));
+  });
+
+  it.each([
+    ['a csv', 'Date,Ticker\n2026-01-05,AAPL\n2026-01-06,MSFT\n', { totalRows: 3 }],
+    ['text a spreadsheet reader would take for SYLK', 'ID;PWXL\nC;Y1;X1000000000;K"x"\nE\n', { parserError: 'CSV_PARSE_FAILED' }],
+  ])('reads %s as csv text, never as a spreadsheet, and asks for its columns', async (_, text, summary) => {
+    const session = buildSession();
+    em.findOne.mockResolvedValueOnce(session);
+    const upload = Buffer.from(text);
+
+    const service = new PortfolioCsvParsePreviewService();
+    await service.parseImportSession({ importSessionId: 456 }, { getObjectBuffer: vi.fn().mockResolvedValue(upload), getObjectSize: vi.fn().mockResolvedValue(upload.length) });
+
+    expect(sessionState(session).status).toBe(PortfolioImportSessionStatus.NEEDS_COLUMN_MAPPING);
+    expect(sessionState(session).summaryJson).toEqual(expect.objectContaining(summary));
+  });
+
+  it('fails csv text past the row limit, as when it is read as text', async () => {
+    const session = buildSession();
+    em.findOne.mockResolvedValueOnce(session);
+    const upload = Buffer.from(['Date,Ticker', ...Array.from({ length: 10_000 }, () => '2026-01-05,AAPL')].join('\n'));
+
+    const service = new PortfolioCsvParsePreviewService();
+    await service.parseImportSession({ importSessionId: 456 }, { getObjectBuffer: vi.fn().mockResolvedValue(upload), getObjectSize: vi.fn().mockResolvedValue(upload.length) });
+
+    expect(sessionState(session).status).toBe(PortfolioImportSessionStatus.FAILED);
+    expect(sessionState(session).summaryJson).toEqual(expect.objectContaining({ failureReason: 'CSV exceeds max row count of 10000' }));
   });
 
   it('requests column mapping for unsupported csv shapes', async () => {

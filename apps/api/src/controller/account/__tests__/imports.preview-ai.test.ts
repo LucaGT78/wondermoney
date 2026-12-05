@@ -14,7 +14,8 @@ vi.mock('@service/account/account-statement-detection.service', () => ({
   detectStatement: mocks.detectStatement,
   toStatementPreview: mocks.toStatementPreview,
 }));
-vi.mock('@service/account/csv-upload-boundary.service', () => ({
+vi.mock('@service/account/csv-upload-boundary.service', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@service/account/csv-upload-boundary.service')>()),
   getLimitedCsvObjectBuffer: mocks.getLimitedCsvObjectBuffer,
   validateCsvObjectKey: mocks.validateCsvObjectKey,
 }));
@@ -79,5 +80,15 @@ describe('account CSV preview with AI hidden', () => {
 
     expect(mocks.detectStatement).toHaveBeenCalledWith(expect.objectContaining({ model: expect.objectContaining({ allowed: false }) }));
     expect(json).toHaveBeenCalledWith({ source: 'none', totalRows: 0 });
+  });
+
+  it('answers busy as a 429 to retry, not as an unreadable file', async () => {
+    const { SpreadsheetBusyError } = await import('@service/account/csv-upload-boundary.service');
+    mocks.detectStatement.mockRejectedValue(new SpreadsheetBusyError());
+    const next = vi.fn();
+
+    await previewAccountCsvImport(request({ aiHidden: false }), { json: vi.fn() } as unknown as Response, next);
+
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ retryAfter: expect.any(Number), status: 429 }));
   });
 });
