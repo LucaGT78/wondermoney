@@ -241,7 +241,7 @@ describe('scheduled bank sync producer contract worker', () => {
         const h = timedOutOnEveryAccount();
         await expect(work(h, 'eb-slow-2')).rejects.toThrow('failed');
         expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.any(ProviderTimeoutError), expect.objectContaining({
-          extra: expect.objectContaining({ accountFailures: 2 }),
+          extra: expect.objectContaining({ accountsFailedThisWay: 2 }),
           tags: expect.objectContaining({ accountId: 'acc-1', correlationId: 'account.auto-sync.requisition:run-1:20', stage: 'transaction-phase' }),
         }));
       });

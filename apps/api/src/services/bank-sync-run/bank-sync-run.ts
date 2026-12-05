@@ -22,7 +22,7 @@
  */
 import * as Sentry from '@sentry/node';
 
-import type { BankReportedErrorCode } from '@service/bank-providers/errors';
+import { BankProviderError, type BankReportedErrorCode } from '@service/bank-providers/errors';
 import type { BankConnectionRef, BankProvider } from '@service/bank-providers/types';
 
 import { providerIncidentCodeOf, type ProviderRateLimit, providerRateLimitOf } from './provider-failure';
@@ -44,8 +44,8 @@ export interface AccountFailureContext {
 }
 
 /**
- * Where a sync phase sends an account it failed on. {@link runBankSyncPhases} collects them and
- * reports the run once; a phase run on its own uses {@link captureAccountFailure}.
+ * Where a sync phase sends an account it failed on. {@link runBankSyncPhases} groups the provider's
+ * failures and reports each kind once per run; a phase run on its own uses {@link captureAccountFailure}.
  */
 export type AccountFailureReporter = (error: unknown, context: AccountFailureContext) => void;
 
@@ -64,6 +64,17 @@ export class BankSyncRunOutcomeError extends Error {}
 export function isBankSyncRunOutcome(error: unknown): boolean {
   return error instanceof BankSyncRunOutcomeError;
 }
+
+/**
+ * How long a run may start new accounts for. Both requisition queues expire a job after 3 600 s
+ * (`expireInSeconds`), and pg-boss then fails it while the handler carries on unseen. After this
+ * budget the phases start no further account and the run finishes partial or failed, recorded as
+ * `timeout` when nothing else failed. That leaves ten minutes for the account in progress, the
+ * phases' bookkeeping and the run's finalization: enough for a bank that times out
+ * (`ENABLE_BANKING_ACCOUNT_DATA_TIMEOUT_MS`, at most two calls an account), but an account already
+ * started is not cut short, so a bank that answers many pages slowly can still run past the hour.
+ */
+export const BANK_SYNC_RUN_BUDGET_MS = 50 * 60 * 1000;
 
 /** Run codes a retry cannot change: the run is finished, not retried. */
 const FINAL_RUN_ERROR_CODES: ReadonlySet<BankSyncRunErrorCode> = new Set<BankSyncRunErrorCode>(['account_in_other_household']);
@@ -172,11 +183,13 @@ export interface RunBankSyncPhasesInput {
       connection: BankConnectionRef;
       correlationId: string;
       queueJobId: string;
-    }, deps?: { provider?: BankProvider; reportAccountFailure?: AccountFailureReporter }) => Promise<ServicePhaseResult>;
+    }, deps?: { deadlineAt?: number; provider?: BankProvider; reportAccountFailure?: AccountFailureReporter }) => Promise<ServicePhaseResult>;
   };
   /** The provider-agnostic connection both phases sync. */
   connection: BankConnectionRef;
   correlationId: string;
+  /** Epoch ms after which the phases start no further account; {@link BANK_SYNC_RUN_BUDGET_MS} from now by default. */
+  deadlineAt?: number;
   enqueue?: import('@service/queue/enqueue').Enqueue;
   fetchWindowDays: number;
   /** The aggregator both phases sync through. */
@@ -192,7 +205,7 @@ export interface RunBankSyncPhasesInput {
       derivedBalanceReplacedAccountIds?: string[];
       /** Accounts whose balance the account phase did not refresh: refused, missing, or failed. */
       staleBalanceAccountIds?: string[];
-    }, deps?: { enqueue?: import('@service/queue/enqueue').Enqueue; provider?: BankProvider; reportAccountFailure?: AccountFailureReporter }) => Promise<ServicePhaseResult>;
+    }, deps?: { deadlineAt?: number; enqueue?: import('@service/queue/enqueue').Enqueue; provider?: BankProvider; reportAccountFailure?: AccountFailureReporter }) => Promise<ServicePhaseResult>;
   };
   /**
    * Optional hook that runs before the account phase. Auto-sync uses this for
@@ -272,43 +285,57 @@ export interface RunBankSyncPhasesResult extends BankSyncPhaseSignals {
  *    `partialRetryable: false` unless one of those failures may pass on a retry
  *  - both full success returns `full_success`
  *
- * The phases hand each account they fail on to this run rather than to Sentry, and a run that
- * finishes reports the first of them once, with how many accounts failed: a bank that is down for
- * every account of a connection is one event per run, not one per account. A phase that throws
- * reports nothing here; the worker handles what it threw.
+ * The phases hand each account they fail on to this run. A failure the provider reported in its
+ * own terms (`BankProviderError`: an outage, a timeout, a refusal) is grouped by kind, and each
+ * kind is reported once when the run ends, with how many accounts it hit: a bank that is down for
+ * every account of a connection is one event per run, not one per account. Anything else is our
+ * own failure and is reported at once, as it happens, so a timeout never hides it. A phase that
+ * throws still has what it collected reported; the worker handles what it threw.
  */
 export async function runBankSyncPhases(input: RunBankSyncPhasesInput): Promise<RunBankSyncPhasesResult> {
   const failures = collectAccountFailures();
-  const result = await runPhases(input, failures.record);
-  failures.report({ correlationId: input.correlationId, status: result.status });
-  return result;
+  let status: 'threw' | BankSyncPhaseStatus = 'threw';
+  try {
+    const result = await runPhases(input, failures.record, input.deadlineAt ?? Date.now() + BANK_SYNC_RUN_BUDGET_MS);
+    status = result.status;
+    return result;
+  } finally {
+    failures.report({ correlationId: input.correlationId, status });
+  }
 }
 
 function collectAccountFailures() {
-  let first: undefined | { context: AccountFailureContext; error: unknown };
-  let count = 0;
+  const kinds = new Map<string, { accountIds: Set<string>; context: AccountFailureContext; error: BankProviderError }>();
   return {
     record: ((error, context) => {
-      count += 1;
-      first ??= { context, error };
+      if (!(error instanceof BankProviderError)) {
+        captureAccountFailure(error, context);
+        return;
+      }
+      const kind = `${error.name}:${error.incidentCode}`;
+      const seen = kinds.get(kind) ?? { accountIds: new Set<string>(), context, error };
+      seen.accountIds.add(context.tags['accountId'] ?? '');
+      kinds.set(kind, seen);
     }) satisfies AccountFailureReporter,
-    report(run: { correlationId: string; status: BankSyncPhaseStatus }) {
-      if (!first) return;
-      Sentry.captureException(first.error, {
-        extra: { ...first.context.extra, accountFailures: count, runStatus: run.status },
-        tags: { ...first.context.tags, correlationId: run.correlationId },
-      });
+    report(run: { correlationId: string; status: 'threw' | BankSyncPhaseStatus }) {
+      for (const { accountIds, context, error } of kinds.values()) {
+        Sentry.captureException(error, {
+          extra: { ...context.extra, accountsFailedThisWay: accountIds.size, runStatus: run.status },
+          tags: { ...context.tags, correlationId: run.correlationId },
+        });
+      }
+      kinds.clear();
     },
   };
 }
 
-async function runPhases(input: RunBankSyncPhasesInput, reportAccountFailure: AccountFailureReporter): Promise<RunBankSyncPhasesResult> {
+async function runPhases(input: RunBankSyncPhasesInput, reportAccountFailure: AccountFailureReporter, deadlineAt: number): Promise<RunBankSyncPhasesResult> {
   await input.prePhase?.();
   const rawAccount = await input.accountService.syncAccountsForRequisition({
     connection: input.connection,
     correlationId: input.correlationId,
     queueJobId: input.queueJobId,
-  }, { provider: input.provider, reportAccountFailure });
+  }, { deadlineAt, provider: input.provider, reportAccountFailure });
   const account = toPhaseResult(rawAccount);
   if (account.status === 'failed' || account.rateLimited) {
     const final = account.status === 'failed' && account.reportedErrorCode !== undefined && FINAL_RUN_ERROR_CODES.has(account.reportedErrorCode);
@@ -324,7 +351,7 @@ async function runPhases(input: RunBankSyncPhasesInput, reportAccountFailure: Ac
     correlationId: input.correlationId,
     fetchWindowDays: input.fetchWindowDays,
     queueJobId: input.queueJobId,
-  }, { enqueue: input.enqueue, provider: input.provider, reportAccountFailure });
+  }, { deadlineAt, enqueue: input.enqueue, provider: input.provider, reportAccountFailure });
   const transaction = toPhaseResult(rawTransaction);
   if (transaction.status === 'failed') {
     return { account, ...signalsOf(transaction), failedAt: 'transaction', status: 'failed', transaction };

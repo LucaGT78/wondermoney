@@ -88,12 +88,19 @@ describe('decideBankSyncAlert', () => {
       expect(later?.episodeKey).not.toBe(first?.episodeKey);
     });
 
-    it.each(['rate_limited', 'provider_unavailable', 'institution_unavailable', 'timeout', 'queue_unavailable', 'cancelled', 'internal', 'unknown', null])(
+    it.each(['rate_limited', 'provider_unavailable', 'institution_unavailable', 'queue_unavailable', 'cancelled', 'internal', 'unknown', null])(
       'does not alert while the latest failure is transient or unexplained (%s)',
       (latestErrorCode) => {
         expect(decideBankSyncAlert(linked({ failureStreak: { latestErrorCode, since: at(-10 * DAY) } }), NOW)).toBeNull();
       },
     );
+
+    // Runs whose every account timed out used to be recorded as `transaction_phase_failed`, which
+    // alerts; a bank that has been too slow for two days still has to reach the person.
+    it('alerts after 48 hours of a bank that keeps timing out, as it did before those runs were recorded as timeouts', () => {
+      expect(decideBankSyncAlert(linked({ failureStreak: { latestErrorCode: 'timeout', since: at(-47 * HOUR) } }), NOW)).toBeNull();
+      expect(decideBankSyncAlert(linked({ failureStreak: { latestErrorCode: 'timeout', since: at(-48 * HOUR) } }), NOW)?.event).toBe('sync_failing');
+    });
 
     it('does not alert about accounts that stay with a household the person left: nothing they do here changes it', () => {
       expect(decideBankSyncAlert(linked({ failureStreak: { latestErrorCode: 'account_in_other_household', since: at(-10 * DAY) } }), NOW)).toBeNull();

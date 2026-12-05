@@ -512,6 +512,15 @@ describe('account initial sync account service', () => {
     );
   });
 
+  it('starts no account once the run has reached its deadline, and records that as the bank being slow', async () => {
+    const balances = vi.fn();
+    const slowBank: Client = { ...client({ accounts: ['acc-1', 'acc-2'] }), account: () => ({ ...client().account('acc-1'), getBalances: balances }) };
+    const result = await service.syncAccountsForRequisition({ connection: conn(1) }, { deadlineAt: Date.now() - 1, em: asEm(createEm()), provider: providerFromClient(slowBank) });
+
+    expect(balances).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ failedAccountIds: ['acc-1', 'acc-2'], reportedErrorCode: 'timeout', status: 'failed' });
+  });
+
   it('reports the real per-account error to Sentry instead of swallowing it', async () => {
     const em = createEm();
     await service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: providerFromClient(client({ accounts: ['acc-1', 'acc-2'], fail: 'acc-2' })) });

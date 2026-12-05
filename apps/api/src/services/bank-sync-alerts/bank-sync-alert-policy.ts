@@ -10,8 +10,9 @@ import { EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
  * - `consent_revoked`: the bank ended the consent before its end date (the sync worker marks the
  *   connection `EXPIRED` only after Enable Banking confirms the session is no longer authorized).
  * - `sync_failing`: scheduled syncs have failed for at least 48 hours and the latest failure is one
- *   the user can act on. Transient failures (rate limits, a bank or provider outage, timeouts, our
- *   own errors) never alert on their own: they clear up without the user.
+ *   the user can act on. Transient failures (rate limits, a bank or provider outage, our own errors)
+ *   never alert on their own: they clear up without the user. A bank that keeps timing out does
+ *   alert: two days of it is not passing, and the alert is how the user learns their data is stale.
  *
  * A connection has at most one alert at a time; the consent alerts win, since reconnecting fixes a
  * failing sync too. `episodeKey` identifies the occurrence: the consent's end date, or the start
@@ -62,7 +63,6 @@ const TRANSIENT_ERROR_CODES: ReadonlySet<string> = new Set([
   'provider_unavailable',
   'queue_unavailable',
   'rate_limited',
-  'timeout',
   'unknown',
 ]);
 

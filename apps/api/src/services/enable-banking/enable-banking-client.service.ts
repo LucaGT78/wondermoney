@@ -26,9 +26,9 @@ export const ENABLE_BANKING_REQUEST_TIMEOUT_MS = 15_000;
  * to the bank and answers 408 with `ASPSP_TIMEOUT` ("Timeout interacting with ASPSP",
  * https://enablebanking.com/docs/api/reference/#errorcode), but does not publish how long it waits,
  * so this is set well above a usual gateway timeout: long enough for Enable Banking's own answer to
- * reach us rather than our abort. Only background jobs make these calls. A sync run makes at most
- * two of them per account before giving up on it (balances, then the first transactions page), so
- * the bank-sync queues' `expireInSeconds` (3 600 s) covers 20 accounts that all time out.
+ * reach us rather than our abort. Only background jobs make these calls. A slow bank still answers
+ * each page inside this, so a sync run is bounded by its own deadline instead
+ * (`BANK_SYNC_RUN_BUDGET_MS` in `bank-sync-run.ts`), not by this times the number of accounts.
  */
 export const ENABLE_BANKING_ACCOUNT_DATA_TIMEOUT_MS = 90_000;
 

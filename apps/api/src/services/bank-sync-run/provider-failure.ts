@@ -51,13 +51,20 @@ function statusOf(error: unknown): number | undefined {
 }
 
 /**
- * The code an aggregator reported for an account it answered for (`ProviderReportedError`), or
- * `timeout` for an account whose bank took too long to answer, so a failed or partial run is
- * recorded under what happened rather than a generic phase code.
+ * The code an aggregator reported for an account it answered for (`ProviderReportedError`), so
+ * a partial run is recorded under what the aggregator said rather than a generic code.
  */
 export function providerReportedCodeOf(error: unknown): BankReportedErrorCode | undefined {
-  if (error instanceof ProviderReportedError) return error.reportedCode;
-  return error instanceof ProviderTimeoutError ? 'timeout' : undefined;
+  return error instanceof ProviderReportedError ? error.reportedCode : undefined;
+}
+
+/**
+ * True when the bank took too long to answer (`ProviderTimeoutError`). A phase records its run as
+ * `timeout` only when every account it failed on failed this way; one slow account among others
+ * that failed for another reason keeps the phase's own code.
+ */
+export function isProviderTimeout(error: unknown): boolean {
+  return error instanceof ProviderTimeoutError;
 }
 
 /**
@@ -72,7 +79,6 @@ export function providerReportedCodeOf(error: unknown): BankReportedErrorCode | 
  */
 export function skippableBalanceFailureCodeOf(error: unknown): BankReportedErrorCode | undefined {
   if (error instanceof RequestRejectedError) return 'institution_unavailable';
-  if (error instanceof ProviderTimeoutError) return 'timeout';
   if (error instanceof UnavailableError) return 'provider_unavailable';
   return undefined;
 }

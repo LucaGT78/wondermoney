@@ -558,7 +558,7 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       expect(error).toBeInstanceOf(UnavailableError);
       expect(error).toMatchObject({ incidentCode: 'timeout', message: expect.stringContaining('timed out') });
       expect(context.tags).toMatchObject({ correlationId: 'correlation-1', stage: 'transaction-phase' });
-      expect(context.extra).toMatchObject({ accountFailures: 2, runStatus: 'failed' });
+      expect(context.extra).toMatchObject({ accountsFailedThisWay: 2, runStatus: 'failed' });
     });
 
     it('reports nothing when the only thing that timed out was a balance', async () => {

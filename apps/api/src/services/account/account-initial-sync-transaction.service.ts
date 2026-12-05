@@ -24,7 +24,7 @@ import type {
   BankTransactionIdentity,
 } from '@service/bank-providers/types';
 import { type AccountFailureReporter, captureAccountFailure } from '@service/bank-sync-run/bank-sync-run';
-import { isProviderRejection, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf } from '@service/bank-sync-run/provider-failure';
+import { isProviderRejection, isProviderTimeout, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { isCardAccount, syncedTransactionDate, syncedTransactionDates } from '@service/bank-sync/synced-transaction-date';
 import { convertWithStatus, rateScope, resolveExchangeRate } from '@service/currency/exchange-rate';
@@ -57,7 +57,51 @@ export interface AccountInitialSyncTransactionsResult { accountsFailed: number; 
 /** One provider transaction row, re-exported under the name the sync services and tests use. */
 export type BankSyncTransaction = BankProviderTransaction;
 export type StableIdFields = BankStableIdFields;
-interface Deps { backgroundOperationService?: typeof backgroundOperationService; em?: EntityManager; enqueue?: Enqueue; logger?: Pick<typeof logger, 'error' | 'info' | 'warn'>; /** The aggregator to sync through; tests inject a fake, production gets it from the registry. */ provider?: BankProvider; /** Where an account the phase failed on goes; a run reports them once (`runBankSyncPhases`). */ reportAccountFailure?: AccountFailureReporter; }
+interface Deps {
+  backgroundOperationService?: typeof backgroundOperationService;
+  /** Epoch ms after which no further account is started (`runBankSyncPhases`). */
+  deadlineAt?: number;
+  em?: EntityManager;
+  enqueue?: Enqueue;
+  logger?: Pick<typeof logger, 'error' | 'info' | 'warn'>;
+  /** The aggregator to sync through; tests inject a fake, production gets it from the registry. */
+  provider?: BankProvider;
+  /** Where an account the phase failed on goes; a run reports them once (`runBankSyncPhases`). */
+  reportAccountFailure?: AccountFailureReporter;
+}
+
+interface PersistOutcome { created: number; createdTransaction?: Transaction; failed: number; notStored?: SyncedTransactionNotStoredError; skipped: number; tenantKey?: number }
+
+/**
+ * A row the bank sent that the sync could not store. Its message names only the reason, the driver
+ * error's name and its SQLSTATE: a database error's own message can quote the row (amounts,
+ * merchants), so it stays in the server log and never reaches Sentry.
+ */
+export class SyncedTransactionNotStoredError extends Error {
+  /** The driver error, for the log only. */
+  get driverError(): unknown {
+    return this.#driverError;
+  }
+
+  /** Private, so neither Sentry's `cause` chaining nor its extra error data can send it. */
+  readonly #driverError: unknown;
+
+  constructor(reason: string, driverError?: unknown) {
+    super(`Synced transaction not stored: ${reason}`);
+    this.name = 'SyncedTransactionNotStoredError';
+    this.#driverError = driverError;
+  }
+}
+
+function notStored(reason: string): PersistOutcome {
+  return { created: 0, failed: 1, notStored: new SyncedTransactionNotStoredError(reason), skipped: 0 };
+}
+
+function notStoredBy(error: unknown): PersistOutcome {
+  const safe = error && typeof error === 'object' ? error as { code?: unknown; column?: unknown; constraint?: unknown; name?: unknown } : {};
+  const parts = [typeof safe.name === 'string' ? safe.name : 'error', typeof safe.code === 'string' ? `code ${safe.code}` : '', typeof safe.constraint === 'string' ? `constraint ${safe.constraint}` : '', typeof safe.column === 'string' ? `column ${safe.column}` : ''].filter(Boolean);
+  return { created: 0, failed: 1, notStored: new SyncedTransactionNotStoredError(parts.join(', '), error), skipped: 0 };
+}
 
 /** The provider seam — see the identical-purpose `SyncTarget` in
  * `account-initial-sync-account.service.ts` for the full rationale. */
@@ -77,6 +121,7 @@ class AccountInitialSyncTransactionService {
     const em = deps.em ?? DI.em;
     const log = deps.logger ?? logger;
     const bg = deps.backgroundOperationService ?? backgroundOperationService;
+    const report = deps.reportAccountFailure ?? captureAccountFailure;
     const metadataEnrichmentEnabled = isTransactionMetadataEnrichmentEnabled();
 
     const target = this.resolveSyncTarget(input, deps);
@@ -125,8 +170,18 @@ class AccountInitialSyncTransactionService {
     // batch added; the balance is derived from the stored chain instead (`deriveStaleBalance`).
     const staleBalanceAccountIds = new Set(input.staleBalanceAccountIds ?? []);
     const derivedBalanceReplacedAccountIds = new Set(input.derivedBalanceReplacedAccountIds ?? []);
+    // Accounts that failed because the bank took too long: a timeout, or the run's deadline reached
+    // before they were started. The run says `timeout` only when they are all that failed.
+    const timedOutAccountIds = new Set<string>();
     for (const [index, account] of accounts.entries()) {
-      let accountCreated = 0; let accountFailed = 0; let accountSkipped = 0;
+      if (deps.deadlineAt !== undefined && Date.now() >= deps.deadlineAt) {
+        const rest = accounts.slice(index).map((later) => later.accountId ?? String(later.accountKey));
+        failedAccountIds.push(...rest);
+        for (const id of rest) timedOutAccountIds.add(id);
+        log.warn({ accountsLeft: rest.length, requisitionId }, 'Account initial sync stopped: the run reached its deadline');
+        break;
+      }
+      let accountCreated = 0; let accountFailed = 0; let accountSkipped = 0; let accountNotStored: SyncedTransactionNotStoredError | undefined;
       // A credit card's rows are dated by the purchase, not the booking (`synced-transaction-date.ts`).
       const card = isCardAccount(account);
       try {
@@ -176,7 +231,7 @@ class AccountInitialSyncTransactionService {
         const accountTransactionsStart = createdTransactions.length;
         for (const item of rows) {
           const mapped = await this.persistTransaction(em, account, tenant, item.row, item.pending, settledStatusByName, transactionTypes, metadataEnrichmentEnabled, enableBanking);
-          accountCreated += mapped.created; accountSkipped += mapped.skipped; accountFailed += mapped.failed; if (mapped.createdTransaction) createdTransactions.push(mapped.createdTransaction); if (mapped.created > 0 && mapped.tenantKey) affectedTenantKeys.add(mapped.tenantKey);
+          accountCreated += mapped.created; accountSkipped += mapped.skipped; accountFailed += mapped.failed; accountNotStored ??= mapped.notStored; if (mapped.createdTransaction) createdTransactions.push(mapped.createdTransaction); if (mapped.created > 0 && mapped.tenantKey) affectedTenantKeys.add(mapped.tenantKey);
         }
         transactionsCategorized += await this.categorizeNewTransactions(em, tenant, createdTransactions.slice(accountTransactionsStart));
         await this.auditMissingOccurrences(em, account, tenant, booked, enableBanking, card);
@@ -204,6 +259,7 @@ class AccountInitialSyncTransactionService {
       } catch (error) {
         failedAccountIds.push(account.accountId ?? String(account.accountKey)); transactionsFailed += 1;
         if (isProviderRejection(error)) rejectedCount += 1;
+        if (isProviderTimeout(error)) timedOutAccountIds.add(account.accountId ?? String(account.accountKey));
         reportedErrorCode ??= providerReportedCodeOf(error);
         rateLimited = providerRateLimitOf(error);
         if (rateLimited) {
@@ -218,7 +274,7 @@ class AccountInitialSyncTransactionService {
         // catch, which does report.
         const providerResponse = sanitizeProviderResponse(error);
         const providerError = providerErrorInfoOf(error);
-        (deps.reportAccountFailure ?? captureAccountFailure)(error, {
+        report(error, {
           ...(providerResponse || providerError ? { extra: { ...(providerError ? { providerError } : {}), ...(providerResponse ? { providerResponse } : {}) } } : {}),
           tags: { accountId: account.accountId, requisitionId, stage: 'transaction-phase' },
         });
@@ -227,7 +283,15 @@ class AccountInitialSyncTransactionService {
       transactionsCreated += accountCreated; transactionsSkipped += accountSkipped; transactionsFailed += accountFailed;
       // A fetch that only updated rows already stored (created and skipped both 0) is as fresh
       // as one that created rows; freshness says the bank answered, not that it had something new.
-      if (accountFailed > 0) failedAccountIds.push(account.accountId ?? String(account.accountKey)); else processedAccountIds.add(account.accountId ?? String(account.accountKey));
+      if (accountFailed > 0) {
+        failedAccountIds.push(account.accountId ?? String(account.accountKey));
+        // A row the bank sent that could not be stored is our failure, not the bank's: it is logged
+        // and reported like any other account failure, so it is never only a failed run.
+        log.warn({ accountId: account.accountId, error: accountNotStored?.driverError === undefined ? undefined : sanitizeError(accountNotStored.driverError), reason: accountNotStored?.message, rowsFailed: accountFailed }, 'Account initial sync could not store synced transactions');
+        report(accountNotStored ?? new SyncedTransactionNotStoredError('unknown reason'), { extra: { rowsFailed: accountFailed }, tags: { accountId: account.accountId, requisitionId, stage: 'transaction-persist' } });
+      } else {
+        processedAccountIds.add(account.accountId ?? String(account.accountKey));
+      }
     }
 
     // A credit is stored as income (DEPOSIT). Pair the ones that are the other half of a
@@ -283,6 +347,7 @@ class AccountInitialSyncTransactionService {
     // Best-effort, fail-open shadow enrichment enqueue. Dormant by default; never blocks sync.
     for (const tenantKey of affectedTenantKeys) await enqueueTransactionEnrichmentForTenant(tenantKey, 'account-initial-sync', { enqueue: deps.enqueue });
     const status = failedAccountIds.length === accounts.length ? 'failed' : failedAccountIds.length > 0 ? 'partial' : 'completed';
+    if (!reportedErrorCode && failedAccountIds.length > 0 && failedAccountIds.every((id) => timedOutAccountIds.has(id))) reportedErrorCode = 'timeout';
     const signals = { ...(processedAccountIds.size === 0 && rejectedCount === accounts.length ? { everyAccountRejected: true } : {}), ...(rateLimited ? { rateLimited } : {}), ...(reportedErrorCode ? { reportedErrorCode } : {}) };
     return { accountsFailed: failedAccountIds.length, accountsProcessed: processedAccountIds.size, accountsTotal: accounts.length, appuserKey: getAppuserKey(appuserRef), ...signals, failedAccountIds, ...(historyShortened.length > 0 ? { historyShortened } : {}), requisitionId, requisitionKey, status, transactionsCategorized, transactionsCreated, transactionsFailed, transactionsFetched, transactionsSkipped };
   }
@@ -381,14 +446,14 @@ class AccountInitialSyncTransactionService {
   // know a row's position in the account's total order.
   // Leaving them out of `common` also means an in-place update never clobbers a good stored balance
   // with `undefined` if the rebuild later fails.
-  private async persistTransaction(em: EntityManager, account: Account, tenant: AppuserTenant, row: BankSyncTransaction, pending: boolean, statuses: Record<'BOOKED' | 'PENDING', null | TransactionStatus>, types: Map<string, TransactionType>, metadataEnrichmentEnabled: boolean, enableBanking = false): Promise<{ created: number; createdTransaction?: Transaction; failed: number; skipped: number; tenantKey?: number }> {
-    const tx = row as Partial<BankSyncTransaction>; const settlementCurrencyCode = tx.transactionAmount?.currency ?? tx.currency; if (!settlementCurrencyCode) return { created: 0, failed: 1, skipped: 0 };
-    const currency = await em.findOne(Currency, { code: settlementCurrencyCode }); if (!currency) return { created: 0, failed: 1, skipped: 0 };
-    const status = pending ? statuses.PENDING : statuses.BOOKED; if (!status) return { created: 0, failed: 1, skipped: 0 };
-    const type = this.resolveType(row, types); if (!type) return { created: 0, failed: 1, skipped: 0 };
-    const settlementAmountRaw = tx.transactionAmount?.amount ?? tx.amount; const amount = Number(settlementAmountRaw); if (!Number.isFinite(amount)) return { created: 0, failed: 1, skipped: 0 };
+  private async persistTransaction(em: EntityManager, account: Account, tenant: AppuserTenant, row: BankSyncTransaction, pending: boolean, statuses: Record<'BOOKED' | 'PENDING', null | TransactionStatus>, types: Map<string, TransactionType>, metadataEnrichmentEnabled: boolean, enableBanking = false): Promise<PersistOutcome> {
+    const tx = row as Partial<BankSyncTransaction>; const settlementCurrencyCode = tx.transactionAmount?.currency ?? tx.currency; if (!settlementCurrencyCode) return notStored('the row has no currency');
+    const currency = await em.findOne(Currency, { code: settlementCurrencyCode }); if (!currency) return notStored(`unknown currency ${settlementCurrencyCode.slice(0, 8)}`);
+    const status = pending ? statuses.PENDING : statuses.BOOKED; if (!status) return notStored(`no ${pending ? 'PENDING' : 'BOOKED'} transaction status`);
+    const type = this.resolveType(row, types); if (!type) return notStored('no transaction type for the row');
+    const settlementAmountRaw = tx.transactionAmount?.amount ?? tx.amount; const amount = Number(settlementAmountRaw); if (!Number.isFinite(amount)) return notStored('the amount is not a number');
     const card = isCardAccount(account);
-    const date = syncedTransactionDate(tx, { card }); if (Number.isNaN(date.getTime())) return { created: 0, failed: 1, skipped: 0 };
+    const date = syncedTransactionDate(tx, { card }); if (Number.isNaN(date.getTime())) return notStored('the row has no valid date');
     const externalTransactionId = tx.transactionId;
     // Enable Banking rows get their own `enableBankingTransactionId` column — the legacy
     // `nordigenInternalTransactionId` column and its dedup branch are untouched for these rows.
@@ -433,7 +498,7 @@ class AccountInitialSyncTransactionService {
       try {
         await writeIsolated(em, existing, enableBanking ? { enableBankingTransactionId } : { nordigenInternalTransactionId });
       } catch (error) {
-        return isDuplicate(error) ? { created: 0, failed: 0, skipped: 1 } : { created: 0, failed: 1, skipped: 0 };
+        return isDuplicate(error) ? { created: 0, failed: 0, skipped: 1 } : notStoredBy(error);
       }
       return { created: 0, failed: 0, skipped: 1 };
     }
@@ -515,7 +580,7 @@ class AccountInitialSyncTransactionService {
       try {
         await em.persist(existing).flush();
       } catch (error) {
-        return isDuplicate(error) ? { created: 0, failed: 0, skipped: 1 } : { created: 0, failed: 1, skipped: 0 };
+        return isDuplicate(error) ? { created: 0, failed: 0, skipped: 1 } : notStoredBy(error);
       }
       // A split follows the bank's new amount: rescaled and back to the review inbox, or removed
       // when it can no longer be kept. An unchanged amount leaves it alone. Best-effort: the row is
@@ -529,7 +594,7 @@ class AccountInitialSyncTransactionService {
       return { created: 0, failed: 0, skipped: 0, tenantKey: existing.tenantKey?.tenantKey };
     }
     const transactionEntity = em.create(Transaction, { ...common, appuserKey: tenant.appuserKey }, { partial: true });
-    try { await em.persist(transactionEntity).flush(); return { created: 1, createdTransaction: transactionEntity, failed: 0, skipped: 0, tenantKey: transactionEntity.tenantKey?.tenantKey }; } catch (error) { if (isDuplicate(error)) return { created: 0, failed: 0, skipped: 1 }; return { created: 0, failed: 1, skipped: 0 }; }
+    try { await em.persist(transactionEntity).flush(); return { created: 1, createdTransaction: transactionEntity, failed: 0, skipped: 0, tenantKey: transactionEntity.tenantKey?.tenantKey }; } catch (error) { if (isDuplicate(error)) return { created: 0, failed: 0, skipped: 1 }; return notStoredBy(error); }
   }
   /**
    * A stored repeat of an id-less row (`<hash>:<n>`) that this fetch no longer reports: the fetch
