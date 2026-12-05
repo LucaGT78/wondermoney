@@ -30,11 +30,39 @@ export function safeErrorReason(error: unknown): string {
   ].filter(Boolean).join(', ');
 }
 
-/** An error's stack frames (its `at …` lines) without its first line, which repeats the message. */
+/** A V8 stack frame: `    at fn (file:line:col)` or `    at file:line:col`, nothing else. */
+const V8_FRAME = /^ {4}at (?:[^\n]+ \()?[^\s()]+:\d+:\d+\)?$/;
+
+/**
+ * Every text the error carries that could quote a row: its message, `detail`, `hint`, `where`,
+ * the query, and the same fields on its driver error (`previous`, `cause`).
+ */
+function quotedTextsOf(error: unknown): string[] {
+  const texts: string[] = [];
+  const seen = new Set<unknown>();
+  let current: unknown = error;
+  while (current && typeof current === 'object' && !seen.has(current)) {
+    seen.add(current);
+    for (const [key, value] of Object.entries(current as Record<string, unknown>)) if (key !== 'stack' && typeof value === 'string') texts.push(value);
+    const { message } = current as { message?: unknown };
+    if (typeof message === 'string') texts.push(message);
+    const next = current as { cause?: unknown; previous?: unknown };
+    current = next.previous ?? next.cause;
+  }
+  return texts;
+}
+
+/**
+ * An error's stack frames, for locating it. A stack also repeats the message, and MikroORM's adds the
+ * driver's `detail`, both of which can quote a row over several lines; a quoted value with a line
+ * break and "at …" would pass for a frame. So only lines shaped exactly like a V8 frame are kept,
+ * and none that appears in any text the error carries.
+ */
 function stackFramesOf(error: unknown): string {
   const stack = error && typeof error === 'object' ? (error as { stack?: unknown }).stack : undefined;
   if (typeof stack !== 'string') return '';
-  return stack.split('\n').filter((line) => line.trim().startsWith('at ')).join('\n');
+  const quoted = quotedTextsOf(error);
+  return stack.split('\n').filter((line) => V8_FRAME.test(line) && !quoted.some((text) => text.includes(line.trim()))).join('\n');
 }
 
 /**

@@ -1,4 +1,4 @@
-import { ConnectionException, UniqueConstraintViolationException } from '@mikro-orm/core';
+import { CheckConstraintViolationException, ConnectionException, UniqueConstraintViolationException } from '@mikro-orm/core';
 import { describe, expect, it } from 'vitest';
 
 import { isDatabaseError, ScrubbedDatabaseError, scrubDatabaseError } from '../database-error';
@@ -26,6 +26,19 @@ describe('a database error as it may be reported', () => {
     const scrubbed = scrubDatabaseError(quotingDuplicate()) as Error;
 
     expect(JSON.stringify({ cause: scrubbed.cause, fields: Object.entries(scrubbed), message: scrubbed.message, stack: scrubbed.stack })).not.toMatch(/Corner Shop|12\.50/);
+  });
+
+  it('keeps no line of a quoted value, even one shaped like a stack frame', () => {
+    // A note with line breaks (a CSV import, say): one line reads like prose "at …", one exactly like a V8 frame.
+    const note = "Dinner\nat Luigi's with Ana\n    at payBack (ledger.js:12:3)";
+    const driver = Object.assign(new Error(`new row for relation "transaction" violates check constraint "transaction_notes_check"`), {
+      code: '23514', constraint: 'transaction_notes_check', detail: `Failing row contains (${note}).`, severity: 'ERROR',
+    });
+    driver.stack = `error: ${driver.message}\n${driver.detail}\n    at Parser.parseErrorMessage (pg-protocol/parser.js:1:1)\n    at persistSyncedRow (sync.js:2:2)`;
+    const scrubbed = scrubDatabaseError(new CheckConstraintViolationException(driver)) as Error;
+
+    expect(scrubbed.stack).not.toMatch(/Luigi|Ana|payBack|ledger\.js/);
+    expect(scrubbed.stack).toContain('persistSyncedRow (sync.js:2:2)');
   });
 
   it('leaves any other error as it is', () => {
