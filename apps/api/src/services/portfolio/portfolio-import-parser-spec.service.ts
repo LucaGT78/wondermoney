@@ -11,13 +11,15 @@ import type { Tenant } from '@entity/Tenant';
 import logger from '@utils/logger';
 
 import { type PortfolioColumnMapping, portfolioColumnMappingFields, type PortfolioColumnMappingTransformations, portfolioColumnMappingTransformationsSchema, type PortfolioCsvLayout, portfolioCsvLayoutSchema, type PortfolioImportDerivedValues, portfolioImportDerivedValuesSchema, type PortfolioImportFixedValues, portfolioImportFixedValuesSchema, validateConfirmedPortfolioColumnMapping } from './portfolio-csv-column-mapping.schema';
+import { inferEmbeddedCurrency } from './portfolio-csv-column-mapping.utils';
 import { normalizeCsvHeader } from './portfolio-csv-layout.utils';
 
 export const PORTFOLIO_IMPORT_SPEC_ENGINE_VERSION = 'portfolio-column-mapping-v2';
 export const PORTFOLIO_IMPORT_SPEC_SCHEMA_VERSION = 2;
 /**
  * How many households must each hold the same confirmed spec (broker, file shape and content)
- * before it is shared with every household as a GLOBAL spec. One household's import never is.
+ * for it to be shared with every household as a GLOBAL spec: to be promoted, and to go on being
+ * suggested. One household's import never is.
  */
 export const GLOBAL_PROMOTION_MIN_TENANTS = 3;
 
@@ -61,6 +63,9 @@ class PortfolioImportParserSpecService {
     const scopeRank = (spec: PortfolioImportParserSpec) => spec.scope === PortfolioImportParserSpecScope.USER ? 0 : spec.scope === PortfolioImportParserSpecScope.TENANT ? 1 : 2;
     const ordered = specs.sort((a, b) => scopeRank(a) - scopeRank(b) || b.specVersion - a.specVersion || b.updatedAt.getTime() - a.updatedAt.getTime());
     for (const spec of ordered) {
+      // A GLOBAL spec stored before agreement was required, or one whose households have since
+      // changed their own mapping or left, is no longer shared. It is not at fault, so no failure.
+      if (spec.scope === PortfolioImportParserSpecScope.GLOBAL && !(await hasGlobalAgreement(DI.em, spec))) continue;
       try {
         const payload = parsePortfolioImportParserSpecPayload(spec.specJson);
         const columnMapping = resolveSpecColumnMapping({ actualHeaders: input.headers, columns: payload.columns });
@@ -164,14 +169,21 @@ class PortfolioImportParserSpecService {
     const contentHash = hashPortfolioImportParserSpecPayload(payload);
     if (contentHash !== input.expectedContentHash) return { status: 'ineligible' };
     await lockUntilCommit(em, `portfolio-parser:${candidate.financialBrokerKey.financialBrokerKey}:${candidate.shapeHash}`);
-    // The partial unique index on active tenant specs allows one per household, broker and shape,
-    // so this counts the households that confirmed exactly this spec on their own.
-    const agreeingTenants = await em.count(PortfolioImportParserSpec, { contentHash, deletedAt: undefined, engineVersion: PORTFOLIO_IMPORT_SPEC_ENGINE_VERSION, financialBrokerKey: candidate.financialBrokerKey, schemaVersion: PORTFOLIO_IMPORT_SPEC_SCHEMA_VERSION, scope: PortfolioImportParserSpecScope.TENANT, shapeHash: candidate.shapeHash, status: PortfolioImportParserSpecStatus.ACTIVE });
-    if (agreeingTenants < GLOBAL_PROMOTION_MIN_TENANTS) return { status: 'ineligible' };
-    // The first GLOBAL spec for a broker layout stays; a different one only reports a conflict.
-    // A GLOBAL spec hands other households its column choices and layout alone
-    // (portfolioImportSpecSuggestionValues), so a stale one costs them a column they review.
-    const existing = await em.findOne(PortfolioImportParserSpec, { deletedAt: undefined, engineVersion: PORTFOLIO_IMPORT_SPEC_ENGINE_VERSION, financialBrokerKey: candidate.financialBrokerKey, schemaVersion: PORTFOLIO_IMPORT_SPEC_SCHEMA_VERSION, scope: PortfolioImportParserSpecScope.GLOBAL, shapeHash: candidate.shapeHash, status: PortfolioImportParserSpecStatus.ACTIVE });
+    if (!(await hasGlobalAgreement(em, candidate))) return { status: 'ineligible' };
+    let existing = await em.findOne(PortfolioImportParserSpec, { deletedAt: undefined, engineVersion: PORTFOLIO_IMPORT_SPEC_ENGINE_VERSION, financialBrokerKey: candidate.financialBrokerKey, schemaVersion: PORTFOLIO_IMPORT_SPEC_SCHEMA_VERSION, scope: PortfolioImportParserSpecScope.GLOBAL, shapeHash: candidate.shapeHash, status: PortfolioImportParserSpecStatus.ACTIVE });
+    // A GLOBAL spec the households no longer agree on gives way to the one they do. Retired first,
+    // because one active GLOBAL spec per broker layout is a unique index.
+    let superseded: PortfolioImportParserSpec | undefined;
+    if (existing && existing.contentHash !== contentHash && !(await hasGlobalAgreement(em, existing))) {
+      existing.status = PortfolioImportParserSpecStatus.DEPRECATED;
+      await em.persist(existing).flush();
+      logger.info({ brokerId: candidate.financialBrokerKey.financialBrokerKey, candidateParserSpecKey: candidate.portfolioImportParserSpecKey, globalParserSpecKey: existing.portfolioImportParserSpecKey, shapeHash: candidate.shapeHash }, 'Portfolio import parser spec global replaced');
+      superseded = existing;
+      existing = null;
+    }
+    // Otherwise the first GLOBAL spec for a broker layout stays, and a different one only reports a
+    // conflict. A GLOBAL spec hands other households its column choices and layout alone
+    // (portfolioImportSpecSuggestionValues), so the one that stays costs them at most a column.
     if (existing) {
       if (existing.contentHash !== contentHash) {
         logger.warn({ brokerId: candidate.financialBrokerKey.financialBrokerKey, candidateParserSpecKey: candidate.portfolioImportParserSpecKey, globalParserSpecKey: existing.portfolioImportParserSpecKey, shapeHash: candidate.shapeHash }, 'Portfolio import parser spec global promotion conflict');
@@ -202,6 +214,7 @@ class PortfolioImportParserSpecService {
       specVersion: candidate.specVersion,
       status: PortfolioImportParserSpecStatus.ACTIVE,
       successCount: 1,
+      supersedesSpecKey: superseded,
     });
     candidate.promotedAt ??= new Date();
     await em.persist([global, candidate]).flush();
@@ -248,10 +261,11 @@ export function parsePortfolioImportParserSpecPayload(value: unknown) { return p
  * specs (TENANT, USER) carry everything it confirmed. A GLOBAL spec, shared by every household
  * that picks the broker, carries only its column choices and layout: number separators, date
  * format, direction rules and fixed values come from the importing household's own defaults and
- * inference, and from what it picks in the review.
+ * inference, and from what it picks in the review. The one value read again here is a currency
+ * written in the name of a mapped price, total or fee column of the household's own file.
  */
-export function portfolioImportSpecSuggestionValues(spec: Pick<PortfolioImportParserSpec, 'scope'>, payload: PortfolioImportParserSpecPayload): { derivedValues: PortfolioImportDerivedValues; fixedValues: PortfolioImportFixedValues; layout: PortfolioCsvLayout; transformations: PortfolioColumnMappingTransformations } {
-  if (spec.scope === PortfolioImportParserSpecScope.GLOBAL) return { derivedValues: {}, fixedValues: {}, layout: payload.layout, transformations: {} };
+export function portfolioImportSpecSuggestionValues(spec: Pick<PortfolioImportParserSpec, 'scope'>, payload: PortfolioImportParserSpecPayload, columnMapping: PortfolioColumnMapping): { derivedValues: PortfolioImportDerivedValues; fixedValues: PortfolioImportFixedValues; layout: PortfolioCsvLayout; transformations: PortfolioColumnMappingTransformations } {
+  if (spec.scope === PortfolioImportParserSpecScope.GLOBAL) return { derivedValues: {}, fixedValues: columnMapping.currency ? {} : currencyFromMappedHeaders(columnMapping), layout: payload.layout, transformations: {} };
   return { derivedValues: payload.derivedValues, fixedValues: payload.fixedValues, layout: payload.layout, transformations: payload.transformations };
 }
 
@@ -284,11 +298,42 @@ function canonicalize(value: unknown): unknown {
   return Object.fromEntries(Object.entries(value as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)).map(([key, item]) => [key, canonicalize(item)]));
 }
 
+function currencyFromMappedHeaders(columnMapping: PortfolioColumnMapping): PortfolioImportFixedValues {
+  for (const field of ['unitPrice', 'totalAmount', 'feeAmount'] as const) {
+    const header = columnMapping[field];
+    const parsed = header ? portfolioImportFixedValuesSchema.safeParse({ currency: inferEmbeddedCurrency(header)?.currencyCode }) : undefined;
+    if (parsed?.success && parsed.data.currency) return { currency: parsed.data.currency };
+  }
+  return {};
+}
+
 function hasEmbeddedMappedCurrency(columnMapping: PortfolioColumnMapping, headers: string[], currency: string) {
   return ['feeAmount', 'totalAmount', 'unitPrice'].some((field) => {
     const header = columnMapping[field as keyof PortfolioColumnMapping];
     return typeof header === 'string' && headers.includes(header) && mappedHeaderEmbedsCurrency(header, currency);
   });
+}
+
+/**
+ * Whether at least GLOBAL_PROMOTION_MIN_TENANTS live households each hold an active TENANT spec
+ * with exactly this content for this broker layout. It counts across households by design, so it
+ * reads the spec rows directly; it returns only whether the count is reached.
+ */
+async function hasGlobalAgreement(em: EntityManager, spec: Pick<PortfolioImportParserSpec, 'contentHash' | 'engineVersion' | 'financialBrokerKey' | 'schemaVersion' | 'shapeHash'>) {
+  const brokerKey = spec.financialBrokerKey?.financialBrokerKey;
+  if (!spec.contentHash || brokerKey === undefined) return false;
+  const row = await em.getConnection().execute<{ tenants: number }>(
+    `select count(distinct s.tenant_key)::int as tenants
+       from portfolio_import_parser_spec s
+       join tenant t on t.tenant_key = s.tenant_key
+      where s.scope = ? and s.status = ? and s.deleted_at is null and s.tenant_key is not null
+        and s.content_hash = ? and s.financial_broker_key = ? and s.shape_hash = ? and s.engine_version = ? and s.schema_version = ?
+        and t.deleted_at is null and t.record_active = true`,
+    [PortfolioImportParserSpecScope.TENANT, PortfolioImportParserSpecStatus.ACTIVE, spec.contentHash, brokerKey, spec.shapeHash, spec.engineVersion, spec.schemaVersion],
+    'get',
+    em.getTransactionContext(),
+  );
+  return (row?.tenants ?? 0) >= GLOBAL_PROMOTION_MIN_TENANTS;
 }
 
 function isSafeForGlobalPromotion(payload: PortfolioImportParserSpecPayload) {

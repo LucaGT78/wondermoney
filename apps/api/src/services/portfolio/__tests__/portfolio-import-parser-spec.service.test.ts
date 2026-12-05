@@ -7,7 +7,7 @@ import type { PortfolioImportParserSpec } from '@entity/PortfolioImportParserSpe
 import type { PortfolioImportParserSpecPayload } from '../portfolio-import-parser-spec.service';
 
 const mocked = vi.hoisted(() => {
-  const em = { count: vi.fn(), create: vi.fn(), execute: vi.fn(), find: vi.fn(), findOne: vi.fn(), flush: vi.fn().mockResolvedValue(undefined), getConnection: vi.fn(), getTransactionContext: vi.fn(), persist: vi.fn().mockReturnThis(), transactional: vi.fn() };
+  const em = { create: vi.fn(), execute: vi.fn(), find: vi.fn(), findOne: vi.fn(), flush: vi.fn().mockResolvedValue(undefined), getConnection: vi.fn(), getTransactionContext: vi.fn(), persist: vi.fn().mockReturnThis(), transactional: vi.fn() };
   em.transactional.mockImplementation(async (callback: (nested: typeof em) => Promise<unknown>) => callback(em));
   return { em };
 });
@@ -22,12 +22,11 @@ const specFixture = (value: object): PortfolioImportParserSpec => value as Portf
 describe('portfolio import parser spec service', () => {
   beforeEach(() => {
     vi.resetModules();
-    // Enough households hold each candidate for promotion; the integration suite covers fewer.
-    mocked.em.count.mockReset().mockResolvedValue(3);
     mocked.em.create.mockReset();
     mocked.em.find.mockReset();
     mocked.em.findOne.mockReset().mockResolvedValue(null);
-    mocked.em.execute.mockReset().mockResolvedValue([]);
+    // Enough households agree on every spec; the integration suite covers fewer.
+    mocked.em.execute.mockReset().mockResolvedValue({ tenants: 3 });
     mocked.em.getConnection.mockReset().mockReturnValue({ execute: mocked.em.execute });
     mocked.em.flush.mockReset().mockResolvedValue(undefined);
     mocked.em.persist.mockReset();
