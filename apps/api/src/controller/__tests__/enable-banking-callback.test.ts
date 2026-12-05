@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const changeToError = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const changeToLinked = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const findByState = vi.hoisted(() => vi.fn());
-const em = vi.hoisted(() => ({ findOneOrFail: vi.fn(), getRepository: vi.fn(() => ({ changeToError, changeToLinked, findByState })) }));
+const em = vi.hoisted(() => ({ findOne: vi.fn(), findOneOrFail: vi.fn(), getRepository: vi.fn(() => ({ changeToError, changeToLinked, findByState })) }));
 const decryptForConnection = vi.hoisted(() => vi.fn());
 const createEnableBankingClient = vi.hoisted(() => vi.fn());
 const exchangeSession = vi.hoisted(() => vi.fn());
@@ -31,6 +31,7 @@ vi.mock('@service/enable-banking/enable-banking-initial-accounts.service', () =>
 vi.mock('@service/account/account-initial-sync-enqueue.service', () => ({ AccountInitialSyncQueueError, default: { enqueue } }));
 vi.mock('@utils/logger', () => ({ default: logger }));
 
+import { HouseholdRole } from '@entity/AppuserTenant';
 import { EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
 import { ENABLE_BANKING_CALLBACK_REDIRECT_URL } from '@utils/constants';
 
@@ -51,6 +52,8 @@ describe('enableBankingCallback', () => {
     findByState.mockReset();
     em.getRepository.mockReset().mockReturnValue({ changeToError, changeToLinked, findByState });
     em.findOneOrFail.mockReset().mockResolvedValue({ bankConnectionKey: 42 });
+    // The person who started the link is still a member who may change the household.
+    em.findOne.mockReset().mockResolvedValue({ role: HouseholdRole.MEMBER });
     decryptForConnection.mockReset().mockReturnValue({ applicationId: 'app-1', privateKeyPem: 'pem' });
     createEnableBankingClient.mockReset().mockReturnValue({ exchangeSession });
     exchangeSession.mockReset();
@@ -81,7 +84,7 @@ describe('enableBankingCallback', () => {
   });
 
   it('redirects to the error destination when Enable Banking reports an error', async () => {
-    const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000 };
+    const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000, tenantKey: { tenantKey: 1 } };
     findByState.mockResolvedValue(connection);
     const { redirect, res } = createRes();
 
@@ -92,7 +95,7 @@ describe('enableBankingCallback', () => {
   });
 
   it('exchanges the session, marks the connection linked with the real returned accessValidUntil, and redirects to success', async () => {
-    const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000 };
+    const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000, tenantKey: { tenantKey: 1 } };
     findByState.mockResolvedValue(connection);
     exchangeSession.mockResolvedValueOnce({
       access: { validUntil: '2027-06-01T00:00:00.000Z' },
@@ -152,7 +155,7 @@ describe('enableBankingCallback', () => {
   // accounts[] and enqueues the initial sync — this is the trigger that makes the
   // sync-adapter/wiring reachable end-to-end.
   describe('initial-sync trigger after linking', () => {
-    const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000 };
+    const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000, tenantKey: { tenantKey: 1 } };
 
     it('persists accounts from session.accounts and enqueues the initial sync job', async () => {
       const requestEnqueue = { send: vi.fn(), sendAfter: vi.fn() };
@@ -212,7 +215,7 @@ describe('enableBankingCallback', () => {
   });
 
   it('marks the connection as error and redirects to error when session exchange itself fails', async () => {
-    const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000 };
+    const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000, tenantKey: { tenantKey: 1 } };
     findByState.mockResolvedValue(connection);
     exchangeSession.mockRejectedValueOnce(new Error('Enable Banking credential is invalid or expired'));
     const { redirect, res } = createRes();
@@ -225,7 +228,7 @@ describe('enableBankingCallback', () => {
   });
 
   it('marks the connection as error and redirects to error when neither code nor error is present', async () => {
-    const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000 };
+    const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000, tenantKey: { tenantKey: 1 } };
     findByState.mockResolvedValue(connection);
     const { redirect, res } = createRes();
 
@@ -255,7 +258,7 @@ describe('enableBankingCallback', () => {
     });
 
     it('ignores an attempted open-redirect payload in the error param on a matched connection', async () => {
-      const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000 };
+      const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000, tenantKey: { tenantKey: 1 } };
       findByState.mockResolvedValue(connection);
       const { redirect, res } = createRes();
 
@@ -270,7 +273,7 @@ describe('enableBankingCallback', () => {
     });
 
     it('ignores an attempted open-redirect payload in code on the success path — target is still the fixed success URL', async () => {
-      const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000 };
+      const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000, tenantKey: { tenantKey: 1 } };
       findByState.mockResolvedValue(connection);
       exchangeSession.mockResolvedValueOnce({
         access: { validUntil: '2027-06-01T00:00:00.000Z' },
@@ -310,6 +313,7 @@ describe('enableBankingCallback', () => {
       enableBankingCredentialKey: credentialEntity,
       maxConsentValiditySeconds: 7_776_000,
       returnTo,
+      tenantKey: { tenantKey: 1 },
     });
 
     it('sends a connection started from the mobile app back into the app with the outcome', async () => {

@@ -42,7 +42,7 @@ interface BankConnectionDto {
    */
   accounts?: LinkedAccountDto[];
   /**
-   * The id `GET /v1/banking/bank/:bankId/start` takes to connect this bank again, so a client can
+   * The id `POST /v1/banking/bank/:bankId/start` takes to connect this bank again, so a client can
    * offer "Reconnect" without searching the bank list. Null for the legacy provider, which can no
    * longer be connected.
    */

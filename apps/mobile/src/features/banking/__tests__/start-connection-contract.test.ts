@@ -18,9 +18,9 @@ describe('startBankConnectionResponseSchema', () => {
 })
 
 describe('createStartBankConnectionEndpoint', () => {
-  it('targets GET /v1/banking/bank/:bankId/start with an encoded bank id, asking to return to the app', () => {
+  it('targets POST /v1/banking/bank/:bankId/start with an encoded bank id, asking to return to the app', () => {
     const endpoint = createStartBankConnectionEndpoint('REVOLUT_REVOGB21')
-    expect(endpoint.method).toBe('GET')
+    expect(endpoint.method).toBe('POST')
     expect(endpoint.path).toBe('/v1/banking/bank/REVOLUT_REVOGB21/start?returnTo=mobile')
     expect(endpoint.schema).toBe(startBankConnectionResponseSchema)
   })

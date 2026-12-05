@@ -1340,6 +1340,24 @@
       }
     },
     "/v1/banking/bank/{bankId}/start": {
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "bankId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
       "get": {
         "description": "",
         "parameters": [

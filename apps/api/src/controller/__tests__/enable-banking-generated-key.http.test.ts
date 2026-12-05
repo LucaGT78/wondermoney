@@ -190,7 +190,7 @@ describe('a server-generated Enable Banking key', () => {
     expect(activated.body).toMatchObject({ applicationId, pending: null, status: 'active' });
 
     expect((await banking.as(household.appuser).get('/v1/banking/bank?country=PT')).status).toBe(200);
-    const started = await banking.as(household.appuser).get(`/v1/banking/bank/${BANK_ID}/start`);
+    const started = await banking.as(household.appuser).post(`/v1/banking/bank/${BANK_ID}/start`);
     expect(started.status).toBe(200);
     expect(started.body).toEqual({ redirectUrl: 'https://bank.example/consent' });
 
@@ -347,7 +347,7 @@ describe('a server-generated Enable Banking key', () => {
     const firstCertificate = ((await createCertificate(household)).body as { certificatePem: string }).certificatePem;
     const firstApplication = register(firstCertificate);
     await activate(household, firstApplication);
-    await banking.as(household.appuser).get(`/v1/banking/bank/${BANK_ID}/start`);
+    await banking.as(household.appuser).post(`/v1/banking/bank/${BANK_ID}/start`);
     const [active] = await rowsOf(household);
 
     const replacement = ((await createCertificate(household)).body as { certificatePem: string }).certificatePem;
@@ -380,7 +380,7 @@ describe('a server-generated Enable Banking key', () => {
   it('removes the key for good after a replacement: the earlier one never comes back', async () => {
     const household = await seedHousehold(db.em());
     await activate(household, register(await certificateFor(household)));
-    await banking.as(household.appuser).get(`/v1/banking/bank/${BANK_ID}/start`);
+    await banking.as(household.appuser).post(`/v1/banking/bank/${BANK_ID}/start`);
     await activate(household, register(await certificateFor(household)));
 
     expect((await user.as(household.appuser).delete('/v1/user/enable-banking-credential')).status).toBe(204);
@@ -397,7 +397,7 @@ describe('a server-generated Enable Banking key', () => {
     const household = await seedHousehold(db.em());
     const generatedApplication = register(await certificateFor(household));
     await activate(household, generatedApplication);
-    await banking.as(household.appuser).get(`/v1/banking/bank/${BANK_ID}/start`);
+    await banking.as(household.appuser).post(`/v1/banking/bank/${BANK_ID}/start`);
     const { state } = await db.em().fork().findOneOrFail(EnableBankingConnection, { appuserKey: household.appuser });
 
     const pasted = await generateEnableBankingKeyPair();
@@ -416,7 +416,7 @@ describe('a server-generated Enable Banking key', () => {
     const first = await generateEnableBankingKeyPair();
     const firstApplication = register(first.certificatePem);
     await paste(household, firstApplication, first.privateKeyPem);
-    await banking.as(household.appuser).get(`/v1/banking/bank/${BANK_ID}/start`);
+    await banking.as(household.appuser).post(`/v1/banking/bank/${BANK_ID}/start`);
     const { state } = await db.em().fork().findOneOrFail(EnableBankingConnection, { appuserKey: household.appuser });
 
     const second = await generateEnableBankingKeyPair();

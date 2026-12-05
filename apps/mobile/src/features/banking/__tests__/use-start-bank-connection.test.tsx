@@ -6,10 +6,10 @@ import { ApiError } from '@/lib/api/errors'
 
 import { classifyStartBankConnectionFailure, useStartBankConnection } from '../use-start-bank-connection'
 
-const mockRead = jest.fn()
+const mockWrite = jest.fn()
 const mockBlockAccess = jest.fn()
 jest.mock('@/components/providers/product-runtime-provider', () => ({
-  useProductRuntime: () => ({ runtime: { epochId: 8, apiClient: { read: mockRead } }, blockAccess: mockBlockAccess }),
+  useProductRuntime: () => ({ runtime: { epochId: 8, apiClient: { write: mockWrite } }, blockAccess: mockBlockAccess }),
 }))
 
 const setup = () => {
@@ -18,16 +18,16 @@ const setup = () => {
 }
 
 describe('useStartBankConnection', () => {
-  beforeEach(() => { mockRead.mockReset(); mockBlockAccess.mockReset() })
+  beforeEach(() => { mockWrite.mockReset(); mockBlockAccess.mockReset() })
 
-  it('reads the start-connection endpoint for the chosen bank id and returns the redirectUrl', async () => {
-    mockRead.mockResolvedValue({ redirectUrl: 'https://ob.gocardless.com/session/abc' })
+  it('posts to the start-connection endpoint for the chosen bank id and returns the redirectUrl', async () => {
+    mockWrite.mockResolvedValue({ redirectUrl: 'https://ob.gocardless.com/session/abc' })
     const { client, wrapper } = setup()
     const hook = await renderHook(() => useStartBankConnection(), { wrapper })
     let result: unknown
     await act(async () => { result = await hook.result.current.mutateAsync('REVOLUT_REVOGB21') })
-    expect(mockRead).toHaveBeenCalledTimes(1)
-    expect(mockRead.mock.calls[0][0]).toMatchObject({ method: 'GET', path: '/v1/banking/bank/REVOLUT_REVOGB21/start?returnTo=mobile' })
+    expect(mockWrite).toHaveBeenCalledTimes(1)
+    expect(mockWrite.mock.calls[0][0]).toMatchObject({ method: 'POST', path: '/v1/banking/bank/REVOLUT_REVOGB21/start?returnTo=mobile' })
     expect(result).toEqual({ redirectUrl: 'https://ob.gocardless.com/session/abc' })
     await hook.unmount(); client.clear()
   })
@@ -35,7 +35,7 @@ describe('useStartBankConnection', () => {
   it('rejects a concurrent start while one is already in flight', async () => {
     const { client, wrapper } = setup()
     let resolve!: (value: { redirectUrl: string }) => void
-    mockRead.mockReturnValue(new Promise((done) => { resolve = done }))
+    mockWrite.mockReturnValue(new Promise((done) => { resolve = done }))
     const hook = await renderHook(() => useStartBankConnection(), { wrapper })
     let first!: Promise<unknown>
     await act(() => { first = hook.result.current.mutateAsync('bank-1') })
@@ -43,13 +43,13 @@ describe('useStartBankConnection', () => {
     await act(async () => {
       await expect(hook.result.current.mutateAsync('bank-2')).rejects.toThrow(/already starting/i)
     })
-    expect(mockRead).toHaveBeenCalledTimes(1)
+    expect(mockWrite).toHaveBeenCalledTimes(1)
     await act(async () => { resolve({ redirectUrl: 'https://ob.gocardless.com/session/abc' }); await first })
     await hook.unmount(); client.clear()
   })
 
   it('routes mfa-required into blockAccess', async () => {
-    mockRead.mockRejectedValueOnce(new ApiError('mfa-required', 403))
+    mockWrite.mockRejectedValueOnce(new ApiError('mfa-required', 403))
     const { client, wrapper } = setup()
     const hook = await renderHook(() => useStartBankConnection(), { wrapper })
     await act(async () => { await expect(hook.result.current.mutateAsync('bank-1')).rejects.toBeInstanceOf(ApiError) })
@@ -62,6 +62,7 @@ describe('classifyStartBankConnectionFailure', () => {
   it('classifies mfa, access, not-found, unavailable, and general failures distinctly', () => {
     expect(classifyStartBankConnectionFailure(new ApiError('mfa-required', 401))).toBe('mfa')
     expect(classifyStartBankConnectionFailure(new ApiError('http', 403))).toBe('access')
+    expect(classifyStartBankConnectionFailure(new ApiError('household-read-only', 403))).toBe('access')
     expect(classifyStartBankConnectionFailure(new ApiError('http', 404))).toBe('not-found')
     expect(classifyStartBankConnectionFailure(new ApiError('network'))).toBe('unavailable')
     expect(classifyStartBankConnectionFailure(new ApiError('http', 502))).toBe('unavailable')

@@ -6,6 +6,7 @@ import { DI } from '@app/database/di';
 import { EnableBankingReturnTo } from '@app/types/enable-banking-return-to';
 import { AccountFinancialInstitutionProvider } from '@entity/AccountFinancialInstitution';
 import { Appuser } from '@entity/Appuser';
+import { AppuserTenant } from '@entity/AppuserTenant';
 import { BankConnection } from '@entity/BankConnection';
 import { EnableBankingConnection, EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
 import { Tenant } from '@entity/Tenant';
@@ -16,9 +17,10 @@ import { enableBankingCredentialService } from '@service/enable-banking/enable-b
 import { enableBankingErrorOf } from '@service/enable-banking/enable-banking-error';
 import { createInitialEnableBankingAccounts } from '@service/enable-banking/enable-banking-initial-accounts.service';
 import { createEnableBankingSyncAdapter } from '@service/enable-banking/enable-banking-sync-adapter';
+import { householdCan } from '@service/household/household-permissions';
 import { getRef } from '@utils/em-helpers';
 import { buildEnableBankingInstitutionRecordId, decodeEnableBankingInstitutionId, encodeEnableBankingInstitutionId } from '@utils/enable-banking-institution-id';
-import { BadRequestError, ConflictError, InternalServerError, NotFoundError } from '@utils/errors';
+import { BadRequestError, ConflictError, ERROR_CODE, ForbiddenError, InternalServerError, NotFoundError } from '@utils/errors';
 
 import { BankProviderError, ConsentExpiredError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
 import type {
@@ -73,6 +75,13 @@ export class EnableBankingProvider implements BankProvider {
       || connection.status === EnableBankingConnectionStatus.EXPIRED
     ) {
       throw new ConflictError('Enable Banking connection is no longer pending');
+    }
+    // The callback has no session: the link creates the household's accounts on behalf of the
+    // person who started it, so only while they may still change the household's shared data.
+    // Checked before the code is exchanged, so a refused link never fetches the bank's data.
+    if (!(await initiatorMayWrite(connection))) {
+      await repository.changeToError(connection);
+      throw new ForbiddenError('The person who started this bank link can no longer change this household.', ERROR_CODE.HOUSEHOLD_READ_ONLY);
     }
 
     let client;
@@ -285,6 +294,20 @@ export class EnableBankingProvider implements BankProvider {
       { populate: ['appuserKey', 'bankConnectionKey', 'enableBankingCredentialKey', 'tenantKey'] },
     );
   }
+}
+
+/**
+ * Whether the person who started a link is still an active member of its household with a role
+ * that changes shared data. Read fresh: their role may have changed while they were at the bank.
+ */
+async function initiatorMayWrite(connection: EnableBankingConnection): Promise<boolean> {
+  if (!connection.tenantKey) return false;
+  const membership = await DI.em.findOne(
+    AppuserTenant,
+    { appuserKey: connection.appuserKey, deletedAt: null, recordActive: true, tenantKey: connection.tenantKey },
+    { filters: false, refresh: true },
+  );
+  return householdCan(membership?.role, 'writeSharedData');
 }
 
 /** The `bankConnectionKey` of an Enable Banking row, throwing if the backfill has not run. */
