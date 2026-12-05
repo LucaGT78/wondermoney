@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 
-import { type EntityData, type EntityManager, type FilterQuery, UniqueConstraintViolationException } from '@mikro-orm/core';
+import { type EntityData, type EntityManager, type FilterQuery, QueryOrder, UniqueConstraintViolationException } from '@mikro-orm/core';
 import { generateInternalTransactionId } from '@wondermoney/shared';
 
 import { DI } from '@app/database/di';
@@ -74,22 +74,14 @@ interface PersistOutcome { created: number; createdTransaction?: Transaction; fa
 
 /**
  * A row the bank sent that the sync could not store. Its message names only the reason, the driver
- * error's name and its SQLSTATE: a database error's own message can quote the row (amounts,
- * merchants), so it stays in the server log and never reaches Sentry.
+ * error's name, SQLSTATE, constraint and column. The driver error itself is not kept: its message
+ * can quote the row (amounts, merchants), and neither Sentry nor the log (which reaches Sentry
+ * Logs) may carry it.
  */
 export class SyncedTransactionNotStoredError extends Error {
-  /** The driver error, for the log only. */
-  get driverError(): unknown {
-    return this.#driverError;
-  }
-
-  /** Private, so neither Sentry's `cause` chaining nor its extra error data can send it. */
-  readonly #driverError: unknown;
-
-  constructor(reason: string, driverError?: unknown) {
+  constructor(reason: string) {
     super(`Synced transaction not stored: ${reason}`);
     this.name = 'SyncedTransactionNotStoredError';
-    this.#driverError = driverError;
   }
 }
 
@@ -100,7 +92,7 @@ function notStored(reason: string): PersistOutcome {
 function notStoredBy(error: unknown): PersistOutcome {
   const safe = error && typeof error === 'object' ? error as { code?: unknown; column?: unknown; constraint?: unknown; name?: unknown } : {};
   const parts = [typeof safe.name === 'string' ? safe.name : 'error', typeof safe.code === 'string' ? `code ${safe.code}` : '', typeof safe.constraint === 'string' ? `constraint ${safe.constraint}` : '', typeof safe.column === 'string' ? `column ${safe.column}` : ''].filter(Boolean);
-  return { created: 0, failed: 1, notStored: new SyncedTransactionNotStoredError(parts.join(', '), error), skipped: 0 };
+  return { created: 0, failed: 1, notStored: new SyncedTransactionNotStoredError(parts.join(', ')), skipped: 0 };
 }
 
 /** The provider seam — see the identical-purpose `SyncTarget` in
@@ -134,6 +126,8 @@ class AccountInitialSyncTransactionService {
     // `bankConnectionKey` is the provider-agnostic pointer; the legacy Enable Banking column is
     // the fallback for a row the start-up backfill has not reached yet (and for old fixtures).
     // Only the household's own accounts: their transactions are the ones this sync may touch.
+    // Stalest first: a run that reaches its deadline leaves the freshest accounts for the next one,
+    // so the same accounts are never starved run after run.
     const accounts = await em.find(Account, {
       $or: [
         { bankConnectionKey: connection.bankConnectionKey },
@@ -141,7 +135,7 @@ class AccountInitialSyncTransactionService {
       ],
       deletedAt: undefined,
       tenantKey: tenant.tenantKey,
-    } as FilterQuery<Account>, { populate: ['accountTypeKey'] });
+    } as FilterQuery<Account>, { orderBy: { transactionsRefreshedAt: QueryOrder.ASC_NULLS_FIRST }, populate: ['accountTypeKey'] });
     if (accounts.length === 0) return this.emptyResult(requisitionId, requisitionKey, appuserRef);
 
     const txnStatusBooked = await this.findTransactionStatus(em, ['BOOKED']);
@@ -287,7 +281,9 @@ class AccountInitialSyncTransactionService {
         failedAccountIds.push(account.accountId ?? String(account.accountKey));
         // A row the bank sent that could not be stored is our failure, not the bank's: it is logged
         // and reported like any other account failure, so it is never only a failed run.
-        log.warn({ accountId: account.accountId, error: accountNotStored?.driverError === undefined ? undefined : sanitizeError(accountNotStored.driverError), reason: accountNotStored?.message, rowsFailed: accountFailed }, 'Account initial sync could not store synced transactions');
+        // Only the reason (error name, SQLSTATE, constraint, column): a driver message can quote the
+        // row's values, and warnings reach Sentry Logs.
+        log.warn({ accountId: account.accountId, reason: accountNotStored?.message, rowsFailed: accountFailed }, 'Account initial sync could not store synced transactions');
         report(accountNotStored ?? new SyncedTransactionNotStoredError('unknown reason'), { extra: { rowsFailed: accountFailed }, tags: { accountId: account.accountId, requisitionId, stage: 'transaction-persist' } });
       } else {
         processedAccountIds.add(account.accountId ?? String(account.accountKey));
