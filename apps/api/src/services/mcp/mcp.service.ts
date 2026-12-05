@@ -19,7 +19,8 @@ import { mcpCredentialKey, type McpRequestIdentity } from './mcp-types';
  * The MCP server: the read tools for a caller with `mcp:read`, the `propose_*` tools for a personal
  * API token with `mcp:propose`. A proposal only waits for the person to apply it in the app; no
  * MCP tool, and no token, can apply one. An OAuth client (ChatGPT) is only ever granted
- * `mcp:read`.
+ * `mcp:read`. A token with `mcp:propose` but not `mcp:read` reads nothing: its proposals come back
+ * as a receipt (id, status, generic summary, expiry), and the person reviews them in the app.
  *
  * Every read tool is annotated read-only and returns its data twice: as `structuredContent` for
  * clients that read structured results (the ChatGPT Apps SDK), and as JSON text for the rest.
@@ -33,15 +34,17 @@ import { mcpCredentialKey, type McpRequestIdentity } from './mcp-types';
 export function createMcpServer(identity: McpRequestIdentity): McpServer {
   const { version } = buildInfo();
   const server = new McpServer(mcpServerInfo(FRONTEND_URL, version));
+  const canRead = identity.scopes.includes('mcp:read');
   const context: AiToolContext = {
     appuserKey: identity.appuser.appuserKey,
     currency: identity.appuser.currencyKey.code || 'EUR',
-    origin: identity.credential.kind === 'api_token' ? { apiTokenKey: identity.credential.apiTokenKey, source: 'mcp' } : { source: 'mcp' },
+    // A credential without `mcp:read` gets proposals without their before/after preview.
+    origin: identity.credential.kind === 'api_token' ? { apiTokenKey: identity.credential.apiTokenKey, canRead, source: 'mcp' } : { canRead, source: 'mcp' },
     tenantKey: identity.tenant.tenantKey,
   };
 
   const definitions = [
-    ...(identity.scopes.includes('mcp:read') ? AI_TOOL_DEFINITIONS.map((definition) => ({ definition, readOnly: true })) : []),
+    ...(canRead ? AI_TOOL_DEFINITIONS.map((definition) => ({ definition, readOnly: true })) : []),
     ...(identity.scopes.includes('mcp:propose') ? AI_PROPOSAL_TOOL_DEFINITIONS.map((definition) => ({ definition, readOnly: false })) : []),
   ];
   const credentialKey = mcpCredentialKey(identity.credential);

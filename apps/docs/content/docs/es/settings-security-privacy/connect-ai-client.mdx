@@ -43,7 +43,7 @@ Con el ámbito de propuestas (`mcp:propose`), el cliente también puede llamar a
 
 El atajo crea un token llamado "AI client" con el ámbito **Cliente de IA (MCP)** y una caducidad de 90 días. Si usas autenticación de dos factores, introduce antes el código del autenticador. Para añadir el ámbito de propuestas, marca antes **Dejar que el cliente proponga cambios para que yo los confirme**. También puedes crear el token a mano en el formulario de arriba, eligiendo los mismos ámbitos.
 
-Los ámbitos `mcp:read` y `mcp:propose` solo llegan al endpoint MCP: `mcp:read` da las herramientas de solo lectura y `mcp:propose` las de propuestas. No dan acceso a las rutas de datos normales, y un token `read` no llega al MCP: son credenciales separadas a propósito.
+Los ámbitos `mcp:read` y `mcp:propose` solo llegan al endpoint MCP: `mcp:read` da las herramientas de solo lectura y `mcp:propose` las de propuestas. Un token con `mcp:propose` y sin `mcp:read` recibe las propuestas sin vista previa: cada respuesta lleva solo el identificador de la propuesta, su estado, un resumen breve (cuántas transacciones y qué campo) y cuándo caduca, nunca la descripción, la fecha, la nota, la categoría ni el valor actual de una transacción. Revisas esas propuestas en la aplicación. Los ámbitos no dan acceso a las rutas de datos normales, y un token `read` no llega al MCP: son credenciales separadas a propósito.
 
 ## Configuración del cliente
 

@@ -269,8 +269,19 @@ export async function toProposalDtos(em: EntityManager, viewer: ProposalViewer, 
 /**
  * Every transaction must be a live row the member can see (the tenant filter hides another
  * household's rows and the partner's private accounts), and the category one they may assign.
+ *
+ * The category is checked first, so a proposal with an unusable category is refused the same way
+ * whichever transaction ids it names. Every transaction refusal is the same `transaction_unavailable`,
+ * for an id that does not exist, belongs to another household, is on an account the member cannot
+ * see, or is on one they may only view.
  */
 async function checkTargets(em: EntityManager, viewer: ProposalViewer, parsed: ProposalPayload): Promise<TargetCheck> {
+  let category: Category | null = null;
+  if (parsed.kind === AssistantProposalKind.CATEGORIZE_TRANSACTIONS) {
+    category = await findAssignableCategory(em, viewer.tenant, parsed.payload.categoryId);
+    if (!category) return { ok: false, reason: 'category_unavailable' };
+  }
+
   let transactions: Transaction[];
   try {
     transactions = await loadTransactionSelection(
@@ -286,9 +297,6 @@ async function checkTargets(em: EntityManager, viewer: ProposalViewer, parsed: P
   // A row on an account the member may only view is not theirs to change.
   const actor = { appuserKey: viewer.appuser.appuserKey, tenantKey: viewer.tenant.tenantKey };
   if ((await onlyWritableTransactions(em, transactions, actor)).length !== transactions.length) return { ok: false, reason: 'transaction_unavailable' };
-  if (parsed.kind !== AssistantProposalKind.CATEGORIZE_TRANSACTIONS) return { category: null, ok: true, transactions };
-  const category = await findAssignableCategory(em, viewer.tenant, parsed.payload.categoryId);
-  if (!category) return { ok: false, reason: 'category_unavailable' };
   return { category, ok: true, transactions };
 }
 
