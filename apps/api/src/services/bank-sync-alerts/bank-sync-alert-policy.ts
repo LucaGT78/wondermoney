@@ -1,3 +1,5 @@
+import { BANK_SYNC_ERROR_COPY, isBankSyncErrorCode } from '@wondermoney/shared';
+
 import { BankSyncAlertEventType } from '@entity/BankSyncAlertDelivery';
 import { EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
 
@@ -52,7 +54,8 @@ const SYNC_FAILING_AFTER_MS = 48 * HOUR_MS;
  * `account_unavailable`: the bank no longer has one of the accounts, and the rest sync), so they
  * never alert by themselves. A code not
  * listed here (authentication, invalid_requisition, account_phase_failed, ...) is one reconnecting
- * or fixing the bank key can solve. `unknown` and a missing code are treated as transient: an alert
+ * or fixing the bank key can solve; `provider_application_inactive` (the Enable Banking application
+ * is not active) is fixed at Enable Banking, and the alert says so ({@link bankSyncAlertAction}). `unknown` and a missing code are treated as transient: an alert
  * should not ask the user to act on a failure nobody has classified.
  */
 const TRANSIENT_ERROR_CODES: ReadonlySet<string> = new Set([
@@ -85,6 +88,18 @@ export function decideBankSyncAlert(health: ConnectionHealth, now: Date): BankSy
   if (!streak || isTransientSyncError(streak.latestErrorCode)) return null;
   if (now.getTime() - streak.since.getTime() < SYNC_FAILING_AFTER_MS) return null;
   return { episodeKey: streak.since.toISOString(), event: BankSyncAlertEventType.SYNC_FAILING };
+}
+
+/**
+ * What a `sync_failing` alert asks the user to do, from the latest failure's code: reconnect the
+ * bank, or fix it at the bank data provider when the code's own action says so
+ * (`@wondermoney/shared/bank-sync`: `provider_application_inactive`, the household's Enable Banking
+ * application no longer active), since a reconnect cannot help there. Every channel reads this.
+ */
+export type BankSyncAlertAction = 'fix-at-provider' | 'reconnect';
+
+export function bankSyncAlertAction(latestErrorCode: null | string | undefined): BankSyncAlertAction {
+  return isBankSyncErrorCode(latestErrorCode) && BANK_SYNC_ERROR_COPY[latestErrorCode].action === 'fix-at-provider' ? 'fix-at-provider' : 'reconnect';
 }
 
 function isTransientSyncError(code: null | string | undefined): boolean {

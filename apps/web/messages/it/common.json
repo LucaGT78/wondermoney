@@ -3062,6 +3062,7 @@
       "institution-unavailable": "La tua banca non è disponibile in questo momento.",
       "internal": "Qualcosa è andato storto da parte nostra.",
       "invalid-requisition": "Questa connessione bancaria non è più valida.",
+      "provider-application-inactive": "Enable Banking dice che la tua applicazione non è più attiva, quindi questa banca non si può sincronizzare. Riattivala nel Control Panel di Enable Banking, oppure aggiungi una nuova chiave in Impostazioni → Provider bancario. La guida su come collegare il tuo primo conto bancario spiega come fare.",
       "provider-unavailable": "La tua banca non ha risposto.",
       "queue-unavailable": "Non è stato possibile avviare la sincronizzazione.",
       "rate-limited": "La banca ha limitato la frequenza con cui possiamo sincronizzare.",

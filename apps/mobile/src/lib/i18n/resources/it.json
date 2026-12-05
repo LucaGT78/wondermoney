@@ -517,11 +517,13 @@
       "hint": {
         "consent_expiring": "Ricollegala per continuare a sincronizzare i tuoi dati.",
         "consent_revoked": "Ricollegala per riprendere la sincronizzazione.",
-        "sync_failing": "Di solito basta ricollegare la banca."
+        "sync_failing": "Di solito basta ricollegare la banca.",
+        "sync_failing_at_provider": "Enable Banking dice che la tua applicazione non è più attiva. Riattivala lì, oppure aggiungi una nuova chiave dal web, in Impostazioni → Provider bancario."
       },
       "more_one": "E {{count}} altro avviso bancario.",
       "more_other": "E altri {{count}} avvisi bancari.",
       "reconnect": "Ricollega",
+      "viewConnections": "Vedi connessioni",
       "dismiss": "Ignora"
     },
     "noAccounts": {
@@ -5377,6 +5379,7 @@
       "institution-unavailable": "La tua banca non è disponibile in questo momento.",
       "internal": "Qualcosa è andato storto da parte nostra.",
       "invalid-requisition": "Questa connessione bancaria non è più valida.",
+      "provider-application-inactive": "Enable Banking dice che la tua applicazione non è più attiva, quindi questa banca non si può sincronizzare. Riattivala nel Control Panel di Enable Banking, oppure aggiungi una nuova chiave dal web, in Impostazioni → Provider bancario. La guida su come collegare il tuo primo conto bancario spiega come fare.",
       "provider-unavailable": "La tua banca non ha risposto.",
       "queue-unavailable": "Non è stato possibile avviare la sincronizzazione.",
       "rate-limited": "La banca ha limitato la frequenza delle sincronizzazioni.",

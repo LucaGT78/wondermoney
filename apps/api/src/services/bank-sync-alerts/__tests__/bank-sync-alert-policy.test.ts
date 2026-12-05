@@ -110,7 +110,7 @@ describe('decideBankSyncAlert', () => {
       expect(decideBankSyncAlert(linked({ failureStreak: { latestErrorCode: 'account_unavailable', since: at(-10 * DAY) } }), NOW)).toBeNull();
     });
 
-    it.each(['authentication', 'invalid_requisition', 'account_phase_failed', 'transaction_phase_failed', 'data_validation'])(
+    it.each(['authentication', 'invalid_requisition', 'account_phase_failed', 'transaction_phase_failed', 'data_validation', 'provider_application_inactive'])(
       'alerts when the latest failure needs the user (%s)',
       (latestErrorCode) => {
         expect(decideBankSyncAlert(linked({ failureStreak: { latestErrorCode, since: at(-10 * DAY) } }), NOW)?.event).toBe('sync_failing');

@@ -13,6 +13,7 @@ const alert = (overrides: Partial<BankAlertDto> & Pick<BankAlertDto, 'id' | 'kin
   expiresAt: null,
   daysUntilExpiry: null,
   failingSince: null,
+  action: 'reconnect',
   ...overrides,
 })
 

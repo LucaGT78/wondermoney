@@ -23,7 +23,7 @@ import { buildEnableBankingInstitutionRecordId, decodeEnableBankingInstitutionId
 import { BadRequestError, ConflictError, ERROR_CODE, ForbiddenError, GatewayTimeoutError, InternalServerError, NotFoundError } from '@utils/errors';
 import { isNetworkFailure, isNetworkTimeout } from '@utils/network-failure';
 
-import { AccountUnavailableError, BankProviderError, ConsentExpiredError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
+import { AccountUnavailableError, BankProviderError, ConsentExpiredError, ProviderApplicationInactiveError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
 import type {
   BankAccountsResult,
   BankCompleteConnectionInput,
@@ -338,6 +338,25 @@ const ACCOUNT_GONE_CODES = new Set(['ASPSP_ACCOUNT_NOT_ACCESSIBLE']);
 const TIMEOUT_CODES = new Set(['ASPSP_TIMEOUT']);
 
 /**
+ * A restricted application with no linked account ("No allowed accounts added to the application"),
+ * whatever the HTTP status, as `enable-banking-application-check.ts` reads it too.
+ */
+const APPLICATION_NOT_ACTIVATED_CODES = new Set(['NO_ACCOUNTS_ADDED']);
+
+/**
+ * Enable Banking's `ErrorCode` list (https://enablebanking.com/docs/api/reference/#errorcode) has no
+ * code for an application that is no longer active, and the answer it sends carries none: a 403
+ * whose message is "Application is not active". So that 403 is matched on its message.
+ */
+const APPLICATION_INACTIVE_MESSAGE = /\bapplication is not active\b/i;
+
+/** The household's own Enable Banking application is not (or no longer) active. */
+function isApplicationInactive(status: unknown, info: undefined | { code?: string; message?: string }): boolean {
+  if (info?.code && APPLICATION_NOT_ACTIVATED_CODES.has(info.code)) return true;
+  return status === 403 && APPLICATION_INACTIVE_MESSAGE.test(info?.message ?? '');
+}
+
+/**
  * Map Enable Banking/Axios failures onto the interface's typed errors. `status` is kept so the
  * pre-existing `provider-failure.ts` classifiers keep working unchanged.
  *
@@ -364,6 +383,9 @@ export function mapEnableBankingError(error: unknown) {
 function mapToProviderError(error: unknown): BankProviderError {
   const status = (error as null | { status?: unknown })?.status;
   const code = enableBankingErrorOf(error)?.code;
+  // Before the consent: an application Enable Banking refuses fails every call, and only the
+  // household can fix it there, whatever else the answer says.
+  if (isApplicationInactive(status, enableBankingErrorOf(error))) return new ProviderApplicationInactiveError('Enable Banking says the application is not active');
   if (code && ACCOUNT_GONE_CODES.has(code)) return new AccountUnavailableError('Enable Banking says the bank no longer gives access to this account');
   if (status === 429 || (code && RATE_LIMIT_CODES.has(code))) return new RateLimitedError('Enable Banking rate limit reached', retryAfterOf(error));
   if (status === 401 || (code && SESSION_ENDED_CODES.has(code))) return new ConsentExpiredError('Enable Banking credential or consent is no longer valid');
@@ -373,6 +395,9 @@ function mapToProviderError(error: unknown): BankProviderError {
   if ((code && TIMEOUT_CODES.has(code)) || enableBankingErrorOf(error)?.status === 408) return new ProviderTimeoutError('Enable Banking timed out waiting for the bank');
   if (error instanceof GatewayTimeoutError || isNetworkTimeout(error)) return new ProviderTimeoutError('Enable Banking request timed out waiting for the bank');
   if (status === 400) return new RequestRejectedError('Enable Banking rejected the request');
+  // Any other refusal (`ACCESS_DENIED`, an IP the application does not allow): something about the
+  // household's application or connection, never an outage that waiting fixes.
+  if (status === 403) return new UserActionRequiredError('Enable Banking refused the request as forbidden');
   if (status === 404) return new UserActionRequiredError('Enable Banking rejected the request; the user must reconnect');
   if (status === 502 || status === 503 || status === 504) return new UnavailableError('Enable Banking is temporarily unavailable');
   return new UnavailableError(error instanceof Error ? error.message : 'Enable Banking request failed');

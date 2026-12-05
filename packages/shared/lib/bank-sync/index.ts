@@ -25,6 +25,7 @@ export const BANK_SYNC_ERROR_CODES = [
   'institution_unavailable',
   'internal',
   'invalid_requisition',
+  'provider_application_inactive',
   'provider_unavailable',
   'queue_unavailable',
   'rate_limited',
@@ -38,7 +39,8 @@ export type BankSyncErrorCode = (typeof BANK_SYNC_ERROR_CODES)[number];
 
 /**
  * What the person can do about a failed run. `fix-at-provider`: the problem is at the aggregator
- * (a bank inside SimpleFIN Bridge needs signing in again), so it is fixed there, not here.
+ * (a bank inside SimpleFIN Bridge needs signing in again, or the household's Enable Banking
+ * application is no longer active), so it is fixed there, not by reconnecting the bank here.
  */
 export type BankSyncErrorAction = 'contact-support' | 'fix-at-provider' | 'reconnect' | 'wait';
 
@@ -111,6 +113,15 @@ export const BANK_SYNC_ERROR_COPY = {
   invalid_requisition: {
     action: 'reconnect',
     messageKey: 'bank-sync.errors.invalid-requisition',
+  },
+  /**
+   * Enable Banking refuses every call made with the household's own application, which is no
+   * longer active there. Waiting or reconnecting the bank does not help: the household reactivates
+   * the application at Enable Banking, or registers a new one and updates its key in settings.
+   */
+  provider_application_inactive: {
+    action: 'fix-at-provider',
+    messageKey: 'bank-sync.errors.provider-application-inactive',
   },
   provider_unavailable: {
     action: 'wait',

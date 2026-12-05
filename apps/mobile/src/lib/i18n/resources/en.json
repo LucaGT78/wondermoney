@@ -517,11 +517,13 @@
       "hint": {
         "consent_expiring": "Reconnect to keep your data syncing.",
         "consent_revoked": "Reconnect to resume syncing.",
-        "sync_failing": "Reconnecting the bank usually fixes this."
+        "sync_failing": "Reconnecting the bank usually fixes this.",
+        "sync_failing_at_provider": "Enable Banking says your application is no longer active. Reactivate it there, or add a new key on the web in Settings → Bank Provider."
       },
       "more_one": "And {{count}} more bank alert.",
       "more_other": "And {{count}} more bank alerts.",
       "reconnect": "Reconnect",
+      "viewConnections": "View connections",
       "dismiss": "Dismiss"
     },
     "noAccounts": {
@@ -5377,6 +5379,7 @@
       "institution-unavailable": "Your bank isn't available right now.",
       "internal": "Something went wrong on our side.",
       "invalid-requisition": "This bank connection is no longer valid.",
+      "provider-application-inactive": "Enable Banking says your application is no longer active, so this bank can't sync. Reactivate it in Enable Banking's Control Panel, or add a new key on the web in Settings → Bank Provider. The guide Connect your first bank account shows how.",
       "provider-unavailable": "Your bank didn't respond.",
       "queue-unavailable": "The sync couldn't start.",
       "rate-limited": "The bank limited how often we can sync.",

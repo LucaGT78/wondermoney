@@ -3062,6 +3062,7 @@
       "institution-unavailable": "Your bank isn't available right now.",
       "internal": "Something went wrong on our side.",
       "invalid-requisition": "This bank connection is no longer valid.",
+      "provider-application-inactive": "Enable Banking says your application is no longer active, so this bank can't sync. Reactivate it in Enable Banking's Control Panel, or add a new key in Settings → Bank Provider. The guide Connect your first bank account shows how.",
       "provider-unavailable": "Your bank didn't respond.",
       "queue-unavailable": "The sync couldn't start.",
       "rate-limited": "The bank limited how often we can sync.",

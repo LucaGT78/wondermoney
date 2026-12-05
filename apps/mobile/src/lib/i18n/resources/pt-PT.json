@@ -517,11 +517,13 @@
       "hint": {
         "consent_expiring": "Volta a ligar para manter os dados sincronizados.",
         "consent_revoked": "Volta a ligar para retomar a sincronização.",
-        "sync_failing": "Voltar a ligar o banco costuma resolver."
+        "sync_failing": "Voltar a ligar o banco costuma resolver.",
+        "sync_failing_at_provider": "A Enable Banking diz que a tua aplicação deixou de estar ativa. Reativa-a lá, ou adiciona uma nova chave na web, em Definições → Fornecedor bancário."
       },
       "more_one": "E mais {{count}} alerta bancário.",
       "more_other": "E mais {{count}} alertas bancários.",
       "reconnect": "Voltar a ligar",
+      "viewConnections": "Ver ligações",
       "dismiss": "Dispensar"
     },
     "noAccounts": {
@@ -5377,6 +5379,7 @@
       "institution-unavailable": "O teu banco não está disponível neste momento.",
       "internal": "Algo falhou do nosso lado.",
       "invalid-requisition": "Esta ligação ao banco já não é válida.",
+      "provider-application-inactive": "A Enable Banking diz que a tua aplicação deixou de estar ativa, por isso este banco não sincroniza. Reativa-a no Painel de Controlo da Enable Banking, ou adiciona uma nova chave na web, em Definições → Fornecedor bancário. O guia Ligar a primeira conta bancária mostra como.",
       "provider-unavailable": "O teu banco não respondeu.",
       "queue-unavailable": "Não foi possível iniciar a sincronização.",
       "rate-limited": "O banco limitou a frequência com que podemos sincronizar.",

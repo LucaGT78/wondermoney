@@ -1,10 +1,10 @@
 import { type EntityManager, LockMode } from '@mikro-orm/core';
 
 import { Appuser } from '@entity/Appuser';
-import { BankSyncAlertChannel, BankSyncAlertDelivery, BankSyncAlertDeliveryStatus } from '@entity/BankSyncAlertDelivery';
+import { BankSyncAlertChannel, BankSyncAlertDelivery, BankSyncAlertDeliveryStatus, BankSyncAlertEventType } from '@entity/BankSyncAlertDelivery';
 import { EmailNotificationPreference } from '@entity/EmailNotificationPreference';
 import { loadConnectionHealth } from '@service/bank-sync-alerts/bank-sync-alert-health.repository';
-import { decideBankSyncAlert } from '@service/bank-sync-alerts/bank-sync-alert-policy';
+import { bankSyncAlertAction, decideBankSyncAlert } from '@service/bank-sync-alerts/bank-sync-alert-policy';
 
 import type { BankSyncAlertChannelOutcome, BankSyncAlertChannels } from './bank-sync-alert-channel';
 
@@ -112,6 +112,7 @@ export async function sendBankSyncAlert(deliveryKey: number, dependencies: SendB
   try {
     outcome = await handler.deliver({
       accessValidUntil: health.accessValidUntil,
+      action: delivery.event === BankSyncAlertEventType.SYNC_FAILING ? bankSyncAlertAction(health.failureStreak?.latestErrorCode) : 'reconnect',
       bankName: health.aspspName,
       deliveryId: `bank-sync-alert-${delivery.bankSyncAlertDeliveryKey}`,
       event: delivery.event,

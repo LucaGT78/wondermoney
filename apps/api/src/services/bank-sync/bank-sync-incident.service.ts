@@ -539,9 +539,11 @@ function applyMonotonicAggregate(
  * of balances (`balance_unavailable`) has its transactions in; asking the person to resume it would
  * be wrong, and resuming would not bring the balance back. A run whose every account stays with a
  * household its owner left (`account_in_other_household`) would end the same way on every resume, and
- * so would one short only of accounts the bank no longer gives access to (`account_unavailable`).
+ * so would one short only of accounts the bank no longer gives access to (`account_unavailable`),
+ * and one whose Enable Banking application is not active (`provider_application_inactive`): that is
+ * fixed at Enable Banking, and the sync-failing alert says so.
  */
-const NO_RECOVERY_ERROR_CODES: ReadonlySet<string> = new Set(['account_in_other_household', 'account_unavailable', 'balance_unavailable']);
+const NO_RECOVERY_ERROR_CODES: ReadonlySet<string> = new Set(['account_in_other_household', 'account_unavailable', 'balance_unavailable', 'provider_application_inactive']);
 
 function isEligibleTerminalFailure(incident: BankSyncIncident, input: FinalizeBankSyncAttemptInput, enteringTerminalFailure: boolean): boolean {
   return incident.recoveryTreatmentModeSnapshot != null

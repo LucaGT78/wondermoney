@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import useBankingAlerts, {
   type BankingAlert,
 } from "@/lib/api/banking/useBankingAlerts";
+import { enableBankingSetupDocsUrl } from "@/lib/docs-links";
 import { formatShortDateForLocale } from "@/lib/utils/formatDate";
 import { useLocalStorageItem } from "@/lib/utils/useLocalStorageItem";
 
@@ -35,6 +36,14 @@ function useAlertMessage() {
         return t("consent-revoked", { bank });
       case "sync_failing":
       default:
+        if (alert.action === "fix-at-provider") {
+          return alert.failingSince
+            ? t("sync-failing-at-provider", {
+                bank,
+                date: formatShortDateForLocale(alert.failingSince, locale),
+              })
+            : t("sync-failing-at-provider-no-date", { bank });
+        }
         return alert.failingSince
           ? t("sync-failing", {
               bank,
@@ -47,13 +56,16 @@ function useAlertMessage() {
 
 /**
  * One calm banner for the bank connections that need attention: the most
- * urgent alert in words, a count of the rest, a way to reconnect and a way to
- * dismiss. Dismissing hides every alert it covers, by id, so the next stage of
+ * urgent alert in words, a count of the rest, a way to reconnect (or, when
+ * Enable Banking refuses the application, links to the bank provider settings
+ * and the setup guide) and a way to dismiss. Dismissing hides every alert it
+ * covers, by id, so the next stage of
  * the same connection (a new id) shows again. Renders nothing while loading,
  * on error, or with nothing to say.
  */
 export function BankAlertsBanner() {
   const t = useTranslations("homeOverview.bank-alerts");
+  const locale = useLocale();
   const message = useAlertMessage();
   const { data } = useBankingAlerts();
   const storedRaw = useLocalStorageItem(BANK_ALERTS_DISMISSED_KEY);
@@ -114,12 +126,31 @@ export function BankAlertsBanner() {
             </span>
           ) : null}
         </span>
-        <Link
-          href="/settings?tab=connections"
-          className="text-primary font-medium underline-offset-4 hover:underline focus-visible:underline"
-        >
-          {t("reconnect")}
-        </Link>
+        {first.action === "fix-at-provider" ? (
+          <>
+            <Link
+              href="/settings?tab=bank-provider"
+              className="text-primary font-medium underline-offset-4 hover:underline focus-visible:underline"
+            >
+              {t("open-bank-provider")}
+            </Link>
+            <a
+              href={enableBankingSetupDocsUrl(locale)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary font-medium underline-offset-4 hover:underline focus-visible:underline"
+            >
+              {t("setup-guide")}
+            </a>
+          </>
+        ) : (
+          <Link
+            href="/settings?tab=connections"
+            className="text-primary font-medium underline-offset-4 hover:underline focus-visible:underline"
+          >
+            {t("reconnect")}
+          </Link>
+        )}
       </AlertDescription>
       <button
         type="button"

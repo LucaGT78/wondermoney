@@ -20,7 +20,7 @@ import { createEnableBankingClient } from '@service/enable-banking/enable-bankin
 import { InternalServerError } from '@utils/errors';
 
 import { mapEnableBankingError } from '../enable-banking.provider';
-import { BankProviderError, ProviderTimeoutError, UnavailableError } from '../errors';
+import { BankProviderError, ConsentExpiredError, ProviderApplicationInactiveError, ProviderTimeoutError, UnavailableError, UserActionRequiredError } from '../errors';
 
 function answered(status: number, body: unknown = {}): AxiosError {
   const response = { config: { headers: new AxiosHeaders() }, data: body, headers: new AxiosHeaders(), status, statusText: 'error' } as AxiosResponse;
@@ -62,6 +62,36 @@ describe('an Enable Banking failure, as the provider reports it', () => {
 
     expect(mapped).toBeInstanceOf(ProviderTimeoutError);
     expect(mapped).toMatchObject({ incidentCode: 'timeout' });
+  });
+
+  // Enable Banking's ErrorCode list has no code for an application that is no longer active, and
+  // the answer seen in production carried none: a 403 with "Application is not active".
+  it('reports a 403 saying the application is not active as something the household fixes at Enable Banking', async () => {
+    const mapped = await providerErrorFor(answered(403, { code: 403, message: 'Application is not active' }));
+
+    expect(mapped).toBeInstanceOf(ProviderApplicationInactiveError);
+    expect(mapped).not.toBeInstanceOf(UnavailableError);
+    expect(mapped).toMatchObject({ incidentCode: 'provider_application_inactive', providerError: { message: 'Application is not active', status: 403 } });
+  });
+
+  it('reports an application with no linked account (NO_ACCOUNTS_ADDED) the same way', async () => {
+    const mapped = await providerErrorFor(answered(403, { code: 403, error: 'NO_ACCOUNTS_ADDED', message: 'No allowed accounts added to the application' }));
+
+    expect(mapped).toBeInstanceOf(ProviderApplicationInactiveError);
+  });
+
+  it('reports any other 403 as something the household must act on, never as an outage', async () => {
+    const mapped = await providerErrorFor(answered(403, { code: 403, error: 'ACCESS_DENIED', message: 'Access to this resource is denied' }));
+
+    expect(mapped).toBeInstanceOf(UserActionRequiredError);
+    expect(mapped).not.toBeInstanceOf(UnavailableError);
+    expect(mapped).not.toBeInstanceOf(ProviderApplicationInactiveError);
+  });
+
+  it('keeps a 403 that says the session ended a lost consent', async () => {
+    const mapped = await providerErrorFor(answered(403, { code: 403, error: 'REVOKED_SESSION', message: 'Session is revoked' }));
+
+    expect(mapped).toBeInstanceOf(ConsentExpiredError);
   });
 
   it('keeps an unexpected answer from Enable Banking a provider failure', async () => {
