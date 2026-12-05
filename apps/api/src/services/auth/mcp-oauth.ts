@@ -49,6 +49,13 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', '[::1]', 'localhost']);
 interface McpOAuthPolicyDeps {
   /** Someone consented to `clientId`: it no longer counts as disconnected (`clearMcpOAuthClientGrantEnd`). */
   clearGrantEnd: (clientId: string) => Promise<void>;
+  /**
+   * The session `headers` carry, as the consent endpoint reads it: from a bearer token first,
+   * then the session cookie. The consent hook cannot read it with `getSessionFromCtx`, which
+   * misses a bearer token (`bearer()` turns it into a cookie only for the endpoint) and would
+   * hand the endpoint the cookie's session when a request carries both. Never refreshes the session.
+   */
+  getSession: (headers: Headers) => Promise<McpOAuthConsentSession | null>;
   /** The opaque reference of the household `userId` belongs to now, or null when they have none. */
   householdReferenceOf: (userId: string) => Promise<null | string>;
   /** Whether `clientId` is registered, waiting for a removal under way (`isMcpOAuthClientRegistered`). */
@@ -62,6 +69,12 @@ interface McpOAuthPolicyDeps {
   recordConnected?: (input: { clientId: string; redirectUri: null | string; userId: string }) => Promise<void>;
   /** Throws unless `code` is the signed-in person's current TOTP code. */
   verifyTotp: (headers: Headers, code: string) => Promise<void>;
+}
+
+/** What the consent hook reads of a session. */
+export interface McpOAuthConsentSession {
+  session: { createdAt: Date | string };
+  user: { id: string; twoFactorEnabled?: boolean | null };
 }
 
 export function isAllowedMcpRedirectUri(uri: unknown): boolean {
@@ -246,7 +259,8 @@ async function refuseSilentAuthorization(ctx: Parameters<Parameters<typeof creat
  * - Consent is a sensitive action, like creating a personal API token: accepting needs a session
  *   under 24 hours old and, for an account with two-factor authentication, the current
  *   authenticator code in `x-totp-code` (`middleware/sensitive-session.ts` holds the same rule
- *   for the `/v1` routes). Answers 403 with `session_not_fresh`, `totp_required` or `invalid_totp`,
+ *   for the `/v1` routes), whether the session arrives as a cookie or as a bearer token. Answers
+ *   401 without a session, 403 with `session_not_fresh`, `totp_required` or `invalid_totp`,
  *   and 400 `invalid_client` for a client that is no longer registered (the daily prune removed
  *   it while the consent page was open, or removes it while the consent is being stored). A
  *   stored consent clears the client's disconnection time (`mcpOAuthClientActivity`).
@@ -328,9 +342,11 @@ function mcpOAuthPolicy(deps: McpOAuthPolicyDeps): BetterAuthPlugin {
         },
         {
           handler: createAuthMiddleware(async (ctx) => {
-            const session = await getSessionFromCtx(ctx);
-            // No session: better-auth's own session middleware answers 401.
-            if (!session) return;
+            const headers = ctx.headers ?? new Headers();
+            const session = await deps.getSession(headers);
+            // The endpoint needs a session too: refusing here keeps one this hook could not
+            // read from getting past the checks below.
+            if (!session) throw APIError.from('UNAUTHORIZED', { code: 'UNAUTHORIZED', message: 'Unauthorized' });
             // A client removed since the consent page opened (the daily prune), or being removed
             // now: better-auth would fail storing the consent with a server error.
             const clientId = consentClientId(ctx.body);
@@ -339,11 +355,11 @@ function mcpOAuthPolicy(deps: McpOAuthPolicyDeps): BetterAuthPlugin {
             if (!Number.isFinite(createdAt) || Date.now() - createdAt > SENSITIVE_SESSION_MAX_AGE_MS) {
               refuse('FORBIDDEN', { code: 'session_not_fresh', message: 'Please sign in again before connecting a client.' });
             }
-            if ((session.user as { twoFactorEnabled?: boolean | null }).twoFactorEnabled) {
-              const code = ctx.headers?.get('x-totp-code')?.trim();
+            if (session.user.twoFactorEnabled) {
+              const code = headers.get('x-totp-code')?.trim();
               if (!code) refuse('FORBIDDEN', { code: 'totp_required', message: 'Enter your authenticator code to continue.' });
               try {
-                await deps.verifyTotp(ctx.headers ?? new Headers(), code);
+                await deps.verifyTotp(headers, code);
               } catch {
                 refuse('FORBIDDEN', { code: 'invalid_totp', message: 'That authenticator code is not valid.' });
               }

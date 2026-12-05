@@ -1,7 +1,7 @@
 import { defineRequestState } from '@better-auth/core/context';
 import { passkey, PASSKEY_ERROR_CODES } from '@better-auth/passkey';
 import type { BetterAuthPlugin } from 'better-auth';
-import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 
 import { clientIpFromHeaders } from '@middleware/client-ip';
 import { checkTotpStepUp } from '@service/auth/totp-step-up';
@@ -97,17 +97,18 @@ const OWNED_PASSKEY_PATHS = new Set(['/passkey/delete-passkey', '/passkey/update
  *
  * The plugin itself answers 401 for another user's passkey and 404 for a missing one, which
  * tells a caller that an id exists. Answering 404 for both, before the plugin runs, gives
- * nothing away and keeps a 401 meaning "not signed in". A request without a session falls
- * through to the plugin, which answers 401.
+ * nothing away and keeps a 401 meaning "not signed in". The session is read as the endpoint
+ * reads it (`getSession`), so a bearer token gets the same answers as a cookie. A request without
+ * a session falls through to the plugin, which answers 401.
  */
-const passkeyAccountRules = (): BetterAuthPlugin => ({
+const passkeyAccountRules = (getSession: PasskeyStepUpDeps['getSession']): BetterAuthPlugin => ({
   hooks: {
     before: [
       {
         handler: createAuthMiddleware(async (ctx) => {
           const id = (ctx.body as undefined | { id?: unknown })?.id;
           if (typeof id !== 'string' || !id) return;
-          const session = await getSessionFromCtx(ctx);
+          const session = await getSession(ctx.headers ?? new Headers());
           if (!session) return;
           const owned = await ctx.context.adapter.findOne<{ userId: string }>({
             model: 'passkey',
@@ -259,8 +260,8 @@ const passkeyRegistrationStepUp = (deps: PasskeyStepUpDeps): BetterAuthPlugin =>
 /**
  * The plugins that give better-auth passkeys for this instance's web app, and for the mobile
  * app when `androidCertFingerprints` names its Android signing certificates (see
- * `passkeyOrigins`). `stepUp` reads the session and checks the code a two-factor account adds a
- * passkey with.
+ * `passkeyOrigins`). `stepUp` reads the session, for the registration step-up and for the 404 on
+ * anyone else's passkey, and checks the code a two-factor account adds a passkey with.
  */
 export function passkeyPlugins({ androidCertFingerprints: fingerprints = [], appName, appUrl, stepUp }: {
   androidCertFingerprints?: readonly string[];
@@ -289,7 +290,7 @@ export function passkeyPlugins({ androidCertFingerprints: fingerprints = [], app
       rpID,
       rpName: appName,
     }),
-    passkeyAccountRules(),
+    passkeyAccountRules(stepUp.getSession),
     passkeyRegistrationStepUp(stepUp),
   ];
 }
