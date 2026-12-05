@@ -2,7 +2,7 @@ import { DI } from '@app/database/di';
 import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { PortfolioImportRow, PortfolioImportRowStatus } from '@entity/PortfolioImportRow';
 import { PortfolioImportSession, PortfolioImportSessionStatus } from '@entity/PortfolioImportSession';
-import { assertCsvTextLimits, getLimitedCsvObjectBuffer, getLimitedCsvObjectText, isRefusedUpload, isSpreadsheetUpload, parseCsvRows, parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
+import { assertCsvTextLimits, getLimitedCsvObjectBuffer, getLimitedCsvObjectText, isRefusedUpload, isSpreadsheetUpload, parseCsvRows, parseSpreadsheetRows, SpreadsheetBusyError } from '@service/account/csv-upload-boundary.service';
 import { ConflictError, NotFoundError } from '@utils/errors';
 import logger from '@utils/logger';
 
@@ -154,6 +154,8 @@ export default class PortfolioCsvParsePreviewService {
       if (isPositionsSession(session) || !this.hasSupportedShape(rows)) return { status: PortfolioImportSessionStatus.NEEDS_COLUMN_MAPPING, summary: { parserError: 'UNSUPPORTED_SHAPE', totalRows: rows.length } };
       return { rows };
     } catch (error) {
+      // No spreadsheet reader free: the queue tries the job again.
+      if (error instanceof SpreadsheetBusyError) throw error;
       // Past the limits, or not a format the import reads: refused as a CSV past them is when it is read, since mapping its columns cannot help.
       if (isRefusedUpload(error)) return { status: PortfolioImportSessionStatus.FAILED, summary: { errorCode: this.errorCodeFor(error), failureReason: error.message, totalRows: 0 } };
       const errorCode = this.errorCodeFor(error);

@@ -18,10 +18,11 @@ vi.mock('../portfolio-import-asset-resolution.service', () => ({ default: { reso
 
 import { strToU8, zipSync } from 'fflate';
 
-import { handWrittenXlsx } from '@app/__tests__/__helpers__/xlsx-fixtures';
+import { fillSpreadsheetQueue, handWrittenXlsx } from '@app/__tests__/__helpers__/xlsx-fixtures';
 import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { PortfolioImportRow, PortfolioImportRowStatus } from '@entity/PortfolioImportRow';
 import { PortfolioImportSessionStatus } from '@entity/PortfolioImportSession';
+import { SpreadsheetBusyError } from '@service/account/csv-upload-boundary.service';
 
 import PortfolioCsvParsePreviewService from '../portfolio-csv-parse-preview.service';
 
@@ -256,6 +257,19 @@ describe('portfolio csv parse preview service', () => {
     expect(sessionState(session).summaryJson).toEqual(expect.objectContaining({ errorCode: 'CSV_EXCEEDS_MAX_ROW_COUNT_OF_10000', failureReason: 'CSV exceeds max row count of 10000', totalRows: 0 }));
     expect(flattenPersisted().some((value) => isRowLike(value as Record<string, unknown>, session))).toBe(false);
   });
+
+  it('leaves the session to be parsed again when no spreadsheet reader is free', async () => {
+    const session = buildSession();
+    em.findOne.mockResolvedValueOnce(session);
+    const upload = handWrittenXlsx({ cells: { A1: 'date', B1: 'assetSymbol' } });
+    const queue = fillSpreadsheetQueue();
+
+    const service = new PortfolioCsvParsePreviewService();
+    await expect(service.parseImportSession({ importSessionId: 456 }, { getObjectBuffer: vi.fn().mockResolvedValue(upload), getObjectSize: vi.fn().mockResolvedValue(upload.length) })).rejects.toBeInstanceOf(SpreadsheetBusyError);
+
+    expect(sessionState(session).status).toBe(PortfolioImportSessionStatus.PARSING);
+    await queue;
+  }, 60_000);
 
   it('fails a zip that is not an xlsx, such as an OpenDocument sheet, without building its rows', async () => {
     const session = buildSession();

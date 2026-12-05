@@ -17,7 +17,11 @@ export interface CsvUploadLimits {
 
 export const PORTFOLIO_CSV_MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024;
 
-/** Rows, columns and field length are the spreadsheet reader's, so a CSV and a spreadsheet are held to the same. */
+/**
+ * Rows, columns and field length are the spreadsheet reader's, so a CSV and a spreadsheet are held
+ * to the same rows and columns. The field length differs in effect: a spreadsheet's text fields are
+ * cut to it, while a CSV field over it is refused.
+ */
 export const DEFAULT_CSV_UPLOAD_LIMITS: CsvUploadLimits = {
   maxBytes: PORTFOLIO_CSV_MAX_UPLOAD_SIZE_BYTES,
   maxColumns: csv.DEFAULT_SPREADSHEET_LIMITS.maxColumns,
@@ -174,8 +178,13 @@ export interface SpreadsheetParseBounds {
  */
 export const DEFAULT_SPREADSHEET_PARSE_BOUNDS: SpreadsheetParseBounds = { maxHeapMb: 256, timeoutMs: 15_000 };
 
-/** Spreadsheets read at once in this process, and how many more may wait, and for how long. */
-export const SPREADSHEET_PARSE_SLOTS = { maxWaiting: 8, running: 2, waitMs: 20_000 };
+/**
+ * Spreadsheets read at once in this process, and how many more may wait, and for how long. One at a
+ * time: a read also uses memory outside its worker's heap (the upload, the unpacked parts, the rows
+ * on their way back), and imports are infrequent, so this keeps the process's peak well inside an
+ * ordinary container's memory.
+ */
+export const SPREADSHEET_PARSE_SLOTS = { maxWaiting: 8, running: 1, waitMs: 20_000 };
 
 /** The upload could not be read within the heap or time a spreadsheet may take. */
 export const SPREADSHEET_PARSE_BOUND_MESSAGE = 'Spreadsheet could not be read within the import limits';

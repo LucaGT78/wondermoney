@@ -3,6 +3,7 @@ import type { transactionImport } from '@wondermoney/shared';
 import { detectStatement, type NativeBankRow } from '@service/account/account-statement-detection.service';
 import type { StatementMapping } from '@service/account/account-statement-mapping.schema';
 import { type StatementLine, statementLineSchema, statementRowToLine } from '@service/account/account-statement-transaction';
+import { SpreadsheetBusyError } from '@service/account/csv-upload-boundary.service';
 
 /**
  * The `statement` format: a bank statement export (CSV in any delimiter or encoding, XLS, XLSX),
@@ -36,7 +37,9 @@ export const statementImportAdapter: transactionImport.ImportAdapter<StatementAd
     let detection: Awaited<ReturnType<typeof detectStatement>>;
     try {
       detection = await detectStatement({ bankName: options.bankName, buffer: Buffer.from(input), mapping: options.mapping });
-    } catch {
+    } catch (error) {
+      // No spreadsheet reader free: the file is fine, so the job is tried again rather than failed.
+      if (error instanceof SpreadsheetBusyError) throw error;
       throw new StatementUnreadableError('unreadable');
     }
     if (detection.bankRows) {

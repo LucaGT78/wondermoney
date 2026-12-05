@@ -636,6 +636,10 @@ describe('parseExcel', () => {
               ),
             ),
           ),
+          // CDATA may hold `<`, so the text runs on to `]]>`.
+          withSharedStrings(namingFirstString(1, 1), [
+            `<t><![CDATA[a<b ${over}]]></t>`,
+          ]),
         ];
 
         for (const file of files)

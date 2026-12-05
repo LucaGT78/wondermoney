@@ -1,5 +1,7 @@
 import { strToU8, zipSync } from 'fflate';
 
+import { parseSpreadsheetRows, SPREADSHEET_PARSE_SLOTS } from '@service/account/csv-upload-boundary.service';
+
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const RELATIONSHIPS = 'http://schemas.openxmlformats.org/package/2006/relationships';
 const OFFICE_RELATIONSHIPS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -75,4 +77,14 @@ export function exportedStatementXlsx({ codeColumns = 0, columns, dates = false,
     'xl/worksheets/sheet1.xml': `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="${MAIN}" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac"><dimension ref="A1:${columnName(columns - 1)}${rows + 1}"/><sheetData>${sheetRows.join('')}</sheetData></worksheet>`,
   };
   return Buffer.from(zipSync(Object.fromEntries(Object.entries(parts).map(([path, xml]) => [path, strToU8(xml)]))));
+}
+
+/**
+ * Takes every spreadsheet reader and waiting place with reads of a statement export, so the next
+ * read finds the queue full. Await the result before the test ends.
+ */
+export function fillSpreadsheetQueue(): Promise<unknown[][][]> {
+  const file = exportedStatementXlsx({ columns: 8, rows: 2_000, textColumns: 8 });
+  const { maxWaiting, running } = SPREADSHEET_PARSE_SLOTS;
+  return Promise.all(Array.from({ length: running + maxWaiting }, () => parseSpreadsheetRows(file)));
 }

@@ -488,12 +488,10 @@ function countXmlCells(content: Uint8Array, counter: CellCounter) {
     switch (match[1]) {
       case 't': {
         if (xml[end] !== '>' || match[2]!.endsWith('/')) break;
-        const close = xml.indexOf('<', end + 1);
-        stringLength += utf8Length(
-          xml,
-          end + 1,
-          close < 0 ? xml.length : close,
-        );
+        const [length, next] = textRun(xml, end + 1);
+        stringLength += length;
+        // Resume after the text, so no tag-like text inside a CDATA section is read twice.
+        tags.lastIndex = next;
         if (stringLength > MAX_STRING_LENGTH)
           throw new SpreadsheetLimitError('text', MAX_STRING_LENGTH);
         break;
@@ -518,6 +516,30 @@ function countXmlCells(content: Uint8Array, counter: CellCounter) {
         counter.add();
     }
   }
+}
+
+/**
+ * The characters of a `<t>` element's text from `start` (plain text up to the next tag, and the
+ * contents of any `<![CDATA[ ]]>` sections, which may hold `<`), and where the text ends.
+ */
+function textRun(xml: string, start: number): [number, number] {
+  let length = 0;
+  let at = start;
+  while (at < xml.length) {
+    if (xml.startsWith('<![CDATA[', at)) {
+      const close = xml.indexOf(']]>', at + 9);
+      const end = close < 0 ? xml.length : close;
+      length += utf8Length(xml, at + 9, end);
+      at = close < 0 ? xml.length : close + 3;
+      continue;
+    }
+    const tag = xml.indexOf('<', at);
+    const end = tag < 0 ? xml.length : tag;
+    length += utf8Length(xml, at, end);
+    at = end;
+    if (!xml.startsWith('<![CDATA[', at)) break;
+  }
+  return [length, at];
 }
 
 /** Characters in a run of UTF-8 bytes read as Latin-1: every byte that does not continue one. */
