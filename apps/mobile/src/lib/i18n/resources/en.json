@@ -4915,6 +4915,7 @@
     "quantity": "Quantity",
     "currentPrice": "Current price",
     "averageBuyPrice": "Average buy price",
+    "priceStale": "The market-data provider no longer recognises this symbol, so this is its last stored price.",
     "invalidHolding": "Holding units are inconsistent. Valuations remain unavailable until the data is corrected",
     "activity": "Activity",
     "emptyActivity": "No transactions for this holding yet",
@@ -5362,6 +5363,7 @@
     "errors": {
       "account-in-other-household": "Your accounts at this bank stay with a household you left, so they weren't added here.",
       "account-phase-failed": "Your bank didn't send the account list.",
+      "account-unavailable": "One of your accounts is no longer available at your bank, for example because it was closed.",
       "authentication": "Your bank sign-in needs to be set up again.",
       "balance-unavailable": "Your transactions synced, but your bank didn't send a balance.",
       "cancelled": "The bank connection was cancelled before it finished.",

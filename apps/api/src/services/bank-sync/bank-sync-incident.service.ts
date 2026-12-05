@@ -176,8 +176,13 @@ export class BankSyncIncidentService {
         throw new Error('Bank sync job payload does not match its incident');
       }
       assertPersistedContractIdentity(incident);
+      // An attempt still running is not history. pg-boss starts a retry while an attempt that
+      // outlived its expiry still runs, and the retry asserts the incident first: counting that
+      // attempt would stamp the treatment snapshot `OFF` before its outcome could take it.
+      // A counter with no attempt rows behind it is a legacy incident's history.
       const attempt = await em.findOne(BankSyncIncidentAttempt, { deletedAt: undefined, incidentKey: incident });
-      const hasHistory = incident.attempts !== 0 || incident.result !== BankSyncResult.PENDING || Boolean(attempt);
+      const completed = await em.findOne(BankSyncIncidentAttempt, { completedAt: { $ne: null }, deletedAt: undefined, incidentKey: incident });
+      const hasHistory = (incident.attempts !== 0 && !attempt) || incident.result !== BankSyncResult.PENDING || Boolean(completed);
       await reconcileTask14Fields(em, incident, input.userVisible, hasHistory);
       return incident;
     });
@@ -519,9 +524,10 @@ function applyMonotonicAggregate(
  * Codes a first sync can end on that need no recovery email: the connection works. A run short only
  * of balances (`balance_unavailable`) has its transactions in; asking the person to resume it would
  * be wrong, and resuming would not bring the balance back. A run whose every account stays with a
- * household its owner left (`account_in_other_household`) would end the same way on every resume.
+ * household its owner left (`account_in_other_household`) would end the same way on every resume, and
+ * so would one short only of accounts the bank no longer gives access to (`account_unavailable`).
  */
-const NO_RECOVERY_ERROR_CODES: ReadonlySet<string> = new Set(['account_in_other_household', 'balance_unavailable']);
+const NO_RECOVERY_ERROR_CODES: ReadonlySet<string> = new Set(['account_in_other_household', 'account_unavailable', 'balance_unavailable']);
 
 function isEligibleTerminalFailure(incident: BankSyncIncident, input: FinalizeBankSyncAttemptInput, enteringTerminalFailure: boolean): boolean {
   return incident.recoveryTreatmentModeSnapshot != null

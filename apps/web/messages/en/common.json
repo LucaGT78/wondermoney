@@ -1914,6 +1914,7 @@
   "fee-conversion-incomplete-holding-label": "Fees left out",
   "fee-conversion-incomplete-holding": "Some fees on this holding couldn't be converted to your currency, so they were left out of its cost and gains.",
   "fee-conversion-incomplete-gains": "Some trade fees couldn't be converted to your currency, so they were left out of these gains.",
+  "holding-price-stale": "The market-data provider no longer recognises this symbol, so this is its last stored price.",
   "portfolio-holdings-allocation-pending": "Waiting for valuation",
   "portfolio-holdings-value-pending": "Waiting for value",
   "portfolio-holdings-price-pending": "Waiting for prices",
@@ -3047,6 +3048,7 @@
     "errors": {
       "account-in-other-household": "Your accounts at this bank stay with a household you left, so they weren't added here.",
       "account-phase-failed": "Your bank didn't send the account list.",
+      "account-unavailable": "One of your accounts is no longer available at your bank, for example because it was closed.",
       "authentication": "Your bank sign-in needs to be set up again.",
       "balance-unavailable": "Your transactions synced, but your bank didn't send a balance.",
       "cancelled": "The bank connection was cancelled before it finished.",

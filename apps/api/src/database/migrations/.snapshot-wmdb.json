@@ -4845,6 +4845,23 @@
           "enumItems": [],
           "mappedType": "json"
         },
+        "queue_attempt": {
+          "name": "queue_attempt",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
         "queue_job_id": {
           "name": "queue_job_id",
           "type": "varchar(255)",
@@ -13447,6 +13464,23 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "string"
+        },
+        "symbol_not_found_at": {
+          "name": "symbol_not_found_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
         },
         "updated_at": {
           "name": "updated_at",
