@@ -33,11 +33,13 @@ const storage = vi.hoisted(() => {
 
 vi.mock('@service/storage/s3', () => ({ default: storage.service }));
 
-import { addPartner, addTransaction, type Household, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
+import { addAccount, addPartner, addShare, addTransaction, type Household, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { tenantHttp, useRequestContextEm } from '@app/__tests__/__helpers__/tenant-http';
+import type { Appuser } from '@entity/Appuser';
 import { Transaction } from '@entity/Transaction';
 import { TransactionAttachment } from '@entity/TransactionAttachment';
+import { TransactionAttachmentUpload } from '@entity/TransactionAttachmentUpload';
 import accountRoutes from '@route/account';
 import { linkReceiptAttachment, TRANSACTION_ATTACHMENT_MAX_SIZE_BYTES, TRANSACTION_ATTACHMENT_STORAGE_PREFIX } from '@service/transaction/transaction-attachment.service';
 import { getRef } from '@utils/em-helpers';
@@ -50,11 +52,28 @@ function attachmentKey(tenantKey: number, name = 'receipt.png'): string {
 }
 
 describe('transaction attachments', () => {
-  const db = useTestDatabase();
+  const db = useTestDatabase({ postgresUrl: process.env['TEST_POSTGRES_URL'], schema: 'migrations' });
   useRequestContextEm(db);
   const http = tenantHttp('/v1/account', accountRoutes);
 
   beforeEach(() => { storage.reset(); });
+
+  /** Asks for an upload URL as `user` and puts `bytes` in the store under the issued key, as a client's PUT would. */
+  const issueUpload = async (user: Appuser, transactionKey: number, input: { bytes?: Buffer; contentType?: string; fileName?: string; storedSize?: number } = {}) => {
+    const bytes = input.bytes ?? PNG_BYTES;
+    const response = await http.as(user)
+      .post(`/v1/account/transaction/${transactionKey}/attachments/upload-url`)
+      .send({ contentType: input.contentType ?? 'image/png', fileName: input.fileName ?? 'receipt.png', sizeBytes: bytes.length });
+    expect(response.status).toBe(200);
+    const key = response.body.key as string;
+    storage.objects.set(key, { bytes, size: input.storedSize ?? bytes.length });
+    return key;
+  };
+
+  /** The storage key inside a listed attachment's view URL, as anyone who can list it can read it. */
+  const keyFromViewUrl = (url: string) => decodeURIComponent(new URL(url).pathname).replace(/^\/get\//u, '');
+
+  const rowsWithKey = (key: string) => db.em().find(TransactionAttachment, { storageKey: key }, { filters: false });
 
   const seedAttachment = async (household: Household, transactionKey: number, key: string, fileName = 'receipt.png') => {
     const em = db.em();
@@ -88,8 +107,7 @@ describe('transaction attachments', () => {
   it('confirms an upload after checking the bytes, and records the sniffed type', async () => {
     const household = await seedHousehold(db.em());
     const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
-    const key = attachmentKey(household.tenant.tenantKey, 'scan');
-    storage.objects.set(key, { bytes: PNG_BYTES, size: PNG_BYTES.length });
+    const key = await issueUpload(household.appuser, transaction.transactionKey, { fileName: 'scan' });
 
     const response = await http.as(household.appuser).post(`/v1/account/transaction/${transaction.transactionKey}/attachments`).send({ fileName: 'scan', key });
 
@@ -132,8 +150,7 @@ describe('transaction attachments', () => {
     for (let index = 0; index < 10; index += 1) {
       await seedAttachment(household, transaction.transactionKey, attachmentKey(household.tenant.tenantKey, `${index}.png`), `${index}.png`);
     }
-    const key = attachmentKey(household.tenant.tenantKey, 'eleventh.png');
-    storage.objects.set(key, { bytes: PNG_BYTES, size: PNG_BYTES.length });
+    const key = await issueUpload(household.appuser, transaction.transactionKey, { fileName: 'eleventh.png' });
 
     const response = await http.as(household.appuser).post(`/v1/account/transaction/${transaction.transactionKey}/attachments`).send({ fileName: 'eleventh.png', key });
 
@@ -145,8 +162,7 @@ describe('transaction attachments', () => {
   it('refuses an oversize object and removes it from the store', async () => {
     const household = await seedHousehold(db.em());
     const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
-    const key = attachmentKey(household.tenant.tenantKey, 'huge.pdf');
-    storage.objects.set(key, { bytes: PDF_BYTES, size: TRANSACTION_ATTACHMENT_MAX_SIZE_BYTES + 1 });
+    const key = await issueUpload(household.appuser, transaction.transactionKey, { bytes: PDF_BYTES, contentType: 'application/pdf', fileName: 'huge.pdf', storedSize: TRANSACTION_ATTACHMENT_MAX_SIZE_BYTES + 1 });
 
     const response = await http.as(household.appuser).post(`/v1/account/transaction/${transaction.transactionKey}/attachments`).send({ fileName: 'huge.pdf', key });
 
@@ -157,8 +173,7 @@ describe('transaction attachments', () => {
   it('refuses a file whose bytes are not an allowed type, whatever it is named', async () => {
     const household = await seedHousehold(db.em());
     const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
-    const key = attachmentKey(household.tenant.tenantKey, 'fake.pdf');
-    storage.objects.set(key, { bytes: Buffer.from('GIF89a-not-a-pdf'), size: 15 });
+    const key = await issueUpload(household.appuser, transaction.transactionKey, { bytes: Buffer.from('GIF89a-not-a-pdf'), contentType: 'application/pdf', fileName: 'fake.pdf' });
 
     const response = await http.as(household.appuser).post(`/v1/account/transaction/${transaction.transactionKey}/attachments`).send({ fileName: 'fake.pdf', key });
 
@@ -232,7 +247,8 @@ describe('transaction attachments', () => {
     expect(row?.attachmentCount).toBe(1);
   });
 
-  it('lets a household partner see the shared transaction\'s attachments', async () => {    const household = await seedHousehold(db.em());
+  it('lets a household partner see the shared transaction\'s attachments', async () => {
+    const household = await seedHousehold(db.em());
     const partner = await addPartner(db.em(), household);
     const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
     await seedAttachment(household, transaction.transactionKey, attachmentKey(household.tenant.tenantKey));
@@ -254,5 +270,177 @@ describe('transaction attachments', () => {
     const remove = await http.as(household.appuser).delete(`/v1/account/transaction/${transaction.transactionKey}/attachments/1`);
 
     expect([list.status, upload.status, confirm.status, remove.status]).toEqual([503, 503, 503, 503]);
+  });
+  it('uploads, confirms, lists and deletes an attachment end to end', async () => {
+    const household = await seedHousehold(db.em());
+    const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+    const path = `/v1/account/transaction/${transaction.transactionKey}/attachments`;
+    const key = await issueUpload(household.appuser, transaction.transactionKey, { bytes: PDF_BYTES, contentType: 'application/pdf', fileName: 'invoice.pdf' });
+
+    const confirmed = await http.as(household.appuser).post(path).send({ fileName: 'invoice.pdf', key });
+    expect(confirmed.status).toBe(201);
+    const listed = await http.as(household.appuser).get(path);
+    expect(listed.body.attachments).toEqual([expect.objectContaining({ contentType: 'application/pdf', fileName: 'invoice.pdf', transactionAttachmentKey: confirmed.body.transactionAttachmentKey })]);
+
+    const removed = await http.as(household.appuser).delete(`${path}/${confirmed.body.transactionAttachmentKey}`);
+    expect(removed.status).toBe(204);
+    expect(storage.objects.has(key)).toBe(false);
+    expect((await http.as(household.appuser).get(path)).body.attachments).toEqual([]);
+  });
+
+  it('refuses a key a view-only member read from a listing, so they cannot re-attach or delete the owner\'s file', async () => {
+    const household = await seedHousehold(db.em());
+    const reader = await addPartner(db.em(), household);
+    const privateAccount = await addAccount(db.em(), household, { isPrivate: true, name: 'Private card' });
+    await addShare(db.em(), household, privateAccount, reader, 'read');
+    const ownerTransaction = await addTransaction(db.em(), household, { account: privateAccount, amount: -40, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+    const readerAccount = await addAccount(db.em(), household, { isPrivate: true, name: 'Reader wallet', owner: reader });
+    const readerTransaction = await addTransaction(db.em(), household, { account: readerAccount, amount: -5, appuser: reader, date: new Date('2026-07-21T10:00:00.000Z'), status: 'BOOKED' });
+
+    const ownerKey = await issueUpload(household.appuser, ownerTransaction.transactionKey);
+    const ownerConfirm = await http.as(household.appuser).post(`/v1/account/transaction/${ownerTransaction.transactionKey}/attachments`).send({ fileName: 'receipt.png', key: ownerKey });
+    expect(ownerConfirm.status).toBe(201);
+
+    const readerView = await http.as(reader).get(`/v1/account/transaction/${ownerTransaction.transactionKey}/attachments`);
+    expect(readerView.status).toBe(200);
+    const seenKey = keyFromViewUrl(readerView.body.attachments[0].url as string);
+    expect(seenKey).toBe(ownerKey);
+
+    const copy = await http.as(reader).post(`/v1/account/transaction/${readerTransaction.transactionKey}/attachments`).send({ fileName: 'copy', key: seenKey });
+
+    expect(copy.status).toBe(400);
+    expect((await http.as(reader).get(`/v1/account/transaction/${readerTransaction.transactionKey}/attachments`)).body.attachments).toEqual([]);
+    expect((await rowsWithKey(ownerKey)).map((row) => row.transactionKey.transactionKey)).toEqual([ownerTransaction.transactionKey]);
+    expect(storage.deleted).not.toContain(ownerKey);
+  });
+
+  it('confirms a key only on the transaction it was issued for', async () => {
+    const household = await seedHousehold(db.em());
+    const issuedFor = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+    const other = await addTransaction(db.em(), household, { amount: -7, date: new Date('2026-07-21T10:00:00.000Z'), status: 'BOOKED' });
+    const key = await issueUpload(household.appuser, issuedFor.transactionKey);
+
+    const elsewhere = await http.as(household.appuser).post(`/v1/account/transaction/${other.transactionKey}/attachments`).send({ fileName: 'receipt.png', key });
+    expect(elsewhere.status).toBe(400);
+    expect(await rowsWithKey(key)).toHaveLength(0);
+
+    // The refused attempt does not use the issued upload up: its own transaction still takes it.
+    const own = await http.as(household.appuser).post(`/v1/account/transaction/${issuedFor.transactionKey}/attachments`).send({ fileName: 'receipt.png', key });
+    expect(own.status).toBe(201);
+  });
+
+  it('confirms a key only for the member it was issued to', async () => {
+    const household = await seedHousehold(db.em());
+    const partner = await addPartner(db.em(), household);
+    const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+    const key = await issueUpload(household.appuser, transaction.transactionKey);
+
+    const byPartner = await http.as(partner).post(`/v1/account/transaction/${transaction.transactionKey}/attachments`).send({ fileName: 'receipt.png', key });
+
+    expect(byPartner.status).toBe(400);
+    expect(await rowsWithKey(key)).toHaveLength(0);
+  });
+
+  it('refuses a key that was never issued, even under the household\'s own prefix', async () => {
+    const household = await seedHousehold(db.em());
+    const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+    const key = attachmentKey(household.tenant.tenantKey);
+    storage.objects.set(key, { bytes: PNG_BYTES, size: PNG_BYTES.length });
+
+    const response = await http.as(household.appuser).post(`/v1/account/transaction/${transaction.transactionKey}/attachments`).send({ fileName: 'receipt.png', key });
+
+    expect(response.status).toBe(400);
+    expect(await rowsWithKey(key)).toHaveLength(0);
+  });
+
+  it('refuses an issued upload once it has expired, and forgets it', async () => {
+    const household = await seedHousehold(db.em());
+    const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+    const key = await issueUpload(household.appuser, transaction.transactionKey);
+    await db.em().nativeUpdate(TransactionAttachmentUpload, { storageKey: key }, { expiresAt: new Date(Date.now() - 1000) });
+
+    const response = await http.as(household.appuser).post(`/v1/account/transaction/${transaction.transactionKey}/attachments`).send({ fileName: 'receipt.png', key });
+
+    expect(response.status).toBe(400);
+    expect(await rowsWithKey(key)).toHaveLength(0);
+    expect(await db.em().count(TransactionAttachmentUpload, { storageKey: key })).toBe(0);
+  });
+
+  it('confirms an issued upload once: a second confirm of the same key is refused', async () => {
+    const household = await seedHousehold(db.em());
+    const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+    const path = `/v1/account/transaction/${transaction.transactionKey}/attachments`;
+    const key = await issueUpload(household.appuser, transaction.transactionKey);
+
+    const first = await http.as(household.appuser).post(path).send({ fileName: 'receipt.png', key });
+    const second = await http.as(household.appuser).post(path).send({ fileName: 'receipt.png', key });
+
+    expect([first.status, second.status]).toEqual([201, 400]);
+    expect(await rowsWithKey(key)).toHaveLength(1);
+  });
+
+  it('refuses a key an attachment row already names, a deleted one included', async () => {
+    const household = await seedHousehold(db.em());
+    const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+    const key = await issueUpload(household.appuser, transaction.transactionKey);
+    const earlier = await seedAttachment(household, transaction.transactionKey, key);
+    await db.em().nativeUpdate(TransactionAttachment, { transactionAttachmentKey: earlier.transactionAttachmentKey }, { deletedAt: new Date() });
+
+    const response = await http.as(household.appuser).post(`/v1/account/transaction/${transaction.transactionKey}/attachments`).send({ fileName: 'receipt.png', key });
+
+    expect(response.status).toBe(400);
+    expect(await db.em().count(TransactionAttachment, { deletedAt: null, storageKey: key }, { filters: false })).toBe(0);
+  });
+
+  it('removes the household\'s expired upload records when it asks for a new upload', async () => {
+    const household = await seedHousehold(db.em());
+    const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+    const stale = await issueUpload(household.appuser, transaction.transactionKey, { fileName: 'stale.png' });
+    await db.em().nativeUpdate(TransactionAttachmentUpload, { storageKey: stale }, { expiresAt: new Date(Date.now() - 1000) });
+
+    const fresh = await issueUpload(household.appuser, transaction.transactionKey, { fileName: 'fresh.png' });
+
+    const remaining = await db.em().find(TransactionAttachmentUpload, { tenantKey: household.tenant });
+    expect(remaining.map((row) => row.storageKey)).toEqual([fresh]);
+  });
+
+  it('keeps a stored object while another live row still names it', async () => {
+    // Rows that shared a key before uploads were bound to their transaction can still exist on an
+    // install whose data kept the unique index from being added; deleting one must not take the
+    // other's file with it.
+    const connection = db.em().getConnection();
+    await connection.execute('drop index transaction_attachment_storage_key_live_unique');
+    try {
+      const household = await seedHousehold(db.em());
+      const first = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+      const second = await addTransaction(db.em(), household, { amount: -9, date: new Date('2026-07-21T10:00:00.000Z'), status: 'BOOKED' });
+      const key = attachmentKey(household.tenant.tenantKey);
+      storage.objects.set(key, { bytes: PNG_BYTES, size: PNG_BYTES.length });
+      const kept = await seedAttachment(household, first.transactionKey, key);
+      const copy = await seedAttachment(household, second.transactionKey, key);
+
+      const removeCopy = await http.as(household.appuser).delete(`/v1/account/transaction/${second.transactionKey}/attachments/${copy.transactionAttachmentKey}`);
+      expect(removeCopy.status).toBe(204);
+      expect(storage.objects.has(key)).toBe(true);
+
+      const removeLast = await http.as(household.appuser).delete(`/v1/account/transaction/${first.transactionKey}/attachments/${kept.transactionAttachmentKey}`);
+      expect(removeLast.status).toBe(204);
+      expect(storage.objects.has(key)).toBe(false);
+    } finally {
+      await connection.execute('delete from transaction_attachment');
+      await connection.execute('create unique index transaction_attachment_storage_key_live_unique on transaction_attachment (storage_key) where deleted_at is null');
+    }
+  });
+
+  it.runIf(process.env['TEST_POSTGRES_URL'])('turns one issued upload into one attachment when two confirms race', async () => {
+    const household = await seedHousehold(db.em());
+    const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+    const path = `/v1/account/transaction/${transaction.transactionKey}/attachments`;
+    const key = await issueUpload(household.appuser, transaction.transactionKey);
+
+    const responses = await Promise.all([0, 1, 2].map(() => http.as(household.appuser).post(path).send({ fileName: 'receipt.png', key })));
+
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 400, 400]);
+    expect(await rowsWithKey(key)).toHaveLength(1);
   });
 });
