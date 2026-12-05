@@ -650,6 +650,19 @@ export const apiTokenRateLimit = (): RequestHandler => createRateLimiter({ famil
 /** `/v1/portfolio-import-sessions` and `/v1/transaction-import-sessions` — polling on the read budget, mutations on their own. */
 export const importSessionRateLimit = (): RequestHandler => createMethodScopedRateLimiter('read', 'importSession');
 
+/**
+ * `POST /v1/account/:accountId/transaction/import` and `.../import/preview` read the uploaded
+ * statement, spreadsheets in a worker of their own, so they spend the `importSession` budget; the
+ * other account routes pass through to the mount's ordinary limiter. Mount after `authedTenant`.
+ */
+export const accountImportRateLimit = (): RequestHandler => {
+  const limiter = createRateLimiter({ family: 'importSession' });
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (req.method.toUpperCase() === 'POST' && /^\/[^/]+\/transaction\/import(?:\/preview)?\/?$/.test(req.path)) limiter(req, res, next);
+    else next();
+  };
+};
+
 /** Reads that reach the paid market-data provider; called per route group. */
 export const marketDataRateLimit = (): RequestHandler => createRateLimiter({ family: 'marketData' });
 

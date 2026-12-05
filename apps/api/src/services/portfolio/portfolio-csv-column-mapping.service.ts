@@ -5,7 +5,7 @@ import type { Appuser } from '@entity/Appuser';
 import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { PortfolioImportRow, PortfolioImportRowStatus } from '@entity/PortfolioImportRow';
 import { PortfolioImportSessionStatus } from '@entity/PortfolioImportSession';
-import { getLimitedCsvObjectBuffer, isRefusedUpload, isSpreadsheetUpload, parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
+import { getLimitedCsvObjectBuffer, isRefusedUpload, isSpreadsheetUpload, parseSpreadsheetRows, SpreadsheetBusyError } from '@service/account/csv-upload-boundary.service';
 import { getLimitedCsvObjectText, parseCsvRows } from '@service/account/csv-upload-boundary.service';
 import { BadRequestError, ConflictError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -82,7 +82,8 @@ class PortfolioCsvColumnMappingService {
     let parsed: { rawRows?: string[][]; rows: Record<string, string>[] };
     try {
       parsed = await parseColumnMappingRows({ bucket: session.s3Bucket, key: session.s3Key, layout: input.layout }, deps);
-    } catch {
+    } catch (error) {
+      if (error instanceof SpreadsheetBusyError) throw error;
       throw new BadRequestError('Invalid CSV layout');
     }
     const { rawRows, rows } = parsed;

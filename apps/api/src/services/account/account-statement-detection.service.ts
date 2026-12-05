@@ -1,6 +1,6 @@
 import { csv } from '@wondermoney/shared';
 
-import { isRefusedUpload, isSpreadsheetUpload, parseSpreadsheetRows } from '@service/account/csv-upload-boundary.service';
+import { isRefusedUpload, isSpreadsheetUpload, parseSpreadsheetRows, SpreadsheetBusyError } from '@service/account/csv-upload-boundary.service';
 import logger from '@utils/logger';
 
 import { requestStatementMapping } from './account-statement-mapping-openai';
@@ -131,8 +131,8 @@ async function readWithBankParser(buffer: Buffer, bankName: string): Promise<Nat
     const valid = rows.filter((row) => row.transactionDate instanceof Date && !Number.isNaN(row.transactionDate.getTime()) && Number.isFinite(Number(row.settlementAmount.toString())));
     return rows.length > 0 && valid.length / rows.length >= MIN_VALID_SHARE ? rows : undefined;
   } catch (error) {
-    // Too large, or not a format the import reads: no point reading it again by its columns.
-    if (isRefusedUpload(error)) throw error;
+    // Too large, not a format the import reads, or no reader free: no point reading it again by its columns.
+    if (isRefusedUpload(error) || error instanceof SpreadsheetBusyError) throw error;
     return undefined;
   }
 }
