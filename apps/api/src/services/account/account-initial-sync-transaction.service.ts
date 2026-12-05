@@ -107,7 +107,7 @@ const INCLUDE_HIDDEN = { includeHidden: true } as const;
 
 class AccountInitialSyncTransactionService {
   async syncTransactionsForRequisition(
-    input: { connection: BankConnectionRef; correlationId?: string; /** Accounts whose derived balance the account phase has just replaced with the bank's. */ derivedBalanceReplacedAccountIds?: string[]; fetchWindowDays?: number; queueJobId?: string; /** Accounts the account phase did not refresh a balance for (refused, missing, or the account failed). */ staleBalanceAccountIds?: string[]; /** Accounts the account phase found the bank no longer gives access to; not asked for again. */ unavailableAccountIds?: string[] },
+    input: { connection: BankConnectionRef; correlationId?: string; /** Accounts whose derived balance the account phase has just replaced with the bank's. */ derivedBalanceReplacedAccountIds?: string[]; fetchWindowDays?: number; queueJobId?: string; /** Accounts the account phase did not refresh a balance for (refused, missing, or the account failed). */ staleBalanceAccountIds?: string[] },
     deps: Deps = {},
   ): Promise<AccountInitialSyncTransactionsResult> {
     const em = deps.em ?? DI.em;
@@ -128,7 +128,7 @@ class AccountInitialSyncTransactionService {
     // Only the household's own accounts: their transactions are the ones this sync may touch.
     // Stalest first: a run that reaches its deadline leaves the freshest accounts for the next one,
     // so the same accounts are never starved run after run.
-    const connectionAccounts = await em.find(Account, {
+    const accounts = await em.find(Account, {
       $or: [
         { bankConnectionKey: connection.bankConnectionKey },
         { enableBankingConnectionKey: connection.bankConnectionKey },
@@ -136,13 +136,7 @@ class AccountInitialSyncTransactionService {
       deletedAt: undefined,
       tenantKey: tenant.tenantKey,
     } as FilterQuery<Account>, { orderBy: { transactionsRefreshedAt: QueryOrder.ASC_NULLS_FIRST }, populate: ['accountTypeKey'] });
-    if (connectionAccounts.length === 0) return this.emptyResult(requisitionId, requisitionKey, appuserRef);
-    // An account the bank no longer gives access to (closed there, or left out of the consent) is
-    // gone, not failing: it is neither synced nor failed, and never reported as an error. One the
-    // account phase already found gone is not asked for again; the rest may still turn out gone below.
-    const knownUnavailable = new Set(input.unavailableAccountIds ?? []);
-    const unavailableAccountIds = connectionAccounts.filter((account) => knownUnavailable.has(account.accountId ?? '')).map((account) => account.accountId ?? String(account.accountKey));
-    const accounts = connectionAccounts.filter((account) => !knownUnavailable.has(account.accountId ?? ''));
+    if (accounts.length === 0) return this.emptyResult(requisitionId, requisitionKey, appuserRef);
 
     const txnStatusBooked = await this.findTransactionStatus(em, ['BOOKED']);
     const txnStatusPending = await this.findTransactionStatus(em, ['PENDING']);
@@ -173,6 +167,9 @@ class AccountInitialSyncTransactionService {
     // Accounts that failed because the bank took too long: a timeout, or the run's deadline reached
     // before they were started. The run says `timeout` only when they are all that failed.
     const timedOutAccountIds = new Set<string>();
+    // Accounts the bank no longer gives access to (closed there, or left out of the consent): gone,
+    // not failing, so they are never reported to Sentry.
+    const unavailableAccountIds: string[] = [];
     for (const [index, account] of accounts.entries()) {
       if (deps.deadlineAt !== undefined && Date.now() >= deps.deadlineAt) {
         const rest = accounts.slice(index).map((later) => later.accountId ?? String(later.accountKey));
@@ -255,7 +252,7 @@ class AccountInitialSyncTransactionService {
           if (rewritten > 0) log.info({ accountId: account.accountId, rewritten }, 'Rebuilt account running-balance chain');
         }
         if (rows.length === 0) { processedAccountIds.add(account.accountId ?? String(account.accountKey)); continue; }
-        if (input.correlationId && input.queueJobId) await bg.heartbeatJob(input.correlationId, input.queueJobId, { progress: { accountsProcessed: processedAccountIds.size, accountsTotal: connectionAccounts.length, failedAccountIds, ...(historyShortened.length > 0 ? { historyShortened } : {}), transactionsCategorized, transactionsCreated, transactionsFailed, transactionsFetched, transactionsSkipped }, stage: 'account.initial-sync:syncing-transactions' });
+        if (input.correlationId && input.queueJobId) await bg.heartbeatJob(input.correlationId, input.queueJobId, { progress: { accountsProcessed: processedAccountIds.size, accountsTotal: accounts.length, failedAccountIds, ...(historyShortened.length > 0 ? { historyShortened } : {}), transactionsCategorized, transactionsCreated, transactionsFailed, transactionsFetched, transactionsSkipped }, stage: 'account.initial-sync:syncing-transactions' });
       } catch (error) {
         if (isAccountUnavailable(error)) {
           unavailableAccountIds.push(account.accountId ?? String(account.accountKey));
@@ -353,12 +350,15 @@ class AccountInitialSyncTransactionService {
     for (const tenantKey of affectedTenantKeys) await triggerRecurringDetectionAfterTransactionIngestion(tenantKey, 'account-initial-sync');
     // Best-effort, fail-open shadow enrichment enqueue. Dormant by default; never blocks sync.
     for (const tenantKey of affectedTenantKeys) await enqueueTransactionEnrichmentForTenant(tenantKey, 'account-initial-sync', { enqueue: deps.enqueue });
-    // The accounts the bank still has decide the phase; a gone one only keeps it from being complete.
-    const accountsToSync = connectionAccounts.length - unavailableAccountIds.length;
-    const status = accountsToSync > 0 && failedAccountIds.length === accountsToSync ? 'failed' : failedAccountIds.length > 0 || unavailableAccountIds.length > 0 ? 'partial' : 'completed';
+    // Nothing synced fails the phase, gone accounts included: a connection whose every account is gone
+    // syncs nothing and must not read as fine. A gone account beside one that synced only keeps the
+    // phase from being complete.
+    const status = processedAccountIds.size === 0 ? 'failed' : failedAccountIds.length > 0 || unavailableAccountIds.length > 0 ? 'partial' : 'completed';
     if (!reportedErrorCode && failedAccountIds.length > 0 && failedAccountIds.every((id) => timedOutAccountIds.has(id))) reportedErrorCode = 'timeout';
-    const signals = { ...(processedAccountIds.size === 0 && accountsToSync > 0 && rejectedCount === accountsToSync ? { everyAccountRejected: true } : {}), ...(rateLimited ? { rateLimited } : {}), ...(reportedErrorCode ? { reportedErrorCode } : {}) };
-    return { accountsFailed: failedAccountIds.length, accountsProcessed: processedAccountIds.size, accountsTotal: connectionAccounts.length, appuserKey: getAppuserKey(appuserRef), ...signals, failedAccountIds, ...(historyShortened.length > 0 ? { historyShortened } : {}), requisitionId, requisitionKey, status, transactionsCategorized, transactionsCreated, transactionsFailed, transactionsFetched, transactionsSkipped, ...(unavailableAccountIds.length > 0 ? { unavailableAccountIds } : {}) };
+    // A gone account counts as a refusal here: when no account answers, the bank may have ended the
+    // consent, and the worker asks Enable Banking whether it did.
+    const signals = { ...(processedAccountIds.size === 0 && rejectedCount + unavailableAccountIds.length === accounts.length ? { everyAccountRejected: true } : {}), ...(rateLimited ? { rateLimited } : {}), ...(reportedErrorCode ? { reportedErrorCode } : {}) };
+    return { accountsFailed: failedAccountIds.length, accountsProcessed: processedAccountIds.size, accountsTotal: accounts.length, appuserKey: getAppuserKey(appuserRef), ...signals, failedAccountIds, ...(historyShortened.length > 0 ? { historyShortened } : {}), requisitionId, requisitionKey, status, transactionsCategorized, transactionsCreated, transactionsFailed, transactionsFetched, transactionsSkipped, ...(unavailableAccountIds.length > 0 ? { unavailableAccountIds } : {}) };
   }
 
   /** See `account-initial-sync-account.service.ts`'s identical-purpose `resolveSyncTarget`. */

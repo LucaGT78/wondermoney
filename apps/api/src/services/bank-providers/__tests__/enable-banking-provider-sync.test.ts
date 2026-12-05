@@ -576,7 +576,6 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
   // and reached Sentry twice a day, while the household was never told the account was gone.
   describe('when the bank no longer gives access to an account', () => {
     const accountGone = (status = 400) => enableBankingFailure(status, { code: status, error: 'ASPSP_ACCOUNT_NOT_ACCESSIBLE', message: 'Account not found' });
-    const noRows = () => ({ data: { transactions: [] }, status: 200 });
 
     async function secondAccount(first: Account) {
       const em = db.em();
@@ -609,14 +608,17 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       return { calls };
     }
 
-    it.each([400, 404])('finishes the run as account_unavailable, without a retry or a Sentry event, whatever the status (%i)', async (status) => {
+    // Nothing synced, so the run is not fine: it fails under the phase's own code (never "one of your
+    // accounts" with nothing else synced), and is marked every-account-rejected so the worker asks
+    // whether the consent ended. A retry would get the same answer.
+    it.each([400, 404])('fails a connection whose only account is gone, without a retry or a Sentry event, whatever the status (%i)', async (status) => {
       const { account, connection, household } = await linkedBank();
       stubPerAccount({ [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: accountGone(status) } });
 
       const result = await sync(household, connection, 5);
 
-      expect(result).toMatchObject({ partialRetryable: false, reportedErrorCode: 'account_unavailable', status: 'partial' });
-      expect(result.everyAccountRejected).toBeFalsy();
+      expect(result).toMatchObject({ everyAccountRejected: true, failedAt: 'transaction', failureRetryable: false, status: 'failed' });
+      expect(result.reportedErrorCode).toBeUndefined();
       expect(sentry.captureException).not.toHaveBeenCalled();
       // Not marked fresh, and not removed: it is the household's to close or delete.
       const after = await db.em().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
@@ -624,21 +626,22 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       expect(after.deletedAt).toBeFalsy();
     });
 
-    it('finishes the run the same way when the balances call says so first, leaving the account as it was', async () => {
+    it('skips a balance the bank says is gone like a refused one, and lets the transactions call decide', async () => {
       const { account, connection, household } = await linkedBank();
-      const { calls } = stubPerAccount({ [ACCOUNT_UID]: { balances: accountGone(), transactions: noRows() } });
+      const { calls } = stubPerAccount({ [ACCOUNT_UID]: { balances: accountGone(), transactions: { data: { transactions: [booked('new-1', '2026-11-20', '12.50', 'DBIT')] }, status: 200 } } });
 
       const result = await sync(household, connection, 5);
 
-      expect(result).toMatchObject({ partialRetryable: false, reportedErrorCode: 'account_unavailable', status: 'partial' });
-      expect(result.account.status).toBe('partial');
-      expect(calls).toEqual([`${ACCOUNT_UID}/balances`]);
+      expect(result).toMatchObject({ partialRetryable: false, reportedErrorCode: 'balance_unavailable', status: 'partial' });
+      expect(calls).toEqual([`${ACCOUNT_UID}/balances`, `${ACCOUNT_UID}/transactions`]);
       expect(sentry.captureException).not.toHaveBeenCalled();
+      expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'new-1']);
       const after = await db.em().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
-      expect(after).toMatchObject({ balance: 500, refreshedAt: LAST_REFRESH });
+      expect(after.refreshedAt).toEqual(LAST_REFRESH);
+      expect(after.transactionsRefreshedAt).toBeInstanceOf(Date);
     });
 
-    it("keeps syncing the connection's other accounts, and does not ask again for the one gone", async () => {
+    it("keeps syncing the connection's other accounts, and records the run as account_unavailable", async () => {
       const { account, connection, household } = await linkedBank();
       const other = await secondAccount(account);
       const { calls } = stubPerAccount({
@@ -650,7 +653,8 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
 
       expect(result).toMatchObject({ partialRetryable: false, reportedErrorCode: 'account_unavailable', status: 'partial' });
       expect(sentry.captureException).not.toHaveBeenCalled();
-      expect(calls).not.toContain(`${ACCOUNT_UID}/transactions`);
+      // The balances call's answer alone does not decide: the transactions call is asked too.
+      expect(calls).toContain(`${ACCOUNT_UID}/transactions`);
       expect((await rowsOf(other)).map((row) => row.enableBankingTransactionId)).toEqual(['other-1']);
       const [goneAfter, otherAfter] = await Promise.all([account, other].map((item) => db.em().fork().findOneOrFail(Account, { accountKey: item.accountKey }, { filters: false })));
       expect(otherAfter).toMatchObject({ balance: 80 });
@@ -671,6 +675,8 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       const result = await sync(household, connection, 5);
 
       expect(result).toMatchObject({ failedAt: 'transaction', reportedErrorCode: 'timeout', status: 'failed' });
+      expect(result.failureRetryable).toBeUndefined();
+      expect(result.everyAccountRejected).toBeFalsy();
       expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.any(UnavailableError), expect.objectContaining({ extra: expect.objectContaining({ accountsFailedThisWay: 1 }) }));
     });
   });

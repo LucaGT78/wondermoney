@@ -13,7 +13,7 @@ import { recordAccountCreated } from '@service/analytics/service-events.service'
 import type { BankReportedErrorCode } from '@service/bank-providers/errors';
 import type { BankConnectionRef, BankProvider, BankProviderBalance } from '@service/bank-providers/types';
 import { type AccountFailureReporter, type BankSyncRunErrorCode, captureAccountFailure } from '@service/bank-sync-run/bank-sync-run';
-import { isAccountUnavailable, isProviderRejection, isProviderTimeout, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf, skippableBalanceFailureCodeOf } from '@service/bank-sync-run/provider-failure';
+import { isProviderRejection, isProviderTimeout, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf, skippableBalanceFailureCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { convertWithStatus, type FxConversion, rateScope } from '@service/currency/exchange-rate';
 import backgroundOperationService from '@service/operations/background-operation.service';
@@ -64,12 +64,6 @@ export interface AccountInitialSyncAccountsResult {
   institutionIds: string[];
   /** Every account failed, and each with a provider 400 or 401: a likely sign of ended consent. */
   everyAccountRejected?: boolean;
-  /**
-   * Accounts the bank no longer gives access to (closed there, or left out of the consent). Neither
-   * synced nor failed: the run is partial and says so (`account_unavailable`), nothing is reported to
-   * Sentry, and the transaction phase does not ask for them again.
-   */
-  unavailableAccountIds?: string[];
   /** The provider rate-limited a call; the phase stopped there. */
   rateLimited?: ProviderRateLimit;
   /**
@@ -206,7 +200,6 @@ class AccountInitialSyncAccountService {
     const heldByAnotherHouseholdAccountIds: string[] = [];
     const balanceUnavailableAccountIds: string[] = [];
     const derivedBalanceReplacedAccountIds: string[] = [];
-    const unavailableAccountIds: string[] = [];
     let balanceUnavailableCode: BankReportedErrorCode | undefined;
     let balanceUnavailableRetryable = false;
     let rateLimited: ProviderRateLimit | undefined;
@@ -369,13 +362,6 @@ class AccountInitialSyncAccountService {
         // was set, but before it was flushed, would otherwise carry that balance into the
         // transaction phase (and its flushes) as though it had been stored.
         for (const { account: touched, fields } of balanceBefore) Object.assign(touched, fields);
-        if (isAccountUnavailable(error)) {
-          // Closed at the bank, or no longer in the consent: the account is gone, not failing. Left as
-          // it is (a deleted one stays deleted), logged, and never reported as an error.
-          unavailableAccountIds.push(accountId);
-          log.warn({ accountId, providerError: providerErrorInfoOf(error), requisitionId }, 'Account initial sync: the bank no longer gives access to this account');
-          continue;
-        }
         failedAccountIds.push(accountId);
         if (isProviderRejection(error)) rejectedCount += 1;
         if (isProviderTimeout(error)) timedOutAccountIds.add(accountId);
@@ -398,13 +384,9 @@ class AccountInitialSyncAccountService {
       }
     }
     const accountsFetched = fulfilled.length;
-    // Accounts that stay with another household are no part of this connection's run, and neither
-    // are accounts the bank no longer has.
-    const everyAccountHeldElsewhere = accountIds.length > 0 && heldByAnotherHouseholdAccountIds.length === accountIds.length;
-    const accountsToSync = accountIds.length - heldByAnotherHouseholdAccountIds.length - unavailableAccountIds.length;
-    // Nothing fetched fails the phase, unless all there was to fetch is gone at the bank: that run is
-    // partial, so it is recorded as such and the connection's history says why.
-    const phaseFailed = accountIds.length === 0 || (accountsFetched === 0 && (accountsToSync > 0 || unavailableAccountIds.length === 0));
+    // Accounts that stay with another household are no part of this connection's run.
+    const accountsToSync = accountIds.length - heldByAnotherHouseholdAccountIds.length;
+    const everyAccountHeldElsewhere = accountIds.length > 0 && accountsToSync === 0;
     const result: AccountInitialSyncAccountsResult = {
       accountsCreated: fulfilled.filter((r) => r.created).length,
       accountsFailed: failedAccountIds.length,
@@ -423,9 +405,8 @@ class AccountInitialSyncAccountService {
       requisitionKey,
       // An aggregator's own error report, or a balance the bank did not give, keeps an otherwise
       // complete run partial, so it is recorded.
-      status: phaseFailed ? 'failed' : failedAccountIds.length === 0 && balanceUnavailableAccountIds.length === 0 && unavailableAccountIds.length === 0 && !reportedErrorCode ? 'completed' : 'partial',
+      status: accountIds.length === 0 || accountsFetched === 0 ? 'failed' : failedAccountIds.length === 0 && balanceUnavailableAccountIds.length === 0 && !reportedErrorCode ? 'completed' : 'partial',
       ...(accountsFetched === 0 && accountsToSync > 0 && rejectedCount === accountsToSync ? { everyAccountRejected: true } : {}),
-      ...(unavailableAccountIds.length > 0 ? { unavailableAccountIds } : {}),
       ...(rateLimited ? { rateLimited } : {}),
       ...(everyAccountHeldElsewhere
         ? { reportedErrorCode: 'account_in_other_household' as const }
