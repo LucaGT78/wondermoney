@@ -968,8 +968,14 @@ class PortfolioTransactionService {
     }, { clear: true });
 
     // Ensure recent asset price is available; an edit asks again for a symbol no provider knew.
+    // Best-effort, as on create: the edit above already committed, and a provider outage must not
+    // turn it into a failed response or skip the backfill and snapshot refresh below.
     if (transaction.financialAssetKey) {
-      await assetPriceService.ensureRecentAssetPrice(transaction.financialAssetKey, undefined, { userAction: true });
+      try {
+        await assetPriceService.ensureRecentAssetPrice(transaction.financialAssetKey, undefined, { userAction: true });
+      } catch (err) {
+        logger.warn({ err, portfolioId, transactionKey: transaction.transactionKey }, 'Could not refresh the asset price after a portfolio transaction edit; the edit itself was saved');
+      }
     }
 
     const currentTransactionTypeName = transaction.financialTransactionTypeKey?.name;

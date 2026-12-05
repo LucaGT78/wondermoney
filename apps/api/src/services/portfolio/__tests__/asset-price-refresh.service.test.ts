@@ -24,10 +24,14 @@ describe('asset price refresh service', () => {
     expect(result).toEqual({ failed: 0, failures: [], refreshed: 2, remaining: 0, skipped: 1, totalAssets: 3 });
   });
 
-  it('leaves out a symbol the provider did not know within the last week, and asks for it again after', async () => {
-    const now = Date.parse('2026-12-05T02:00:00Z');
-    const daysAgo = (days: number) => new Date(now - days * 86_400_000);
-    const em = { find: vi.fn().mockResolvedValue([asset(1, 'AAA'), { ...asset(2, 'GONE'), symbolNotFoundAt: daysAgo(6.9) }, { ...asset(3, 'OLD'), symbolNotFoundAt: daysAgo(7) }]) };
+  it('leaves out a symbol the provider did not know within the last week, and asks for it again a week of nightly runs later', async () => {
+    // The nightly run starts at 03:00 UTC; each symbol was marked a few seconds into an earlier run.
+    const now = Date.parse('2026-12-12T03:00:00Z');
+    const em = { find: vi.fn().mockResolvedValue([
+      asset(1, 'AAA'),
+      { ...asset(2, 'GONE'), symbolNotFoundAt: new Date('2026-12-06T03:00:04Z') },
+      { ...asset(3, 'OLD'), symbolNotFoundAt: new Date('2026-12-05T03:00:04Z') },
+    ]) };
     const fetchAndSaveAssetPrice = vi.fn().mockResolvedValue({ saved: true });
     const priceService = priceServiceStub({ fetchAndSaveAssetPrice });
 

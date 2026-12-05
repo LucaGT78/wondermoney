@@ -1,3 +1,4 @@
+import { wrap } from '@mikro-orm/core';
 import type { EntityManager } from '@mikro-orm/postgresql';
 import { subDays } from 'date-fns';
 
@@ -173,24 +174,25 @@ class AssetPriceService {
    * (delisted, renamed, mistyped): the asset keeps its last stored price, and a warning names it.
    * Any other provider failure is thrown, so an outage stays visible.
    *
-   * A symbol no provider knows is marked (`symbolNotFoundAt`) and not asked for again for
-   * `UNKNOWN_SYMBOL_BACKOFF_DAYS` (`unknown-symbol-backoff.ts`): this returns null at once. An
-   * answer with a quote clears the mark.
+   * A symbol no provider knows is marked (`symbolNotFoundAt`) and, unless `force` is set (a
+   * member's own action on the asset), not asked for again during the back-off
+   * (`unknown-symbol-backoff.ts`): this returns null at once. Only an answer moves the mark: a quote
+   * clears it and a not-found sets it to now; a failure leaves it as it was.
    * @param financialAsset - Financial asset entity
    * @returns Saved asset price entity, or null when the provider returned no usable price
    */
-  async fetchAndSaveAssetPrice(financialAsset: FinancialAsset): Promise<FinancialAssetPrice | null> {
-    if (isBackingOffUnknownSymbol(financialAsset)) return null;
+  async fetchAndSaveAssetPrice(financialAsset: FinancialAsset, options: { force?: boolean } = {}): Promise<FinancialAssetPrice | null> {
+    if (options.force !== true && isBackingOffUnknownSymbol(financialAsset)) return null;
     let answer: MarketDataAnswer<MarketQuote>;
     try {
       answer = await marketData().quote(financialAsset.symbol);
     } catch (error) {
       if (!isMarketDataNotFound(error)) throw error;
       logger.warn({ financialAssetKey: financialAsset.financialAssetKey, symbol: financialAsset.symbol }, 'No market-data provider knows this symbol; its last stored price stands');
-      await this.markSymbolNotFound(financialAsset, new Date());
+      await this.writeSymbolNotFound(financialAsset, new Date());
       return null;
     }
-    if (financialAsset.symbolNotFoundAt != null) await this.markSymbolNotFound(financialAsset, null);
+    if (financialAsset.symbolNotFoundAt != null) await this.writeSymbolNotFound(financialAsset, null);
     const { provider, value: quote } = answer;
     // A provider can omit or null `close`/`timestamp`/`volume` for thinly-traded or delisted
     // symbols (EODHD's own types claim they are always numbers) — widen to `unknown` so these
@@ -217,16 +219,15 @@ class AssetPriceService {
   /**
    * Ensure asset has recent price, fetching from the market-data providers if needed.
    *
-   * `userAction` is for a member's own action on the asset (adding or editing a trade in it): a
-   * not-found mark is cleared and the providers are asked again now, so a symbol that is known
-   * again is priced at once and one still unknown is marked again. Never set it from a read.
+   * `userAction` is for a member's own action on the asset (adding or editing a trade in it, or
+   * importing trades in it): a symbol no provider knew is asked for again now, whatever the
+   * back-off, so one that is known again is priced at once. Never set it from a read.
    * @param financialAsset - Financial asset entity
    * @param daysThreshold - Number of days to consider "recent"
    */
   async ensureRecentAssetPrice(financialAsset: FinancialAsset, daysThreshold = 5, options: { userAction?: boolean } = {}): Promise<void> {
     if (options.userAction === true && financialAsset.symbolNotFoundAt != null) {
-      await this.markSymbolNotFound(financialAsset, null);
-      await this.fetchAndSaveAssetPrice(financialAsset);
+      await this.fetchAndSaveAssetPrice(financialAsset, { force: true });
       return;
     }
     const hasRecent = await this.hasRecentAssetPrice(financialAsset, daysThreshold);
@@ -236,12 +237,32 @@ class AssetPriceService {
   }
 
   /**
-   * Sets or clears the asset's not-found mark in the database at once, whatever entity manager
-   * holds the asset (the price jobs never flush), and on the entity, so the rest of the run reads it.
+   * Asks again now for each of these assets whose symbol no provider knew (a member imported trades
+   * in them), once each. A provider failure is logged and leaves that asset's mark as it was.
    */
-  private async markSymbolNotFound(financialAsset: FinancialAsset, at: Date | null): Promise<void> {
+  async reaskUnknownSymbols(financialAssetKeys: readonly number[]): Promise<void> {
+    if (financialAssetKeys.length === 0) return;
+    const assets = await DI.em.find(FinancialAsset, { financialAssetKey: { $in: [...new Set(financialAssetKeys)] }, symbolNotFoundAt: { $ne: null } });
+    for (const asset of assets) {
+      try {
+        await this.fetchAndSaveAssetPrice(asset, { force: true });
+      } catch (error) {
+        logger.warn({ error, financialAssetKey: asset.financialAssetKey, symbol: asset.symbol }, 'Could not ask the market-data providers again for an imported symbol');
+      }
+    }
+  }
+
+  /**
+   * Writes the asset's not-found mark at once, whatever entity manager holds the asset (the price
+   * jobs never flush), then reloads the asset in the entity manager that holds it. Setting the
+   * field there instead would leave the asset changed, and that manager's next flush would write
+   * the value back over any newer one, such as another household's trade clearing the mark.
+   */
+  private async writeSymbolNotFound(financialAsset: FinancialAsset, at: Date | null): Promise<void> {
     await DI.em.nativeUpdate(FinancialAsset, { financialAssetKey: financialAsset.financialAssetKey }, { symbolNotFoundAt: at });
-    financialAsset.symbolNotFoundAt = at;
+    const holder = wrap(financialAsset, true).__em;
+    if (holder) await holder.refresh(financialAsset);
+    else financialAsset.symbolNotFoundAt = at;
   }
 
   /**

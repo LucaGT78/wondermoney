@@ -20,12 +20,14 @@ import { Currency } from '@entity/Currency';
 import { FinancialAsset } from '@entity/FinancialAsset';
 import { FinancialAssetPrice } from '@entity/FinancialAssetPrice';
 import { FinancialAssetPriceOverride } from '@entity/FinancialAssetPriceOverride';
+import { FinancialTransaction } from '@entity/FinancialTransaction';
 import { Portfolio } from '@entity/Portfolio';
 import { Tenant } from '@entity/Tenant';
 import portfolioRoutes from '@route/portfolio';
 import { getRef } from '@utils/em-helpers';
 
 import assetPriceRefreshService from '../asset-price-refresh.service';
+import assetPriceService from '../asset-price.service';
 import portfolioSnapshotService from '../portfolio-snapshot.service';
 import portfolioTransactionService from '../portfolio-transaction.service';
 
@@ -122,6 +124,57 @@ describe('a symbol the market-data provider does not know', () => {
       expect((await stored(gone.financialAssetKey)).symbolNotFoundAt?.getTime()).toBeGreaterThanOrEqual(before - 1000);
       const prices = await DI.em.fork().find(FinancialAssetPrice, { financialAssetKey: { financialAssetKey: gone.financialAssetKey } });
       expect(prices.map((price) => price.price)).toEqual([40]);
+    });
+  });
+
+  describe('writing the mark', () => {
+    const outage = () => new EodhdError('EODHD API Error (503): Service Unavailable', 'server_error', 503);
+
+    it('does not write it back when the entity manager that read the asset flushes after another household cleared it', async () => {
+      const { gone } = await portfolioWithUnknownSymbol();
+      const asset = await DI.em.findOneOrFail(FinancialAsset, { financialAssetKey: gone.financialAssetKey }, { refresh: true });
+
+      await assetPriceService.fetchAndSaveAssetPrice(asset);
+      expect(asset.symbolNotFoundAt).not.toBeNull();
+      // Meanwhile another household's trade finds the symbol known again.
+      await DI.em.fork().nativeUpdate(FinancialAsset, { financialAssetKey: gone.financialAssetKey }, { symbolNotFoundAt: null });
+      await DI.em.flush();
+
+      expect((await stored(gone.financialAssetKey)).symbolNotFoundAt).toBeNull();
+    });
+
+    it('is neither set nor cleared by a provider outage, at night or on a member\'s trade or edit', async () => {
+      const { appuser, em, gone, portfolio, usd } = await portfolioWithUnknownSymbol();
+      eodhdClient.getQuote.mockImplementation((symbol: string) => (symbol === UNKNOWN ? Promise.reject(outage()) : Promise.resolve(quote(120))));
+
+      const refresh = await assetPriceRefreshService.refreshAllActiveAssets();
+      expect(refresh.failed).toBe(1);
+      expect((await stored(gone.financialAssetKey)).symbolNotFoundAt).toBeNull();
+
+      await markNotFound(gone.financialAssetKey, 1);
+      const marked = (await stored(gone.financialAssetKey)).symbolNotFoundAt;
+      const asset = await em.findOneOrFail(FinancialAsset, { financialAssetKey: gone.financialAssetKey }, { refresh: true });
+      await portfolioTransactionService.createPortfolioTransaction(appuser, {
+        assetSymbol: UNKNOWN, financialAsset: asset, financialTransactionTypeId: FINANCIAL_TRANSACTION_TYPES.BUY, portfolioId: portfolio.portfolioKey,
+        quantity: 1, settlementCurrencyId: usd.currencyKey, transactionDate: new Date(`${ymd(-2)}T00:00:00Z`), unitPrice: 50,
+      }, em, { enqueue });
+      const trade = await DI.em.fork().findOneOrFail(FinancialTransaction, { financialAssetKey: { financialAssetKey: gone.financialAssetKey }, quantity: 1 }, { filters: false });
+      await expect(portfolioTransactionService.updatePortfolioTransaction(appuser, portfolio.portfolioKey, trade.transactionKey, { quantity: 2 }, { enqueue })).resolves.toBeUndefined();
+
+      expect(askedFor(UNKNOWN)).toBe(3);
+      expect((await stored(gone.financialAssetKey)).symbolNotFoundAt).toEqual(marked);
+      expect((await DI.em.fork().findOneOrFail(FinancialTransaction, { transactionKey: trade.transactionKey }, { filters: false })).quantity).toBe(2);
+    });
+
+    it('asks again once for each imported asset whose symbol was unknown, whatever the back-off, and no other', async () => {
+      const { asset, gone } = await portfolioWithUnknownSymbol();
+      await markNotFound(gone.financialAssetKey, 1);
+      eodhdClient.getQuote.mockResolvedValue(quote(60));
+
+      await assetPriceService.reaskUnknownSymbols([gone.financialAssetKey, asset.financialAssetKey, gone.financialAssetKey]);
+
+      expect(eodhdClient.getQuote.mock.calls).toEqual([[UNKNOWN]]);
+      expect((await stored(gone.financialAssetKey)).symbolNotFoundAt).toBeNull();
     });
   });
 
