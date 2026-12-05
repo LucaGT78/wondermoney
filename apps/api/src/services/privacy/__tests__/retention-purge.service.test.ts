@@ -19,6 +19,7 @@ import { PushNotificationClaim } from '@entity/PushNotificationClaim';
 import { SentEmail } from '@entity/SentEmail';
 import { SignInDevice } from '@entity/SignInDevice';
 import { TransactionAttachment } from '@entity/TransactionAttachment';
+import { TransactionAttachmentUpload } from '@entity/TransactionAttachmentUpload';
 import { TransactionOCRImport, TransactionOCRImportStatus } from '@entity/TransactionOCRImport';
 
 import {
@@ -26,6 +27,7 @@ import {
   purgeBankSyncAlertDeliveries,
   purgeCreditCardReminderDeliveries,
   purgeDeliveredAnalyticsEvents,
+  purgeExpiredAttachmentUploads,
   purgePortfolioImports,
   purgePushNotificationClaims,
   purgeReceiptScans,
@@ -319,6 +321,40 @@ describe('the daily retention purge', () => {
 
       expect(await purgeReceiptScans(db.em(), now, storage({ failOn: 'wmocr/stuck.png' }))).toMatchObject({ deleted: 0, fileErrors: 1 });
       expect(await remaining('transaction_ocr_import', 'transaction_ocrimport_key')).toEqual(new Set([stuck]));
+    });
+  });
+
+  describe('attachment uploads never confirmed', () => {
+    async function issued(household: Household, storageKey: string, expiresAt: Date) {
+      const em = db.em();
+      const transaction = await addTransaction(em, household, { amount: -9, date: daysAgo(1), status: 'BOOKED' });
+      const row = em.create(TransactionAttachmentUpload, { appuserKey: household.appuser, expiresAt, storageKey, tenantKey: household.tenant, transactionKey: transaction }, { partial: true });
+      await em.flush();
+      return { key: row.transactionAttachmentUploadKey, transaction };
+    }
+
+    it('deletes an upload once its deadline to be confirmed has passed, with its file unless an attachment names it', async () => {
+      const household = await seedHousehold(db.em());
+      const lapsed = await issued(household, 'wmattachments/1/a/lapsed.png', new Date(now.getTime() - 1000));
+      const named = await issued(household, 'wmattachments/1/b/named.png', new Date(now.getTime() - 1000));
+      const open = await issued(household, 'wmattachments/1/c/open.png', new Date(now.getTime() + 60_000));
+      const em = db.em();
+      em.create(TransactionAttachment, { contentType: 'image/png', fileName: 'named.png', sizeBytes: 10, storageKey: 'wmattachments/1/b/named.png', tenantKey: household.tenant, transactionKey: named.transaction, uploadedByAppuserKey: household.appuser }, { partial: true });
+      await em.flush();
+
+      const files = storage();
+      expect(await purgeExpiredAttachmentUploads(db.em(), now, files)).toEqual({ deleted: 2, fileErrors: 0, files: 1, more: false });
+      expect(await remaining('transaction_attachment_upload', 'transaction_attachment_upload_key')).toEqual(new Set([open.key]));
+      expect(files.deleted).toEqual(['files/wmattachments/1/a/lapsed.png']);
+      expect(lapsed.key).not.toBe(named.key);
+    });
+
+    it('keeps an upload whose file the store would not remove, for the next run', async () => {
+      const household = await seedHousehold(db.em());
+      const stuck = await issued(household, 'wmattachments/1/d/stuck.png', new Date(now.getTime() - 1000));
+
+      expect(await purgeExpiredAttachmentUploads(db.em(), now, storage({ failOn: 'wmattachments/1/d/stuck.png' }))).toMatchObject({ deleted: 0, fileErrors: 1 });
+      expect(await remaining('transaction_attachment_upload', 'transaction_attachment_upload_key')).toEqual(new Set([stuck.key]));
     });
   });
 

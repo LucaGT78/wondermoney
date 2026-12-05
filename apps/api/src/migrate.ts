@@ -6,6 +6,7 @@ import { Client, type ClientConfig } from 'pg';
 
 import { loadConfiguration } from './config/configuration.js';
 import { loadDotenv } from './config/load-dotenv.js';
+import { missingAttachmentKeyIndexWarning } from './database/attachment-key-index-check.js';
 import { ensureCertificadoAforroReferenceData } from './database/seeders/CertificadoAforroReferenceSeeder.js';
 import { ensureInvestmentsAndSavingsCategory } from './database/seeders/InvestmentsAndSavingsCategorySeeder.js';
 import { hasReferenceData, ReferenceDataSeeder } from './database/seeders/ReferenceDataSeeder.js';
@@ -280,6 +281,8 @@ async function main() {
           console.log(`[migrate] added ${certificados.ratePeriodsInserted} certificado de aforro rate month(s) and ${certificados.premiumBracketsInserted} premium bracket(s)`);
         }
       }
+      const attachmentKeyIndex = await missingAttachmentKeyIndexWarning(orm.em.fork());
+      if (attachmentKeyIndex) console.warn(`[migrate] ${attachmentKeyIndex}`);
       const held = plan.held;
       if (held.length > 0) {
         console.warn(

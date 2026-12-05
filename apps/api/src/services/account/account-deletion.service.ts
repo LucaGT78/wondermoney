@@ -11,10 +11,13 @@ import { PushDevice } from '@entity/PushDevice';
 import { PushNotificationClaim } from '@entity/PushNotificationClaim';
 import { SentEmail } from '@entity/SentEmail';
 import { SignInDevice } from '@entity/SignInDevice';
+import { TransactionAttachmentUpload } from '@entity/TransactionAttachmentUpload';
 import { recordAccountDeleted } from '@service/analytics/service-events.service';
 import type { AccountDeletedConfirmationInput, RenderedEmailOutcome } from '@service/email/email';
 import { isEmailConfigured } from '@service/email/email-transport';
 import { retireEnableBankingCredentialsOf } from '@service/enable-banking/enable-banking-credential.service';
+import { defaultRetentionStorage, type RetentionStorage } from '@service/privacy/retention-storage';
+import { isStorageKeyAttached } from '@service/transaction/attachment-storage-key';
 import logger from '@utils/logger';
 
 import { lockHouseholdsOf, revokeBankConnectionsOf, revokePendingInvites, tearDownHouseholdOnOwnerDeletion } from '../household/household-membership.service';
@@ -50,6 +53,8 @@ interface Deps {
   adminEmail?: AccountDeletedEmailSender;
   authAdmin?: { deleteUser: (userId: string) => Promise<void> };
   confirmationEmail?: (data: AccountDeletedConfirmation) => Promise<RenderedEmailOutcome>;
+  /** Where the files of the person's unconfirmed attachment uploads are removed from. */
+  fileStorage?: RetentionStorage;
   now?: Date;
   sentry?: { captureException: (error: unknown) => void };
 }
@@ -81,6 +86,8 @@ export async function deleteWonderMoneyAccount(appuser: Account, deps: Deps = {}
     },
   };
 
+  const fileStorage = deps.fileStorage ?? defaultRetentionStorage;
+  const unconfirmedUploadKeys: string[] = [];
   const requisitions: NordigenRequisition[] = [];
   const assistantConsents: AssistantConsent[] = [];
   const sentEmails: SentEmail[] = [];
@@ -114,6 +121,12 @@ export async function deleteWonderMoneyAccount(appuser: Account, deps: Deps = {}
     await txEm.nativeDelete(PushNotificationClaim, { appuserKey: appuser });
     // The devices it signed in from go with its sign-in record.
     await txEm.nativeDelete(SignInDevice, { appuserKey: appuser });
+    // Attachment uploads they were issued and never confirmed, in every household: nothing can
+    // confirm them now, and one left in a household they had left would keep the erasure of their
+    // record from going ahead. Their files go once the deletion is saved.
+    const uploads = await txEm.find(TransactionAttachmentUpload, { appuserKey: appuser }, { fields: ['storageKey'], filters: false });
+    await txEm.nativeDelete(TransactionAttachmentUpload, { appuserKey: appuser }, { filters: false });
+    unconfirmedUploadKeys.push(...uploads.map((upload) => upload.storageKey));
     const foundSentEmails = await txEm.find(SentEmail, {
       $or: [
         { status: { $in: ['sending', 'failed', 'unknown'] } },
@@ -182,6 +195,13 @@ export async function deleteWonderMoneyAccount(appuser: Account, deps: Deps = {}
 
   if (externalUserId) {
     await bestEffort(() => authAdmin.deleteUser(externalUserId), 'Failed to delete better-auth user', sentry);
+  }
+  if (fileStorage.isEnabled()) {
+    for (const key of unconfirmedUploadKeys) {
+      await bestEffort(async () => {
+        if (!(await isStorageKeyAttached(DI.em, key))) await fileStorage.deleteObject(fileStorage.filesBucket(), key);
+      }, 'Failed to remove an unconfirmed attachment upload of a deleted account', sentry);
+    }
   }
 
   await Promise.all([

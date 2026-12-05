@@ -9,6 +9,7 @@ import { Transaction } from '@entity/Transaction';
 import { TransactionAttachment } from '@entity/TransactionAttachment';
 import { TransactionAttachmentUpload } from '@entity/TransactionAttachmentUpload';
 import s3Service from '@service/storage/s3';
+import { isStorageKeyAttached } from '@service/transaction/attachment-storage-key';
 import { getRef } from '@utils/em-helpers';
 import { BadRequestError, NotFoundError, ServiceUnavailableError } from '@utils/errors';
 import { extensionForContentType, sniffFileContentType, SUPPORTED_FILE_CONTENT_TYPES, type SupportedFileContentType } from '@utils/file-signature';
@@ -19,6 +20,12 @@ export const TRANSACTION_ATTACHMENT_MAX_FILES = 10;
 export const TRANSACTION_ATTACHMENT_MAX_SIZE_BYTES = 10 * 1024 * 1024;
 /** A browser PUTs within this window; long enough for a slow phone upload. */
 export const TRANSACTION_ATTACHMENT_UPLOAD_URL_TTL_SECONDS = 15 * 60;
+/**
+ * How long after its upload URL stops working an issued key can still be confirmed: a PUT that
+ * started just before the URL expired can finish after it. The binding to the transaction, the
+ * member and the household is what protects the key, not the deadline.
+ */
+export const TRANSACTION_ATTACHMENT_CONFIRM_GRACE_SECONDS = 15 * 60;
 /** Downloads are short-lived: a leaked URL stops working in minutes, not days. */
 export const TRANSACTION_ATTACHMENT_VIEW_URL_TTL_SECONDS = 5 * 60;
 export const TRANSACTION_ATTACHMENT_STORAGE_PREFIX = 'wmattachments';
@@ -113,10 +120,11 @@ function assertDeclaredSize(sizeBytes: number): void {
  * A presigned PUT for one new attachment. The declared size and type are checked here and again,
  * from the bytes themselves, when the upload is confirmed.
  *
- * The issued key is recorded with its transaction, the member and the URL's expiry: the confirm
- * step accepts a client's key only against that record, so a key read from somewhere else (a
- * listed attachment's view URL) cannot be attached to another transaction. The household's
- * expired records are removed here, so the table holds at most what it issued in the last window.
+ * The issued key is recorded with its transaction, the member and the deadline to confirm it: the
+ * confirm step accepts a client's key only against that record, so a key read from somewhere else
+ * (a listed attachment's view URL) cannot be attached to another transaction. Records never
+ * confirmed, and their files, are removed by the daily retention purge
+ * (`purgeExpiredAttachmentUploads`).
  */
 export async function createAttachmentUploadUrl(input: AttachmentUploadUrlInput): Promise<AttachmentUploadUrl> {
   assertStorageEnabled();
@@ -126,7 +134,6 @@ export async function createAttachmentUploadUrl(input: AttachmentUploadUrlInput)
 
   const key = buildAttachmentStorageKey(input.tenantKey, input.fileName);
   const now = new Date();
-  await DI.em.nativeDelete(TransactionAttachmentUpload, { expiresAt: { $lte: now }, tenantKey: { tenantKey: input.tenantKey } });
   const presignedUrl = await s3Service.generatePresignedUploadUrl(s3Service.getFilesBucketName(), key, {
     contentLength: input.sizeBytes,
     contentType: input.contentType,
@@ -134,7 +141,7 @@ export async function createAttachmentUploadUrl(input: AttachmentUploadUrlInput)
   });
   const issued = DI.em.create(TransactionAttachmentUpload, {
     appuserKey: getRef(DI.em, Appuser, input.appuserKey),
-    expiresAt: new Date(now.getTime() + TRANSACTION_ATTACHMENT_UPLOAD_URL_TTL_SECONDS * 1000),
+    expiresAt: new Date(now.getTime() + (TRANSACTION_ATTACHMENT_UPLOAD_URL_TTL_SECONDS + TRANSACTION_ATTACHMENT_CONFIRM_GRACE_SECONDS) * 1000),
     storageKey: key,
     tenantKey: getRef(DI.em, Tenant, input.tenantKey),
     transactionKey: getRef(DI.em, Transaction, input.transactionKey),
@@ -166,14 +173,16 @@ function issuedUploadWhere(input: ConfirmAttachmentInput): FilterQuery<Transacti
 }
 
 /**
- * A client's key is accepted only when this member was issued it for this transaction and the
- * upload window is still open. An expired record is removed on the way out.
+ * A client's key is accepted only when this member was issued it for this transaction and it can
+ * still be confirmed. A record past its deadline is removed on the way out, with its file unless an
+ * attachment row names it.
  */
 async function assertIssuedUpload(input: ConfirmAttachmentInput): Promise<void> {
   const issued = await DI.em.findOne(TransactionAttachmentUpload, issuedUploadWhere(input), { filters: false });
   if (!issued) throw new BadRequestError('Invalid attachment key');
   if (issued.expiresAt.getTime() <= Date.now()) {
     await DI.em.nativeDelete(TransactionAttachmentUpload, { transactionAttachmentUploadKey: issued.transactionAttachmentUploadKey });
+    if (!(await isStorageKeyAttached(DI.em, input.key))) await removeStoredObject(s3Service.getFilesBucketName(), input.key);
     throw new BadRequestError('Invalid attachment key');
   }
 }
@@ -308,18 +317,9 @@ export async function deleteAttachment(transactionKey: number, tenantKey: number
 
   attachment.deletedAt = new Date();
   await DI.em.persist(attachment).flush();
-  if (!(await isKeyStillAttached(attachment.storageKey))) {
+  if (!(await isStorageKeyAttached(DI.em, attachment.storageKey))) {
     await removeStoredObject(s3Service.getFilesBucketName(), attachment.storageKey);
   }
-}
-
-/**
- * Whether a live attachment row still names `key`, in any household: one stored object is one
- * file, and an OCR receipt confirmed after its scanner moved households is named from the new one
- * (`services/privacy/row-erasure.ts`). It answers yes or no and returns no row.
- */
-async function isKeyStillAttached(key: string): Promise<boolean> {
-  return (await DI.em.count(TransactionAttachment, { deletedAt: null, storageKey: key }, { filters: false })) > 0;
 }
 
 /**

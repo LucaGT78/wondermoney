@@ -41,7 +41,13 @@ import { Transaction } from '@entity/Transaction';
 import { TransactionAttachment } from '@entity/TransactionAttachment';
 import { TransactionAttachmentUpload } from '@entity/TransactionAttachmentUpload';
 import accountRoutes from '@route/account';
-import { linkReceiptAttachment, TRANSACTION_ATTACHMENT_MAX_SIZE_BYTES, TRANSACTION_ATTACHMENT_STORAGE_PREFIX } from '@service/transaction/transaction-attachment.service';
+import {
+  linkReceiptAttachment,
+  TRANSACTION_ATTACHMENT_CONFIRM_GRACE_SECONDS,
+  TRANSACTION_ATTACHMENT_MAX_SIZE_BYTES,
+  TRANSACTION_ATTACHMENT_STORAGE_PREFIX,
+  TRANSACTION_ATTACHMENT_UPLOAD_URL_TTL_SECONDS,
+} from '@service/transaction/transaction-attachment.service';
 import { getRef } from '@utils/em-helpers';
 
 const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
@@ -353,17 +359,41 @@ describe('transaction attachments', () => {
     expect(await rowsWithKey(key)).toHaveLength(0);
   });
 
-  it('refuses an issued upload once it has expired, and forgets it', async () => {
+  it('confirms an upload that finished after its URL expired, within the grace period', async () => {
     const household = await seedHousehold(db.em());
     const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+    const issuedAt = new Date();
     const key = await issueUpload(household.appuser, transaction.transactionKey);
-    await db.em().nativeUpdate(TransactionAttachmentUpload, { storageKey: key }, { expiresAt: new Date(Date.now() - 1000) });
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(issuedAt.getTime() + (TRANSACTION_ATTACHMENT_UPLOAD_URL_TTL_SECONDS + TRANSACTION_ATTACHMENT_CONFIRM_GRACE_SECONDS / 2) * 1000));
 
-    const response = await http.as(household.appuser).post(`/v1/account/transaction/${transaction.transactionKey}/attachments`).send({ fileName: 'receipt.png', key });
+      const response = await http.as(household.appuser).post(`/v1/account/transaction/${transaction.transactionKey}/attachments`).send({ fileName: 'receipt.png', key });
 
-    expect(response.status).toBe(400);
+      expect(response.status).toBe(201);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('refuses an issued upload past its deadline, and removes its record and its file', async () => {
+    const household = await seedHousehold(db.em());
+    const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
+    const issuedAt = new Date();
+    const key = await issueUpload(household.appuser, transaction.transactionKey);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(issuedAt.getTime() + (TRANSACTION_ATTACHMENT_UPLOAD_URL_TTL_SECONDS + TRANSACTION_ATTACHMENT_CONFIRM_GRACE_SECONDS + 1) * 1000));
+
+      const response = await http.as(household.appuser).post(`/v1/account/transaction/${transaction.transactionKey}/attachments`).send({ fileName: 'receipt.png', key });
+
+      expect(response.status).toBe(400);
+    } finally {
+      vi.useRealTimers();
+    }
     expect(await rowsWithKey(key)).toHaveLength(0);
     expect(await db.em().count(TransactionAttachmentUpload, { storageKey: key })).toBe(0);
+    expect(storage.objects.has(key)).toBe(false);
   });
 
   it('confirms an issued upload once: a second confirm of the same key is refused', async () => {
@@ -390,18 +420,6 @@ describe('transaction attachments', () => {
 
     expect(response.status).toBe(400);
     expect(await db.em().count(TransactionAttachment, { deletedAt: null, storageKey: key }, { filters: false })).toBe(0);
-  });
-
-  it('removes the household\'s expired upload records when it asks for a new upload', async () => {
-    const household = await seedHousehold(db.em());
-    const transaction = await addTransaction(db.em(), household, { amount: -12, date: new Date('2026-07-20T10:00:00.000Z'), status: 'BOOKED' });
-    const stale = await issueUpload(household.appuser, transaction.transactionKey, { fileName: 'stale.png' });
-    await db.em().nativeUpdate(TransactionAttachmentUpload, { storageKey: stale }, { expiresAt: new Date(Date.now() - 1000) });
-
-    const fresh = await issueUpload(household.appuser, transaction.transactionKey, { fileName: 'fresh.png' });
-
-    const remaining = await db.em().find(TransactionAttachmentUpload, { tenantKey: household.tenant });
-    expect(remaining.map((row) => row.storageKey)).toEqual([fresh]);
   });
 
   it('keeps a stored object while another live row still names it', async () => {

@@ -13,6 +13,7 @@ import { EnableBankingCredential, EnableBankingCredentialStatus } from '@entity/
 import { SentEmail } from '@entity/SentEmail';
 import { Transaction } from '@entity/Transaction';
 import { TransactionAttachment } from '@entity/TransactionAttachment';
+import { TransactionAttachmentUpload } from '@entity/TransactionAttachmentUpload';
 import { TransactionOCRImport, TransactionOCRImportStatus } from '@entity/TransactionOCRImport';
 import { deleteWonderMoneyAccount } from '@service/account/account-deletion.service';
 
@@ -41,10 +42,18 @@ describe('erasing what an account deletion left, 30 days on', () => {
     return store;
   }
 
-  async function deleteAccount(member: Appuser, at: Date) {
+  async function deleteAccount(member: Appuser, at: Date, fileStorage?: RetentionStorage) {
     // Loaded by the manager the deletion's transaction forks from, as the request's own user is.
     const appuser = await DI.em.findOneOrFail(Appuser, { appuserKey: member.appuserKey }, { filters: false });
-    await deleteWonderMoneyAccount(appuser, { adminEmail: vi.fn(), authAdmin: { deleteUser: vi.fn() }, now: at, sentry: { captureException: vi.fn() } });
+    await deleteWonderMoneyAccount(appuser, { adminEmail: vi.fn(), authAdmin: { deleteUser: vi.fn() }, fileStorage, now: at, sentry: { captureException: vi.fn() } });
+  }
+
+  /** An attachment upload the API issued to `member` in `household`, never confirmed. */
+  async function unconfirmedUpload(household: Household, member: Appuser, storageKey: string, expiresAt: Date) {
+    const transaction = await addTransaction(db.em(), household, { amount: -3, date: daysAgo(40), status: 'BOOKED' });
+    const em = db.em();
+    em.create(TransactionAttachmentUpload, { appuserKey: member, expiresAt, storageKey, tenantKey: household.tenant, transactionKey: transaction }, { partial: true });
+    await em.flush();
   }
 
   /** A household with the kinds of rows a real one has: categories, merchants, transfers, shares, files. */
@@ -158,6 +167,36 @@ describe('erasing what an account deletion left, 30 days on', () => {
     expect(await eraseDeletedAccounts({ em: db.em(), now, storage: storage() })).toMatchObject({ accounts: 1, households: 1 });
     expect(await query('select tenant_key from enable_banking_credential where enable_banking_credential_key = ?', [partnerKey.enableBankingCredentialKey])).toEqual([{ tenant_key: null }]);
     expect(await query('select 1 from enable_banking_credential where enable_banking_credential_key = ?', [ownerKey.enableBankingCredentialKey])).toHaveLength(0);
+  });
+
+  it('erases a dissolved household\'s unconfirmed attachment uploads with their files', async () => {
+    const household = await seedHousehold(db.em());
+    const member = await addPartner(db.em(), household);
+    await unconfirmedUpload(household, member, `wmattachments/${household.tenant.tenantKey}/u/pending.png`, now);
+    await deleteAccount(household.appuser, daysAgo(31));
+
+    const files = storage();
+    expect(await eraseDeletedAccounts({ em: db.em(), now, storage: files })).toMatchObject({ failed: 0, households: 1 });
+
+    expect(await query('select 1 from transaction_attachment_upload')).toHaveLength(0);
+    expect(files.deleted).toContain(`files/wmattachments/${household.tenant.tenantKey}/u/pending.png`);
+  });
+
+  it('deletes the unconfirmed uploads of a deleted account, with their files, so a household it left does not hold up erasing its record', async () => {
+    const left = await seedHousehold(db.em());
+    const own = await seedHousehold(db.em());
+    // Issued while the owner was still a member of the household they later left.
+    await unconfirmedUpload(left, own.appuser, `wmattachments/${left.tenant.tenantKey}/u/left-behind.png`, new Date(now.getTime() + 60_000));
+    const atDeletion = storage();
+    await deleteAccount(own.appuser, daysAgo(31), atDeletion);
+
+    expect(await query('select 1 from transaction_attachment_upload where appuser_key = ?', [own.appuser.appuserKey])).toHaveLength(0);
+    expect(atDeletion.deleted).toEqual([`files/wmattachments/${left.tenant.tenantKey}/u/left-behind.png`]);
+    const leftBefore = await householdRows(left.tenant.tenantKey);
+
+    expect(await eraseDeletedAccounts({ em: db.em(), now, storage: storage() })).toMatchObject({ accounts: 1, failed: 0, households: 1 });
+    expect(await appuserExists(own.appuser.appuserKey)).toBe(false);
+    expect(await householdRows(left.tenant.tenantKey)).toEqual(leftBefore);
   });
 
   it('keeps a receipt file that another household still has as an attachment', async () => {

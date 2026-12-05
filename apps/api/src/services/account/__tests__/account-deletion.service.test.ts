@@ -169,7 +169,7 @@ describe('deleteWonderMoneyAccount', () => {
     await expect(result).resolves.toBeUndefined();
     // Owner-deletion teardown adds a Tenant lookup (owned tenants) after the
     // core deletion lookups; no owned tenants in this mock, so no further member finds.
-    expect(calls).toEqual(['AppuserTenant', 'NordigenRequisition', 'AssistantConsent', 'SentEmail', 'Tenant']);
+    expect(calls).toEqual(['AppuserTenant', 'NordigenRequisition', 'AssistantConsent', 'TransactionAttachmentUpload', 'SentEmail', 'Tenant']);
   });
 
   it('logs external cleanup failures but still resolves after deleting the local account', async () => {
