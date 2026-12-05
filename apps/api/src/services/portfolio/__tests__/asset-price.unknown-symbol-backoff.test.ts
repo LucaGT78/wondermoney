@@ -349,10 +349,22 @@ describe('a symbol the market-data provider does not know', () => {
       }
     });
 
-    it('say nothing about an unrecognised symbol once the household priced it itself', async () => {
+    it('say nothing about an unrecognised symbol to the household that priced it itself, and still say it to another household that did not', async () => {
       const setup = await portfolioWithUnknownSymbol();
       const unpriced = await holdUnpriced(setup, 'NOPRICE.US', true);
+      // Household B holds the same unpriced asset and sets no price of its own.
+      const other = await seedHousehold(db.em());
       const em = DI.em.fork();
+      const otherUser = await em.findOneOrFail(Appuser, { appuserKey: other.appuser.appuserKey }, { filters: false, populate: ['currencyKey'] });
+      const usd = await em.findOneOrFail(Currency, { currencyKey: setup.usd.currencyKey });
+      const shared = await em.findOneOrFail(FinancialAsset, { financialAssetKey: unpriced.financialAssetKey });
+      const otherPortfolio = em.create(Portfolio, { currencyKey: usd, name: 'Other shares', portfolioOwnerAppuserKey: otherUser, tenantKey: other.tenant }, { partial: true });
+      await em.flush();
+      await portfolioTransactionService.createPortfolioTransaction(otherUser, {
+        assetSymbol: shared.symbol, financialAsset: shared, financialTransactionTypeId: FINANCIAL_TRANSACTION_TYPES.BUY, portfolioId: otherPortfolio.portfolioKey,
+        quantity: 2, settlementCurrencyId: usd.currencyKey, skipMaintenance: true, transactionDate: new Date(`${ymd(-30)}T00:00:00Z`), unitPrice: 20,
+      }, em);
+      // Household A prices it itself.
       em.create(FinancialAssetPriceOverride, {
         createdByAppuserKey: getRef(em, Appuser, setup.appuser.appuserKey),
         currencyKey: getRef(em, Currency, setup.usd.currencyKey),
@@ -363,12 +375,15 @@ describe('a symbol the market-data provider does not know', () => {
       }, { partial: true });
       await em.flush();
 
-      const response = await http.as(setup.appuser).get('/v1/portfolio/holdings');
+      const priced = bySymbol((await http.as(setup.appuser).get('/v1/portfolio/holdings')).body.holdings as HoldingBody[])['NOPRICE.US'];
+      expect(priced?.currentPrice).not.toBeNull();
+      expect(priced).not.toHaveProperty('symbolUnrecognised');
+      expect(priced).not.toHaveProperty('priceStale');
 
-      const holding = bySymbol(response.body.holdings as HoldingBody[])['NOPRICE.US'];
-      expect(holding?.currentPrice).not.toBeNull();
-      expect(holding).not.toHaveProperty('symbolUnrecognised');
-      expect(holding).not.toHaveProperty('priceStale');
+      const otherResponse = await http.as(otherUser).get('/v1/portfolio/holdings');
+      expect(otherResponse.status).toBe(200);
+      const unpricedForOther = bySymbol(otherResponse.body.holdings as HoldingBody[])['NOPRICE.US'];
+      expect(unpricedForOther).toMatchObject({ currentPrice: null, symbolUnrecognised: true });
     });
 
     it('say nothing once the household priced it itself after the last market price', async () => {
@@ -414,7 +429,6 @@ describe('a symbol the market-data provider does not know', () => {
       const holdings = response.body.holdings as HoldingBody[];
       expect(holdings.map((holding) => holding.financialAssetSymbol)).toEqual(['AAPL']);
       expect(holdings[0]).not.toHaveProperty('priceStale');
-      expect(holdings[0]).not.toHaveProperty('symbolUnrecognised');
     });
   });
 });

@@ -129,6 +129,17 @@ describe('openExportDownloadOrAlert', () => {
     expect(alert).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['a signed link to MinIO on localhost', `http://localhost:9000/exports/wondermoney-export.zip?${signed}`, api],
+    ['a signed link to storage on a home network', `http://192.168.1.20:9000/exports/wondermoney-export.zip?${signed}`, api],
+    ['a signed link to storage on a unique-local IPv6 address', `http://[fd00::20]:9000/exports/wondermoney-export.zip?${signed}`, api],
+    ['a link on a home-network API\'s own origin', 'http://10.0.0.5:8080/exports/wondermoney-export.zip', 'http://10.0.0.5:8080'],
+  ])('opens %s over plain http, as the app reaches a server there', async (_name, url, apiBase) => {
+    await openExportDownloadOrAlert(url, apiBase, t)
+    expect(openURL).toHaveBeenCalledWith(url)
+    expect(alert).not.toHaveBeenCalled()
+  })
+
   it('opens the link in the in-app browser, without a message, when the system refuses it', async () => {
     openURL.mockRejectedValue(iosRefusal(storageLink))
     await expect(openExportDownloadOrAlert(storageLink, api, t)).resolves.toBeUndefined()
@@ -146,7 +157,9 @@ describe('openExportDownloadOrAlert', () => {
 
   it.each([
     ['a plain address on another host', 'https://evil.example/export.zip'],
-    ['a signed link over http', `http://files.example.test/export.zip?${signed}`],
+    ['a signed link over http to a public host', `http://files.example.test/export.zip?${signed}`],
+    ['a signed link over http to a public address', `http://${[203, 0, 113, 7].join('.')}:9000/export.zip?${signed}`],
+    ['an unsigned http link on a home network, not the API\'s origin', 'http://192.168.1.20:9000/exports/wondermoney-export.zip'],
     ['a link carrying credentials', `https://user:secret@files.example.test/export.zip?${signed}`],
     ['a link with an empty signature', storageLink.replace('X-Amz-Signature=abc123', 'X-Amz-Signature=')],
     ['another scheme', 'wondermoney://export'],

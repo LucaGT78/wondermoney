@@ -150,9 +150,34 @@ for (const { locale, messages } of locales) {
     assert.ok(
       !row?.textContent?.includes(messages["portfolio-holdings-price-pending"]),
     );
+    // Nor does it wait for a value, gains or an allocation: those are a dash.
+    for (const key of [
+      "portfolio-holdings-value-pending",
+      "portfolio-holdings-gains-pending",
+      "portfolio-holdings-allocation-pending",
+    ] as const) {
+      assert.ok(!row?.textContent?.includes(messages[key]), key);
+    }
     // A holding without the flag is still waiting for its price.
     const pending = screen.getByText(messages["portfolio-holdings-price-pending"]);
     assert.ok(pending.closest("tr")?.textContent?.includes("WAIT"));
+    assert.ok(screen.getByText(messages["portfolio-holdings-partial-note"]));
+  });
+
+  test(`the "still need prices" note leaves out a holding whose symbol is not recognised, in ${locale}`, () => {
+    renderIn(
+      locale,
+      messages,
+      <PortfolioHoldingsTable
+        transactions={[holding, { ...unpriced, symbolUnrecognised: true }]}
+      />,
+    );
+
+    assert.ok(screen.getByText(messages["holding-symbol-unrecognised"]));
+    assert.equal(
+      screen.queryByText(messages["portfolio-holdings-partial-note"]),
+      null,
+    );
   });
 
   test(`the holding's missing price says the symbol is not recognised, in ${locale}`, () => {

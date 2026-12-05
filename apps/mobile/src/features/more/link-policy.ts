@@ -1,3 +1,5 @@
+import { isPrivateHttpHostname } from '@/lib/api/fetch-transport'
+
 export const externalDestinations = {
   privacy: 'https://docs.wonder.money/about/privacy-policy',
   terms: 'https://docs.wonder.money/about/terms-of-service',
@@ -49,15 +51,18 @@ export function isApprovedExternalDestination(candidate: string): boolean {
  * Whether a data export's `downloadUrl`, as the signed-in server answered it, may be opened outside
  * the app. That link is not one of the approved pages above: it is a short-lived link to the
  * export file, signed for the server's file storage (`S3_PUBLIC_ENDPOINT`, or the storage
- * provider's own host), a host the app is never told. So, for this one flow only, it must be https
- * without credentials, and either on the API's own origin or a presigned storage link (the AWS
- * Signature Version 4 query the API's S3 client signs every such link with). Anything else, such
- * as another scheme or a plain address on another host, is refused.
+ * provider's own host), a host the app is never told. So, for this one flow only, it must be https,
+ * or plain http on a host only the local network answers for (the rule the app applies to its own
+ * server, `isPrivateHttpHostname`: storage such as MinIO on a home network), without credentials,
+ * and either on the API's own origin or a presigned storage link (the AWS Signature Version 4
+ * query the API's S3 client signs every such link with). Anything else, such as another scheme,
+ * http on a public host or a plain address on another host, is refused.
  */
 export function isExportDownloadDestination(candidate: string, apiBaseUrl: string | null): boolean {
   try {
     const parsed = new URL(candidate)
-    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.hash) return false
+    const secure = parsed.protocol === 'https:' || (parsed.protocol === 'http:' && isPrivateHttpHostname(parsed.hostname))
+    if (!secure || parsed.username || parsed.password || parsed.hash) return false
     if (apiBaseUrl !== null && parsed.origin === new URL(apiBaseUrl).origin) return true
     const query = parsed.searchParams
     return query.get('X-Amz-Algorithm') === 'AWS4-HMAC-SHA256'

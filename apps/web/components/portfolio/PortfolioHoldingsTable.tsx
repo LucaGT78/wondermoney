@@ -27,6 +27,12 @@ import { FeeConversionMarker } from "./FeeConversionNotice";
 import PortfolioHoldingDetailsModal from "./PortfolioHoldingDetailsModal";
 import { StalePriceMarker, SymbolUnrecognisedMarker } from "./StalePriceMarker";
 
+// A figure that has nothing to be worked out from: a holding whose symbol
+// the provider doesn't recognise and that has no price. The price cell says
+// why; the figures that follow from the price stay a neutral dash, not
+// "waiting", since nothing is on its way.
+const NOT_VALUED = "—";
+
 // Gains are a delta against cost, so they keep their colour — but through
 // the shared helper rather than a third private copy of the same ternary.
 const getFinancialColor = getDeltaClassName;
@@ -50,8 +56,11 @@ const PortfolioHoldingsTable: React.FC<PortfolioHoldingsTableProps> =
       // null currentPrice must not trigger the "waiting for prices" state.
       const isPricelessByDesign =
         assetType === "cash" || assetType === "savings certificate";
+      // A symbol the provider doesn't recognise has no price on its way: its
+      // row says so itself, and it is not something still to arrive.
       return (
         !isPricelessByDesign &&
+        transaction.symbolUnrecognised !== true &&
         (transaction.currentPrice == null ||
           transaction.currentValue == null ||
           transaction.allocation == null)
@@ -138,7 +147,9 @@ const PortfolioHoldingsTable: React.FC<PortfolioHoldingsTableProps> =
               <CellNumeric className="min-w-[7.5rem] text-right">
                 {info.getValue() != null
                   ? formatCurrency(info.getValue(), info.row.original.currency)
-                  : t("portfolio-holdings-value-pending")}
+                  : info.row.original.symbolUnrecognised
+                    ? NOT_VALUED
+                    : t("portfolio-holdings-value-pending")}
               </CellNumeric>
             ),
         }),
@@ -154,7 +165,9 @@ const PortfolioHoldingsTable: React.FC<PortfolioHoldingsTableProps> =
             if (gains == null)
               return (
                 <CellNumeric className="text-muted-foreground inline-block min-w-44 pr-4 text-right whitespace-nowrap">
-                  {t("portfolio-holdings-gains-pending")}
+                  {info.row.original.symbolUnrecognised
+                    ? NOT_VALUED
+                    : t("portfolio-holdings-gains-pending")}
                 </CellNumeric>
               );
             return (
@@ -196,7 +209,9 @@ const PortfolioHoldingsTable: React.FC<PortfolioHoldingsTableProps> =
                 </>
               ) : (
                 <span className="text-muted-foreground text-sm leading-5">
-                  {t("portfolio-holdings-allocation-pending")}
+                  {info.row.original.symbolUnrecognised
+                    ? NOT_VALUED
+                    : t("portfolio-holdings-allocation-pending")}
                 </span>
               )}
             </div>
