@@ -198,6 +198,8 @@ export interface RunBankSyncPhasesInput {
   deadlineAt?: number;
   enqueue?: import('@service/queue/enqueue').Enqueue;
   fetchWindowDays: number;
+  /** Set, the transaction phase catches each account up from its last refresh, up to this many days (`fetchWindowFor`). */
+  maxFetchWindowDays?: number;
   /** The aggregator both phases sync through. */
   provider: BankProvider;
   queueJobId: string;
@@ -206,6 +208,7 @@ export interface RunBankSyncPhasesInput {
       connection: BankConnectionRef;
       correlationId: string;
       fetchWindowDays: number;
+      maxFetchWindowDays?: number;
       queueJobId: string;
       /** Accounts whose derived balance the bank's own figure has just replaced. */
       derivedBalanceReplacedAccountIds?: string[];
@@ -362,6 +365,7 @@ async function runPhases(input: RunBankSyncPhasesInput, reportAccountFailure: Ac
     connection: input.connection,
     correlationId: input.correlationId,
     fetchWindowDays: input.fetchWindowDays,
+    ...(input.maxFetchWindowDays === undefined ? {} : { maxFetchWindowDays: input.maxFetchWindowDays }),
     queueJobId: input.queueJobId,
   }, { deadlineAt, enqueue: input.enqueue, provider: input.provider, reportAccountFailure });
   const transaction = toPhaseResult(rawTransaction);

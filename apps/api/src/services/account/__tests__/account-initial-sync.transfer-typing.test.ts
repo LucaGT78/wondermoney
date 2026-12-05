@@ -7,12 +7,13 @@ vi.mock('@service/transaction-enrichment/transaction-enrichment-enqueue.service'
 
 import { addAccount, type Household, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
-import type { Account } from '@entity/Account';
+import { Account } from '@entity/Account';
 import { EnableBankingConnection, EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
 import { EnableBankingCredential } from '@entity/EnableBankingCredential';
 import { Transaction } from '@entity/Transaction';
 import { TransactionType } from '@entity/TransactionType';
 import { connectionRef as conn, providerFromClient } from '@service/bank-providers/__tests__/helpers';
+import { SCHEDULED_SYNC_WINDOW } from '@service/bank-sync/sync-window';
 import { getCashflowReport } from '@service/reports/cashflow.service';
 import { reportFiltersSchema } from '@validators/reports';
 
@@ -109,6 +110,29 @@ describe('bank sync: incoming money is income unless it is an own-account transf
 
     expect(await typesByReference()).toMatchObject({ salary: 'DEPOSIT' });
     expect(await cashflow(household)).toEqual([expect.objectContaining({ income: 2000 })]);
+  });
+
+  it('pairs a transfer a scheduled sync catches up on with its other half stored by an earlier sync', async () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString().slice(0, 10);
+    const { connection, current, savings } = await linkedHousehold();
+    // The current account last synced 20 days ago; its bank failed every run since.
+    await db.em().fork().nativeUpdate(Account, { accountKey: current.accountKey }, { transactionsRefreshedAt: new Date(Date.now() - 20 * DAY_MS + 60_000) });
+    const history: Record<string, BankSyncTransaction[]> = { 'acc-current': [debit('to-savings', '500.00', daysAgo(15))], 'acc-savings': [credit('from-current', '500.00', daysAgo(14))] };
+    const scheduledSync = (failing: string[]) => {
+      const client = { account: (accountId: string) => ({ getTransactions: (input?: { dateFrom?: string }) => failing.includes(accountId) ? Promise.reject(new Error('bank timed out')) : Promise.resolve({ transactions: { booked: (history[accountId] ?? []).filter((row) => (row.bookingDate ?? '') >= (input?.dateFrom ?? '')), pending: [] } }) }) };
+      return service.syncTransactionsForRequisition({ connection: conn(connection.enableBankingConnectionKey, { appuserId: testAppuserId, tenantId: testTenantId }), ...SCHEDULED_SYNC_WINDOW }, { em: db.em(), provider: providerFromClient(client) });
+    };
+    // The savings account syncs and stores the incoming half; the current account fails again.
+    await scheduledSync(['acc-current']);
+    expect(await typesByReference()).toEqual({ 'from-current': 'DEPOSIT' });
+    // The savings account synced a moment ago, so it asks for 5 days and no longer lists the credit.
+    await db.em().fork().nativeUpdate(Account, { accountKey: savings.accountKey }, { transactionsRefreshedAt: new Date(Date.now() - DAY_MS) });
+
+    // The current account's bank answers again, and its catch-up fetches the outgoing half.
+    await scheduledSync([]);
+
+    expect(await typesByReference()).toEqual({ 'from-current': 'TRANSFER_IN', 'to-savings': 'TRANSFER_OUT' });
   });
 
   async function storeLegacyCredit(account: Account, household: Household, entryReference: string, amount: number, date: string) {
