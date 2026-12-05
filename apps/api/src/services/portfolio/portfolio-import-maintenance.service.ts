@@ -6,6 +6,7 @@ import { DI } from '@app/database/di';
 import { sqlQuery } from '@app/database/sql';
 import type { Enqueue } from '@service/queue/enqueue';
 
+import assetPriceService from './asset-price.service';
 import historicalAssetPriceBackfillClient from './historical-asset-price-backfill-client';
 import portfolioSnapshotService from './portfolio-snapshot.service';
 
@@ -13,9 +14,11 @@ interface BuyAssetRow {
   earliest_buy_date: Date | string;
   financial_asset_key: number | string;
   symbol: string;
+  symbol_not_found_at: Date | null | string;
 }
 
 interface ImportMaintenanceDeps {
+  assetPriceService?: Pick<typeof assetPriceService, 'reaskUnknownSymbols'>;
   em?: typeof DI.em;
   historicalAssetPriceBackfillClient?: typeof historicalAssetPriceBackfillClient;
   portfolioSnapshotService?: typeof portfolioSnapshotService;
@@ -35,6 +38,11 @@ class PortfolioImportMaintenanceService {
     const backfillClient = deps.historicalAssetPriceBackfillClient ?? historicalAssetPriceBackfillClient;
     const snapshotService = deps.portfolioSnapshotService ?? portfolioSnapshotService;
     const buyAssets = await this.getPortfolioBuyAssets(input.portfolioId, em);
+
+    // Importing trades is a member's own action on these assets: a symbol no provider knew is asked
+    // for again now, once, rather than left to the back-off. Best-effort inside.
+    const unknownSymbolKeys = buyAssets.filter((row) => row.symbol_not_found_at != null).map((row) => Number(row.financial_asset_key));
+    await (deps.assetPriceService ?? assetPriceService).reaskUnknownSymbols(unknownSymbolKeys);
 
     if (buyAssets.length > 0) {
       await backfillClient.trigger({
@@ -56,13 +64,14 @@ class PortfolioImportMaintenanceService {
         SELECT
           ft.financial_asset_key,
           fa.symbol,
+          fa.symbol_not_found_at,
           MIN(ft.transaction_date) AS earliest_buy_date
         FROM financial_transaction ft
         INNER JOIN financial_asset fa ON fa.financial_asset_key = ft.financial_asset_key
         WHERE ft.portfolio_key = ${portfolioId}
           AND ft.deleted_at IS NULL
           AND ft.financial_transaction_type_key = ${FINANCIAL_TRANSACTION_TYPES.BUY}
-        GROUP BY ft.financial_asset_key, fa.symbol
+        GROUP BY ft.financial_asset_key, fa.symbol, fa.symbol_not_found_at
         ORDER BY ft.financial_asset_key
       `.execute(sqlQuery(em));
     return rows;
