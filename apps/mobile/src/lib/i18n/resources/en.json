@@ -4916,6 +4916,7 @@
     "currentPrice": "Current price",
     "averageBuyPrice": "Average buy price",
     "priceStale": "The market-data provider no longer recognises this symbol, so this is its last stored price.",
+    "symbolUnrecognised": "The market-data provider doesn't recognise this symbol, so there is no price to show.",
     "invalidHolding": "Holding units are inconsistent. Valuations remain unavailable until the data is corrected",
     "activity": "Activity",
     "emptyActivity": "No transactions for this holding yet",

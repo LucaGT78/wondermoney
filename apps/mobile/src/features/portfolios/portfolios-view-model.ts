@@ -153,6 +153,8 @@ export type HoldingViewModel = Readonly<{
   /** Lifetime realized gain of the asset's sales; null when unknown (invalid holding, older API). */
   realizedGain?: number | null
   symbol: string
+  /** No price at all, and the market-data provider does not recognise the symbol: none is pending. */
+  symbolUnrecognised?: boolean
   type: string
   /** The asset's logo, its mark; letters stand in without one. */
   logoUrl?: string | null
@@ -227,6 +229,7 @@ export function mapHoldings(holdings: PortfolioHoldingsResponseDto): HoldingView
       quantity: holding.quantity,
       realizedGain: invalid ? null : holding.realizedGains ?? null,
       symbol: holding.financialAssetSymbol,
+      symbolUnrecognised: !invalid && holding.currentPrice === null && holding.symbolUnrecognised === true,
       type: holding.financialAssetType,
       logoUrl: holding.financialAssetLogoUrl ?? null,
     }

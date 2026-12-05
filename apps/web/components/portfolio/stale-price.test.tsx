@@ -115,3 +115,77 @@ test("no stale-price hint when the API does not send the flag", () => {
 
   assert.equal(screen.queryByText(enMessages["holding-price-stale"]), null);
 });
+
+const unpriced = {
+  ...holding,
+  allocation: null,
+  currentPrice: null,
+  currentValue: null,
+  financialAssetKey: 3,
+  financialAssetSymbol: "NOPE",
+  unrealizedGains: null,
+  unrealizedGainsPercentage: null,
+} as unknown as PortfolioHolding;
+
+for (const { locale, messages } of locales) {
+  test(`the holdings table says the symbol is not recognised, instead of waiting for a price, in ${locale}`, () => {
+    renderIn(
+      locale,
+      messages,
+      <PortfolioHoldingsTable
+        transactions={[
+          { ...unpriced, symbolUnrecognised: true },
+          { ...unpriced, financialAssetKey: 4, financialAssetSymbol: "WAIT" },
+        ]}
+      />,
+    );
+
+    const marked = screen.getAllByText(messages["holding-symbol-unrecognised"]);
+    assert.equal(marked.length, 1);
+    const row = marked[0].closest("tr");
+    assert.ok(row?.textContent?.includes("NOPE"));
+    assert.ok(
+      row?.textContent?.includes(messages["holding-symbol-unrecognised-label"]),
+    );
+    assert.ok(
+      !row?.textContent?.includes(messages["portfolio-holdings-price-pending"]),
+    );
+    // A holding without the flag is still waiting for its price.
+    const pending = screen.getByText(messages["portfolio-holdings-price-pending"]);
+    assert.ok(pending.closest("tr")?.textContent?.includes("WAIT"));
+  });
+
+  test(`the holding's missing price says the symbol is not recognised, in ${locale}`, () => {
+    renderIn(
+      locale,
+      messages,
+      <HoldingPositionMetrics
+        summary={buildHoldingPositionSummary({
+          ...unpriced,
+          symbolUnrecognised: true,
+        })}
+      />,
+    );
+
+    assert.ok(screen.getByText(messages["holding-symbol-unrecognised"]));
+    assert.equal(screen.queryByText(messages["market-data-unavailable"]), null);
+  });
+}
+
+test("a missing price reads as pending when the API does not send the flag", () => {
+  renderIn(
+    "en",
+    enMessages,
+    <>
+      <PortfolioHoldingsTable transactions={[unpriced]} />
+      <HoldingPositionMetrics summary={buildHoldingPositionSummary(unpriced)} />
+    </>,
+  );
+
+  assert.ok(screen.getByText(enMessages["portfolio-holdings-price-pending"]));
+  assert.ok(screen.getByText(enMessages["market-data-unavailable"]));
+  assert.equal(
+    screen.queryByText(enMessages["holding-symbol-unrecognised"]),
+    null,
+  );
+});

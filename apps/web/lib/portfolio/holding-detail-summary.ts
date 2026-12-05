@@ -23,6 +23,8 @@ export interface HoldingPositionSummary {
   feeConversionIncomplete: boolean;
   /** The price is the last stored one: the market-data provider no longer knows the symbol. */
   priceStale: boolean;
+  /** No price at all, and the market-data provider doesn't recognise the symbol. */
+  symbolUnrecognised: boolean;
 }
 
 export interface HoldingActivitySummary {
@@ -83,6 +85,8 @@ export function buildHoldingPositionSummary(
     invalidReason: holding.invalidReason,
     feeConversionIncomplete: holding.feeConversionIncomplete === true,
     priceStale: holding.priceStale === true,
+    symbolUnrecognised:
+      holding.currentPrice === null && holding.symbolUnrecognised === true,
   };
 }
 

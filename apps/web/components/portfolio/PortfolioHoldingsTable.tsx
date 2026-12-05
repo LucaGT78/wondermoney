@@ -25,7 +25,7 @@ import { Progress } from "../ui/progress";
 import CellNumeric from "../ui/Table/Cell/CellNumeric";
 import { FeeConversionMarker } from "./FeeConversionNotice";
 import PortfolioHoldingDetailsModal from "./PortfolioHoldingDetailsModal";
-import { StalePriceMarker } from "./StalePriceMarker";
+import { StalePriceMarker, SymbolUnrecognisedMarker } from "./StalePriceMarker";
 
 // Gains are a delta against cost, so they keep their colour — but through
 // the shared helper rather than a third private copy of the same ternary.
@@ -262,6 +262,12 @@ const PortfolioHoldingsTable: React.FC<PortfolioHoldingsTableProps> =
                   value={info.getValue()}
                   currency={info.row.original.currency}
                 />
+              </CellNumeric>
+            ) : info.row.original.symbolUnrecognised ? (
+              // No price comes until the provider knows the symbol again: say
+              // so, rather than "waiting for prices".
+              <CellNumeric className="min-w-[7.5rem] text-right">
+                <SymbolUnrecognisedMarker />
               </CellNumeric>
             ) : (
               <CellNumeric className="text-muted-foreground min-w-[7.5rem] text-right">
