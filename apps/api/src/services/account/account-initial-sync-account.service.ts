@@ -13,6 +13,7 @@ import { recordAccountCreated } from '@service/analytics/service-events.service'
 import type { BankReportedErrorCode } from '@service/bank-providers/errors';
 import type { BankConnectionRef, BankProvider, BankProviderBalance } from '@service/bank-providers/types';
 import { type AccountFailureReporter, type BankSyncRunErrorCode, captureAccountFailure } from '@service/bank-sync-run/bank-sync-run';
+import { reportableSyncError } from '@service/bank-sync-run/database-error';
 import { isProviderRejection, isProviderTimeout, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf, skippableBalanceFailureCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { convertWithStatus, type FxConversion, rateScope } from '@service/currency/exchange-rate';
@@ -377,7 +378,8 @@ class AccountInitialSyncAccountService {
         log.warn({ accountId, error: sanitizeError(error), requisitionId }, 'Account initial sync account fetch failed');
         const providerResponse = sanitizeProviderResponse(error);
         const providerError = providerErrorInfoOf(error);
-        reportAccountFailure(error, {
+        // A database error is reported by its reason only: its message can quote the row.
+        reportAccountFailure(reportableSyncError(error), {
           ...(providerResponse || providerError ? { extra: { ...(providerError ? { providerError } : {}), ...(providerResponse ? { providerResponse } : {}) } } : {}),
           tags: { accountId, requisitionId, stage: 'account-phase' },
         });
@@ -508,7 +510,9 @@ async function resolveAppuserCurrencyBalance(em: NonNullable<Deps['em']>, accoun
   return convertWithStatus(em as unknown as EntityManager, balance, accountCurrency, appuserCurrency, new Date(), rateScope(tenant.tenantKey));
 }
 
-function sanitizeError(error: unknown) {
+/** An error as it may be logged; a database error by its reason only (`reportableSyncError`), since its message can quote the row. */
+function sanitizeError(thrown: unknown) {
+  const error = reportableSyncError(thrown);
   if (!error || typeof error !== 'object') return { message: String(error) };
   const safe = error as { code?: unknown; message?: unknown; name?: unknown; status?: unknown };
   return {

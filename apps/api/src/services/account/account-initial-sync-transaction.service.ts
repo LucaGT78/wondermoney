@@ -24,6 +24,7 @@ import type {
   BankTransactionIdentity,
 } from '@service/bank-providers/types';
 import { type AccountFailureReporter, captureAccountFailure } from '@service/bank-sync-run/bank-sync-run';
+import { reportableSyncError, safeErrorReason } from '@service/bank-sync-run/database-error';
 import { isAccountUnavailable, isProviderRejection, isProviderTimeout, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { isCardAccount, syncedTransactionDate, syncedTransactionDates } from '@service/bank-sync/synced-transaction-date';
@@ -90,9 +91,7 @@ function notStored(reason: string): PersistOutcome {
 }
 
 function notStoredBy(error: unknown): PersistOutcome {
-  const safe = error && typeof error === 'object' ? error as { code?: unknown; column?: unknown; constraint?: unknown; name?: unknown } : {};
-  const parts = [typeof safe.name === 'string' ? safe.name : 'error', typeof safe.code === 'string' ? `code ${safe.code}` : '', typeof safe.constraint === 'string' ? `constraint ${safe.constraint}` : '', typeof safe.column === 'string' ? `column ${safe.column}` : ''].filter(Boolean);
-  return { created: 0, failed: 1, notStored: new SyncedTransactionNotStoredError(parts.join(', ')), skipped: 0 };
+  return { created: 0, failed: 1, notStored: new SyncedTransactionNotStoredError(safeErrorReason(error)), skipped: 0 };
 }
 
 /** The provider seam — see the identical-purpose `SyncTarget` in
@@ -273,10 +272,11 @@ class AccountInitialSyncTransactionService {
         log.warn({ accountId: account.accountId, error: sanitizeError(error) }, 'Account initial sync transaction fetch failed');
         // This only ever logged, so the 48-incident data_validation cluster had no Sentry
         // event to investigate from — matching account-initial-sync-account.service.ts's per-account
-        // catch, which does report.
+        // catch, which does report. A database error (a flush in this account's step) is reported by
+        // its reason only: its message can quote the row.
         const providerResponse = sanitizeProviderResponse(error);
         const providerError = providerErrorInfoOf(error);
-        report(error, {
+        report(reportableSyncError(error), {
           ...(providerResponse || providerError ? { extra: { ...(providerError ? { providerError } : {}), ...(providerResponse ? { providerResponse } : {}) } } : {}),
           tags: { accountId: account.accountId, requisitionId, stage: 'transaction-phase' },
         });
@@ -986,7 +986,8 @@ function isoDate(date: Date) { return date.toISOString().slice(0, 10); }
 function isStillPending(pending: Transaction, seenIdentities: Set<string>): boolean { return [pending.nordigenInternalTransactionId, pending.externalTransactionId, pending.enableBankingTransactionId].some((id) => id != null && seenIdentities.has(id)); }
 function nonEmpty(value?: null | string) { return value?.trim() ? value : undefined; }
 function sanitizeDirty(value?: string): string | undefined { if (!value) return undefined; return value.normalize('NFKC').split('').map((char) => { const code = char.charCodeAt(0); return code <= 31 || code === 127 ? ' ' : char; }).join('').replace(/\s+/g, ' ').trim().slice(0, 255) || undefined; }
-function sanitizeError(error: unknown) { if (!error || typeof error !== 'object') return { message: String(error) }; const safe = error as { code?: unknown; message?: unknown; name?: unknown; status?: unknown }; return { code: typeof safe.code === 'string' ? safe.code : undefined, message: typeof safe.message === 'string' ? safe.message : undefined, name: typeof safe.name === 'string' ? safe.name : undefined, providerError: providerErrorInfoOf(error), providerResponse: sanitizeProviderResponse(error), status: typeof safe.status === 'number' || typeof safe.status === 'string' ? safe.status : undefined }; }
+/** An error as it may be logged; a database error by its reason only (`reportableSyncError`), since its message can quote the row. */
+function sanitizeError(thrown: unknown) { const error = reportableSyncError(thrown); if (!error || typeof error !== 'object') return { message: String(error) }; const safe = error as { code?: unknown; message?: unknown; name?: unknown; status?: unknown }; return { code: typeof safe.code === 'string' ? safe.code : undefined, message: typeof safe.message === 'string' ? safe.message : undefined, name: typeof safe.name === 'string' ? safe.name : undefined, providerError: providerErrorInfoOf(error), providerResponse: sanitizeProviderResponse(error), status: typeof safe.status === 'number' || typeof safe.status === 'string' ? safe.status : undefined }; }
 function sanitizeMerchantName(value?: string) { return value ? value.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 255) || undefined : undefined; }
 
 /**
