@@ -40,7 +40,13 @@ const parseExcel = (
     assertSpreadsheetWithinLimits(file, limits);
     const parsingOpts: XLSX.ParsingOptions = {
       cellDates: true,
+      // Only what the rows need: the first sheet, its values and their text.
+      cellFormula: false,
+      cellHTML: false,
+      cellNF: false,
+      cellStyles: false,
       sheetRows: limits.maxRows + 1,
+      sheets: 0,
       type: 'buffer',
     };
     const workBook = XLSX.read(file, parsingOpts);

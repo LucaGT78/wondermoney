@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { deflateRawSync } from 'node:zlib';
 import * as XLSX from 'xlsx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,13 +13,18 @@ import {
 
 // Counts the workbooks SheetJS reads and the rows sheet_to_json builds, so a
 // refused file can be shown to have built nothing.
-const built = vi.hoisted(() => ({ reads: 0, rows: 0 }));
+const built = vi.hoisted(() => ({
+  options: undefined as unknown,
+  reads: 0,
+  rows: 0,
+}));
 vi.mock('xlsx', async (importOriginal) => {
   const actual = await importOriginal<typeof import('xlsx')>();
   return {
     ...actual,
     read: (...args: Parameters<typeof actual.read>) => {
       built.reads++;
+      built.options = args[1];
       return actual.read(...args);
     },
     utils: {
@@ -385,6 +391,264 @@ describe('parseExcel', () => {
       await expect(
         parseExcel(file, { maxColumns: 3, maxRows: 2 }),
       ).resolves.toHaveLength(2);
+    });
+
+    describe('inputs that slipped past the earlier checks', () => {
+      const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+      const RELS =
+        'http://schemas.openxmlformats.org/package/2006/relationships';
+      const OFFICE =
+        'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+      const sheetXml = (sheetData: string) =>
+        `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="${MAIN}"><sheetData>${sheetData}</sheetData></worksheet>`;
+      const parts = (
+        sheet: string | Buffer = sheetXml(
+          '<row r="1"><c r="A1" t="inlineStr"><is><t>Date</t></is></c></row>',
+        ),
+        extraTypes = '',
+      ): Record<string, string | Buffer> => ({
+        '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>${extraTypes}</Types>`,
+        '_rels/.rels': `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${RELS}"><Relationship Id="rId1" Type="${OFFICE}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+        'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${RELS}"><Relationship Id="rId1" Type="${OFFICE}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+        'xl/workbook.xml': `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="${MAIN}" xmlns:r="${OFFICE}"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+        'xl/worksheets/sheet1.xml': sheet,
+      });
+      // A zip written header by header, so its declared sizes can lie.
+      const rawZip = (
+        files: Record<string, string | Buffer>,
+        declared: Record<string, number> = {},
+      ) => {
+        const locals: Buffer[] = [];
+        const central: Buffer[] = [];
+        let offset = 0;
+        for (const [name, content] of Object.entries(files)) {
+          const raw = Buffer.from(content);
+          const data = deflateRawSync(raw);
+          const size = declared[name] ?? raw.length;
+          const nameBytes = Buffer.from(name, 'latin1');
+          const local = Buffer.alloc(30);
+          local.writeUInt32LE(0x04034b50, 0);
+          local.writeUInt16LE(20, 4);
+          local.writeUInt16LE(8, 8);
+          local.writeUInt32LE(data.length, 18);
+          local.writeUInt32LE(size, 22);
+          local.writeUInt16LE(nameBytes.length, 26);
+          const entry = Buffer.alloc(46);
+          entry.writeUInt32LE(0x02014b50, 0);
+          entry.writeUInt16LE(20, 4);
+          entry.writeUInt16LE(20, 6);
+          entry.writeUInt16LE(8, 10);
+          entry.writeUInt32LE(data.length, 20);
+          entry.writeUInt32LE(size, 24);
+          entry.writeUInt16LE(nameBytes.length, 28);
+          entry.writeUInt32LE(offset, 42);
+          locals.push(local, nameBytes, data);
+          central.push(entry, nameBytes);
+          offset += 30 + nameBytes.length + data.length;
+        }
+        const directory = Buffer.concat(central);
+        const end = Buffer.alloc(22);
+        end.writeUInt32LE(0x06054b50, 0);
+        end.writeUInt16LE(central.length / 2, 8);
+        end.writeUInt16LE(central.length / 2, 10);
+        end.writeUInt32LE(directory.length, 12);
+        end.writeUInt32LE(offset, 16);
+        return Buffer.concat([...locals, directory, end]);
+      };
+
+      it('reads the hand-written zip these tests change', async () => {
+        await expect(parseExcel(rawZip(parts()))).resolves.toEqual([['Date']]);
+      });
+
+      it('refuses a zip that declares a part larger than it may be, or of another size than it is', async () => {
+        for (const size of [0xfffffff0, 1_000_000_000])
+          expect(
+            await refusal(
+              rawZip(parts(), { 'xl/worksheets/sheet1.xml': size }),
+            ),
+          ).toMatchObject({ limit: 'size' });
+        expect(
+          await refusal(rawZip(parts(), { 'xl/workbook.xml': 500_000_000 })),
+        ).toMatchObject({ limit: 'size' });
+        expect(
+          await refusal(rawZip(parts(), { 'xl/worksheets/sheet1.xml': 10 })),
+        ).toBeInstanceOf(UnsupportedSpreadsheetError);
+        expect(built.reads).toBe(0);
+      });
+
+      it('refuses a binary workbook, even beside an xl/workbook.xml, and a sheet named .bin', async () => {
+        const book = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(
+          book,
+          XLSX.utils.aoa_to_sheet(statementRows),
+          'S',
+        );
+        const xlsb = XLSX.CFB.read(
+          XLSX.write(book, { bookType: 'xlsb', type: 'buffer' }) as Buffer,
+          { type: 'buffer' },
+        );
+        const files: Record<string, Buffer> = {};
+        xlsb.FullPaths.forEach((path: string, index: number) => {
+          const entry = xlsb.FileIndex[index];
+          if (entry.type === 2 && !path.includes('Sh33tJ5'))
+            files[path.replace(/^Root Entry\//, '')] = Buffer.from(
+              entry.content as Uint8Array,
+            );
+        });
+        const withStub = rawZip({ ...files, 'xl/workbook.xml': '<x/>' });
+        const binSheet = parts();
+        binSheet['xl/_rels/workbook.xml.rels'] = String(
+          binSheet['xl/_rels/workbook.xml.rels'],
+        ).replace('worksheets/sheet1.xml', 'worksheets/sheet1.bin');
+
+        for (const file of [withStub, rawZip(binSheet)])
+          expect(await refusal(file)).toBeInstanceOf(
+            UnsupportedSpreadsheetError,
+          );
+        expect(built.reads).toBe(0);
+      });
+
+      it('refuses styles past their allowance, and shared strings or comments past the cell budget', async () => {
+        const styles = parts(
+          undefined,
+          '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>',
+        );
+        styles['xl/styles.xml'] =
+          `<styleSheet xmlns="${MAIN}"><cellXfs>${'<xf/>'.repeat(500_000)}</cellXfs></styleSheet>`;
+        const strings = parts();
+        strings['xl/sharedStrings.xml'] =
+          `<sst xmlns="${MAIN}">${'<si><t>x</t></si>'.repeat(101)}</sst>`;
+        const comments = parts();
+        comments['xl/comments1.xml'] =
+          `<comments xmlns="${MAIN}"><commentList>${'<comment ref="A1" authorId="0"><text><t>x</t></text></comment>'.repeat(101)}</commentList></comments>`;
+
+        expect(await refusal(rawZip(styles))).toMatchObject({ limit: 'size' });
+        for (const file of [strings, comments])
+          expect(await refusal(rawZip(file), small)).toMatchObject({
+            limit: 'rows',
+          });
+        expect(built.reads).toBe(0);
+      });
+
+      it('refuses text that opens with a table tag but SheetJS reads as delimited text or SpreadsheetML', async () => {
+        const texts = [
+          '<table ;>\n1,2,3\n4,5,6\n',
+          `<table><!--${'é'.repeat(600)}--><?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"></Workbook>`,
+        ];
+
+        for (const text of texts)
+          expect(await refusal(Buffer.from(text))).toBeInstanceOf(
+            UnsupportedSpreadsheetError,
+          );
+        expect(built.reads).toBe(0);
+      });
+
+      it('counts cells under any namespace prefix, and refuses a part that is not UTF-8', async () => {
+        const prefixed = sheetXml(
+          `<row>${'<1:c><1:v>1</1:v></1:c>'.repeat(101)}</row>`,
+        );
+        const utf16 = Buffer.concat([
+          Buffer.from([0xff, 0xfe]),
+          Buffer.from(sheetXml('<row><c><v>1</v></c></row>'), 'utf16le'),
+        ]);
+
+        expect(await refusal(rawZip(parts(prefixed)))).toMatchObject({
+          limit: 'columns',
+        });
+        expect(await refusal(rawZip(parts(utf16)))).toBeInstanceOf(
+          UnsupportedSpreadsheetError,
+        );
+        expect(built.reads).toBe(0);
+      });
+
+      it('refuses an HTML table with more merged cells than SheetJS can check cheaply', async () => {
+        const merged = Buffer.from(
+          `<html><table>${`<tr>${'<td rowspan="2">1</td>'.repeat(50)}</tr>`.repeat(5)}</table></html>`,
+        );
+
+        expect(await refusal(merged)).toBeInstanceOf(
+          UnsupportedSpreadsheetError,
+        );
+        expect(built.reads).toBe(0);
+      });
+
+      // Array formulas cost SheetJS time for each pair of formula cells; the
+      // values are all an import needs.
+      it('asks SheetJS for the first sheet and its values only', async () => {
+        const arrayFormulas = sheetXml(
+          `<row>${'<c><f t="array" ref="A1:A1">1</f><v>1</v></c>'.repeat(3)}</row>`,
+        );
+
+        await expect(parseExcel(rawZip(parts(arrayFormulas)))).resolves.toEqual(
+          [[1, 1, 1]],
+        );
+        expect(built.options).toMatchObject({
+          cellFormula: false,
+          cellHTML: false,
+          cellStyles: false,
+          sheets: 0,
+        });
+      });
+
+      // xls records written by hand into a SheetJS-written workbook stream.
+      const xlsWithRecords = (records: Buffer[]) => {
+        const book = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([[7]]), 'S');
+        const container = XLSX.CFB.read(
+          XLSX.write(book, { bookType: 'xls', type: 'buffer' }) as Buffer,
+          { type: 'buffer' },
+        );
+        const entry = XLSX.CFB.find(container, '/Workbook');
+        const stream = Buffer.from(entry.content as Uint8Array);
+        let at = 0;
+        let sheets = 0;
+        while (at + 4 <= stream.length) {
+          const type = stream.readUInt16LE(at);
+          at += 4 + stream.readUInt16LE(at + 2);
+          if (type === 0x0809) sheets++;
+          if (sheets === 2 && (type === 0x0203 || type === 0x027e)) break;
+        }
+        entry.content = Buffer.concat([
+          stream.subarray(0, at),
+          ...records,
+          stream.subarray(at),
+        ]);
+        entry.size = entry.content.length;
+        return XLSX.CFB.write(container, { type: 'buffer' }) as Buffer;
+      };
+      const record = (type: number, data: Buffer) => {
+        const head = Buffer.alloc(4);
+        head.writeUInt16LE(type, 0);
+        head.writeUInt16LE(data.length, 2);
+        return Buffer.concat([head, data]);
+      };
+
+      it('counts BIFF2 cells, and a MULRK whose columns run on into a CONTINUE record', async () => {
+        const integers = Array.from({ length: 101 }, (_, column) => {
+          const data = Buffer.alloc(9);
+          data.writeUInt16LE(1, 0);
+          data.writeUInt16LE(column, 2);
+          data.writeUInt16LE(1, 7);
+          return record(0x0002, data);
+        });
+        const mulrkHead = Buffer.alloc(10);
+        mulrkHead.writeUInt16LE(1, 0);
+        mulrkHead.writeUInt16LE(1, 2);
+        mulrkHead.writeUInt16LE(15, 4);
+        mulrkHead.writeUInt32LE(0x00010002, 6);
+        const rest = Buffer.alloc(150 * 6 + 2);
+        rest.writeUInt16LE(151, rest.length - 2);
+
+        expect(await refusal(xlsWithRecords(integers))).toMatchObject({
+          limit: 'columns',
+        });
+        expect(
+          await refusal(
+            xlsWithRecords([record(0x00bd, mulrkHead), record(0x003c, rest)]),
+          ),
+        ).toMatchObject({ limit: 'columns' });
+        expect(built.reads).toBe(0);
+      });
     });
   });
 });
