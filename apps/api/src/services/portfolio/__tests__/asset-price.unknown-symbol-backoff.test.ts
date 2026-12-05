@@ -324,7 +324,7 @@ describe('a symbol the market-data provider does not know', () => {
         quantity: 3, settlementCurrencyId: usd.currencyKey, skipMaintenance: true, transactionDate: new Date(`${ymd(-30)}T00:00:00Z`), unitPrice: 20,
       }, em);
       // Creating the trade may have priced it; this asset has no price at all.
-      await DI.em.fork().nativeDelete(FinancialAssetPrice, { financialAssetKey: unpriced.financialAssetKey });
+      await DI.em.fork().nativeDelete(FinancialAssetPrice, { financialAssetKey: { financialAssetKey: unpriced.financialAssetKey } });
       if (marked) await markNotFound(unpriced.financialAssetKey, 1);
       return unpriced;
     }
