@@ -15,6 +15,11 @@ import { normalizeCsvHeader } from './portfolio-csv-layout.utils';
 
 export const PORTFOLIO_IMPORT_SPEC_ENGINE_VERSION = 'portfolio-column-mapping-v2';
 export const PORTFOLIO_IMPORT_SPEC_SCHEMA_VERSION = 2;
+/**
+ * How many households must each hold the same confirmed spec (broker, file shape and content)
+ * before it is shared with every household as a GLOBAL spec. One household's import never is.
+ */
+export const GLOBAL_PROMOTION_MIN_TENANTS = 3;
 
 export interface PortfolioSpecColumnReference {
   normalizedHeader: string;
@@ -159,6 +164,13 @@ class PortfolioImportParserSpecService {
     const contentHash = hashPortfolioImportParserSpecPayload(payload);
     if (contentHash !== input.expectedContentHash) return { status: 'ineligible' };
     await lockUntilCommit(em, `portfolio-parser:${candidate.financialBrokerKey.financialBrokerKey}:${candidate.shapeHash}`);
+    // The partial unique index on active tenant specs allows one per household, broker and shape,
+    // so this counts the households that confirmed exactly this spec on their own.
+    const agreeingTenants = await em.count(PortfolioImportParserSpec, { contentHash, deletedAt: undefined, engineVersion: PORTFOLIO_IMPORT_SPEC_ENGINE_VERSION, financialBrokerKey: candidate.financialBrokerKey, schemaVersion: PORTFOLIO_IMPORT_SPEC_SCHEMA_VERSION, scope: PortfolioImportParserSpecScope.TENANT, shapeHash: candidate.shapeHash, status: PortfolioImportParserSpecStatus.ACTIVE });
+    if (agreeingTenants < GLOBAL_PROMOTION_MIN_TENANTS) return { status: 'ineligible' };
+    // The first GLOBAL spec for a broker layout stays; a different one only reports a conflict.
+    // A GLOBAL spec hands other households its column choices and layout alone
+    // (portfolioImportSpecSuggestionValues), so a stale one costs them a column they review.
     const existing = await em.findOne(PortfolioImportParserSpec, { deletedAt: undefined, engineVersion: PORTFOLIO_IMPORT_SPEC_ENGINE_VERSION, financialBrokerKey: candidate.financialBrokerKey, schemaVersion: PORTFOLIO_IMPORT_SPEC_SCHEMA_VERSION, scope: PortfolioImportParserSpecScope.GLOBAL, shapeHash: candidate.shapeHash, status: PortfolioImportParserSpecStatus.ACTIVE });
     if (existing) {
       if (existing.contentHash !== contentHash) {
@@ -230,6 +242,18 @@ export function hashPortfolioImportParserSpecPayload(payload: PortfolioImportPar
 }
 
 export function parsePortfolioImportParserSpecPayload(value: unknown) { return portfolioImportParserSpecPayloadSchema.parse(value); }
+
+/**
+ * The parsing rules a saved spec hands a household's column-mapping suggestion. The household's own
+ * specs (TENANT, USER) carry everything it confirmed. A GLOBAL spec, shared by every household
+ * that picks the broker, carries only its column choices and layout: number separators, date
+ * format, direction rules and fixed values come from the importing household's own defaults and
+ * inference, and from what it picks in the review.
+ */
+export function portfolioImportSpecSuggestionValues(spec: Pick<PortfolioImportParserSpec, 'scope'>, payload: PortfolioImportParserSpecPayload): { derivedValues: PortfolioImportDerivedValues; fixedValues: PortfolioImportFixedValues; layout: PortfolioCsvLayout; transformations: PortfolioColumnMappingTransformations } {
+  if (spec.scope === PortfolioImportParserSpecScope.GLOBAL) return { derivedValues: {}, fixedValues: {}, layout: payload.layout, transformations: {} };
+  return { derivedValues: payload.derivedValues, fixedValues: payload.fixedValues, layout: payload.layout, transformations: payload.transformations };
+}
 
 export function resolveSpecColumnMapping(input: { actualHeaders: string[]; columns: Record<string, PortfolioSpecColumnReference> }) {
   const normalizedToActual = new Map<string, string[]>();

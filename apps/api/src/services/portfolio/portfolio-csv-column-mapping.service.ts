@@ -17,7 +17,7 @@ import { type PortfolioColumnMapping, portfolioColumnMappingFields, type Portfol
 import { buildPortfolioColumnMappingPromptInput, generatePortfolioImportInternalTransactionId, inferEmbeddedCurrency, normalizePortfolioColumnMappingSuggestion, parseMappedNumber } from './portfolio-csv-column-mapping.utils';
 import { applyPortfolioCsvLayout, normalizeCsvHeader, parseRawCsvRowsForLayout } from './portfolio-csv-layout.utils';
 import type { PortfolioImportAssetResolutionResult } from './portfolio-import-asset-resolution.service';
-import portfolioImportParserSpecService, { buildPortfolioImportParserSpecPayload, hashPortfolioImportParserSpecPayload, parsePortfolioImportParserSpecPayload, resolveSpecColumnMapping } from './portfolio-import-parser-spec.service';
+import portfolioImportParserSpecService, { buildPortfolioImportParserSpecPayload, hashPortfolioImportParserSpecPayload, parsePortfolioImportParserSpecPayload, portfolioImportSpecSuggestionValues, resolveSpecColumnMapping } from './portfolio-import-parser-spec.service';
 import { buildPositionsHeuristicSuggestion, isPositionsSession, OPENING_POSITION_NOTE, validateConfirmedPositionsColumnMapping } from './portfolio-import-positions';
 import { canConfirm, recomputeImportSessionStatus } from './portfolio-import-session-state';
 import portfolioImportSessionService from './portfolio-import-session.service';
@@ -247,8 +247,10 @@ class PortfolioCsvColumnMappingService {
         return undefined;
       }
 
-      const suggestion = portfolioColumnMappingSuggestionSchema.parse({ columnMapping: resolvedColumns, confidence: 1, derivedValues: payload.derivedValues, detectedBroker: null, fixedValues: payload.fixedValues, layout: payload.layout, transformations: payload.transformations, warnings: [] });
-      validateConfirmedPortfolioColumnMapping({ columnMapping: suggestion.columnMapping, derivedValues: suggestion.derivedValues, fixedValues: suggestion.fixedValues, transformations: suggestion.transformations });
+      // A shared spec's suggestion carries columns and layout only, so it may leave a field for the
+      // household to pick; the spec itself is still checked whole against this file.
+      const suggestion = portfolioColumnMappingSuggestionSchema.parse({ columnMapping: resolvedColumns, confidence: 1, detectedBroker: null, ...portfolioImportSpecSuggestionValues(input.activeSpec, payload), warnings: [] });
+      validateConfirmedPortfolioColumnMapping({ columnMapping: suggestion.columnMapping, derivedValues: payload.derivedValues, fixedValues: payload.fixedValues, transformations: payload.transformations });
       return { parserSpecKey: input.activeSpec.portfolioImportParserSpecKey, suggestion };
     } catch {
       await portfolioImportParserSpecService.recordSpecFailure(input.activeSpec);

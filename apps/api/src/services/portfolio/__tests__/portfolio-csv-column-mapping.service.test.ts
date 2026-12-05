@@ -20,7 +20,8 @@ vi.mock('@app/database/di', () => ({ DI: { em: { flush: vi.fn().mockResolvedValu
 vi.mock('@service/account/csv-upload-boundary.service', () => ({ getLimitedCsvObjectText: mocked.getLimitedCsvObjectText, parseCsvRows: mocked.parseCsvRows }));
 vi.mock('../portfolio-import-session.service', () => ({ default: { getOwnedSession: mocked.getOwnedSession, isExpired: mocked.isExpired } }));
 vi.mock('../portfolio-import-asset-resolution.service', () => ({ default: { resolveImportSessionAssets: mocked.resolveImportSessionAssets } }));
-vi.mock('../portfolio-import-parser-spec.service', () => ({
+vi.mock('../portfolio-import-parser-spec.service', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   default: { findActiveSpecForShape: mocked.findActiveSpecForShape, recordSpecFailure: mocked.recordSpecFailure, recordSpecSuccess: mocked.recordSpecSuccess },
   parsePortfolioImportParserSpecPayload: (value: unknown) => value,
   recordSpecFailure: mocked.recordSpecFailure,
@@ -131,7 +132,7 @@ describe('portfolio csv column mapping service', () => {
     expect(mocked.persist).toHaveBeenCalledWith(expect.objectContaining({ columnMappingJson: expect.objectContaining({ parserSpecKey: 77, source: 'spec' }) }));
   });
 
-  it('restores complete cross-tenant global payload without llm', async () => {
+  it('suggests only the columns and layout of a global spec, and leaves the rest for the household to pick', async () => {
     mocked.getOwnedSession.mockResolvedValue(buildSession({ financialBrokerKey: { financialBrokerKey: 7 } }));
     mocked.getLimitedCsvObjectText.mockResolvedValue('csv');
     mocked.parseCsvRows.mockReturnValue([{ Asset: 'ACME', Date: '2025-01-01', Price: '10', Qty: '-2' }]);
@@ -140,10 +141,12 @@ describe('portfolio csv column mapping service', () => {
     mocked.resolveSpecColumnMapping.mockReturnValue({ assetName: 'Asset', quantity: 'Qty', transactionDate: 'Date', unitPrice: 'Price' });
 
     const { default: service } = await import('../portfolio-csv-column-mapping.service');
-    await expect(service.suggestColumnMapping({ appuser: { appuserKey: 2 } as Appuser, importSessionId: 11, tenant: { tenantKey: 99 } }, { getObjectText: () => Promise.resolve('csv'), parseCsvRows: mocked.parseCsvRows })).resolves.toMatchObject({ columnMapping: { derivedValues: { transactionType: 'quantitySign' }, fixedValues: { currency: 'EUR' }, layout: { dataStartRowIndex: 1, headerRowIndex: 0 }, transformations: { decimalSeparator: '.' } }, mappingSource: 'saved_spec' });
+    await expect(service.suggestColumnMapping({ appuser: { appuserKey: 2 } as Appuser, importSessionId: 11, tenant: { tenantKey: 99 } }, { getObjectText: () => Promise.resolve('csv'), parseCsvRows: mocked.parseCsvRows })).resolves.toMatchObject({ columnMapping: { columnMapping: { assetName: 'Asset', quantity: 'Qty', transactionDate: 'Date', unitPrice: 'Price' }, derivedValues: {}, fixedValues: {}, layout: { dataStartRowIndex: 1, headerRowIndex: 0 }, transformations: {} }, mappingSource: 'saved_spec' });
     expect(mocked.findActiveSpecForShape).toHaveBeenCalledWith(expect.objectContaining({ broker: { financialBrokerKey: 7 }, tenant: { tenantKey: 99 } }));
     expect(mocked.requestPortfolioColumnMappingSuggestion).not.toHaveBeenCalled();
     expect(mocked.recordSpecSuccess).not.toHaveBeenCalled();
+    // The spec is whole; the missing currency and direction are the household's to choose, not a fault of the spec.
+    expect(mocked.recordSpecFailure).not.toHaveBeenCalled();
   });
 
   it('falls back to llm when spec validation fails and records failure', async () => {
