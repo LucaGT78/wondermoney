@@ -683,6 +683,22 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       expect(otherAfter?.bankUnavailableSince).toBeFalsy();
     });
 
+    it('clears the mark once the bank sends the account again, even when one of its rows cannot be stored', async () => {
+      const { account, connection, household } = await linkedBank();
+      const reread = () => db.em().fork().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
+      stubPerAccount({ [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: accountGone() } });
+      await sync(household, connection, 5);
+      expect((await reread()).bankUnavailableSince).toBeInstanceOf(Date);
+
+      // A row in a currency the household does not know is refused; the bank still answered.
+      const unstorable = { ...booked('odd-1', '2026-11-20', '5.00', 'DBIT'), transaction_amount: { amount: '5.00', currency: 'ZZZ' } };
+      stubPerAccount({ [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: { data: { transactions: [unstorable] }, status: 200 } } });
+      const result = await sync(household, connection, 5);
+
+      expect(result.transaction?.status).toBe('failed');
+      expect((await reread()).bankUnavailableSince).toBeFalsy();
+    });
+
     it('keeps the date the bank first said an account was gone, and clears it once the account syncs again', async () => {
       const { account, connection, household } = await linkedBank();
       const other = await secondAccount(account);

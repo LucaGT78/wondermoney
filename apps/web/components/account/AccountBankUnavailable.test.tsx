@@ -40,7 +40,7 @@ test("speaks the reader's language", () => {
 
   const text = screen.getByTestId("account-bank-unavailable").textContent ?? "";
   assert.match(text, /dez/i);
-  assert.doesNotMatch(text, /no longer available/);
+  assert.doesNotMatch(text, /has not been available/);
 });
 
 test("says nothing while the bank gives access, or without a date to give", () => {

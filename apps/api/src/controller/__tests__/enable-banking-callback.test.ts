@@ -30,10 +30,16 @@ vi.mock('@service/enable-banking/enable-banking-credential.service', () => ({
 vi.mock('@service/enable-banking/enable-banking-initial-accounts.service', () => ({ createInitialEnableBankingAccounts }));
 vi.mock('@service/account/account-initial-sync-enqueue.service', () => ({ AccountInitialSyncQueueError, default: { enqueue } }));
 vi.mock('@utils/logger', () => ({ default: logger }));
+const sentry = vi.hoisted(() => ({ captureException: vi.fn() }));
+vi.mock('@sentry/node', async (importOriginal) => ({ ...await importOriginal<typeof import('@sentry/node')>(), captureException: sentry.captureException }));
+
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { HouseholdRole } from '@entity/AppuserTenant';
 import { EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
+import { markEnableBankingCallFailure } from '@service/enable-banking/enable-banking-error';
 import { ENABLE_BANKING_CALLBACK_REDIRECT_URL } from '@utils/constants';
+import { UnauthorizedError } from '@utils/errors';
 
 import { mockReq, mockRes } from '../../__tests__/__helpers__/mock-request';
 import { enableBankingCallback } from '../enable-banking-callback';
@@ -225,6 +231,59 @@ describe('enableBankingCallback', () => {
     expect(changeToError).toHaveBeenCalledWith(connection);
     expect(changeToLinked).not.toHaveBeenCalled();
     expect(redirect).toHaveBeenCalledWith(ENABLE_BANKING_CALLBACK_REDIRECT_URL({ status: 'error' }));
+  });
+
+  describe('what reaches Sentry when the link fails', () => {
+    const connection = { bankConnectionKey: { bankConnectionKey: 42 }, enableBankingConnectionKey: 42, enableBankingCredentialKey: credentialEntity, maxConsentValiditySeconds: 7_776_000, tenantKey: { tenantKey: 1 } };
+    beforeEach(() => {
+      sentry.captureException.mockReset();
+      findByState.mockResolvedValue(connection);
+    });
+
+    it('reports nothing when Enable Banking refused the exchange: that is the provider, not us', async () => {
+      exchangeSession.mockRejectedValueOnce(markEnableBankingCallFailure(new UnauthorizedError('Enable Banking credential is invalid or expired')));
+      const { redirect, res } = createRes();
+
+      await enableBankingCallback(createReq({ code: 'code-123', state: 'state-1' }), res);
+
+      expect(redirect).toHaveBeenCalledWith(ENABLE_BANKING_CALLBACK_REDIRECT_URL({ status: 'error' }));
+      expect(sentry.captureException).not.toHaveBeenCalled();
+    });
+
+    it('reports nothing for a link refused on purpose, such as one no longer pending', async () => {
+      findByState.mockResolvedValue({ ...connection, status: EnableBankingConnectionStatus.ERROR });
+      const { res } = createRes();
+
+      await enableBankingCallback(createReq({ code: 'code-123', state: 'state-1' }), res);
+
+      expect(sentry.captureException).not.toHaveBeenCalled();
+    });
+
+    it('reports a bug of ours as it was thrown, and still sends the browser to the error page', async () => {
+      const bug = new TypeError("Cannot read properties of undefined (reading 'valid_until')");
+      exchangeSession.mockRejectedValueOnce(bug);
+      const { redirect, res } = createRes();
+
+      await enableBankingCallback(createReq({ code: 'code-123', state: 'state-1' }), res);
+
+      expect(redirect).toHaveBeenCalledWith(ENABLE_BANKING_CALLBACK_REDIRECT_URL({ status: 'error' }));
+      expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(bug, expect.objectContaining({ tags: { stage: 'enable-banking-callback' } }));
+    });
+
+    it('reports a database error by its name, SQLSTATE and constraint, never the row it quoted', async () => {
+      exchangeSession.mockResolvedValueOnce({ access: { validUntil: '2027-03-01T00:00:00Z' }, accounts: [], sessionId: 'session-1' });
+      changeToLinked.mockRejectedValueOnce(new UniqueConstraintViolationException(Object.assign(
+        new Error('update "enable_banking_connection" set "session_id" = \'session-1\', "aspsp_name" = \'Holiday Bank\' - duplicate key value violates unique constraint "ebc_session_unique"'),
+        { code: '23505', constraint: 'ebc_session_unique', detail: 'Key (session_id)=(session-1) already exists.', severity: 'ERROR' },
+      )));
+      const { res } = createRes();
+
+      await enableBankingCallback(createReq({ code: 'code-123', state: 'state-1' }), res);
+
+      const [sent] = sentry.captureException.mock.calls[0] as [Error];
+      for (const part of ['UniqueConstraintViolationException', '23505', 'ebc_session_unique']) expect(sent.message).toContain(part);
+      expect(JSON.stringify({ cause: sent.cause, fields: Object.entries(sent), message: sent.message, stack: sent.stack })).not.toMatch(/Holiday Bank|session-1/);
+    });
   });
 
   it('marks the connection as error and redirects to error when neither code nor error is present', async () => {

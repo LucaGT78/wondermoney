@@ -656,7 +656,7 @@
     "lastUpdated": "Last updated {{date}}",
     "updateUnavailable": "Update time unavailable",
     "stale": "Could not refresh. Showing previously loaded account details",
-    "bankUnavailable": "This account is no longer available at your bank since {{date}}, for example because it was closed.",
+    "bankUnavailable": "This account has not been available at your bank since {{date}}, for example because it was closed.",
     "viewTransactions": "View account transactions",
     "edit": "Edit account",
     "sharing": "Sharing",

@@ -1,3 +1,4 @@
+import { ConnectionException } from '@mikro-orm/core';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -101,5 +102,22 @@ describe('an Enable Banking failure, as the provider reports it', () => {
     const misuse = new TypeError('Failed to parse URL from not a url');
 
     expect(mapEnableBankingError(misuse)).toBe(misuse);
+  });
+
+  it.each(['ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT'])('reports a raw socket timeout (%s) as the bank being slow, not Enable Banking being down', (code) => {
+    const timedOut = new TypeError('fetch failed', { cause: Object.assign(new Error('timed out'), { code }) });
+
+    const mapped = mapEnableBankingError(timedOut);
+
+    expect(mapped).toBeInstanceOf(ProviderTimeoutError);
+    expect(mapped).toMatchObject({ incidentCode: 'timeout' });
+  });
+
+  it("passes on our own database's refused connection, which carries the driver's ECONNREFUSED, as our own error", () => {
+    const ours = new ConnectionException(Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:5432'), { code: 'ECONNREFUSED' }));
+    expect(ours).toMatchObject({ code: 'ECONNREFUSED' });
+
+    expect(mapEnableBankingError(ours)).toBe(ours);
+    expect(mapEnableBankingError(new TypeError('fetch failed', { cause: ours }))).not.toBeInstanceOf(BankProviderError);
   });
 });

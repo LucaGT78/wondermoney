@@ -235,7 +235,7 @@ test("an account its bank no longer gives access to says so on its page, with si
 
   assert.match(
     screen.getByTestId("account-bank-unavailable").textContent ?? "",
-    /no longer available at your bank since Dec 1, 2026/,
+    /has not been available at your bank since Dec 1, 2026/,
   );
 });
 

@@ -24,7 +24,7 @@ import type {
   BankTransactionIdentity,
 } from '@service/bank-providers/types';
 import { type AccountFailureReporter, captureAccountFailure } from '@service/bank-sync-run/bank-sync-run';
-import { reportableSyncError, safeErrorReason } from '@service/bank-sync-run/database-error';
+import { reportableSyncError } from '@service/bank-sync-run/database-error';
 import { isAccountUnavailable, isProviderRejection, isProviderTimeout, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { isCardAccount, syncedTransactionDate, syncedTransactionDates } from '@service/bank-sync/synced-transaction-date';
@@ -46,6 +46,7 @@ import deterministicCategorizationService from '@service/transaction/transaction
 import { enrichTransactionMetadata, isTransactionMetadataEnrichmentEnabled } from '@service/transaction/transaction-metadata-enrichment.service';
 import { reconcileSplitsWithAmount } from '@service/transaction/transaction-split.service';
 import { reconcileTransfers } from '@service/transaction/transfer-matching.service';
+import { safeErrorReason } from '@utils/database-error';
 import { sanitizeProviderResponse } from '@utils/error-sanitizer';
 import { InternalServerError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -169,6 +170,8 @@ class AccountInitialSyncTransactionService {
     // Accounts the bank no longer gives access to (closed there, or left out of the consent): gone,
     // not failing, so they are never reported to Sentry.
     const unavailableAccountIds: string[] = [];
+    // Accounts whose transactions the bank sent: available at the bank, whether or not every row stored.
+    const answeredAccountIds = new Set<string>();
     for (const [index, account] of accounts.entries()) {
       if (deps.deadlineAt !== undefined && Date.now() >= deps.deadlineAt) {
         const rest = accounts.slice(index).map((later) => later.accountId ?? String(later.accountKey));
@@ -183,6 +186,7 @@ class AccountInitialSyncTransactionService {
       try {
         const response = await client.getTransactions(connection, account.accountId ?? '', { country: '', dateFrom: dateOffset(new Date(), historyWindowFor(account, input.fetchWindowDays ?? 365)), dateTo: isoDate(new Date()) });
         const transactions = response;
+        answeredAccountIds.add(account.accountId ?? String(account.accountKey));
         if (transactions.fetchedFrom) {
           // The bank refused the asked period and served a shorter one; recorded on the run's result,
           // and on the account, so the next sync that asks for more asks for this instead.
@@ -327,19 +331,18 @@ class AccountInitialSyncTransactionService {
     // Mark successfully-synced accounts fresh so the accounts DTO can derive staleness.
     // An account is in `processedAccountIds` when its fetch succeeded and none of its rows failed to
     // persist, whether the fetch created rows, updated stored ones or held none. A failed fetch
-    // never gets here. An account that synced is available at its bank again. Accounts the bank no
-    // longer gives access to are stored with the date it first said so. Best-effort — a marker write
-    // must never fail the sync it describes.
+    // never gets here. An account whose transactions the bank sent is available there again, even when
+    // one of its rows could not be stored. Accounts the bank no longer gives access to are stored
+    // with the date it first said so. Best-effort — a marker write must never fail the sync it describes.
     const refreshedAccounts = accounts.filter((account) => processedAccountIds.has(account.accountId ?? String(account.accountKey)));
+    const answeredAccounts = accounts.filter((account) => answeredAccountIds.has(account.accountId ?? String(account.accountKey)));
     const goneAccounts = accounts.filter((account) => unavailableAccountIds.includes(account.accountId ?? String(account.accountKey)));
-    if (refreshedAccounts.length > 0 || goneAccounts.length > 0) {
+    if (answeredAccounts.length > 0 || goneAccounts.length > 0) {
       const refreshedAt = new Date();
-      for (const account of refreshedAccounts) {
-        account.transactionsRefreshedAt = refreshedAt;
-        account.bankUnavailableSince = undefined;
-      }
+      for (const account of refreshedAccounts) account.transactionsRefreshedAt = refreshedAt;
+      for (const account of answeredAccounts) account.bankUnavailableSince = undefined;
       try {
-        await em.persist([...refreshedAccounts, ...goneAccounts]).flush();
+        await em.persist([...answeredAccounts, ...goneAccounts]).flush();
       } catch (error) {
         log.warn({ error: sanitizeError(error) }, 'Failed to store account sync markers');
       }

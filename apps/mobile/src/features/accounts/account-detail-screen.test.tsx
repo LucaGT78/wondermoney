@@ -111,7 +111,7 @@ describe('AccountDetailScreen', () => {
 
   it('says on the account that its bank no longer gives access to it, and since when', async () => {
     const { view } = await renderScreen({ status: 'loaded', data: { ...openBanking, bankUnavailableSince: '2026-12-01T06:00:00.000Z' } })
-    expect(view.getByTestId('account-bank-unavailable')).toHaveTextContent(/no longer available at your bank since Dec 1, 2026/)
+    expect(view.getByTestId('account-bank-unavailable')).toHaveTextContent(/has not been available at your bank since Dec 1, 2026/)
   })
 
   it('says nothing of the kind while the bank gives access to the account', async () => {

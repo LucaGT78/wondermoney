@@ -6,7 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 /**
- * "This account is no longer available at your bank since 1 Dec 2026", on a bank-linked account the
+ * "This account has not been available at your bank since 1 Dec 2026", on a bank-linked account the
  * bank no longer gives access to (`bankUnavailableSince`): closed there, or left out of the consent.
  * The connection's own error only says one of its accounts is gone; this names the account. Renders
  * nothing while the bank still gives access, or when there is no valid date.

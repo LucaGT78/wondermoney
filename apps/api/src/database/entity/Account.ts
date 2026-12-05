@@ -134,8 +134,9 @@ export class Account extends Base {
   /**
    * Since when the bank no longer gives access to this account (`AccountUnavailableError`: closed
    * there, or left out of the consent). The transaction phase sets it the first time the bank says
-   * so, keeps it while the bank still does, and clears it when the account syncs again. Clients
-   * show it on this account; the connection's last error still says one of its accounts is gone.
+   * so, keeps it while the bank still does, and clears it when the bank sends its transactions again.
+   * Clients show it on this account; the connection's last error still says one of its accounts is
+   * gone.
    */
   @Property({ columnType: 'timestamptz', nullable: true })
   bankUnavailableSince?: Date;

@@ -223,7 +223,7 @@
               "string",
               "null"
             ],
-            "description": "Since when the bank no longer gives access to this bank-linked account (closed there, or left out of the consent); null while it does. Cleared when the account syncs again. Older servers leave it out."
+            "description": "Since when the bank no longer gives access to this bank-linked account (closed there, or left out of the consent); null while it does. Cleared when the bank sends the account’s transactions again."
           },
           "closed": {
             "type": "boolean",
@@ -305,6 +305,7 @@
           "availableBalance",
           "balance",
           "balanceDerivedAt",
+          "bankUnavailableSince",
           "closed",
           "creditCard",
           "currencyKey",
