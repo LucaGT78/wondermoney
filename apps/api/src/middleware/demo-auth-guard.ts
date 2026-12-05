@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
+import { isCanonicalAuthPath, respondNonCanonicalAuthPath } from '@middleware/auth-path';
 import { DEMO_READ_ONLY_CODE, DEMO_READ_ONLY_MESSAGE } from '@middleware/demo';
 import { getAuthSession } from '@service/auth/better-auth';
 import { isDemoAccountEmail } from '@service/auth/demo-session';
@@ -17,7 +18,10 @@ import logger from '@utils/logger';
  * needs; every other write, and the session list, answers 403 `demo_read_only`.
  *
  * Mounted at `/api/auth`, before better-auth's handler. Requests that cannot be account changes
- * (the allowlist) pass without a session lookup, so sign-in traffic costs nothing extra.
+ * (the allowlist) pass without a session lookup, so sign-in traffic costs nothing extra. The lists
+ * name better-auth's routes, so they hold only for a path better-auth routes unchanged:
+ * `rejectNonCanonicalAuthPath` refuses any other ahead of this guard, and the guard checks again
+ * so it never classifies one wherever it is mounted.
  */
 
 /** Writes a demo session may make: signing in (to another account too), signing up and out. */
@@ -30,6 +34,10 @@ const DEMO_BLOCKED_READS = new Set(['/list-sessions', '/passkey/generate-registe
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export async function blockDemoAuthAccountChanges(req: Request, res: Response, next: NextFunction): Promise<void> {
+  if (!isCanonicalAuthPath(req)) {
+    respondNonCanonicalAuthPath(res);
+    return;
+  }
   if (!isDemoGuardedAuthRequest(req.method, req.path)) {
     next();
     return;

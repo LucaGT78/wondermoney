@@ -20,6 +20,7 @@ import { enableBankingCallback } from '@controller/enable-banking-callback';
 import { validateInviteController } from '@controller/household';
 import { getMcpAuthorizationServerMetadataAtIssuer } from '@controller/mcp';
 import { adminAuth, optionalAuth } from '@middleware/auth';
+import { rejectNonCanonicalAuthPath } from '@middleware/auth-path';
 import { requireCalendarFeedToken } from '@middleware/calendar-feed';
 import { configureClientIp } from '@middleware/client-ip';
 import { csrfOriginProtection } from '@middleware/csrf-origin';
@@ -161,6 +162,11 @@ export default class Application {
       // they can key on the verified better-auth user instead of the source address.
       this.host.use(globalBackstopRateLimit());
       this.host.use(compression());
+
+      // Every check below decides on the path as sent, and better-auth routes on the path a URL
+      // parser makes of it (dot segments resolved, `\` read as `/`), so a request whose two paths
+      // differ is refused before any of them; see the middleware.
+      this.host.use('/api/auth', rejectNonCanonicalAuthPath);
 
       // Rate-limit the sensitive better-auth subpaths ahead of the handler mount
       // below: sign-in (incl. /email), password reset (forget/reset-password) and
