@@ -4012,6 +4012,8 @@
       "readyUntil": "Disponible para descargar hasta el {{date}}.",
       "failed": "No se pudo completar la exportación. Inténtalo de nuevo.",
       "webOnly": "Este servidor crea las exportaciones mientras se descargan. Exporta tus datos desde la aplicación web, en Configuración > Privacidad.",
+      "openFailedTitle": "No se pudo abrir la descarga",
+      "openFailedMessage": "Abre esta dirección en tu navegador para descargar tu exportación mientras el enlace siga activo: {{address}}",
       "errors": {
         "limit": "Puedes exportar tus datos hasta 3 veces al día. Inténtalo de nuevo más tarde.",
         "unknown": "No se pudo iniciar la exportación. Comprueba tu conexión e inténtalo de nuevo.",

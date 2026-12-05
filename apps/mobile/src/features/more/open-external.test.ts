@@ -6,7 +6,7 @@ import { Alert } from 'react-native'
 import { initMobileI18n } from '@/lib/i18n'
 
 import { externalDestinations, selfHostingDocs } from './link-policy'
-import { openApprovedExternal, openApprovedExternalOrAlert } from './open-external'
+import { openApprovedExternal, openApprovedExternalOrAlert, openExportDownloadOrAlert } from './open-external'
 
 jest.mock('expo-linking', () => ({ openURL: jest.fn() }))
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }))
@@ -98,5 +98,74 @@ describe('openApprovedExternalOrAlert', () => {
     expect(openURL).not.toHaveBeenCalled()
     expect(openBrowserAsync).not.toHaveBeenCalled()
     expect(alert).not.toHaveBeenCalled()
+  })
+})
+
+describe('openExportDownloadOrAlert', () => {
+  let t: TFunction
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined)
+  const api = 'https://api.example.test'
+  // What the API's S3 client signs: a Signature Version 4 query on the storage's public host.
+  const signed = 'X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=KEY%2F20261205%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261205T120000Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=abc123'
+  const storageLink = `https://files.example.test/exports/wondermoney-export.zip?${signed}`
+
+  beforeAll(async () => {
+    t = (await initMobileI18n('en')).t
+  })
+
+  beforeEach(() => {
+    openURL.mockReset().mockResolvedValue(true)
+    openBrowserAsync.mockReset().mockResolvedValue(dismissed)
+    alert.mockClear()
+  })
+
+  it.each([
+    ['a signed link on the storage host', storageLink],
+    ['a link on the API\'s own host', `${api}/exports/wondermoney-export.zip`],
+  ])('opens %s outside the app', async (_name, url) => {
+    await openExportDownloadOrAlert(url, api, t)
+    expect(openURL).toHaveBeenCalledWith(url)
+    expect(openBrowserAsync).not.toHaveBeenCalled()
+    expect(alert).not.toHaveBeenCalled()
+  })
+
+  it('opens the link in the in-app browser, without a message, when the system refuses it', async () => {
+    openURL.mockRejectedValue(iosRefusal(storageLink))
+    await expect(openExportDownloadOrAlert(storageLink, api, t)).resolves.toBeUndefined()
+    expect(openBrowserAsync).toHaveBeenCalledWith(storageLink)
+    expect(alert).not.toHaveBeenCalled()
+  })
+
+  it('never rejects, and tells the person the address, when neither way opens it', async () => {
+    openURL.mockRejectedValue(iosRefusal(storageLink))
+    openBrowserAsync.mockRejectedValue(new Error('No browser'))
+    await expect(openExportDownloadOrAlert(storageLink, api, t)).resolves.toBeUndefined()
+    expect(alert).toHaveBeenCalledTimes(1)
+    expect(alert).toHaveBeenCalledWith(t('security.dataExport.openFailedTitle'), expect.stringContaining(storageLink))
+  })
+
+  it.each([
+    ['a plain address on another host', 'https://evil.example/export.zip'],
+    ['a signed link over http', `http://files.example.test/export.zip?${signed}`],
+    ['a link carrying credentials', `https://user:secret@files.example.test/export.zip?${signed}`],
+    ['a link with an empty signature', storageLink.replace('X-Amz-Signature=abc123', 'X-Amz-Signature=')],
+    ['another scheme', 'wondermoney://export'],
+    ['the API host over http', 'http://api.example.test/exports/wondermoney-export.zip'],
+    ['an address that does not parse', 'not a url'],
+  ])('opens nothing for %s, and tells the person the address instead', async (_name, url) => {
+    await expect(openExportDownloadOrAlert(url, api, t)).resolves.toBeUndefined()
+    expect(openURL).not.toHaveBeenCalled()
+    expect(openBrowserAsync).not.toHaveBeenCalled()
+    expect(alert).toHaveBeenCalledWith(t('security.dataExport.openFailedTitle'), expect.stringContaining(url))
+  })
+
+  it('does not take another host for the API\'s own when the app knows no server', async () => {
+    await openExportDownloadOrAlert('https://api.example.test/exports/wondermoney-export.zip', null, t)
+    expect(openURL).not.toHaveBeenCalled()
+  })
+
+  it('leaves the approved-page list as it was: a signed storage link is still not an approved page', async () => {
+    await expect(openApprovedExternal(storageLink)).rejects.toThrow('Unapproved destination')
+    expect(openURL).not.toHaveBeenCalled()
   })
 })
