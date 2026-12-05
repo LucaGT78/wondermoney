@@ -19,28 +19,37 @@ import * as XLSX from 'xlsx';
  *   comments, rels) to `MAX_OTHER_PART_BYTES`, a `.bin` part to `MAX_BIN_PART_BYTES`, and the zip
  *   to `MAX_ZIP_ENTRIES` entries and twice the worksheet allowance in all. XML parts must be UTF-8
  *   (no UTF-16 byte-order mark, no NUL byte), and every part SheetJS parses as XML must be named
- *   `.xml`. In the XML, no row may sit below `maxRows` or hold more than `maxColumns` cells, and the
- *   cells, shared strings and comments together may number no more than one sheet at the limits.
+ *   `.xml`. In the XML, no row may sit below `maxRows` or hold more than `maxColumns` cells, the
+ *   cells may number no more than one sheet at the limits, nor the shared strings and comments.
  * - XLS: the same counts, from the BIFF2-8 cell records and the shared string table.
  * - HTML: the same counts over table rows and cells, and at most `MAX_HTML_MERGES` merged cells.
  */
 
 export interface SpreadsheetLimits {
   maxColumns: number;
+  /** Characters kept of each text cell; the rest is cut before the rows leave `parseExcel`. */
+  maxFieldLength?: number;
   maxRows: number;
 }
 
 export type SpreadsheetFormat = 'html' | 'xls' | 'xlsx';
 
 /** The unpacked bytes a worksheet may take for each cell the limits allow. */
-export const MAX_BYTES_PER_CELL = 32;
+export const MAX_BYTES_PER_CELL = 48;
 /** Added to a worksheet's allowance. */
 export const PART_OVERHEAD_BYTES = 1024 * 1024;
 /**
- * The unpacked bytes of any part other than a worksheet: styles, theme, shared strings, comments,
- * rels. A 10,000-row statement's shared strings take about 1-2 MB.
+ * The unpacked bytes of the styles part. Generators that write one style per cell reach Excel's
+ * 64,000 styles, about 20 MB.
+ */
+export const MAX_STYLES_PART_BYTES = 24 * 1024 * 1024;
+/**
+ * The unpacked bytes of any other part (theme, comments, rels, properties). Shared strings get a
+ * worksheet's allowance: an all-text statement's unique strings run to several MB.
  */
 export const MAX_OTHER_PART_BYTES = 2 * 1024 * 1024;
+/** Characters in one shared or inline string: Excel's own cell limit. */
+export const MAX_STRING_LENGTH = 32_767;
 /** A `.bin` part (printer settings, a macro project); a sheet or workbook as `.bin` is refused. */
 export const MAX_BIN_PART_BYTES = 256 * 1024;
 /** Entries in an OOXML zip; a statement export has a dozen or two. */
@@ -51,13 +60,15 @@ export const MAX_HTML_MERGES = 200;
 /** The first sheet is taller, wider or larger than the limits allow; nothing of it was read into rows. */
 export class SpreadsheetLimitError extends Error {
   constructor(
-    readonly limit: 'columns' | 'rows' | 'size',
+    readonly limit: 'columns' | 'rows' | 'size' | 'text',
     readonly max: number,
   ) {
     super(
       limit === 'size'
         ? `Spreadsheet unpacks past the max size of ${max} bytes`
-        : `Spreadsheet exceeds max ${limit === 'rows' ? 'row' : 'column'} count of ${max}`,
+        : limit === 'text'
+          ? `Spreadsheet holds text past the max length of ${max} characters`
+          : `Spreadsheet exceeds max ${limit === 'rows' ? 'row' : 'column'} count of ${max}`,
     );
     this.name = 'SpreadsheetLimitError';
   }
@@ -151,11 +162,12 @@ export function assertSpreadsheetWithinLimits(
 }
 
 /**
- * Refuses a row past the limits, a row wider than them, or more cells, shared strings and comments
- * than one full sheet.
+ * Refuses a row past the limits, a row wider than them, more cells than one full sheet, or more
+ * shared strings and comments than that again.
  */
 class CellCounter {
-  private items = 0;
+  private cellCount = 0;
+  private otherCount = 0;
 
   constructor(private readonly limits: SpreadsheetLimits) {}
 
@@ -169,13 +181,15 @@ class CellCounter {
   cells(inRow: number, count = 1) {
     if (inRow > this.limits.maxColumns)
       throw new SpreadsheetLimitError('columns', this.limits.maxColumns);
-    this.add(count);
+    this.cellCount += count;
+    if (this.cellCount > this.limits.maxRows * this.limits.maxColumns)
+      throw new SpreadsheetLimitError('rows', this.limits.maxRows);
   }
 
-  /** `count` more cells, strings or comments toward the workbook's total. */
+  /** `count` more shared strings or comments. */
   add(count = 1) {
-    this.items += count;
-    if (this.items > this.limits.maxRows * this.limits.maxColumns)
+    this.otherCount += count;
+    if (this.otherCount > this.limits.maxRows * this.limits.maxColumns)
       throw new SpreadsheetLimitError('rows', this.limits.maxRows);
   }
 }
@@ -243,23 +257,22 @@ function checkOoxml(bytes: Uint8Array, limits: SpreadsheetLimits) {
   const sheetMax =
     limits.maxRows * limits.maxColumns * MAX_BYTES_PER_CELL +
     PART_OVERHEAD_BYTES;
-  const budget = { left: 2 * sheetMax };
+  // A worksheet and the shared strings at their allowance, the styles at theirs.
+  const budget = { left: 2 * sheetMax + MAX_STYLES_PART_BYTES };
   const counter = new CellCounter(limits);
-  const worksheets = new Set<string>();
+  const caps = new Map<string, number>();
 
   const isIndex = (entry: ZipEntry) =>
     entry.name === '[content_types].xml' || entry.name.endsWith('.rels');
   for (const entry of entries.filter(isIndex)) {
     const xml = inflatePart(bytes, entry, MAX_OTHER_PART_BYTES, budget);
     if (entry.name === '[content_types].xml') checkContentTypes(xml);
-    else readRelationships(entry.name, xml, worksheets);
+    else readRelationships(entry.name, xml, caps, sheetMax);
   }
   for (const entry of entries.filter((entry) => !isIndex(entry))) {
-    const max = worksheets.has(entry.name)
-      ? sheetMax
-      : entry.name.endsWith('.bin')
-        ? MAX_BIN_PART_BYTES
-        : MAX_OTHER_PART_BYTES;
+    const max =
+      caps.get(entry.name) ??
+      (entry.name.endsWith('.bin') ? MAX_BIN_PART_BYTES : MAX_OTHER_PART_BYTES);
     const content = inflatePart(bytes, entry, max, budget);
     if (XML_PART.test(entry.name)) countXmlCells(content, counter);
   }
@@ -407,7 +420,7 @@ function attribute(tag: string, name: string) {
  */
 function checkContentTypes(content: Uint8Array) {
   for (const [tag] of latin1(content).matchAll(
-    /<(?:[\w.-]+:)?Override\b[^>]*>/gi,
+    /<(?:[\w.-]+:)?Override\b[^<>]*>/gi,
   )) {
     const type = (attribute(tag, 'ContentType') ?? '').toLowerCase();
     const part = (attribute(tag, 'PartName') ?? '').toLowerCase();
@@ -421,18 +434,20 @@ function checkContentTypes(content: Uint8Array) {
 }
 
 /**
- * Collects the worksheets a rels part names, and refuses a parsed part (a sheet, the workbook,
- * styles, strings, comments) whose name is not `.xml`: SheetJS reads a `.bin` one as binary
- * records and any other as XML.
+ * The allowance of each part a rels part names (a worksheet's for worksheets and shared strings,
+ * `MAX_STYLES_PART_BYTES` for styles), and refuses a parsed part (a sheet, the workbook, styles,
+ * strings, comments) whose name is not `.xml`: SheetJS reads a `.bin` one as binary records and
+ * any other as XML.
  */
 function readRelationships(
   relsName: string,
   content: Uint8Array,
-  worksheets: Set<string>,
+  caps: Map<string, number>,
+  sheetMax: number,
 ) {
   const base = relsName.replace(/(?:^|\/)_rels\/[^/]*$/, '');
   for (const [tag] of latin1(content).matchAll(
-    /<(?:[\w.-]+:)?Relationship\b[^>]*>/gi,
+    /<(?:[\w.-]+:)?Relationship\b[^<>]*>/gi,
   )) {
     if ((attribute(tag, 'TargetMode') ?? '').toLowerCase() === 'external')
       continue;
@@ -440,7 +455,9 @@ function readRelationships(
     const target = resolvePartName(base, attribute(tag, 'Target') ?? '');
     if (OPAQUE_RELATIONSHIPS.has(type)) continue;
     if (!XML_PART.test(target)) throw new UnsupportedSpreadsheetError();
-    if (WORKSHEET_RELATIONSHIPS.has(type)) worksheets.add(target);
+    if (WORKSHEET_RELATIONSHIPS.has(type) || type === 'sharedstrings')
+      caps.set(target, sheetMax);
+    else if (type === 'styles') caps.set(target, MAX_STYLES_PART_BYTES);
   }
 }
 
@@ -455,29 +472,60 @@ function resolvePartName(base: string, target: string) {
 
 /**
  * Rows (`<row>`, numbered by `r` or one past the last, as SheetJS numbers them), cells (`<c>`),
- * shared strings (`<si>`) and comments (`<comment>`) in a part, with any namespace prefix.
+ * shared strings (`<si>`) and comments (`<comment>`) in a part, with any namespace prefix, and the
+ * length of each string: the text runs (`<t>`) of one shared string, inline string or comment may
+ * not pass `MAX_STRING_LENGTH` characters. A tag need not be closed to count, so a scan never
+ * looks past the next `<`.
  */
 function countXmlCells(content: Uint8Array, counter: CellCounter) {
   const xml = latin1(content);
-  const tags = /<(?:[\w.-]+:)?(row|c|si|comment)(?=[\s>/])([^>]*)>/g;
+  const tags = /<(?:[\w.-]+:)?(row|c|si|is|comment|t)(?=[\s>/])([^<>]*)/g;
   let row = 0;
   let inRow = 0;
+  let stringLength = 0;
   for (let match = tags.exec(xml); match; match = tags.exec(xml)) {
+    const end = tags.lastIndex;
     switch (match[1]) {
+      case 't': {
+        if (xml[end] !== '>' || match[2]!.endsWith('/')) break;
+        const close = xml.indexOf('<', end + 1);
+        stringLength += utf8Length(
+          xml,
+          end + 1,
+          close < 0 ? xml.length : close,
+        );
+        if (stringLength > MAX_STRING_LENGTH)
+          throw new SpreadsheetLimitError('text', MAX_STRING_LENGTH);
+        break;
+      }
       case 'c':
+        stringLength = 0;
         counter.cells(++inRow);
         break;
       case 'row': {
         const number = /\sr\s*=\s*["'](\d+)["']/.exec(match[2]!);
         row = number ? Number(number[1]) : row + 1;
         inRow = 0;
+        stringLength = 0;
         counter.row(row);
         break;
       }
+      case 'is':
+        stringLength = 0;
+        break;
       default:
+        stringLength = 0;
         counter.add();
     }
   }
+}
+
+/** Characters in a run of UTF-8 bytes read as Latin-1: every byte that does not continue one. */
+function utf8Length(text: string, start: number, end: number) {
+  let length = 0;
+  for (let at = start; at < end; at++)
+    if ((text.charCodeAt(at) & 0xc0) !== 0x80) length++;
+  return length;
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -532,12 +580,9 @@ function checkXls(bytes: Uint8Array, limits: SpreadsheetLimits) {
       continue;
     }
     if (type === BIFF_SST && at - data >= 8) {
-      counter.add(
-        (content[data + 4]! |
-          (content[data + 5]! << 8) |
-          (content[data + 6]! << 16)) +
-          content[data + 7]! * 2 ** 24,
-      );
+      const unique = u32(content, data + 4);
+      counter.add(unique);
+      checkSstStrings(content, data + 8, at, unique);
       continue;
     }
     let count = 0;
@@ -558,6 +603,82 @@ function checkXls(bytes: Uint8Array, limits: SpreadsheetLimits) {
   }
 }
 
+const u32 = (content: Uint8Array, at: number) =>
+  (content[at]! | (content[at + 1]! << 8) | (content[at + 2]! << 16)) +
+  content[at + 3]! * 2 ** 24;
+
+/**
+ * The shared string table's `unique` strings, read on through the CONTINUE records that hold the
+ * rest of the table: none may pass `MAX_STRING_LENGTH` characters. A string's characters may break
+ * across records, each continuation starting with its own one-byte width flag.
+ */
+function checkSstStrings(
+  content: Uint8Array,
+  start: number,
+  end: number,
+  unique: number,
+) {
+  const u16 = (at: number) => content[at]! | (content[at + 1]! << 8);
+  const segments: [number, number][] = [[start, end]];
+  for (
+    let next = end;
+    next + 4 <= content.length && u16(next) === BIFF_CONTINUE;
+  ) {
+    const from = next + 4;
+    next = from + u16(next + 2);
+    segments.push([from, Math.min(next, content.length)]);
+  }
+  let segment = 0;
+  let at = start;
+  const nextSegment = () => {
+    segment++;
+    if (segment >= segments.length) return false;
+    at = segments[segment]![0];
+    return true;
+  };
+  for (let index = 0; index < unique; index++) {
+    if (at >= segments[segment]![1] && !nextSegment()) return;
+    if (at + 3 > segments[segment]![1]) return;
+    const characters = u16(at);
+    const flags = content[at + 2]!;
+    at += 3;
+    if (characters > MAX_STRING_LENGTH)
+      throw new SpreadsheetLimitError('text', MAX_STRING_LENGTH);
+    let extra = 0;
+    if (flags & 0x08) {
+      extra += 4 * u16(at);
+      at += 2;
+    }
+    if (flags & 0x04) {
+      extra += u32(content, at);
+      at += 4;
+    }
+    let left = characters;
+    let width = flags & 0x01 ? 2 : 1;
+    while (left > 0) {
+      const fit = Math.min(
+        left,
+        Math.floor((segments[segment]![1] - at) / width),
+      );
+      at += fit * width;
+      left -= fit;
+      if (left === 0) break;
+      if (!nextSegment()) return;
+      width = content[at]! & 0x01 ? 2 : 1;
+      at++;
+    }
+    while (extra > 0) {
+      const room = segments[segment]![1] - at;
+      if (extra <= room) {
+        at += extra;
+        break;
+      }
+      extra -= room;
+      if (!nextSegment()) return;
+    }
+  }
+}
+
 // -------------------------------------------------------------------------------------------------
 // HTML
 // -------------------------------------------------------------------------------------------------
@@ -568,7 +689,7 @@ function checkXls(bytes: Uint8Array, limits: SpreadsheetLimits) {
  * is a merge, and SheetJS checks every cell against every merge.
  */
 function checkHtml(html: string, limits: SpreadsheetLimits) {
-  const text = html.replace(/<!--[\s\S]*?-->/g, '');
+  const text = withoutComments(html);
   const counter = new CellCounter(limits);
   const tags = /<(?:(tr)[^<>]*>|t[dh])/gi;
   let row = 0;
@@ -593,6 +714,24 @@ function checkHtml(html: string, limits: SpreadsheetLimits) {
     if (++merges > MAX_HTML_MERGES)
       throw new UnsupportedSpreadsheetError('Too many merged cells');
   }
+}
+
+/** The text without its `<!-- -->` comments, as SheetJS drops them, in one pass. */
+function withoutComments(html: string) {
+  const kept: string[] = [];
+  let from = 0;
+  for (
+    let open = html.indexOf('<!--');
+    open >= 0;
+    open = html.indexOf('<!--', from)
+  ) {
+    kept.push(html.slice(from, open));
+    const close = html.indexOf('-->', open + 4);
+    if (close < 0) return kept.join('');
+    from = close + 3;
+  }
+  kept.push(html.slice(from));
+  return kept.join('');
 }
 
 function latin1(bytes: Uint8Array) {

@@ -4,6 +4,8 @@ export { default as getBankParser } from './parsers/banks';
 export {
   DEFAULT_SPREADSHEET_LIMITS,
   MAX_BYTES_PER_CELL,
+  MAX_STRING_LENGTH,
+  MAX_TEXT_CHARACTERS,
   default as parseExcel,
   sniffSpreadsheet,
   SpreadsheetLimitError,

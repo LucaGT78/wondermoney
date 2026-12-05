@@ -8,6 +8,7 @@ import {
 
 export {
   MAX_BYTES_PER_CELL,
+  MAX_STRING_LENGTH,
   SpreadsheetLimitError,
   type SpreadsheetLimits,
   sniffSpreadsheet,
@@ -15,10 +16,17 @@ export {
 } from './spreadsheet-guard';
 
 /** The rows and columns an imported file may have. The API's CSV upload limits use the same. */
-export const DEFAULT_SPREADSHEET_LIMITS: SpreadsheetLimits = {
+export const DEFAULT_SPREADSHEET_LIMITS: Required<SpreadsheetLimits> = {
   maxColumns: 100,
+  maxFieldLength: 1_000,
   maxRows: 10_000,
 };
+
+/**
+ * Characters of text the rows may hold in all, once each cell is cut to `maxFieldLength`. Many
+ * cells can name one long shared string; each is its own copy once the rows leave the reader.
+ */
+export const MAX_TEXT_CHARACTERS = 32 * 1024 * 1024;
 
 /**
  * The first sheet of an xlsx, xls or HTML-table file as rows of cells (`null`
@@ -73,14 +81,39 @@ const parseExcel = (
       range: 0,
       defval: null,
     };
-    const jsonData = XLSX.utils.sheet_to_json(firstSheet, conversionOpts);
+    const jsonData = XLSX.utils.sheet_to_json<unknown[]>(
+      firstSheet,
+      conversionOpts,
+    );
     if (!jsonData || jsonData.length === 0) {
       return reject(new Error('No data found in the file'));
     }
-    return resolve(jsonData);
+    return resolve(
+      cutText(
+        jsonData,
+        limits.maxFieldLength ?? DEFAULT_SPREADSHEET_LIMITS.maxFieldLength,
+      ),
+    );
   });
 
 export default parseExcel;
+
+/** Each text cell cut to `maxFieldLength`, refused past `MAX_TEXT_CHARACTERS` in all. */
+function cutText(rows: unknown[][], maxFieldLength: number) {
+  let characters = 0;
+  for (const row of rows)
+    for (let column = 0; column < row.length; column++) {
+      const cell = row[column];
+      if (typeof cell !== 'string') continue;
+      const text =
+        cell.length > maxFieldLength ? cell.slice(0, maxFieldLength) : cell;
+      characters += text.length;
+      if (characters > MAX_TEXT_CHARACTERS)
+        throw new SpreadsheetLimitError('text', MAX_TEXT_CHARACTERS);
+      row[column] = text;
+    }
+  return rows;
+}
 
 /**
  * Which limit the sheet's range breaks, if any. `!ref` is the range SheetJS

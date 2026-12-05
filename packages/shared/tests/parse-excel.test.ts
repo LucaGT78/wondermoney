@@ -6,8 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   DEFAULT_SPREADSHEET_LIMITS,
+  MAX_TEXT_CHARACTERS,
   parseExcel,
   SpreadsheetLimitError,
+  type SpreadsheetLimits,
   UnsupportedSpreadsheetError,
 } from '../lib/csv';
 
@@ -202,7 +204,10 @@ describe('parseExcel', () => {
             `<row r="${XLSX.utils.decode_cell(address).r + 1}"><c r="${address}" t="inlineStr"><is><t>x</t></is></c></row></sheetData>`,
           ),
       );
-    const refusal = (file: Uint8Array, limits = DEFAULT_SPREADSHEET_LIMITS) =>
+    const refusal = (
+      file: Uint8Array,
+      limits: SpreadsheetLimits = DEFAULT_SPREADSHEET_LIMITS,
+    ) =>
       parseExcel(file, limits).then(
         () => undefined,
         (error: unknown) => error,
@@ -272,13 +277,18 @@ describe('parseExcel', () => {
       expect(built.reads).toBe(0);
     });
 
-    it('refuses an xlsx whose parts together unpack past twice the allowance', async () => {
-      const pad = ' '.repeat(800_000);
-      const padded = xlsxWith(undefined, {
-        'docProps/a.xml': pad,
-        'docProps/b.xml': pad,
-        'docProps/c.xml': pad,
-      });
+    it('refuses an xlsx whose parts together unpack past the zip allowance', async () => {
+      // Each part within its own 2 MB, together past two worksheets and the styles.
+      const pad = ' '.repeat(1_900_000);
+      const padded = xlsxWith(
+        undefined,
+        Object.fromEntries(
+          Array.from({ length: 15 }, (_, index) => [
+            `docProps/pad${index}.xml`,
+            pad,
+          ]),
+        ),
+      );
 
       expect(await refusal(padded, small)).toMatchObject({ limit: 'size' });
       expect(built.reads).toBe(0);
@@ -590,6 +600,90 @@ describe('parseExcel', () => {
         });
       });
 
+      const withSharedStrings = (sheetData: string, strings: string[]) => {
+        const files = parts(
+          sheetXml(sheetData),
+          '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>',
+        );
+        files['xl/_rels/workbook.xml.rels'] = String(
+          files['xl/_rels/workbook.xml.rels'],
+        ).replace(
+          '</Relationships>',
+          `<Relationship Id="rId2" Type="${OFFICE}/sharedStrings" Target="sharedStrings.xml"/></Relationships>`,
+        );
+        files['xl/sharedStrings.xml'] =
+          `<sst xmlns="${MAIN}">${strings.map((text) => `<si>${text}</si>`).join('')}</sst>`;
+        return rawZip(files);
+      };
+      const namingFirstString = (rows: number, columns: number) =>
+        Array.from(
+          { length: rows },
+          (_, row) =>
+            `<row r="${row + 1}">${'<c t="s"><v>0</v></c>'.repeat(columns)}</row>`,
+        ).join('');
+
+      it('refuses a shared or inline string longer than an Excel cell holds, and reads one at the limit', async () => {
+        const over = 'é'.repeat(32_768);
+        const files = [
+          withSharedStrings(namingFirstString(1, 1), [`<t>${over}</t>`]),
+          withSharedStrings(namingFirstString(1, 1), [
+            `<r><t>${'a'.repeat(20_000)}</t></r><r><t>${'b'.repeat(20_000)}</t></r>`,
+          ]),
+          rawZip(
+            parts(
+              sheetXml(
+                `<row r="1"><c r="A1" t="inlineStr"><is><t>${over}</t></is></c></row>`,
+              ),
+            ),
+          ),
+        ];
+
+        for (const file of files)
+          expect(await refusal(file)).toMatchObject({
+            limit: 'text',
+            max: 32_767,
+          });
+        expect(built.reads).toBe(0);
+        const rows = (await parseExcel(
+          withSharedStrings(namingFirstString(1, 1), [
+            `<t>${'é'.repeat(32_767)}</t>`,
+          ]),
+        )) as string[][];
+        expect(rows[0]?.[0]).toHaveLength(
+          DEFAULT_SPREADSHEET_LIMITS.maxFieldLength,
+        );
+      });
+
+      it('cuts each text cell to the field length, and refuses rows past the text they may hold in all', async () => {
+        const thousand = `<t>${'a'.repeat(1_000)}</t>`;
+
+        await expect(
+          parseExcel(withSharedStrings(namingFirstString(2, 3), [thousand]), {
+            ...DEFAULT_SPREADSHEET_LIMITS,
+            maxFieldLength: 10,
+          }),
+        ).resolves.toEqual([
+          ['aaaaaaaaaa', 'aaaaaaaaaa', 'aaaaaaaaaa'],
+          ['aaaaaaaaaa', 'aaaaaaaaaa', 'aaaaaaaaaa'],
+        ]);
+        // 34,000 cells naming one 1,000-character string: 34 million characters.
+        expect(
+          await refusal(
+            withSharedStrings(namingFirstString(340, 100), [thousand]),
+          ),
+        ).toMatchObject({ limit: 'text', max: MAX_TEXT_CHARACTERS });
+      });
+
+      it('reads past unclosed comments and tags without rescanning the rest of the file', async () => {
+        const comments = Buffer.from(
+          `<html><table><tr><td>1</td></tr></table>${'<!--'.repeat(1_200_000)}`,
+        );
+        const unclosed = rawZip(parts(sheetXml('<c '.repeat(1_000_000))));
+
+        await expect(parseExcel(comments)).resolves.toEqual([[1]]);
+        expect(await refusal(unclosed)).toMatchObject({ limit: 'columns' });
+      });
+
       // xls records written by hand into a SheetJS-written workbook stream.
       const xlsWithRecords = (records: Buffer[]) => {
         const book = XLSX.utils.book_new();
@@ -647,6 +741,31 @@ describe('parseExcel', () => {
             xlsWithRecords([record(0x00bd, mulrkHead), record(0x003c, rest)]),
           ),
         ).toMatchObject({ limit: 'columns' });
+        expect(built.reads).toBe(0);
+      });
+
+      it('refuses an xls shared string longer than an Excel cell holds, read on through CONTINUE records', async () => {
+        // Two strings: 20,000 characters across three records, then one of 40,000.
+        const first = Buffer.alloc(8 + 3 + 8_000);
+        first.writeUInt32LE(2, 0);
+        first.writeUInt32LE(2, 4);
+        first.writeUInt16LE(20_000, 8);
+        const continued = (characters: number) =>
+          Buffer.concat([Buffer.from([0]), Buffer.alloc(characters, 0x61)]);
+        const second = Buffer.concat([
+          continued(4_000),
+          Buffer.from([0x40, 0x9c, 0]),
+        ]);
+
+        expect(
+          await refusal(
+            xlsWithRecords([
+              record(0x00fc, first),
+              record(0x003c, continued(8_000)),
+              record(0x003c, second),
+            ]),
+          ),
+        ).toMatchObject({ limit: 'text', max: 32_767 });
         expect(built.reads).toBe(0);
       });
     });
