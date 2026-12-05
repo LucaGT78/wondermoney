@@ -15,9 +15,10 @@ vi.mock('@service/enable-banking/enable-banking-credential.service', () => ({
 }));
 
 import { HouseholdRole } from '@entity/AppuserTenant';
+import { markEnableBankingCallFailure } from '@service/enable-banking/enable-banking-error';
 import { ENABLE_BANKING_CALLBACK_URL } from '@utils/constants';
 import { encodeEnableBankingInstitutionId } from '@utils/enable-banking-institution-id';
-import { BadRequestError, ERROR_CODE, ForbiddenError, InternalServerError, NotFoundError } from '@utils/errors';
+import { BadGatewayError, BadRequestError, ERROR_CODE, ForbiddenError, InternalServerError, NotFoundError } from '@utils/errors';
 
 import { mockReq, mockRes } from '../../__tests__/__helpers__/mock-request';
 import { startBankConnection } from '../banking';
@@ -175,7 +176,8 @@ describe('startBankConnection (Enable Banking)', () => {
     afterEach(() => { vi.unstubAllEnvs(); });
 
     it('records a connection the provider refused to start, which no client can see', async () => {
-      startAuthorization.mockRejectedValueOnce(new Error('provider down'));
+      // What the client throws when Enable Banking is down: a failed call, not our own error.
+      startAuthorization.mockRejectedValueOnce(markEnableBankingCallFailure(new BadGatewayError('Enable Banking is temporarily unavailable')));
 
       await expect(startBankConnection(createReq(bankId), createRes())).rejects.toBeDefined();
 
@@ -190,7 +192,7 @@ describe('startBankConnection (Enable Banking)', () => {
     // The provider's account-gone error carries 410 for the sync path; a request path answers 400,
     // as for any request Enable Banking refused.
     it('answers 400 when Enable Banking says an account is not accessible', async () => {
-      startAuthorization.mockRejectedValueOnce(Object.assign(new Error('Request failed'), { enableBankingError: { code: 'ASPSP_ACCOUNT_NOT_ACCESSIBLE', status: 400 }, status: 400 }));
+      startAuthorization.mockRejectedValueOnce(markEnableBankingCallFailure(Object.assign(new BadRequestError('Enable Banking rejected the request'), { enableBankingError: { code: 'ASPSP_ACCOUNT_NOT_ACCESSIBLE', status: 400 } })));
 
       const error = await startBankConnection(createReq(bankId), createRes()).catch((caught: unknown) => caught);
 

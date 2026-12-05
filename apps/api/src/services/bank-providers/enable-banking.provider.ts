@@ -14,13 +14,14 @@ import { enableBankingPlatform } from '@service/analytics/bank-connection-events
 import { recordAccountCreated } from '@service/analytics/service-events.service';
 import { createEnableBankingClient, type EnableBankingClient } from '@service/enable-banking/enable-banking-client.service';
 import { enableBankingCredentialService } from '@service/enable-banking/enable-banking-credential.service';
-import { enableBankingErrorOf } from '@service/enable-banking/enable-banking-error';
+import { enableBankingErrorOf, isEnableBankingCallFailure } from '@service/enable-banking/enable-banking-error';
 import { createInitialEnableBankingAccounts } from '@service/enable-banking/enable-banking-initial-accounts.service';
 import { createEnableBankingSyncAdapter } from '@service/enable-banking/enable-banking-sync-adapter';
 import { householdCan } from '@service/household/household-permissions';
 import { getRef } from '@utils/em-helpers';
 import { buildEnableBankingInstitutionRecordId, decodeEnableBankingInstitutionId, encodeEnableBankingInstitutionId } from '@utils/enable-banking-institution-id';
 import { BadRequestError, ConflictError, ERROR_CODE, ForbiddenError, GatewayTimeoutError, InternalServerError, NotFoundError } from '@utils/errors';
+import { isNetworkFailure } from '@utils/network-failure';
 
 import { AccountUnavailableError, BankProviderError, ConsentExpiredError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
 import type {
@@ -344,9 +345,16 @@ const TIMEOUT_CODES = new Set(['ASPSP_TIMEOUT']);
  * every call still serves transactions, and a reconnect does not change that. The consent is over
  * only on a 401 or a session-ended code. Enable Banking's own code and message ride along on
  * `providerError` for the sync's logs.
+ *
+ * Only a failed call is the provider's failure: an error answer from Enable Banking, or a network
+ * failure on the way (a reset connection, a failed DNS lookup, a socket that timed out). Anything
+ * else (a `TypeError` in the adapter, its own pagination guard, a credential that cannot be read)
+ * is returned as it is, so the caller throws it as our own error: the sync reports it at once
+ * instead of grouping it with the run's outages (`runBankSyncPhases`).
  */
-function mapEnableBankingError(error: unknown) {
+export function mapEnableBankingError(error: unknown) {
   if (error instanceof BankProviderError) return error;
+  if (!isEnableBankingCallFailure(error) && !isNetworkFailure(error)) return error;
   const mapped = mapToProviderError(error);
   const info = enableBankingErrorOf(error);
   if (info) mapped.providerError = info;
