@@ -327,7 +327,7 @@ describe('documented responses match the API', () => {
     {
       call: async (household) => {
         const { budget } = await budgetWithOneCategory(household);
-        const category = await addCategory(db.em(), household, 'Transport');
+        const category = await addCategory(db.em(), household, 'Transport', await addCategory(db.em(), household, 'Getting around'));
         return budgets.as(household.appuser).post(`/v1/budget/${budget.budgetKey}/category`).send({ amountBudgeted: 60, categoryKey: category.categoryKey });
       },
       route: 'POST /v1/budget/:budgetKey/category',

@@ -55,8 +55,8 @@ import {
   resolveSuggestedCategoryKey,
 } from "@/lib/calculator-handoff/schema";
 import {
+  getBudgetableCategories,
   getCategoryDisplayName,
-  getSelectableCategories,
 } from "@/lib/utils/categories";
 import { formatLocaleNumberInput, parseLocaleNumber } from "@/lib/utils/number";
 import { invalidateBudgets } from "@/lib/utils/queryInvalidation";
@@ -122,7 +122,7 @@ export function CalculatorBudgetHandoffReview({
     [categoriesData],
   );
   const selectableCategories = useMemo(
-    () => getSelectableCategories(categories),
+    () => getBudgetableCategories(categories),
     [categories],
   );
 

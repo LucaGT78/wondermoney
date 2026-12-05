@@ -130,7 +130,7 @@ describe('a budget in the next year', () => {
   it('adds a new category to next year too once next year exists', async () => {
     const { budget, household } = await householdWithBudget();
     await http.as(household.appuser).get(`/v1/budget/${budget.budgetKey}/2027/1`);
-    const gifts = await addCategory(db.em(), household, 'Gifts');
+    const gifts = await addCategory(db.em(), household, 'Gifts', await addCategory(db.em(), household, 'Occasions'));
 
     const response = await http.as(household.appuser).post(`/v1/budget/${budget.budgetKey}/category`).send({ amountBudgeted: 40, categoryKey: gifts.categoryKey });
 
