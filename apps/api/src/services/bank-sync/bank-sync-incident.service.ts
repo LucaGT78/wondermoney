@@ -383,14 +383,14 @@ async function databaseNow(em: EntityManager): Promise<Date> {
 /**
  * Whether an incident has a history from before its recovery treatment snapshot, so the snapshot
  * is stamped `OFF` and its failure gets no recovery email: a completed attempt, a result past
- * pending, or an attempt counter with no attempt rows behind it (a legacy incident).
+ * pending, or an attempt counter ahead of the attempt rows behind it (a legacy incident).
  *
  * An attempt still open is not history. pg-boss starts a retry, and recovery or an admin retry
  * rebuilds the job, while an attempt that outlived its expiry may still run: counting it would
  * stamp the snapshot `OFF` before its outcome, or the next attempt's, could take it.
  */
 export function hasRecoveryTreatmentHistory(incident: Pick<BankSyncIncident, 'attempts' | 'result'>, attempts: readonly Pick<BankSyncIncidentAttempt, 'completedAt'>[]): boolean {
-  return (incident.attempts !== 0 && attempts.length === 0)
+  return incident.attempts > attempts.length
     || incident.result !== BankSyncResult.PENDING
     || attempts.some((attempt) => attempt.completedAt != null);
 }

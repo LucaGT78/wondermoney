@@ -28,7 +28,7 @@ export const handleFxReconvertJob = async (
   const override = overridePairOf(job.data.override);
   const resourceId = override ? `fx-reconvert:override:${override.tenantKey}:${override.fromCurrency}:${override.toCurrency}` : dryRun ? 'fx-reconvert:dry-run' : 'fx-reconvert:run';
   try { await bg.createQueuedOperation({ correlationId, operationType: OPERATION_TYPE, resourceId, retryable: false }); } catch (error) { if (!isDuplicate(error)) throw error; }
-  return runWithJobLease({ correlationId, job, label: 'FX re-conversion', service: bg }, async (lease) => {
+  return runWithJobLease({ correlationId, job, label: 'FX re-conversion', resume: true, service: bg }, async (lease) => {
     try {
       await bg.heartbeatJobLease(lease, { stage: `${OPERATION_TYPE}:running` });
       const em = deps.em ?? DI.em;

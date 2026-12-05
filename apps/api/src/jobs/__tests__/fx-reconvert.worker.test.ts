@@ -56,6 +56,18 @@ describe('fx re-conversion job', () => {
     expect(reconvert).toHaveBeenCalledOnce();
   });
 
+  it('takes a run over from a delivery whose worker died part-way', async () => {
+    const reconvert = vi.fn().mockResolvedValue({ accountsFailed: 0, accountsRebuilt: 0, accountsRevalued: 0, accountsScanned: 0, dryRun: false, transactionsReconverted: 0, transactionsScanned: 0 });
+    await backgroundOperationService.createQueuedOperation({ correlationId: 'fx.reconvert:test-dead', operationType: 'fx.reconvert', resourceId: 'fx-reconvert:run' });
+    // The first delivery claimed the run and its worker died: the operation stays running under the job.
+    await backgroundOperationService.claimJobLease('fx.reconvert:test-dead', 'job-6', 1);
+
+    await expect(handleFxReconvertJob(pgBossJobWithMetadata({ correlationId: 'fx.reconvert:test-dead' }, { id: 'job-6', retryCount: 1, retryLimit: 2 }), { reconvert })).resolves.toBe(true);
+
+    expect(reconvert).toHaveBeenCalledOnce();
+    expect(await backgroundOperationService.findByCorrelation('fx.reconvert:test-dead')).toMatchObject({ queueAttempt: 2, status: BackgroundOperationStatus.SUCCEEDED });
+  });
+
   it('shows a run with failed accounts as partial', async () => {
     const reconvert = vi.fn().mockResolvedValue({ accountsFailed: 2, accountsRebuilt: 5, accountsRevalued: 5, accountsScanned: 7, dryRun: false, transactionsReconverted: 9, transactionsScanned: 12 });
 

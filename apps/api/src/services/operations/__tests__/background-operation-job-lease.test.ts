@@ -143,6 +143,8 @@ describe('a pg-boss delivery holding a background operation', () => {
     await expect(service.markNeedsAction('op-given-up', 'recovery_gave_up')).resolves.toBe(true);
 
     await expect(service.releaseJobLease(lease, { errorCode: 'internal' })).resolves.toBe('lost');
+    await expect(transition(lease, false)).resolves.toBe('lost');
+    await expect(transition(lease, true)).resolves.toBe('lost');
     expect(await stored('op-given-up')).toMatchObject({ errorCode: 'recovery_gave_up', status: BackgroundOperationStatus.NEEDS_ACTION });
   });
 

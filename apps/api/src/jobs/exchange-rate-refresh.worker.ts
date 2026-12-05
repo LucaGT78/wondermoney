@@ -13,7 +13,7 @@ export const handleExchangeRateRefreshJob = async (job: LeasedJob<{ correlationI
   const bg = deps.backgroundOperationService ?? backgroundOperationService;
   const correlationId = job.data.correlationId ?? `exchange-rate.refresh:${job.id}`;
   try { await bg.createQueuedOperation({ correlationId, operationType: 'exchange-rate.refresh', resourceId: 'exchange-rate-refresh:scheduled-run', retryable: false }); } catch (error) { if (!isDuplicate(error)) throw error; }
-  const refreshed = await runWithJobLease({ correlationId, job, label: 'Exchange-rate refresh', service: bg }, async (lease) => {
+  const refreshed = await runWithJobLease({ correlationId, job, label: 'Exchange-rate refresh', resume: true, service: bg }, async (lease) => {
     try {
       await bg.heartbeatJobLease(lease, { stage: 'exchange-rate.refresh:running' });
       const result = await (deps.exchangeRateRefreshService ?? exchangeRateRefreshService).refreshExchangeRates();

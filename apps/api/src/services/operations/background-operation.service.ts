@@ -43,7 +43,8 @@ class BackgroundOperationService {
    */
   async applyBankSyncTransition(em: EntityManager, input: Readonly<{ errorCode?: string; final: boolean; lease: JobLease; result: 'failed' | 'full_success' | 'partial'; stage: string }>): Promise<'applied' | JobLeaseRefusal> {
     const operation = await this.lockLeasedOperation(em, input.lease);
-    if (!operation) return 'lost';
+    // Finished meanwhile (recovery gave up on it, say): no longer the holder's to move.
+    if (operation?.status !== 'running') return 'lost';
     if (!input.final && operation.queue_attempt !== input.lease.queueAttempt) return 'no-retry-left';
     const status = input.result === 'full_success' ? BackgroundOperationStatus.SUCCEEDED
       : input.final ? (input.result === 'partial' ? BackgroundOperationStatus.PARTIAL : BackgroundOperationStatus.FAILED)

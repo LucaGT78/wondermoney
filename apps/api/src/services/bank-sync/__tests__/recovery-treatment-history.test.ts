@@ -20,6 +20,10 @@ describe('a bank sync incident\'s history before its recovery treatment', () => 
     expect(hasRecoveryTreatmentHistory(pending(2), [])).toBe(true);
   });
 
+  it('counts an attempt counter ahead of its rows, even when the rows it has are open', () => {
+    expect(hasRecoveryTreatmentHistory(pending(2), [open])).toBe(true);
+  });
+
   it('does not count an attempt still open, as one that outlived its job expiry is', () => {
     expect(hasRecoveryTreatmentHistory(pending(1), [open])).toBe(false);
   });

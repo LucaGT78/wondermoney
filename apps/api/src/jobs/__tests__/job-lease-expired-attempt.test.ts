@@ -40,23 +40,20 @@ describe('a job attempt that outlives its expiry', () => {
     const delivery = (retryCount: number) => pgBossJobWithMetadata({ correlationId: 'exchange-rate.refresh:run-1' }, { id: 'job-1', retryCount, retryLimit: 2 });
     const refresh = (refreshExchangeRates: () => Promise<unknown>) => ({ refreshExchangeRates }) as unknown as typeof exchangeRateRefreshService;
 
-    it('finishes for good when its retry has already found it held and gone', async () => {
+    it('lets its retry take the refresh over, and keeps the late failure from handing it back to the queue', async () => {
       const stalled = gate();
       const first = inWorker(() => handleExchangeRateRefreshJob(delivery(0), { exchangeRateRefreshService: refresh(async () => { await stalled.wait(); throw new Error('ECB down'); }) }));
       await stalled.reached;
 
-      // pg-boss has expired the first delivery and runs the retry while the first still waits on the ECB.
+      // pg-boss has expired the first delivery (or its worker died) and runs the retry while the first still waits on the ECB.
       const retryRefresh = vi.fn(() => Promise.resolve(RESULT));
-      await expect(inWorker(() => handleExchangeRateRefreshJob(delivery(1), { exchangeRateRefreshService: refresh(retryRefresh) }))).resolves.toBe(false);
-      expect(retryRefresh).not.toHaveBeenCalled();
+      await expect(inWorker(() => handleExchangeRateRefreshJob(delivery(1), { exchangeRateRefreshService: refresh(retryRefresh) }))).resolves.toBe(true);
+      expect(retryRefresh).toHaveBeenCalledOnce();
 
       stalled.open();
-      await expect(first).rejects.toThrow('ECB down');
+      await expect(first).resolves.toBe(false);
 
-      // Not `queued`: no delivery of the job is left to pick it up.
-      const operation = await operationOf('exchange-rate.refresh:run-1');
-      expect(operation).toMatchObject({ errorCode: 'exchange_rate_refresh_failed', queueAttempt: 2, retryable: true, status: BackgroundOperationStatus.FAILED });
-      expect(operation.finishedAt).toBeInstanceOf(Date);
+      expect(await operationOf('exchange-rate.refresh:run-1')).toMatchObject({ queueAttempt: 2, status: BackgroundOperationStatus.SUCCEEDED });
     });
 
     it('still hands the operation to its retry when it fails before the retry runs', async () => {
