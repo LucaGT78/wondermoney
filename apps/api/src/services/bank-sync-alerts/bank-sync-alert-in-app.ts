@@ -2,12 +2,18 @@ import { createHash } from 'node:crypto';
 
 import { BankSyncAlertEventType } from '@entity/BankSyncAlertDelivery';
 import type { ConnectionHealthRow } from '@service/bank-sync-alerts/bank-sync-alert-health.repository';
-import { type BankSyncAlertEvent, decideBankSyncAlert } from '@service/bank-sync-alerts/bank-sync-alert-policy';
+import { type BankSyncAlertAction, bankSyncAlertAction, type BankSyncAlertEvent, decideBankSyncAlert } from '@service/bank-sync-alerts/bank-sync-alert-policy';
 import { daysUntil } from '@service/enable-banking/enable-banking-consent';
 import { encodeEnableBankingInstitutionId } from '@utils/enable-banking-institution-id';
 
 /** The in-app banner's view of a bank sync alert (`GET /v1/banking/alerts`). */
 export interface InAppBankSyncAlertDto {
+  /**
+   * What fixes it: `reconnect` the bank, or `fix-provider-application` when the latest failure is
+   * Enable Banking refusing the household's application (`provider_application_inactive`): the
+   * client then points to the bank provider settings first, with a reconnect beside it.
+   */
+  action: BankSyncAlertAction;
   /** The id `POST /v1/banking/bank/:bankId/start` takes to connect this bank again. */
   bankId: null | string;
   /** Whole days until the consent ends (`consent_expiring`). */
@@ -38,6 +44,7 @@ export function toInAppBankSyncAlerts(connections: readonly ConnectionHealthRow[
     const kind = KIND[decision.event];
     const name = connection.aspspName.trim();
     alerts.push({
+      action: kind === 'sync_failing' ? bankSyncAlertAction(connection.failureStreak?.latestErrorCode) : 'reconnect',
       bankId: connection.aspspCountry && name ? encodeEnableBankingInstitutionId({ country: connection.aspspCountry, name }) : null,
       daysUntilExpiry: kind === 'consent_expiring' ? daysUntil(connection.accessValidUntil, now) : null,
       expiresAt: kind === 'consent_expiring' ? (connection.accessValidUntil?.toISOString() ?? null) : null,

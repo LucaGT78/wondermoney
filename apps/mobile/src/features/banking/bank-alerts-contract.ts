@@ -17,9 +17,19 @@ export const BANK_ALERT_KINDS = ['consent_expiring', 'consent_revoked', 'sync_fa
 
 export type BankAlertKind = typeof BANK_ALERT_KINDS[number]
 
+/**
+ * What fixes the alert: `reconnect` the bank, or `fix-provider-application` when Enable
+ * Banking refuses the household's application (no longer active), which a
+ * reconnect cannot fix. Absent (an older server) or unknown reads as `reconnect`.
+ */
+export const BANK_ALERT_ACTIONS = ['fix-provider-application', 'reconnect'] as const
+
+export type BankAlertAction = typeof BANK_ALERT_ACTIONS[number]
+
 const bankAlertSchema = z.object({
   id: z.string().min(1),
   kind: tolerantEnum(BANK_ALERT_KINDS, null),
+  action: tolerantEnum(BANK_ALERT_ACTIONS, 'reconnect').optional(),
   institutionName: z.string().nullable().optional(),
   bankId: z.string().nullable().optional(),
   expiresAt: z.string().nullable().optional(),
@@ -35,6 +45,7 @@ export type BankAlertDto = Readonly<{
   expiresAt: string | null
   daysUntilExpiry: number | null
   failingSince: string | null
+  action: BankAlertAction
 }>
 
 export const bankAlertsResponseSchema = z.object({
@@ -48,6 +59,7 @@ export const bankAlertsResponseSchema = z.object({
     expiresAt: alert.expiresAt ?? null,
     daysUntilExpiry: alert.daysUntilExpiry ?? null,
     failingSince: alert.failingSince ?? null,
+    action: alert.action ?? 'reconnect',
   }])),
 }))
 

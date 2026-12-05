@@ -4,7 +4,7 @@ const sentry = vi.hoisted(() => ({ captureException: vi.fn() }));
 vi.mock('@sentry/node', () => ({ captureException: sentry.captureException }));
 
 import { connectionRef, providerFromClient } from '@service/bank-providers/__tests__/helpers';
-import { ProviderTimeoutError, UserActionRequiredError } from '@service/bank-providers/errors';
+import { ProviderApplicationInactiveError, ProviderTimeoutError, UserActionRequiredError } from '@service/bank-providers/errors';
 import {
   BANK_SYNC_RUN_BUDGET_MS,
   classifyBankSyncError,
@@ -73,6 +73,10 @@ describe('classifyBankSyncError', () => {
     expect(classifyBankSyncError(limited, { permanentErrorNames: PERMANENT_AUTO })).toEqual({ code: 'rate_limited', isPermanent: false, retryAfterSeconds: 3600 });
     const noHint = Object.assign(new Error('slow down'), { status: 429 });
     expect(classifyBankSyncError(noHint, { permanentErrorNames: [] })).toEqual({ code: 'rate_limited', isPermanent: false });
+  });
+
+  it('finishes a run the provider refused because the application is not active, under its own code', () => {
+    expect(classifyBankSyncError(new ProviderApplicationInactiveError(), { permanentErrorNames: PERMANENT_AUTO })).toEqual({ code: 'provider_application_inactive', isPermanent: true });
   });
 
   it('applies auto-sync extra codes for credential failures', () => {
@@ -186,6 +190,39 @@ describe('runBankSyncPhases', () => {
       h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ failedAccountIds: ['acc-1'], status: 'failed' });
 
       expect((await run(h)).failureRetryable).toBeUndefined();
+    });
+  });
+
+  describe('an Enable Banking application that is not active', () => {
+    const run = (h: ReturnType<typeof harness>) => runBankSyncPhases({ accountService: h.accountService, connection, correlationId, fetchWindowDays: 5, provider, queueJobId, transactionService: h.transactionService });
+
+    it('finishes, without a retry, a failed run recorded under it', async () => {
+      const h = harness();
+      h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ failedAccountIds: ['acc-1'], reportedErrorCode: 'provider_application_inactive', status: 'failed' });
+
+      expect(await run(h)).toMatchObject({ failedAt: 'account', failureRetryable: false, reportedErrorCode: 'provider_application_inactive', status: 'failed' });
+    });
+
+    it('finishes, without a retry, a partial run recorded under it: the next call is refused too', async () => {
+      const h = harness();
+      h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ failedAccountIds: [], status: 'completed' });
+      h.transactionService.syncTransactionsForRequisition.mockResolvedValueOnce({ accountsProcessed: 1, failedAccountIds: ['acc-2'], reportedErrorCode: 'provider_application_inactive', status: 'partial' });
+
+      expect(await run(h)).toMatchObject({ partialRetryable: false, reportedErrorCode: 'provider_application_inactive', status: 'partial' });
+    });
+
+    it('sends Sentry nothing for the accounts it stopped, and still reports another failure', async () => {
+      const h = harness();
+      h.accountService.syncAccountsForRequisition.mockImplementationOnce((_input: unknown, deps: { reportAccountFailure: (error: unknown, context: { tags: Record<string, string> }) => void }) => {
+        deps.reportAccountFailure(new ProviderApplicationInactiveError(), { tags: { accountId: 'acc-1', stage: 'account-phase' } });
+        deps.reportAccountFailure(new ProviderApplicationInactiveError(), { tags: { accountId: 'acc-2', stage: 'account-phase' } });
+        deps.reportAccountFailure(new TypeError('ours'), { tags: { accountId: 'acc-3', stage: 'account-phase' } });
+        return Promise.resolve({ failedAccountIds: ['acc-1', 'acc-2', 'acc-3'], reportedErrorCode: 'provider_application_inactive', status: 'failed' });
+      });
+
+      await run(h);
+
+      expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.any(TypeError), expect.anything());
     });
   });
 

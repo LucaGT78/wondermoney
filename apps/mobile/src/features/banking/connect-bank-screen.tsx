@@ -19,6 +19,8 @@ export type ConnectBankScreenState =
   | { status: 'access-transition' }
   | { status: 'loading' }
   | { status: 'invalid-response' }
+  /** Enable Banking refuses the household's application: not active, or not activated yet. */
+  | { status: 'application-inactive' }
   | { status: 'error' }
   | { status: 'loaded'; rows: readonly BankInstitutionRow[] }
 
@@ -100,6 +102,17 @@ export function ConnectBankScreen({ state, pendingBankId, startFailure, keyActiv
             >
               <View style={[styles.skeleton, { width: 260, height: 20, backgroundColor: palette.muted }]} />
               <View style={[styles.skeleton, { width: 320, height: 20, backgroundColor: palette.muted }]} />
+            </View>
+          ) : null}
+
+          {state.status === 'application-inactive' ? (
+            <View style={[styles.notice, { borderColor: palette.border, backgroundColor: palette.muted }]}>
+              <Text accessibilityRole="alert" allowFontScaling style={[styles.noticeTitle, { color: palette.foreground }]}>
+                {t('banking.connect.applicationInactive.title')}
+              </Text>
+              <Text allowFontScaling style={[styles.noticeBody, { color: palette.mutedForeground }]}>
+                {t('banking.connect.applicationInactive.message')}
+              </Text>
             </View>
           ) : null}
 

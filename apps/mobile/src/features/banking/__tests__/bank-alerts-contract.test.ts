@@ -25,7 +25,18 @@ describe('bank alerts contract', () => {
       ],
     })
     expect(parsed.alerts.map((alert) => alert.kind)).toEqual(['consent_expiring', 'consent_revoked', 'sync_failing'])
-    expect(parsed.alerts[0]).toEqual(expiring)
+    expect(parsed.alerts[0]).toEqual({ ...expiring, action: 'reconnect' })
+  })
+
+  it('reads what fixes an alert, and a missing or unknown one as a reconnect', () => {
+    const parsed = bankAlertsResponseSchema.parse({
+      alerts: [
+        { ...expiring, id: 'at-provider', kind: 'sync_failing', action: 'fix-provider-application' },
+        { ...expiring, id: 'future', kind: 'sync_failing', action: 'call-the-bank' },
+        { ...expiring, id: 'older-server', kind: 'sync_failing' },
+      ],
+    })
+    expect(parsed.alerts.map((alert) => alert.action)).toEqual(['fix-provider-application', 'reconnect', 'reconnect'])
   })
 
   it('drops an alert kind this build does not know instead of failing the list', () => {
@@ -47,6 +58,7 @@ describe('bank alerts contract', () => {
       expiresAt: null,
       daysUntilExpiry: null,
       failingSince: null,
+      action: 'reconnect',
     }])
   })
 

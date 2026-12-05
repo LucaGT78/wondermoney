@@ -2,6 +2,8 @@ import type { Appuser } from '@entity/Appuser';
 import type { BankSyncAlertChannel, BankSyncAlertEventType } from '@entity/BankSyncAlertDelivery';
 import type { EmailNotificationPreference } from '@entity/EmailNotificationPreference';
 
+import type { BankSyncAlertAction } from './bank-sync-alert-policy';
+
 /**
  * A way of telling the user about a bank sync alert. The decision (what, when, dedupe) is made
  * once in `bank-sync-alert-policy.ts` and recorded per channel in `BankSyncAlertDelivery`; a channel
@@ -29,6 +31,8 @@ export type BankSyncAlertChannels = Record<BankSyncAlertChannel, BankSyncAlertCh
 export interface BankSyncAlertMessage {
   /** The consent's end date (the consent alerts). */
   accessValidUntil: Date | null;
+  /** What fixes it (`bankSyncAlertAction`): a reconnect, or a fix at the bank data provider. */
+  action: BankSyncAlertAction;
   bankName: string;
   /** Unique per delivery: lets a provider drop a duplicate if the same delivery is sent twice. */
   deliveryId: string;

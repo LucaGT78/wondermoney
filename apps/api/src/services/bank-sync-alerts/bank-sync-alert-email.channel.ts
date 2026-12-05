@@ -39,7 +39,9 @@ export function createBankSyncAlertEmailChannel(dependencies: EmailChannelDepend
       const app = trimSlash(FRONTEND_URL);
       const unsubscribe = notificationUnsubscribe(message.recipient.appuserKey, EmailCategory.BANK_SYNC_ALERTS, message.recipient.language, optOut);
       const rendered = await renderBankSyncAlertEmail({
+        action: message.action,
         bankName: message.bankName,
+        bankProviderUrl: `${app}/${link}/settings?tab=bank-provider`,
         brandName: instanceName(),
         expiryDate: date(message.accessValidUntil),
         failingSinceDate: date(message.failingSince),

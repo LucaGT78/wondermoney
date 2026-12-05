@@ -2652,6 +2652,11 @@
     "cta": "Configura la sincronizzazione bancaria",
     "sharedUnavailable": "La connessione bancaria condivisa di questo server copre una sola famiglia, quindi la tua ha bisogno di una chiave propria."
   },
+  "bankProviderApplicationInactive": {
+    "body": "Enable Banking dice che la tua applicazione non è attiva, quindi non puoi collegare nessuna banca con essa. Riattivala nel Control Panel di Enable Banking, oppure registrane una nuova e aggiungi la sua chiave in Impostazioni → Provider bancario.",
+    "settings": "Impostazioni del provider bancario",
+    "guide": "Guida alla configurazione"
+  },
   "faq": {
     "title": "Cosa è cambiato in WonderMoney",
     "intro": "Una breve spiegazione di come funziona WonderMoney adesso.",
@@ -3062,6 +3067,7 @@
       "institution-unavailable": "La tua banca non è disponibile in questo momento.",
       "internal": "Qualcosa è andato storto da parte nostra.",
       "invalid-requisition": "Questa connessione bancaria non è più valida.",
+      "provider-application-inactive": "Enable Banking dice che la tua applicazione non è più attiva, quindi questa banca non si può sincronizzare. Riattivala nel Control Panel di Enable Banking. Oppure registrane una nuova, aggiungi la sua chiave in Impostazioni → Provider bancario e ricollega ogni banca. La guida «Collega il tuo primo conto bancario» spiega come fare.",
       "provider-unavailable": "La tua banca non ha risposto.",
       "queue-unavailable": "Non è stato possibile avviare la sincronizzazione.",
       "rate-limited": "La banca ha limitato la frequenza con cui possiamo sincronizzare.",

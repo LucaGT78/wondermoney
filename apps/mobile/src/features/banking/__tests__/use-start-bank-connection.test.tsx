@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { ApiError } from '@/lib/api/errors'
 
-import { classifyStartBankConnectionFailure, useStartBankConnection } from '../use-start-bank-connection'
+import { classifyStartBankConnectionFailure, startBankConnectionFailureMessageKey, useStartBankConnection } from '../use-start-bank-connection'
 
 const mockWrite = jest.fn()
 const mockBlockAccess = jest.fn()
@@ -68,5 +68,11 @@ describe('classifyStartBankConnectionFailure', () => {
     expect(classifyStartBankConnectionFailure(new ApiError('http', 502))).toBe('unavailable')
     expect(classifyStartBankConnectionFailure(new ApiError('http', 418))).toBe('general')
     expect(classifyStartBankConnectionFailure(new Error('boom'))).toBe('general')
+  })
+
+  it('names an Enable Banking application that is not active, and says what to fix', () => {
+    const failure = classifyStartBankConnectionFailure(new ApiError('http', 400, { serverCode: 'enable_banking_application_not_activated' }))
+    expect(failure).toBe('application-inactive')
+    expect(startBankConnectionFailureMessageKey(failure)).toBe('banking.connect.startError.applicationInactive')
   })
 })

@@ -24,8 +24,9 @@ import * as Sentry from '@sentry/node';
 
 import { BankProviderError, type BankReportedErrorCode } from '@service/bank-providers/errors';
 import type { BankConnectionRef, BankProvider } from '@service/bank-providers/types';
+import logger from '@utils/logger';
 
-import { providerIncidentCodeOf, type ProviderRateLimit, providerRateLimitOf } from './provider-failure';
+import { isProviderApplicationInactive, providerErrorInfoOf, providerIncidentCodeOf, type ProviderRateLimit, providerRateLimitOf } from './provider-failure';
 
 export type BankSyncPhaseStatus = 'failed' | 'full_success' | 'partial';
 
@@ -51,10 +52,24 @@ export interface AccountFailureContext {
  */
 export type AccountFailureReporter = (error: unknown, context: AccountFailureContext) => void;
 
-/** A phase run on its own reports each account it fails on as it goes. */
+/**
+ * A phase run on its own reports each account it fails on as it goes. An application the provider
+ * refuses is the household's to fix there, not a fault to investigate: it is logged, never sent.
+ */
 export const captureAccountFailure: AccountFailureReporter = (error, context) => {
+  if (isProviderApplicationInactive(error)) {
+    logApplicationInactive(error, { ...context.tags, accountsFailedThisWay: 1 });
+    return;
+  }
   Sentry.captureException(error, context);
 };
+
+function logApplicationInactive(error: unknown, context: Record<string, unknown>) {
+  logger.warn(
+    { ...context, providerError: providerErrorInfoOf(error) },
+    'Bank sync: the bank data provider says the household\'s application is not active; the household must fix it there',
+  );
+}
 
 /**
  * Thrown by a requisition worker only so pg-boss retries the run: the outcome is already on the
@@ -78,8 +93,11 @@ export function isBankSyncRunOutcome(error: unknown): boolean {
  */
 export const BANK_SYNC_RUN_BUDGET_MS = 50 * 60 * 1000;
 
-/** Run codes a retry cannot change: the run is finished, not retried. */
-const FINAL_RUN_ERROR_CODES: ReadonlySet<BankSyncRunErrorCode> = new Set<BankSyncRunErrorCode>(['account_in_other_household']);
+/**
+ * Run codes a retry cannot change: the run is finished, not retried. An application the provider
+ * says is not active refuses the retry too, until the household fixes it there.
+ */
+const FINAL_RUN_ERROR_CODES: ReadonlySet<BankSyncRunErrorCode> = new Set<BankSyncRunErrorCode>(['account_in_other_household', 'provider_application_inactive']);
 
 /**
  * What a phase learned about why its accounts failed, beyond the status:
@@ -227,11 +245,12 @@ export function classifyBankSyncError(error: unknown, opts: ClassifyBankSyncErro
   for (const rule of opts.extraCodes ?? []) {
     if (rule.match(error)) return { code: rule.code, isPermanent: true };
   }
-  // A provider implementation's typed failure already names the incident code. Consent and
-  // authentication need the user; a rate limit and an outage are retried later.
+  // A provider implementation's typed failure already names the incident code. Consent,
+  // authentication and an application the provider refuses need the user; a rate limit and an
+  // outage are retried later.
   const incidentCode = providerIncidentCodeOf(error);
   if (incidentCode) {
-    const permanent = incidentCode === 'consent_expired' || incidentCode === 'authentication';
+    const permanent = incidentCode === 'consent_expired' || incidentCode === 'authentication' || incidentCode === 'provider_application_inactive';
     return { code: incidentCode, isPermanent: permanent, ...(incidentCode === 'rate_limited' ? providerRateLimitOf(error) : {}) };
   }
   // Before the status checks below: a rate limit is temporary, so never permanent, but retrying
@@ -303,8 +322,10 @@ export interface RunBankSyncPhasesResult extends BankSyncPhaseSignals {
  * The phases hand each account they fail on to this run. A failure the provider reported in its
  * own terms (`BankProviderError`: an outage, a timeout, a refusal) is grouped by kind, and each
  * kind is reported once when the run ends, with how many accounts it hit: a bank that is down for
- * every account of a connection is one event per run, not one per account. Anything else is our
- * own failure and is reported at once, as it happens, so a timeout never hides it. A phase that
+ * every account of a connection is one event per run, not one per account. An application the
+ * provider says is not active is the household's to fix, so its kind is a warning in the log, not a
+ * Sentry event; the run is recorded as `provider_application_inactive` and not retried. Anything
+ * else is our own failure and is reported at once, as it happens, so a timeout never hides it. A phase that
  * throws still has what it collected reported; the worker handles what it threw.
  */
 export async function runBankSyncPhases(input: RunBankSyncPhasesInput): Promise<RunBankSyncPhasesResult> {
@@ -334,6 +355,10 @@ function collectAccountFailures() {
     }) satisfies AccountFailureReporter,
     report(run: { correlationId: string; status: 'threw' | BankSyncPhaseStatus }) {
       for (const { accountIds, context, error } of kinds.values()) {
+        if (isProviderApplicationInactive(error)) {
+          logApplicationInactive(error, { ...context.tags, accountsFailedThisWay: accountIds.size, correlationId: run.correlationId, runStatus: run.status });
+          continue;
+        }
         Sentry.captureException(error, {
           extra: { ...context.extra, accountsFailedThisWay: accountIds.size, runStatus: run.status },
           tags: { ...context.tags, correlationId: run.correlationId },
@@ -342,6 +367,10 @@ function collectAccountFailures() {
       kinds.clear();
     },
   };
+}
+
+function isFinalRunCode(code: BankSyncRunErrorCode | undefined): boolean {
+  return code !== undefined && FINAL_RUN_ERROR_CODES.has(code);
 }
 
 async function runPhases(input: RunBankSyncPhasesInput, reportAccountFailure: AccountFailureReporter, deadlineAt: number): Promise<RunBankSyncPhasesResult> {
@@ -353,7 +382,7 @@ async function runPhases(input: RunBankSyncPhasesInput, reportAccountFailure: Ac
   }, { deadlineAt, provider: input.provider, reportAccountFailure });
   const account = toPhaseResult(rawAccount);
   if (account.status === 'failed' || account.rateLimited) {
-    const final = account.status === 'failed' && account.reportedErrorCode !== undefined && FINAL_RUN_ERROR_CODES.has(account.reportedErrorCode);
+    const final = account.status === 'failed' && isFinalRunCode(account.reportedErrorCode);
     return { account, ...signalsOf(account), failedAt: 'account', ...(final ? { failureRetryable: false as const } : {}), status: account.status === 'failed' ? 'failed' : 'partial', transaction: undefined };
   }
   // An account the account phase failed on has a stale balance too, so it gets the same treatment.
@@ -376,7 +405,8 @@ async function runPhases(input: RunBankSyncPhasesInput, reportAccountFailure: Ac
     // Not retried only when gone accounts are the whole story: an account the account phase failed
     // to store (a new one) never reaches the transaction phase, and still needs the retry.
     const everyAccountGone = (rawAccount.failedAccountIds?.length ?? 0) === 0 && (rawTransaction.failedAccountIds?.length ?? 0) === 0 && (rawTransaction.unavailableAccountIds?.length ?? 0) > 0;
-    return { account, ...signalsOf(transaction), failedAt: 'transaction', ...(everyAccountGone ? { failureRetryable: false as const } : {}), status: 'failed', transaction };
+    const final = everyAccountGone || isFinalRunCode(transaction.reportedErrorCode);
+    return { account, ...signalsOf(transaction), failedAt: 'transaction', ...(final ? { failureRetryable: false as const } : {}), status: 'failed', transaction };
   }
   if (transaction.rateLimited) {
     return { account, failedAt: 'transaction', rateLimited: transaction.rateLimited, status: 'partial', transaction };
@@ -404,7 +434,8 @@ async function runPhases(input: RunBankSyncPhasesInput, reportAccountFailure: Ac
     const reportedErrorCode: BankSyncRunErrorCode | undefined = onlyBalancesMissing
       ? 'balance_unavailable'
       : account.reportedErrorCode ?? transaction.reportedErrorCode ?? rawAccount.balanceUnavailableCode;
-    const partialRetryable = !onlyBalancesMissing || rawAccount.balanceUnavailableRetryable === true;
+    // A code a retry cannot change (an application the provider refuses) is not retried either.
+    const partialRetryable = onlyBalancesMissing ? rawAccount.balanceUnavailableRetryable === true : !isFinalRunCode(reportedErrorCode);
     return { account, failedAt: undefined, ...(partialRetryable ? {} : { partialRetryable: false as const }), ...(reportedErrorCode ? { reportedErrorCode } : {}), status: 'partial', transaction };
   }
   return { account, failedAt: undefined, status: 'full_success', transaction };

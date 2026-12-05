@@ -5,6 +5,9 @@ import { FileText, KeyRound, Pencil, ShieldCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
 
+import BankApplicationInactiveNotice, {
+  isBankApplicationInactiveError,
+} from "@/components/account/BankApplicationInactiveNotice";
 import BankList from "@/components/account/BankList";
 import StatementImportFlow, {
   useStatementImportAvailable,
@@ -95,7 +98,11 @@ export default function FirstRunAccountStep() {
     .filter((c) => SUPPORTED_BANK_COUNTRY_CODES.includes(c.code))
     .map((c) => ({ label: `${c.emoji} ${c.name}`, value: c.code }));
 
-  const { data: banks = [], isLoading: banksLoading } = useBankList(country, {
+  const {
+    data: banks = [],
+    error: banksError,
+    isLoading: banksLoading,
+  } = useBankList(country, {
     enabled: !!country && canLink && enableBankingAvailable,
     staleTime: Infinity,
   });
@@ -320,6 +327,9 @@ export default function FirstRunAccountStep() {
                   <div className="flex justify-center py-8">
                     <Spinner />
                   </div>
+                ) : isBankApplicationInactiveError(banksError) ? (
+                  // Settings is out of reach mid onboarding (see the wizard above).
+                  <BankApplicationInactiveNotice settingsLink={false} />
                 ) : (
                   <BankList bankList={banks} onClick={startConnect} />
                 )}

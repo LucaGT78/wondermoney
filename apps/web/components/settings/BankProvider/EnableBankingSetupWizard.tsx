@@ -41,8 +41,7 @@ import useEnableBankingCredential, {
 } from "@/lib/api/user/useEnableBankingCredential";
 import { useRateLimitToast } from "@/lib/api/useRateLimitToast";
 import { authClient } from "@/lib/auth/client";
-import { docsLocaleFor } from "@/lib/docs-links";
-import { instanceConfig } from "@/lib/instance";
+import { enableBankingSetupDocsUrl } from "@/lib/docs-links";
 
 import AuthenticatorCodeField from "./AuthenticatorCodeField";
 import { enableBankingErrorKey } from "./enable-banking-errors";
@@ -69,7 +68,6 @@ import {
 
 const CERTIFICATE_FILE_NAME = "wondermoney-enable-banking.crt";
 export const ENABLE_BANKING_SIGN_IN_URL = "https://enablebanking.com/sign-in/";
-const DOCS_PAGE = "start-here/connect-first-bank-account";
 
 /** The message key, under `bankProvider.wizard`, of each step's title. */
 const TITLE_KEY = {
@@ -214,7 +212,7 @@ export default function EnableBankingSetupWizard({
       track("bank_key_setup_step_viewed", { step: shownStep });
     }
   }, [entry, open, shownStep]);
-  const docsUrl = `${instanceConfig.docsUrl}/${docsLocaleFor(locale)}/docs/${DOCS_PAGE}`;
+  const docsUrl = enableBankingSetupDocsUrl(locale);
 
   const goTo = (next: EnableBankingSetupStep) => {
     setChosenStep(next);

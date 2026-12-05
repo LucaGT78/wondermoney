@@ -1,4 +1,4 @@
-import { AccountUnavailableError, BankProviderError, type BankReportedErrorCode, type ProviderErrorInfo, ProviderReportedError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError } from '@service/bank-providers/errors';
+import { AccountUnavailableError, BankProviderError, type BankReportedErrorCode, ProviderApplicationInactiveError, type ProviderErrorInfo, ProviderForbiddenError, ProviderReportedError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError } from '@service/bank-providers/errors';
 
 /**
  * Provider failure signals the sync phases read from a per-account error before they swallow it.
@@ -51,11 +51,22 @@ function statusOf(error: unknown): number | undefined {
 }
 
 /**
- * The code an aggregator reported for an account it answered for (`ProviderReportedError`), so
- * a partial run is recorded under what the aggregator said rather than a generic code.
+ * The code an aggregator reported for an account it answered for (`ProviderReportedError`), or
+ * `provider_application_inactive` for an application it refuses, so a partial or failed run is
+ * recorded under what the aggregator said rather than a generic code.
  */
 export function providerReportedCodeOf(error: unknown): BankReportedErrorCode | undefined {
-  return error instanceof ProviderReportedError ? error.reportedCode : undefined;
+  if (error instanceof ProviderReportedError) return error.reportedCode;
+  if (error instanceof ProviderApplicationInactiveError) return 'provider_application_inactive';
+  return undefined;
+}
+
+/**
+ * True when the provider refuses the household's own application (`ProviderApplicationInactiveError`).
+ * Only the household can fix that, at the provider, so the run logs it and sends Sentry nothing.
+ */
+export function isProviderApplicationInactive(error: unknown): boolean {
+  return error instanceof ProviderApplicationInactiveError;
 }
 
 /**
@@ -83,13 +94,14 @@ export function isProviderTimeout(error: unknown): boolean {
  * A balance the bank cannot give right now (an outage or timeout, `UnavailableError`) or refuses
  * to give (`RequestRejectedError`, e.g. a bank that answers 400 to every balances call) leaves the
  * account's last balance in place; its transactions still sync and the run is partial. So does a
- * balances call that says the account is gone (`AccountUnavailableError`): the transaction phase
+ * balances call that says the account is gone (`AccountUnavailableError`), or that is refused as
+ * forbidden (`ProviderForbiddenError`, a 403 other than an inactive application): the transaction phase
  * asks for the account itself and decides from its own answer. A rate limit, a lost consent, a
  * credential the user must fix and an aggregator's own report keep their meaning, so they still
  * fail the account.
  */
 export function skippableBalanceFailureCodeOf(error: unknown): BankReportedErrorCode | undefined {
-  if (error instanceof RequestRejectedError || error instanceof AccountUnavailableError) return 'institution_unavailable';
+  if (error instanceof RequestRejectedError || error instanceof AccountUnavailableError || error instanceof ProviderForbiddenError) return 'institution_unavailable';
   if (error instanceof UnavailableError) return 'provider_unavailable';
   return undefined;
 }

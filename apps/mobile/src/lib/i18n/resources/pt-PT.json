@@ -517,11 +517,13 @@
       "hint": {
         "consent_expiring": "Volta a ligar para manter os dados sincronizados.",
         "consent_revoked": "Volta a ligar para retomar a sincronização.",
-        "sync_failing": "Voltar a ligar o banco costuma resolver."
+        "sync_failing": "Voltar a ligar o banco costuma resolver.",
+        "sync_failing_at_provider": "A Enable Banking diz que a tua aplicação deixou de estar ativa. Reativa-a lá. Ou regista uma nova, adiciona a chave dela na web, em Definições → Fornecedor bancário, e volta a ligar cada banco."
       },
       "more_one": "E mais {{count}} alerta bancário.",
       "more_other": "E mais {{count}} alertas bancários.",
       "reconnect": "Voltar a ligar",
+      "viewConnections": "Ver ligações",
       "dismiss": "Dispensar"
     },
     "noAccounts": {
@@ -4445,10 +4447,15 @@
         "title": "Não foi possível verificar a lista de bancos",
         "message": "A lista de bancos recebida não pôde ser verificada. Tenta novamente para obter uma versão atualizada."
       },
+      "applicationInactive": {
+        "title": "A tua aplicação da Enable Banking não está ativa",
+        "message": "A Enable Banking diz que a tua aplicação não está ativa, por isso não é possível ligar nenhum banco com ela. Reativa-a no Painel de Controlo da Enable Banking, ou regista uma nova e adiciona a chave dela na web, em Definições → Fornecedor bancário."
+      },
       "startError": {
         "access": "Não tens acesso para ligar um banco.",
         "mfa": "É necessária verificação adicional antes de poderes ligar um banco.",
         "notFound": "Esse banco já não está disponível. Escolhe outro.",
+        "applicationInactive": "A Enable Banking diz que a tua aplicação não está ativa. Reativa-a no Painel de Controlo da Enable Banking, ou adiciona uma nova chave na web, em Definições → Fornecedor bancário.",
         "unavailable": "Isso não foi possível concluir. Verifica a tua ligação e tenta novamente.",
         "general": "Algo correu mal ao iniciar essa ligação. Tenta novamente."
       },
@@ -5377,6 +5384,7 @@
       "institution-unavailable": "O teu banco não está disponível neste momento.",
       "internal": "Algo falhou do nosso lado.",
       "invalid-requisition": "Esta ligação ao banco já não é válida.",
+      "provider-application-inactive": "A Enable Banking diz que a tua aplicação deixou de estar ativa, por isso este banco não sincroniza. Reativa-a no Painel de Controlo da Enable Banking. Ou regista uma nova, adiciona a chave dela na web, em Definições → Fornecedor bancário, e volta a ligar cada banco. O guia Ligar a primeira conta bancária mostra como.",
       "provider-unavailable": "O teu banco não respondeu.",
       "queue-unavailable": "Não foi possível iniciar a sincronização.",
       "rate-limited": "O banco limitou a frequência com que podemos sincronizar.",

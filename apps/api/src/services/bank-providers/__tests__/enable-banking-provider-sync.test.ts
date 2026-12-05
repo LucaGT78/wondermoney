@@ -738,6 +738,63 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
     });
   });
 
+  // A household's own Enable Banking application stopped being active: every account call answered
+  // 403 "Application is not active". The run was recorded as Enable Banking being down, retried, and
+  // sent to Sentry on every run, while the household was told to wait.
+  describe('when the Enable Banking application is not active', () => {
+    const applicationInactive = () => enableBankingFailure(403, { code: 403, message: 'Application is not active' });
+
+    it('fails the run under its own code, without a retry, a Sentry event or a consent check', async () => {
+      const { account, connection, household } = await linkedBank();
+      await secondAccount(account);
+      const warn = vi.spyOn(logger, 'warn');
+      stubEnableBanking({ balances: applicationInactive(), transactions: () => applicationInactive() });
+
+      const result = await sync(household, connection, 5);
+
+      expect(result).toMatchObject({ failedAt: 'account', failureRetryable: false, reportedErrorCode: 'provider_application_inactive', status: 'failed' });
+      // Not a sign the bank ended the consent: nothing asks Enable Banking about the session.
+      expect(result.everyAccountRejected).toBeFalsy();
+      expect(sentry.captureException).not.toHaveBeenCalled();
+      // Logged once for the run, with how many accounts it stopped.
+      const runWarnings = warn.mock.calls.filter(([context]) => (context as { accountsFailedThisWay?: number }).accountsFailedThisWay !== undefined);
+      expect(runWarnings).toEqual([[expect.objectContaining({ accountsFailedThisWay: 2, correlationId: 'correlation-1' }), expect.any(String)]]);
+      // Nothing is marked fresh, and the last balance stays.
+      const after = await db.em().fork().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
+      expect(after).toMatchObject({ balance: 500, refreshedAt: LAST_REFRESH });
+      expect(after.transactionsRefreshedAt).toBeFalsy();
+      warn.mockRestore();
+    });
+
+    const forbidden = () => enableBankingFailure(403, { code: 403, error: 'ACCESS_DENIED', message: 'Access to this resource is denied' });
+
+    it('records another 403 on every call as something the household must act on, not as Enable Banking being down', async () => {
+      const { connection, household } = await linkedBank();
+      stubEnableBanking({ balances: forbidden(), transactions: () => forbidden() });
+
+      const result = await sync(household, connection, 5);
+
+      // The balance is skipped and the transactions call decides: it is refused too.
+      expect(result).toMatchObject({ failedAt: 'transaction', status: 'failed' });
+      expect(result.reportedErrorCode).toBeUndefined();
+      // A 403 is not a 400 or 401 rejection: nothing asks whether the consent ended.
+      expect(result.everyAccountRejected).toBeFalsy();
+      expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ incidentCode: 'authentication', status: 403 }), expect.anything());
+      expect(sentry.captureException.mock.calls[0]?.[0]).not.toBeInstanceOf(UnavailableError);
+    });
+
+    it('skips a balance refused with another 403 like a refused one, and syncs the transactions', async () => {
+      const { account, connection, household } = await linkedBank();
+      stubEnableBanking({ balances: forbidden(), transactions: () => ({ data: { transactions: [booked('new-1', '2026-11-20', '12.50', 'DBIT')] }, status: 200 }) });
+
+      const result = await sync(household, connection, 5);
+
+      expect(result).toMatchObject({ partialRetryable: false, reportedErrorCode: 'balance_unavailable', status: 'partial' });
+      expect(sentry.captureException).not.toHaveBeenCalled();
+      expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'new-1']);
+    });
+  });
+
   describe('when the bank refuses the transaction period', () => {
     const wrongPeriod = () => enableBankingFailure(422, { code: 422, error: 'WRONG_TRANSACTIONS_PERIOD', message: 'Wrong transactions period requested' });
     /** 89 days counting today: a day's margin under PSD2's 90 for a bank counting in its own time zone. */

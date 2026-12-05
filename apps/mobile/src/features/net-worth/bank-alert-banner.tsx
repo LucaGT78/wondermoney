@@ -35,7 +35,8 @@ export function bankAlertHeadline(alert: BankAlertDto, t: TFunction, locale: str
 /**
  * One compact banner for every bank alert not yet dismissed: the most urgent
  * alert's headline and fix, "and N more" when there are others, a Reconnect
- * that opens the bank connections screen, and a dismiss for all of them.
+ * that opens the bank connections screen (labelled for viewing them when the
+ * fix is at Enable Banking), and a dismiss for all of them.
  */
 export function BankAlertBanner({ model, locale, onNavigate, onDismiss }: {
   model: BankAlertBannerModel
@@ -44,13 +45,16 @@ export function BankAlertBanner({ model, locale, onNavigate, onDismiss }: {
   onDismiss: () => void
 }) {
   const { t } = useTranslation()
-  const hint = t(`home.bankAlerts.hint.${model.primary.kind}`)
+  // Enable Banking refuses the application: a reconnect cannot help, so the hint says where the fix
+  // is and the button opens the connections screen, whose sync history says the same.
+  const atProvider = model.primary.kind === 'sync_failing' && model.primary.action === 'fix-provider-application'
+  const hint = t(atProvider ? 'home.bankAlerts.hint.sync_failing_at_provider' : `home.bankAlerts.hint.${model.primary.kind}`)
   const more = model.moreCount > 0 ? t('home.bankAlerts.more', { count: model.moreCount }) : null
   return (
     <Notice
       action={(
         <View style={styles.actions}>
-          <Button label={t('home.bankAlerts.reconnect')} onPress={() => onNavigate(BANK_CONNECTIONS_HREF)} size="sm" variant="outline" />
+          <Button label={t(atProvider ? 'home.bankAlerts.viewConnections' : 'home.bankAlerts.reconnect')} onPress={() => onNavigate(BANK_CONNECTIONS_HREF)} size="sm" variant="outline" />
           <Button label={t('home.bankAlerts.dismiss')} onPress={onDismiss} size="sm" variant="ghost" />
         </View>
       )}
