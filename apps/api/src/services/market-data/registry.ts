@@ -2,6 +2,7 @@ import { DEFAULT_MARKET_DATA_PROVIDERS, type MarketDataProviderId, parseMarketDa
 import { FeatureDisabledError, NotFoundError } from '@utils/errors';
 import logger from '@utils/logger';
 
+import { isMarketDataNotFound } from './errors';
 import { createCoinGeckoProvider } from './providers/coingecko.provider';
 import { createEodhdProvider } from './providers/eodhd.provider';
 import { createStooqProvider } from './providers/stooq.provider';
@@ -19,7 +20,7 @@ import { MARKET_DATA_CAPABILITIES } from './providers/types';
  * - A provider that is not set up here (EODHD without a key) is skipped silently.
  * - A failure that another provider covered is logged once, as a warning. When every provider
  *   fails, the first failure is thrown for the caller to map (`handleMarketDataError`), and the
- *   others are logged.
+ *   others are logged. A not-found (`isMarketDataNotFound`) counts after every other failure.
  * - When providers answered but none had anything, the first (empty) answer is returned.
  * - No provider with the capability: `feature_disabled`. None covering the symbol: not found.
  *
@@ -108,7 +109,10 @@ export function createMarketDataRegistry(ids: readonly MarketDataProviderId[], f
         failures.push({ error, provider: provider.id });
       }
     }
-    const [first, ...others] = failures;
+    // A provider that does not know the symbol says less than one that failed: when another
+    // provider failed too, its failure is the one thrown, so an outage is never read as an
+    // unknown symbol.
+    const [first, ...others] = [...failures.filter(({ error }) => !isMarketDataNotFound(error)), ...failures.filter(({ error }) => isMarketDataNotFound(error))];
     if (first) {
       logFallThrough(others);
       throw first.error;
