@@ -572,6 +572,109 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
     });
   });
 
+  // A closed account answered "Account not found" on every sync: the run ended partial, was retried,
+  // and reached Sentry twice a day, while the household was never told the account was gone.
+  describe('when the bank no longer gives access to an account', () => {
+    const accountGone = (status = 400) => enableBankingFailure(status, { code: status, error: 'ASPSP_ACCOUNT_NOT_ACCESSIBLE', message: 'Account not found' });
+    const noRows = () => ({ data: { transactions: [] }, status: 200 });
+
+    async function secondAccount(first: Account) {
+      const em = db.em();
+      const account = em.create(Account, {
+        accountFinancialInstitutionKey: first.accountFinancialInstitutionKey,
+        accountId: 'eb-account-2',
+        accountName: 'Savings',
+        accountOwnerAppuserKey: first.accountOwnerAppuserKey,
+        bankConnectionKey: first.bankConnectionKey,
+        closed: false,
+        currencyKey: first.currencyKey,
+        enableBankingConnectionKey: first.enableBankingConnectionKey,
+        isPrivate: false,
+        tenantKey: first.tenantKey,
+      }, { partial: true });
+      await em.flush();
+      return account;
+    }
+
+    /** Routes each account's `/balances` and `/transactions` to its own answers; records which were asked. */
+    function stubPerAccount(answers: Record<string, { balances: AxiosError | StubResponse; transactions: AxiosError | StubResponse }>) {
+      const calls: string[] = [];
+      http.get.mockImplementation((url: string) => {
+        const [, uid, endpoint] = /\/accounts\/([^/]+)\/(balances|transactions)$/.exec(url) ?? [];
+        const answer = uid && endpoint ? answers[uid]?.[endpoint as 'balances' | 'transactions'] : undefined;
+        if (uid && endpoint) calls.push(`${uid}/${endpoint}`);
+        if (!answer) return Promise.reject(enableBankingFailure(404, { message: 'not stubbed' }));
+        return answer instanceof AxiosError ? Promise.reject(answer) : Promise.resolve({ data: answer.data });
+      });
+      return { calls };
+    }
+
+    it.each([400, 404])('finishes the run as account_unavailable, without a retry or a Sentry event, whatever the status (%i)', async (status) => {
+      const { account, connection, household } = await linkedBank();
+      stubPerAccount({ [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: accountGone(status) } });
+
+      const result = await sync(household, connection, 5);
+
+      expect(result).toMatchObject({ partialRetryable: false, reportedErrorCode: 'account_unavailable', status: 'partial' });
+      expect(result.everyAccountRejected).toBeFalsy();
+      expect(sentry.captureException).not.toHaveBeenCalled();
+      // Not marked fresh, and not removed: it is the household's to close or delete.
+      const after = await db.em().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
+      expect(after.transactionsRefreshedAt).toBeFalsy();
+      expect(after.deletedAt).toBeFalsy();
+    });
+
+    it('finishes the run the same way when the balances call says so first, leaving the account as it was', async () => {
+      const { account, connection, household } = await linkedBank();
+      const { calls } = stubPerAccount({ [ACCOUNT_UID]: { balances: accountGone(), transactions: noRows() } });
+
+      const result = await sync(household, connection, 5);
+
+      expect(result).toMatchObject({ partialRetryable: false, reportedErrorCode: 'account_unavailable', status: 'partial' });
+      expect(result.account.status).toBe('partial');
+      expect(calls).toEqual([`${ACCOUNT_UID}/balances`]);
+      expect(sentry.captureException).not.toHaveBeenCalled();
+      const after = await db.em().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
+      expect(after).toMatchObject({ balance: 500, refreshedAt: LAST_REFRESH });
+    });
+
+    it("keeps syncing the connection's other accounts, and does not ask again for the one gone", async () => {
+      const { account, connection, household } = await linkedBank();
+      const other = await secondAccount(account);
+      const { calls } = stubPerAccount({
+        [ACCOUNT_UID]: { balances: accountGone(), transactions: accountGone() },
+        'eb-account-2': { balances: balancesOk('80'), transactions: { data: { transactions: [booked('other-1', '2026-11-20', '20.00', 'CRDT')] }, status: 200 } },
+      });
+
+      const result = await sync(household, connection, 5);
+
+      expect(result).toMatchObject({ partialRetryable: false, reportedErrorCode: 'account_unavailable', status: 'partial' });
+      expect(sentry.captureException).not.toHaveBeenCalled();
+      expect(calls).not.toContain(`${ACCOUNT_UID}/transactions`);
+      expect((await rowsOf(other)).map((row) => row.enableBankingTransactionId)).toEqual(['other-1']);
+      const [goneAfter, otherAfter] = await Promise.all([account, other].map((item) => db.em().fork().findOneOrFail(Account, { accountKey: item.accountKey }, { filters: false })));
+      expect(otherAfter).toMatchObject({ balance: 80 });
+      expect(otherAfter?.transactionsRefreshedAt).toBeInstanceOf(Date);
+      // The gone account keeps the last balance the bank gave.
+      expect(goneAfter).toMatchObject({ balance: 500, refreshedAt: LAST_REFRESH });
+      expect(goneAfter?.transactionsRefreshedAt).toBeFalsy();
+    });
+
+    it("does not hide another account's failure: the run keeps its code, its retry and its Sentry event", async () => {
+      const { account, connection, household } = await linkedBank();
+      await secondAccount(account);
+      stubPerAccount({
+        [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: accountGone() },
+        'eb-account-2': { balances: balancesOk('80'), transactions: timeout() },
+      });
+
+      const result = await sync(household, connection, 5);
+
+      expect(result).toMatchObject({ failedAt: 'transaction', reportedErrorCode: 'timeout', status: 'failed' });
+      expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.any(UnavailableError), expect.objectContaining({ extra: expect.objectContaining({ accountsFailedThisWay: 1 }) }));
+    });
+  });
+
   describe('when the bank refuses the transaction period', () => {
     const wrongPeriod = () => enableBankingFailure(422, { code: 422, error: 'WRONG_TRANSACTIONS_PERIOD', message: 'Wrong transactions period requested' });
     /** 89 days counting today: a day's margin under PSD2's 90 for a bank counting in its own time zone. */

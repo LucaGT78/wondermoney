@@ -32,10 +32,12 @@ export type BankSyncPhaseStatus = 'failed' | 'full_success' | 'partial';
 /**
  * The code a run is recorded under when it has one of its own: what the aggregator reported,
  * `balance_unavailable` for a run whose only shortfall is balances the bank did not give (the
- * transactions synced; the balances were derived from them), or `account_in_other_household` for a
- * run whose every account stays with a household its owner left (nothing to sync, now or on a retry).
+ * transactions synced; the balances were derived from them), `account_unavailable` for a run whose
+ * only shortfall is accounts the bank no longer gives access to (closed there, or left out of the
+ * consent), or `account_in_other_household` for a run whose every account stays with a household its
+ * owner left (nothing to sync, now or on a retry).
  */
-export type BankSyncRunErrorCode = 'account_in_other_household' | 'balance_unavailable' | BankReportedErrorCode;
+export type BankSyncRunErrorCode = 'account_in_other_household' | 'account_unavailable' | 'balance_unavailable' | BankReportedErrorCode;
 
 /** The tags and extra that place a failed account: the account, the connection, the phase. */
 export interface AccountFailureContext {
@@ -121,6 +123,8 @@ interface ServicePhaseResult extends BankSyncPhaseSignals {
   failedAccountIds?: string[];
   institutionIds?: string[];
   status: ServicePhaseStatus;
+  /** Accounts the bank no longer gives access to; neither synced nor failed. */
+  unavailableAccountIds?: string[];
 }
 
 /**
@@ -205,6 +209,8 @@ export interface RunBankSyncPhasesInput {
       derivedBalanceReplacedAccountIds?: string[];
       /** Accounts whose balance the account phase did not refresh: refused, missing, or failed. */
       staleBalanceAccountIds?: string[];
+      /** Accounts the account phase found the bank no longer gives access to; not asked for again. */
+      unavailableAccountIds?: string[];
     }, deps?: { deadlineAt?: number; enqueue?: import('@service/queue/enqueue').Enqueue; provider?: BankProvider; reportAccountFailure?: AccountFailureReporter }) => Promise<ServicePhaseResult>;
   };
   /**
@@ -253,9 +259,9 @@ export interface RunBankSyncPhasesResult extends BankSyncPhaseSignals {
    */
   failureRetryable?: false;
   /**
-   * False on a partial run whose only shortfall is balances the bank refused or did not send.
-   * Retrying would spend another of the bank's daily calls to be refused again, so the workers
-   * finish such a run instead. Omitted otherwise.
+   * False on a partial run whose only shortfall is balances the bank refused or did not send, or
+   * accounts it no longer gives access to. Retrying would spend another of the bank's daily calls to
+   * be refused again, so the workers finish such a run instead. Omitted otherwise.
    */
   partialRetryable?: false;
   status: BankSyncPhaseStatus;
@@ -283,6 +289,9 @@ export interface RunBankSyncPhasesResult extends BankSyncPhaseSignals {
  *  - `partial` collapses: any partial anywhere returns `partial`; one whose only shortfall is
  *    balances the bank refused or did not send is recorded as `balance_unavailable`, and marked
  *    `partialRetryable: false` unless one of those failures may pass on a retry
+ *  - an account the bank no longer gives access to is neither synced nor failed: a run short only
+ *    of such accounts (and perhaps of balances) is recorded as `account_unavailable` and not retried
+ *    (unless a balance failure may pass). Any other failure alongside keeps its own code and retry
  *  - both full success returns `full_success`
  *
  * The phases hand each account they fail on to this run. A failure the provider reported in its
@@ -344,9 +353,11 @@ async function runPhases(input: RunBankSyncPhasesInput, reportAccountFailure: Ac
   // An account the account phase failed on has a stale balance too, so it gets the same treatment.
   const staleBalanceAccountIds = [...new Set([...rawAccount.balanceUnavailableAccountIds ?? [], ...rawAccount.failedAccountIds ?? []])];
   const derivedBalanceReplacedAccountIds = rawAccount.derivedBalanceReplacedAccountIds ?? [];
+  const goneAtAccountPhase = rawAccount.unavailableAccountIds ?? [];
   const rawTransaction = await input.transactionService.syncTransactionsForRequisition({
     ...(derivedBalanceReplacedAccountIds.length > 0 ? { derivedBalanceReplacedAccountIds } : {}),
     ...(staleBalanceAccountIds.length > 0 ? { staleBalanceAccountIds } : {}),
+    ...(goneAtAccountPhase.length > 0 ? { unavailableAccountIds: goneAtAccountPhase } : {}),
     connection: input.connection,
     correlationId: input.correlationId,
     fetchWindowDays: input.fetchWindowDays,
@@ -360,6 +371,19 @@ async function runPhases(input: RunBankSyncPhasesInput, reportAccountFailure: Ac
     return { account, failedAt: 'transaction', rateLimited: transaction.rateLimited, status: 'partial', transaction };
   }
   if (account.status === 'partial' || transaction.status === 'partial') {
+    // Short only of accounts the bank no longer has (and perhaps of balances): the rest synced, and a
+    // retry would get the same answer. Any failed account, or anything the aggregator reported, is a
+    // failure of its own and keeps its code and its retry.
+    const accountsGone = goneAtAccountPhase.length + (rawTransaction.unavailableAccountIds?.length ?? 0) > 0;
+    const onlyAccountsGone = accountsGone
+      && (rawAccount.failedAccountIds?.length ?? 0) === 0
+      && (rawTransaction.failedAccountIds?.length ?? 0) === 0
+      && !account.reportedErrorCode
+      && !transaction.reportedErrorCode;
+    if (onlyAccountsGone) {
+      const balanceMayPass = (rawAccount.balanceUnavailableAccountIds?.length ?? 0) > 0 && rawAccount.balanceUnavailableRetryable === true;
+      return { account, failedAt: undefined, ...(balanceMayPass ? {} : { partialRetryable: false as const }), reportedErrorCode: 'account_unavailable', status: 'partial', transaction };
+    }
     const onlyBalancesMissing = transaction.status === 'full_success'
       && !account.reportedErrorCode
       && (rawAccount.failedAccountIds?.length ?? 0) === 0

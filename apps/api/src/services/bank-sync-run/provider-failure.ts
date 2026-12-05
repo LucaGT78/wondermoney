@@ -1,4 +1,4 @@
-import { BankProviderError, type BankReportedErrorCode, type ProviderErrorInfo, ProviderReportedError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError } from '@service/bank-providers/errors';
+import { AccountUnavailableError, BankProviderError, type BankReportedErrorCode, type ProviderErrorInfo, ProviderReportedError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError } from '@service/bank-providers/errors';
 
 /**
  * Provider failure signals the sync phases read from a per-account error before they swallow it.
@@ -56,6 +56,15 @@ function statusOf(error: unknown): number | undefined {
  */
 export function providerReportedCodeOf(error: unknown): BankReportedErrorCode | undefined {
   return error instanceof ProviderReportedError ? error.reportedCode : undefined;
+}
+
+/**
+ * True when the bank no longer gives access to the account (`AccountUnavailableError`): it was
+ * closed at the bank or left out of the consent. The phases count such an account as gone, not
+ * failed: no Sentry event, no retry, and the connection's other accounts sync as usual.
+ */
+export function isAccountUnavailable(error: unknown): boolean {
+  return error instanceof AccountUnavailableError;
 }
 
 /**

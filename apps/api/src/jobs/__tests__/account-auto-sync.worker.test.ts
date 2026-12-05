@@ -247,6 +247,42 @@ describe('scheduled bank sync producer contract worker', () => {
       });
     });
 
+    // A closed account answered "Account not found" on every run: the run was retried, and both
+    // attempts reached Sentry, every day.
+    describe('an account the bank no longer gives access to', () => {
+      const work = (h: ReturnType<typeof harness>, id: string) => instrumentedBatch(
+        ACCOUNT_AUTO_SYNC_REQUISITION_QUEUE,
+        (job: Parameters<typeof handleAccountAutoSyncRequisitionJob>[0]) => handleAccountAutoSyncRequisitionJob(job, h as unknown as Parameters<typeof handleAccountAutoSyncRequisitionJob>[1]),
+        { expectedRetry: isBankSyncRunOutcome },
+      )([pgBossJob(bankPayload(), { id, retryCount: 0, retryLimit: 3 }) as Parameters<typeof handleAccountAutoSyncRequisitionJob>[0]]);
+
+      it('finishes the run as account_unavailable, without a retry and without a Sentry event', async () => {
+        const h = harness();
+        h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ failedAccountIds: [], status: 'completed' } as { status: string });
+        h.transactionService.syncTransactionsForRequisition.mockResolvedValueOnce({ failedAccountIds: [], status: 'partial', unavailableAccountIds: ['acc-closed'] });
+
+        // Resolves: pg-boss completes the job rather than retrying it.
+        await work(h, 'eb-gone-1');
+
+        expect(h.bankSyncIncidentService.finalizeAttempt).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ errorCategory: 'provider', errorCode: 'account_unavailable', final: true, result: 'partial' }));
+        expect(sentry.captureException).not.toHaveBeenCalled();
+      });
+
+      it('still retries and reports another account that failed in the same run', async () => {
+        const h = harness();
+        h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ failedAccountIds: [], status: 'completed' } as { status: string });
+        h.transactionService.syncTransactionsForRequisition.mockImplementationOnce((_input: unknown, deps: { reportAccountFailure: AccountFailureReporter }) => {
+          deps.reportAccountFailure(new ProviderTimeoutError('Enable Banking request timed out waiting for the bank'), { tags: { accountId: 'acc-slow', requisitionId: 'session-20', stage: 'transaction-phase' } });
+          return Promise.resolve({ failedAccountIds: ['acc-slow'], reportedErrorCode: 'timeout', status: 'failed', unavailableAccountIds: ['acc-closed'] });
+        });
+
+        await expect(work(h, 'eb-gone-2')).rejects.toThrow('failed');
+
+        expect(h.bankSyncIncidentService.finalizeAttempt).toHaveBeenCalledWith(expect.objectContaining({ errorCode: 'timeout', final: false, result: 'failed' }));
+        expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.any(ProviderTimeoutError), expect.anything());
+      });
+    });
+
     it('records what the aggregator reported instead of a generic code for a partial or failed run', async () => {
       const partial = harness();
       partial.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ reportedErrorCode: 'institution_action_required', status: 'partial' } as { status: string });
