@@ -200,6 +200,23 @@ describe('startBankConnection (Enable Banking)', () => {
       expect(error).toMatchObject({ status: 400 });
     });
 
+    // A household whose Enable Banking application is not active is told so, with the code the key
+    // setup already uses, instead of a generic 400.
+    it.each([
+      ['answers that the application is not active', { message: 'Application is not active', status: 403 }],
+      ['has no linked account (NO_ACCOUNTS_ADDED)', { code: 'NO_ACCOUNTS_ADDED', message: 'No allowed accounts added to the application', status: 403 }],
+    ])('answers 400 enable_banking_application_not_activated when Enable Banking %s, and records it', async (_case, enableBankingError) => {
+      startAuthorization.mockRejectedValueOnce(markEnableBankingCallFailure(Object.assign(new ForbiddenError('Enable Banking rejected the request as forbidden'), { enableBankingError })));
+
+      const error = await startBankConnection(createReq(bankId), createRes()).catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(BadRequestError);
+      expect(error).toMatchObject({ code: ERROR_CODE.ENABLE_BANKING_APPLICATION_NOT_ACTIVATED, status: 400 });
+      expect(outboxEvents()).toEqual([
+        expect.objectContaining({ eventName: 'bank_connection_failed', properties: expect.objectContaining({ reason: 'provider_application_inactive', step: 'start' }) }),
+      ]);
+    });
+
     it('records nothing for its own refusal of the request: a bank that is not listed is not a bank failing', async () => {
       listInstitutions.mockResolvedValueOnce([{ country: 'PT', maximum_consent_validity: 1000, name: 'A Different Bank' }]);
 

@@ -517,11 +517,13 @@
       "hint": {
         "consent_expiring": "Vuelve a conectar para que tus datos sigan sincronizándose.",
         "consent_revoked": "Vuelve a conectar para reanudar la sincronización.",
-        "sync_failing": "Volver a conectar el banco suele solucionarlo."
+        "sync_failing": "Volver a conectar el banco suele solucionarlo.",
+        "sync_failing_at_provider": "Enable Banking dice que tu aplicación ya no está activa. Reactívala allí. O registra una nueva, añade su clave en la web, en Configuración → Proveedor bancario, y vuelve a conectar cada banco."
       },
       "more_one": "Y {{count}} alerta bancaria más.",
       "more_other": "Y {{count}} alertas bancarias más.",
       "reconnect": "Volver a conectar",
+      "viewConnections": "Ver conexiones",
       "dismiss": "Descartar"
     },
     "noAccounts": {
@@ -4445,10 +4447,15 @@
         "title": "No se pudo verificar la lista de bancos",
         "message": "La lista de bancos recibida no se pudo verificar. Inténtalo de nuevo para obtener una versión actualizada."
       },
+      "applicationInactive": {
+        "title": "Tu aplicación de Enable Banking no está activa",
+        "message": "Enable Banking dice que tu aplicación no está activa, así que no se puede conectar ningún banco con ella. Reactívala en el Panel de Control de Enable Banking, o registra una nueva y añade su clave en la web, en Configuración → Proveedor bancario."
+      },
       "startError": {
         "access": "No tienes acceso para conectar un banco.",
         "mfa": "Se requiere verificación adicional antes de poder conectar un banco.",
         "notFound": "Ese banco ya no está disponible. Elige otro.",
+        "applicationInactive": "Enable Banking dice que tu aplicación no está activa. Reactívala en el Panel de Control de Enable Banking, o añade una clave nueva en la web, en Configuración → Proveedor bancario.",
         "unavailable": "Eso no se pudo completar. Comprueba tu conexión e inténtalo de nuevo.",
         "general": "Algo salió mal al iniciar esa conexión. Inténtalo de nuevo."
       },
@@ -5377,6 +5384,7 @@
       "institution-unavailable": "Tu banco no está disponible ahora mismo.",
       "internal": "Algo falló por nuestra parte.",
       "invalid-requisition": "Esta conexión con el banco ya no es válida.",
+      "provider-application-inactive": "Enable Banking dice que tu aplicación ya no está activa, así que este banco no se puede sincronizar. Reactívala en el Panel de Control de Enable Banking. O registra una nueva, añade su clave en la web, en Configuración → Proveedor bancario, y vuelve a conectar cada banco. La guía Conecta tu primera cuenta bancaria explica cómo.",
       "provider-unavailable": "Tu banco no respondió.",
       "queue-unavailable": "No se pudo iniciar la sincronización.",
       "rate-limited": "El banco limitó la frecuencia con la que podemos sincronizar.",

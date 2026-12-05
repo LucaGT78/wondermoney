@@ -1,7 +1,7 @@
 import type { Account } from '@entity/Account';
 import type { EnableBankingConnection } from '@entity/EnableBankingConnection';
+import { SHORTENED_HISTORY_DAYS, SyncDeadlineReachedError, TransactionPageLimitError } from '@service/bank-sync/sync-window';
 import { buildEnableBankingInstitutionRecordId } from '@utils/enable-banking-institution-id';
-import { InternalServerError } from '@utils/errors';
 import logger from '@utils/logger';
 
 import { createEnableBankingClient, type EnableBankingClient } from './enable-banking-client.service';
@@ -169,7 +169,7 @@ export interface EnableBankingSyncClient {
     getBalances: () => Promise<AdaptedAccountBalancesResponse>;
     getDetails: () => Promise<AdaptedAccountDetailsResponse>;
     getMetadata: () => Promise<AdaptedAccountMetadataResponse>;
-    getTransactions: (input?: { country?: string; dateFrom?: string; dateTo?: string }) => Promise<AdaptedTransactionsResponse>;
+    getTransactions: (input?: { country?: string; dateFrom?: string; dateTo?: string; deadlineAt?: number }) => Promise<AdaptedTransactionsResponse>;
   };
   requisition: { getRequisitionById: (id: string) => Promise<{ accounts?: string[]; institution_id?: string }> };
 }
@@ -326,27 +326,31 @@ function buildDefaultClient(connection: EnableBankingConnection): EnableBankingC
 const WRONG_TRANSACTIONS_PERIOD = 'WRONG_TRANSACTIONS_PERIOD';
 
 /**
- * The window asked for again when the bank refuses the first one, in days counting today. Enable
- * Banking publishes no per-bank history depth (its ASPSP data has none) and PSD2 guarantees 90
- * days; one day less leaves a margin for a bank that counts its 90 days in its own time zone, which
- * can already be tomorrow late in the UTC day.
+ * Every page of the account's transactions over the asked window. Between pages it stops at the
+ * run's deadline (`deadlineAt`) with {@link SyncDeadlineReachedError}, dropping the pages read: the
+ * sync needs the whole window to reconcile pendings and voids, and nothing documents the order the
+ * pages come in, so the rows read so far are not known to be the window's most recent ones.
  */
-export const SHORTENED_HISTORY_DAYS = 89;
-
-async function fetchAllTransactionPages(client: EnableBankingClient, accountId: string, input?: { dateFrom?: string; dateTo?: string }): Promise<RawEnableBankingTransaction[]> {
+async function fetchAllTransactionPages(client: EnableBankingClient, accountId: string, input?: TransactionWindowInput): Promise<RawEnableBankingTransaction[]> {
   const rows: RawEnableBankingTransaction[] = [];
   let continuationKey: string | undefined;
   // No documented upper bound on continuation pages; cap defensively so a provider bug (a
   // `continuation_key` that never terminates) can't spin this into an infinite loop / OOM.
   const MAX_PAGES = 500;
   for (let page = 0; page < MAX_PAGES; page++) {
+    if (page > 0 && input?.deadlineAt !== undefined && Date.now() >= input.deadlineAt) {
+      throw new SyncDeadlineReachedError(`The sync run reached its deadline after ${page} pages of Enable Banking transactions`);
+    }
     const raw = await client.getAccountTransactions(accountId, { continuationKey, dateFrom: input?.dateFrom, dateTo: input?.dateTo }) as RawEnableBankingTransactionsResponse;
     rows.push(...(raw.transactions ?? []));
     if (!raw.continuation_key) return rows;
     continuationKey = raw.continuation_key;
   }
-  throw new InternalServerError(`Enable Banking transaction pagination for account ${accountId} did not terminate after ${MAX_PAGES} pages`);
+  throw new TransactionPageLimitError(`Enable Banking transaction pagination for account ${accountId} did not terminate after ${MAX_PAGES} pages`);
 }
+
+/** The window the sync asks for, and the run's deadline (epoch ms) to stop paging at. */
+interface TransactionWindowInput { dateFrom?: string; dateTo?: string; deadlineAt?: number }
 
 /**
  * The account's transactions over the asked window. A bank that refuses the period
@@ -354,7 +358,7 @@ async function fetchAllTransactionPages(client: EnableBankingClient, accountId: 
  * days counting today, and `fetchedFrom` says where that window began. Any other failure, or a
  * refusal of a window already that short, is thrown as it came.
  */
-async function fetchTransactionHistory(client: EnableBankingClient, accountId: string, input?: { dateFrom?: string; dateTo?: string }): Promise<{ fetchedFrom?: string; rows: RawEnableBankingTransaction[] }> {
+async function fetchTransactionHistory(client: EnableBankingClient, accountId: string, input?: TransactionWindowInput): Promise<{ fetchedFrom?: string; rows: RawEnableBankingTransaction[] }> {
   try {
     return { rows: await fetchAllTransactionPages(client, accountId, input) };
   } catch (error) {

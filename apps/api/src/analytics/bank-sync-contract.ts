@@ -15,7 +15,7 @@ export const bankSyncResultSchema = z.enum(['full_success', 'partial', 'failed']
 const canonicalUuidSchema = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
 const safeDimensionSchema = z.string().min(1).max(128).regex(/^[\w.:/-]+$/);
 const errorCategorySchema = z.enum(['authentication', 'cancelled', 'consent', 'data_validation', 'internal', 'provider', 'queue', 'timeout', 'unknown']);
-const errorCodeSchema = z.enum(['account_in_other_household', 'account_phase_failed', 'account_unavailable', 'authentication', 'balance_unavailable', 'cancelled', 'consent_expired', 'data_validation', 'institution_action_required', 'institution_unavailable', 'internal', 'invalid_requisition', 'provider_unavailable', 'queue_unavailable', 'rate_limited', 'timeout', 'transaction_phase_failed', 'unknown', 'unsupported_currency']);
+const errorCodeSchema = z.enum(['account_in_other_household', 'account_phase_failed', 'account_unavailable', 'authentication', 'balance_unavailable', 'cancelled', 'consent_expired', 'data_validation', 'institution_action_required', 'institution_unavailable', 'internal', 'invalid_requisition', 'provider_application_inactive', 'provider_unavailable', 'queue_unavailable', 'rate_limited', 'timeout', 'transaction_phase_failed', 'unknown', 'unsupported_currency']);
 
 const bankSyncEventSchema = z.object({
   account_count: z.number().int().nonnegative().optional(),
@@ -97,6 +97,8 @@ const NORMALIZED_ERRORS: Readonly<Record<string, Readonly<{ error_category: stri
   institution_unavailable: { error_category: 'provider', error_code: 'institution_unavailable' },
   internal: { error_category: 'internal', error_code: 'internal' },
   invalid_requisition: { error_category: 'data_validation', error_code: 'invalid_requisition' },
+  // The household's own application, refused by the provider: fixed by them, like a credential.
+  provider_application_inactive: { error_category: 'authentication', error_code: 'provider_application_inactive' },
   provider_unavailable: { error_category: 'provider', error_code: 'provider_unavailable' },
   queue_unavailable: { error_category: 'queue', error_code: 'queue_unavailable' },
   rate_limited: { error_category: 'provider', error_code: 'rate_limited' },

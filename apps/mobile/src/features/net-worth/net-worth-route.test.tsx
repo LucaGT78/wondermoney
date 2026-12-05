@@ -171,7 +171,7 @@ describe('NetWorthRoute', () => {
 
   it('shows a bank alert that reconnects through the bank connections screen and dismisses', async () => {
     mockBankAlertBanner = {
-      primary: { id: 'a1', kind: 'consent_revoked', institutionName: 'Banco X', bankId: 'BX', expiresAt: null, daysUntilExpiry: null, failingSince: null },
+      primary: { id: 'a1', kind: 'consent_revoked', institutionName: 'Banco X', bankId: 'BX', expiresAt: null, daysUntilExpiry: null, failingSince: null, action: 'reconnect' },
       moreCount: 0,
       ids: ['a1'],
     }

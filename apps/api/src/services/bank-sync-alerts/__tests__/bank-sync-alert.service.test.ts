@@ -185,6 +185,27 @@ describe('bank sync alerts', () => {
     expect(pushed).toEqual([{ appuserKey: household.appuser.appuserKey, notification: { event: 'consent_expiring_7d', kind: 'bank_sync_alert' }, type: 'send' }]);
   });
 
+  // A reconnect cannot fix an Enable Banking application that is no longer active, so the email
+  // must not ask for one: it points to the bank provider settings instead.
+  it('emails a connection failing because its Enable Banking application is not active, pointing to the bank provider settings', async () => {
+    const em = db.em();
+    const household = await seedHousehold(em);
+    const conn = await connection(em, household);
+    await syncRun(conn, day(-1), 'success');
+    const { run, sent } = harness();
+
+    for (let n = 0; n < 3; n += 1) {
+      await syncRun(conn, day(n), 'provider_application_inactive');
+      await run(new Date(day(n).getTime() + HOUR));
+    }
+
+    expect(sent).toHaveLength(1);
+    // The button opens the bank provider settings; a reconnect, needed only after a new key, follows it.
+    const html = sent[0]?.html ?? '';
+    expect(html.indexOf('/en/settings?tab=bank-provider')).toBeGreaterThan(-1);
+    expect(html.indexOf('/en/settings?tab=connections')).toBeGreaterThan(html.indexOf('/en/settings?tab=bank-provider'));
+  });
+
   it('emails a failing connection once after 48 hours, not on every run', async () => {
     const em = db.em();
     const household = await seedHousehold(em);

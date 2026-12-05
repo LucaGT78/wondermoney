@@ -9,8 +9,9 @@ vi.mock('@service/enable-banking/enable-banking-credential.service', () => ({
   enableBankingCredentialService: { resolveForNewLink },
 }));
 
+import { markEnableBankingCallFailure } from '@service/enable-banking/enable-banking-error';
 import { encodeEnableBankingInstitutionId } from '@utils/enable-banking-institution-id';
-import { BadGatewayError, BadRequestError } from '@utils/errors';
+import { BadGatewayError, BadRequestError, ERROR_CODE, ForbiddenError } from '@utils/errors';
 
 import { mockRes } from '../../__tests__/__helpers__/mock-request';
 import { getBankList } from '../banking';
@@ -71,6 +72,18 @@ describe('getBankList (Enable Banking)', () => {
 
     const payload = res.json.mock.calls[0]![0] as { id: string }[];
     expect(payload[0]!.id).not.toBe(payload[1]!.id);
+  });
+
+  it('answers 400 enable_banking_application_not_activated when Enable Banking says the application is not active', async () => {
+    resolveForNewLink.mockResolvedValueOnce({ credential: { applicationId: 'app-1', privateKeyPem: 'pem' }, entity: null, source: 'user' });
+    const refused = Object.assign(new ForbiddenError('Enable Banking rejected the request as forbidden'), { enableBankingError: { message: 'Application is not active', status: 403 } });
+    listInstitutions.mockRejectedValueOnce(markEnableBankingCallFailure(refused));
+    const res = createRes();
+
+    const error = await getBankList(createReq('PT') as unknown as Parameters<typeof getBankList>[0], res.res).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(BadRequestError);
+    expect(error).toMatchObject({ code: ERROR_CODE.ENABLE_BANKING_APPLICATION_NOT_ACTIVATED, status: 400 });
   });
 
   it('maps a typed provider failure to the HTTP error the handler speaks', async () => {

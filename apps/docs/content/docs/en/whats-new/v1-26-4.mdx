@@ -1,0 +1,25 @@
+---
+title: WonderMoney 1.26.4
+description: An account your bank no longer gives access to is named on the account itself, an unrecognised symbol with no price says so, background jobs can no longer get stuck, and database errors stop quoting your data in error reports.
+---
+
+[Release notes on GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.4)
+
+## Upgrading
+
+Nothing to do: one migration adds a nullable column, changes no rows, and needs no backup. There are no new settings.
+
+## Fixes
+
+- **An account the bank no longer gives access to.** The account itself now says so: "Not available at your bank" in the accounts list, and a dated note on its page, on the web and in the app. The note clears when the bank sends the account's transactions again.
+- **Symbols with no price at all.** A holding whose symbol isn't recognised and that has no stored price now says "Symbol not recognised" instead of a price that's on its way. After a CSV import, only the imported assets are checked again.
+- **Background jobs.** Exchange-rate refresh, currency re-conversion, account recalculation, rule runs and the bank-sync schedule can no longer leave a job stuck when it runs past its time limit.
+- **Export download in the app.** When the phone refuses to open the export's download link, it opens in the in-app browser, or the app shows its address. This includes local storage over http on a home network.
+
+## Security and privacy
+
+- **Error reports.** Database errors from background jobs and bank sync reach the error tracker with the error's name, code, constraint and column only, never the values they quoted.
+
+## Thanks to
+
+- @nip10

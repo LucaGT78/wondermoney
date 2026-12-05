@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { decryptForConnection } = vi.hoisted(() => ({ decryptForConnection: vi.fn(() => ({ applicationId: 'app-1', privateKeyPem: 'pem' })) }));
 vi.mock('../enable-banking-credential.service', () => ({ enableBankingCredentialService: { decryptForConnection } }));
 vi.mock('../enable-banking-client.service', () => ({ createEnableBankingClient: vi.fn() }));
 
 import type { EnableBankingConnection } from '@entity/EnableBankingConnection';
+import { SyncDeadlineReachedError, TransactionPageLimitError } from '@service/bank-sync/sync-window';
 
 import type { EnableBankingClient } from '../enable-banking-client.service';
 import { createEnableBankingSyncAdapter } from '../enable-banking-sync-adapter';
@@ -244,6 +245,41 @@ describe('createEnableBankingSyncAdapter', () => {
       const adapter = createEnableBankingSyncAdapter(connection, { client: infiniteClient as unknown as EnableBankingClient, em: testEm as unknown as AdapterEm });
 
       await expect(adapter.account('acc-1').getTransactions({})).rejects.toThrow(/did not terminate/);
+    });
+
+    it('names a pagination that does not terminate as the page limit, which a catch-up retries over the short window', async () => {
+      const infiniteClient = { getAccountBalances: vi.fn(), getAccountTransactions: vi.fn().mockResolvedValue({ continuation_key: 'always-more', transactions: [] }) };
+      const adapter = createEnableBankingSyncAdapter(connection, { client: infiniteClient as unknown as EnableBankingClient, em: em([{ accountId: 'acc-1' }]) as unknown as AdapterEm });
+
+      await expect(adapter.account('acc-1').getTransactions({})).rejects.toBeInstanceOf(TransactionPageLimitError);
+    });
+
+    describe('when the run reaches its deadline between pages', () => {
+      afterEach(() => vi.useRealTimers());
+
+      it('stops paging and drops the pages it read', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-12-05T12:00:00Z'));
+        const deadlineAt = Date.now() + 1_000;
+        const getAccountTransactions = vi.fn(() => {
+          // Each page takes the bank a second.
+          vi.setSystemTime(Date.now() + 1_000);
+          return Promise.resolve({ continuation_key: 'more', transactions: [{ status: 'BOOK', transaction_id: `tx-${getAccountTransactions.mock.calls.length}` }] });
+        });
+        const adapter = createEnableBankingSyncAdapter(connection, { client: { getAccountBalances: vi.fn(), getAccountTransactions } as unknown as EnableBankingClient, em: em([{ accountId: 'acc-1' }]) as unknown as AdapterEm });
+
+        await expect(adapter.account('acc-1').getTransactions({ dateFrom: '2026-11-01', deadlineAt })).rejects.toBeInstanceOf(SyncDeadlineReachedError);
+        expect(getAccountTransactions).toHaveBeenCalledTimes(1);
+      });
+
+      it('reads every page while the deadline has not passed', async () => {
+        const testClient = client({ transactionPages: [{ continuation_key: 'cursor-1', transactions: [{ status: 'BOOK', transaction_id: 'tx-1' }] }, { transactions: [{ status: 'BOOK', transaction_id: 'tx-2' }] }] });
+        const adapter = createEnableBankingSyncAdapter(connection, { client: testClient as unknown as EnableBankingClient, em: em([{ accountId: 'acc-1' }]) as unknown as AdapterEm });
+
+        const result = await adapter.account('acc-1').getTransactions({ deadlineAt: Date.now() + 60_000 });
+
+        expect(result.transactions?.booked?.map((row) => row.transactionId)).toEqual(['tx-1', 'tx-2']);
+      });
     });
 
     // Enable Banking's TransactionStatus (https://enablebanking.com/docs/api/reference/#transactionstatus):

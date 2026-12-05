@@ -25,6 +25,7 @@ import AccountCreateSyncModal from "./AccountCreateSyncModal";
 
 const server = vi.hoisted(() => ({
   bankListRequests: 0,
+  bankListRefusal: null as null | string,
   ownCredential: null as null | { pending?: { expiresAt: string }; status: string },
   household: null as null | object,
   post: vi.fn(),
@@ -39,6 +40,7 @@ vi.mock("@/lib/api/api", () => ({
       if (url === "/v1/banking/connections") return Promise.resolve({ data: { connections: [] } });
       if (url === "/v1/banking/bank") {
         server.bankListRequests += 1;
+        if (server.bankListRefusal) return Promise.reject(Object.assign(new Error("Request failed with status code 400"), { response: { data: { code: server.bankListRefusal }, status: 400 } }));
         return Promise.resolve({ data: [{ country: "PT", id: "BANK_1", logo: null, name: "Banco Exemplo" }] });
       }
       return Promise.reject(new Error(`unexpected GET ${url}`));
@@ -79,6 +81,7 @@ afterEach(() => {
   cleanup();
   window.localStorage.clear();
   server.bankListRequests = 0;
+  server.bankListRefusal = null;
   server.ownCredential = null;
   server.household = null;
   server.post.mockReset();
@@ -342,4 +345,29 @@ test("a household viewer, who cannot link a bank, is not offered the setup from 
   await waitFor(() =>
     assert.equal(screen.queryByRole("button", { name: new RegExp(enCommon.bankProviderCredentialRequired.cta) }), null),
   );
+});
+
+// Enable Banking refuses the household's application: the bank list says what to fix instead of
+// staying empty.
+test("the bank picker says the Enable Banking application is not active, with the bank provider settings and the guide", async () => {
+  server.ownCredential = { status: "active" };
+  server.bankListRefusal = "enable_banking_application_not_activated";
+  renderWith(<AccountCreateSyncModal isOpen setOpen={() => {}} />, { household: "user", instance: "user" });
+
+  assert.ok(await screen.findByText(enCommon.bankProviderApplicationInactive.body));
+  assert.equal(
+    screen.getByRole("link", { name: enCommon.bankProviderApplicationInactive.settings }).getAttribute("href"),
+    "/settings?tab=bank-provider",
+  );
+  assert.ok(screen.getByRole("link", { name: enCommon.bankProviderApplicationInactive.guide }));
+});
+
+test("first-run onboarding says the Enable Banking application is not active, without a settings link it could not open", async () => {
+  server.ownCredential = { status: "active" };
+  server.bankListRefusal = "enable_banking_application_not_activated";
+  renderWith(<FirstRunAccountStep />, { household: "user", instance: "user" });
+
+  assert.ok(await screen.findByText(enCommon.bankProviderApplicationInactive.body));
+  assert.equal(screen.queryByRole("link", { name: enCommon.bankProviderApplicationInactive.settings }), null);
+  assert.ok(screen.getByRole("link", { name: enCommon.bankProviderApplicationInactive.guide }));
 });

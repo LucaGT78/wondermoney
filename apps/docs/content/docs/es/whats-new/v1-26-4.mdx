@@ -1,0 +1,25 @@
+---
+title: WonderMoney 1.26.4
+description: Una cuenta a la que tu banco ya no da acceso se indica en la propia cuenta, un símbolo no reconocido y sin precio lo dice, las tareas en segundo plano ya no se quedan atascadas, y los errores de la base de datos dejan de citar tus datos en los informes de errores.
+---
+
+[Notas de la versión en GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.4)
+
+## Actualizar
+
+Nada que hacer: una migración añade una columna opcional, no cambia ninguna fila y no hace falta copia de seguridad. No hay ajustes nuevos.
+
+## Correcciones
+
+- **Una cuenta a la que el banco ya no da acceso.** La propia cuenta lo indica: "No disponible en tu banco" en la lista de cuentas y una nota con la fecha en su página, en la web y en la app. La nota desaparece cuando el banco vuelve a enviar las operaciones de la cuenta.
+- **Símbolos sin ningún precio.** Una posición cuyo símbolo no se reconoce y que no tiene ningún precio guardado indica "Símbolo no reconocido", en lugar de un precio en camino. Tras una importación de CSV, solo se vuelven a comprobar los activos importados.
+- **Tareas en segundo plano.** La actualización de tipos de cambio, la reconversión de divisas, el recálculo de cuentas, la aplicación de reglas y la programación de la sincronización bancaria ya no dejan una tarea atascada cuando superan su tiempo límite.
+- **Descarga de la exportación en la app.** Cuando el teléfono rechaza abrir el enlace de descarga de la exportación, se abre en el navegador de la app, o la app muestra la dirección, también con almacenamiento local por http en la red de casa.
+
+## Seguridad y privacidad
+
+- **Informes de errores.** Los errores de la base de datos de las tareas en segundo plano y de la sincronización bancaria llegan al registro de errores solo con el nombre, el código, la restricción y la columna, nunca con los valores que citaban.
+
+## Agradecimientos
+
+- @nip10

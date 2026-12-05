@@ -24,6 +24,11 @@ export function docsLocaleFor(locale: string): DocsLocale {
   return locale === "pt" || locale === "es" ? locale : "en";
 }
 
+/** The docs page that walks through setting up an Enable Banking application and key. */
+export function enableBankingSetupDocsUrl(locale: string): string {
+  return `${docs}/${docsLocaleFor(locale)}/docs/start-here/connect-first-bank-account`;
+}
+
 export function getDocsLink(key: DocsLinkKey, locale: string) {
   const baseUrl = docsLinks[key];
 

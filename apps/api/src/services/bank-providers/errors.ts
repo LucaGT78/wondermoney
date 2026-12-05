@@ -15,7 +15,7 @@ export type BankProviderIncidentCode = 'account_unavailable' | 'authentication' 
  * long to answer. Each is a code the clients translate (`@wondermoney/shared/bank-sync`), never the
  * aggregator's own text.
  */
-export type BankReportedErrorCode = 'authentication' | 'institution_action_required' | 'institution_unavailable' | 'provider_unavailable' | 'rate_limited' | 'timeout' | 'unsupported_currency';
+export type BankReportedErrorCode = 'authentication' | 'institution_action_required' | 'institution_unavailable' | 'provider_application_inactive' | 'provider_unavailable' | 'rate_limited' | 'timeout' | 'unsupported_currency';
 
 /**
  * What the aggregator itself said about a failed call: its own error code and message, already
@@ -95,6 +95,37 @@ export class RequestRejectedError extends BankProviderError {
 export class AccountUnavailableError extends BankProviderError {
   constructor(message = 'The bank no longer gives access to this account') {
     super(message, 'account_unavailable', 410);
+  }
+}
+
+/**
+ * The provider refused a call as forbidden (an HTTP 403) for a reason other than an inactive
+ * application: Enable Banking's `ACCESS_DENIED`, an IP address the application does not allow. Not an
+ * outage that waiting fixes, so it is recorded as `authentication`, the household's to act on. On a
+ * balances call it is skipped like a refused balance, and the transactions call decides
+ * (`skippableBalanceFailureCodeOf`). `status` stays 403, never a 400 or 401 rejection, so it does not
+ * count towards every account being rejected, and the worker does not ask whether the consent ended.
+ * On a request path it is a 400, as a {@link UserActionRequiredError} is (`toHttpError`).
+ */
+export class ProviderForbiddenError extends BankProviderError {
+  constructor(message = 'The bank data provider refused the request as forbidden') {
+    super(message, 'authentication', 403);
+  }
+}
+
+/**
+ * The aggregator refuses every call made with the household's own application, because the
+ * application is no longer active there (Enable Banking's 403 "Application is not active", or
+ * `NO_ACCOUNTS_ADDED`). Not an outage, and not the bank's consent: waiting or reconnecting the bank
+ * changes nothing. The household reactivates the application at the aggregator, or registers a new
+ * one and updates its key here. The sync records the run under `provider_application_inactive`,
+ * finishes it without a retry, logs it instead of sending it to Sentry, and counts it as a failing
+ * sync, so the household is alerted. `status` is 403: never a 400 or 401 rejection, so the worker
+ * does not ask whether the consent ended.
+ */
+export class ProviderApplicationInactiveError extends BankProviderError {
+  constructor(message = 'The bank data provider says the application is not active') {
+    super(message, 'provider_application_inactive', 403);
   }
 }
 

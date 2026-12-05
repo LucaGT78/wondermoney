@@ -1,0 +1,93 @@
+# bank-sync-alert-provider: subject, preheader and plain text as sent (pnpm snapshots rewrites this file)
+
+## en
+Subject: We can't update Example Bank: your Enable Banking application isn't active
+Preheader: Example Bank hasn't synced since 3 November. Your Enable Banking application is no longer active.
+
+Hi Marta,
+
+
+YOUR ENABLE BANKING APPLICATION ISN'T ACTIVE
+
+We haven't been able to update your Example Bank accounts since 3 November, because Enable Banking says your application is no longer active. Reconnecting the bank alone won't fix this. Reactivate the application in Enable Banking's Control Panel. Or register a new one, add its key under Settings → Bank Provider, then reconnect each bank.
+
+Open bank provider settings https://app.wonder.money/en/settings?tab=bank-provider
+
+Added a new key? Reconnect your banks https://app.wonder.money/en/settings?tab=connections
+
+You're receiving this because a bank is connected to your WonderMoney account.
+
+Unsubscribe from bank connection alerts https://app.wonder.money/en/unsubscribe?token=EXAMPLE · Notification settings https://app.wonder.money/en/settings?tab=notifications
+
+----------------------------------------
+
+WonderMoney · Radix Catch, Lda. · Portugal
+
+## pt
+Subject: Não conseguimos atualizar o Example Bank: a tua aplicação da Enable Banking não está ativa
+Preheader: O Example Bank não sincroniza desde 3 November. A tua aplicação da Enable Banking deixou de estar ativa.
+
+Olá Marta,
+
+
+A TUA APLICAÇÃO DA ENABLE BANKING NÃO ESTÁ ATIVA
+
+Não conseguimos atualizar as tuas contas do Example Bank desde 3 November, porque a Enable Banking diz que a tua aplicação deixou de estar ativa. Voltar a ligar o banco, só por si, não resolve. Reativa a aplicação no Painel de Controlo da Enable Banking. Ou regista uma nova, adiciona a chave dela em Definições → Fornecedor bancário e volta a ligar cada banco.
+
+Abrir as definições do fornecedor bancário https://app.wonder.money/en/settings?tab=bank-provider
+
+Adicionaste uma nova chave? Voltar a ligar os bancos https://app.wonder.money/en/settings?tab=connections
+
+Recebes este email porque tens um banco ligado à tua conta WonderMoney.
+
+Deixar de receber alertas de ligações bancárias https://app.wonder.money/en/unsubscribe?token=EXAMPLE · Definições de notificações https://app.wonder.money/en/settings?tab=notifications
+
+----------------------------------------
+
+WonderMoney · Radix Catch, Lda. · Portugal
+
+## es
+Subject: No podemos actualizar Example Bank: tu aplicación de Enable Banking no está activa
+Preheader: Example Bank no se actualiza desde el 3 November. Tu aplicación de Enable Banking ya no está activa.
+
+Hola Marta,
+
+
+TU APLICACIÓN DE ENABLE BANKING NO ESTÁ ACTIVA
+
+No hemos podido actualizar tus cuentas de Example Bank desde el 3 November, porque Enable Banking dice que tu aplicación ya no está activa. Volver a conectar el banco, por sí solo, no lo soluciona. Reactiva la aplicación en el Panel de Control de Enable Banking. O registra una nueva, añade su clave en Configuración → Proveedor bancario y vuelve a conectar cada banco.
+
+Abrir la configuración del proveedor bancario https://app.wonder.money/en/settings?tab=bank-provider
+
+¿Has añadido una clave nueva? Volver a conectar los bancos https://app.wonder.money/en/settings?tab=connections
+
+Recibes este correo porque tienes un banco conectado a tu cuenta de WonderMoney.
+
+Dejar de recibir alertas de conexiones bancarias https://app.wonder.money/en/unsubscribe?token=EXAMPLE · Ajustes de notificaciones https://app.wonder.money/en/settings?tab=notifications
+
+----------------------------------------
+
+WonderMoney · Radix Catch, Lda. · Portugal
+
+## it
+Subject: Non riusciamo ad aggiornare Example Bank: la tua applicazione Enable Banking non è attiva
+Preheader: Example Bank non si sincronizza dal 3 November. La tua applicazione Enable Banking non è più attiva.
+
+Ciao Marta,
+
+
+LA TUA APPLICAZIONE ENABLE BANKING NON È ATTIVA
+
+Non riusciamo ad aggiornare i tuoi conti di Example Bank dal 3 November, perché Enable Banking dice che la tua applicazione non è più attiva. Ricollegare la banca, da solo, non risolve il problema. Riattiva l'applicazione nel Control Panel di Enable Banking. Oppure registrane una nuova, aggiungi la sua chiave in Impostazioni → Provider bancario e ricollega ogni banca.
+
+Apri le impostazioni del provider bancario https://app.wonder.money/en/settings?tab=bank-provider
+
+Hai aggiunto una nuova chiave? Ricollega le tue banche https://app.wonder.money/en/settings?tab=connections
+
+Ricevi questa email perché hai una banca collegata al tuo account WonderMoney.
+
+Annulla l'iscrizione agli avvisi sulle connessioni bancarie https://app.wonder.money/en/unsubscribe?token=EXAMPLE · Impostazioni delle notifiche https://app.wonder.money/en/settings?tab=notifications
+
+----------------------------------------
+
+WonderMoney · Radix Catch, Lda. · Portugal
