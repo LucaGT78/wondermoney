@@ -77,7 +77,7 @@ describe('personal budgets', () => {
       const category = setup.personal.categories[0]!;
       const [template] = await budgetRows(db.em(), key, { year });
       const rowsBefore = (await budgetRows(db.em(), key)).length;
-      const anotherCategory = await addCategory(db.em(), setup.home, 'Another');
+      const anotherCategory = await addCategory(db.em(), setup.home, 'Another', await addCategory(db.em(), setup.home, 'Another group'));
 
       const responses = {
         'DELETE /:budgetKey': await as.delete(`/v1/budget/${key}`),

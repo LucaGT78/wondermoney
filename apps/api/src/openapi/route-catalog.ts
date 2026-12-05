@@ -581,7 +581,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'POST /v1/budget/:budgetKey/category': {
     tag: 'Budgets',
     summary: 'Add a category to a budget',
-    description: 'Answers 201 with no body. Read the budget\'s categories from `GET /v1/budget/{budgetKey}/{year}/{month}`.',
+    description: 'Adds a subcategory to the budget, for every month of the current year and of any later year the budget already has. A budget holds subcategories only: a top-level category, whose figures are the sum of its subcategories\', answers 404 as an unknown one does. Answers 201 with no body. Read the budget\'s categories from `GET /v1/budget/{budgetKey}/{year}/{month}`.',
     request: addBudgetCategoryRequestSchema,
     status: 201,
     noContent: true,
