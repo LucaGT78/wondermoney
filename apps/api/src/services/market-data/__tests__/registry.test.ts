@@ -77,6 +77,16 @@ describe('the registry falls through its ordered list', () => {
     expect(warn.mock.calls[0]?.[0]).toMatchObject({ provider: 'coingecko' });
   });
 
+  it('throws another provider\'s failure before a not-found, so an outage is not taken for an unknown symbol', async () => {
+    const notFound = new MarketDataProviderError('stooq', 'not_found', 'HTTP 404', 404);
+    const outage = new MarketDataProviderError('coingecko', 'server_error', 'HTTP 503', 503);
+    const registry = registryOf(fake('stooq', { quote: () => Promise.reject(notFound) }), fake('coingecko', { quote: () => Promise.reject(outage) }));
+
+    await expect(registry.quote('BTC-USD')).rejects.toBe(outage);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toMatchObject({ provider: 'stooq' });
+  });
+
   it('returns the first empty answer when nobody has anything', async () => {
     const registry = registryOf(fake('eodhd', { search: () => Promise.resolve([]) }), fake('coingecko', { search: () => Promise.resolve([]) }));
 
