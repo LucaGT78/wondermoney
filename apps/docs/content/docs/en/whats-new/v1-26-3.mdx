@@ -1,0 +1,20 @@
+---
+title: WonderMoney 1.26.3
+description: A closed bank account no longer breaks its connection's sync, a holding whose symbol is no longer recognised keeps its last price and says so, and a slow bank sync can no longer get stuck.
+---
+
+[Release notes on GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.3)
+
+## Upgrading
+
+Nothing to do: two migrations each add a nullable column, change no rows, and need no backup. There are no new settings.
+
+## Fixes
+
+- **Closed bank accounts.** When an account has been closed at the bank, its connection's other accounts keep syncing, and the connection says "One of your accounts is no longer available at your bank". Before, every sync of that connection failed and was retried. When every account on a connection is gone, the consent is checked and the usual "sync failing" alert still comes.
+- **Symbols that are no longer recognised.** A holding whose symbol the market-data provider no longer knows (for example after a delisting) keeps its last stored price, and a small hint next to the price says so, on the web and in the app. The server asks about that symbol again once a week, or straight away after a trade, an edit or a CSV import.
+- **Slow bank syncs.** A sync that runs past its time limit can no longer leave the connection's sync stuck, and a final failure still gets its recovery email.
+
+## Thanks to
+
+- @nip10
