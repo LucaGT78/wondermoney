@@ -106,15 +106,30 @@ export const handlePortfolioSnapshotAutoJob = async (job: Job<PortfolioSnapshotA
   }
 };
 
-export const handlePortfolioSnapshotManualJob = async (job: Job<PortfolioSnapshotManualJobPayload>, deps: { backgroundOperationService?: BgDeps; portfolioSnapshotService?: typeof portfolioSnapshotService } = {}) => {
+/**
+ * Runs a queued rebuild of one portfolio's history.
+ *
+ * `rebuildUnclaimed` (the `stately` rebuild queue): a job whose operation cannot be claimed is
+ * rebuilt all the same, without touching the operation. Requests made while it waited joined it,
+ * and its operation can be unclaimable for reasons of its own (the request that queued it failed
+ * to attach it), so skipping it would drop their changes. A rebuild is safe to repeat.
+ */
+export const handlePortfolioSnapshotManualJob = async (job: Job<PortfolioSnapshotManualJobPayload>, deps: { backgroundOperationService?: BgDeps; portfolioSnapshotService?: typeof portfolioSnapshotService; rebuildUnclaimed?: boolean } = {}) => {
   const bg = deps.backgroundOperationService ?? backgroundOperationService;
+  const snapshots = deps.portfolioSnapshotService ?? portfolioSnapshotService;
   const { correlationId, portfolioId } = job.data;
+  const startDate = job.data.startDate ? new Date(`${job.data.startDate}T00:00:00.000Z`) : undefined;
   try { await bg.createQueuedOperation({ correlationId, operationType: OPERATION_TYPE, resourceId: `portfolio:${portfolioId}`, retryable: false }); } catch (error) { if (!isDuplicate(error)) throw error; }
-  if (!(await bg.claimJobStart(correlationId, job.id))) return false;
+  if (!(await bg.claimJobStart(correlationId, job.id))) {
+    if (!deps.rebuildUnclaimed) return false;
+    logger.warn({ correlationId, portfolioId, queueJobId: job.id }, 'Portfolio snapshot rebuild runs without its operation, which could not be claimed');
+    await snapshots.backfillSnapshotsForPortfolio(portfolioId, startDate);
+    return false;
+  }
   if (bg.attachQueueJob) await bg.attachQueueJob(correlationId, job.id);
   try {
     await bg.heartbeatJob(correlationId, job.id, { stage: 'portfolio.snapshot:manual:running' });
-    await (deps.portfolioSnapshotService ?? portfolioSnapshotService).backfillSnapshotsForPortfolio(portfolioId, job.data.startDate ? new Date(`${job.data.startDate}T00:00:00.000Z`) : undefined);
+    await snapshots.backfillSnapshotsForPortfolio(portfolioId, startDate);
     return await finish(bg, correlationId, job.id, BackgroundOperationStatus.SUCCEEDED, false, 'portfolio.snapshot:manual:completed');
   } catch (error) {
     await finish(bg, correlationId, job.id, BackgroundOperationStatus.FAILED, false, 'portfolio.snapshot:manual:failed');

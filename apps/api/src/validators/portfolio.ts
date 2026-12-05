@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { parseMemberFilter } from '@service/household/member-attribution';
 import { portfolioCsvLayoutSchema, portfolioImportDerivedValuesSchema, portfolioImportFixedValuesSchema } from '@service/portfolio/portfolio-csv-column-mapping.schema';
+import { BEFORE_MIN_PORTFOLIO_DAY_MESSAGE, isOnOrAfterMinPortfolioDay } from '@service/portfolio/portfolio-date-bounds';
 import { tickerSymbolSchema } from '@validators/financial-markets';
 import { memberKeysFilter } from '@validators/reports';
 import { boundedLimit, finiteAmount, positiveIntId, validDate } from '@validators/shared';
@@ -14,12 +15,16 @@ const isoCalendarDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YY
 
 /**
  * The day a manual price is for: no later than tomorrow in UTC, so a member ahead of UTC can
- * still set today's price (the same bound as an exchange-rate override).
+ * still set today's price (the same bound as an exchange-rate override), and no earlier than the
+ * first day a portfolio can hold anything on.
  */
 const priceOverrideDay = isoCalendarDate.refine((value) => {
   const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
   return value <= tomorrow;
-}, 'Date cannot be in the future');
+}, 'Date cannot be in the future').refine(isOnOrAfterMinPortfolioDay, BEFORE_MIN_PORTFOLIO_DAY_MESSAGE);
+
+/** A trade's date: any instant from the first day a portfolio can hold anything on. */
+const portfolioTradeDate = validDate.refine(isOnOrAfterMinPortfolioDay, BEFORE_MIN_PORTFOLIO_DAY_MESSAGE);
 
 export const getAssetPriceOverrideRequestSchema = z.object({
   params: z.object({ date: isoCalendarDate, financialAssetKey: positiveIntId }),
@@ -289,7 +294,7 @@ export const createPortfolioTransactionRequestSchema = z.object({
     quantity: finiteAmount,
     settlementCurrencyId: positiveIntId,
     taxExempt: z.boolean().optional().default(false),
-    transactionDate: validDate,
+    transactionDate: portfolioTradeDate,
     unitPrice: finiteAmount,
   }),
   params: z.object({
@@ -308,7 +313,7 @@ export const updatePortfolioTransactionRequestSchema = z.object({
     originalUnitPrice: finiteAmount.nullable().optional(),
     quantity: finiteAmount.optional(),
     settlementCurrencyId: positiveIntId.optional(),
-    transactionDate: validDate.optional(),
+    transactionDate: portfolioTradeDate.optional(),
     unitPrice: finiteAmount.optional(),
   }),
   params: z.object({

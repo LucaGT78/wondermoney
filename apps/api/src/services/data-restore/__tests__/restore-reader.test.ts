@@ -221,6 +221,20 @@ describe('restore reader', () => {
       await expect(readRestoreArchive(await archive({ files }))).rejects.toMatchObject({ code: 'invalid_data', detail: { field: 'id', file: 'data/accounts.json', row: 2 } });
     });
 
+    it('refuses a portfolio trade dated before 1900, and reads one from 1900-01-01', async () => {
+      const portfolio = { accountBalanceMode: null, benchmarkSymbol: null, closedAt: null, createdAt: null, currency: 'EUR', description: null, excluded: false, favored: false, id: 1, linkedAccountId: null, name: 'Shares', ownerMemberId: 1, targetAllocation: null };
+      const trade = {
+        asset: { currency: 'USD', exchange: null, isin: null, name: 'Apple', symbol: 'AAPL', type: 'Stock' }, broker: null, date: '1900-01-01T00:00:00.000Z', feeAmount: null, feeCurrency: null, id: 1, memberId: 1, notes: null,
+        originalAmount: null, originalCurrency: null, originalUnitAmount: null, portfolioId: 1, quantity: '1', savingsCertificateTaxExempt: null, settlementAmount: '10', settlementCurrency: 'USD', settlementExchangeRate: null, settlementUnitAmount: '10', type: 'BUY',
+      };
+
+      const parsed = await readRestoreArchive(await archive({ files: sources({ 'portfolio-transactions': [trade], portfolios: [portfolio] }) }));
+      expect(parsed.rows['portfolio-transactions'][0]?.date).toBe('1900-01-01T00:00:00.000Z');
+
+      const early = sources({ 'portfolio-transactions': [{ ...trade, date: '1899-12-31T23:59:59.000Z' }], portfolios: [portfolio] });
+      await expect(readRestoreArchive(await archive({ files: early }))).rejects.toMatchObject({ code: 'invalid_data', detail: { field: 'date', file: 'data/portfolio-transactions.json', row: 1 } });
+    });
+
     it('refuses a transaction with two transfer destinations', async () => {
       const files = sources({ accounts: [account, { ...account, id: 2 }], transactions: [{ ...transaction, transferDestinationAccountId: 2, transferDestinationGoalId: 1 }] });
 
@@ -263,6 +277,7 @@ describe('restore reader', () => {
       ['a rate for a day after tomorrow', { 'exchange-rate-overrides': [{ ...rate, date: tomorrowPlusOne }] }, { field: 'date', file: 'data/exchange-rate-overrides.json' }],
       ['two rates for one pair and day', { 'exchange-rate-overrides': [rate, rate] }, { file: 'data/exchange-rate-overrides.json', row: 2 }],
       ['a negative price', { 'price-overrides': [{ ...price, price: '-1' }] }, { field: 'price', file: 'data/price-overrides.json' }],
+      ['a price for a day before 1900', { 'price-overrides': [{ ...price, date: '1899-12-31' }] }, { field: 'date', file: 'data/price-overrides.json' }],
       ['two prices for one security and day', { 'price-overrides': [price, price] }, { file: 'data/price-overrides.json', row: 2 }],
     ])('refuses %s, before anything is written', async (_case, overrides, detail) => {
       await expect(readRestoreArchive(await archive({ files: sources(overrides) }))).rejects.toMatchObject({ code: 'invalid_data', detail });

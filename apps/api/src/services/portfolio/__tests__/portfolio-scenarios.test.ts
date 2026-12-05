@@ -17,7 +17,10 @@ const portfolioSnapshotDeleteMock = vi.hoisted(() => vi.fn().mockResolvedValue(u
 type TransactionCallback = (em: typeof DI.em) => Promise<void> | void;
 
 const runTransaction = (fn: TransactionCallback) => Promise.resolve(fn(DI.em));
-const getPersistMock = () => (DI.em as unknown as { persist: ReturnType<typeof vi.fn> }).persist;
+/** The snapshot rows the rebuild inserted, in order. */
+let insertedSnapshots: unknown[] = [];
+/** Each inserted snapshot as a one-argument call, `[snapshot]`. */
+const writtenSnapshots = () => insertedSnapshots.map((snapshot) => [snapshot] as const);
 
 /** `getKysely` for a database that answers every query with `rows`. */
 function makeDatabaseMock(rows: unknown[]) {
@@ -28,11 +31,16 @@ describe('portfolio aggregation scenarios', () => {
   beforeEach(() => {
     vi.useRealTimers();
     vi.clearAllMocks();
+    insertedSnapshots = [];
     Object.assign(DI.em, {
       // The snapshot rebuild's advisory lock; one EntityManager double has no one to wait for.
       getConnection: () => ({ execute: vi.fn().mockResolvedValue([]) }),
       getKysely: makeDatabaseMock([]),
       getTransactionContext: vi.fn(),
+      insertMany: vi.fn((rows: unknown[]) => {
+        insertedSnapshots.push(...rows);
+        return Promise.resolve(rows.map((_, index) => index + 1));
+      }),
       nativeDelete: portfolioSnapshotDeleteMock,
       transactional: vi.fn(runTransaction),
     });
@@ -176,7 +184,7 @@ describe('portfolio aggregation scenarios', () => {
 
     await portfolioSnapshotService.backfillSnapshotsForPortfolio(1);
 
-    const persistCalls = getPersistMock().mock.calls;
+    const persistCalls = writtenSnapshots();
     expect(persistCalls).toHaveLength(3);
     expect(persistCalls[0]?.[0]).toEqual(
       expect.objectContaining({
@@ -262,7 +270,7 @@ describe('portfolio aggregation scenarios', () => {
 
     await portfolioSnapshotService.backfillSnapshotsForPortfolio(1);
 
-    const snapshots = getPersistMock().mock.calls.map(([snapshot]) => snapshot as { costBasis: number; snapshotDate: Date });
+    const snapshots = writtenSnapshots().map(([snapshot]) => snapshot as { costBasis: number; snapshotDate: Date });
     expect(snapshots.map(({ costBasis }) => costBasis)).toEqual([102, 61.2, 61.2]);
   });
 
@@ -324,7 +332,7 @@ describe('portfolio aggregation scenarios', () => {
 
     await portfolioSnapshotService.backfillSnapshotsForPortfolio(1);
 
-    const snapshots = getPersistMock().mock.calls.map(([snapshot]) => snapshot as { costBasis: number });
+    const snapshots = writtenSnapshots().map(([snapshot]) => snapshot as { costBasis: number });
     expect(snapshots.map(({ costBasis }) => costBasis)).toEqual([102, 102]);
   });
 
@@ -371,7 +379,7 @@ describe('portfolio aggregation scenarios', () => {
 
     await portfolioSnapshotService.backfillSnapshotsForPortfolio(1);
 
-    const snapshots = getPersistMock().mock.calls.map(([snapshot]) => snapshot as { costBasis: number });
+    const snapshots = writtenSnapshots().map(([snapshot]) => snapshot as { costBasis: number });
     expect(snapshots.map(({ costBasis }) => costBasis)).toEqual([100, 100]);
   });
 
@@ -427,7 +435,7 @@ describe('portfolio aggregation scenarios', () => {
 
     await portfolioSnapshotService.backfillSnapshotsForPortfolio(1);
 
-    const snapshots = getPersistMock().mock.calls.map(([snapshot]) => snapshot as { costBasis: number; totalValue: number });
+    const snapshots = writtenSnapshots().map(([snapshot]) => snapshot as { costBasis: number; totalValue: number });
     expect(snapshots[0]).toMatchObject({ costBasis: 199.99, totalValue: 199.98 });
     expect(snapshots[1]).toMatchObject({ costBasis: 100, totalValue: 120 });
     expect(snapshots[2]).toMatchObject({ costBasis: 100, totalValue: 120 });
@@ -467,7 +475,7 @@ describe('portfolio aggregation scenarios', () => {
 
     await portfolioSnapshotService.backfillSnapshotsForPortfolio(1);
 
-    const snapshots = getPersistMock().mock.calls.map(([snapshot]) => snapshot as { costBasis: number });
+    const snapshots = writtenSnapshots().map(([snapshot]) => snapshot as { costBasis: number });
     expect(snapshots.map(({ costBasis }) => costBasis)).toEqual([100]);
   });
 
@@ -532,7 +540,7 @@ describe('portfolio aggregation scenarios', () => {
 
     await portfolioSnapshotService.backfillSnapshotsForPortfolio(1);
 
-    expect(getPersistMock().mock.calls[0]?.[0]).toEqual(expect.objectContaining({
+    expect(writtenSnapshots()[0]?.[0]).toEqual(expect.objectContaining({
       appuserCurrencyCostBasis: 117.6,
       costBasis: 147,
       snapshotDate: new Date('2024-01-02T00:00:00.000Z'),
@@ -602,7 +610,7 @@ describe('portfolio aggregation scenarios', () => {
 
     await portfolioSnapshotService.backfillSnapshotsForPortfolio(1);
 
-    const persistCalls = getPersistMock().mock.calls;
+    const persistCalls = writtenSnapshots();
     expect(persistCalls).toHaveLength(3);
     expect(persistCalls[2]?.[0]).toEqual(
       expect.objectContaining({
@@ -655,15 +663,15 @@ describe('portfolio aggregation scenarios', () => {
 
     await portfolioSnapshotService.backfillSnapshotsForPortfolio(1);
 
-    expect(getPersistMock().mock.calls).toHaveLength(3);
-    expect(getPersistMock().mock.calls[0]?.[0]).toEqual(
+    expect(writtenSnapshots()).toHaveLength(3);
+    expect(writtenSnapshots()[0]?.[0]).toEqual(
       expect.objectContaining({
         appuserCurrencyCostBasis: 100,
         appuserCurrencyKey: { code: 'USD', currencyKey: 1 },
         appuserCurrencyTotalValue: 100,
       }),
     );
-    expect(getPersistMock().mock.calls[2]?.[0]).toEqual(
+    expect(writtenSnapshots()[2]?.[0]).toEqual(
       expect.objectContaining({ snapshotDate: new Date('2024-01-04T00:00:00.000Z'), totalValue: 100 }),
     );
   });
@@ -726,7 +734,7 @@ describe('portfolio aggregation scenarios', () => {
 
     await portfolioSnapshotService.backfillSnapshotsForPortfolio(1);
 
-    expect(getPersistMock().mock.calls[0]?.[0]).toEqual(
+    expect(writtenSnapshots()[0]?.[0]).toEqual(
       expect.objectContaining({ appuserCurrencyCostBasis: 90, costBasis: 90, totalValue: 90 }),
     );
   });
@@ -872,7 +880,7 @@ describe('portfolio aggregation scenarios', () => {
 
     await portfolioSnapshotService.backfillSnapshotsForPortfolio(1);
 
-    expect(getPersistMock().mock.calls[0]?.[0]).toEqual(expect.objectContaining({ costBasis: 200, totalValue: 120 }));
+    expect(writtenSnapshots()[0]?.[0]).toEqual(expect.objectContaining({ costBasis: 200, totalValue: 120 }));
   });
 
   it('carries forward the latest FX rate when exact snapshot date rate is missing', async () => {
@@ -931,7 +939,7 @@ describe('portfolio aggregation scenarios', () => {
     await portfolioSnapshotService.backfillSnapshotsForPortfolio(1, new Date('2024-01-04T00:00:00Z'));
 
     expect(exchangeRateQuery).toBeDefined();
-    expect(getPersistMock().mock.calls[0]?.[0]).toEqual(
+    expect(writtenSnapshots()[0]?.[0]).toEqual(
       expect.objectContaining({ appuserCurrencyCostBasis: 90, appuserCurrencyTotalValue: 90 }),
     );
   });

@@ -6,6 +6,7 @@ import { BUDGET_PERIOD_START_DAY_MAX, BUDGET_PERIOD_START_DAY_MIN } from '@servi
 import { EXPORT_FORMAT } from '@service/data-export/export-format';
 import { MAX_LOAN_TERM_MONTHS } from '@service/loan/amortization-schedule';
 import { LoanAmortizationMethod } from '@service/loan/loan-types';
+import { BEFORE_MIN_PORTFOLIO_DAY_MESSAGE, isOnOrAfterMinPortfolioDay } from '@service/portfolio/portfolio-date-bounds';
 import { MAX_INSTALLMENT_COUNT, MIN_INSTALLMENT_COUNT } from '@validators/installment-plan';
 import { isSafeImageUrl, MERCHANT_LOGO_URL_MAX_LENGTH, MERCHANT_WEBSITE_MAX_LENGTH } from '@validators/merchant';
 
@@ -451,7 +452,8 @@ export const assetSchema = z.object({ currency: currency.nullable(), exchange: t
 const portfolioTransaction = z.object({
   asset: assetSchema,
   broker: text(255),
-  date: optionalTimestamp,
+  /** From the first day a portfolio can hold anything on, as the app accepts a trade. */
+  date: timestamp.refine(isOnOrAfterMinPortfolioDay, BEFORE_MIN_PORTFOLIO_DAY_MESSAGE).nullable(),
   feeAmount: optionalDecimal,
   feeCurrency: currency.nullable(),
   id,
@@ -477,7 +479,7 @@ const priceOverride = z.object({
   asset: assetSchema,
   createdByMemberId: ref,
   currency,
-  date: overrideDay,
+  date: overrideDay.refine(isOnOrAfterMinPortfolioDay, BEFORE_MIN_PORTFOLIO_DAY_MESSAGE),
   note: z.string().trim().max(500).nullable(),
   price: positiveDecimal.refine((value) => Number(value) <= 1_000_000_000_000, 'at most 1000000000000'),
 });
