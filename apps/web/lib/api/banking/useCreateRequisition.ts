@@ -24,7 +24,10 @@ export async function getCreateRequisition(
 
 /**
  * The bank-connect screens drive the start with `enabled` and retry it with `refetch`, so it stays
- * a query; every fetch starts a new link, so nothing refetches it on its own.
+ * a query. Every fetch starts a new link, so only `refetch` fetches again: a static `staleTime`
+ * keeps remounts and `invalidateQueries` from re-sending the POST (`Infinity` would not stop an
+ * invalidation), and `gcTime: 0` drops the answer once no screen shows it, so a re-opened screen
+ * never reuses an earlier consent URL.
  */
 export default function useCreateRequisition<R = GetCreateRequisitionResponse>(
   bankId: string,
@@ -36,9 +39,12 @@ export default function useCreateRequisition<R = GetCreateRequisitionResponse>(
   return useQuery({
     queryKey: ["createRequisition", bankId],
     queryFn: () => getCreateRequisition(bankId),
+    gcTime: 0,
+    refetchOnMount: false,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: false,
+    staleTime: "static",
     ...options,
   });
 }
