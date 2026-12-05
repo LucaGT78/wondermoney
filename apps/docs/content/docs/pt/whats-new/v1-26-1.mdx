@@ -1,0 +1,24 @@
+---
+title: WonderMoney 1.26.1
+description: Repor a palavra-passe termina a sessão em todo o lado, os emails e convites do agregado respeitam quem pode ver o quê, e os nomes de comerciantes longos já não impedem a lista de transações da app móvel de carregar.
+---
+
+[Notas da versão no GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.1)
+
+## Atualizar
+
+Nada a fazer: nenhuma definição a alterar, nenhuma migração e não é preciso cópia de segurança.
+
+## Correções
+
+- **Nomes de comerciantes longos na app móvel.** Um nome de comerciante vindo da sincronização bancária com mais de 200 caracteres impedia toda a lista de transações de carregar na app. Volta a carregar. A versão 1.0.13 recebe a correção como atualização over-the-air; a 1.0.14 chega pelas lojas.
+
+## Segurança e privacidade
+
+- **Repor a palavra-passe.** Repor a palavra-passe termina agora a sessão em todos os outros dispositivos, incluindo telemóveis emparelhados.
+- **Email da história do mês.** Num agregado partilhado, a história do mês de cada membro mostra só as contas que esse membro pode ver.
+- **Convites para o agregado.** Os convites pendentes são revogados quando um agregado é dissolvido e quando o membro que os enviou sai ou é removido.
+
+## Agradecimentos
+
+- @nip10
