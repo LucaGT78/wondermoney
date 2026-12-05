@@ -59,6 +59,8 @@ Uma sincronização que falha fica registada no histórico da ligação. Selecio
 
 Por vezes um banco envia as transações mas não o saldo da conta. O WonderMoney sincroniza na mesma as transações e calcula o saldo a partir delas, e o histórico de sincronizações indica **As tuas transações foram sincronizadas, mas o teu banco não enviou o saldo.** Até o teu banco voltar a enviar o saldo, a página da conta mostra, por baixo do saldo, **Saldo de** e a data em que o banco o enviou pela última vez, na web e na aplicação móvel. A nota desaparece na próxima sincronização em que o banco envie o saldo; não precisas de voltar a ligar nada.
 
+Quando o teu banco deixa de dar acesso a uma das contas de uma ligação, normalmente porque foi encerrada, as outras contas da ligação continuam a sincronizar e a ligação indica **Uma das tuas contas já não está disponível no teu banco.** A própria conta também o indica, com a data em que o banco o disse pela primeira vez: **Indisponível no teu banco** na lista de contas na web, e uma nota por baixo do saldo na página da conta, na web e na aplicação móvel. A nota desaparece na próxima sincronização em que o banco volte a dar acesso à conta.
+
 Durante uma falha do fornecedor, como a Enable Banking, a lista de bancos não pode ser carregada: a aplicação móvel avisa e oferece **Tentar novamente**, e na web a lista fica vazia. Os teus dados existentes não são alterados. Podes iniciar novamente a ligação assim que o fornecedor estiver disponível.
 
 Para o fluxo completo de ligações, vê [Gerir ligações bancárias](/pt/docs/accounts-transactions/manage-bank-connections).

@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { DateRange } from "react-day-picker";
 
 import { accountDisplayBalance } from "@/components/account/AccountBalance";
+import { AccountBankUnavailable } from "@/components/account/AccountBankUnavailable";
 import AccountForecastCallout from "@/components/account/AccountForecastCallout";
 import { AccountMark } from "@/components/account/AccountMark";
 import AccountTransactionAddModal from "@/components/account/AccountTransactionAddModal";
@@ -407,11 +408,16 @@ export default function AccountClient({
         secondaryValue={isMultiCurrency ? account.balance : undefined}
         secondaryCurrency={account.currencyKey.code}
         provenance={
-          account.balanceDerivedAt ? (
-            <BalanceAsOf
-              balanceDerivedAt={account.balanceDerivedAt}
-              refreshedAt={account.refreshedAt}
-            />
+          account.balanceDerivedAt || account.bankUnavailableSince ? (
+            <div className="flex flex-col gap-1">
+              <AccountBankUnavailable
+                bankUnavailableSince={account.bankUnavailableSince}
+              />
+              <BalanceAsOf
+                balanceDerivedAt={account.balanceDerivedAt}
+                refreshedAt={account.refreshedAt}
+              />
+            </div>
           ) : undefined
         }
         actions={

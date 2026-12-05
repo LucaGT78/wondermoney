@@ -109,6 +109,16 @@ describe('AccountDetailScreen', () => {
     expect(hint).not.toHaveTextContent(/Jul 20/)
   })
 
+  it('says on the account that its bank no longer gives access to it, and since when', async () => {
+    const { view } = await renderScreen({ status: 'loaded', data: { ...openBanking, bankUnavailableSince: '2026-12-01T06:00:00.000Z' } })
+    expect(view.getByTestId('account-bank-unavailable')).toHaveTextContent(/no longer available at your bank since Dec 1, 2026/)
+  })
+
+  it('says nothing of the kind while the bank gives access to the account', async () => {
+    const { view } = await renderScreen({ status: 'loaded', data: { ...openBanking, bankUnavailableSince: null } })
+    expect(view.queryByTestId('account-bank-unavailable')).toBeNull()
+  })
+
   it('shows no as-of line while the balance is the bank\u2019s own', async () => {
     const { view } = await renderScreen({ status: 'loaded', data: { ...openBanking, balanceDerivedAt: null } })
     expect(view.queryByTestId('account-balance-as-of')).toBeNull()

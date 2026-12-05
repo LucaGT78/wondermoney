@@ -306,6 +306,7 @@ export default function AccountsList({
                     <AccountSyncBadge
                       syncStatus={account.syncStatus}
                       refreshedAt={account.refreshedAt}
+                      bankUnavailableSince={account.bankUnavailableSince}
                       className="min-w-0"
                     />
                   </>
@@ -515,6 +516,7 @@ export default function AccountsList({
               <AccountSyncBadge
                 syncStatus={inspectedAccount.syncStatus}
                 refreshedAt={inspectedAccount.refreshedAt}
+                bankUnavailableSince={inspectedAccount.bankUnavailableSince}
               />
             ) : null}
           </>

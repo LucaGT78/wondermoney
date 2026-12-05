@@ -59,6 +59,8 @@ A failed sync is recorded in the connection's history. Select **Sync history** o
 
 Sometimes a bank sends the transactions but not the account's balance. WonderMoney still syncs the transactions and works the balance out from them, and the sync history says **Your transactions synced, but your bank didn't send a balance.** Until your bank sends a balance again, the account page shows **Balance as of** and the date your bank last sent one, under the balance, on the web and in the mobile app. The note goes away at the next sync in which your bank sends a balance; there is nothing to reconnect.
 
+When your bank no longer gives access to one of a connection's accounts, usually because it was closed there, the connection's other accounts keep syncing and the connection says **One of your accounts is no longer available at your bank.** The account itself says so too, with the date your bank first did: **Not available at your bank** in the accounts list on the web, and a note under the balance on the account page, on the web and in the mobile app. The note goes away at the next sync in which your bank gives access to the account again.
+
 During an outage at the provider, such as Enable Banking, the bank list cannot be loaded: the mobile app says so and offers **Retry**, and on the web the list stays empty. Your existing data stays unchanged. You can start the connection again once the provider is available.
 
 For the full connection workflow, see [Manage bank connections](/en/docs/accounts-transactions/manage-bank-connections).

@@ -656,6 +656,7 @@
     "lastUpdated": "Última atualização em {{date}}",
     "updateUnavailable": "Data e hora da atualização indisponíveis",
     "stale": "Não foi possível atualizar. A mostrar os dados da conta carregados anteriormente",
+    "bankUnavailable": "Esta conta já não está disponível no teu banco desde {{date}}, por exemplo porque foi encerrada.",
     "viewTransactions": "Ver transações da conta",
     "edit": "Editar conta",
     "sharing": "Partilha",

@@ -656,6 +656,7 @@
     "lastUpdated": "Ultimo aggiornamento {{date}}",
     "updateUnavailable": "Data e ora dell'aggiornamento non disponibili",
     "stale": "Impossibile aggiornare. Sono mostrati i dettagli del conto caricati in precedenza",
+    "bankUnavailable": "Questo conto non è più disponibile presso la tua banca dal {{date}}, ad esempio perché è stato chiuso.",
     "viewTransactions": "Vedi le transazioni del conto",
     "edit": "Modifica il conto",
     "sharing": "Condivisione",

@@ -678,6 +678,30 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       // The gone account keeps the last balance the bank gave.
       expect(goneAfter).toMatchObject({ balance: 500, refreshedAt: LAST_REFRESH });
       expect(goneAfter?.transactionsRefreshedAt).toBeFalsy();
+      // Named on the gone account only, so the clients can say which account it is.
+      expect(goneAfter?.bankUnavailableSince).toBeInstanceOf(Date);
+      expect(otherAfter?.bankUnavailableSince).toBeFalsy();
+    });
+
+    it('keeps the date the bank first said an account was gone, and clears it once the account syncs again', async () => {
+      const { account, connection, household } = await linkedBank();
+      const other = await secondAccount(account);
+      const otherSyncs = { balances: balancesOk('80'), transactions: { data: { transactions: [] }, status: 200 } };
+      const reread = () => db.em().fork().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
+
+      stubPerAccount({ [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: accountGone() }, 'eb-account-2': otherSyncs });
+      await sync(household, connection, 5);
+      const since = (await reread()).bankUnavailableSince;
+      expect(since).toBeInstanceOf(Date);
+
+      await sync(household, connection, 5);
+      expect((await reread()).bankUnavailableSince).toEqual(since);
+
+      stubPerAccount({ [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: { data: { transactions: [] }, status: 200 } }, 'eb-account-2': otherSyncs });
+      const result = await sync(household, connection, 5);
+      expect(result.status).toBe('full_success');
+      expect((await reread()).bankUnavailableSince).toBeFalsy();
+      expect((await db.em().fork().findOneOrFail(Account, { accountKey: other.accountKey }, { filters: false })).bankUnavailableSince).toBeFalsy();
     });
 
     it("does not hide another account's failure: the run keeps its code, its retry and its Sentry event", async () => {

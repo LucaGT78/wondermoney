@@ -129,6 +129,7 @@ test("supports finalized detail payloads", async () => {
     accountType: null,
     appuserCurrencyAvailableBalance: null,
     balanceDerivedAt: null,
+    bankUnavailableSince: null,
     csvImportFormat: "generic",
     availableBalance: null,
     syncStatus: null,

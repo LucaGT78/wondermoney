@@ -22,6 +22,17 @@ export function formatAccountFreshness(value: string | null, locale: string): st
  * transactions because the bank sent none (`balanceDerivedAt`): `refreshedAt`, the last time the
  * bank itself confirmed the balance. Null while the balance is the bank's own, or with no valid date.
  */
+/**
+ * The date for "This account is no longer available at your bank since …" on an account the bank no
+ * longer gives access to (`bankUnavailableSince`). Null while it does, or with no valid date.
+ */
+export function bankUnavailableSinceDate(account: Pick<AccountDetailViewModel, 'bankUnavailableSince'>, locale: string): string | null {
+  if (!account.bankUnavailableSince) return null
+  const since = new Date(account.bankUnavailableSince)
+  if (Number.isNaN(since.getTime())) return null
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(since)
+}
+
 export function balanceAsOfDate(account: Pick<AccountDetailViewModel, 'balanceDerivedAt' | 'refreshedAt'>, locale: string): string | null {
   if (!account.balanceDerivedAt || !account.refreshedAt) return null
   const confirmedAt = new Date(account.refreshedAt)

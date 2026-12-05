@@ -255,6 +255,8 @@ class AccountInitialSyncTransactionService {
       } catch (error) {
         if (isAccountUnavailable(error)) {
           unavailableAccountIds.push(account.accountId ?? String(account.accountKey));
+          // Named on the account itself, from the first sync the bank said so; stored below.
+          account.bankUnavailableSince ??= new Date();
           log.warn({ accountId: account.accountId, providerError: providerErrorInfoOf(error), requisitionId }, 'Account initial sync: the bank no longer gives access to this account');
           continue;
         }
@@ -325,15 +327,21 @@ class AccountInitialSyncTransactionService {
     // Mark successfully-synced accounts fresh so the accounts DTO can derive staleness.
     // An account is in `processedAccountIds` when its fetch succeeded and none of its rows failed to
     // persist, whether the fetch created rows, updated stored ones or held none. A failed fetch
-    // never gets here. Best-effort — a freshness-marker write must never fail the sync it describes.
+    // never gets here. An account that synced is available at its bank again. Accounts the bank no
+    // longer gives access to are stored with the date it first said so. Best-effort — a marker write
+    // must never fail the sync it describes.
     const refreshedAccounts = accounts.filter((account) => processedAccountIds.has(account.accountId ?? String(account.accountKey)));
-    if (refreshedAccounts.length > 0) {
+    const goneAccounts = accounts.filter((account) => unavailableAccountIds.includes(account.accountId ?? String(account.accountKey)));
+    if (refreshedAccounts.length > 0 || goneAccounts.length > 0) {
       const refreshedAt = new Date();
-      for (const account of refreshedAccounts) account.transactionsRefreshedAt = refreshedAt;
+      for (const account of refreshedAccounts) {
+        account.transactionsRefreshedAt = refreshedAt;
+        account.bankUnavailableSince = undefined;
+      }
       try {
-        await em.persist(refreshedAccounts).flush();
+        await em.persist([...refreshedAccounts, ...goneAccounts]).flush();
       } catch (error) {
-        log.warn({ error: sanitizeError(error) }, 'Failed to advance account transactions-refreshed marker');
+        log.warn({ error: sanitizeError(error) }, 'Failed to store account sync markers');
       }
     }
 
