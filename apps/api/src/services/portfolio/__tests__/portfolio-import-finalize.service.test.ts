@@ -376,32 +376,33 @@ describe('portfolio import finalize service', () => {
     expect(result).toMatchObject({ failedRows: 1, importedRows: 1, status: PortfolioImportSessionStatus.PARTIAL });
   });
 
-  it('calls maintenance after imports with earliest date', async () => {
-    mockFindOneForImport({ createdTransactions: { 'row-1': { internalTransactionId: 'row-1', transactionDate: new Date('2026-01-01T00:00:00.000Z'), transactionKey: 900 }, 'row-2': { internalTransactionId: 'row-2', transactionDate: new Date('2026-01-02T00:00:00.000Z'), transactionKey: 901 } } });
+  it('calls maintenance after imports with earliest date and the imported assets, each once', async () => {
+    mockFindOneForImport({ createdTransactions: { 'row-1': { internalTransactionId: 'row-1', transactionDate: new Date('2026-01-01T00:00:00.000Z'), transactionKey: 900 }, 'row-2': { internalTransactionId: 'row-2', transactionDate: new Date('2026-01-02T00:00:00.000Z'), transactionKey: 901 }, 'row-3': { internalTransactionId: 'row-3', transactionDate: new Date('2026-01-03T00:00:00.000Z'), transactionKey: 902 } } });
     em.find.mockResolvedValueOnce([
-      { financialAssetKey: { symbol: 'ABC' }, importedFinancialTransactionKey: undefined, internalTransactionId: 'row-1', normalizedJson: { date: '2026-01-01', quantity: 2, settlementCurrencyCode: 'EUR', transactionType: 'BUY', unitPrice: 10 }, portfolioImportRowKey: 1, status: PortfolioImportRowStatus.READY },
-      { financialAssetKey: { symbol: 'ABC' }, importedFinancialTransactionKey: undefined, internalTransactionId: 'row-2', normalizedJson: { date: '2026-01-02', quantity: 2, settlementCurrencyCode: 'EUR', transactionType: 'BUY', unitPrice: 10 }, portfolioImportRowKey: 2, status: PortfolioImportRowStatus.READY },
+      { financialAssetKey: { financialAssetKey: 5, symbol: 'ABC' }, importedFinancialTransactionKey: undefined, internalTransactionId: 'row-1', normalizedJson: { date: '2026-01-01', quantity: 2, settlementCurrencyCode: 'EUR', transactionType: 'BUY', unitPrice: 10 }, portfolioImportRowKey: 1, status: PortfolioImportRowStatus.READY },
+      { financialAssetKey: { financialAssetKey: 5, symbol: 'ABC' }, importedFinancialTransactionKey: undefined, internalTransactionId: 'row-2', normalizedJson: { date: '2026-01-02', quantity: 2, settlementCurrencyCode: 'EUR', transactionType: 'BUY', unitPrice: 10 }, portfolioImportRowKey: 2, status: PortfolioImportRowStatus.READY },
+      { financialAssetKey: { financialAssetKey: 6, symbol: 'DEF' }, importedFinancialTransactionKey: undefined, internalTransactionId: 'row-3', normalizedJson: { date: '2026-01-03', quantity: 1, settlementCurrencyCode: 'EUR', transactionType: 'BUY', unitPrice: 10 }, portfolioImportRowKey: 3, status: PortfolioImportRowStatus.READY },
     ]);
     createPortfolioTransaction.mockResolvedValue(undefined);
     const triggerMaintenance = vi.fn().mockResolvedValue(undefined);
 
     await service.finalizeImportSession({ importSessionId: 456 }, { triggerMaintenance });
 
-    expect(triggerMaintenance).toHaveBeenCalledWith({ earliestTransactionDate: new Date('2026-01-01T00:00:00.000Z'), portfolioId: 12 });
+    expect(triggerMaintenance).toHaveBeenCalledWith({ earliestTransactionDate: new Date('2026-01-01T00:00:00.000Z'), importedAssetKeys: [5, 6], portfolioId: 12 });
   });
 
-  it('uses earliest newly imported date for maintenance and ignores pre-existing imported rows', async () => {
+  it('uses earliest newly imported date and assets for maintenance and ignores pre-existing imported rows', async () => {
     mockFindOneForImport({ createdTransactions: { 'row-2': { internalTransactionId: 'row-2', transactionDate: new Date('2026-01-02T00:00:00.000Z'), transactionKey: 901 } } });
     em.find.mockResolvedValueOnce([
-      { financialAssetKey: { symbol: 'ABC' }, importedFinancialTransactionKey: { transactionDate: new Date('2026-01-01T00:00:00.000Z'), transactionKey: 800 }, internalTransactionId: 'row-0', normalizedJson: { date: '2026-01-01', quantity: 1, settlementCurrencyCode: 'EUR', transactionType: 'BUY', unitPrice: 10 }, portfolioImportRowKey: 0, status: PortfolioImportRowStatus.IMPORTED },
-      { financialAssetKey: { symbol: 'ABC' }, importedFinancialTransactionKey: undefined, internalTransactionId: 'row-2', normalizedJson: { date: '2026-01-02', quantity: 2, settlementCurrencyCode: 'EUR', transactionType: 'BUY', unitPrice: 10 }, portfolioImportRowKey: 2, status: PortfolioImportRowStatus.READY },
+      { financialAssetKey: { financialAssetKey: 4, symbol: 'OLD' }, importedFinancialTransactionKey: { transactionDate: new Date('2026-01-01T00:00:00.000Z'), transactionKey: 800 }, internalTransactionId: 'row-0', normalizedJson: { date: '2026-01-01', quantity: 1, settlementCurrencyCode: 'EUR', transactionType: 'BUY', unitPrice: 10 }, portfolioImportRowKey: 0, status: PortfolioImportRowStatus.IMPORTED },
+      { financialAssetKey: { financialAssetKey: 5, symbol: 'ABC' }, importedFinancialTransactionKey: undefined, internalTransactionId: 'row-2', normalizedJson: { date: '2026-01-02', quantity: 2, settlementCurrencyCode: 'EUR', transactionType: 'BUY', unitPrice: 10 }, portfolioImportRowKey: 2, status: PortfolioImportRowStatus.READY },
     ]);
     createPortfolioTransaction.mockResolvedValue(undefined);
     const triggerMaintenance = vi.fn().mockResolvedValue(undefined);
 
     await service.finalizeImportSession({ importSessionId: 456 }, { triggerMaintenance });
 
-    expect(triggerMaintenance).toHaveBeenCalledWith({ earliestTransactionDate: new Date('2026-01-02T00:00:00.000Z'), portfolioId: 12 });
+    expect(triggerMaintenance).toHaveBeenCalledWith({ earliestTransactionDate: new Date('2026-01-02T00:00:00.000Z'), importedAssetKeys: [5], portfolioId: 12 });
   });
 
   it('does not trigger maintenance for only pre-existing imported rows', async () => {

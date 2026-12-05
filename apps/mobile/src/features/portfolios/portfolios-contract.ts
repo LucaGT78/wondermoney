@@ -143,6 +143,9 @@ const holdingBase = z.object({
   // Lifetime realized gain of the asset's sales, in the user's currency; 0 when never sold.
   // Optional so older APIs, which do not send it, still parse.
   realizedGains: finiteNullable.optional(),
+  // Sent (true) only when the market-data provider does not recognise the symbol and there is no
+  // price at all, so none is pending; optional so older APIs still parse.
+  symbolUnrecognised: z.boolean().optional(),
   unrealizedGains: finiteNullable,
   unrealizedGainsPercentage: finiteNullable,
 })

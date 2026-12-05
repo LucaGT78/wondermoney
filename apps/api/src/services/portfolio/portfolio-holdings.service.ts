@@ -489,10 +489,11 @@ class PortfolioHoldingsService {
         });
       // The market price shown is the last one stored, as no provider knows the symbol any more;
       // a household's own override is not, and neither is cash, which has no market price.
-      const priceStale = unknownSymbolAssetKeys.has(p.financialAssetKey)
-        && currentPrice?.source === 'market'
-        && normalizedCurrentPrice != null
-        && p.financialAssetType.toLowerCase() !== 'cash';
+      const unknownSymbol = unknownSymbolAssetKeys.has(p.financialAssetKey) && p.financialAssetType.toLowerCase() !== 'cash';
+      const priceStale = unknownSymbol && currentPrice?.source === 'market' && normalizedCurrentPrice != null;
+      // No price stored at all, market or the household's own, so nothing waits to arrive: the
+      // provider does not know the symbol. A stored price with no exchange rate yet is not this.
+      const symbolUnrecognised = unknownSymbol && currentPrice == null;
 
       return {
         ...p,
@@ -502,6 +503,7 @@ class PortfolioHoldingsService {
         currentPriceInAssetCurrency,
         currentValue,
         ...(priceStale ? { priceStale: true } : {}),
+        ...(symbolUnrecognised ? { symbolUnrecognised: true } : {}),
         unrealizedGains,
         unrealizedGainsPercentage,
       };

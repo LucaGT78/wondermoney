@@ -45,3 +45,26 @@ describe('a holding whose price is the last one stored', () => {
     expect(view.queryByText(i18n.t('holdingDetail.priceStale'))).not.toBeOnTheScreen()
   })
 })
+
+describe('a holding whose symbol the provider does not recognise, with no price at all', () => {
+  const unpricedApi = { ...apiHolding, allocation: null, currentPrice: null, currentValue: null, unrealizedGains: null, unrealizedGainsPercentage: null }
+  const unpriced: HoldingViewModel = { ...holding, allocation: null, currentPrice: null, currentValue: null, gain: null, gainPercent: null }
+
+  it('is read from the API, and a server that does not send the flag reads as a pending price', () => {
+    const [unrecognised, pending] = mapHoldings(portfolioHoldingsResponseSchema.parse({ holdings: [{ ...unpricedApi, symbolUnrecognised: true }, unpricedApi] }))
+    expect(unrecognised?.symbolUnrecognised).toBe(true)
+    expect(pending?.symbolUnrecognised).toBe(false)
+  })
+
+  it.each(['en', 'pt-PT', 'es', 'it'])('says so where the price would be on the holding detail (%s)', async (locale) => {
+    const { i18n, view } = await renderDetail(locale, { ...unpriced, symbolUnrecognised: true })
+    expect(view.getByText(i18n.t('holdingDetail.symbolUnrecognised'))).toBeOnTheScreen()
+    expect(view.getByLabelText(i18n.t('holdingDetail.symbolUnrecognised'), { exact: false })).toBeOnTheScreen()
+    expect(view.queryByText(i18n.t('holdingDetail.priceStale'))).not.toBeOnTheScreen()
+  })
+
+  it('says nothing more than that the price is unavailable when the flag is absent', async () => {
+    const { i18n, view } = await renderDetail('en', unpriced)
+    expect(view.queryByText(i18n.t('holdingDetail.symbolUnrecognised'))).not.toBeOnTheScreen()
+  })
+})

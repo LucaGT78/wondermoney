@@ -4012,6 +4012,8 @@
       "readyUntil": "Disponível para descarregar até {{date}}.",
       "failed": "Não foi possível concluir a exportação. Tenta novamente.",
       "webOnly": "Este servidor cria as exportações enquanto são descarregadas. Exporta os teus dados na aplicação web, em Definições > Privacidade.",
+      "openFailedTitle": "Não foi possível abrir a transferência",
+      "openFailedMessage": "Abre este endereço no teu navegador para transferir a tua exportação enquanto a ligação estiver ativa: {{address}}",
       "errors": {
         "limit": "Podes exportar os teus dados até 3 vezes por dia. Tenta novamente mais tarde.",
         "unknown": "Não foi possível iniciar a exportação. Verifica a tua ligação e tenta novamente.",
@@ -4916,6 +4918,7 @@
     "currentPrice": "Preço atual",
     "averageBuyPrice": "Preço médio de compra",
     "priceStale": "O fornecedor de dados de mercado já não reconhece este símbolo, por isso este é o último preço guardado.",
+    "symbolUnrecognised": "O fornecedor de dados de mercado não reconhece este símbolo, por isso não há preço para mostrar.",
     "invalidHolding": "As unidades desta posição são inconsistentes. As valorizações permanecem indisponíveis até os dados serem corrigidos",
     "activity": "Atividade",
     "emptyActivity": "Ainda não há transações para este ativo",

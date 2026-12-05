@@ -944,6 +944,7 @@ export const holdingSchema = open('Holding', {
   /** Lifetime realized gain of the asset in scope; null for an oversold holding. */
   realizedGains: nullableNumber.optional(),
   symbol: z.string(),
+  symbolUnrecognised: z.boolean().optional().describe('Sent (true) only when the market-data provider does not recognise the symbol and there is no price to show at all, market or manual: the price is missing, not pending. Absent otherwise, and from older servers.'),
 });
 
 const priceSource = z.enum(['manual', 'market']);

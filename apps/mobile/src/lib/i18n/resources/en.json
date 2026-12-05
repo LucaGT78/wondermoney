@@ -4012,6 +4012,8 @@
       "readyUntil": "Available to download until {{date}}.",
       "failed": "The export could not be finished. Please try again.",
       "webOnly": "This server prepares exports as they download. Export your data from the web app, in Settings > Privacy.",
+      "openFailedTitle": "Could not open the download",
+      "openFailedMessage": "Open this address in your browser to download your export while the link lasts: {{address}}",
       "errors": {
         "limit": "You can export your data up to 3 times a day. Please try again later.",
         "unknown": "The export could not be started. Check your connection and try again.",
@@ -4916,6 +4918,7 @@
     "currentPrice": "Current price",
     "averageBuyPrice": "Average buy price",
     "priceStale": "The market-data provider no longer recognises this symbol, so this is its last stored price.",
+    "symbolUnrecognised": "The market-data provider doesn't recognise this symbol, so there is no price to show.",
     "invalidHolding": "Holding units are inconsistent. Valuations remain unavailable until the data is corrected",
     "activity": "Activity",
     "emptyActivity": "No transactions for this holding yet",

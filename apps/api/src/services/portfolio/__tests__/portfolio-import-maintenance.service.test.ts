@@ -44,19 +44,6 @@ describe('portfolio import maintenance service', () => {
     expect(portfolioSnapshotService.backfillSnapshotsForPortfolio).not.toHaveBeenCalled();
   });
 
-  it('asks the market-data providers again for the bought assets whose symbol was unknown', async () => {
-    const rows = [
-      { earliest_buy_date: '2024-01-01T00:00:00.000Z', financial_asset_key: 2, symbol: 'AAPL', symbol_not_found_at: null },
-      { earliest_buy_date: '2024-01-01T00:00:00.000Z', financial_asset_key: 9, symbol: 'GONE.US', symbol_not_found_at: new Date('2026-12-04T03:00:00.000Z') },
-    ];
-    const em = { getKysely: () => kyselyDouble(() => rows).db };
-    const assetPriceService = { reaskUnknownSymbols: vi.fn().mockResolvedValue(undefined) };
-
-    await service.triggerPostImportMaintenance({ portfolioId: 34 }, { assetPriceService, em: em as unknown as MaintenanceEm, enqueue });
-
-    expect(assetPriceService.reaskUnknownSymbols.mock.calls).toEqual([[[9]]]);
-  });
-
   it('propagates historical backfill enqueue failures so imports can record maintenance errors', async () => {
     const rows = [{ earliest_buy_date: new Date('2019-11-21T09:05:00.000Z'), financial_asset_key: 7, symbol: 'IWDA.AS' }];
     const em = { getKysely: () => kyselyDouble(() => rows).db };

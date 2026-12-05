@@ -4102,6 +4102,10 @@
           },
           "symbol": {
             "type": "string"
+          },
+          "symbolUnrecognised": {
+            "type": "boolean",
+            "description": "Sent (true) only when the market-data provider does not recognise the symbol and there is no price to show at all, market or manual: the price is missing, not pending. Absent otherwise, and from older servers."
           }
         },
         "required": [

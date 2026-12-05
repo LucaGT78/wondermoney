@@ -39,6 +39,12 @@ export interface PortfolioHolding {
    */
   priceStale?: boolean;
   /**
+   * Present (true) only when the market-data provider doesn't recognise the
+   * symbol and there is no price at all, market or manual: `currentPrice` is
+   * null and is not pending. Absent from older API versions.
+   */
+  symbolUnrecognised?: boolean;
+  /**
    * Present only for Savings Certificate (Certificado de Aforro) holdings.
    * `currentRateBps`/`premiumTierBps` come from a single representative lot
    * (not genuinely per-lot); the `lots[]` entries themselves are per-lot.

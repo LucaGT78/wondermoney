@@ -66,7 +66,9 @@ export function HoldingDetailScreen({ state, onBack, onRefresh, onLogout }: Hold
     { key: 'quantity', label: t('holdingDetail.quantity'), text: formatQuantity(holding.quantity, { locale, maximumFractionDigits: 6 }), available: true },
     {
       key: 'price', label: t('holdingDetail.currentPrice'), text: money(holding.currentPrice), available: holding.currentPrice !== null,
-      helper: holding.priceStale === true && holding.currentPrice !== null ? t('holdingDetail.priceStale') : undefined,
+      helper: holding.currentPrice === null
+        ? (holding.symbolUnrecognised === true ? t('holdingDetail.symbolUnrecognised') : undefined)
+        : (holding.priceStale === true ? t('holdingDetail.priceStale') : undefined),
     },
     { key: 'average', label: t('holdingDetail.averageBuyPrice'), text: money(holding.averageBuyPrice), available: holding.averageBuyPrice !== null },
   ]

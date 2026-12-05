@@ -4012,6 +4012,8 @@
       "readyUntil": "Disponibile per il download fino al {{date}}.",
       "failed": "Non è stato possibile completare l'esportazione. Riprova.",
       "webOnly": "Questo server prepara le esportazioni durante il download. Esporta i tuoi dati dalla web app, in Impostazioni > Privacy.",
+      "openFailedTitle": "Impossibile aprire il download",
+      "openFailedMessage": "Apri questo indirizzo nel tuo browser per scaricare la tua esportazione finché il link è attivo: {{address}}",
       "errors": {
         "limit": "Puoi esportare i tuoi dati fino a 3 volte al giorno. Riprova più tardi.",
         "unknown": "Non è stato possibile avviare l'esportazione. Controlla la connessione e riprova.",
@@ -4916,6 +4918,7 @@
     "currentPrice": "Prezzo attuale",
     "averageBuyPrice": "Prezzo medio di acquisto",
     "priceStale": "Il fornitore dei dati di mercato non riconosce più questo simbolo, quindi questo è l'ultimo prezzo salvato.",
+    "symbolUnrecognised": "Il fornitore dei dati di mercato non riconosce questo simbolo, quindi non c'è un prezzo da mostrare.",
     "invalidHolding": "Le quantità della posizione non sono coerenti. Le valutazioni restano non disponibili finché i dati non vengono corretti",
     "activity": "Attività",
     "emptyActivity": "Ancora nessuna transazione per questa posizione",

@@ -54,7 +54,8 @@ interface FinalizeDeps {
   }, entityManager?: EntityManager) => Promise<void>;
   promoteParserSpec?: (input: { expectedBrokerKey: number; expectedContentHash: string; expectedTenantKey: number; parserSpecKey: number }, em: EntityManager) => Promise<{ globalParserSpecKey?: number; status: 'conflict' | 'ineligible' | 'promoted' }>;
   recordAppliedSpecSuccess?: (input: { contentHash: string; parserSpecKey: number }, em: EntityManager) => Promise<void>;
-  triggerMaintenance?: (input: { earliestTransactionDate?: Date; portfolioId: number }) => Promise<void>;
+  /** `importedAssetKeys`: the assets of the rows this run imported, each once. */
+  triggerMaintenance?: (input: { earliestTransactionDate?: Date; importedAssetKeys: number[]; portfolioId: number }) => Promise<void>;
 }
 
 class PortfolioImportFinalizeService {
@@ -64,7 +65,7 @@ class PortfolioImportFinalizeService {
     // and the transaction does database work only.
     await syncImportAssetStockSplits(input.importSessionId);
     let committed: undefined | { importer: PortfolioImportSession['appuserKey']; importId: string; partial: boolean };
-    let maintenance: undefined | { earliestTransactionDate?: Date; portfolioId: number; session: PortfolioImportSession };
+    let maintenance: undefined | { earliestTransactionDate?: Date; importedAssetKeys: number[]; portfolioId: number; session: PortfolioImportSession };
     const result = await DI.em.transactional(async (em) => {
       const session = await em.findOne(PortfolioImportSession, { deletedAt: undefined, portfolioImportSessionKey: input.importSessionId }, { lockMode: LockMode.PESSIMISTIC_WRITE, populate: ['appuserKey.currencyKey', 'portfolioKey', 'tenantKey', 'financialBrokerKey'] });
       if (!session) throw new NotFoundError('Import session not found');
@@ -75,6 +76,12 @@ class PortfolioImportFinalizeService {
       const create = deps.createPortfolioTransaction ?? ((appuser, params, entityManager) => portfolioTransactionService.createPortfolioTransaction(appuser, params, entityManager));
       let newlyImportedRows = 0;
       let earliestNewlyImportedDate: Date | undefined;
+      // The assets this run imported trades in: the post-import maintenance asks about these only.
+      const importedAssetKeys = new Set<number>();
+      const noteImportedAsset = (row: PortfolioImportRow) => {
+        const key = row.financialAssetKey?.financialAssetKey;
+        if (typeof key === 'number') importedAssetKeys.add(key);
+      };
       const recoveredImportErrors: string[] = [];
 
       for (const row of rows) {
@@ -129,6 +136,7 @@ class PortfolioImportFinalizeService {
             row.failureReason = undefined;
             row.skipReason = undefined;
             newlyImportedRows += 1;
+            noteImportedAsset(row);
             if (!earliestNewlyImportedDate || createdDate(existing) < earliestNewlyImportedDate) earliestNewlyImportedDate = createdDate(existing);
           } else {
             row.status = PortfolioImportRowStatus.DUPLICATE;
@@ -171,6 +179,7 @@ class PortfolioImportFinalizeService {
         row.failureReason = undefined;
         row.skipReason = undefined;
         newlyImportedRows += 1;
+        noteImportedAsset(row);
         if (!earliestNewlyImportedDate || created.transactionDate && created.transactionDate < earliestNewlyImportedDate) earliestNewlyImportedDate = created.transactionDate;
       } catch (error) {
         const created = row.internalTransactionId
@@ -182,6 +191,7 @@ class PortfolioImportFinalizeService {
           row.failureReason = undefined;
           row.skipReason = undefined;
           newlyImportedRows += 1;
+          noteImportedAsset(row);
           recoveredImportErrors.push(error instanceof Error ? error.message : 'Post-insert import maintenance failed');
           if (!earliestNewlyImportedDate || created.transactionDate && created.transactionDate < earliestNewlyImportedDate) earliestNewlyImportedDate = created.transactionDate;
         } else {
@@ -250,7 +260,7 @@ class PortfolioImportFinalizeService {
         }
       }
       if (newlyImportedRows > 0 && deps.triggerMaintenance) {
-        maintenance = { earliestTransactionDate: earliestNewlyImportedDate, portfolioId: session.portfolioKey.portfolioKey, session };
+        maintenance = { earliestTransactionDate: earliestNewlyImportedDate, importedAssetKeys: [...importedAssetKeys], portfolioId: session.portfolioKey.portfolioKey, session };
       }
       return { ...summary, status: session.status, terminalKind: sessionTerminalKind };
     }, { clear: true });
@@ -258,7 +268,7 @@ class PortfolioImportFinalizeService {
     // newly imported `FinancialTransaction` rows under Postgres MVCC.
     if (maintenance && deps.triggerMaintenance) {
       try {
-        await deps.triggerMaintenance({ earliestTransactionDate: maintenance.earliestTransactionDate, portfolioId: maintenance.portfolioId });
+        await deps.triggerMaintenance({ earliestTransactionDate: maintenance.earliestTransactionDate, importedAssetKeys: maintenance.importedAssetKeys, portfolioId: maintenance.portfolioId });
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Maintenance trigger failed';
         const target = (await DI.em.findOne(PortfolioImportSession, { deletedAt: undefined, portfolioImportSessionKey: input.importSessionId })) ?? maintenance.session;
