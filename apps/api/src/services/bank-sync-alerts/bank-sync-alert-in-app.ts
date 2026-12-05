@@ -9,9 +9,9 @@ import { encodeEnableBankingInstitutionId } from '@utils/enable-banking-institut
 /** The in-app banner's view of a bank sync alert (`GET /v1/banking/alerts`). */
 export interface InAppBankSyncAlertDto {
   /**
-   * What fixes it: `reconnect` the bank, or `fix-at-provider` when the latest failure is one only
-   * the bank data provider can clear (the household's Enable Banking application is not active):
-   * the client then points to the bank provider settings instead of a reconnect.
+   * What fixes it: `reconnect` the bank, or `fix-provider-application` when the latest failure is
+   * Enable Banking refusing the household's application (`provider_application_inactive`): the
+   * client then points to the bank provider settings first, with a reconnect beside it.
    */
   action: BankSyncAlertAction;
   /** The id `POST /v1/banking/bank/:bankId/start` takes to connect this bank again. */

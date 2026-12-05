@@ -72,7 +72,7 @@ describe('BankAlertBanner', () => {
   })
 
   it('does not offer a reconnect when the fix is at Enable Banking', async () => {
-    const { view, onNavigate } = await renderBanner(banner(alert({ kind: 'sync_failing', action: 'fix-at-provider', failingSince: '2026-11-05T12:00:00.000Z' })))
+    const { view, onNavigate } = await renderBanner(banner(alert({ kind: 'sync_failing', action: 'fix-provider-application', failingSince: '2026-11-05T12:00:00.000Z' })))
     expect(view.queryByRole('button', { name: 'Reconnect' })).toBeNull()
     await fireEvent.press(view.getByRole('button', { name: 'View connections' }))
     expect(onNavigate).toHaveBeenCalledWith('/more/banking')

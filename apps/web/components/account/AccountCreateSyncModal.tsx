@@ -24,6 +24,9 @@ import { ComboBox } from "../ui/combobox";
 import { DrawerDialog } from "../ui/dialog-responsive";
 import { Label } from "../ui/Label";
 import { Spinner } from "../ui/Spinner";
+import BankApplicationInactiveNotice, {
+  isBankApplicationInactiveError,
+} from "./BankApplicationInactiveNotice";
 import BankList from "./BankList";
 
 interface AccountAddSyncModalProps {
@@ -53,6 +56,7 @@ const AccountAddSyncModal: React.FC<AccountAddSyncModalProps> = ({
   const [country, setCountry] = useState<string>(() => getCountryCodeClient());
   const {
     data: bankListData,
+    error: bankListError,
     isLoading: bankListLoading,
     isFetching,
   } = useBankList(country, {
@@ -66,6 +70,7 @@ const AccountAddSyncModal: React.FC<AccountAddSyncModalProps> = ({
 
   const {
     data: createRequisitionData,
+    error: createRequisitionFailure,
     isError: createRequisitionError,
     isFetching: isFetchingRedirect,
     refetch: retryCreateRequisition,
@@ -215,6 +220,9 @@ const AccountAddSyncModal: React.FC<AccountAddSyncModalProps> = ({
                     <Spinner />
                     <span>{t("redirecting-to-bank")}</span>
                   </div>
+                ) : createRequisitionError &&
+                  isBankApplicationInactiveError(createRequisitionFailure) ? (
+                  <BankApplicationInactiveNotice />
                 ) : createRequisitionError ? (
                   <p className="text-destructive-text text-sm" role="alert">
                     {t("bank-connection-redirect-error")}
@@ -263,6 +271,8 @@ const AccountAddSyncModal: React.FC<AccountAddSyncModalProps> = ({
               </div>
               {isFetching && bankListLoading ? (
                 <Spinner />
+              ) : isBankApplicationInactiveError(bankListError) ? (
+                <BankApplicationInactiveNotice />
               ) : country && bankListData ? (
                 <BankList bankList={bankListData} onClick={setBankId} />
               ) : null}

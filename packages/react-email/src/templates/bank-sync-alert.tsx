@@ -1,3 +1,5 @@
+import { Link, Text } from "react-email";
+
 import { TransactionalEmailLayout } from "../../emails/components/TransactionalEmail";
 import { resolveBrandName } from "../components/Brand";
 import type { BankSyncAlertEmailProps, BankSyncAlertKind, TransactionalEmailLanguage } from "../types";
@@ -17,6 +19,8 @@ interface LanguageCopy {
   syncFailingAtProvider: KindCopy;
   cta: string;
   ctaAtProvider: string;
+  /** Under the button of a fix at the provider: a new key serves only new links, so each bank is reconnected. */
+  reconnectAtProvider: { lead: string; link: string };
   unsubscribe: string;
   footer: (brand: string) => string;
 }
@@ -55,13 +59,14 @@ export const COPY: Record<TransactionalEmailLanguage, LanguageCopy> = {
     },
     syncFailingAtProvider: {
       subject: (bank) => `We can't update ${bank}: your Enable Banking application isn't active`,
-      preheader: (bank, date) => `${bank} hasn't synced since ${date}. Reactivate your Enable Banking application or update your key.`,
+      preheader: (bank, date) => `${bank} hasn't synced since ${date}. Your Enable Banking application is no longer active.`,
       heading: "Your Enable Banking application isn't active",
       intro: (bank, _brand, date) =>
-        `We haven't been able to update your ${bank} accounts since ${date}, because Enable Banking says your application is no longer active. Reconnecting the bank won't fix this. Reactivate the application in Enable Banking's Control Panel, or register a new one and add its key under Settings → Bank Provider.`,
+        `We haven't been able to update your ${bank} accounts since ${date}, because Enable Banking says your application is no longer active. Reconnecting the bank alone won't fix this. Reactivate the application in Enable Banking's Control Panel. Or register a new one, add its key under Settings → Bank Provider, then reconnect each bank.`,
     },
     cta: "Reconnect your bank",
     ctaAtProvider: "Open bank provider settings",
+    reconnectAtProvider: { lead: "Added a new key?", link: "Reconnect your banks" },
     unsubscribe: "Unsubscribe from bank connection alerts",
     footer: (brand) => `You're receiving this because a bank is connected to your ${brand} account.`,
   },
@@ -98,13 +103,14 @@ export const COPY: Record<TransactionalEmailLanguage, LanguageCopy> = {
     },
     syncFailingAtProvider: {
       subject: (bank) => `Não conseguimos atualizar o ${bank}: a tua aplicação da Enable Banking não está ativa`,
-      preheader: (bank, date) => `O ${bank} não sincroniza desde ${date}. Reativa a tua aplicação da Enable Banking ou atualiza a tua chave.`,
+      preheader: (bank, date) => `O ${bank} não sincroniza desde ${date}. A tua aplicação da Enable Banking deixou de estar ativa.`,
       heading: "A tua aplicação da Enable Banking não está ativa",
       intro: (bank, _brand, date) =>
-        `Não conseguimos atualizar as tuas contas do ${bank} desde ${date}, porque a Enable Banking diz que a tua aplicação deixou de estar ativa. Voltar a ligar o banco não resolve. Reativa a aplicação no Painel de Controlo da Enable Banking, ou regista uma nova e adiciona a chave dela em Definições → Fornecedor bancário.`,
+        `Não conseguimos atualizar as tuas contas do ${bank} desde ${date}, porque a Enable Banking diz que a tua aplicação deixou de estar ativa. Voltar a ligar o banco, só por si, não resolve. Reativa a aplicação no Painel de Controlo da Enable Banking. Ou regista uma nova, adiciona a chave dela em Definições → Fornecedor bancário e volta a ligar cada banco.`,
     },
     cta: "Voltar a ligar o banco",
     ctaAtProvider: "Abrir as definições do fornecedor bancário",
+    reconnectAtProvider: { lead: "Adicionaste uma nova chave?", link: "Voltar a ligar os bancos" },
     unsubscribe: "Deixar de receber alertas de ligações bancárias",
     footer: (brand) => `Recebes este email porque tens um banco ligado à tua conta ${brand}.`,
   },
@@ -141,13 +147,14 @@ export const COPY: Record<TransactionalEmailLanguage, LanguageCopy> = {
     },
     syncFailingAtProvider: {
       subject: (bank) => `No podemos actualizar ${bank}: tu aplicación de Enable Banking no está activa`,
-      preheader: (bank, date) => `${bank} no se actualiza desde el ${date}. Reactiva tu aplicación de Enable Banking o actualiza tu clave.`,
+      preheader: (bank, date) => `${bank} no se actualiza desde el ${date}. Tu aplicación de Enable Banking ya no está activa.`,
       heading: "Tu aplicación de Enable Banking no está activa",
       intro: (bank, _brand, date) =>
-        `No hemos podido actualizar tus cuentas de ${bank} desde el ${date}, porque Enable Banking dice que tu aplicación ya no está activa. Volver a conectar el banco no lo soluciona. Reactiva la aplicación en el Panel de Control de Enable Banking, o registra una nueva y añade su clave en Configuración → Proveedor bancario.`,
+        `No hemos podido actualizar tus cuentas de ${bank} desde el ${date}, porque Enable Banking dice que tu aplicación ya no está activa. Volver a conectar el banco, por sí solo, no lo soluciona. Reactiva la aplicación en el Panel de Control de Enable Banking. O registra una nueva, añade su clave en Configuración → Proveedor bancario y vuelve a conectar cada banco.`,
     },
     cta: "Volver a conectar el banco",
     ctaAtProvider: "Abrir la configuración del proveedor bancario",
+    reconnectAtProvider: { lead: "¿Has añadido una clave nueva?", link: "Volver a conectar los bancos" },
     unsubscribe: "Dejar de recibir alertas de conexiones bancarias",
     footer: (brand) => `Recibes este correo porque tienes un banco conectado a tu cuenta de ${brand}.`,
   },
@@ -184,13 +191,14 @@ export const COPY: Record<TransactionalEmailLanguage, LanguageCopy> = {
     },
     syncFailingAtProvider: {
       subject: (bank) => `Non riusciamo ad aggiornare ${bank}: la tua applicazione Enable Banking non è attiva`,
-      preheader: (bank, date) => `${bank} non si sincronizza dal ${date}. Riattiva la tua applicazione Enable Banking o aggiorna la tua chiave.`,
+      preheader: (bank, date) => `${bank} non si sincronizza dal ${date}. La tua applicazione Enable Banking non è più attiva.`,
       heading: "La tua applicazione Enable Banking non è attiva",
       intro: (bank, _brand, date) =>
-        `Non riusciamo ad aggiornare i tuoi conti di ${bank} dal ${date}, perché Enable Banking dice che la tua applicazione non è più attiva. Ricollegare la banca non basta. Riattiva l'applicazione nel Control Panel di Enable Banking, oppure registrane una nuova e aggiungi la sua chiave in Impostazioni → Provider bancario.`,
+        `Non riusciamo ad aggiornare i tuoi conti di ${bank} dal ${date}, perché Enable Banking dice che la tua applicazione non è più attiva. Ricollegare la banca, da solo, non risolve il problema. Riattiva l'applicazione nel Control Panel di Enable Banking. Oppure registrane una nuova, aggiungi la sua chiave in Impostazioni → Provider bancario e ricollega ogni banca.`,
     },
     cta: "Ricollega la tua banca",
     ctaAtProvider: "Apri le impostazioni del provider bancario",
+    reconnectAtProvider: { lead: "Hai aggiunto una nuova chiave?", link: "Ricollega le tue banche" },
     unsubscribe: "Annulla l'iscrizione agli avvisi sulle connessioni bancarie",
     footer: (brand) => `Ricevi questa email perché hai una banca collegata al tuo account ${brand}.`,
   },
@@ -211,8 +219,8 @@ export function bankSyncAlertDate(props: Pick<BankSyncAlertEmailProps, "expiryDa
 
 /** Whether this is a failing sync only the bank data provider can clear, not a reconnect. */
 function fixedAtProvider(props: Pick<BankSyncAlertEmailProps, "action" | "bankProviderUrl" | "kind">): boolean {
-  if (props.kind !== "sync_failing" || props.action !== "fix-at-provider") return false;
-  if (!props.bankProviderUrl?.trim()) throw new TypeError("bankProviderUrl is required for a fix-at-provider alert");
+  if (props.kind !== "sync_failing" || props.action !== "fix-provider-application") return false;
+  if (!props.bankProviderUrl?.trim()) throw new TypeError("bankProviderUrl is required for a fix-provider-application alert");
   return true;
 }
 
@@ -229,7 +237,7 @@ export const getBankSyncAlertPreheader = (props: BankSyncAlertEmailProps) =>
 /**
  * A bank connection needs the user: its consent ends in about 7 days or within a day, the bank
  * ended it early, or scheduled syncs have kept failing. A failing sync the bank data provider has
- * to clear (`action: "fix-at-provider"`, the Enable Banking application not active) says so and
+ * to clear (`action: "fix-provider-application"`, the Enable Banking application not active) says so and
  * links to the bank provider settings instead of asking for a reconnect. Notification mail (bank
  * connection alerts): its unsubscribe turns off that kind only, and the API sends the same link as
  * `List-Unsubscribe`.
@@ -252,6 +260,15 @@ export default function BankSyncAlertEmail(props: BankSyncAlertEmailProps) {
       ctaUrl={atProvider && props.bankProviderUrl ? props.bankProviderUrl : props.reconnectUrl}
       footer={{ kind: "notification", reason: t.footer(brand), settingsUrl: props.settingsUrl, unsubscribeLabel: t.unsubscribe, unsubscribeUrl: props.unsubscribeUrl }}
       brandName={brand}
-    />
+    >
+      {atProvider ? (
+        <Text className="m-0 font-sans text-[14px] leading-[22px] text-[#4b5563]">
+          {t.reconnectAtProvider.lead}{" "}
+          <Link href={props.reconnectUrl} className="text-[#7c3aed] underline">
+            {t.reconnectAtProvider.link}
+          </Link>
+        </Text>
+      ) : null}
+    </TransactionalEmailLayout>
   );
 }

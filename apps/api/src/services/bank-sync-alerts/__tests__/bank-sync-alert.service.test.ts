@@ -200,9 +200,10 @@ describe('bank sync alerts', () => {
     }
 
     expect(sent).toHaveLength(1);
-    expect(sent[0]?.html).toContain('/en/settings?tab=bank-provider');
-    expect(sent[0]?.html).not.toContain('tab=connections');
-    expect(sent[0]?.text).not.toContain('Reconnect your bank');
+    // The button opens the bank provider settings; a reconnect, needed only after a new key, follows it.
+    const html = sent[0]?.html ?? '';
+    expect(html.indexOf('/en/settings?tab=bank-provider')).toBeGreaterThan(-1);
+    expect(html.indexOf('/en/settings?tab=connections')).toBeGreaterThan(html.indexOf('/en/settings?tab=bank-provider'));
   });
 
   it('emails a failing connection once after 48 hours, not on every run', async () => {

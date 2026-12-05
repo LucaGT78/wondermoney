@@ -31,12 +31,12 @@ describe('bank alerts contract', () => {
   it('reads what fixes an alert, and a missing or unknown one as a reconnect', () => {
     const parsed = bankAlertsResponseSchema.parse({
       alerts: [
-        { ...expiring, id: 'at-provider', kind: 'sync_failing', action: 'fix-at-provider' },
+        { ...expiring, id: 'at-provider', kind: 'sync_failing', action: 'fix-provider-application' },
         { ...expiring, id: 'future', kind: 'sync_failing', action: 'call-the-bank' },
         { ...expiring, id: 'older-server', kind: 'sync_failing' },
       ],
     })
-    expect(parsed.alerts.map((alert) => alert.action)).toEqual(['fix-at-provider', 'reconnect', 'reconnect'])
+    expect(parsed.alerts.map((alert) => alert.action)).toEqual(['fix-provider-application', 'reconnect', 'reconnect'])
   })
 
   it('drops an alert kind this build does not know instead of failing the list', () => {

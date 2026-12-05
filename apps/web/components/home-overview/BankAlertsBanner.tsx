@@ -36,7 +36,7 @@ function useAlertMessage() {
         return t("consent-revoked", { bank });
       case "sync_failing":
       default:
-        if (alert.action === "fix-at-provider") {
+        if (alert.action === "fix-provider-application") {
           return alert.failingSince
             ? t("sync-failing-at-provider", {
                 bank,
@@ -56,12 +56,11 @@ function useAlertMessage() {
 
 /**
  * One calm banner for the bank connections that need attention: the most
- * urgent alert in words, a count of the rest, a way to reconnect (or, when
- * Enable Banking refuses the application, links to the bank provider settings
- * and the setup guide) and a way to dismiss. Dismissing hides every alert it
- * covers, by id, so the next stage of
- * the same connection (a new id) shows again. Renders nothing while loading,
- * on error, or with nothing to say.
+ * urgent alert in words, a count of the rest, a way to reconnect (when Enable
+ * Banking refuses the application, the bank provider settings first, then
+ * reconnect and the setup guide) and a way to dismiss. Dismissing hides every
+ * alert it covers, by id, so the next stage of the same connection (a new id)
+ * shows again. Renders nothing while loading, on error, or with nothing to say.
  */
 export function BankAlertsBanner() {
   const t = useTranslations("homeOverview.bank-alerts");
@@ -126,13 +125,20 @@ export function BankAlertsBanner() {
             </span>
           ) : null}
         </span>
-        {first.action === "fix-at-provider" ? (
+        {first.action === "fix-provider-application" ? (
           <>
             <Link
               href="/settings?tab=bank-provider"
               className="text-primary font-medium underline-offset-4 hover:underline focus-visible:underline"
             >
               {t("open-bank-provider")}
+            </Link>
+            {/* A new key serves only new links: after one, each bank is reconnected. */}
+            <Link
+              href="/settings?tab=connections"
+              className="text-primary font-medium underline-offset-4 hover:underline focus-visible:underline"
+            >
+              {t("reconnect")}
             </Link>
             <a
               href={enableBankingSetupDocsUrl(locale)}

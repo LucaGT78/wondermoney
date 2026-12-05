@@ -765,17 +765,32 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       warn.mockRestore();
     });
 
-    it('records another 403 as something the household must act on, not as Enable Banking being down', async () => {
+    const forbidden = () => enableBankingFailure(403, { code: 403, error: 'ACCESS_DENIED', message: 'Access to this resource is denied' });
+
+    it('records another 403 on every call as something the household must act on, not as Enable Banking being down', async () => {
       const { connection, household } = await linkedBank();
-      const forbidden = () => enableBankingFailure(403, { code: 403, error: 'ACCESS_DENIED', message: 'Access to this resource is denied' });
       stubEnableBanking({ balances: forbidden(), transactions: () => forbidden() });
 
       const result = await sync(household, connection, 5);
 
-      expect(result).toMatchObject({ failedAt: 'account', status: 'failed' });
+      // The balance is skipped and the transactions call decides: it is refused too.
+      expect(result).toMatchObject({ failedAt: 'transaction', status: 'failed' });
       expect(result.reportedErrorCode).toBeUndefined();
-      expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ incidentCode: 'authentication' }), expect.anything());
+      // A 403 is not a 400 or 401 rejection: nothing asks whether the consent ended.
+      expect(result.everyAccountRejected).toBeFalsy();
+      expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ incidentCode: 'authentication', status: 403 }), expect.anything());
       expect(sentry.captureException.mock.calls[0]?.[0]).not.toBeInstanceOf(UnavailableError);
+    });
+
+    it('skips a balance refused with another 403 like a refused one, and syncs the transactions', async () => {
+      const { account, connection, household } = await linkedBank();
+      stubEnableBanking({ balances: forbidden(), transactions: () => ({ data: { transactions: [booked('new-1', '2026-11-20', '12.50', 'DBIT')] }, status: 200 }) });
+
+      const result = await sync(household, connection, 5);
+
+      expect(result).toMatchObject({ partialRetryable: false, reportedErrorCode: 'balance_unavailable', status: 'partial' });
+      expect(sentry.captureException).not.toHaveBeenCalled();
+      expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'new-1']);
     });
   });
 

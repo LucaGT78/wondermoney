@@ -302,6 +302,18 @@ describe('ConnectBankRoute', () => {
     expect(mockOpenAuthSessionAsync).not.toHaveBeenCalled()
   })
 
+  it('says the Enable Banking application is not active when the bank list is refused for it', async () => {
+    mockInstitutionsState = { data: undefined, isAccessTransition: false, isInitialFailure: true, error: new ApiError('http', 400, { serverCode: 'enable_banking_application_not_activated' }) }
+    const view = await render(<ConnectBankRoute />)
+    expect(view.getByTestId('state')).toHaveTextContent('application-inactive')
+  })
+
+  it('keeps any other failed bank list a plain error', async () => {
+    mockInstitutionsState = { data: undefined, isAccessTransition: false, isInitialFailure: true, error: new ApiError('http', 400) }
+    const view = await render(<ConnectBankRoute />)
+    expect(view.getByTestId('state')).toHaveTextContent('error')
+  })
+
   it('retries the institutions query', async () => {
     const view = await render(<ConnectBankRoute />)
     await fireEvent.press(view.getByRole('button', { name: 'Retry' }))

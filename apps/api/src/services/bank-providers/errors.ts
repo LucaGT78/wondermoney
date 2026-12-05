@@ -99,6 +99,21 @@ export class AccountUnavailableError extends BankProviderError {
 }
 
 /**
+ * The provider refused a call as forbidden (an HTTP 403) for a reason other than an inactive
+ * application: Enable Banking's `ACCESS_DENIED`, an IP address the application does not allow. Not an
+ * outage that waiting fixes, so it is recorded as `authentication`, the household's to act on. On a
+ * balances call it is skipped like a refused balance, and the transactions call decides
+ * (`skippableBalanceFailureCodeOf`). `status` stays 403, never a 400 or 401 rejection, so it does not
+ * count towards every account being rejected, and the worker does not ask whether the consent ended.
+ * On a request path it is a 400, as a {@link UserActionRequiredError} is (`toHttpError`).
+ */
+export class ProviderForbiddenError extends BankProviderError {
+  constructor(message = 'The bank data provider refused the request as forbidden') {
+    super(message, 'authentication', 403);
+  }
+}
+
+/**
  * The aggregator refuses every call made with the household's own application, because the
  * application is no longer active there (Enable Banking's 403 "Application is not active", or
  * `NO_ACCOUNTS_ADDED`). Not an outage, and not the bank's consent: waiting or reconnecting the bank

@@ -18,11 +18,11 @@ export const BANK_ALERT_KINDS = ['consent_expiring', 'consent_revoked', 'sync_fa
 export type BankAlertKind = typeof BANK_ALERT_KINDS[number]
 
 /**
- * What fixes the alert: `reconnect` the bank, or `fix-at-provider` when Enable
+ * What fixes the alert: `reconnect` the bank, or `fix-provider-application` when Enable
  * Banking refuses the household's application (no longer active), which a
  * reconnect cannot fix. Absent (an older server) or unknown reads as `reconnect`.
  */
-export const BANK_ALERT_ACTIONS = ['fix-at-provider', 'reconnect'] as const
+export const BANK_ALERT_ACTIONS = ['fix-provider-application', 'reconnect'] as const
 
 export type BankAlertAction = typeof BANK_ALERT_ACTIONS[number]
 

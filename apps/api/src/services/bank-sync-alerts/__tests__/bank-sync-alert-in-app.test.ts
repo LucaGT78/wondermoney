@@ -35,7 +35,13 @@ describe('toInAppBankSyncAlerts', () => {
   it('asks for a fix at the bank data provider, not a reconnect, when the provider refuses the application', () => {
     const [alert] = toInAppBankSyncAlerts([row({ failureStreak: { latestErrorCode: 'provider_application_inactive', since: at(-3) } })], NOW);
 
-    expect(alert).toMatchObject({ action: 'fix-at-provider', kind: 'sync_failing' });
+    expect(alert).toMatchObject({ action: 'fix-provider-application', kind: 'sync_failing' });
+  });
+
+  it('keeps the Enable Banking fix to its own code: another failure fixed at the provider still reads as a reconnect', () => {
+    const [alert] = toInAppBankSyncAlerts([row({ failureStreak: { latestErrorCode: 'institution_action_required', since: at(-3) } })], NOW);
+
+    expect(alert).toMatchObject({ action: 'reconnect', kind: 'sync_failing' });
   });
 
   it('keeps an alert\'s id for its whole episode and changes it for the last-day stage, so a dismissal holds until then', () => {

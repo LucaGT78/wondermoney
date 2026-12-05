@@ -518,7 +518,7 @@
         "consent_expiring": "Reconnect to keep your data syncing.",
         "consent_revoked": "Reconnect to resume syncing.",
         "sync_failing": "Reconnecting the bank usually fixes this.",
-        "sync_failing_at_provider": "Enable Banking says your application is no longer active. Reactivate it there, or add a new key on the web in Settings → Bank Provider."
+        "sync_failing_at_provider": "Enable Banking says your application is no longer active. Reactivate it there. Or register a new one, add its key on the web in Settings → Bank Provider, then reconnect each bank."
       },
       "more_one": "And {{count}} more bank alert.",
       "more_other": "And {{count}} more bank alerts.",
@@ -4447,10 +4447,15 @@
         "title": "Could not verify the bank list",
         "message": "The bank list received could not be verified. Try again to load a fresh copy."
       },
+      "applicationInactive": {
+        "title": "Your Enable Banking application isn't active",
+        "message": "Enable Banking says your application isn't active, so no bank can be connected with it. Reactivate it in Enable Banking's Control Panel, or register a new one and add its key on the web in Settings → Bank Provider."
+      },
       "startError": {
         "access": "You don't have access to connect a bank.",
         "mfa": "Additional verification is required before you can connect a bank.",
         "notFound": "That bank is no longer available. Choose another one.",
+        "applicationInactive": "Enable Banking says your application isn't active. Reactivate it in Enable Banking's Control Panel, or add a new key on the web in Settings → Bank Provider.",
         "unavailable": "That didn't go through. Check your connection and try again.",
         "general": "Something went wrong starting that connection. Please try again."
       },
@@ -5379,7 +5384,7 @@
       "institution-unavailable": "Your bank isn't available right now.",
       "internal": "Something went wrong on our side.",
       "invalid-requisition": "This bank connection is no longer valid.",
-      "provider-application-inactive": "Enable Banking says your application is no longer active, so this bank can't sync. Reactivate it in Enable Banking's Control Panel, or add a new key on the web in Settings → Bank Provider. The guide Connect your first bank account shows how.",
+      "provider-application-inactive": "Enable Banking says your application is no longer active, so this bank can't sync. Reactivate it in Enable Banking's Control Panel. Or register a new one, add its key on the web in Settings → Bank Provider, then reconnect each bank. The guide Connect your first bank account shows how.",
       "provider-unavailable": "Your bank didn't respond.",
       "queue-unavailable": "The sync couldn't start.",
       "rate-limited": "The bank limited how often we can sync.",

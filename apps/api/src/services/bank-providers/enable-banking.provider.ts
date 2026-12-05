@@ -23,7 +23,7 @@ import { buildEnableBankingInstitutionRecordId, decodeEnableBankingInstitutionId
 import { BadRequestError, ConflictError, ERROR_CODE, ForbiddenError, GatewayTimeoutError, InternalServerError, NotFoundError } from '@utils/errors';
 import { isNetworkFailure, isNetworkTimeout } from '@utils/network-failure';
 
-import { AccountUnavailableError, BankProviderError, ConsentExpiredError, ProviderApplicationInactiveError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
+import { AccountUnavailableError, BankProviderError, ConsentExpiredError, ProviderApplicationInactiveError, ProviderForbiddenError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
 import type {
   BankAccountsResult,
   BankCompleteConnectionInput,
@@ -397,7 +397,7 @@ function mapToProviderError(error: unknown): BankProviderError {
   if (status === 400) return new RequestRejectedError('Enable Banking rejected the request');
   // Any other refusal (`ACCESS_DENIED`, an IP the application does not allow): something about the
   // household's application or connection, never an outage that waiting fixes.
-  if (status === 403) return new UserActionRequiredError('Enable Banking refused the request as forbidden');
+  if (status === 403) return new ProviderForbiddenError('Enable Banking refused the request as forbidden');
   if (status === 404) return new UserActionRequiredError('Enable Banking rejected the request; the user must reconnect');
   if (status === 502 || status === 503 || status === 504) return new UnavailableError('Enable Banking is temporarily unavailable');
   return new UnavailableError(error instanceof Error ? error.message : 'Enable Banking request failed');

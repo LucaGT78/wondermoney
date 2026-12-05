@@ -203,12 +203,12 @@ export interface BankSyncAlertEmailProps {
   /** Absolute link to where the user reconnects the bank. */
   reconnectUrl: string;
   /**
-   * What fixes a `sync_failing` alert: `reconnect` (the default), or `fix-at-provider` when the bank
+   * What fixes a `sync_failing` alert: `reconnect` (the default), or `fix-provider-application` when the bank
    * data provider refuses the household's own application (Enable Banking says it is not active),
    * which a reconnect cannot fix. Then the email says so and links to `bankProviderUrl`.
    */
   action?: BankSyncAlertAction;
-  /** Absolute link to the bank provider settings, where the key is updated. Required for `fix-at-provider`. */
+  /** Absolute link to the bank provider settings, where the key is updated. Required for `fix-provider-application`. */
   bankProviderUrl?: string;
   /** Absolute link to the notification settings. */
   settingsUrl: string;
@@ -216,7 +216,7 @@ export interface BankSyncAlertEmailProps {
   unsubscribeUrl: string;
 }
 
-export type BankSyncAlertAction = "fix-at-provider" | "reconnect";
+export type BankSyncAlertAction = "fix-provider-application" | "reconnect";
 
 export interface InternalAlertDetail {
   label: string;

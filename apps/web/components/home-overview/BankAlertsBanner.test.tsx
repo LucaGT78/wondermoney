@@ -96,18 +96,21 @@ test("names the bank and the days left, counts the rest, and links to connection
   );
 });
 
-test("points a sync Enable Banking refuses to the bank provider settings and the setup guide, not to a reconnect", () => {
+test("points a sync Enable Banking refuses to the bank provider settings first, then a reconnect and the setup guide", () => {
   state.query = {
     data: {
-      alerts: [alert({ id: "app", kind: "sync_failing", action: "fix-at-provider", failingSince: "2026-11-01T12:00:00Z" })],
+      alerts: [alert({ id: "app", kind: "sync_failing", action: "fix-provider-application", failingSince: "2026-11-01T12:00:00Z" })],
     },
   };
   renderBanner();
 
-  assert.equal(screen.queryByRole("link", { name: "Reconnect" }), null);
-  assert.equal(
-    screen.getByRole("link", { name: "Bank provider settings" }).getAttribute("href"),
-    "/settings?tab=bank-provider",
+  const links = screen.getAllByRole("link");
+  assert.deepEqual(
+    links.slice(0, 2).map((link) => [link.textContent, link.getAttribute("href")]),
+    [
+      ["Bank provider settings", "/settings?tab=bank-provider"],
+      ["Reconnect", "/settings?tab=connections"],
+    ],
   );
   assert.match(
     screen.getByRole("link", { name: "Setup guide" }).getAttribute("href") ?? "",

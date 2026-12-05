@@ -27,12 +27,12 @@ export interface BankingAlert {
   /** First failure of the streak (ISO), set for `sync_failing`. */
   failingSince: string | null;
   /**
-   * What fixes it: `reconnect` the bank, or `fix-at-provider` when Enable
+   * What fixes it: `reconnect` the bank, or `fix-provider-application` when Enable
    * Banking refuses the household's application (it is no longer active), so
    * the fix is there or in the bank provider settings. Absent from servers
    * older than this field, which reads as `reconnect`.
    */
-  action?: "fix-at-provider" | "reconnect";
+  action?: "fix-provider-application" | "reconnect";
 }
 
 export interface BankingAlertsResponse {

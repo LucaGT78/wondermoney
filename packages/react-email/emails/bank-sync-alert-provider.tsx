@@ -9,7 +9,7 @@ BankSyncAlertProviderPreview.PreviewProps = {
   language: "en",
   firstName: "Marta",
   kind: "sync_failing",
-  action: "fix-at-provider",
+  action: "fix-provider-application",
   bankName: "Example Bank",
   failingSinceDate: "3 November",
   reconnectUrl: "https://app.wonder.money/en/settings?tab=connections",

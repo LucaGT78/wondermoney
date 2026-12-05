@@ -1,4 +1,4 @@
-import { AccountUnavailableError, BankProviderError, type BankReportedErrorCode, ProviderApplicationInactiveError, type ProviderErrorInfo, ProviderReportedError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError } from '@service/bank-providers/errors';
+import { AccountUnavailableError, BankProviderError, type BankReportedErrorCode, ProviderApplicationInactiveError, type ProviderErrorInfo, ProviderForbiddenError, ProviderReportedError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError } from '@service/bank-providers/errors';
 
 /**
  * Provider failure signals the sync phases read from a per-account error before they swallow it.
@@ -94,13 +94,14 @@ export function isProviderTimeout(error: unknown): boolean {
  * A balance the bank cannot give right now (an outage or timeout, `UnavailableError`) or refuses
  * to give (`RequestRejectedError`, e.g. a bank that answers 400 to every balances call) leaves the
  * account's last balance in place; its transactions still sync and the run is partial. So does a
- * balances call that says the account is gone (`AccountUnavailableError`): the transaction phase
+ * balances call that says the account is gone (`AccountUnavailableError`), or that is refused as
+ * forbidden (`ProviderForbiddenError`, a 403 other than an inactive application): the transaction phase
  * asks for the account itself and decides from its own answer. A rate limit, a lost consent, a
  * credential the user must fix and an aggregator's own report keep their meaning, so they still
  * fail the account.
  */
 export function skippableBalanceFailureCodeOf(error: unknown): BankReportedErrorCode | undefined {
-  if (error instanceof RequestRejectedError || error instanceof AccountUnavailableError) return 'institution_unavailable';
+  if (error instanceof RequestRejectedError || error instanceof AccountUnavailableError || error instanceof ProviderForbiddenError) return 'institution_unavailable';
   if (error instanceof UnavailableError) return 'provider_unavailable';
   return undefined;
 }

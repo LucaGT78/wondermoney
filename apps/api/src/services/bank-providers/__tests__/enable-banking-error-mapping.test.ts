@@ -20,7 +20,7 @@ import { createEnableBankingClient } from '@service/enable-banking/enable-bankin
 import { InternalServerError } from '@utils/errors';
 
 import { mapEnableBankingError } from '../enable-banking.provider';
-import { BankProviderError, ConsentExpiredError, ProviderApplicationInactiveError, ProviderTimeoutError, UnavailableError, UserActionRequiredError } from '../errors';
+import { BankProviderError, ConsentExpiredError, ProviderApplicationInactiveError, ProviderForbiddenError, ProviderTimeoutError, UnavailableError } from '../errors';
 
 function answered(status: number, body: unknown = {}): AxiosError {
   const response = { config: { headers: new AxiosHeaders() }, data: body, headers: new AxiosHeaders(), status, statusText: 'error' } as AxiosResponse;
@@ -83,7 +83,8 @@ describe('an Enable Banking failure, as the provider reports it', () => {
   it('reports any other 403 as something the household must act on, never as an outage', async () => {
     const mapped = await providerErrorFor(answered(403, { code: 403, error: 'ACCESS_DENIED', message: 'Access to this resource is denied' }));
 
-    expect(mapped).toBeInstanceOf(UserActionRequiredError);
+    expect(mapped).toBeInstanceOf(ProviderForbiddenError);
+    expect(mapped).toMatchObject({ incidentCode: 'authentication', status: 403 });
     expect(mapped).not.toBeInstanceOf(UnavailableError);
     expect(mapped).not.toBeInstanceOf(ProviderApplicationInactiveError);
   });

@@ -47,7 +47,7 @@ export function BankAlertBanner({ model, locale, onNavigate, onDismiss }: {
   const { t } = useTranslation()
   // Enable Banking refuses the application: a reconnect cannot help, so the hint says where the fix
   // is and the button opens the connections screen, whose sync history says the same.
-  const atProvider = model.primary.kind === 'sync_failing' && model.primary.action === 'fix-at-provider'
+  const atProvider = model.primary.kind === 'sync_failing' && model.primary.action === 'fix-provider-application'
   const hint = t(atProvider ? 'home.bankAlerts.hint.sync_failing_at_provider' : `home.bankAlerts.hint.${model.primary.kind}`)
   const more = model.moreCount > 0 ? t('home.bankAlerts.more', { count: model.moreCount }) : null
   return (
