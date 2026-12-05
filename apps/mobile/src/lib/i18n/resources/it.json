@@ -517,11 +517,13 @@
       "hint": {
         "consent_expiring": "Ricollegala per continuare a sincronizzare i tuoi dati.",
         "consent_revoked": "Ricollegala per riprendere la sincronizzazione.",
-        "sync_failing": "Di solito basta ricollegare la banca."
+        "sync_failing": "Di solito basta ricollegare la banca.",
+        "sync_failing_at_provider": "Enable Banking dice che la tua applicazione non è più attiva. Riattivala lì. Oppure registrane una nuova, aggiungi la sua chiave dal web, in Impostazioni → Provider bancario, e ricollega ogni banca."
       },
       "more_one": "E {{count}} altro avviso bancario.",
       "more_other": "E altri {{count}} avvisi bancari.",
       "reconnect": "Ricollega",
+      "viewConnections": "Vedi connessioni",
       "dismiss": "Ignora"
     },
     "noAccounts": {
@@ -4445,10 +4447,15 @@
         "title": "Impossibile verificare l'elenco delle banche",
         "message": "Non è stato possibile verificare l'elenco delle banche ricevuto. Riprova per caricarne una copia aggiornata."
       },
+      "applicationInactive": {
+        "title": "La tua applicazione Enable Banking non è attiva",
+        "message": "Enable Banking dice che la tua applicazione non è attiva, quindi non puoi collegare nessuna banca con essa. Riattivala nel Control Panel di Enable Banking, oppure registrane una nuova e aggiungi la sua chiave dal web, in Impostazioni → Provider bancario."
+      },
       "startError": {
         "access": "Non hai l'autorizzazione per collegare una banca.",
         "mfa": "Prima di collegare una banca serve un'ulteriore verifica.",
         "notFound": "Questa banca non è più disponibile. Scegline un'altra.",
+        "applicationInactive": "Enable Banking dice che la tua applicazione non è attiva. Riattivala nel Control Panel di Enable Banking, oppure aggiungi una nuova chiave dal web, in Impostazioni → Provider bancario.",
         "unavailable": "L'operazione non è andata a buon fine. Controlla la connessione e riprova.",
         "general": "Qualcosa è andato storto nell'avviare il collegamento. Riprova."
       },
@@ -5377,6 +5384,7 @@
       "institution-unavailable": "La tua banca non è disponibile in questo momento.",
       "internal": "Qualcosa è andato storto da parte nostra.",
       "invalid-requisition": "Questa connessione bancaria non è più valida.",
+      "provider-application-inactive": "Enable Banking dice che la tua applicazione non è più attiva, quindi questa banca non si può sincronizzare. Riattivala nel Control Panel di Enable Banking. Oppure registrane una nuova, aggiungi la sua chiave dal web, in Impostazioni → Provider bancario, e ricollega ogni banca. La guida «Collega il tuo primo conto bancario» spiega come fare.",
       "provider-unavailable": "La tua banca non ha risposto.",
       "queue-unavailable": "Non è stato possibile avviare la sincronizzazione.",
       "rate-limited": "La banca ha limitato la frequenza delle sincronizzazioni.",

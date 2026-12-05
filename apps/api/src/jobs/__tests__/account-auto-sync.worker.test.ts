@@ -25,7 +25,7 @@ import { ACCOUNT_AUTO_SYNC_REQUISITION_QUEUE } from '@app/jobs/account-auto-sync
 import { handleAccountAutoSyncRequisitionJob, handleAccountAutoSyncScheduleJob } from '@app/jobs/account-auto-sync.worker';
 import { instrumentedBatch } from '@app/jobs/job-instrumentation';
 import { EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
-import { ProviderTimeoutError, UserActionRequiredError } from '@service/bank-providers/errors';
+import { ProviderApplicationInactiveError, ProviderTimeoutError, UserActionRequiredError } from '@service/bank-providers/errors';
 import { decideBankSyncAlert } from '@service/bank-sync-alerts/bank-sync-alert-policy';
 import { type AccountFailureReporter, isBankSyncRunOutcome } from '@service/bank-sync-run/bank-sync-run';
 
@@ -320,6 +320,57 @@ describe('scheduled bank sync producer contract worker', () => {
 
         expect(h.bankSyncIncidentService.finalizeAttempt).toHaveBeenCalledWith(expect.objectContaining({ errorCode: 'timeout', final: false, result: 'failed' }));
         expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.any(ProviderTimeoutError), expect.anything());
+      });
+    });
+
+    // A household's own Enable Banking application stopped being active: the run read as Enable
+    // Banking being down, was retried, and reached Sentry on every run.
+    describe('an Enable Banking application that is not active', () => {
+      const work = (h: ReturnType<typeof harness>, id: string) => instrumentedBatch(
+        ACCOUNT_AUTO_SYNC_REQUISITION_QUEUE,
+        (job: Parameters<typeof handleAccountAutoSyncRequisitionJob>[0]) => handleAccountAutoSyncRequisitionJob(job, h as unknown as Parameters<typeof handleAccountAutoSyncRequisitionJob>[1]),
+        { expectedRetry: isBankSyncRunOutcome },
+      )([pgBossJob(bankPayload(), { id, retryCount: 0, retryLimit: 3 }) as Parameters<typeof handleAccountAutoSyncRequisitionJob>[0]]);
+
+      function refusedOnEveryAccount() {
+        const h = harness();
+        const phase = (_input: unknown, deps: { reportAccountFailure: AccountFailureReporter }) => {
+          for (const accountId of ['acc-1', 'acc-2']) deps.reportAccountFailure(new ProviderApplicationInactiveError(), { tags: { accountId, requisitionId: 'session-20', stage: 'account-phase' } });
+          return Promise.resolve({ failedAccountIds: ['acc-1', 'acc-2'], reportedErrorCode: 'provider_application_inactive', status: 'failed' });
+        };
+        h.accountService.syncAccountsForRequisition.mockImplementationOnce(phase as unknown as () => Promise<{ status: string }>);
+        return h;
+      }
+
+      it('finishes the run under its own code, without a retry, a Sentry event or a consent check', async () => {
+        const h = refusedOnEveryAccount();
+
+        // Resolves: pg-boss completes the job rather than retrying it.
+        await work(h, 'eb-app-inactive-1');
+
+        expect(h.bankSyncIncidentService.finalizeAttempt).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ errorCode: 'provider_application_inactive', final: true, result: 'failed' }));
+        // The consent is the bank's and still holds: nothing asks about it, so nothing ends it.
+        expect(h.connectionSyncState.checkConsent).not.toHaveBeenCalled();
+        expect(sentry.captureException).not.toHaveBeenCalled();
+      });
+
+      it('counts towards the sync-failing alert', async () => {
+        const h = refusedOnEveryAccount();
+        await work(h, 'eb-app-inactive-2');
+
+        const [recorded] = h.bankSyncIncidentService.finalizeAttempt.mock.calls[0] as unknown as [{ errorCode: string }];
+        const now = new Date('2026-11-09T09:00:00.000Z');
+        const decision = decideBankSyncAlert({ accessValidUntil: new Date(now.getTime() + 90 * DAY_MS), failureStreak: { latestErrorCode: recorded.errorCode, since: new Date(now.getTime() - 2 * DAY_MS) }, status: EnableBankingConnectionStatus.LINKED }, now);
+        expect(decision?.event).toBe('sync_failing');
+      });
+
+      it('finishes a run the provider refused before any account, under the same code', async () => {
+        const h = harness();
+        provider.preflight.mockRejectedValueOnce(new ProviderApplicationInactiveError());
+
+        await work(h, 'eb-app-inactive-3');
+
+        expect(h.bankSyncIncidentService.finalizeAttempt).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ errorCode: 'provider_application_inactive', final: true, result: 'failed' }));
       });
     });
 

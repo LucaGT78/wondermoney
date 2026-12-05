@@ -37,6 +37,12 @@ describe('ConnectBankScreen', () => {
     expect(props.onRetry).toHaveBeenCalledTimes(1)
   })
 
+  it('says the Enable Banking application is not active instead of offering a retry that cannot help', async () => {
+    const { view } = await setup({ state: { status: 'application-inactive' } })
+    expect(view.getByRole('alert')).toHaveTextContent("Your Enable Banking application isn't active")
+    expect(view.queryByRole('button', { name: 'Retry' })).not.toBeOnTheScreen()
+  })
+
   it('says the key is active when the setup just finished, above the bank list', async () => {
     const { view } = await setup({ keyActivated: true })
     expect(view.getByText('Step 5 of 5')).toBeOnTheScreen()

@@ -96,6 +96,28 @@ test("names the bank and the days left, counts the rest, and links to connection
   );
 });
 
+test("points a sync Enable Banking refuses to the bank provider settings first, then a reconnect and the setup guide", () => {
+  state.query = {
+    data: {
+      alerts: [alert({ id: "app", kind: "sync_failing", action: "fix-provider-application", failingSince: "2026-11-01T12:00:00Z" })],
+    },
+  };
+  renderBanner();
+
+  const links = screen.getAllByRole("link");
+  assert.deepEqual(
+    links.slice(0, 2).map((link) => [link.textContent, link.getAttribute("href")]),
+    [
+      ["Bank provider settings", "/settings?tab=bank-provider"],
+      ["Reconnect", "/settings?tab=connections"],
+    ],
+  );
+  assert.match(
+    screen.getByRole("link", { name: "Setup guide" }).getAttribute("href") ?? "",
+    /\/en\/docs\/start-here\/connect-first-bank-account$/,
+  );
+});
+
 test("dismissing hides the banner and stores the ids; a new episode id shows again", async () => {
   state.query = { data: { alerts: [alert({ id: "exp-7", kind: "consent_expiring", daysUntilExpiry: 7 })] } };
   renderBanner();

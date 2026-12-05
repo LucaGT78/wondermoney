@@ -26,10 +26,22 @@ describe('toInAppBankSyncAlerts', () => {
     ], NOW);
 
     expect(alerts).toEqual([
-      { bankId: expect.any(String), daysUntilExpiry: 5, expiresAt: at(5).toISOString(), failingSince: null, id: expect.any(String), institutionName: 'Banco Exemplo', kind: 'consent_expiring' },
-      { bankId: expect.any(String), daysUntilExpiry: null, expiresAt: null, failingSince: at(-3).toISOString(), id: expect.any(String), institutionName: 'Banco Exemplo', kind: 'sync_failing' },
-      { bankId: expect.any(String), daysUntilExpiry: null, expiresAt: null, failingSince: null, id: expect.any(String), institutionName: 'Banco Exemplo', kind: 'consent_revoked' },
+      { action: 'reconnect', bankId: expect.any(String), daysUntilExpiry: 5, expiresAt: at(5).toISOString(), failingSince: null, id: expect.any(String), institutionName: 'Banco Exemplo', kind: 'consent_expiring' },
+      { action: 'reconnect', bankId: expect.any(String), daysUntilExpiry: null, expiresAt: null, failingSince: at(-3).toISOString(), id: expect.any(String), institutionName: 'Banco Exemplo', kind: 'sync_failing' },
+      { action: 'reconnect', bankId: expect.any(String), daysUntilExpiry: null, expiresAt: null, failingSince: null, id: expect.any(String), institutionName: 'Banco Exemplo', kind: 'consent_revoked' },
     ]);
+  });
+
+  it('asks for a fix at the bank data provider, not a reconnect, when the provider refuses the application', () => {
+    const [alert] = toInAppBankSyncAlerts([row({ failureStreak: { latestErrorCode: 'provider_application_inactive', since: at(-3) } })], NOW);
+
+    expect(alert).toMatchObject({ action: 'fix-provider-application', kind: 'sync_failing' });
+  });
+
+  it('keeps the Enable Banking fix to its own code: another failure fixed at the provider still reads as a reconnect', () => {
+    const [alert] = toInAppBankSyncAlerts([row({ failureStreak: { latestErrorCode: 'institution_action_required', since: at(-3) } })], NOW);
+
+    expect(alert).toMatchObject({ action: 'reconnect', kind: 'sync_failing' });
   });
 
   it('keeps an alert\'s id for its whole episode and changes it for the last-day stage, so a dismissal holds until then', () => {

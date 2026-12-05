@@ -119,7 +119,7 @@ const KINDS: { category: EmailCategory; language: SupportedLanguages; name: stri
     send: async (appuser) => {
       const channel = capturedSend();
       await createBankSyncAlertEmailChannel({ send: channel.send })
-        .deliver({ accessValidUntil: null, bankName: 'Example Bank', deliveryId: 'delivery-1', event: BankSyncAlertEventType.CONSENT_REVOKED, failingSince: null, recipient: appuser });
+        .deliver({ accessValidUntil: null, action: 'reconnect', bankName: 'Example Bank', deliveryId: 'delivery-1', event: BankSyncAlertEventType.CONSENT_REVOKED, failingSince: null, recipient: appuser });
       return channel.email();
     },
     toggle: 'bankSyncAlerts',
