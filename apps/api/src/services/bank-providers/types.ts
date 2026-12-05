@@ -174,6 +174,12 @@ export interface BankTransactionsInput {
   country?: string;
   dateFrom?: string;
   dateTo?: string;
+  /**
+   * The sync run's deadline, epoch ms. A provider that pages stops between pages once it has
+   * passed and throws `SyncDeadlineReachedError` (`bank-sync/sync-window.ts`); one that answers in
+   * a single call may ignore it.
+   */
+  deadlineAt?: number;
 }
 
 /**

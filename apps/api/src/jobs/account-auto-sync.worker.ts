@@ -21,6 +21,7 @@ import {
   safeInstitutionId,
 } from '@service/bank-sync-run/bank-sync-run';
 import { BankSyncIncidentService } from '@service/bank-sync/bank-sync-incident.service';
+import { SCHEDULED_SYNC_WINDOW } from '@service/bank-sync/sync-window';
 import backgroundOperationService from '@service/operations/background-operation.service';
 import { type JobLease, JobLeaseError } from '@service/operations/job-lease';
 import { finishLeasedJob, type JobLeaseService, releaseLeasedJob, runWithJobLease } from '@service/operations/leased-job';
@@ -215,7 +216,8 @@ const runAccountAutoSyncRequisitionJob = async (job: JobWithMetadata<AccountAuto
       connection: connectionRef,
       correlationId,
       enqueue: deps.enqueue,
-      fetchWindowDays: 5,
+      // Each account from its last successful refresh, so the days of failed runs are fetched too.
+      ...SCHEDULED_SYNC_WINDOW,
       prePhase: async () => {
         const { appuserKey } = jobData;
         if (!Number.isSafeInteger(appuserKey) || appuserKey <= 0) throw new EnableBankingCredentialInvalidError('Bank auto sync job has no valid owning appuser');

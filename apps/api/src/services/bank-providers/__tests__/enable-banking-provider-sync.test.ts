@@ -37,6 +37,7 @@ import accountInitialSyncAccountService from '@service/account/account-initial-s
 import accountInitialSyncTransactionService from '@service/account/account-initial-sync-transaction.service';
 import { recalculateAccount } from '@service/account/account-recalculation.service';
 import { runBankSyncPhases } from '@service/bank-sync-run/bank-sync-run';
+import { SCHEDULED_SYNC_WINDOW } from '@service/bank-sync/sync-window';
 import { createEnableBankingClient } from '@service/enable-banking/enable-banking-client.service';
 import type { Enqueue } from '@service/queue/enqueue';
 import { TransactionImportService, type TransactionImportStorage } from '@service/transaction-import/transaction-import.service';
@@ -934,6 +935,172 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
 
       expect(transactionCalls).toHaveLength(1);
       expect(result).toMatchObject({ failedAt: 'transaction', status: 'failed' });
+    });
+  });
+
+  /*
+   * The scheduled sync asks each account for the days since its last successful refresh, so the
+   * days of failed runs (a slow bank, an outage, a lapsed consent) are fetched once it answers again.
+   */
+  describe('when the scheduled sync catches up after days without one', () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString().slice(0, 10);
+    const balance = { data: { balances: [{ balance_amount: { amount: '500.00', currency: 'EUR' }, balance_type: 'CLBD' }] }, status: 200 };
+    const pendingHold = (date: string) => ({ ...booked('hold-1', date, '60.00', 'DBIT'), status: 'PDNG' });
+
+    function scheduledSync(household: Household, connection: BankConnection, window: { fetchWindowDays: number; maxFetchWindowDays: number } = SCHEDULED_SYNC_WINDOW) {
+      return runBankSyncPhases({
+        accountService: accountInitialSyncAccountService,
+        connection: { appuserId: household.appuser.appuserKey, bankConnectionKey: connection.bankConnectionKey, externalId: 'session-1', provider: 'enable_banking', status: BankConnectionStatus.LINKED, tenantId: household.tenant.tenantKey },
+        correlationId: 'correlation-1',
+        provider,
+        queueJobId: 'job-1',
+        transactionService: accountInitialSyncTransactionService,
+        ...window,
+      });
+    }
+
+    /** Its last refresh `days` days ago, less a minute, so the time the test takes to reach the sync never adds a day. */
+    async function lastRefreshed(account: Account, days: number) {
+      await db.em().fork().nativeUpdate(Account, { accountKey: account.accountKey }, { transactionsRefreshedAt: new Date(Date.now() - days * DAY_MS + 60_000) });
+    }
+
+    /** A bank that lists every row of `history` on or after the asked `date_from`. */
+    function bankListing(history: () => ReturnType<typeof booked>[]) {
+      return stubEnableBanking({ balances: balance, transactions: (params) => ({ data: { transactions: history().filter((row) => row.booking_date >= (params.date_from ?? '')) }, status: 200 }) });
+    }
+
+    it('fetches from the last refresh, less two days, and stores each row once over overlapping windows', async () => {
+      const { account, connection, household } = await linkedBank();
+      await lastRefreshed(account, 20);
+      let history = [booked('gap-1', daysAgo(15), '30.00', 'DBIT'), booked('recent-1', daysAgo(3), '12.50', 'DBIT'), pendingHold(daysAgo(1))];
+      const first = bankListing(() => history);
+
+      expect(await scheduledSync(household, connection)).toMatchObject({ status: 'full_success' });
+      expect(first.transactionCalls.map((call) => call.date_from)).toEqual([daysAgo(22)]);
+      const stored = await rowsOf(account);
+      expect(stored.map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'gap-1', 'recent-1', 'hold-1']);
+      const hold = stored.find((row) => row.enableBankingTransactionId === 'hold-1');
+
+      // Four hours later: the bank books the hold and lists a new row. The window overlaps the last one.
+      history = [booked('gap-1', daysAgo(15), '30.00', 'DBIT'), booked('recent-1', daysAgo(3), '12.50', 'DBIT'), booked('hold-1', daysAgo(1), '60.00', 'DBIT'), booked('today-1', daysAgo(0), '8.00', 'DBIT')];
+      const second = bankListing(() => history);
+      expect(await scheduledSync(household, connection)).toMatchObject({ status: 'full_success' });
+      expect(second.transactionCalls.map((call) => call.date_from)).toEqual([daysAgo(5)]);
+
+      // A reconnect's initial sync then asks for the whole year, overlapping both.
+      bankListing(() => history);
+      expect(await sync(household, connection, 365)).toMatchObject({ status: 'full_success' });
+
+      const rows = await db.em().fork().find(Transaction, { accountKey: { accountKey: account.accountKey } }, { filters: false, orderBy: { transactionDate: 'ASC' }, populate: ['transactionStatusKey'] });
+      expect(rows.map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'gap-1', 'recent-1', 'hold-1', 'today-1']);
+      // The hold was booked in place: the same row, not a second one.
+      const booking = rows.find((row) => row.enableBankingTransactionId === 'hold-1');
+      expect(booking?.transactionKey).toBe(hold?.transactionKey);
+      expect(booking?.transactionStatusKey?.name).toBe('BOOKED');
+    });
+
+    it('keeps a stored pending the catch-up window still lists as pending', async () => {
+      const { account, connection, household } = await linkedBank();
+      await lastRefreshed(account, 10);
+      bankListing(() => [pendingHold(daysAgo(2))]);
+      await scheduledSync(household, connection);
+      const [hold] = (await rowsOf(account)).filter((row) => row.enableBankingTransactionId === 'hold-1');
+      await lastRefreshed(account, 10);
+
+      bankListing(() => [pendingHold(daysAgo(2))]);
+      await scheduledSync(household, connection);
+
+      const holds = await db.em().fork().find(Transaction, { accountKey: { accountKey: account.accountKey }, enableBankingTransactionId: 'hold-1' }, { filters: false, populate: ['transactionStatusKey'] });
+      expect(holds.map((row) => [row.transactionKey, row.transactionStatusKey?.name])).toEqual([[hold?.transactionKey, 'PENDING']]);
+    });
+
+    it('moves the next window forward only once the bank has answered', async () => {
+      const { account, connection, household } = await linkedBank();
+      await lastRefreshed(account, 20);
+      const failing = stubEnableBanking({ balances: balance, transactions: () => timeout() });
+      expect(await scheduledSync(household, connection)).toMatchObject({ status: 'failed' });
+      const answering = bankListing(() => [booked('gap-1', daysAgo(15), '30.00', 'DBIT')]);
+
+      await scheduledSync(household, connection);
+
+      // The failed run tried the catch-up, then the recent days; the next asks for the catch-up again.
+      expect([...failing.transactionCalls, ...answering.transactionCalls].map((call) => call.date_from)).toEqual([daysAgo(22), daysAgo(5), daysAgo(22)]);
+      expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'gap-1']);
+    });
+
+    const wrongPeriod = () => enableBankingFailure(422, { code: 422, error: 'WRONG_TRANSACTIONS_PERIOD', message: 'Wrong transactions period requested' });
+    /** A bank that serves `days` days back without fresh authentication, and refuses any longer period. */
+    const servingDays = (days: number, rows: () => ReturnType<typeof booked>[]) => (params: { date_from?: string }) => (params.date_from ?? '') < daysAgo(days)
+      ? wrongPeriod()
+      : { data: { transactions: rows().filter((row) => row.booking_date >= (params.date_from ?? '')) }, status: 200 };
+    const storedAccount = (account: Account) => db.em().fork().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
+
+    it('asks a long-stale account for what a bank serves without fresh authentication, so it is never refused', async () => {
+      const { account, connection, household } = await linkedBank();
+      await lastRefreshed(account, 150);
+      const { transactionCalls } = stubEnableBanking({ balances: balance, transactions: servingDays(88, () => [booked('gap-1', daysAgo(30), '30.00', 'DBIT')]) });
+
+      const result = await scheduledSync(household, connection);
+
+      expect(result).toMatchObject({ status: 'full_success' });
+      // The day the adapter's own fallback starts from: one call, no refused request first.
+      expect(transactionCalls.map((call) => call.date_from)).toEqual([daysAgo(88)]);
+      expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'gap-1']);
+      const after = await storedAccount(account);
+      expect(after.transactionsRefreshedAt?.getTime()).toBeGreaterThan(Date.now() - DAY_MS);
+      expect(after.historyWindowDays ?? null).toBeNull();
+    });
+
+    it('records no shorter history from a catch-up the bank refused, so a reconnect still asks for the whole year', async () => {
+      const { account, connection, household } = await linkedBank();
+      const answers = { balances: balance, transactions: servingDays(88, () => [booked('gap-1', daysAgo(30), '30.00', 'DBIT')]) };
+      const { transactionCalls } = stubEnableBanking(answers);
+
+      // A catch-up up to a year: refused, and served the 89 days counting today.
+      const result = await scheduledSync(household, connection, { fetchWindowDays: 5, maxFetchWindowDays: 365 });
+
+      expect(result).toMatchObject({ status: 'full_success' });
+      expect(transactionCalls.map((call) => call.date_from)).toEqual([daysAgo(365), daysAgo(88)]);
+      expect((await storedAccount(account)).historyWindowDays ?? null).toBeNull();
+      const reconnect = stubEnableBanking(answers);
+      await sync(household, connection, 365);
+      expect(reconnect.transactionCalls[0]?.date_from).toBe(daysAgo(365));
+    });
+
+    it('syncs the recent days of a bank that refuses even that catch-up, and still owes the rest', async () => {
+      const { account, connection, household } = await linkedBank();
+      await lastRefreshed(account, 150);
+      const before = (await storedAccount(account)).transactionsRefreshedAt;
+      const { transactionCalls } = stubEnableBanking({ balances: balance, transactions: servingDays(60, () => [booked('gap-1', daysAgo(30), '30.00', 'DBIT'), booked('recent-1', daysAgo(2), '12.50', 'DBIT')]) });
+
+      const result = await scheduledSync(household, connection);
+
+      expect(result).toMatchObject({ status: 'full_success' });
+      expect(transactionCalls.map((call) => call.date_from)).toEqual([daysAgo(88), daysAgo(5)]);
+      expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'recent-1']);
+      expect((await storedAccount(account)).transactionsRefreshedAt).toEqual(before);
+    });
+
+    it('syncs the recent days of a bank too slow for a long window, and asks for the catch-up again next run', async () => {
+      const { account, connection, household } = await linkedBank();
+      await lastRefreshed(account, 30);
+      const before = (await storedAccount(account)).transactionsRefreshedAt;
+      // The bank times out on anything longer than 10 days.
+      const slowBank = { balances: balance, transactions: (params: { date_from?: string }) => (params.date_from ?? '') < daysAgo(10) ? timeout() : { data: { transactions: [booked('recent-1', daysAgo(2), '12.50', 'DBIT')] }, status: 200 } };
+      const first = stubEnableBanking(slowBank);
+
+      const result = await scheduledSync(household, connection);
+
+      expect(result).toMatchObject({ status: 'full_success' });
+      expect(first.transactionCalls.map((call) => call.date_from)).toEqual([daysAgo(32), daysAgo(5)]);
+      expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'recent-1']);
+      expect((await storedAccount(account)).transactionsRefreshedAt).toEqual(before);
+
+      const next = stubEnableBanking(slowBank);
+      await scheduledSync(household, connection);
+      expect(next.transactionCalls[0]?.date_from).toBe(daysAgo(32));
+      expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'recent-1']);
     });
   });
 

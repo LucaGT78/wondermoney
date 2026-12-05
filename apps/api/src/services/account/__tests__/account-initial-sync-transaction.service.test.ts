@@ -23,8 +23,10 @@ import { BankConnectionStatus } from '@entity/BankConnection';
 import type { EnableBankingConnection } from '@entity/EnableBankingConnection';
 import { connectionRef as conn, providerFromClient } from '@service/bank-providers/__tests__/helpers';
 import { ProviderTimeoutError, UserActionRequiredError } from '@service/bank-providers/errors';
+import { SCHEDULED_SYNC_WINDOW, SyncDeadlineReachedError, TransactionPageLimitError } from '@service/bank-sync/sync-window';
 import type { EnableBankingClient } from '@service/enable-banking/enable-banking-client.service';
 import { createEnableBankingSyncAdapter } from '@service/enable-banking/enable-banking-sync-adapter';
+import { reconcileTransfers } from '@service/transaction/transfer-matching.service';
 
 import service, { SyncedTransactionNotStoredError } from '../account-initial-sync-transaction.service';
 
@@ -1338,5 +1340,147 @@ describe('account freshness', () => {
 
     expect(result).toMatchObject({ accountsProcessed: 0, status: 'failed' });
     expect(account['transactionsRefreshedAt']).toBe(before);
+  });
+});
+
+/**
+ * A scheduled sync catches each account up from its last successful transactions refresh, so a run
+ * of failed syncs leaves no gap. An initial sync keeps its fixed window.
+ */
+describe('the window a sync asks the bank for', () => {
+  const NOW = new Date('2026-12-05T12:00:00Z');
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const daysBefore = (days: number) => new Date(NOW.getTime() - days * DAY_MS);
+  const INITIAL = { fetchWindowDays: 365 };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  /** Runs one sync over `accounts`, each answering with no rows unless named in `fail`; returns the `dateFrom` each was asked for. */
+  async function sync(accounts: Record<string, unknown>[], window: { fetchWindowDays: number; maxFetchWindowDays?: number }, fail: string[] = []) {
+    const em = createEm({ accounts });
+    // Transfer matching and installment linking run on a fork, in a transaction.
+    const withFork = { ...em, fork: () => ({ transactional: (work: (tx: unknown) => unknown) => work(em) }) };
+    const result = await service.syncTransactionsForRequisition({ connection: conn(1), ...window }, { em: asEm(withFork), provider: bankSyncFactory(Object.fromEntries(accounts.map((account) => [String(account['accountId']), { booked: [], pending: [] }])), fail) });
+    const askedFrom = Object.fromEntries(getTransactionsMock.mock.calls.map(([accountId, args]) => [accountId, (args as { dateFrom?: string }).dateFrom]));
+    return { askedFrom, result };
+  }
+
+  const account = (fields: Record<string, unknown> = {}) => ({ accountId: 'acc-1', accountKey: 11, ...fields });
+  const matchedFrom = () => vi.mocked(reconcileTransfers).mock.calls.map(([, input]) => input.from);
+
+  it.each([
+    ['catches up from a refresh 20 days ago, with two days of overlap', { transactionsRefreshedAt: daysBefore(20) }, '2026-11-13'],
+    ['counts a part day since the refresh as a whole one', { transactionsRefreshedAt: daysBefore(20.25) }, '2026-11-12'],
+    ['asks for the usual 5 days after a refresh yesterday', { transactionsRefreshedAt: daysBefore(1) }, '2026-11-30'],
+    ['asks no further back than the bank serves the account', { historyWindowDays: 30, transactionsRefreshedAt: daysBefore(100) }, '2026-11-05'],
+    // 89 days counting today: what a bank serves without fresh authentication, the day the adapter's own fallback starts.
+    ['asks no further back than a bank serves without fresh authentication', { transactionsRefreshedAt: daysBefore(500) }, '2026-09-08'],
+    ['asks an account never refreshed for what a bank serves without fresh authentication', {}, '2026-09-08'],
+    ['asks an account never refreshed for what the bank serves it, when that is less', { historyWindowDays: 30 }, '2026-11-05'],
+  ])('a scheduled sync %s', async (_name, fields, from) => {
+    const { askedFrom } = await sync([account(fields)], SCHEDULED_SYNC_WINDOW);
+
+    expect(askedFrom).toEqual({ 'acc-1': from });
+  });
+
+  it.each([
+    ['refreshed yesterday', { transactionsRefreshedAt: daysBefore(1) }, '2025-12-05'],
+    ['never refreshed', {}, '2025-12-05'],
+    ['served a shorter history', { historyWindowDays: 89, transactionsRefreshedAt: daysBefore(1) }, '2026-09-07'],
+  ])('an initial sync asks an account %s for its fixed window', async (_name, fields, from) => {
+    const { askedFrom } = await sync([account(fields)], INITIAL);
+
+    expect(askedFrom).toEqual({ 'acc-1': from });
+  });
+
+  it('matches transfers over the widest window any account fetched', async () => {
+    await sync([account({ transactionsRefreshedAt: daysBefore(20) }), { accountId: 'acc-2', accountKey: 12, transactionsRefreshedAt: daysBefore(1) }], SCHEDULED_SYNC_WINDOW);
+
+    expect(matchedFrom()).toEqual([new Date('2026-11-13T00:00:00Z')]);
+  });
+
+  it('matches transfers only over the windows the bank answered', async () => {
+    const { result } = await sync([account({ transactionsRefreshedAt: daysBefore(20) }), { accountId: 'acc-2', accountKey: 12, transactionsRefreshedAt: daysBefore(1) }], SCHEDULED_SYNC_WINDOW, ['acc-1']);
+
+    expect(result).toMatchObject({ failedAccountIds: ['acc-1'], status: 'partial' });
+    expect(matchedFrom()).toEqual([new Date('2026-11-30T00:00:00Z')]);
+  });
+
+  it("matches transfers over an initial sync's whole window, as before", async () => {
+    await sync([account({ historyWindowDays: 89, transactionsRefreshedAt: daysBefore(1) })], INITIAL);
+
+    expect(matchedFrom()).toEqual([new Date('2025-12-05T00:00:00Z')]);
+  });
+
+  /** One account, whose bank answers each asked window with `answer(dateFrom)`: an error to throw, or booked rows. */
+  async function syncAnswering(fields: Record<string, unknown>, answer: (dateFrom: string) => Error | TxRow[]) {
+    const synced = account(fields) as Record<string, unknown>;
+    const em = createEm({ accounts: [synced] });
+    const withFork = { ...em, fork: () => ({ transactional: (work: (tx: unknown) => unknown) => work(em) }) };
+    const asked: string[] = [];
+    const provider = providerFromClient({ account: () => ({ getTransactions: (args?: { dateFrom?: string }) => {
+      asked.push(args?.dateFrom ?? '');
+      const answered = answer(args?.dateFrom ?? '');
+      return answered instanceof Error ? Promise.reject(answered) : Promise.resolve({ transactions: { booked: answered, pending: [] } });
+    } }) });
+    const result = await service.syncTransactionsForRequisition({ connection: conn(1), ...SCHEDULED_SYNC_WINDOW }, { em: asEm(withFork), provider });
+    const created = (em.create as unknown as { mock: { calls: [unknown, Record<string, unknown>][] } }).mock.calls.map(([, data]) => data['externalTransactionId']).filter(Boolean);
+    return { asked, created, result, synced };
+  }
+  const recentRow: TxRow = { amount: '-8', bookingDate: '2026-12-04', currency: 'EUR', transactionId: 'recent-1' };
+  /** A bank that fails any window starting before the last 10 days. */
+  const failsBefore10Days = (failure: () => Error) => (dateFrom: string) => dateFrom < '2026-11-25' ? failure() : [recentRow];
+
+  it.each([
+    ['times out', () => new ProviderTimeoutError('bank timed out')],
+    ['runs past the pages a provider may read', () => new TransactionPageLimitError('pagination did not terminate')],
+  ])('stores the recent days of a catch-up the bank %s, and keeps the refresh where it was', async (_name, failure) => {
+    const refreshed = daysBefore(30);
+
+    const { asked, created, result, synced } = await syncAnswering({ transactionsRefreshedAt: refreshed }, failsBefore10Days(failure));
+
+    expect(asked).toEqual(['2026-11-03', '2026-11-30']);
+    expect(result).toMatchObject({ accountsProcessed: 1, failedAccountIds: [], status: 'completed', transactionsCreated: 1 });
+    expect(created).toEqual(['recent-1']);
+    expect(synced['transactionsRefreshedAt']).toBe(refreshed);
+  });
+
+  it('reports the page limit, our own guard, though the recent days synced', async () => {
+    await syncAnswering({ transactionsRefreshedAt: daysBefore(30) }, failsBefore10Days(() => new TransactionPageLimitError('pagination did not terminate')));
+
+    expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.any(TransactionPageLimitError), expect.objectContaining({ tags: expect.objectContaining({ accountId: 'acc-1' }) }));
+  });
+
+  it('fails the account when the recent days time out too', async () => {
+    const refreshed = daysBefore(30);
+
+    const { asked, result, synced } = await syncAnswering({ transactionsRefreshedAt: refreshed }, () => new ProviderTimeoutError('bank timed out'));
+
+    expect(asked).toHaveLength(2);
+    expect(result).toMatchObject({ failedAccountIds: ['acc-1'], reportedErrorCode: 'timeout', status: 'failed' });
+    expect(synced['transactionsRefreshedAt']).toBe(refreshed);
+  });
+
+  it('does not ask again for a window the bank refused for another reason', async () => {
+    const { asked, result } = await syncAnswering({ transactionsRefreshedAt: daysBefore(30) }, () => Object.assign(new Error('provider 400'), { status: 400 }));
+
+    expect(asked).toHaveLength(1);
+    expect(result).toMatchObject({ failedAccountIds: ['acc-1'], status: 'failed' });
+  });
+
+  it('fails an account the run reached its deadline inside, as one it never started: nothing stored, asked once, nothing reported', async () => {
+    const refreshed = daysBefore(30);
+
+    const { asked, created, result, synced } = await syncAnswering({ transactionsRefreshedAt: refreshed }, () => new SyncDeadlineReachedError());
+
+    expect(asked).toHaveLength(1);
+    expect(created).toEqual([]);
+    expect(result).toMatchObject({ failedAccountIds: ['acc-1'], reportedErrorCode: 'timeout', status: 'failed' });
+    expect(synced['transactionsRefreshedAt']).toBe(refreshed);
+    expect(sentry.captureException).not.toHaveBeenCalled();
   });
 });

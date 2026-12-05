@@ -20,6 +20,7 @@ import type {
   BankConnectionRef,
   BankProvider,
   BankProviderTransaction,
+  BankProviderTransactions,
   BankStableIdFields,
   BankTransactionIdentity,
 } from '@service/bank-providers/types';
@@ -27,6 +28,7 @@ import { type AccountFailureReporter, captureAccountFailure } from '@service/ban
 import { reportableSyncError } from '@service/bank-sync-run/database-error';
 import { isAccountUnavailable, isProviderRejection, isProviderTimeout, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
+import { fetchWindowFor, FULL_HISTORY_WINDOW_DAYS, SyncDeadlineReachedError, TransactionPageLimitError } from '@service/bank-sync/sync-window';
 import { isCardAccount, syncedTransactionDate, syncedTransactionDates } from '@service/bank-sync/synced-transaction-date';
 import { convertWithStatus, rateScope, resolveExchangeRate } from '@service/currency/exchange-rate';
 import { linkPostedInstallments } from '@service/installment/installment-plan.service';
@@ -100,6 +102,8 @@ function notStoredBy(error: unknown): PersistOutcome {
 interface SyncTarget { appuserRef: number; client: BankProvider; connection: BankConnectionRef; requisitionId: string; requisitionKey: number; transactionIdentity: BankTransactionIdentity; }
 
 const DUPLICATE_ERROR_CODES = new Set(['23505']);
+/** An aggregator's own code for a transaction period the bank refuses (Enable Banking's). */
+const PERIOD_REFUSED_CODES = new Set(['WRONG_TRANSACTIONS_PERIOD']);
 /** What a row outside the running-balance chain carries (PENDING, EXPIRED). */
 const NO_RUNNING_BALANCE = { appuserCurrencyBalance: null, balance: null } as const;
 /** Sync reads see the rows a user hid: hiding a transaction changes where it shows, not what it is. */
@@ -107,7 +111,14 @@ const INCLUDE_HIDDEN = { includeHidden: true } as const;
 
 class AccountInitialSyncTransactionService {
   async syncTransactionsForRequisition(
-    input: { connection: BankConnectionRef; correlationId?: string; /** Accounts whose derived balance the account phase has just replaced with the bank's. */ derivedBalanceReplacedAccountIds?: string[]; fetchWindowDays?: number; queueJobId?: string; /** Accounts the account phase did not refresh a balance for (refused, missing, or the account failed). */ staleBalanceAccountIds?: string[] },
+    input: {
+      connection: BankConnectionRef; correlationId?: string; /** Accounts whose derived balance the account phase has just replaced with the bank's. */ derivedBalanceReplacedAccountIds?: string[];
+      /** Days back to ask the bank for: every account's window, or with `maxFetchWindowDays` the least a catch-up asks for (`fetchWindowFor`). */
+      fetchWindowDays?: number;
+      /** Set, each account catches up from its last transactions refresh, asking for at most this many days (`fetchWindowFor`). */
+      maxFetchWindowDays?: number;
+      queueJobId?: string; /** Accounts the account phase did not refresh a balance for (refused, missing, or the account failed). */ staleBalanceAccountIds?: string[];
+    },
     deps: Deps = {},
   ): Promise<AccountInitialSyncTransactionsResult> {
     const em = deps.em ?? DI.em;
@@ -172,6 +183,13 @@ class AccountInitialSyncTransactionService {
     const unavailableAccountIds: string[] = [];
     // Accounts whose transactions the bank sent: available at the bank, whether or not every row stored.
     const answeredAccountIds = new Set<string>();
+    const fetchWindow = { maxDays: input.maxFetchWindowDays, minDays: input.fetchWindowDays ?? FULL_HISTORY_WINDOW_DAYS };
+    // The widest window the bank answered, which transfer matching then covers. Never narrower than
+    // the least any account asks for, so a fixed window (an initial sync) is matched as before.
+    let widestFetchedWindowDays = fetchWindow.minDays;
+    // Accounts whose catch-up the bank could not answer, synced over the short window instead: their
+    // refresh stays put, so the next run asks for the catch-up again.
+    const catchUpOwedAccountIds = new Set<string>();
     for (const [index, account] of accounts.entries()) {
       if (deps.deadlineAt !== undefined && Date.now() >= deps.deadlineAt) {
         const rest = accounts.slice(index).map((later) => later.accountId ?? String(later.accountKey));
@@ -184,15 +202,20 @@ class AccountInitialSyncTransactionService {
       // A credit card's rows are dated by the purchase, not the booking (`synced-transaction-date.ts`).
       const card = isCardAccount(account);
       try {
-        const response = await client.getTransactions(connection, account.accountId ?? '', { country: '', dateFrom: dateOffset(new Date(), historyWindowFor(account, input.fetchWindowDays ?? 365)), dateTo: isoDate(new Date()) });
-        const transactions = response;
+        const fetched = await this.fetchTransactionWindow({ account, client, connection, deadlineAt: deps.deadlineAt, log, minDays: fetchWindow.minDays, report, requisitionId, windowDays: fetchWindowFor(account, fetchWindow) });
+        const transactions = fetched.response;
         answeredAccountIds.add(account.accountId ?? String(account.accountKey));
+        widestFetchedWindowDays = Math.max(widestFetchedWindowDays, fetched.windowDays);
+        if (!fetched.whole) catchUpOwedAccountIds.add(account.accountId ?? String(account.accountKey));
         if (transactions.fetchedFrom) {
-          // The bank refused the asked period and served a shorter one; recorded on the run's result,
-          // and on the account, so the next sync that asks for more asks for this instead.
+          // The bank refused the asked period and served a shorter one; recorded on the run's result.
+          // A fixed window (an initial sync, run just after the user authenticated) records it on the
+          // account too, so the next sync that asks for more asks for this instead. A catch-up does
+          // not: a bank may refuse it a period a fresh authentication would serve, and the record
+          // would shorten the next reconnect's history for good.
           historyShortened.push({ accountId: account.accountId ?? String(account.accountKey), fetchedFrom: transactions.fetchedFrom });
           const servedDays = windowDaysFrom(transactions.fetchedFrom);
-          if (servedDays !== undefined) account.historyWindowDays = servedDays;
+          if (servedDays !== undefined && input.maxFetchWindowDays === undefined) account.historyWindowDays = servedDays;
           log.info({ accountId: account.accountId, fetchedFrom: transactions.fetchedFrom, requisitionId }, 'Account initial sync fetched a shorter transaction history');
         }
         const accountStableId = account.accountId ?? String(account.accountKey);
@@ -264,6 +287,13 @@ class AccountInitialSyncTransactionService {
           log.warn({ accountId: account.accountId, providerError: providerErrorInfoOf(error), requisitionId }, 'Account initial sync: the bank no longer gives access to this account');
           continue;
         }
+        if (error instanceof SyncDeadlineReachedError) {
+          // As an account the deadline left unstarted: failed for time, and the loop stops at the next one.
+          failedAccountIds.push(account.accountId ?? String(account.accountKey));
+          timedOutAccountIds.add(account.accountId ?? String(account.accountKey));
+          log.warn({ accountId: account.accountId, requisitionId }, 'Account initial sync stopped inside an account: the run reached its deadline');
+          continue;
+        }
         failedAccountIds.push(account.accountId ?? String(account.accountKey)); transactionsFailed += 1;
         if (isProviderRejection(error)) rejectedCount += 1;
         if (isProviderTimeout(error)) timedOutAccountIds.add(account.accountId ?? String(account.accountKey));
@@ -305,13 +335,13 @@ class AccountInitialSyncTransactionService {
     }
 
     // A credit is stored as income (DEPOSIT). Pair the ones that are the other half of a
-    // transfer between two of the household's accounts, over the window this sync fetched. On its own
+    // transfer between two of the household's accounts, over the widest window this sync fetched. On its own
     // forked EM in one transaction: a failure (a concurrent sync pairing the same rows hits the unique
     // counterpart constraint) rolls back whole and leaves nothing dirty for the sync's later flushes.
     // Best-effort: matching never fails the sync; the next sync matches again.
     if (processedAccountIds.size > 0) {
       try {
-        const matched = await em.fork().transactional((tx) => reconcileTransfers(tx, { actorType: TransactionAuditActorType.SYNC, apply: true, from: new Date(dateOffset(new Date(), input.fetchWindowDays ?? 365)), source: 'transfer-matching', tenantKey: tenant.tenantKey.tenantKey }));
+        const matched = await em.fork().transactional((tx) => reconcileTransfers(tx, { actorType: TransactionAuditActorType.SYNC, apply: true, from: new Date(dateOffset(new Date(), widestFetchedWindowDays)), source: 'transfer-matching', tenantKey: tenant.tenantKey.tenantKey }));
         if (matched.rowsChanged > 0) log.info({ ...matched, tenantKey: tenant.tenantKey.tenantKey }, 'Matched own-account transfers');
       } catch (error) {
         log.warn({ error: sanitizeError(error) }, 'Transfer matching failed');
@@ -334,7 +364,9 @@ class AccountInitialSyncTransactionService {
     // never gets here. An account whose transactions the bank sent is available there again, even when
     // one of its rows could not be stored. Accounts the bank no longer gives access to are stored
     // with the date it first said so. Best-effort — a marker write must never fail the sync it describes.
-    const refreshedAccounts = accounts.filter((account) => processedAccountIds.has(account.accountId ?? String(account.accountKey)));
+    // An account synced over the short window after its catch-up failed is not fresh: the days
+    // between its refresh and that window are still owed, and the refresh is where the next one starts.
+    const refreshedAccounts = accounts.filter((account) => processedAccountIds.has(account.accountId ?? String(account.accountKey)) && !catchUpOwedAccountIds.has(account.accountId ?? String(account.accountKey)));
     const answeredAccounts = accounts.filter((account) => answeredAccountIds.has(account.accountId ?? String(account.accountKey)));
     const goneAccounts = accounts.filter((account) => unavailableAccountIds.includes(account.accountId ?? String(account.accountKey)));
     if (answeredAccounts.length > 0 || goneAccounts.length > 0) {
@@ -427,6 +459,28 @@ class AccountInitialSyncTransactionService {
     return derived;
   }
   private emptyResult(requisitionId: string, requisitionKey: number, appuserRef: number): AccountInitialSyncTransactionsResult { return { accountsFailed: 0, accountsProcessed: 0, accountsTotal: 0, appuserKey: getAppuserKey(appuserRef), failedAccountIds: [], requisitionId, requisitionKey, status: 'failed', transactionsCategorized: 0, transactionsCreated: 0, transactionsFailed: 0, transactionsFetched: 0, transactionsSkipped: 0 }; }
+  /**
+   * The account's transactions over the last `windowDays`. A catch-up (a window wider than `minDays`)
+   * the bank is too slow to answer, that runs past the pages a provider may read, or whose period the
+   * bank refuses even after the provider's own shorter retry, is asked again for `minDays` in the same
+   * run, so the recent rows still arrive; `whole: false` then keeps the account's refresh where it was,
+   * and the next run asks for the catch-up again. Only that second request's failure fails the
+   * account. Nothing is asked again once the run's deadline has passed.
+   */
+  private async fetchTransactionWindow(input: { account: Account; client: BankProvider; connection: BankConnectionRef; deadlineAt?: number; log: Pick<typeof logger, 'warn'>; minDays: number; report: AccountFailureReporter; requisitionId: string; windowDays: number }): Promise<{ response: BankProviderTransactions; whole: boolean; windowDays: number }> {
+    const { account, client, connection, deadlineAt, minDays, windowDays } = input;
+    const ask = (days: number) => client.getTransactions(connection, account.accountId ?? '', { country: '', dateFrom: dateOffset(new Date(), days), dateTo: isoDate(new Date()), ...(deadlineAt === undefined ? {} : { deadlineAt }) });
+    try {
+      return { response: await ask(windowDays), whole: true, windowDays };
+    } catch (error) {
+      const tooLong = isProviderTimeout(error) || error instanceof TransactionPageLimitError || PERIOD_REFUSED_CODES.has(providerErrorInfoOf(error)?.code ?? '');
+      if (!tooLong || windowDays <= minDays || (deadlineAt !== undefined && Date.now() >= deadlineAt)) throw error;
+      // The page cap is our own guard: reported even when the short window then syncs.
+      if (error instanceof TransactionPageLimitError) input.report(error, { tags: { accountId: account.accountId, requisitionId: input.requisitionId, stage: 'transaction-phase' } });
+      input.log.warn({ accountId: account.accountId, askedDays: windowDays, error: sanitizeError(error), requisitionId: input.requisitionId, retryDays: minDays }, 'Account sync could not fetch its catch-up window; fetching the recent days only');
+      return { response: await ask(minDays), whole: false, windowDays: minDays };
+    }
+  }
   private async findTransactionStatus(em: EntityManager, names: string[]) { for (const name of names) { const status = await em.findOne(TransactionStatus, { name }); if (status) return status; } return null; }
   private async loadTransactionTypes(em: EntityManager) { const names = ['TRANSFER_IN', 'TRANSFER_OUT', 'PAYMENT', 'CARD_PAYMENT', 'DEPOSIT', 'TOPUP', 'FEE']; const out = new Map<string, TransactionType>(); for (const name of names) { const type = await em.findOne(TransactionType, { name }); if (type) out.set(name, type); } return out; }
   /**
@@ -968,16 +1022,6 @@ function isSameEnableBankingTransaction(stored: Transaction, row: BankSyncTransa
   const incoming = [amount, Number(row.currencyExchange?.instructedAmount?.amount), rate ? amount * rate : Number.NaN].filter(Number.isFinite).map((value) => Math.abs(roundMoney(value, 2)));
   const kept = [stored.originalAmount, stored.settlementAmount].filter((value) => value != null).map((value) => Math.abs(roundMoney(toNumber(value), 2)));
   return kept.some((value) => incoming.includes(value));
-}
-
-/**
- * How far back to ask the bank for an account's transactions: `askedDays`, or the shorter window
- * the bank served the account after refusing a longer one (`Account.historyWindowDays`). An account
- * the bank never refused, or never served, keeps `askedDays`.
- */
-export function historyWindowFor(account: Pick<Account, 'historyWindowDays'>, askedDays: number): number {
-  const served = account.historyWindowDays;
-  return served != null && Number.isInteger(served) && served > 0 && served < askedDays ? served : askedDays;
 }
 
 /** The window, in days back from today (as `dateOffset` counts them), that began on `fetchedFrom`. */
