@@ -362,6 +362,9 @@ export function mapAccountSummary(account: Account, syncContext?: AccountSyncCon
     // Set while the balance is derived from the transactions because the bank gave none; clients
     // then show it as of `refreshedAt`, the last time the bank confirmed it.
     balanceDerivedAt: account.balanceDerivedAt?.toISOString() ?? null,
+    // Set while the bank no longer gives access to this account (closed there, or left out of the
+    // consent), from the first sync it said so; clients name the account rather than only the connection.
+    bankUnavailableSince: account.bankUnavailableSince?.toISOString() ?? null,
     // A closed account keeps its history but takes no new transactions from a file, so the
     // clients leave it out of the accounts an import maps to.
     closed: account.closed,

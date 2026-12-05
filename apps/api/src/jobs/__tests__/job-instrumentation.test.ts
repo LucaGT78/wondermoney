@@ -1,3 +1,4 @@
+import { CheckConstraintViolationException } from '@mikro-orm/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { captureExceptionMock } = vi.hoisted(() => ({ captureExceptionMock: vi.fn() }));
@@ -41,6 +42,21 @@ describe('instrumentedBatch', () => {
     expect(options.tags).toMatchObject({ correlationId: 'corr-1', jobId: 'job-1', queue: 'some.queue', retryCount: '2', tenantKey: '7' });
     // Grouped per queue, so "this queue is failing" is one issue, not one per throw site.
     expect(options.fingerprint).toEqual(['pgboss-handler', 'some.queue']);
+  });
+
+  it('sends a database error by its name, SQLSTATE, constraint, column and stack, never the row it quoted, and still rethrows it', async () => {
+    const driver = Object.assign(new Error('insert into "transaction" values (12.50, \'Corner Shop\') - violates check constraint "transaction_amount_check"'), {
+      code: '23514', constraint: 'transaction_amount_check', detail: 'Failing row contains (12.50, Corner Shop).', severity: 'ERROR',
+    });
+    driver.stack = `Error: ${driver.message}\n    at flushQueuedRows (driver.js:10:5)`;
+    const failure = new CheckConstraintViolationException(driver);
+
+    await expect(instrumentedBatch('some.queue', () => Promise.reject(failure))([job()])).rejects.toBe(failure);
+
+    const [sent] = captureExceptionMock.mock.calls[0] as [Error];
+    for (const part of ['CheckConstraintViolationException', '23514', 'transaction_amount_check']) expect(sent.message).toContain(part);
+    expect(sent.stack).toContain('flushQueuedRows');
+    expect(JSON.stringify({ cause: sent.cause, fields: Object.entries(sent), message: sent.message, stack: sent.stack })).not.toMatch(/Corner Shop|12\.50/);
   });
 
   it('leaves an expected retry to pg-boss and the dead-letter report, but still captures anything else', async () => {

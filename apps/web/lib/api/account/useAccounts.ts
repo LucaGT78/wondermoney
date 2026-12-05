@@ -40,6 +40,12 @@ export interface Account {
    * `normalizeAccount` always fills it.
    */
   balanceDerivedAt?: string | null;
+  /**
+   * Since when the bank no longer gives access to this account (closed there, or left out of the
+   * consent); null while it does. Optional so older fixtures still type-check; `normalizeAccount`
+   * always fills it.
+   */
+  bankUnavailableSince?: string | null;
   source: "manual" | "open_banking";
   /** The account type ('CHECKING', 'SAVINGS', 'INVESTMENT', ...), or null when none was set. */
   accountType?: string | null;
@@ -121,6 +127,7 @@ export interface AccountWire {
   accountOwnerAppuserKey: { currencyKey: { code: string } };
   refreshedAt?: string | null;
   balanceDerivedAt?: string | null;
+  bankUnavailableSince?: string | null;
   source?: string | null;
   accountType?: string | null;
   csvImportFormat?: string | null;
@@ -335,6 +342,12 @@ function normalizeAccount(account: unknown): Account {
       typeof account.balanceDerivedAt === "string" &&
       Number.isFinite(Date.parse(account.balanceDerivedAt))
         ? account.balanceDerivedAt
+        : null,
+    // Lenient in the same way: an API from before this field sends none.
+    bankUnavailableSince:
+      typeof account.bankUnavailableSince === "string" &&
+      Number.isFinite(Date.parse(account.bankUnavailableSince))
+        ? account.bankUnavailableSince
         : null,
     // Transitional compatibility for payloads deployed before `source` existed.
     source,

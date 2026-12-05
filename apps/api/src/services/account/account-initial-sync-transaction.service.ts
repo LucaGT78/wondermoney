@@ -24,6 +24,7 @@ import type {
   BankTransactionIdentity,
 } from '@service/bank-providers/types';
 import { type AccountFailureReporter, captureAccountFailure } from '@service/bank-sync-run/bank-sync-run';
+import { reportableSyncError } from '@service/bank-sync-run/database-error';
 import { isAccountUnavailable, isProviderRejection, isProviderTimeout, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { isCardAccount, syncedTransactionDate, syncedTransactionDates } from '@service/bank-sync/synced-transaction-date';
@@ -45,6 +46,7 @@ import deterministicCategorizationService from '@service/transaction/transaction
 import { enrichTransactionMetadata, isTransactionMetadataEnrichmentEnabled } from '@service/transaction/transaction-metadata-enrichment.service';
 import { reconcileSplitsWithAmount } from '@service/transaction/transaction-split.service';
 import { reconcileTransfers } from '@service/transaction/transfer-matching.service';
+import { safeErrorReason } from '@utils/database-error';
 import { sanitizeProviderResponse } from '@utils/error-sanitizer';
 import { InternalServerError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -90,9 +92,7 @@ function notStored(reason: string): PersistOutcome {
 }
 
 function notStoredBy(error: unknown): PersistOutcome {
-  const safe = error && typeof error === 'object' ? error as { code?: unknown; column?: unknown; constraint?: unknown; name?: unknown } : {};
-  const parts = [typeof safe.name === 'string' ? safe.name : 'error', typeof safe.code === 'string' ? `code ${safe.code}` : '', typeof safe.constraint === 'string' ? `constraint ${safe.constraint}` : '', typeof safe.column === 'string' ? `column ${safe.column}` : ''].filter(Boolean);
-  return { created: 0, failed: 1, notStored: new SyncedTransactionNotStoredError(parts.join(', ')), skipped: 0 };
+  return { created: 0, failed: 1, notStored: new SyncedTransactionNotStoredError(safeErrorReason(error)), skipped: 0 };
 }
 
 /** The provider seam — see the identical-purpose `SyncTarget` in
@@ -170,6 +170,8 @@ class AccountInitialSyncTransactionService {
     // Accounts the bank no longer gives access to (closed there, or left out of the consent): gone,
     // not failing, so they are never reported to Sentry.
     const unavailableAccountIds: string[] = [];
+    // Accounts whose transactions the bank sent: available at the bank, whether or not every row stored.
+    const answeredAccountIds = new Set<string>();
     for (const [index, account] of accounts.entries()) {
       if (deps.deadlineAt !== undefined && Date.now() >= deps.deadlineAt) {
         const rest = accounts.slice(index).map((later) => later.accountId ?? String(later.accountKey));
@@ -184,6 +186,7 @@ class AccountInitialSyncTransactionService {
       try {
         const response = await client.getTransactions(connection, account.accountId ?? '', { country: '', dateFrom: dateOffset(new Date(), historyWindowFor(account, input.fetchWindowDays ?? 365)), dateTo: isoDate(new Date()) });
         const transactions = response;
+        answeredAccountIds.add(account.accountId ?? String(account.accountKey));
         if (transactions.fetchedFrom) {
           // The bank refused the asked period and served a shorter one; recorded on the run's result,
           // and on the account, so the next sync that asks for more asks for this instead.
@@ -256,6 +259,8 @@ class AccountInitialSyncTransactionService {
       } catch (error) {
         if (isAccountUnavailable(error)) {
           unavailableAccountIds.push(account.accountId ?? String(account.accountKey));
+          // Named on the account itself, from the first sync the bank said so; stored below.
+          account.bankUnavailableSince ??= new Date();
           log.warn({ accountId: account.accountId, providerError: providerErrorInfoOf(error), requisitionId }, 'Account initial sync: the bank no longer gives access to this account');
           continue;
         }
@@ -273,10 +278,11 @@ class AccountInitialSyncTransactionService {
         log.warn({ accountId: account.accountId, error: sanitizeError(error) }, 'Account initial sync transaction fetch failed');
         // This only ever logged, so the 48-incident data_validation cluster had no Sentry
         // event to investigate from — matching account-initial-sync-account.service.ts's per-account
-        // catch, which does report.
+        // catch, which does report. A database error (a flush in this account's step) is reported by
+        // its reason only: its message can quote the row.
         const providerResponse = sanitizeProviderResponse(error);
         const providerError = providerErrorInfoOf(error);
-        report(error, {
+        report(reportableSyncError(error), {
           ...(providerResponse || providerError ? { extra: { ...(providerError ? { providerError } : {}), ...(providerResponse ? { providerResponse } : {}) } } : {}),
           tags: { accountId: account.accountId, requisitionId, stage: 'transaction-phase' },
         });
@@ -325,15 +331,20 @@ class AccountInitialSyncTransactionService {
     // Mark successfully-synced accounts fresh so the accounts DTO can derive staleness.
     // An account is in `processedAccountIds` when its fetch succeeded and none of its rows failed to
     // persist, whether the fetch created rows, updated stored ones or held none. A failed fetch
-    // never gets here. Best-effort — a freshness-marker write must never fail the sync it describes.
+    // never gets here. An account whose transactions the bank sent is available there again, even when
+    // one of its rows could not be stored. Accounts the bank no longer gives access to are stored
+    // with the date it first said so. Best-effort — a marker write must never fail the sync it describes.
     const refreshedAccounts = accounts.filter((account) => processedAccountIds.has(account.accountId ?? String(account.accountKey)));
-    if (refreshedAccounts.length > 0) {
+    const answeredAccounts = accounts.filter((account) => answeredAccountIds.has(account.accountId ?? String(account.accountKey)));
+    const goneAccounts = accounts.filter((account) => unavailableAccountIds.includes(account.accountId ?? String(account.accountKey)));
+    if (answeredAccounts.length > 0 || goneAccounts.length > 0) {
       const refreshedAt = new Date();
       for (const account of refreshedAccounts) account.transactionsRefreshedAt = refreshedAt;
+      for (const account of answeredAccounts) account.bankUnavailableSince = undefined;
       try {
-        await em.persist(refreshedAccounts).flush();
+        await em.persist([...answeredAccounts, ...goneAccounts]).flush();
       } catch (error) {
-        log.warn({ error: sanitizeError(error) }, 'Failed to advance account transactions-refreshed marker');
+        log.warn({ error: sanitizeError(error) }, 'Failed to store account sync markers');
       }
     }
 
@@ -986,7 +997,8 @@ function isoDate(date: Date) { return date.toISOString().slice(0, 10); }
 function isStillPending(pending: Transaction, seenIdentities: Set<string>): boolean { return [pending.nordigenInternalTransactionId, pending.externalTransactionId, pending.enableBankingTransactionId].some((id) => id != null && seenIdentities.has(id)); }
 function nonEmpty(value?: null | string) { return value?.trim() ? value : undefined; }
 function sanitizeDirty(value?: string): string | undefined { if (!value) return undefined; return value.normalize('NFKC').split('').map((char) => { const code = char.charCodeAt(0); return code <= 31 || code === 127 ? ' ' : char; }).join('').replace(/\s+/g, ' ').trim().slice(0, 255) || undefined; }
-function sanitizeError(error: unknown) { if (!error || typeof error !== 'object') return { message: String(error) }; const safe = error as { code?: unknown; message?: unknown; name?: unknown; status?: unknown }; return { code: typeof safe.code === 'string' ? safe.code : undefined, message: typeof safe.message === 'string' ? safe.message : undefined, name: typeof safe.name === 'string' ? safe.name : undefined, providerError: providerErrorInfoOf(error), providerResponse: sanitizeProviderResponse(error), status: typeof safe.status === 'number' || typeof safe.status === 'string' ? safe.status : undefined }; }
+/** An error as it may be logged; a database error by its reason only (`reportableSyncError`), since its message can quote the row. */
+function sanitizeError(thrown: unknown) { const error = reportableSyncError(thrown); if (!error || typeof error !== 'object') return { message: String(error) }; const safe = error as { code?: unknown; message?: unknown; name?: unknown; status?: unknown }; return { code: typeof safe.code === 'string' ? safe.code : undefined, message: typeof safe.message === 'string' ? safe.message : undefined, name: typeof safe.name === 'string' ? safe.name : undefined, providerError: providerErrorInfoOf(error), providerResponse: sanitizeProviderResponse(error), status: typeof safe.status === 'number' || typeof safe.status === 'string' ? safe.status : undefined }; }
 function sanitizeMerchantName(value?: string) { return value ? value.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 255) || undefined : undefined; }
 
 /**

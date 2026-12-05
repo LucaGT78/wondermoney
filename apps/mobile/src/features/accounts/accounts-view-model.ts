@@ -19,6 +19,8 @@ export type AccountSummaryViewModel = Readonly<{
   refreshedAt: string | null
   /** Set while the balance is derived because the bank sent none; absent on older APIs and fixtures. */
   balanceDerivedAt?: string | null
+  /** Since when the bank no longer gives access to this account; absent on older APIs and fixtures. */
+  bankUnavailableSince?: string | null
   source: AccountSource
   /** `null` when the API doesn't report it (older servers). */
   csvImportFormat: CsvImportFormat | null
@@ -58,6 +60,7 @@ export const mapAccountSummary = (dto: AccountSummaryDto): AccountSummaryViewMod
   primaryCurrencyCode: dto.accountOwnerAppuserKey.currencyKey.code,
   refreshedAt: dto.refreshedAt,
   balanceDerivedAt: dto.balanceDerivedAt ?? null,
+  bankUnavailableSince: dto.bankUnavailableSince ?? null,
   source: dto.source,
   csvImportFormat: dto.csvImportFormat ?? null,
   ownerFirstName: dto.ownerFirstName ?? null,

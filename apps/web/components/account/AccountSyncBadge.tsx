@@ -12,19 +12,43 @@ import { clampSyncedAt } from "./sync-time";
 /**
  * Sync freshness signal for an open-banking account. Surfaces staleness so a missing
  * charge does not "look exactly like a quiet spending day": fresh is quiet, stale/very_stale nudge
- * with a relative time, and an open incident shows a clear "Reconnect needed".
+ * with a relative time, and an open incident shows a clear "Reconnect needed". An account the bank
+ * no longer gives access to (`bankUnavailableSince`) says so instead: that is about this account,
+ * while the incident and the staleness are about its connection.
  */
 export default function AccountSyncBadge({
   syncStatus,
   refreshedAt,
+  bankUnavailableSince,
   className,
 }: {
   syncStatus: SyncStatus | null;
   refreshedAt: string | null;
+  bankUnavailableSince?: string | null;
   className?: string;
 }) {
   const t = useTranslations();
   const locale = useLocale();
+
+  if (bankUnavailableSince) {
+    return (
+      <span
+        className={cn(
+          "text-warning-text inline-flex min-w-0 items-center gap-1 text-xs font-medium",
+          className,
+        )}
+        data-testid="account-sync-bank-unavailable"
+      >
+        <AlertCircle className="h-2.5 w-2.5 shrink-0" aria-hidden />
+        <span
+          className="min-w-0 truncate"
+          title={t("account-bank-unavailable-short")}
+        >
+          {t("account-bank-unavailable-short")}
+        </span>
+      </span>
+    );
+  }
 
   // Fall back to the legacy refreshedAt-only display when no structured status is present.
   const staleness = syncStatus?.staleness ?? "fresh";

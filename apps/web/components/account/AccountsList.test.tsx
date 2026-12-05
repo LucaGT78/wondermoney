@@ -292,3 +292,36 @@ test("a household of one shows no member badges", () => {
 
   assert.deepEqual(badges(container), []);
 });
+
+test("names the bank account its bank no longer gives access to, and only that one", () => {
+  const synced = {
+    hasOpenIncident: false,
+    lastError: null,
+    lastSyncedAt: "2026-11-20T08:00:00.000Z",
+    staleness: "stale" as const,
+  };
+  renderList([
+    account({
+      accountKey: 1,
+      accountName: "Closed savings",
+      bankUnavailableSince: "2026-12-01T06:00:00.000Z",
+      refreshedAt: "2026-11-20T08:00:00.000Z",
+      source: "open_banking",
+      syncStatus: synced,
+    }),
+    account({
+      accountKey: 2,
+      accountName: "Everyday",
+      bankUnavailableSince: null,
+      refreshedAt: "2026-11-20T08:00:00.000Z",
+      source: "open_banking",
+      syncStatus: synced,
+    }),
+  ]);
+
+  const flagged = screen.getAllByTestId("account-sync-bank-unavailable");
+  assert.equal(flagged.length, 1);
+  assert.match(flagged[0].textContent ?? "", /Not available at your bank/);
+  const goneRow = screen.getByText("Closed savings").parentElement?.parentElement;
+  assert.ok(goneRow?.contains(flagged[0]));
+});

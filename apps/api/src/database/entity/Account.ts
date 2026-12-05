@@ -132,6 +132,16 @@ export class Account extends Base {
   balanceDerivedAt?: Date;
 
   /**
+   * Since when the bank no longer gives access to this account (`AccountUnavailableError`: closed
+   * there, or left out of the consent). The transaction phase sets it the first time the bank says
+   * so, keeps it while the bank still does, and clears it when the bank sends its transactions again.
+   * Clients show it on this account; the connection's last error still says one of its accounts is
+   * gone.
+   */
+  @Property({ columnType: 'timestamptz', nullable: true })
+  bankUnavailableSince?: Date;
+
+  /**
    * The transaction history window, in days back from today, that the bank served this account
    * after refusing a longer one (Enable Banking's `WRONG_TRANSACTIONS_PERIOD`). A later sync that
    * asks for more, which is a retry of the first sync (or the first sync after a reconnect that keeps

@@ -1,10 +1,10 @@
-import axios, { isAxiosError } from 'axios';
+import axios, { type AxiosResponse, isAxiosError } from 'axios';
 
 import { sanitizeProviderResponse } from '@utils/error-sanitizer';
 import { BadGatewayError, BadRequestError, ForbiddenError, GatewayTimeoutError, InternalServerError, NotFoundError, TooManyRequestsError, UnauthorizedError, UnprocessableEntityError } from '@utils/errors';
 import logger from '@utils/logger';
 
-import { type EnableBankingErrorInfo, loggableEnableBankingBody, readEnableBankingError } from './enable-banking-error';
+import { type EnableBankingErrorInfo, loggableEnableBankingBody, markEnableBankingCallFailure, readEnableBankingError } from './enable-banking-error';
 import { signEnableBankingJwt } from './enable-banking-jwt.service';
 
 /**
@@ -218,12 +218,21 @@ export function createEnableBankingClient({ applicationId, privateKeyPem }: Crea
 }
 
 /**
+ * Axios codes for a request it would not send (a bad option, an invalid URL, a cancelled call): a
+ * bug on our side, never a network failure.
+ */
+const REQUEST_NOT_SENT_CODES = new Set(['ERR_BAD_OPTION', 'ERR_BAD_OPTION_VALUE', 'ERR_CANCELED', 'ERR_DEPRECATED', 'ERR_INVALID_URL', 'ERR_NOT_SUPPORT']);
+
+/**
  * Runs one Enable Banking HTTP call, mapping a non-2xx response (or a
  * transport-level failure) to this app's typed errors instead of letting a raw
  * `AxiosError` escape — mirrors `eodhd.service.ts`'s `handleEodhdError`.
  *
  * The thrown error carries `enableBankingError` (see {@link EnableBankingErrorInfo}), so a caller
- * can branch on Enable Banking's own code and log it; the typed error's message stays ours.
+ * can branch on Enable Banking's own code and log it; the typed error's message stays ours. An
+ * error answer, or a network failure on the way, is marked as a failed call
+ * (`markEnableBankingCallFailure`), so the provider reports it as Enable Banking's failure; anything
+ * else is not.
  */
 function mapRequestError(operation: string, error: unknown): Error {
   if (!isAxiosError(error)) {
@@ -231,17 +240,29 @@ function mapRequestError(operation: string, error: unknown): Error {
   }
 
   if (!error.response) {
+    // A request Axios refused to send is ours to fix, not Enable Banking's: it is not marked as a
+    // failed call, so the provider passes it on as our own error.
+    if (error.code && REQUEST_NOT_SENT_CODES.has(error.code)) {
+      return new InternalServerError(`Enable Banking request could not be sent (${operation})`);
+    }
     // Axios names its own timeout `ECONNABORTED` (`ETIMEDOUT` with `clarifyTimeoutError`); Node
     // names a socket that timed out `ETIMEDOUT`.
     if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
-      return new GatewayTimeoutError('Enable Banking request timed out');
+      return markEnableBankingCallFailure(new GatewayTimeoutError('Enable Banking request timed out'));
     }
-    return new BadGatewayError('Enable Banking is temporarily unavailable');
+    // Anything else without a response failed on the way: a reset connection, a failed DNS lookup,
+    // a refused or broken TLS connection.
+    return markEnableBankingCallFailure(new BadGatewayError('Enable Banking is temporarily unavailable'));
   }
 
-  const { status } = error.response;
+  return markEnableBankingCallFailure(mapResponseError(error.response));
+}
+
+/** An error answer from Enable Banking, as one of this app's typed errors. */
+function mapResponseError(response: AxiosResponse): Error {
+  const { status } = response;
   // Enable Banking's own call to the bank timed out: a 408, or its `ASPSP_TIMEOUT` code under any status.
-  if (status === 408 || readEnableBankingError(status, error.response.data).code === 'ASPSP_TIMEOUT') {
+  if (status === 408 || readEnableBankingError(status, response.data).code === 'ASPSP_TIMEOUT') {
     return new GatewayTimeoutError('Enable Banking timed out waiting for the bank');
   }
   if (status === 400) return new BadRequestError('Enable Banking rejected the request');
@@ -249,12 +270,12 @@ function mapRequestError(operation: string, error: unknown): Error {
   if (status === 403) return new ForbiddenError('Enable Banking rejected the request as forbidden');
   if (status === 404) return new NotFoundError('Enable Banking resource not found');
   if (status === 429) {
-    return new TooManyRequestsError('Enable Banking rate limit reached', parseRetryAfter(error.response.headers['retry-after']));
+    return new TooManyRequestsError('Enable Banking rate limit reached', parseRetryAfter(response.headers['retry-after']));
   }
   if (status >= 500) return new BadGatewayError('Enable Banking is temporarily unavailable');
   // A refused transaction period is retried with a shorter window (`enable-banking-sync-adapter.ts`),
   // so it is not an unexpected response, and not logged as an error.
-  if (readEnableBankingError(status, error.response.data).code === 'WRONG_TRANSACTIONS_PERIOD') {
+  if (readEnableBankingError(status, response.data).code === 'WRONG_TRANSACTIONS_PERIOD') {
     return new UnprocessableEntityError('Enable Banking refused the transaction period');
   }
   return new InternalServerError(`Unexpected Enable Banking response (${status})`);

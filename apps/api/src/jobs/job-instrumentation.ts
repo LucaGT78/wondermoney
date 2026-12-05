@@ -1,5 +1,7 @@
 import * as Sentry from '@sentry/node';
 
+import { scrubDatabaseError } from '@utils/database-error';
+
 /**
  * Sentry instrumentation for pg-boss handlers.
  *
@@ -22,6 +24,8 @@ import * as Sentry from '@sentry/node';
  * financial amounts. **The payload is never sent.** Only the payload's *keys* go
  * out, plus the three fields that are already non-sensitive correlation handles
  * (`correlationId`, `tenantKey`, `appuserKey`) and pg-boss's own `retryCount`.
+ * A database error's message, `detail` and query can quote a row, so it is sent
+ * by its name, SQLSTATE, constraint, column and stack only (`scrubDatabaseError`).
  */
 
 /** The minimum surface `instrumentedBatch` needs from a pg-boss job. */
@@ -70,7 +74,7 @@ function captureJobFailure(queue: string, job: InstrumentedJob, error: unknown):
     if (tenantKey) tags['tenantKey'] = tenantKey;
     if (retryCount !== undefined) tags['retryCount'] = String(retryCount);
 
-    Sentry.captureException(error, {
+    Sentry.captureException(scrubDatabaseError(error), {
       // Group by queue rather than by stack, so "this queue is failing" is one
       // issue instead of one issue per distinct throw site.
       extra: {

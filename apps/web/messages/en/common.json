@@ -129,6 +129,8 @@
   "available": "Available",
   "account-sync-reconnect": "Reconnect needed",
   "account-sync-never": "Not synced yet",
+  "account-bank-unavailable-short": "Not available at your bank",
+  "account-bank-unavailable": "This account has not been available at your bank since {date}, for example because it was closed.",
   "transaction-activity-title": "Activity",
   "transaction-activity-empty": "No activity yet",
   "transaction-activity-created": "Created",

@@ -128,6 +128,16 @@ describe('accounts contract', () => {
     expect(accountSummarySchema.safeParse({ ...account, myAccess: 1 }).success).toBe(false)
   })
 
+  it('reads since when the bank no longer gives access to an account, and tolerates its absence or an unreadable date', () => {
+    const parsed = accountsResponseSchema.parse({ accounts: [
+      { ...account, bankUnavailableSince: '2026-12-01T06:00:00.000Z' },
+      { ...account, bankUnavailableSince: null },
+      { ...account, bankUnavailableSince: 'yesterday' },
+      account,
+    ] })
+    expect(parsed.accounts.map((row) => row.bankUnavailableSince ?? null)).toEqual(['2026-12-01T06:00:00.000Z', null, null, null])
+  })
+
   it('reads a source this build does not know as unknown instead of failing the list', () => {
     const parsed = accountsResponseSchema.parse({ accounts: [{ ...account, source: 'csv_import' }, account] })
     expect(parsed.accounts.map((row) => row.source)).toEqual(['unknown', 'open_banking'])
