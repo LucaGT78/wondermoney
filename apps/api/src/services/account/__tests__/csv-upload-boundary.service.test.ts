@@ -9,6 +9,7 @@ import {
   getLimitedCsvObjectText,
   parseCsvRows,
   parseSpreadsheetRows,
+  SPREADSHEET_PARSE_BOUND_MESSAGE,
   validateCsvObjectKey,
 } from '@service/account/csv-upload-boundary.service';
 
@@ -148,5 +149,19 @@ describe('csv upload boundary service', () => {
     await expect(parseSpreadsheetRows(upload, { maxColumns: 2 })).rejects.toThrow('CSV exceeds max column count of 2');
     expect(() => { assertCsvTextLimits('Date,Description,Amount\n02/01/2026,Coffee,-2.4', { maxRows: 1 }); }).toThrow('CSV exceeds max row count of 1');
     await expect(parseSpreadsheetRows(upload, { maxColumns: 3, maxRows: 2 })).resolves.toEqual([['Date', 'Description', 'Amount'], ['02/01/2026', 'Coffee', -2.4]]);
+  });
+
+  // The read runs in a worker with a deadline and a heap limit, for whatever the reader's own
+  // checks let through.
+  it('stops a spreadsheet read that outlasts its deadline, and refuses the file as past the limits', async () => {
+    await expect(parseSpreadsheetRows(handWrittenXlsx({ cells: STATEMENT_CELLS }), {}, { maxHeapMb: 256, timeoutMs: 1 })).rejects.toThrow(SPREADSHEET_PARSE_BOUND_MESSAGE);
+  });
+
+  it('stops a spreadsheet read that outgrows its heap, and refuses the file as past the limits', async () => {
+    const bounds = { maxHeapMb: 32, timeoutMs: 30_000 };
+    const large = handWrittenXlsx({ cells: {}, sheetData: `<row>${'<c><v>1</v></c>'.repeat(50)}</row>`.repeat(10_000) });
+
+    await expect(parseSpreadsheetRows(large, {}, bounds)).rejects.toThrow(SPREADSHEET_PARSE_BOUND_MESSAGE);
+    await expect(parseSpreadsheetRows(handWrittenXlsx({ cells: STATEMENT_CELLS }), {}, bounds)).resolves.toHaveLength(2);
   });
 });

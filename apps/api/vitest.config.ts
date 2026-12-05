@@ -62,6 +62,8 @@ export default defineConfig({
         '**/app.ts',
         '**/server.ts',
         'src/test/**',
+        // Runs in a worker thread, which v8 coverage does not see; its callers' tests run it.
+        '**/*.worker.ts',
       ],
       // `src/jobs`, `src/middleware`, `src/config` and `src/routes` were absent for a long
       // time, which meant the worker — where most of the scheduling, claiming and email-send

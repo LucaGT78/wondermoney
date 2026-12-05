@@ -1,3 +1,7 @@
+import { extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Worker } from 'node:worker_threads';
+
 import { csv } from '@wondermoney/shared';
 import { parse } from 'csv-parse/sync';
 
@@ -157,23 +161,105 @@ export function isRefusedUpload(error: unknown): error is Error {
   return error instanceof CsvLimitError || error instanceof csv.UnsupportedSpreadsheetError;
 }
 
+/** How long, and with how much heap, one spreadsheet may take to read. */
+export interface SpreadsheetParseBounds {
+  maxHeapMb: number;
+  timeoutMs: number;
+}
+
+/**
+ * The reader's own checks bound what a file can make SheetJS build; these bound whatever slips
+ * past them. The heap limit does not cover Buffers, which the checks bound instead.
+ */
+export const DEFAULT_SPREADSHEET_PARSE_BOUNDS: SpreadsheetParseBounds = { maxHeapMb: 256, timeoutMs: 15_000 };
+
+/** Spreadsheets read at once in this process; the rest wait their turn. */
+const MAX_CONCURRENT_SPREADSHEET_PARSES = 2;
+
+/** The upload could not be read within the heap or time a spreadsheet may take. */
+export const SPREADSHEET_PARSE_BOUND_MESSAGE = 'Spreadsheet could not be read within the import limits';
+
 /**
  * A spreadsheet's first sheet as rows (xlsx, xls or an HTML table), held to the same row and column
  * limits as a CSV. A file past them is refused before SheetJS builds anything, with the error a CSV
- * past them gets; one in another format, or text, with `csv.UnsupportedSpreadsheetError`.
+ * past them gets; one in another format, or text, with `csv.UnsupportedSpreadsheetError`. The read
+ * runs in a worker thread with a heap limit and a deadline (`bounds`), on the request thread's
+ * behalf; one that breaks either is stopped and refused as past the limits.
  */
-export async function parseSpreadsheetRows(buffer: Buffer, limits: Partial<CsvUploadLimits> = {}): Promise<unknown[][]> {
+export async function parseSpreadsheetRows(buffer: Buffer, limits: Partial<CsvUploadLimits> = {}, bounds: SpreadsheetParseBounds = DEFAULT_SPREADSHEET_PARSE_BOUNDS): Promise<unknown[][]> {
   const { maxColumns, maxRows } = { ...DEFAULT_CSV_UPLOAD_LIMITS, ...limits };
+  await parseSlots.acquire();
   try {
-    return (await csv.parseExcel(buffer, { maxColumns, maxRows })) as unknown[][];
+    return await parseInWorker(buffer, { maxColumns, maxRows }, bounds);
   } catch (error) {
     if (error instanceof csv.SpreadsheetLimitError) {
       if (error.limit === 'size') throw new CsvLimitError(error.message);
       throw new CsvLimitError(error.limit === 'rows' ? `CSV exceeds max row count of ${maxRows}` : `CSV exceeds max column count of ${maxColumns}`);
     }
     throw error;
+  } finally {
+    parseSlots.release();
   }
 }
+
+// The worker is this file's sibling: `.ts` from `src`, `.js` from `dist`.
+const SPREADSHEET_WORKER = new URL(`./spreadsheet-parse.worker${extname(fileURLToPath(import.meta.url))}`, import.meta.url);
+
+interface WorkerReply {
+  error?: { limit?: 'columns' | 'rows' | 'size'; max?: number; message: string; name?: string };
+  rows?: unknown[][];
+}
+
+function parseInWorker(buffer: Buffer, limits: csv.SpreadsheetLimits, bounds: SpreadsheetParseBounds): Promise<unknown[][]> {
+  const bytes = new Uint8Array(buffer);
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(SPREADSHEET_WORKER, {
+      resourceLimits: { maxOldGenerationSizeMb: bounds.maxHeapMb, maxYoungGenerationSizeMb: Math.max(1, Math.min(32, Math.floor(bounds.maxHeapMb / 4))) },
+      transferList: [bytes.buffer],
+      workerData: { bytes, limits },
+    });
+    let settled = false;
+    const settle = (outcome: { error: Error } | { rows: unknown[][] }) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(deadline);
+      void worker.terminate();
+      if ('error' in outcome) reject(outcome.error);
+      else resolve(outcome.rows);
+    };
+    const overBounds = () => ({ error: new CsvLimitError(SPREADSHEET_PARSE_BOUND_MESSAGE) });
+    const deadline = setTimeout(() => { settle(overBounds()); }, bounds.timeoutMs);
+    worker.once('message', (reply: WorkerReply) => { settle(reply.error ? { error: reviveError(reply.error) } : { rows: reply.rows ?? [] }); });
+    worker.once('error', (error: Error & { code?: string }) => { settle(error.code === 'ERR_WORKER_OUT_OF_MEMORY' ? overBounds() : { error }); });
+    worker.once('exit', () => { settle(overBounds()); });
+  });
+}
+
+function reviveError({ limit, max, message, name }: NonNullable<WorkerReply['error']>): Error {
+  if (name === 'SpreadsheetLimitError' && limit && max !== undefined) return new csv.SpreadsheetLimitError(limit, max);
+  if (name === 'UnsupportedSpreadsheetError') return new csv.UnsupportedSpreadsheetError(message);
+  return new Error(message);
+}
+
+/** A counting semaphore: at most `MAX_CONCURRENT_SPREADSHEET_PARSES` workers at a time. */
+const parseSlots = (() => {
+  let free = MAX_CONCURRENT_SPREADSHEET_PARSES;
+  const waiting: (() => void)[] = [];
+  return {
+    acquire: () => {
+      if (free > 0) {
+        free--;
+        return Promise.resolve();
+      }
+      return new Promise<void>((resolve) => { waiting.push(resolve); });
+    },
+    release: () => {
+      const next = waiting.shift();
+      if (next) next();
+      else free++;
+    },
+  };
+})();
 
 export function validateCsvObjectKey({ key, maxLength, prefix }: CsvObjectKeyValidationInput) {
   return key.length > 0

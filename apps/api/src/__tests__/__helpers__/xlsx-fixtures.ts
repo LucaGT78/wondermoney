@@ -6,17 +6,17 @@ const OFFICE_RELATIONSHIPS = 'http://schemas.openxmlformats.org/officeDocument/2
 
 /**
  * A one-sheet xlsx written part by part: `cells` by address (text as inline strings, numbers as
- * values), and the `<dimension>` the sheet declares, if any. It is a few hundred bytes whatever
+ * values) or the `<sheetData>` XML itself, and the `<dimension>` the sheet declares, if any. It is a few hundred bytes whatever
  * range it names, as a crafted upload would be.
  */
-export function handWrittenXlsx({ cells, dimension }: { cells: Record<string, number | string>; dimension?: string }): Buffer {
+export function handWrittenXlsx({ cells, dimension, sheetData: rawSheetData }: { cells: Record<string, number | string>; dimension?: string; sheetData?: string }): Buffer {
   const rows = new Map<number, string[]>();
   for (const [address, value] of Object.entries(cells)) {
     const row = Number(/\d+$/.exec(address)?.[0]);
     const cell = typeof value === 'number' ? `<c r="${address}"><v>${value}</v></c>` : `<c r="${address}" t="inlineStr"><is><t>${value}</t></is></c>`;
     rows.set(row, [...(rows.get(row) ?? []), cell]);
   }
-  const sheetData = [...rows.entries()].sort(([a], [b]) => a - b).map(([row, cellsXml]) => `<row r="${row}">${cellsXml.join('')}</row>`).join('');
+  const sheetData = rawSheetData ?? [...rows.entries()].sort(([a], [b]) => a - b).map(([row, cellsXml]) => `<row r="${row}">${cellsXml.join('')}</row>`).join('');
   const parts = {
     '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`,
     '_rels/.rels': `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${RELATIONSHIPS}"><Relationship Id="rId1" Type="${OFFICE_RELATIONSHIPS}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,

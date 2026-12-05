@@ -150,6 +150,7 @@ describe('reading a spreadsheet statement within the import limits', () => {
     const sylk = 'ID;PWXL\nC;Y1;X1000000000;K"x"\nE\n';
 
     await expect(readStatementGrid(Buffer.from(sylk))).resolves.toEqual([['ID', 'PWXL'], ['C', 'Y1', 'X1000000000', 'K"x"'], ['E']]);
+    await expect(readStatementGrid(Buffer.from('<table ;>\n1,2,3\n'))).resolves.toEqual([['<table ;>'], ['1', '2', '3']]);
   });
 
   it('refuses a CSV past the row limit with the same error', async () => {
