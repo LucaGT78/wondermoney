@@ -1,19 +1,37 @@
 import { z } from 'zod';
 
 import { DI } from '@app/app';
-import { AssistantProposalKind, AssistantProposalSource } from '@entity/AssistantProposal';
+import { AssistantProposalKind, AssistantProposalSource, type AssistantProposalStatus } from '@entity/AssistantProposal';
 import {
   categorizeTransactionsPayloadSchema,
   markTransactionsReviewedPayloadSchema,
   PROPOSAL_NOTE_MAX_LENGTH,
   PROPOSAL_TRANSACTION_LIMIT,
   type ProposalPayload,
+  transactionIdsOf,
   updateTransactionNotePayloadSchema,
 } from '@service/assistant-proposal/assistant-proposal-payload';
-import { createProposal, type CreateProposalResult } from '@service/assistant-proposal/assistant-proposal.service';
+import { type AssistantProposalChangeDto, createProposal, type CreateProposalResult } from '@service/assistant-proposal/assistant-proposal.service';
 
 import type { AiToolContext, AiToolDefinition, AiToolName, AiToolResult } from './ai-tool-types';
 import { loadAiToolViewer } from './ai-tool-viewer';
+
+/**
+ * What a `propose_*` tool answers a caller that may not read the household's transactions (an MCP
+ * credential with `mcp:propose` but not `mcp:read`): the proposal's id, status and expiry, and a
+ * summary built from the request alone. No description, date, current or new value, note or
+ * category name; the person sees the full preview when they review it in the app.
+ */
+export interface ProposalReceipt {
+  changeCount: number;
+  expiresAt: string;
+  field: AssistantProposalChangeDto['field'];
+  id: number;
+  status: AssistantProposalStatus;
+  summary: string;
+}
+
+export type ProposeToolResult = CreateProposalResult | { proposal: ProposalReceipt; status: 'proposed' };
 
 const NOT_APPLIED = 'Nothing changes until the person applies it in WonderMoney; you cannot apply it yourself. Tell them a proposal is waiting for their confirmation, never that the change was made.';
 
@@ -32,7 +50,7 @@ function defineProposalTool<S extends z.ZodObject<z.ZodRawShape>>(
   description: string,
   inputSchema: S,
   toPayload: (input: z.infer<S>) => ProposalPayload,
-): AiToolDefinition<z.infer<S>, CreateProposalResult> {
+): AiToolDefinition<z.infer<S>, ProposeToolResult> {
   return {
     description,
     execute: async (input, context) => propose(context, toPayload(input)),
@@ -41,7 +59,7 @@ function defineProposalTool<S extends z.ZodObject<z.ZodRawShape>>(
   };
 }
 
-async function propose(context: AiToolContext, payload: ProposalPayload): Promise<AiToolResult<CreateProposalResult>> {
+async function propose(context: AiToolContext, payload: ProposalPayload): Promise<AiToolResult<ProposeToolResult>> {
   const viewer = await loadAiToolViewer(context);
   if (!viewer) {
     return { data: { reason: 'transaction_unavailable', status: 'refused' }, dataUsed: { granularity: 'proposal', recordCount: 0, source: 'database' } };
@@ -50,10 +68,25 @@ async function propose(context: AiToolContext, payload: ProposalPayload): Promis
     ? { apiTokenKey: context.origin.apiTokenKey, source: AssistantProposalSource.MCP }
     : { source: AssistantProposalSource.ASSISTANT };
   const data = await createProposal(DI.em, viewer, origin, payload);
-  return {
-    data,
-    dataUsed: { granularity: 'proposal', recordCount: data.status === 'proposed' ? data.proposal.changes.length : 0, source: 'database' },
-  };
+  const dataUsed = { granularity: 'proposal', recordCount: data.status === 'proposed' ? data.proposal.changes.length : 0, source: 'database' as const };
+  // Only an MCP credential that may also read transactions sees the preview.
+  const withPreview = context.origin?.source !== 'mcp' || context.origin.canRead;
+  if (data.status !== 'proposed' || withPreview) return { data, dataUsed };
+  return { data: { proposal: receiptOf(payload, data.proposal), status: 'proposed' }, dataUsed };
+}
+
+function receiptOf(parsed: ProposalPayload, proposal: { expiresAt: string; id: number; status: AssistantProposalStatus }): ProposalReceipt {
+  const changeCount = transactionIdsOf(parsed).length;
+  const transactions = `${changeCount} ${changeCount === 1 ? 'transaction' : 'transactions'}`;
+  const base = { changeCount, expiresAt: proposal.expiresAt, id: proposal.id, status: proposal.status };
+  switch (parsed.kind) {
+    case AssistantProposalKind.CATEGORIZE_TRANSACTIONS:
+      return { ...base, field: 'category', summary: `Change the category of ${transactions}` };
+    case AssistantProposalKind.MARK_TRANSACTIONS_REVIEWED:
+      return { ...base, field: 'reviewed', summary: `Mark ${transactions} as reviewed` };
+    case AssistantProposalKind.UPDATE_TRANSACTION_NOTE:
+      return { ...base, field: 'note', summary: `${parsed.payload.note === null ? 'Clear' : 'Set'} the note on ${transactions}` };
+  }
 }
 
 /**
@@ -65,7 +98,7 @@ async function propose(context: AiToolContext, payload: ProposalPayload): Promis
 export const AI_PROPOSAL_TOOL_DEFINITIONS: readonly AiToolDefinition<never>[] = [
   defineProposalTool(
     'propose_categorize_transactions',
-    `Propose putting one category on up to ${PROPOSAL_TRANSACTION_LIMIT} transactions. Use ids from search_transactions and a category id from list_categories. Returns the proposal id, a summary and a before/after preview. ${NOT_APPLIED}`,
+    `Propose putting one category on up to ${PROPOSAL_TRANSACTION_LIMIT} transactions. Use ids from search_transactions and a category id from list_categories. Returns the proposal id, a summary and, when you may also read transactions, a before/after preview. ${NOT_APPLIED}`,
     z.object({
       categoryId: z.number().int().positive().describe('The category id, from list_categories.'),
       transactionIds: transactionIdsInput,
@@ -74,13 +107,13 @@ export const AI_PROPOSAL_TOOL_DEFINITIONS: readonly AiToolDefinition<never>[] = 
   ),
   defineProposalTool(
     'propose_mark_transactions_reviewed',
-    `Propose marking up to ${PROPOSAL_TRANSACTION_LIMIT} transactions as reviewed. Use ids from search_transactions. Returns the proposal id, a summary and a preview. ${NOT_APPLIED}`,
+    `Propose marking up to ${PROPOSAL_TRANSACTION_LIMIT} transactions as reviewed. Use ids from search_transactions. Returns the proposal id, a summary and, when you may also read transactions, a preview. ${NOT_APPLIED}`,
     z.object({ transactionIds: transactionIdsInput }),
     (input) => ({ kind: AssistantProposalKind.MARK_TRANSACTIONS_REVIEWED, payload: markTransactionsReviewedPayloadSchema.parse(input) }),
   ),
   defineProposalTool(
     'propose_update_transaction_note',
-    `Propose setting the note on one transaction (an empty note clears it). Use an id from search_transactions. Returns the proposal id, a summary and a before/after preview. ${NOT_APPLIED}`,
+    `Propose setting the note on one transaction (an empty note clears it). Use an id from search_transactions. Returns the proposal id, a summary and, when you may also read transactions, a before/after preview. ${NOT_APPLIED}`,
     z.object({
       note: z.string().max(PROPOSAL_NOTE_MAX_LENGTH).describe(`The new note, at most ${PROPOSAL_NOTE_MAX_LENGTH} characters. Empty clears it.`),
       transactionId: z.number().int().positive().describe('The transaction id, from search_transactions.'),

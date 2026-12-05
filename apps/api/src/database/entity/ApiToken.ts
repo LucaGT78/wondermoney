@@ -23,6 +23,7 @@ import { Tenant } from './Tenant';
  * nothing on `/v1/mcp`: the two surfaces are separate credentials on purpose.
  * `mcp:propose` reaches the MCP server's `propose_*` tools, which draft a change (a category, the
  * reviewed flag, a note) for the person to confirm in the app. It cannot apply one: no token can.
+ * Without `mcp:read` it reads nothing either: a proposal comes back without its preview.
  */
 export const API_TOKEN_SCOPES = ['read', 'write', 'calendar:read', 'mcp:read', 'mcp:propose'] as const;
 export type ApiTokenScope = (typeof API_TOKEN_SCOPES)[number];

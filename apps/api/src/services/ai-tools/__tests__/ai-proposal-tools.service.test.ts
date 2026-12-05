@@ -103,7 +103,7 @@ describe('propose_* tools', () => {
   it('records an MCP client and its token as the source', async () => {
     const { household, mine } = await seed();
 
-    const result = await runTool('propose_mark_transactions_reviewed', { transactionIds: [mine.transactionKey] }, contextFor(household, { apiTokenKey: undefined, source: 'mcp' }));
+    const result = await runTool('propose_mark_transactions_reviewed', { transactionIds: [mine.transactionKey] }, contextFor(household, { apiTokenKey: undefined, canRead: true, source: 'mcp' }));
 
     if (result.status !== 'proposed') throw new Error(`refused: ${result.reason}`);
     const row = await db.em().findOneOrFail(AssistantProposal, { assistantProposalKey: result.proposal.id }, { filters: false });
