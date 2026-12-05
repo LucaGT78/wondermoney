@@ -520,14 +520,18 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('OAuth for the MCP server, end 
     expect(await consentsOf(login.userId)).toEqual([{ clientId }]);
   });
 
-  it('refuses a consent with no session', async () => {
+  it('refuses a consent whose bearer token is no session, though its cookie is one', async () => {
+    const { household } = await householdWithPartner();
+    const cookie = await signInAs(household.appuser);
+    const login = loginOf.get(household.appuser.appuserKey);
+    if (!login) throw new Error('no login');
     const discovery = await discover();
     const clientId = await register(discovery);
-    const { household } = await householdWithPartner();
-    const oauthQuery = await consentQueryBy(discovery, clientId, { Cookie: await signInAs(household.appuser) });
 
-    expect((await consentBy({}, oauthQuery)).status).toBe(401);
-    expect((await consentBy({ Authorization: 'Bearer not-a-session' }, oauthQuery)).status).toBe(401);
+    // better-auth reads the bearer token first, and it names no session: the cookie's does not count.
+    const refused = await consentBy({ Authorization: 'Bearer garbage', Cookie: cookie }, await consentQueryBy(discovery, clientId, { Cookie: cookie }));
+    expect(refused.status).toBe(401);
+    expect(await consentsOf(login.userId)).toEqual([]);
   });
 
   it('checks the person the consent is stored for when a request carries one person\'s cookie and another\'s bearer token', async () => {
