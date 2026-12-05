@@ -95,6 +95,10 @@ describe('decideBankSyncAlert', () => {
       },
     );
 
+    it('does not alert about accounts that stay with a household the person left: nothing they do here changes it', () => {
+      expect(decideBankSyncAlert(linked({ failureStreak: { latestErrorCode: 'account_in_other_household', since: at(-10 * DAY) } }), NOW)).toBeNull();
+    });
+
     it.each(['authentication', 'invalid_requisition', 'account_phase_failed', 'transaction_phase_failed', 'data_validation'])(
       'alerts when the latest failure needs the user (%s)',
       (latestErrorCode) => {

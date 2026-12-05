@@ -13,6 +13,7 @@
  */
 
 export const BANK_SYNC_ERROR_CODES = [
+  'account_in_other_household',
   'account_phase_failed',
   'authentication',
   'balance_unavailable',
@@ -52,6 +53,14 @@ export interface BankSyncErrorCopy {
  * surface an untranslated or raw provider message.
  */
 export const BANK_SYNC_ERROR_COPY = {
+  /**
+   * Every account at this bank is one its owner holds in a household they left, which keeps it:
+   * none was added here. Retrying changes nothing.
+   */
+  account_in_other_household: {
+    action: 'contact-support',
+    messageKey: 'bank-sync.errors.account-in-other-household',
+  },
   account_phase_failed: {
     action: 'wait',
     messageKey: 'bank-sync.errors.account-phase-failed',

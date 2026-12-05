@@ -24,6 +24,7 @@ import { provisionHomeTenant } from '@service/auth/auth-callback.service';
 import { connectionRef, providerFromClient } from '@service/bank-providers/__tests__/helpers';
 import { bankConnectionRef } from '@service/bank-providers/registry';
 import type { BankProvider } from '@service/bank-providers/types';
+import { runBankSyncPhases } from '@service/bank-sync-run/bank-sync-run';
 import { createInitialEnableBankingAccounts } from '@service/enable-banking/enable-banking-initial-accounts.service';
 import { leaveOrRemoveMember } from '@service/household/household-membership.service';
 import type { SimplefinAccountSet } from '@service/simplefin/simplefin-client';
@@ -152,8 +153,9 @@ describe('bank sync stays in the connection\'s household', () => {
     const again = await bankConnection(member, home.tenant, 'simplefin', 'simplefin:again');
     const result = await sync(again, simplefinFeed([simplefinAccount(KEPT_ACCOUNT, 'TRN-0001'), simplefinAccount(NEW_ACCOUNT, 'TRN-0002')]));
 
-    expect(result.accounts).toMatchObject({ accountsCreated: 1, accountsUpdated: 0, heldByAnotherHouseholdAccountIds: [KEPT_ACCOUNT], status: 'partial' });
-    expect(result.accounts.failedAccountIds).toContain(KEPT_ACCOUNT);
+    // Short only of the account the other household keeps, the run is complete.
+    expect(result.accounts).toMatchObject({ accountsCreated: 1, accountsUpdated: 0, failedAccountIds: [], heldByAnotherHouseholdAccountIds: [KEPT_ACCOUNT], status: 'completed' });
+    expect(result.transactions).toMatchObject({ status: 'completed', transactionsCreated: 1 });
     const [stillKept] = await accountsWithId(KEPT_ACCOUNT);
     expect(stillKept?.accountKey).toBe(linked!.accountKey);
     expect(keyOf(stillKept?.tenantKey)).toBe(kept.tenant.tenantKey);
@@ -185,12 +187,52 @@ describe('bank sync stays in the connection\'s household', () => {
     expect((await transactionsOn(linked!)).length).toBe(1);
   });
 
-  it('fails the sync of a connection with no household', async () => {
-    const { kept, member } = await memberOfAnotherHousehold();
-    const ref = connectionRef(1, { appuserId: member.appuserKey, provider: 'simplefin', tenantId: undefined });
+  it('finishes, without a retry, a re-link whose every account stays with the household the member left', async () => {
+    const { home, kept, member } = await memberOfAnotherHousehold();
+    const first = await bankConnection(member, kept.tenant, 'simplefin', 'simplefin:first');
+    await sync(first, simplefinFeed([simplefinAccount(KEPT_ACCOUNT, 'TRN-0001')]));
+    await leave(kept, member);
 
-    await expect(accountService.syncAccountsForRequisition({ connection: ref }, { em: db.em(), provider: simplefinFeed([simplefinAccount(KEPT_ACCOUNT, 'TRN-0001')]) })).rejects.toMatchObject({ name: 'ConflictError' });
-    expect(await db.em().count(Account, { tenantKey: { tenantKey: kept.tenant.tenantKey } }, { filters: false })).toBe(1);
+    const again = await bankConnection(member, home.tenant, 'simplefin', 'simplefin:again');
+    const em = db.em();
+    const result = await runBankSyncPhases({ accountService: { syncAccountsForRequisition: (input, deps) => accountService.syncAccountsForRequisition(input, { ...deps, em }) }, connection: bankConnectionRef(again), correlationId: 'run', fetchWindowDays: 89, provider: simplefinFeed([simplefinAccount(KEPT_ACCOUNT, 'TRN-0001')]), queueJobId: 'job', transactionService: { syncTransactionsForRequisition: (input, deps) => transactionService.syncTransactionsForRequisition(input, { ...deps, em }) } });
+
+    expect(result).toMatchObject({ failedAt: 'account', failureRetryable: false, reportedErrorCode: 'account_in_other_household', status: 'failed' });
+    expect(result.account).toMatchObject({ accountsTotal: 1 });
+    const [stillKept] = await accountsWithId(KEPT_ACCOUNT);
+    expect(keyOf(stillKept?.tenantKey)).toBe(kept.tenant.tenantKey);
+  });
+
+  it('gives a connection stored without a household its owner\'s only one, and keeps it there', async () => {
+    const household = await seedHousehold(db.em());
+    await seedSyncTypes(db.em());
+    const em = db.em();
+    const legacy = em.create(BankConnection, { appuserKey: household.appuser, externalId: 'simplefin:legacy', provider: 'simplefin', status: BankConnectionStatus.LINKED }, { partial: true });
+    await em.flush();
+
+    const result = await sync(legacy, simplefinFeed([simplefinAccount(KEPT_ACCOUNT, 'TRN-0001')]));
+
+    expect(result.accounts).toMatchObject({ accountsCreated: 1, status: 'completed' });
+    expect(result.transactions).toMatchObject({ status: 'completed', transactionsCreated: 1 });
+    const stored = await db.em().findOneOrFail(BankConnection, { bankConnectionKey: legacy.bankConnectionKey }, { filters: false });
+    expect(keyOf(stored.tenantKey)).toBe(household.tenant.tenantKey);
+    const [account] = await accountsWithId(KEPT_ACCOUNT);
+    expect(keyOf(account?.tenantKey)).toBe(household.tenant.tenantKey);
+  });
+
+  it('refuses a connection stored without a household when its owner belongs to more than one', async () => {
+    const { home, member } = await memberOfAnotherHousehold();
+    const em = db.em();
+    const homeMembership = await em.findOneOrFail(AppuserTenant, { appuserKey: member, tenantKey: home.tenant }, { filters: false });
+    homeMembership.recordActive = true;
+    homeMembership.deletedAt = undefined;
+    const legacy = em.create(BankConnection, { appuserKey: member, externalId: 'simplefin:legacy', provider: 'simplefin', status: BankConnectionStatus.LINKED }, { partial: true });
+    await em.flush();
+
+    await expect(accountService.syncAccountsForRequisition({ connection: bankConnectionRef(legacy) }, { em: db.em(), provider: simplefinFeed([simplefinAccount(KEPT_ACCOUNT, 'TRN-0001')]) })).rejects.toMatchObject({ name: 'ConflictError' });
+    const stored = await db.em().findOneOrFail(BankConnection, { bankConnectionKey: legacy.bankConnectionKey }, { filters: false });
+    expect(stored.tenantKey ?? null).toBeNull();
+    expect(await accountsWithId(KEPT_ACCOUNT)).toEqual([]);
   });
 
   it('links and re-syncs a bank within one household', async () => {

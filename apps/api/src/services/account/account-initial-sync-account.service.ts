@@ -12,6 +12,7 @@ import { FxStatus } from '@entity/Transaction';
 import { recordAccountCreated } from '@service/analytics/service-events.service';
 import type { BankReportedErrorCode } from '@service/bank-providers/errors';
 import type { BankConnectionRef, BankProvider, BankProviderBalance } from '@service/bank-providers/types';
+import type { BankSyncRunErrorCode } from '@service/bank-sync-run/bank-sync-run';
 import { isProviderRejection, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf, skippableBalanceFailureCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { convertWithStatus, type FxConversion, rateScope } from '@service/currency/exchange-rate';
@@ -56,8 +57,8 @@ export interface AccountInitialSyncAccountsResult {
   failedAccountIds: string[];
   /**
    * Accounts the provider listed that this owner already has in another household (one they left):
-   * that household keeps them, so they are neither moved nor copied here. Each is in
-   * `failedAccountIds` too.
+   * that household keeps them, so they are neither moved nor copied here. They are not failures: a
+   * run short only of them is complete, and one with nothing else is `account_in_other_household`.
    */
   heldByAnotherHouseholdAccountIds?: string[];
   institutionIds: string[];
@@ -65,8 +66,11 @@ export interface AccountInitialSyncAccountsResult {
   everyAccountRejected?: boolean;
   /** The provider rate-limited a call; the phase stopped there. */
   rateLimited?: ProviderRateLimit;
-  /** What the aggregator reported about this run (its own error list); the run is then partial at best. */
-  reportedErrorCode?: BankReportedErrorCode;
+  /**
+   * What the aggregator reported about this run (its own error list); the run is then partial at
+   * best. `account_in_other_household` when every account stays with another household.
+   */
+  reportedErrorCode?: BankSyncRunErrorCode;
   requisitionId: string;
   requisitionKey: number;
   status: 'completed' | 'failed' | 'partial';
@@ -209,7 +213,6 @@ class AccountInitialSyncAccountService {
       // call to the provider is spent on it.
       if (!existingActive && await em.findOne(Account, { accountId, accountOwnerAppuserKey: tenant.appuserKey, tenantKey: { $ne: tenant.tenantKey.tenantKey } }, { filters: false })) {
         heldByAnotherHouseholdAccountIds.push(accountId);
-        failedAccountIds.push(accountId);
         log.warn({ accountId, bankConnectionKey: connection.bankConnectionKey, requisitionId }, 'Account initial sync skipped an account its owner holds in another household');
         continue;
       }
@@ -365,6 +368,9 @@ class AccountInitialSyncAccountService {
       }
     }
     const accountsFetched = fulfilled.length;
+    // Accounts that stay with another household are no part of this connection's run.
+    const accountsToSync = accountIds.length - heldByAnotherHouseholdAccountIds.length;
+    const everyAccountHeldElsewhere = accountIds.length > 0 && accountsToSync === 0;
     const result: AccountInitialSyncAccountsResult = {
       accountsCreated: fulfilled.filter((r) => r.created).length,
       accountsFailed: failedAccountIds.length,
@@ -384,9 +390,9 @@ class AccountInitialSyncAccountService {
       // An aggregator's own error report, or a balance the bank did not give, keeps an otherwise
       // complete run partial, so it is recorded.
       status: accountIds.length === 0 || accountsFetched === 0 ? 'failed' : failedAccountIds.length === 0 && balanceUnavailableAccountIds.length === 0 && !reportedErrorCode ? 'completed' : 'partial',
-      ...(accountsFetched === 0 && rejectedCount === accountIds.length ? { everyAccountRejected: true } : {}),
+      ...(accountsFetched === 0 && accountsToSync > 0 && rejectedCount === accountsToSync ? { everyAccountRejected: true } : {}),
       ...(rateLimited ? { rateLimited } : {}),
-      ...(reportedErrorCode ? { reportedErrorCode } : {}),
+      ...(everyAccountHeldElsewhere ? { reportedErrorCode: 'account_in_other_household' as const } : reportedErrorCode ? { reportedErrorCode } : {}),
     };
 
     if (input.correlationId && input.queueJobId) {

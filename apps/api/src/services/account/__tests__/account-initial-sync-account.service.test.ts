@@ -135,12 +135,6 @@ describe('account initial sync account service', () => {
     await expect(service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: providerFromClient(client()) })).rejects.toThrow('Bank connection owner is not an active member of its household');
   });
 
-  it('fails a connection with no household without looking up the owner\'s current one', async () => {
-    const em = createEm();
-    await expect(service.syncAccountsForRequisition({ connection: conn(1, { tenantId: undefined }) }, { em: asEm(em), provider: providerFromClient(client()) })).rejects.toThrow('Bank connection owner is not an active member of its household');
-    expect(em.findOne).not.toHaveBeenCalled();
-  });
-
   it('skips an account its owner holds in another household, without asking the provider for it', async () => {
     const em = createEm({ heldElsewhere: { accountKey: 7, tenantKey: { tenantKey: 4 } }, institution: { accountFinancialInstitutionKey: 1 } });
     const getBalances = vi.fn();
@@ -148,26 +142,15 @@ describe('account initial sync account service', () => {
 
     const result = await service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em), provider });
 
-    expect(result).toMatchObject({ accountsCreated: 0, accountsUpdated: 0, failedAccountIds: ['acc-1'], heldByAnotherHouseholdAccountIds: ['acc-1'], status: 'failed' });
+    expect(result).toMatchObject({ accountsCreated: 0, accountsUpdated: 0, failedAccountIds: [], heldByAnotherHouseholdAccountIds: ['acc-1'], reportedErrorCode: 'account_in_other_household', status: 'failed' });
     expect(getBalances).not.toHaveBeenCalled();
     expect(em.persist).not.toHaveBeenCalled();
-  });
-
-  it('never moves an account it updates to another household', async () => {
-    const account: Record<string, unknown> = { accountKey: 9, tenantKey: { tenantKey: 3 } };
-    const em = emWithActiveAccount(account);
-
-    await service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: providerFromClient(client()) });
-
-    expect(account['tenantKey']).toEqual({ tenantKey: 3 });
-    expect(em.findOne).toHaveBeenCalledWith(expect.any(Function), expect.objectContaining({ accountId: 'acc-1', deletedAt: undefined, tenantKey: { tenantKey: 3 } }));
   });
 
   it('creates institution and account on happy path', async () => {
     const em = createEm();
     const result = await service.syncAccountsForRequisition({ connection: conn(1), correlationId: 'c1', queueJobId: 'j1' }, { em: asEm(em), provider: providerFromClient(client()) });
     expect(result).toMatchObject({ accountsCreated: 1, accountsFailed: 0, accountsFetched: 1, status: 'completed' });
-    expect(em.findOne).toHaveBeenCalledWith(expect.any(Function), { appuserKey: 9, deletedAt: undefined, recordActive: true, tenantKey: 3 }, { populate: ['appuserKey.currencyKey'] });
   });
 
   it('sets appuserCurrencyBalance to balance for same currency', async () => {

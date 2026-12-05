@@ -3045,6 +3045,7 @@
   },
   "bank-sync": {
     "errors": {
+      "account-in-other-household": "Tus cuentas de este banco se quedan en un hogar que dejaste, así que no se añadieron aquí.",
       "account-phase-failed": "Tu banco no envió la lista de cuentas.",
       "authentication": "Hay que volver a configurar el acceso a tu banco.",
       "balance-unavailable": "Tus transacciones se sincronizaron, pero tu banco no envió el saldo.",

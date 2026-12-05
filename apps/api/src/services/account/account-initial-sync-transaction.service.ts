@@ -461,12 +461,18 @@ class AccountInitialSyncTransactionService {
     const common: EntityData<Transaction> = { accountKey: account, appuserCurrencyExchangeRate: sameCurrency ? undefined : resolvedRate?.rate, appuserCurrencyKey, appuserSettlementAmount, fxStatus, ...metadata, enableBankingTransactionId, externalTransactionId, internalTransactionId, nordigenInternalTransactionId, originalAmount: Number.isFinite(originalAmount) ? originalAmount : amount, originalCurrencyKey: originalCurrencyKey ?? currency, settlementAmount: amount, settlementCurrencyKey: currency, settlementExchangeRate, tenantKey: tenant.tenantKey, transactionDate: date, transactionMerchantKey, transactionStatusKey: status, transactionTypeKey: type };
     if (existing && existingMatch) {
       // A stored row stays in its household: one of another household is never written, and an
-      // update never changes the household of the row it updates.
+      // update never changes the household of the row it updates. Skipped, not failed: a failure
+      // would keep the account failed on every sync. A row with no household gets this one, its
+      // account's (the phase syncs only the household's own accounts).
+      //
+      // The other writes of this phase (`applyVoids`, `applyPromotions`, `applyExpirations`) reach
+      // only rows on the connection's accounts in this household, found by `accountKey`. Rows the
+      // earlier behaviour moved between households are not cleaned up here.
       if (existing.tenantKey && primaryKeyOf(existing.tenantKey) !== tenant.tenantKey.tenantKey) {
         logger.warn({ accountKey: account.accountKey, transactionKey: existing.transactionKey }, 'Account initial sync left alone a stored transaction of another household');
-        return { created: 0, failed: 1, skipped: 0 };
+        return { created: 0, failed: 0, skipped: 1 };
       }
-      delete common.tenantKey;
+      if (existing.tenantKey) delete common.tenantKey;
       // A pending row has no running balance. A legacy row stored as booked, and still pending at
       // the provider, would otherwise keep the stale balance it was given, and net-worth history
       // reads the latest non-null balance whatever the status.

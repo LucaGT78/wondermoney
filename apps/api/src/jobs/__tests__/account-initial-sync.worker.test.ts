@@ -114,6 +114,15 @@ describe('account initial sync producer contract worker', () => {
     expect(h.incident.finalizeAttempt).toHaveBeenCalledWith(expect.objectContaining({ errorCode: 'balance_unavailable', final, result: 'partial' }));
   });
 
+  it('finishes, without a retry, a first sync whose every account stays with a household its owner left', async () => {
+    const h = harness();
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    vi.mocked(h.account.syncAccountsForRequisition).mockResolvedValueOnce({ ...accountsResult('failed'), reportedErrorCode: 'account_in_other_household' });
+    const outcome = await handleAccountInitialSyncJob(job(payload, 'job-2', 1), { accountInitialSyncAccountService: h.account, accountInitialSyncTransactionService: h.transactions, backgroundOperationService: h.background, bankSyncIncidentService: h.incident });
+    expect(outcome).toBe(false);
+    expect(h.incident.finalizeAttempt).toHaveBeenCalledWith(expect.objectContaining({ errorCode: 'account_in_other_household', final: true, result: 'failed' }));
+  });
+
   it('records the aggregator\'s reported code on a partial first sync', async () => {
     const h = harness();
     // eslint-disable-next-line @typescript-eslint/unbound-method

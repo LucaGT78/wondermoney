@@ -119,12 +119,6 @@ describe('account initial sync transaction service', () => {
     expect(updated).toMatchObject({ enableBankingTransactionId: 'tx-1', externalTransactionId: 'tx-1', reviewed: true, transactionStatusKey: expect.objectContaining({ name: 'BOOKED' }) });
   });
 
-  it('syncs only the connection\'s accounts in its household', async () => {
-    const em = createEm();
-    await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: bankSyncFactory() });
-    expect(em.find).toHaveBeenCalledWith(expect.any(Function), expect.objectContaining({ tenantKey: tenant.tenantKey }), expect.anything());
-  });
-
   it('updates a stored transaction without changing its household', async () => {
     const existing: Record<string, unknown> = { accountKey: { accountKey: 11 }, appuserKey: tenant.appuserKey, enableBankingTransactionId: 'tx-same', settlementAmount: -10, tenantKey: { tenantKey: 3 }, transactionKey: 96 };
     const em = createEm({ existing });
@@ -134,13 +128,20 @@ describe('account initial sync transaction service', () => {
     expect(existing['tenantKey']).toEqual({ tenantKey: 3 });
   });
 
-  it('leaves alone a stored transaction of another household and counts it failed', async () => {
+  it('gives a stored transaction with no household the household of its account', async () => {
+    const existing: Record<string, unknown> = { accountKey: { accountKey: 11 }, appuserKey: tenant.appuserKey, enableBankingTransactionId: 'tx-none', settlementAmount: -10, transactionKey: 94 };
+    const em = createEm({ existing });
+    await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: bankSyncFactory({ 'acc-1': { booked: [{ amount: '-12.75', bookingDate: '2026-01-03', currency: 'EUR', transactionId: 'tx-none' }], pending: [] }, 'acc-2': { booked: [], pending: [] } }) });
+    expect(existing['tenantKey']).toEqual(tenant.tenantKey);
+  });
+
+  it('leaves alone a stored transaction of another household and skips it', async () => {
     const existing: Record<string, unknown> = { accountKey: { accountKey: 11 }, appuserKey: tenant.appuserKey, enableBankingTransactionId: 'tx-other', notes: 'kept', settlementAmount: -10, tenantKey: { tenantKey: 4 }, transactionKey: 95 };
     const em = createEm({ existing });
     const result = await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: bankSyncFactory({ 'acc-1': { booked: [{ amount: '-12.75', bookingDate: '2026-01-03', currency: 'EUR', transactionId: 'tx-other' }], pending: [] }, 'acc-2': { booked: [], pending: [] } }) });
     expect(em.persist).not.toHaveBeenCalledWith(existing);
     expect(existing).toMatchObject({ settlementAmount: -10, tenantKey: { tenantKey: 4 } });
-    expect(result).toMatchObject({ failedAccountIds: ['acc-1'], transactionsFailed: 1 });
+    expect(result).toMatchObject({ failedAccountIds: [], transactionsFailed: 0, transactionsSkipped: 1 });
   });
 
   it('keeps a user-edited amount when the bank re-sends the transaction', async () => {

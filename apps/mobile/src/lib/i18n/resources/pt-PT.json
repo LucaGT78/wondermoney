@@ -5360,6 +5360,7 @@
   },
   "bank-sync": {
     "errors": {
+      "account-in-other-household": "As tuas contas neste banco ficam com um agregado de que saíste, por isso não foram adicionadas aqui.",
       "account-phase-failed": "O teu banco não enviou a lista de contas.",
       "authentication": "O acesso ao teu banco tem de ser configurado novamente.",
       "balance-unavailable": "As tuas transações foram sincronizadas, mas o teu banco não enviou o saldo.",

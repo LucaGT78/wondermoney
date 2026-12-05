@@ -3045,6 +3045,7 @@
   },
   "bank-sync": {
     "errors": {
+      "account-in-other-household": "Your accounts at this bank stay with a household you left, so they weren't added here.",
       "account-phase-failed": "Your bank didn't send the account list.",
       "authentication": "Your bank sign-in needs to be set up again.",
       "balance-unavailable": "Your transactions synced, but your bank didn't send a balance.",

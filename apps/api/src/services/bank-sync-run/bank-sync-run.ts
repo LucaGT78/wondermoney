@@ -25,11 +25,15 @@ import { providerIncidentCodeOf, type ProviderRateLimit, providerRateLimitOf } f
 export type BankSyncPhaseStatus = 'failed' | 'full_success' | 'partial';
 
 /**
- * The code a run is recorded under when it has one of its own: what the aggregator reported, or
+ * The code a run is recorded under when it has one of its own: what the aggregator reported,
  * `balance_unavailable` for a run whose only shortfall is balances the bank did not give (the
- * transactions synced; the balances were derived from them).
+ * transactions synced; the balances were derived from them), or `account_in_other_household` for a
+ * run whose every account stays with a household its owner left (nothing to sync, now or on a retry).
  */
-export type BankSyncRunErrorCode = 'balance_unavailable' | BankReportedErrorCode;
+export type BankSyncRunErrorCode = 'account_in_other_household' | 'balance_unavailable' | BankReportedErrorCode;
+
+/** Run codes a retry cannot change: the run is finished, not retried. */
+const FINAL_RUN_ERROR_CODES: ReadonlySet<BankSyncRunErrorCode> = new Set<BankSyncRunErrorCode>(['account_in_other_household']);
 
 /**
  * What a phase learned about why its accounts failed, beyond the status:
@@ -198,6 +202,11 @@ const toPhaseResult = (input: ServicePhaseResult): BankSyncPhaseResult => ({
 
 export interface RunBankSyncPhasesResult extends BankSyncPhaseSignals {
   /**
+   * False on a failed run a retry cannot change (`account_in_other_household`), so the workers
+   * finish it instead of retrying. Omitted otherwise.
+   */
+  failureRetryable?: false;
+  /**
    * False on a partial run whose only shortfall is balances the bank refused or did not send.
    * Retrying would spend another of the bank's daily calls to be refused again, so the workers
    * finish such a run instead. Omitted otherwise.
@@ -239,7 +248,8 @@ export async function runBankSyncPhases(input: RunBankSyncPhasesInput): Promise<
   }, { provider: input.provider });
   const account = toPhaseResult(rawAccount);
   if (account.status === 'failed' || account.rateLimited) {
-    return { account, ...signalsOf(account), failedAt: 'account', status: account.status === 'failed' ? 'failed' : 'partial', transaction: undefined };
+    const final = account.status === 'failed' && account.reportedErrorCode !== undefined && FINAL_RUN_ERROR_CODES.has(account.reportedErrorCode);
+    return { account, ...signalsOf(account), failedAt: 'account', ...(final ? { failureRetryable: false as const } : {}), status: account.status === 'failed' ? 'failed' : 'partial', transaction: undefined };
   }
   // An account the account phase failed on has a stale balance too, so it gets the same treatment.
   const staleBalanceAccountIds = [...new Set([...rawAccount.balanceUnavailableAccountIds ?? [], ...rawAccount.failedAccountIds ?? []])];
