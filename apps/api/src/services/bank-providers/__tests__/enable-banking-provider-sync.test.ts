@@ -891,7 +891,7 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
     const balance = { data: { balances: [{ balance_amount: { amount: '500.00', currency: 'EUR' }, balance_type: 'CLBD' }] }, status: 200 };
     const pendingHold = (date: string) => ({ ...booked('hold-1', date, '60.00', 'DBIT'), status: 'PDNG' });
 
-    function scheduledSync(household: Household, connection: BankConnection) {
+    function scheduledSync(household: Household, connection: BankConnection, window: { fetchWindowDays: number; maxFetchWindowDays: number } = SCHEDULED_SYNC_WINDOW) {
       return runBankSyncPhases({
         accountService: accountInitialSyncAccountService,
         connection: { appuserId: household.appuser.appuserKey, bankConnectionKey: connection.bankConnectionKey, externalId: 'session-1', provider: 'enable_banking', status: BankConnectionStatus.LINKED, tenantId: household.tenant.tenantKey },
@@ -899,7 +899,7 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
         provider,
         queueJobId: 'job-1',
         transactionService: accountInitialSyncTransactionService,
-        ...SCHEDULED_SYNC_WINDOW,
+        ...window,
       });
     }
 
@@ -967,28 +967,83 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
 
       await scheduledSync(household, connection);
 
-      expect([...failing.transactionCalls, ...answering.transactionCalls].map((call) => call.date_from)).toEqual([daysAgo(22), daysAgo(22)]);
+      // The failed run tried the catch-up, then the recent days; the next asks for the catch-up again.
+      expect([...failing.transactionCalls, ...answering.transactionCalls].map((call) => call.date_from)).toEqual([daysAgo(22), daysAgo(5), daysAgo(22)]);
       expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'gap-1']);
     });
 
-    it('syncs the history the bank serves when it refuses a long catch-up', async () => {
-      const wrongPeriod = () => enableBankingFailure(422, { code: 422, error: 'WRONG_TRANSACTIONS_PERIOD', message: 'Wrong transactions period requested' });
-      const servedFrom = daysAgo(88);
+    const wrongPeriod = () => enableBankingFailure(422, { code: 422, error: 'WRONG_TRANSACTIONS_PERIOD', message: 'Wrong transactions period requested' });
+    /** A bank that serves `days` days back without fresh authentication, and refuses any longer period. */
+    const servingDays = (days: number, rows: () => ReturnType<typeof booked>[]) => (params: { date_from?: string }) => (params.date_from ?? '') < daysAgo(days)
+      ? wrongPeriod()
+      : { data: { transactions: rows().filter((row) => row.booking_date >= (params.date_from ?? '')) }, status: 200 };
+    const storedAccount = (account: Account) => db.em().fork().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
+
+    it('asks a long-stale account for what a bank serves without fresh authentication, so it is never refused', async () => {
       const { account, connection, household } = await linkedBank();
       await lastRefreshed(account, 150);
-      const { transactionCalls } = stubEnableBanking({
-        balances: balance,
-        transactions: (params) => (params.date_from ?? '') < servedFrom ? wrongPeriod() : { data: { transactions: [booked('gap-1', daysAgo(30), '30.00', 'DBIT')] }, status: 200 },
-      });
+      const { transactionCalls } = stubEnableBanking({ balances: balance, transactions: servingDays(88, () => [booked('gap-1', daysAgo(30), '30.00', 'DBIT')]) });
 
       const result = await scheduledSync(household, connection);
 
       expect(result).toMatchObject({ status: 'full_success' });
-      expect(transactionCalls.map((call) => call.date_from)).toEqual([daysAgo(152), servedFrom]);
+      // The day the adapter's own fallback starts from: one call, no refused request first.
+      expect(transactionCalls.map((call) => call.date_from)).toEqual([daysAgo(88)]);
       expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'gap-1']);
-      const after = await db.em().fork().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
+      const after = await storedAccount(account);
       expect(after.transactionsRefreshedAt?.getTime()).toBeGreaterThan(Date.now() - DAY_MS);
-      expect(after.historyWindowDays).toBe(88);
+      expect(after.historyWindowDays ?? null).toBeNull();
+    });
+
+    it('records no shorter history from a catch-up the bank refused, so a reconnect still asks for the whole year', async () => {
+      const { account, connection, household } = await linkedBank();
+      const answers = { balances: balance, transactions: servingDays(88, () => [booked('gap-1', daysAgo(30), '30.00', 'DBIT')]) };
+      const { transactionCalls } = stubEnableBanking(answers);
+
+      // A catch-up up to a year: refused, and served the 89 days counting today.
+      const result = await scheduledSync(household, connection, { fetchWindowDays: 5, maxFetchWindowDays: 365 });
+
+      expect(result).toMatchObject({ status: 'full_success' });
+      expect(transactionCalls.map((call) => call.date_from)).toEqual([daysAgo(365), daysAgo(88)]);
+      expect((await storedAccount(account)).historyWindowDays ?? null).toBeNull();
+      const reconnect = stubEnableBanking(answers);
+      await sync(household, connection, 365);
+      expect(reconnect.transactionCalls[0]?.date_from).toBe(daysAgo(365));
+    });
+
+    it('syncs the recent days of a bank that refuses even that catch-up, and still owes the rest', async () => {
+      const { account, connection, household } = await linkedBank();
+      await lastRefreshed(account, 150);
+      const before = (await storedAccount(account)).transactionsRefreshedAt;
+      const { transactionCalls } = stubEnableBanking({ balances: balance, transactions: servingDays(60, () => [booked('gap-1', daysAgo(30), '30.00', 'DBIT'), booked('recent-1', daysAgo(2), '12.50', 'DBIT')]) });
+
+      const result = await scheduledSync(household, connection);
+
+      expect(result).toMatchObject({ status: 'full_success' });
+      expect(transactionCalls.map((call) => call.date_from)).toEqual([daysAgo(88), daysAgo(5)]);
+      expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'recent-1']);
+      expect((await storedAccount(account)).transactionsRefreshedAt).toEqual(before);
+    });
+
+    it('syncs the recent days of a bank too slow for a long window, and asks for the catch-up again next run', async () => {
+      const { account, connection, household } = await linkedBank();
+      await lastRefreshed(account, 30);
+      const before = (await storedAccount(account)).transactionsRefreshedAt;
+      // The bank times out on anything longer than 10 days.
+      const slowBank = { balances: balance, transactions: (params: { date_from?: string }) => (params.date_from ?? '') < daysAgo(10) ? timeout() : { data: { transactions: [booked('recent-1', daysAgo(2), '12.50', 'DBIT')] }, status: 200 } };
+      const first = stubEnableBanking(slowBank);
+
+      const result = await scheduledSync(household, connection);
+
+      expect(result).toMatchObject({ status: 'full_success' });
+      expect(first.transactionCalls.map((call) => call.date_from)).toEqual([daysAgo(32), daysAgo(5)]);
+      expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'recent-1']);
+      expect((await storedAccount(account)).transactionsRefreshedAt).toEqual(before);
+
+      const next = stubEnableBanking(slowBank);
+      await scheduledSync(household, connection);
+      expect(next.transactionCalls[0]?.date_from).toBe(daysAgo(32));
+      expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'recent-1']);
     });
   });
 
