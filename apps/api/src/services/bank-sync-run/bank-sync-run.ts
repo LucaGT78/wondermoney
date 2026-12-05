@@ -369,7 +369,9 @@ async function runPhases(input: RunBankSyncPhasesInput, reportAccountFailure: Ac
     // No account synced. When every one is gone at the bank, a retry gets the same answer: the run
     // is finished, under the phase's own failure code, and still counts as a failing sync. It is
     // marked every-account-rejected, so the worker first asks whether the consent ended.
-    const everyAccountGone = (rawTransaction.failedAccountIds?.length ?? 0) === 0 && (rawTransaction.unavailableAccountIds?.length ?? 0) > 0;
+    // Not retried only when gone accounts are the whole story: an account the account phase failed
+    // to store (a new one) never reaches the transaction phase, and still needs the retry.
+    const everyAccountGone = (rawAccount.failedAccountIds?.length ?? 0) === 0 && (rawTransaction.failedAccountIds?.length ?? 0) === 0 && (rawTransaction.unavailableAccountIds?.length ?? 0) > 0;
     return { account, ...signalsOf(transaction), failedAt: 'transaction', ...(everyAccountGone ? { failureRetryable: false as const } : {}), status: 'failed', transaction };
   }
   if (transaction.rateLimited) {

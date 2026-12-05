@@ -250,6 +250,17 @@ describe('runBankSyncPhases', () => {
       expect(result.reportedErrorCode).toBeUndefined();
     });
 
+    it('still retries an all-gone run when the account phase failed to store a new account', async () => {
+      const h = harness();
+      h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ failedAccountIds: ['acc-new'], status: 'partial' });
+      h.transactionService.syncTransactionsForRequisition.mockResolvedValueOnce({ accountsProcessed: 0, everyAccountRejected: true, failedAccountIds: [], status: 'failed', unavailableAccountIds: ['acc-gone'] });
+
+      const result = await run(h);
+
+      expect(result).toMatchObject({ failedAt: 'transaction', status: 'failed' });
+      expect(result.failureRetryable).toBeUndefined();
+    });
+
     it('still retries a failed run when another account failed for another reason', async () => {
       const h = harness();
       h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ failedAccountIds: [], status: 'completed' });
