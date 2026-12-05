@@ -165,6 +165,25 @@ describe('runBankSyncPhases', () => {
     expect(result.status).toBe('partial');
   });
 
+  describe('accounts that stay with a household their owner left', () => {
+    const run = (h: ReturnType<typeof harness>) => runBankSyncPhases({ accountService: h.accountService, connection, correlationId, fetchWindowDays: 5, provider, queueJobId, transactionService: h.transactionService });
+
+    it('finishes, without a retry, a run whose every account stays there', async () => {
+      const h = harness();
+      h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ failedAccountIds: [], reportedErrorCode: 'account_in_other_household', status: 'failed' });
+
+      expect(await run(h)).toMatchObject({ failedAt: 'account', failureRetryable: false, reportedErrorCode: 'account_in_other_household', status: 'failed' });
+      expect(h.transactionService.syncTransactionsForRequisition).not.toHaveBeenCalled();
+    });
+
+    it('still retries an account phase that failed for another reason', async () => {
+      const h = harness();
+      h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ failedAccountIds: ['acc-1'], status: 'failed' });
+
+      expect((await run(h)).failureRetryable).toBeUndefined();
+    });
+  });
+
   describe('a partial run with balances the bank did not give', () => {
     const run = (h: ReturnType<typeof harness>) => runBankSyncPhases({ accountService: h.accountService, connection, correlationId, fetchWindowDays: 5, provider, queueJobId, transactionService: h.transactionService });
 

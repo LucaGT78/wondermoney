@@ -72,6 +72,13 @@ describe('scheduled bank sync producer contract worker', () => {
     expect(h.bankSyncIncidentService.finalizeAttempt).toHaveBeenCalledWith(expect.objectContaining({ errorCode: 'balance_unavailable', final: true, result: 'partial' }));
   });
 
+  it('finishes, without a retry, a refresh whose every account stays with a household its owner left', async () => {
+    const h = harness();
+    h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ failedAccountIds: [], reportedErrorCode: 'account_in_other_household', status: 'failed' } as { status: string });
+    await expect(handleAccountAutoSyncRequisitionJob(pgBossJob(payload, { id: 'job-2', retryCount: 0, retryLimit: 3 }) as Parameters<typeof handleAccountAutoSyncRequisitionJob>[0], h as unknown as Parameters<typeof handleAccountAutoSyncRequisitionJob>[1])).resolves.toBe(false);
+    expect(h.bankSyncIncidentService.finalizeAttempt).toHaveBeenCalledWith(expect.objectContaining({ errorCode: 'account_in_other_household', final: true, result: 'failed' }));
+  });
+
   it('still retries a refresh whose balance timed out', async () => {
     const h = harness();
     h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ balanceUnavailableAccountIds: ['acc-1'], balanceUnavailableCode: 'provider_unavailable', balanceUnavailableRetryable: true, failedAccountIds: [], status: 'partial' } as { status: string });

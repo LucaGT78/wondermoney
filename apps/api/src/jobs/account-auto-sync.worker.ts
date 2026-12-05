@@ -186,7 +186,8 @@ export const handleAccountAutoSyncRequisitionJob = async (job: JobWithMetadata<A
     }
     if (phases.status === 'failed') {
       const errorCode = phases.reportedErrorCode ?? (phases.failedAt === 'account' ? 'account_phase_failed' : 'transaction_phase_failed');
-      if (await finalize('failed', errorCode, false, phases.account)) return false;
+      // A run every account of which stays with another household is finished, not retried.
+      if (await finalize('failed', errorCode, phases.failureRetryable === false, phases.account)) return false;
       throw new AccountAutoSyncOutcomeError('account.auto-sync.requisition:failed');
     }
     if (phases.status === 'partial') {

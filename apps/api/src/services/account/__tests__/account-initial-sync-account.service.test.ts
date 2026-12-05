@@ -83,7 +83,10 @@ const client = (opts: { accounts?: string[]; balance?: string; cashAccountType?:
 const axiosLikeError = (status: number, data: unknown) =>
   Object.assign(new Error(`Request failed with status code ${status}`), { isAxiosError: true, name: 'AxiosError', response: { data, status } });
 
-const createEm = (overrides: Partial<{ accountType: unknown; currency: Currency | null; deletedAccount: unknown; exchangeRate: unknown; existingAccount: unknown; institution: unknown; tenant: null | Tenant }> = {}) => ({
+/** The lookup for the same provider account in another household of its owner. */
+const isOtherHouseholdLookup = (where: Record<string, unknown>) => (where['tenantKey'] as undefined | { $ne?: unknown })?.$ne !== undefined;
+
+const createEm = (overrides: Partial<{ accountType: unknown; currency: Currency | null; deletedAccount: unknown; exchangeRate: unknown; existingAccount: unknown; heldElsewhere: unknown; institution: unknown; tenant: null | Tenant }> = {}) => ({
   create: vi.fn((_entity: unknown, data: unknown) => data),
   findOne: vi.fn((entity: unknown, where: Record<string, unknown>) => {
     const name = (entity as { name?: string }).name;
@@ -92,6 +95,7 @@ const createEm = (overrides: Partial<{ accountType: unknown; currency: Currency 
     if (name === 'ExchangeRate') return Object.hasOwn(overrides, 'exchangeRate') ? overrides.exchangeRate : null;
     if (name === 'AccountFinancialInstitution') return Object.hasOwn(overrides, 'institution') ? overrides.institution : null;
     if (name === 'AccountType') return Object.hasOwn(overrides, 'accountType') ? overrides.accountType : null;
+    if (name === 'Account' && isOtherHouseholdLookup(where)) return overrides.heldElsewhere ?? null;
     if (name === 'Account') return Object.hasOwn(where, 'deletedAt') ? (Object.hasOwn(overrides, 'deletedAccount') ? overrides.deletedAccount : null) : (Object.hasOwn(overrides, 'existingAccount') ? overrides.existingAccount : null);
     return null;
   }),
@@ -126,16 +130,27 @@ describe('account initial sync account service', () => {
     await expect(service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em) })).rejects.toThrow('Bank sync provider is not configured');
   });
 
-  it('fails when tenant is missing', async () => {
+  it('fails when the owner is not an active member of the connection\'s household', async () => {
     const em = createEm({ tenant: null });
-    await expect(service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: providerFromClient(client()) })).rejects.toThrow('Active tenant not found for requisition');
+    await expect(service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: providerFromClient(client()) })).rejects.toThrow('Bank connection owner is not an active member of its household');
+  });
+
+  it('skips an account its owner holds in another household, without asking the provider for it', async () => {
+    const em = createEm({ heldElsewhere: { accountKey: 7, tenantKey: { tenantKey: 4 } }, institution: { accountFinancialInstitutionKey: 1 } });
+    const getBalances = vi.fn();
+    const provider = providerFromClient({ ...client(), account: (accountId) => ({ ...client().account(accountId), getBalances }) });
+
+    const result = await service.syncAccountsForRequisition({ connection: conn(1) }, { em: asEm(em), provider });
+
+    expect(result).toMatchObject({ accountsCreated: 0, accountsUpdated: 0, failedAccountIds: [], heldByAnotherHouseholdAccountIds: ['acc-1'], reportedErrorCode: 'account_in_other_household', status: 'failed' });
+    expect(getBalances).not.toHaveBeenCalled();
+    expect(em.persist).not.toHaveBeenCalled();
   });
 
   it('creates institution and account on happy path', async () => {
     const em = createEm();
     const result = await service.syncAccountsForRequisition({ connection: conn(1), correlationId: 'c1', queueJobId: 'j1' }, { em: asEm(em), provider: providerFromClient(client()) });
     expect(result).toMatchObject({ accountsCreated: 1, accountsFailed: 0, accountsFetched: 1, status: 'completed' });
-    expect(em.findOne).toHaveBeenCalledWith(expect.any(Function), { appuserKey: 9, deletedAt: undefined, recordActive: true }, { populate: ['appuserKey.currencyKey'] });
   });
 
   it('sets appuserCurrencyBalance to balance for same currency', async () => {
@@ -365,11 +380,12 @@ describe('account initial sync account service', () => {
     const reloaded = { accountKey: 9, appuserCurrencyBalance: undefined };
     const em = createEm({ currency: { code: 'EUR' }, institution: { accountFinancialInstitutionKey: 1 }, tenant: { appuserKey: { appuserKey: 9, currencyKey: { code: 'EUR' } }, tenantKey: { tenantKey: 3 } } });
     let reloadCount = 0;
-    em.findOne.mockImplementation((entity: unknown) => {
+    em.findOne.mockImplementation((entity: unknown, where: Record<string, unknown>) => {
       const name = (entity as { name?: string }).name;
       if (name === 'AppuserTenant') return { appuserKey: { appuserKey: 9, currencyKey: { code: 'EUR' } }, tenantKey: { tenantKey: 3 } };
       if (name === 'Currency') return { code: 'EUR' };
       if (name === 'AccountFinancialInstitution') return { accountFinancialInstitutionKey: 1 };
+      if (name === 'Account' && isOtherHouseholdLookup(where)) return null;
       if (name === 'Account') return reloadCount++ < 2 ? null : reloaded;
       return null;
     });
@@ -386,11 +402,12 @@ describe('account initial sync account service', () => {
     const reloaded: Record<string, unknown> = { accountKey: 9, balanceDerivedAt };
     const em = createEm({ currency: { code: 'EUR' }, institution: { accountFinancialInstitutionKey: 1 }, tenant: { appuserKey: { appuserKey: 9, currencyKey: { code: 'EUR' } }, tenantKey: { tenantKey: 3 } } });
     let reloadCount = 0;
-    em.findOne.mockImplementation((entity: unknown) => {
+    em.findOne.mockImplementation((entity: unknown, where: Record<string, unknown>) => {
       const name = (entity as { name?: string }).name;
       if (name === 'AppuserTenant') return { appuserKey: { appuserKey: 9, currencyKey: { code: 'EUR' } }, tenantKey: { tenantKey: 3 } };
       if (name === 'Currency') return { code: 'EUR' };
       if (name === 'AccountFinancialInstitution') return { accountFinancialInstitutionKey: 1 };
+      if (name === 'Account' && isOtherHouseholdLookup(where)) return null;
       if (name === 'Account') return reloadCount++ < 2 ? null : reloaded;
       return null;
     });

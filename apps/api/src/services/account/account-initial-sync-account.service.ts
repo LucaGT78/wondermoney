@@ -5,19 +5,21 @@ import { DI } from '@app/database/di';
 import { Account } from '@entity/Account';
 import { AccountFinancialInstitution, AccountFinancialInstitutionProvider } from '@entity/AccountFinancialInstitution';
 import { AccountType } from '@entity/AccountType';
-import { AppuserTenant } from '@entity/AppuserTenant';
+import type { AppuserTenant } from '@entity/AppuserTenant';
 import { BankConnectionStatus } from '@entity/BankConnection';
 import { Currency } from '@entity/Currency';
 import { FxStatus } from '@entity/Transaction';
 import { recordAccountCreated } from '@service/analytics/service-events.service';
 import type { BankReportedErrorCode } from '@service/bank-providers/errors';
 import type { BankConnectionRef, BankProvider, BankProviderBalance } from '@service/bank-providers/types';
+import type { BankSyncRunErrorCode } from '@service/bank-sync-run/bank-sync-run';
 import { isProviderRejection, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf, skippableBalanceFailureCodeOf } from '@service/bank-sync-run/provider-failure';
+import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { convertWithStatus, type FxConversion, rateScope } from '@service/currency/exchange-rate';
 import backgroundOperationService from '@service/operations/background-operation.service';
 import { accountNameOrNull, bankAccountName } from '@utils/account-name';
 import { sanitizeProviderResponse } from '@utils/error-sanitizer';
-import { ConflictError, InternalServerError, NotFoundError } from '@utils/errors';
+import { ConflictError, InternalServerError } from '@utils/errors';
 import logger from '@utils/logger';
 
 /**
@@ -53,13 +55,22 @@ export interface AccountInitialSyncAccountsResult {
    */
   derivedBalanceReplacedAccountIds?: string[];
   failedAccountIds: string[];
+  /**
+   * Accounts the provider listed that this owner already has in another household (one they left):
+   * that household keeps them, so they are neither moved nor copied here. They are not failures: a
+   * run short only of them is complete, and one with nothing else is `account_in_other_household`.
+   */
+  heldByAnotherHouseholdAccountIds?: string[];
   institutionIds: string[];
   /** Every account failed, and each with a provider 400 or 401: a likely sign of ended consent. */
   everyAccountRejected?: boolean;
   /** The provider rate-limited a call; the phase stopped there. */
   rateLimited?: ProviderRateLimit;
-  /** What the aggregator reported about this run (its own error list); the run is then partial at best. */
-  reportedErrorCode?: BankReportedErrorCode;
+  /**
+   * What the aggregator reported about this run (its own error list); the run is then partial at
+   * best. `account_in_other_household` when every account stays with another household.
+   */
+  reportedErrorCode?: BankSyncRunErrorCode;
   requisitionId: string;
   requisitionKey: number;
   status: 'completed' | 'failed' | 'partial';
@@ -137,8 +148,10 @@ class AccountInitialSyncAccountService {
     const target = this.resolveSyncTarget(input, deps);
     const { appuserRef, client, connection, provider, requisitionId, requisitionKey } = target;
 
-    const tenant = await em.findOne(AppuserTenant, { appuserKey: appuserRef, deletedAt: undefined, recordActive: true }, { populate: ['appuserKey.currencyKey'] });
-    if (!tenant) throw new NotFoundError('Active tenant not found for requisition');
+    // The connection's own household, never the owner's current one (`connectionHousehold`). Every
+    // existing account below is looked up and written within it.
+    const tenant = await connectionHousehold(em, connection, log);
+    const household = { accountOwnerAppuserKey: tenant.appuserKey, tenantKey: tenant.tenantKey };
 
     const providerAccounts = await client.listAccounts(connection);
     const accountIds = providerAccounts.accounts.map((account) => account.externalId);
@@ -179,6 +192,7 @@ class AccountInitialSyncAccountService {
 
     const fulfilled: { accountId: string; created: boolean; institutionId: string }[] = [];
     const failedAccountIds: string[] = [];
+    const heldByAnotherHouseholdAccountIds: string[] = [];
     const balanceUnavailableAccountIds: string[] = [];
     const derivedBalanceReplacedAccountIds: string[] = [];
     let balanceUnavailableCode: BankReportedErrorCode | undefined;
@@ -191,6 +205,17 @@ class AccountInitialSyncAccountService {
       // The balance fields as they were before this account's update, put back if it fails (below).
       const balanceBefore: { account: Account; fields: Pick<Account, BalanceField> }[] = [];
       try {
+      const existingDeleted = await em.findOne(Account, { accountId, ...household, deletedAt: { $ne: null } });
+      let existingActive = existingDeleted ?? await em.findOne(Account, { accountId, ...household, deletedAt: undefined });
+      // The owner holds this provider account in another household, one they left: it stays there
+      // with its transactions. A provider account is one row per owner (`accountId` and owner are
+      // unique), so it is not copied here either. The account is skipped and reported, before any
+      // call to the provider is spent on it.
+      if (!existingActive && await em.findOne(Account, { accountId, accountOwnerAppuserKey: tenant.appuserKey, tenantKey: { $ne: tenant.tenantKey.tenantKey } }, { filters: false })) {
+        heldByAnotherHouseholdAccountIds.push(accountId);
+        log.warn({ accountId, bankConnectionKey: connection.bankConnectionKey, requisitionId }, 'Account initial sync skipped an account its owner holds in another household');
+        continue;
+      }
       const fetched = await this.fetchBalance(client, connection, accountId, requisitionId, log);
       const { balances } = fetched;
       if (fetched.skippedCode) {
@@ -221,27 +246,26 @@ class AccountInitialSyncAccountService {
       const balance = parsedBalance !== undefined && Number.isFinite(parsedBalance) ? parsedBalance : undefined;
       const balanceRefreshed = balance !== undefined;
       if (balances && !balanceRefreshed) log.warn({ accountId, requisitionId }, 'Account initial sync: provider sent no usable balance; keeping the last balance');
-      const existingDeleted = await em.findOne(Account, { accountId, accountOwnerAppuserKey: tenant.appuserKey, deletedAt: { $ne: null } });
-      let existingActive = existingDeleted ?? await em.findOne(Account, { accountId, accountOwnerAppuserKey: tenant.appuserKey, deletedAt: undefined });
       // A provider can issue a fresh external accountId per requisition/session, even for
       // what is really the same real-world bank account — so a second, independently-valid
       // requisition for the same institution (double-click on "Connect", a stale redirect
       // retried, a re-triggered consent flow) is invisible to the accountId-keyed lookup above
       // and would create a second Account row, which would then run a second full transaction
       // sync and duplicate every transaction too. When the provider supplies an IBAN, fall back
-      // to matching an existing *active* account by (IBAN, owner, institution) before creating a
+      // to matching an existing *active* account by (IBAN, owner, household, institution) before creating a
       // new one, so the later session's sync collapses onto the first account instead of
       // duplicating it. Deliberately scoped to non-deleted accounts only — an account the user
       // explicitly unlinked must not be silently revived by an IBAN match.
       if (!existingActive && providerAccount.iban) {
         existingActive = await em.findOne(Account, {
+          ...household,
           accountFinancialInstitutionKey: institution,
           accountNumber: providerAccount.iban,
-          accountOwnerAppuserKey: tenant.appuserKey,
           deletedAt: undefined,
         });
       }
-      const account = existingActive ?? em.create(Account, { accountId });
+      // A new account belongs to the connection's household; an existing one is already in it.
+      const account = existingActive ?? em.create(Account, { accountId, tenantKey: tenant.tenantKey });
       balanceBefore.push({ account, fields: pickBalanceFields(account) });
       const wasExisting = Boolean(existingActive);
       // The bank's own figure replaces one the last sync derived from the chain.
@@ -272,7 +296,6 @@ class AccountInitialSyncAccountService {
       account.currencyKey = currency;
       account.accountFinancialInstitutionKey = institution;
       account.bankConnectionKey = connection.bankConnectionKey as unknown as Account['bankConnectionKey'];
-      account.tenantKey = tenant.tenantKey;
       account.holderName ||= providerAccount.ownerName;
       // The provider's ISO 20022 cash account type is the one authority on whether this is a card.
       // A provider that says nothing leaves the type as it was, so a user's choice is not cleared.
@@ -288,7 +311,7 @@ class AccountInitialSyncAccountService {
       } catch (error) {
         if (!isUniqueConstraintError(error)) throw error;
         createdHere = false;
-        const reloaded = await em.findOne(Account, { accountId, accountOwnerAppuserKey: tenant.appuserKey, deletedAt: undefined });
+        const reloaded = await em.findOne(Account, { accountId, ...household, deletedAt: undefined });
         if (!reloaded) throw error;
         balanceBefore.push({ account: reloaded, fields: pickBalanceFields(reloaded) });
         // The row stored is the reloaded one, so whether a derived balance is replaced is its to say.
@@ -306,7 +329,6 @@ class AccountInitialSyncAccountService {
         reloaded.currencyKey = account.currencyKey;
         reloaded.accountFinancialInstitutionKey = account.accountFinancialInstitutionKey;
         reloaded.bankConnectionKey = account.bankConnectionKey;
-        reloaded.tenantKey = account.tenantKey;
         reloaded.holderName = account.holderName;
         await em.persist(reloaded).flush();
       }
@@ -346,6 +368,9 @@ class AccountInitialSyncAccountService {
       }
     }
     const accountsFetched = fulfilled.length;
+    // Accounts that stay with another household are no part of this connection's run.
+    const accountsToSync = accountIds.length - heldByAnotherHouseholdAccountIds.length;
+    const everyAccountHeldElsewhere = accountIds.length > 0 && accountsToSync === 0;
     const result: AccountInitialSyncAccountsResult = {
       accountsCreated: fulfilled.filter((r) => r.created).length,
       accountsFailed: failedAccountIds.length,
@@ -358,15 +383,16 @@ class AccountInitialSyncAccountService {
       ...(balanceUnavailableAccountIds.length > 0 ? { balanceUnavailableRetryable } : {}),
       ...(derivedBalanceReplacedAccountIds.length > 0 ? { derivedBalanceReplacedAccountIds } : {}),
       failedAccountIds,
+      ...(heldByAnotherHouseholdAccountIds.length > 0 ? { heldByAnotherHouseholdAccountIds } : {}),
       institutionIds: [...institutionIds],
       requisitionId,
       requisitionKey,
       // An aggregator's own error report, or a balance the bank did not give, keeps an otherwise
       // complete run partial, so it is recorded.
       status: accountIds.length === 0 || accountsFetched === 0 ? 'failed' : failedAccountIds.length === 0 && balanceUnavailableAccountIds.length === 0 && !reportedErrorCode ? 'completed' : 'partial',
-      ...(accountsFetched === 0 && rejectedCount === accountIds.length ? { everyAccountRejected: true } : {}),
+      ...(accountsFetched === 0 && accountsToSync > 0 && rejectedCount === accountsToSync ? { everyAccountRejected: true } : {}),
       ...(rateLimited ? { rateLimited } : {}),
-      ...(reportedErrorCode ? { reportedErrorCode } : {}),
+      ...(everyAccountHeldElsewhere ? { reportedErrorCode: 'account_in_other_household' as const } : reportedErrorCode ? { reportedErrorCode } : {}),
     };
 
     if (input.correlationId && input.queueJobId) {

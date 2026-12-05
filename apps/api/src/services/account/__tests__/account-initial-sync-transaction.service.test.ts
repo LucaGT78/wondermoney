@@ -80,7 +80,7 @@ describe('account initial sync transaction service', () => {
   it('fails when the connection is not linked / no provider / tenant missing / no accounts', async () => {
     await expect(service.syncTransactionsForRequisition({ connection: conn(1, { status: BankConnectionStatus.CREATED }) }, { em: asEm(createEm()), provider: bankSyncFactory() })).rejects.toThrow('Bank connection is not linked');
     await expect(service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm()) })).rejects.toThrow('Bank sync provider is not configured');
-    await expect(service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm({ tenant: null })), provider: bankSyncFactory() })).rejects.toThrow('Active tenant not found for requisition');
+    await expect(service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm({ tenant: null })), provider: bankSyncFactory() })).rejects.toThrow('Bank connection owner is not an active member of its household');
     await expect(service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(createEm({ accounts: [] })), provider: bankSyncFactory() })).resolves.toMatchObject({ accountsTotal: 0, status: 'failed' });
   });
 
@@ -117,6 +117,31 @@ describe('account initial sync transaction service', () => {
     await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: bankSyncFactory({ 'acc-1': { booked: [{ amount: '10', bookingDate: '2026-01-01', currency: 'EUR', transactionId: 'tx-1' }], pending: [{ amount: '10', bookingDate: '2026-01-01', currency: 'EUR', transactionId: 'tx-1' }] }, 'acc-2': { booked: [], pending: [] } }) });
     const updated = em.persist.mock.calls[0]?.[0] as Record<string, unknown>;
     expect(updated).toMatchObject({ enableBankingTransactionId: 'tx-1', externalTransactionId: 'tx-1', reviewed: true, transactionStatusKey: expect.objectContaining({ name: 'BOOKED' }) });
+  });
+
+  it('updates a stored transaction without changing its household', async () => {
+    const existing: Record<string, unknown> = { accountKey: { accountKey: 11 }, appuserKey: tenant.appuserKey, enableBankingTransactionId: 'tx-same', settlementAmount: -10, tenantKey: { tenantKey: 3 }, transactionKey: 96 };
+    const em = createEm({ existing });
+    await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: bankSyncFactory({ 'acc-1': { booked: [{ amount: '-12.75', bookingDate: '2026-01-03', currency: 'EUR', transactionId: 'tx-same' }], pending: [] }, 'acc-2': { booked: [], pending: [] } }) });
+    expect(em.persist).toHaveBeenCalledWith(existing);
+    expect(existing['settlementAmount']).toBe(-12.75);
+    expect(existing['tenantKey']).toEqual({ tenantKey: 3 });
+  });
+
+  it('gives a stored transaction with no household the household of its account', async () => {
+    const existing: Record<string, unknown> = { accountKey: { accountKey: 11 }, appuserKey: tenant.appuserKey, enableBankingTransactionId: 'tx-none', settlementAmount: -10, transactionKey: 94 };
+    const em = createEm({ existing });
+    await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: bankSyncFactory({ 'acc-1': { booked: [{ amount: '-12.75', bookingDate: '2026-01-03', currency: 'EUR', transactionId: 'tx-none' }], pending: [] }, 'acc-2': { booked: [], pending: [] } }) });
+    expect(existing['tenantKey']).toEqual(tenant.tenantKey);
+  });
+
+  it('leaves alone a stored transaction of another household and skips it', async () => {
+    const existing: Record<string, unknown> = { accountKey: { accountKey: 11 }, appuserKey: tenant.appuserKey, enableBankingTransactionId: 'tx-other', notes: 'kept', settlementAmount: -10, tenantKey: { tenantKey: 4 }, transactionKey: 95 };
+    const em = createEm({ existing });
+    const result = await service.syncTransactionsForRequisition({ connection: conn(1) }, { em: asEm(em), provider: bankSyncFactory({ 'acc-1': { booked: [{ amount: '-12.75', bookingDate: '2026-01-03', currency: 'EUR', transactionId: 'tx-other' }], pending: [] }, 'acc-2': { booked: [], pending: [] } }) });
+    expect(em.persist).not.toHaveBeenCalledWith(existing);
+    expect(existing).toMatchObject({ settlementAmount: -10, tenantKey: { tenantKey: 4 } });
+    expect(result).toMatchObject({ failedAccountIds: [], transactionsFailed: 0, transactionsSkipped: 1 });
   });
 
   it('keeps a user-edited amount when the bank re-sends the transaction', async () => {

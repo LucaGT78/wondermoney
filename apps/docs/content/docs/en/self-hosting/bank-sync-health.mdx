@@ -50,6 +50,7 @@ A connection is **failing** when its latest sync failed and the failures started
 | `rate_limited` | The bank limited how often it may be asked. Syncs resume once the limit has passed |
 | `provider_unavailable`, `institution_unavailable`, `timeout` | The aggregator or the bank was down or slow. Usually passes on its own |
 | `balance_unavailable` | The transactions synced, but the bank sent no balance for an account, so it was worked out from the transactions. Clears once the bank sends a balance again |
+| `account_in_other_household` | Every account the bank listed belongs to the person in a household they left, which keeps it, so none was added. Retrying does not change this |
 | `account_phase_failed`, `transaction_phase_failed`, `data_validation`, `internal`, `unknown` | Something failed on this server. The worker log (`docker compose logs worker`) has the detail |
 
 ## What it does not show

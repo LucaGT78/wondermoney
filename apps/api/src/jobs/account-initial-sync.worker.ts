@@ -166,7 +166,8 @@ export const handleAccountInitialSyncJob = async (job: JobWithMetadata<AccountIn
     });
     if (phases.status === 'failed') {
       const errorCode = phases.rateLimited ? 'rate_limited' : phases.reportedErrorCode ?? (phases.failedAt === 'account' ? 'account_phase_failed' : 'transaction_phase_failed');
-      const final = await finalize('failed', errorCode, false, phases.account);
+      // A run every account of which stays with another household is finished, not retried.
+      const final = await finalize('failed', errorCode, phases.failureRetryable === false, phases.account);
       if (final) return false;
       throw new BankSyncOutcomeError(`account.initial-sync:${phases.failedAt}-phase-failed`);
     }

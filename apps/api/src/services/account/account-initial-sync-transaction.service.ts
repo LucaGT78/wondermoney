@@ -8,7 +8,7 @@ import { DI } from '@app/database/di';
 import { HIDDEN_FILTER } from '@app/database/filters/tenant-filter';
 import { Account } from '@entity/Account';
 import { Appuser } from '@entity/Appuser';
-import { AppuserTenant } from '@entity/AppuserTenant';
+import type { AppuserTenant } from '@entity/AppuserTenant';
 import { BankConnectionStatus } from '@entity/BankConnection';
 import { Currency } from '@entity/Currency';
 import { FxStatus, Transaction } from '@entity/Transaction';
@@ -25,6 +25,7 @@ import type {
   BankTransactionIdentity,
 } from '@service/bank-providers/types';
 import { isProviderRejection, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf } from '@service/bank-sync-run/provider-failure';
+import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { isCardAccount, syncedTransactionDate, syncedTransactionDates } from '@service/bank-sync/synced-transaction-date';
 import { convertWithStatus, rateScope, resolveExchangeRate } from '@service/currency/exchange-rate';
 import { linkPostedInstallments } from '@service/installment/installment-plan.service';
@@ -45,7 +46,7 @@ import { enrichTransactionMetadata, isTransactionMetadataEnrichmentEnabled } fro
 import { reconcileSplitsWithAmount } from '@service/transaction/transaction-split.service';
 import { reconcileTransfers } from '@service/transaction/transfer-matching.service';
 import { sanitizeProviderResponse } from '@utils/error-sanitizer';
-import { InternalServerError, NotFoundError } from '@utils/errors';
+import { InternalServerError } from '@utils/errors';
 import logger from '@utils/logger';
 import { convertMoney, roundMoney, toNumber } from '@utils/money';
 
@@ -82,17 +83,19 @@ class AccountInitialSyncTransactionService {
     const { appuserRef, client, connection, requisitionId, requisitionKey, transactionIdentity } = target;
     const enableBanking = transactionIdentity.column === 'enableBankingTransactionId';
 
-    const tenant = await em.findOne(AppuserTenant, { appuserKey: appuserRef as unknown as AppuserTenant['appuserKey'], deletedAt: undefined, recordActive: true }, { populate: ['appuserKey.currencyKey'] });
-    if (!tenant) throw new NotFoundError('Active tenant not found for requisition');
+    // The connection's own household, as in the account phase (`connectionHousehold`).
+    const tenant = await connectionHousehold(em, connection, log);
 
     // `bankConnectionKey` is the provider-agnostic pointer; the legacy Enable Banking column is
     // the fallback for a row the start-up backfill has not reached yet (and for old fixtures).
+    // Only the household's own accounts: their transactions are the ones this sync may touch.
     const accounts = await em.find(Account, {
       $or: [
         { bankConnectionKey: connection.bankConnectionKey },
         { enableBankingConnectionKey: connection.bankConnectionKey },
       ],
       deletedAt: undefined,
+      tenantKey: tenant.tenantKey,
     } as FilterQuery<Account>, { populate: ['accountTypeKey'] });
     if (accounts.length === 0) return this.emptyResult(requisitionId, requisitionKey, appuserRef);
 
@@ -457,6 +460,19 @@ class AccountInitialSyncTransactionService {
     const metadata = this.buildTransactionMetadata(row, metadataEnrichmentEnabled);
     const common: EntityData<Transaction> = { accountKey: account, appuserCurrencyExchangeRate: sameCurrency ? undefined : resolvedRate?.rate, appuserCurrencyKey, appuserSettlementAmount, fxStatus, ...metadata, enableBankingTransactionId, externalTransactionId, internalTransactionId, nordigenInternalTransactionId, originalAmount: Number.isFinite(originalAmount) ? originalAmount : amount, originalCurrencyKey: originalCurrencyKey ?? currency, settlementAmount: amount, settlementCurrencyKey: currency, settlementExchangeRate, tenantKey: tenant.tenantKey, transactionDate: date, transactionMerchantKey, transactionStatusKey: status, transactionTypeKey: type };
     if (existing && existingMatch) {
+      // A stored row stays in its household: one of another household is never written, and an
+      // update never changes the household of the row it updates. Skipped, not failed: a failure
+      // would keep the account failed on every sync. A row with no household gets this one, its
+      // account's (the phase syncs only the household's own accounts).
+      //
+      // The other writes of this phase (`applyVoids`, `applyPromotions`, `applyExpirations`) reach
+      // only rows on the connection's accounts in this household, found by `accountKey`. Rows the
+      // earlier behaviour moved between households are not cleaned up here.
+      if (existing.tenantKey && primaryKeyOf(existing.tenantKey) !== tenant.tenantKey.tenantKey) {
+        logger.warn({ accountKey: account.accountKey, transactionKey: existing.transactionKey }, 'Account initial sync left alone a stored transaction of another household');
+        return { created: 0, failed: 0, skipped: 1 };
+      }
+      if (existing.tenantKey) delete common.tenantKey;
       // A pending row has no running balance. A legacy row stored as booked, and still pending at
       // the provider, would otherwise keep the stale balance it was given, and net-worth history
       // reads the latest non-null balance whatever the status.
@@ -883,8 +899,10 @@ export function historyWindowFor(account: Pick<Account, 'historyWindowDays'>, as
 function dateOffset(date: Date, days: number) { const copy = new Date(date); copy.setDate(copy.getDate() - days); return isoDate(copy); }
 
 function getAppuserKey(appuserKey?: unknown): number { if (typeof appuserKey === 'number') return appuserKey; if (appuserKey && typeof appuserKey === 'object' && typeof (appuserKey as { appuserKey?: unknown }).appuserKey === 'number') return (appuserKey as { appuserKey: number }).appuserKey; return 0; }
-
 function isDuplicate(error: unknown) { if (error instanceof UniqueConstraintViolationException) return true; if (error && typeof error === 'object' && typeof (error as { code?: unknown }).code === 'string' && DUPLICATE_ERROR_CODES.has((error as { code: string }).code)) return true; if (error instanceof Error && /unique|duplicate/i.test(error.message)) return true; return false; }
+
+/** A reference's primary key: a number as is, or a loaded or unloaded `Tenant`'s `tenantKey`. */
+function primaryKeyOf(value: unknown): number | undefined { if (typeof value === 'number') return value; const key = (value as null | { tenantKey?: unknown })?.tenantKey; return typeof key === 'number' ? key : undefined; }
 function windowDaysFrom(fetchedFrom: string): number | undefined {
   const days = Math.round((Date.parse(isoDate(new Date())) - Date.parse(fetchedFrom)) / 86_400_000);
   return Number.isInteger(days) && days > 0 ? days : undefined;

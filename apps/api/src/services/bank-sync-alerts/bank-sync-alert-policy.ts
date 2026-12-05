@@ -46,12 +46,15 @@ const CONSENT_EXPIRING_LAST_WARNING_MS = DAY_MS;
 const SYNC_FAILING_AFTER_MS = 48 * HOUR_MS;
 
 /**
- * Failure codes that clear up without the user, so they never alert by themselves. A code not
+ * Failure codes that clear up without the user, or that nothing the user does here can change
+ * (`account_in_other_household`: the accounts stay with a household they left), so they never
+ * alert by themselves. A code not
  * listed here (authentication, invalid_requisition, account_phase_failed, ...) is one reconnecting
  * or fixing the bank key can solve. `unknown` and a missing code are treated as transient: an alert
  * should not ask the user to act on a failure nobody has classified.
  */
 const TRANSIENT_ERROR_CODES: ReadonlySet<string> = new Set([
+  'account_in_other_household',
   'balance_unavailable',
   'cancelled',
   'institution_unavailable',

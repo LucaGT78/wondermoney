@@ -15,7 +15,7 @@ const connection = (overrides: { tenantKey?: unknown } = {}) => ({
   ...overrides,
 }) as unknown as EnableBankingConnection;
 
-function createEm(overrides: Partial<{ accountType: unknown; currency: unknown; existingAccount: unknown; existingDeleted: unknown; institution: unknown; persistRejects: unknown[] }> = {}) {
+function createEm(overrides: Partial<{ accountType: unknown; currency: unknown; existingAccount: unknown; existingDeleted: unknown; heldElsewhere: unknown; institution: unknown; membership: unknown; persistRejects: unknown[] }> = {}) {
   const flush = vi.fn();
   for (const rejection of overrides.persistRejects ?? []) flush.mockRejectedValueOnce(rejection);
   flush.mockResolvedValue(undefined);
@@ -26,6 +26,8 @@ function createEm(overrides: Partial<{ accountType: unknown; currency: unknown; 
     findOne: vi.fn((entity: unknown, where: Record<string, unknown>) => {
       const name = (entity as { name?: string }).name;
       if (name === 'AccountFinancialInstitution') return Object.hasOwn(overrides, 'institution') ? overrides.institution : null;
+      if (name === 'AppuserTenant') return Object.hasOwn(overrides, 'membership') ? overrides.membership : { appuserTenantKey: 1 };
+      if (name === 'Account' && (where['tenantKey'] as undefined | { $ne?: unknown })?.$ne !== undefined) return overrides.heldElsewhere ?? null;
       if (name === 'AccountType') return Object.hasOwn(overrides, 'accountType') ? overrides.accountType : null;
       if (name === 'Currency') return Object.hasOwn(overrides, 'currency') ? overrides.currency : { code: 'EUR' };
       if (name === 'Account') return Object.hasOwn(where, 'deletedAt') && (where['deletedAt'] as Record<string, unknown> | undefined)?.['$ne'] !== undefined
@@ -43,6 +45,23 @@ describe('createInitialEnableBankingAccounts', () => {
   it('throws when the connection has no tenant', async () => {
     const em = createEm();
     await expect(createInitialEnableBankingAccounts(em as unknown as EntityManager, connection({ tenantKey: undefined }), [{ currency: 'EUR', uid: 'acc-1' }])).rejects.toThrow('missing tenant ownership');
+  });
+
+  it('refuses when the connection\'s owner is no longer an active member of its household', async () => {
+    const em = createEm({ membership: null });
+    await expect(createInitialEnableBankingAccounts(em as unknown as EntityManager, connection(), [{ currency: 'EUR', uid: 'acc-1' }])).rejects.toThrow('not an active member of its household');
+    expect(em.persist).not.toHaveBeenCalledWith(expect.objectContaining({ accountId: 'acc-1' }));
+  });
+
+  it('skips a session account its owner holds in another household, and links the rest', async () => {
+    const em = createEm({ heldElsewhere: { accountKey: 7, tenantKey: { tenantKey: 4 } } });
+    const findOne = em.findOne.getMockImplementation()!;
+    em.findOne.mockImplementation((entity: unknown, where: Record<string, unknown>) => (where['accountId'] === 'acc-2' && (where['tenantKey'] as undefined | { $ne?: unknown })?.$ne !== undefined ? null : findOne(entity, where)));
+
+    const result = await createInitialEnableBankingAccounts(em as unknown as EntityManager, connection(), [{ currency: 'EUR', uid: 'acc-1' }, { currency: 'EUR', uid: 'acc-2' }]);
+
+    expect(result).toMatchObject({ accountsAdded: 1, accountsCreated: 1, accountsSkipped: 1, skippedReasons: ['account acc-1 belongs to another household'] });
+    expect(result.accounts.map((account) => account.accountId)).toEqual(['acc-2']);
   });
 
   it('creates an institution and an account for a valid session account', async () => {
@@ -110,6 +129,7 @@ describe('createInitialEnableBankingAccounts', () => {
     em.findOne.mockImplementation((entity: unknown, where: Record<string, unknown>) => {
       const name = (entity as { name?: string }).name;
       if (name === 'AccountFinancialInstitution') return { accountFinancialInstitutionKey: 1 };
+      if (name === 'AppuserTenant') return { appuserTenantKey: 1 };
       if (name === 'Currency') return { code: 'EUR' };
       if (name === 'Account') {
         if (Object.hasOwn(where, 'deletedAt') && (where['deletedAt'] as Record<string, unknown> | undefined)?.['$ne'] !== undefined) return null;
@@ -147,6 +167,7 @@ describe('createInitialEnableBankingAccounts', () => {
     em.findOne.mockImplementation((entity: unknown) => {
       const name = (entity as { name?: string }).name;
       if (name === 'AccountFinancialInstitution') return Promise.resolve({ accountFinancialInstitutionKey: 1 });
+      if (name === 'AppuserTenant') return Promise.resolve({ appuserTenantKey: 1 });
       if (name === 'Currency') return Promise.resolve({ code: 'EUR' });
       if (name === 'EnableBankingConnection') return Promise.resolve(previousEnableBankingConnection);
       return Promise.resolve(null);
