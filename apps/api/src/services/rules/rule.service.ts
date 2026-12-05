@@ -65,6 +65,8 @@ const toRuleDto = (rule: Rule): RuleDto => ({
   updatedAt: rule.updatedAt,
 });
 
+const toMatchMode = (match: RuleMatch): RuleMatchMode => (match === 'any' ? RuleMatchMode.ANY : RuleMatchMode.ALL);
+
 /** The household's live rules in run order. */
 export async function listRules(em: EntityManager, tenantKey: number): Promise<RuleDto[]> {
   return (await findLiveRules(em, tenantKey)).map(toRuleDto);
@@ -84,7 +86,7 @@ export async function createRule(em: EntityManager, actor: Actor, input: CreateR
     rule.actions = input.actions;
     rule.active = input.active;
     rule.conditions = input.conditions;
-    rule.match = input.match === 'any' ? RuleMatchMode.ANY : RuleMatchMode.ALL;
+    rule.match = toMatchMode(input.match);
     rule.name = input.name;
     rule.ownerAppuserKey = getRef(em, Appuser, actor.appuserKey);
     rule.position = Math.max(-1, ...existing.map((other) => other.position)) + 1;
@@ -103,12 +105,21 @@ export async function createRule(em: EntityManager, actor: Actor, input: CreateR
 }
 
 /**
- * Change a rule. Changing its conditions or actions makes the actor its owner, and the whole
- * resulting rule must then name only what the actor can see.
+ * Change a rule. A change that can widen what the rule reaches makes the actor its owner, and the
+ * whole resulting rule must then name only what the actor can see: new conditions or actions, a
+ * different match mode or stop setting, or switching the rule back on. Otherwise a member could
+ * point the other's rule at that member's private account while it still acts as them. Renaming
+ * the rule, switching it off, or sending the values it already has keeps its owner.
  */
 export async function updateRule(em: EntityManager, actor: Actor, ruleKey: number, input: UpdateRuleInput): Promise<RuleDto> {
   const rule = await findLiveRule(em, actor.tenantKey, ruleKey);
-  if (input.conditions !== undefined || input.actions !== undefined) {
+  const match = input.match === undefined ? undefined : toMatchMode(input.match);
+  const widens = input.conditions !== undefined
+    || input.actions !== undefined
+    || (match !== undefined && match !== rule.match)
+    || (input.active === true && !rule.active)
+    || (input.stopProcessing !== undefined && input.stopProcessing !== rule.stopProcessing);
+  if (widens) {
     const conditions = input.conditions ?? rule.conditions;
     const actions = input.actions ?? rule.actions;
     await assertReferencesVisible(em, actor, conditions, actions);
@@ -118,7 +129,7 @@ export async function updateRule(em: EntityManager, actor: Actor, ruleKey: numbe
     rule.version = RULE_DEFINITION_VERSION;
   }
   if (input.active !== undefined) rule.active = input.active;
-  if (input.match !== undefined) rule.match = input.match === 'any' ? RuleMatchMode.ANY : RuleMatchMode.ALL;
+  if (match !== undefined) rule.match = match;
   if (input.name !== undefined) rule.name = input.name;
   if (input.stopProcessing !== undefined) rule.stopProcessing = input.stopProcessing;
   await em.flush();
