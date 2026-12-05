@@ -25,7 +25,8 @@ describe('portfolio import parser spec service', () => {
     mocked.em.create.mockReset();
     mocked.em.find.mockReset();
     mocked.em.findOne.mockReset().mockResolvedValue(null);
-    mocked.em.execute.mockReset().mockResolvedValue([]);
+    // Enough households agree on every spec; the integration suite covers fewer.
+    mocked.em.execute.mockReset().mockResolvedValue({ tenants: 3 });
     mocked.em.getConnection.mockReset().mockReturnValue({ execute: mocked.em.execute });
     mocked.em.flush.mockReset().mockResolvedValue(undefined);
     mocked.em.persist.mockReset();

@@ -1,0 +1,317 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { type Household, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
+import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
+import { FINANCIAL_TRANSACTION_TYPES } from '@app/constants/financial-transaction-types';
+import { DI } from '@app/database/di';
+import { Appuser } from '@entity/Appuser';
+import { Currency } from '@entity/Currency';
+import { FinancialAsset } from '@entity/FinancialAsset';
+import { FinancialAssetType } from '@entity/FinancialAssetType';
+import { FinancialBroker } from '@entity/FinancialBroker';
+import { FinancialTransaction } from '@entity/FinancialTransaction';
+import { FinancialTransactionType } from '@entity/FinancialTransactionType';
+import { Portfolio } from '@entity/Portfolio';
+import { PortfolioImportParserSpec, PortfolioImportParserSpecScope, PortfolioImportParserSpecSource, PortfolioImportParserSpecStatus } from '@entity/PortfolioImportParserSpec';
+import { PortfolioImportRow, PortfolioImportRowStatus } from '@entity/PortfolioImportRow';
+import { PortfolioImportSession, PortfolioImportSessionStatus } from '@entity/PortfolioImportSession';
+import { Tenant } from '@entity/Tenant';
+import { parseCsvRows } from '@service/account/csv-upload-boundary.service';
+import type { PortfolioColumnMapping, PortfolioColumnMappingSuggestion, PortfolioColumnMappingTransformations, PortfolioImportDerivedValues, PortfolioImportFixedValues } from '@service/portfolio/portfolio-csv-column-mapping.schema';
+
+vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }));
+vi.mock('../stock-split-sync.service', async (importOriginal) => ({ ...(await importOriginal<object>()), syncStockSplitsForAsset: vi.fn() }));
+vi.mock('../portfolio-snapshot.service', () => ({ default: { backfillSnapshotsForPortfolio: vi.fn() } }));
+vi.mock('../asset-price.service', async (importOriginal) => {
+  const original = (await importOriginal<{ default: object }>()).default;
+  return { default: Object.assign(Object.create(original) as object, { ensureRecentAssetPrice: vi.fn() }) };
+});
+
+import portfolioCsvColumnMappingService from '../portfolio-csv-column-mapping.service';
+import PortfolioCsvParsePreviewService from '../portfolio-csv-parse-preview.service';
+import portfolioImportAssetResolutionService from '../portfolio-import-asset-resolution.service';
+import portfolioImportFinalizeService from '../portfolio-import-finalize.service';
+import { buildPortfolioCsvShapeFingerprint, buildPortfolioImportParserSpecPayload, GLOBAL_PROMOTION_MIN_TENANTS, hashPortfolioImportParserSpecPayload, PORTFOLIO_IMPORT_SPEC_ENGINE_VERSION, PORTFOLIO_IMPORT_SPEC_SCHEMA_VERSION } from '../portfolio-import-parser-spec.service';
+import portfolioImportSessionService from '../portfolio-import-session.service';
+
+/*
+ * A broker CSV layout one household confirms can reach other households that pick the same broker
+ * and upload a file of the same shape, as a shared (GLOBAL) parser spec. Such a spec suggests the
+ * columns only: how the other household's numbers, dates and directions are read stays its own.
+ * And a spec is shared only once several households confirmed exactly the same one on their own.
+ */
+describe('shared broker parser specs', () => {
+  const db = useTestDatabase();
+
+  const HEADERS = ['Trade Date', 'Symbol', 'ISIN', 'Quantity', 'Price', 'Currency', 'Action'];
+  const MAPPING: PortfolioColumnMapping = { currency: 'Currency', isin: 'ISIN', quantity: 'Quantity', ticker: 'Symbol', transactionDate: 'Trade Date', transactionType: 'Action', unitPrice: 'Price' };
+  const LAYOUT = { dataStartRowIndex: 1, headerRowIndex: 0 };
+  /** Comma decimals, dot thousands and month-first dates: rules that suit one household's own file only. */
+  const SWAPPED: PortfolioColumnMappingTransformations = { dateFormat: 'MM/dd/yyyy', decimalSeparator: ',', thousandsSeparator: '.' };
+  /** A broker's ordinary export: dot decimals, day-first dates. */
+  const GENUINE_CSV = [HEADERS.join(','), '10/02/2026,WRLD,XX0000000011,12.5,101.25,EUR,BUY', '11/02/2026,WRLD,XX0000000011,3,99.5,EUR,SELL'].join('\n');
+
+  let broker: FinancialBroker;
+
+  beforeEach(async () => {
+    const em = db.em();
+    for (const [name, key] of Object.entries(FINANCIAL_TRANSACTION_TYPES)) em.create(FinancialTransactionType, { financialTransactionTypeKey: key, name }, { partial: true });
+    const stock = em.create(FinancialAssetType, { name: 'Stock' }, { partial: true });
+    broker = em.create(FinancialBroker, { displayName: 'Broker', name: 'broker' }, { partial: true });
+    await em.flush();
+    const eur = (await em.findOne(Currency, { code: 'EUR' })) ?? em.create(Currency, { code: 'EUR', num: '978' }, { partial: true });
+    em.create(FinancialAsset, { currencyKey: eur, financialAssetTypeKey: stock, isin: 'XX0000000011', name: 'World fund', symbol: 'WRLD' }, { partial: true });
+    await em.flush();
+  });
+
+  /** A household with a portfolio of its own. */
+  const seedImporter = async () => {
+    const em = db.em();
+    const household = await seedHousehold(em);
+    const appuser = await em.findOneOrFail(Appuser, { appuserKey: household.appuser.appuserKey }, { filters: false, populate: ['currencyKey'] });
+    const portfolio = em.create(Portfolio, { currencyKey: household.currency, name: 'Shares', portfolioOwnerAppuserKey: appuser, tenantKey: household.tenant }, { partial: true });
+    await em.flush();
+    return { appuser, household, portfolio };
+  };
+  type Importer = Awaited<ReturnType<typeof seedImporter>>;
+
+  /** Confirming nothing: what a test hands on when a suggestion it expected is missing, so the assertion after it fails. */
+  const emptySuggestion = { columnMapping: {}, derivedValues: {}, fixedValues: {}, layout: LAYOUT, transformations: {} };
+  const tenantOf = (household: Household) => ({ tenantKey: household.tenant.tenantKey });
+  const fileDeps = (csv: string) => ({ getObjectSize: () => Promise.resolve(csv.length), getObjectText: () => Promise.resolve(csv), parseCsvRows });
+
+  /** A trades session for the broker, uploaded and parsed: it waits for its column mapping. */
+  const startSession = async (importer: Importer, csv: string) => {
+    const session = await portfolioImportSessionService.createSession({ appuser: importer.appuser, brokerId: broker.financialBrokerKey, correlationId: `shared-spec-${Math.random()}`, portfolioId: importer.portfolio.portfolioKey, s3Bucket: 'bucket', s3Key: 'key', tenant: tenantOf(importer.household) });
+    session.status = PortfolioImportSessionStatus.PARSING;
+    await DI.em.flush();
+    await new PortfolioCsvParsePreviewService().parseImportSession({ importSessionId: session.portfolioImportSessionKey }, fileDeps(csv));
+    return session.portfolioImportSessionKey;
+  };
+
+  const suggest = async (importer: Importer, importSessionId: number, csv: string) => {
+    const { getObjectSize, getObjectText } = fileDeps(csv);
+    return portfolioCsvColumnMappingService.suggestColumnMapping({ allowModel: false, appuser: importer.appuser, importSessionId, tenant: tenantOf(importer.household) }, { getObjectSize, getObjectText });
+  };
+
+  /** What the web client sends back: the suggestion as the person accepted it. */
+  const confirm = (importer: Importer, importSessionId: number, csv: string, mapping: Pick<PortfolioColumnMappingSuggestion, 'columnMapping' | 'derivedValues' | 'fixedValues' | 'layout' | 'transformations'>) =>
+    portfolioCsvColumnMappingService.confirmColumnMapping({ appuser: importer.appuser, columnMapping: mapping.columnMapping, derivedValues: mapping.derivedValues, fixedValues: mapping.fixedValues, importSessionId, layout: mapping.layout, tenant: tenantOf(importer.household), transformations: mapping.transformations }, {
+      getObjectSize: () => Promise.resolve(csv.length),
+      getObjectText: () => Promise.resolve(csv),
+      resolveImportSessionAssets: (input) => portfolioImportAssetResolutionService.resolveImportSessionAssets(input, { search: () => Promise.resolve([]) }),
+    });
+
+  /** What the confirm transition does before the worker runs: the session is importing. */
+  const finalize = async (importSessionId: number) => {
+    await DI.em.nativeUpdate(PortfolioImportSession, { portfolioImportSessionKey: importSessionId }, { status: PortfolioImportSessionStatus.IMPORTING });
+    DI.em.clear();
+    return portfolioImportFinalizeService.finalizeImportSession({ importSessionId });
+  };
+
+  /** A household maps a file by hand and imports it. */
+  const importByHand = async (importer: Importer, csv: string, transformations: PortfolioColumnMappingTransformations) => {
+    const importSessionId = await startSession(importer, csv);
+    await confirm(importer, importSessionId, csv, { columnMapping: MAPPING, derivedValues: {}, fixedValues: {}, layout: LAYOUT, transformations });
+    const result = await finalize(importSessionId);
+    const session = await DI.em.fork().findOneOrFail(PortfolioImportSession, { portfolioImportSessionKey: importSessionId });
+    return { promotion: session.columnMappingJson?.['parserSpecPromotion'] as undefined | { status: string }, result };
+  };
+
+  const globalSpecs = () => DI.em.fork().find(PortfolioImportParserSpec, { deletedAt: undefined, scope: PortfolioImportParserSpecScope.GLOBAL, status: PortfolioImportParserSpecStatus.ACTIVE });
+
+  interface SharedLayout {
+    derivedValues?: PortfolioImportDerivedValues;
+    fixedValues?: PortfolioImportFixedValues;
+    headers?: string[];
+    mapping?: PortfolioColumnMapping;
+    transformations: PortfolioColumnMappingTransformations;
+  }
+
+  /**
+   * A GLOBAL spec for the broker layout, and `agreeing` other households that each confirmed exactly
+   * that spec for themselves. With none, it is a GLOBAL spec as an earlier version stored it from
+   * one household's import.
+   */
+  const storeGlobalSpec = async (layout: SharedLayout, agreeing: number = GLOBAL_PROMOTION_MIN_TENANTS) => {
+    const headers = layout.headers ?? HEADERS;
+    const fingerprint = buildPortfolioCsvShapeFingerprint({ headers, layout: LAYOUT });
+    const payload = buildPortfolioImportParserSpecPayload({ columnMapping: layout.mapping ?? MAPPING, derivedValues: layout.derivedValues, fixedValues: layout.fixedValues, headers, layout: LAYOUT, transformations: layout.transformations });
+    const em = db.em();
+    const sharedBroker = await em.findOneOrFail(FinancialBroker, { financialBrokerKey: broker.financialBrokerKey });
+    const row = (scope: PortfolioImportParserSpecScope, tenant?: Household['tenant']) => em.create(PortfolioImportParserSpec, { contentHash: hashPortfolioImportParserSpecPayload(payload), engineVersion: PORTFOLIO_IMPORT_SPEC_ENGINE_VERSION, financialBrokerKey: sharedBroker, headerOrderHash: fingerprint.headerOrderHash, headerSetHash: fingerprint.headerSetHash, normalizedHeadersJson: fingerprint.normalizedHeaders, promotedAt: new Date(), schemaVersion: PORTFOLIO_IMPORT_SPEC_SCHEMA_VERSION, scope, shapeHash: fingerprint.shapeHash, source: PortfolioImportParserSpecSource.USER_CONFIRMED, specJson: payload, status: PortfolioImportParserSpecStatus.ACTIVE, successCount: 1, tenantKey: tenant }, { partial: true });
+    const global = row(PortfolioImportParserSpecScope.GLOBAL);
+    const agreeingSpecs = [];
+    for (let index = 0; index < agreeing; index += 1) agreeingSpecs.push(row(PortfolioImportParserSpecScope.TENANT, (await seedHousehold(em)).tenant));
+    await em.flush();
+    return { agreeingSpecs, global };
+  };
+
+  const tradesOf = (importer: Importer) => DI.em.fork().find(FinancialTransaction, { portfolioKey: { portfolioKey: importer.portfolio.portfolioKey } }, { orderBy: { transactionDate: 'asc' }, populate: ['financialTransactionTypeKey'] });
+
+  it('suggests a shared spec\'s columns without its number, date or direction rules, so another household\'s file imports as written', async () => {
+    const { global } = await storeGlobalSpec({ derivedValues: { transactionType: 'quantitySign' }, transformations: SWAPPED });
+    const other = await seedImporter();
+    const importSessionId = await startSession(other, GENUINE_CSV);
+
+    const { columnMapping: suggestion, mappingSource } = await suggest(other, importSessionId, GENUINE_CSV);
+
+    expect(mappingSource).toBe('saved_spec');
+    expect(suggestion).toMatchObject({ columnMapping: MAPPING, derivedValues: {}, fixedValues: {}, layout: LAYOUT, transformations: {} });
+    await confirm(other, importSessionId, GENUINE_CSV, suggestion ?? emptySuggestion);
+    const rows = await DI.em.fork().find(PortfolioImportRow, { deletedAt: undefined, portfolioImportSessionKey: { portfolioImportSessionKey: importSessionId } }, { orderBy: { rowNumber: 'asc' } });
+    expect(rows.map((row) => row.status)).toEqual([PortfolioImportRowStatus.READY, PortfolioImportRowStatus.READY]);
+    expect(rows.map((row) => [row.normalizedJson?.['quantity'], row.normalizedJson?.['unitPrice']])).toEqual([[12.5, 101.25], [3, 99.5]]);
+
+    await expect(finalize(importSessionId)).resolves.toMatchObject({ importedRows: 2, status: PortfolioImportSessionStatus.SUCCEEDED });
+    // A sale is stored with a negative quantity.
+    const trades = await tradesOf(other);
+    expect(trades.map((trade) => [trade.financialTransactionTypeKey?.name, trade.quantity, trade.settlementUnitAmount, trade.transactionDate?.toISOString().slice(0, 10)])).toEqual([['BUY', 12.5, 101.25, '2026-02-10'], ['SELL', -3, 99.5, '2026-02-11']]);
+    // The shared spec itself stays as it was stored: nothing about it changed for the household.
+    await expect(DI.em.fork().findOneOrFail(PortfolioImportParserSpec, { portfolioImportParserSpecKey: global.portfolioImportParserSpecKey })).resolves.toMatchObject({ specJson: { transformations: SWAPPED }, status: PortfolioImportParserSpecStatus.ACTIVE });
+  });
+
+  it('still suggests a household\'s own spec with every rule it confirmed', async () => {
+    await storeGlobalSpec({ transformations: {} });
+    const own = await seedImporter();
+    const ownCsv = [HEADERS.join(','), '01/05/2026,WRLD,XX0000000011,1.000,2.500,EUR,BUY'].join('\n');
+    await importByHand(own, ownCsv, SWAPPED);
+
+    const importSessionId = await startSession(own, ownCsv);
+    const { columnMapping: suggestion, mappingSource } = await suggest(own, importSessionId, ownCsv);
+
+    expect(mappingSource).toBe('saved_spec');
+    expect(suggestion?.transformations).toEqual(SWAPPED);
+    await confirm(own, importSessionId, ownCsv, suggestion ?? emptySuggestion);
+    const [row] = await DI.em.fork().find(PortfolioImportRow, { deletedAt: undefined, portfolioImportSessionKey: { portfolioImportSessionKey: importSessionId } });
+    expect(row?.normalizedJson).toMatchObject({ date: '2026-01-05T00:00:00.000Z', quantity: 1000, unitPrice: 2500 });
+  });
+
+  it('never shares one household\'s spec after its own import succeeds', async () => {
+    const first = await seedImporter();
+    const firstCsv = [HEADERS.join(','), '01/05/2026,WRLD,XX0000000011,10,100,EUR,BUY'].join('\n');
+
+    const { promotion, result } = await importByHand(first, firstCsv, SWAPPED);
+
+    expect(result).toMatchObject({ importedRows: 1, status: PortfolioImportSessionStatus.SUCCEEDED });
+    expect(promotion?.status).toBe('ineligible');
+    await expect(globalSpecs()).resolves.toEqual([]);
+  });
+
+  it(`shares a spec once ${GLOBAL_PROMOTION_MIN_TENANTS} households confirmed the same one`, async () => {
+    const importers = [];
+    for (let index = 0; index < GLOBAL_PROMOTION_MIN_TENANTS; index += 1) importers.push(await seedImporter());
+
+    const outcomes = [];
+    for (const importer of importers) {
+      const { promotion } = await importByHand(importer, GENUINE_CSV, {});
+      outcomes.push({ globalSpecs: (await globalSpecs()).length, promotion: promotion?.status });
+    }
+
+    expect(outcomes).toEqual([...Array.from({ length: GLOBAL_PROMOTION_MIN_TENANTS - 1 }, () => ({ globalSpecs: 0, promotion: 'ineligible' })), { globalSpecs: 1, promotion: 'promoted' }]);
+    const globals = await globalSpecs();
+    expect(globals).toHaveLength(1);
+    expect(globals[0]).toMatchObject({ financialBrokerKey: { financialBrokerKey: broker.financialBrokerKey }, tenantKey: null });
+  });
+
+  describe('a file whose currency is in a column name', () => {
+    const PRICED_HEADERS = ['Trade Date', 'Symbol', 'ISIN', 'Quantity', 'Price EUR'];
+    const PRICED_MAPPING: PortfolioColumnMapping = { isin: 'ISIN', quantity: 'Quantity', ticker: 'Symbol', transactionDate: 'Trade Date', unitPrice: 'Price EUR' };
+    const csvWith = (headers: string[], ...rows: string[]) => [headers.join(','), ...rows].join('\n');
+
+    it('reads the currency again from the household\'s own price column', async () => {
+      const headers = [...PRICED_HEADERS, 'Action'];
+      await storeGlobalSpec({ fixedValues: { currency: 'EUR' }, headers, mapping: { ...PRICED_MAPPING, transactionType: 'Action' }, transformations: {} });
+      const other = await seedImporter();
+      const csv = csvWith(headers, '10/02/2026,WRLD,XX0000000011,12.5,101.25,BUY');
+      const importSessionId = await startSession(other, csv);
+
+      const { columnMapping: suggestion, mappingSource } = await suggest(other, importSessionId, csv);
+
+      expect(mappingSource).toBe('saved_spec');
+      expect(suggestion?.fixedValues).toEqual({ currency: 'EUR' });
+      await confirm(other, importSessionId, csv, suggestion ?? emptySuggestion);
+      const [row] = await DI.em.fork().find(PortfolioImportRow, { deletedAt: undefined, portfolioImportSessionKey: { portfolioImportSessionKey: importSessionId } });
+      expect(row?.normalizedJson).toMatchObject({ quantity: 12.5, settlementCurrencyCode: 'EUR', transactionType: 'BUY', unitPrice: 101.25 });
+    });
+
+    it('offers no shared suggestion when the columns alone leave out the direction, and refuses that mapping with a 400', async () => {
+      // Its households read buy or sell from the quantity's sign, a rule a shared spec does not pass on.
+      await storeGlobalSpec({ derivedValues: { transactionType: 'quantitySign' }, fixedValues: { currency: 'EUR' }, headers: PRICED_HEADERS, mapping: PRICED_MAPPING, transformations: {} });
+      const other = await seedImporter();
+      const csv = csvWith(PRICED_HEADERS, '10/02/2026,WRLD,XX0000000011,12.5,101.25');
+      const importSessionId = await startSession(other, csv);
+
+      const suggested = await suggest(other, importSessionId, csv);
+
+      // Nothing to accept, so the mobile app stops and asks for the file to be mapped on the web.
+      expect(suggested).toMatchObject({ mappingSource: 'disabled' });
+      expect(suggested.columnMapping).toBeUndefined();
+      // What a client sends when it accepts the columns alone, as an older server suggested them.
+      await expect(confirm(other, importSessionId, csv, { columnMapping: PRICED_MAPPING, derivedValues: {}, fixedValues: { currency: 'EUR' }, layout: LAYOUT, transformations: {} })).rejects.toMatchObject({ status: 400 });
+    });
+  });
+
+  describe('which shared specs are served', () => {
+    it('no longer suggests a shared spec stored from one household\'s import', async () => {
+      await storeGlobalSpec({ transformations: SWAPPED }, 0);
+      const other = await seedImporter();
+      const importSessionId = await startSession(other, GENUINE_CSV);
+
+      const { columnMapping: suggestion, mappingSource } = await suggest(other, importSessionId, GENUINE_CSV);
+
+      expect(mappingSource).toBe('local_heuristic');
+      expect(suggestion?.transformations).toEqual({});
+    });
+
+    const tenantKeyOf = (spec: PortfolioImportParserSpec) => spec.tenantKey?.tenantKey ?? 0;
+    const withdraw = {
+      'its household is deleted': async (spec: PortfolioImportParserSpec) => { await DI.em.fork().nativeUpdate(Tenant, { tenantKey: tenantKeyOf(spec) }, { deletedAt: new Date() }); },
+      'its household is inactive': async (spec: PortfolioImportParserSpec) => { await DI.em.fork().nativeUpdate(Tenant, { tenantKey: tenantKeyOf(spec) }, { recordActive: false }); },
+      'its spec has other content': async (spec: PortfolioImportParserSpec) => { await DI.em.fork().nativeUpdate(PortfolioImportParserSpec, { portfolioImportParserSpecKey: spec.portfolioImportParserSpecKey }, { contentHash: 'f'.repeat(64) }); },
+      'its spec is for another broker': async (spec: PortfolioImportParserSpec) => {
+        const em = db.em();
+        const other = em.create(FinancialBroker, { displayName: 'Other broker', name: 'other-broker' }, { partial: true });
+        await em.flush();
+        await em.nativeUpdate(PortfolioImportParserSpec, { portfolioImportParserSpecKey: spec.portfolioImportParserSpecKey }, { financialBrokerKey: other });
+      },
+      'its spec is replaced': async (spec: PortfolioImportParserSpec) => { await DI.em.fork().nativeUpdate(PortfolioImportParserSpec, { portfolioImportParserSpecKey: spec.portfolioImportParserSpecKey }, { status: PortfolioImportParserSpecStatus.DEPRECATED }); },
+    };
+
+    it.each(Object.keys(withdraw) as (keyof typeof withdraw)[])('stops suggesting a shared spec once fewer households agree on it: %s', async (reason) => {
+      const { agreeingSpecs: [first] } = await storeGlobalSpec({ transformations: {} });
+      if (first) await withdraw[reason](first);
+      const other = await seedImporter();
+      const importSessionId = await startSession(other, GENUINE_CSV);
+
+      await expect(suggest(other, importSessionId, GENUINE_CSV)).resolves.toMatchObject({ mappingSource: 'local_heuristic' });
+    });
+
+    it('replaces a shared spec its households no longer agree on with the one they do', async () => {
+      const { global: stale } = await storeGlobalSpec({ transformations: SWAPPED }, 0);
+      const importers = [];
+      for (let index = 0; index < GLOBAL_PROMOTION_MIN_TENANTS; index += 1) importers.push(await seedImporter());
+
+      const outcomes = [];
+      for (const importer of importers) outcomes.push((await importByHand(importer, GENUINE_CSV, {})).promotion?.status);
+
+      expect(outcomes.at(-1)).toBe('promoted');
+      const [current] = await globalSpecs();
+      expect(current?.specJson).toMatchObject({ transformations: { dateFormat: 'dd/MM/yyyy' } });
+      expect(current?.supersedesSpecKey?.portfolioImportParserSpecKey).toBe(stale.portfolioImportParserSpecKey);
+      await expect(DI.em.fork().findOneOrFail(PortfolioImportParserSpec, { portfolioImportParserSpecKey: stale.portfolioImportParserSpecKey })).resolves.toMatchObject({ status: PortfolioImportParserSpecStatus.DEPRECATED });
+    });
+
+    it('keeps a shared spec its households still agree on when a different one gathers agreement too', async () => {
+      const { global: first } = await storeGlobalSpec({ transformations: SWAPPED });
+      const importers = [];
+      for (let index = 0; index < GLOBAL_PROMOTION_MIN_TENANTS; index += 1) importers.push(await seedImporter());
+
+      const outcomes = [];
+      for (const importer of importers) outcomes.push((await importByHand(importer, GENUINE_CSV, {})).promotion?.status);
+
+      expect(outcomes.at(-1)).toBe('conflict');
+      await expect(globalSpecs()).resolves.toMatchObject([{ portfolioImportParserSpecKey: first.portfolioImportParserSpecKey }]);
+    });
+  });
+});

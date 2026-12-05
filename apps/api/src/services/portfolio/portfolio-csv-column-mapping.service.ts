@@ -17,7 +17,7 @@ import { type PortfolioColumnMapping, portfolioColumnMappingFields, type Portfol
 import { buildPortfolioColumnMappingPromptInput, generatePortfolioImportInternalTransactionId, inferEmbeddedCurrency, normalizePortfolioColumnMappingSuggestion, parseMappedNumber } from './portfolio-csv-column-mapping.utils';
 import { applyPortfolioCsvLayout, normalizeCsvHeader, parseRawCsvRowsForLayout } from './portfolio-csv-layout.utils';
 import type { PortfolioImportAssetResolutionResult } from './portfolio-import-asset-resolution.service';
-import portfolioImportParserSpecService, { buildPortfolioImportParserSpecPayload, hashPortfolioImportParserSpecPayload, parsePortfolioImportParserSpecPayload, resolveSpecColumnMapping } from './portfolio-import-parser-spec.service';
+import portfolioImportParserSpecService, { buildPortfolioImportParserSpecPayload, hashPortfolioImportParserSpecPayload, parsePortfolioImportParserSpecPayload, portfolioImportSpecSuggestionValues, resolveSpecColumnMapping } from './portfolio-import-parser-spec.service';
 import { buildPositionsHeuristicSuggestion, isPositionsSession, OPENING_POSITION_NOTE, validateConfirmedPositionsColumnMapping } from './portfolio-import-positions';
 import { canConfirm, recomputeImportSessionStatus } from './portfolio-import-session-state';
 import portfolioImportSessionService from './portfolio-import-session.service';
@@ -70,9 +70,16 @@ class PortfolioCsvColumnMappingService {
     if (session.status !== PortfolioImportSessionStatus.NEEDS_COLUMN_MAPPING) throw new ConflictError('Import session does not need column mapping');
 
     const positions = isPositionsSession(session);
-    const confirmed = positions
-      ? validateConfirmedPositionsColumnMapping({ asOfDate: input.asOfDate, columnMapping: input.columnMapping, fixedValues: input.fixedValues, transformations: input.transformations })
-      : validateConfirmedPortfolioColumnMapping({ columnMapping: input.columnMapping, derivedValues: input.derivedValues, fixedValues: input.fixedValues, transformations: input.transformations });
+    let confirmed: ReturnType<typeof validateConfirmedPortfolioColumnMapping>;
+    try {
+      confirmed = positions
+        ? validateConfirmedPositionsColumnMapping({ asOfDate: input.asOfDate, columnMapping: input.columnMapping, fixedValues: input.fixedValues, transformations: input.transformations })
+        : validateConfirmedPortfolioColumnMapping({ columnMapping: input.columnMapping, derivedValues: input.derivedValues, fixedValues: input.fixedValues, transformations: input.transformations });
+    } catch (error) {
+      // A mapping that leaves out a required field is the client's to fix, so it answers 400.
+      if (error instanceof BadRequestError) throw error;
+      throw new BadRequestError(error instanceof Error ? error.message : 'Invalid column mapping');
+    }
     let parsed: { rawRows?: string[][]; rows: Record<string, string>[] };
     try {
       parsed = await parseColumnMappingRows({ bucket: session.s3Bucket, key: session.s3Key, layout: input.layout }, deps);
@@ -247,8 +254,13 @@ class PortfolioCsvColumnMappingService {
         return undefined;
       }
 
-      const suggestion = portfolioColumnMappingSuggestionSchema.parse({ columnMapping: resolvedColumns, confidence: 1, derivedValues: payload.derivedValues, detectedBroker: null, fixedValues: payload.fixedValues, layout: payload.layout, transformations: payload.transformations, warnings: [] });
-      validateConfirmedPortfolioColumnMapping({ columnMapping: suggestion.columnMapping, derivedValues: suggestion.derivedValues, fixedValues: suggestion.fixedValues, transformations: suggestion.transformations });
+      // The spec is checked whole against this file; a failure here counts against it.
+      validateConfirmedPortfolioColumnMapping({ columnMapping: resolvedColumns, derivedValues: payload.derivedValues, fixedValues: payload.fixedValues, transformations: payload.transformations });
+      const suggestion = portfolioColumnMappingSuggestionSchema.parse({ columnMapping: resolvedColumns, confidence: 1, detectedBroker: null, ...portfolioImportSpecSuggestionValues(input.activeSpec, payload, resolvedColumns), warnings: [] });
+      // A shared spec suggests columns only, which may leave out a field its households set
+      // another way (a direction rule, say). Such a suggestion is not offered: the local guess and
+      // the model get their turn, and the spec is not at fault.
+      if (!isCompletePortfolioColumnMapping(suggestion)) return undefined;
       return { parserSpecKey: input.activeSpec.portfolioImportParserSpecKey, suggestion };
     } catch {
       await portfolioImportParserSpecService.recordSpecFailure(input.activeSpec);
@@ -580,6 +592,15 @@ function csvRowsToRecords(rows: string[][]): Record<string, string>[] {
 async function defaultResolveImportSessionAssets(input: { importSessionId: number }) {
   const { default: service } = await import('./portfolio-import-asset-resolution.service');
   return service.resolveImportSessionAssets(input);
+}
+
+function isCompletePortfolioColumnMapping(suggestion: PortfolioColumnMappingSuggestion) {
+  try {
+    validateConfirmedPortfolioColumnMapping({ columnMapping: suggestion.columnMapping, derivedValues: suggestion.derivedValues, fixedValues: suggestion.fixedValues, transformations: suggestion.transformations });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function isPlainDefaultLayout(layout: PortfolioCsvLayout) {
