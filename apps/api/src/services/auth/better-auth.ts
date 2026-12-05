@@ -238,6 +238,16 @@ const accountLanguageOf: AccountLanguageLookup = async (user) => {
   return rows[0]?.language ?? null;
 };
 
+/**
+ * The session a request's headers carry, read from inside a plugin's before-hook the way an
+ * endpoint reads it: a bearer token first, then the session cookie. `getSessionFromCtx` cannot
+ * stand in for it there, since `bearer()`'s header change reaches only the endpoint, not the
+ * other hooks. Uncached and unrefreshed: the cookie a refresh sets would be lost. Called once a
+ * request is under way, by which time `auth` exists.
+ */
+const sessionInHook = (headers: Headers): Promise<null | PasskeyStepUpSession> =>
+  auth.api.getSession({ headers, query: { disableCookieCache: true, disableRefresh: true } });
+
 // `auth` is kept module-internal on purpose: its fully-inferred type transitively
 // names zod's `zod/v4` subpath, which isn't portable in the emitted .d.ts (TS2742).
 // Consumers get portable-typed exports instead (`authHandler` here; a session-lookup
@@ -356,7 +366,7 @@ const auth = betterAuth({
       appUrl: FRONTEND_URL,
       // Called from a hook once a request is under way, by which time `auth` exists.
       stepUp: {
-        getSession: (headers): Promise<null | PasskeyStepUpSession> => auth.api.getSession({ headers, query: { disableCookieCache: true, disableRefresh: true } }),
+        getSession: sessionInHook,
         verifyTotp: async (headers, code): Promise<void> => {
           await auth.api.verifyTOTP({ body: { code }, headers });
         },
@@ -372,6 +382,7 @@ const auth = betterAuth({
       ? mcpOAuthPlugins({
         appUrl: FRONTEND_URL,
         clearGrantEnd: (clientId) => clearMcpOAuthClientGrantEnd(clientId),
+        getSession: sessionInHook,
         householdReferenceOf: async (userId) => {
           const household = await householdOfUser(userId);
           return household === null ? null : mcpOAuthHouseholdReference(household);

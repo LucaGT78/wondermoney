@@ -472,6 +472,93 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('OAuth for the MCP server, end 
     expect((await exchange(discovery, clientId, code, verifier)).status).toBe(200);
   });
 
+  /** The session `cookie` carries, as the bearer token a client without cookies sends instead. */
+  const bearerOf = (cookie: string) => ({ Authorization: `Bearer ${decodeURIComponent(/(?:^|; )[^=;]*session_token=([^;]+)/.exec(cookie)?.[1] ?? '')}` });
+  const withHeaders = (call: request.Test, headers: Record<string, string>) => Object.entries(headers).reduce((next, [name, value]) => next.set(name, value), call);
+  /** The signed query the consent page gets, for a request signed in by `credentials`. */
+  async function consentQueryBy(discovery: Discovery, clientId: string, credentials: Record<string, string>, challenge = pkce().challenge): Promise<string> {
+    const authorize = await withHeaders(request(app).get(authorizeUrl(discovery, clientId, { challenge })), credentials);
+    expect(authorize.status).toBe(302);
+    return new URL(String(authorize.headers['location'])).search.slice(1);
+  }
+  const consentBy = (credentials: Record<string, string>, oauthQuery: string, totp?: string) =>
+    withHeaders(request(app).post('/api/auth/oauth2/consent').set('Origin', FRONTEND_URL), { ...credentials, ...(totp ? { 'x-totp-code': totp } : {}) })
+      .send({ accept: true, oauth_query: oauthQuery });
+  const consentsOf = (userId: string) => sql('select "clientId" from better_auth."oauthConsent" where "userId" = ?', [userId]);
+
+  it('checks a session sent as a bearer token at consent as it checks a cookie: fresh, with the authenticator code', async () => {
+    const { household } = await householdWithPartner();
+    const byBearer = bearerOf(await signInAs(household.appuser));
+    const discovery = await discover();
+    const clientId = await register(discovery);
+    const login = loginOf.get(household.appuser.appuserKey);
+    if (!login) throw new Error('no login');
+
+    await sql(`update better_auth.session set "createdAt" = now() - interval '2 days' where "userId" = ?`, [login.userId]);
+    const stale = await consentBy(byBearer, await consentQueryBy(discovery, clientId, byBearer));
+    expect([stale.status, stale.body.code]).toEqual([403, 'session_not_fresh']);
+    expect(await consentsOf(login.userId)).toEqual([]);
+    await sql(`update better_auth.session set "createdAt" = now() where "userId" = ?`, [login.userId]);
+
+    const secret = 'mcp-oauth-bearer-totp-secret';
+    const encrypted = await symmetricEncrypt({ data: secret, key: process.env['BETTER_AUTH_SECRET'] ?? '' });
+    await sql(`insert into better_auth."twoFactor" (id, secret, "backupCodes", "userId", verified) values (?, ?, ?, ?, true)`, [`tf-${login.userId}`, encrypted, '[]', login.userId]);
+    await sql(`update better_auth."user" set "twoFactorEnabled" = true where id = ?`, [login.userId]);
+    const withoutCode = await consentBy(byBearer, await consentQueryBy(discovery, clientId, byBearer));
+    expect([withoutCode.status, withoutCode.body.code]).toEqual([403, 'totp_required']);
+    const wrongCode = await consentBy(byBearer, await consentQueryBy(discovery, clientId, byBearer), '000000');
+    expect([wrongCode.status, wrongCode.body.code]).toEqual([403, 'invalid_totp']);
+    expect(await consentsOf(login.userId)).toEqual([]);
+
+    // A fresh session with the right code connects the client, as a cookie does.
+    const { challenge, verifier } = pkce();
+    const accepted = await consentBy(byBearer, await consentQueryBy(discovery, clientId, byBearer, challenge), await createOTP(secret).totp());
+    expect(accepted.status).toBe(200);
+    const callback = new URL((accepted.body as { url: string }).url);
+    expect(`${callback.origin}${callback.pathname}`).toBe(REDIRECT_URI);
+    expect((await exchange(discovery, clientId, callback.searchParams.get('code') ?? '', verifier)).status).toBe(200);
+    expect(await consentsOf(login.userId)).toEqual([{ clientId }]);
+  });
+
+  it('refuses a consent whose bearer token is no session, though its cookie is one', async () => {
+    const { household } = await householdWithPartner();
+    const cookie = await signInAs(household.appuser);
+    const login = loginOf.get(household.appuser.appuserKey);
+    if (!login) throw new Error('no login');
+    const discovery = await discover();
+    const clientId = await register(discovery);
+
+    // better-auth reads the bearer token first, and it names no session: the cookie's does not count.
+    const refused = await consentBy({ Authorization: 'Bearer garbage', Cookie: cookie }, await consentQueryBy(discovery, clientId, { Cookie: cookie }));
+    expect(refused.status).toBe(401);
+    expect(await consentsOf(login.userId)).toEqual([]);
+  });
+
+  it('checks the person the consent is stored for when a request carries one person\'s cookie and another\'s bearer token', async () => {
+    const em = db.em();
+    const cookiePerson = (await seedHousehold(em)).appuser;
+    const bearerPerson = (await seedHousehold(em)).appuser;
+    const mixed = { Cookie: await signInAs(cookiePerson), ...bearerOf(await signInAs(bearerPerson)) };
+    const cookieLogin = loginOf.get(cookiePerson.appuserKey);
+    const bearerLogin = loginOf.get(bearerPerson.appuserKey);
+    if (!cookieLogin || !bearerLogin) throw new Error('no login');
+    const discovery = await discover();
+    const clientId = await register(discovery);
+
+    // better-auth reads the bearer token first: its person's stale session is the one checked.
+    await sql(`update better_auth.session set "createdAt" = now() - interval '2 days' where "userId" = ?`, [bearerLogin.userId]);
+    const stale = await consentBy(mixed, await consentQueryBy(discovery, clientId, mixed));
+    expect([stale.status, stale.body.code]).toEqual([403, 'session_not_fresh']);
+    expect([...await consentsOf(cookieLogin.userId), ...await consentsOf(bearerLogin.userId)]).toEqual([]);
+
+    // And once it is fresh, the consent is that person's, whatever the cookie's session.
+    await sql(`update better_auth.session set "createdAt" = now() where "userId" = ?`, [bearerLogin.userId]);
+    await sql(`update better_auth.session set "createdAt" = now() - interval '2 days' where "userId" = ?`, [cookieLogin.userId]);
+    expect((await consentBy(mixed, await consentQueryBy(discovery, clientId, mixed))).status).toBe(200);
+    expect(await consentsOf(bearerLogin.userId)).toEqual([{ clientId }]);
+    expect(await consentsOf(cookieLogin.userId)).toEqual([]);
+  });
+
   it.each([
     ['a password change', async (cookie: string) => request(app).post('/api/auth/change-password').set('Origin', FRONTEND_URL).set('Cookie', cookie).send({ currentPassword: PASSWORD, newPassword: `${PASSWORD}!` }).expect(200)],
     ['signing out everywhere', async (cookie: string) => request(app).post('/api/auth/revoke-sessions').set('Origin', FRONTEND_URL).set('Cookie', cookie).send({}).expect(200)],

@@ -44,7 +44,8 @@ const wrongCode = (right: string) => (right === '000000' ? '111111' : '000000');
  * Adding a passkey through the instance's own better-auth configuration: a two-factor account
  * needs its authenticator code on the options request, whether its session arrives as a cookie or
  * as a bearer token, and its wrong codes count against the budget the `/v1` sensitive actions use;
- * an account without two-factor needs none. Needs a real server (`TEST_POSTGRES_URL`).
+ * an account without two-factor needs none. Renaming or deleting someone else's passkey answers
+ * 404 by cookie and by bearer token alike. Needs a real server (`TEST_POSTGRES_URL`).
  */
 describe.runIf(process.env['TEST_POSTGRES_URL'])('adding a passkey through the configured better-auth', () => {
   const db = useTestDatabase({ postgresUrl: process.env['TEST_POSTGRES_URL'], schema: 'migrations' });
@@ -171,6 +172,36 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('adding a passkey through the c
     expect(token.status).toBe(429);
     expect(token.body).toMatchObject({ code: 'RATE_LIMITED', family: 'sensitiveTotpFailure' });
     expect(Number(token.headers['retry-after'])).toBeGreaterThan(0);
+  });
+
+  it('answers 404 to another person\'s passkey by cookie or bearer token alike, and leaves it alone', async () => {
+    const ownerCookie = await signUp('olga@example.test');
+    const options = await registerOptions({ Cookie: ownerCookie }).expect(200);
+    const registration = softAuthenticator({ origin: appOrigin }).register(options.body as RegistrationOptions);
+    await request(app).post('/api/auth/passkey/verify-registration').set('Origin', appOrigin).set('Cookie', [ownerCookie, cookieOf(options)].filter(Boolean).join('; '))
+      .send({ name: 'Owner key', response: registration }).expect(200);
+    const [owned] = await sql<{ id: string }>('select p.id from better_auth.passkey p join better_auth."user" u on u.id = p."userId" where u.email = ?', ['olga@example.test']);
+    const id = String(owned?.id);
+
+    const otherCookie = await signUp('otto@example.test');
+    const otherBearer = decodeURIComponent(/(?:^|; )[^=;]*session_token=([^;]+)/.exec(otherCookie)?.[1] ?? '');
+    const asOther = (credentials: Record<string, string>, path: string, body: object) => {
+      const call = request(app).post(`/api/auth/passkey/${path}`).set('Origin', appOrigin);
+      for (const [name, value] of Object.entries(credentials)) call.set(name, value);
+      return call.send(body);
+    };
+    const callers: [string, Record<string, string>][] = [['cookie', { Cookie: otherCookie }], ['bearer', { Authorization: `Bearer ${otherBearer}` }]];
+    const attempts = [['delete-passkey', { id }], ['update-passkey', { id, name: 'Mine now' }], ['delete-passkey', { id: 'no-such-passkey' }]] as const;
+    for (const [caller, credentials] of callers) {
+      for (const [path, body] of attempts) {
+        const response = await asOther(credentials, path, body);
+        // Labelled, so a failure names the caller and the request.
+        expect({ caller, code: response.body.code, passkey: body.id, path, status: response.status })
+          .toEqual({ caller, code: 'PASSKEY_NOT_FOUND', passkey: body.id, path, status: 404 });
+      }
+    }
+
+    expect(await sql('select name from better_auth.passkey where id = ?', [id])).toEqual([{ name: 'Owner key' }]);
   });
 
   it('still lets an account without two-factor add a passkey without a code', async () => {
