@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const sentry = vi.hoisted(() => ({ captureException: vi.fn() }));
+vi.mock('@sentry/node', () => ({ captureException: sentry.captureException }));
+
 import { connectionRef, providerFromClient } from '@service/bank-providers/__tests__/helpers';
 import {
   classifyBankSyncError,
@@ -112,7 +115,7 @@ describe('runBankSyncPhases', () => {
     expect(result.status).toBe('full_success');
     expect(result.account).toEqual({ accountsTotal: 3, institutionIds: ['inst-1'], status: 'full_success' });
     expect(result.failedAt).toBeUndefined();
-    expect(h.transactionService.syncTransactionsForRequisition).toHaveBeenCalledWith(expect.any(Object), { enqueue, provider });
+    expect(h.transactionService.syncTransactionsForRequisition).toHaveBeenCalledWith(expect.any(Object), expect.objectContaining({ enqueue, provider }));
   });
 
   it('returns failed at the account phase without running transaction', async () => {
@@ -267,6 +270,42 @@ describe('runBankSyncPhases', () => {
       transactionService: h.transactionService,
     });
     expect(result).toMatchObject({ everyAccountRejected: true, failedAt: 'account', status: 'failed' });
+  });
+
+  describe('reporting the accounts a run failed on', () => {
+    type Reporter = (error: unknown, context: { extra?: Record<string, unknown>; tags: Record<string, string | undefined> }) => void;
+    const run = (h: ReturnType<typeof harness>) => runBankSyncPhases({ accountService: h.accountService, connection, correlationId, fetchWindowDays: 5, provider, queueJobId, transactionService: h.transactionService });
+
+    it('sends one Sentry event for the run, with the first failure and how many accounts failed', async () => {
+      const h = harness();
+      const first = new Error('balances failed');
+      h.accountService.syncAccountsForRequisition.mockImplementationOnce((_input: unknown, deps: { reportAccountFailure: Reporter }) => {
+        deps.reportAccountFailure(first, { extra: { providerError: { code: 'X' } }, tags: { accountId: 'acc-1', requisitionId: 'sess-1', stage: 'account-phase' } });
+        return Promise.resolve({ failedAccountIds: ['acc-1'], status: 'partial' });
+      });
+      h.transactionService.syncTransactionsForRequisition.mockImplementationOnce((_input: unknown, deps: { reportAccountFailure: Reporter }) => {
+        deps.reportAccountFailure(new Error('transactions failed'), { tags: { accountId: 'acc-1', requisitionId: 'sess-1', stage: 'transaction-phase' } });
+        deps.reportAccountFailure(new Error('transactions failed'), { tags: { accountId: 'acc-2', requisitionId: 'sess-1', stage: 'transaction-phase' } });
+        return Promise.resolve({ status: 'failed' });
+      });
+
+      await run(h);
+
+      expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(first, {
+        extra: { accountFailures: 3, providerError: { code: 'X' }, runStatus: 'failed' },
+        tags: { accountId: 'acc-1', correlationId, requisitionId: 'sess-1', stage: 'account-phase' },
+      });
+    });
+
+    it('sends nothing for a run no account failed in', async () => {
+      const h = harness();
+      h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ status: 'completed' });
+      h.transactionService.syncTransactionsForRequisition.mockResolvedValueOnce({ status: 'completed' });
+
+      await run(h);
+
+      expect(sentry.captureException).not.toHaveBeenCalled();
+    });
   });
 
   it('runs prePhase before the account phase', async () => {

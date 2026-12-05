@@ -11,10 +11,11 @@ export type BankProviderIncidentCode = 'authentication' | 'consent_expired' | 'p
 
 /**
  * What an aggregator can report about a run that otherwise answered: its own error list
- * (SimpleFIN's `errlist`), or an account the sync cannot take. Each is a code the clients
- * translate (`@wondermoney/shared/bank-sync`), never the aggregator's own text.
+ * (SimpleFIN's `errlist`), an account the sync cannot take, or `timeout` for a bank that took too
+ * long to answer. Each is a code the clients translate (`@wondermoney/shared/bank-sync`), never the
+ * aggregator's own text.
  */
-export type BankReportedErrorCode = 'authentication' | 'institution_action_required' | 'institution_unavailable' | 'provider_unavailable' | 'rate_limited' | 'unsupported_currency';
+export type BankReportedErrorCode = 'authentication' | 'institution_action_required' | 'institution_unavailable' | 'provider_unavailable' | 'rate_limited' | 'timeout' | 'unsupported_currency';
 
 /**
  * What the aggregator itself said about a failed call: its own error code and message, already
@@ -83,8 +84,20 @@ export class RequestRejectedError extends BankProviderError {
 
 /** The provider is unreachable or returned a server error; retrying later may work. */
 export class UnavailableError extends BankProviderError {
-  constructor(message = 'Bank provider is temporarily unavailable') {
-    super(message, 'provider_unavailable', 502);
+  constructor(message = 'Bank provider is temporarily unavailable', incidentCode: 'provider_unavailable' | 'timeout' = 'provider_unavailable', status = 502) {
+    super(message, incidentCode, status);
+  }
+}
+
+/**
+ * The bank behind the provider took too long to answer: our own request timed out, or the
+ * provider said its call to the bank did. Unavailable like any outage, so it is retried and a
+ * balance that timed out is skipped, but recorded as `timeout`, so the sync history says the bank
+ * was slow rather than that the provider was down.
+ */
+export class ProviderTimeoutError extends UnavailableError {
+  constructor(message = 'The bank took too long to answer') {
+    super(message, 'timeout', 504);
   }
 }
 

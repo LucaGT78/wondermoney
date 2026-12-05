@@ -12,7 +12,7 @@ import { FxStatus } from '@entity/Transaction';
 import { recordAccountCreated } from '@service/analytics/service-events.service';
 import type { BankReportedErrorCode } from '@service/bank-providers/errors';
 import type { BankConnectionRef, BankProvider, BankProviderBalance } from '@service/bank-providers/types';
-import type { BankSyncRunErrorCode } from '@service/bank-sync-run/bank-sync-run';
+import { type AccountFailureReporter, type BankSyncRunErrorCode, captureAccountFailure } from '@service/bank-sync-run/bank-sync-run';
 import { isProviderRejection, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf, skippableBalanceFailureCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { convertWithStatus, type FxConversion, rateScope } from '@service/currency/exchange-rate';
@@ -108,6 +108,8 @@ interface Deps {
    * from the registry (`bank-providers/registry.ts`).
    */
   provider?: BankProvider;
+  /** Where an account the phase failed on goes; a run reports them once (`runBankSyncPhases`). */
+  reportAccountFailure?: AccountFailureReporter;
 }
 
 /**
@@ -144,6 +146,7 @@ class AccountInitialSyncAccountService {
     const em: NonNullable<Deps['em']> = deps.em ?? DI.em;
     const log = deps.logger ?? logger;
     const bg = deps.backgroundOperationService ?? backgroundOperationService;
+    const reportAccountFailure = deps.reportAccountFailure ?? captureAccountFailure;
 
     const target = this.resolveSyncTarget(input, deps);
     const { appuserRef, client, connection, provider, requisitionId, requisitionKey } = target;
@@ -220,7 +223,7 @@ class AccountInitialSyncAccountService {
       const { balances } = fetched;
       if (fetched.skippedCode) {
         balanceUnavailableCode ??= fetched.skippedCode;
-        if (fetched.skippedCode === 'provider_unavailable') balanceUnavailableRetryable = true;
+        if (fetched.skippedCode === 'provider_unavailable' || fetched.skippedCode === 'timeout') balanceUnavailableRetryable = true;
       }
       const institutionId = providerAccount.institutionId ?? providerAccounts.institutionId ?? '';
       institutionIds.add(institutionId);
@@ -361,7 +364,7 @@ class AccountInitialSyncAccountService {
         log.warn({ accountId, error: sanitizeError(error), requisitionId }, 'Account initial sync account fetch failed');
         const providerResponse = sanitizeProviderResponse(error);
         const providerError = providerErrorInfoOf(error);
-        Sentry.captureException(error, {
+        reportAccountFailure(error, {
           ...(providerResponse || providerError ? { extra: { ...(providerError ? { providerError } : {}), ...(providerResponse ? { providerResponse } : {}) } } : {}),
           tags: { accountId, requisitionId, stage: 'account-phase' },
         });

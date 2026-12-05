@@ -1,4 +1,4 @@
-import { BankProviderError, type BankReportedErrorCode, type ProviderErrorInfo, ProviderReportedError, RateLimitedError, RequestRejectedError, UnavailableError } from '@service/bank-providers/errors';
+import { BankProviderError, type BankReportedErrorCode, type ProviderErrorInfo, ProviderReportedError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError } from '@service/bank-providers/errors';
 
 /**
  * Provider failure signals the sync phases read from a per-account error before they swallow it.
@@ -51,11 +51,13 @@ function statusOf(error: unknown): number | undefined {
 }
 
 /**
- * The code an aggregator reported for an account it answered for (`ProviderReportedError`), so
- * a partial run is recorded under what the aggregator said rather than a generic code.
+ * The code an aggregator reported for an account it answered for (`ProviderReportedError`), or
+ * `timeout` for an account whose bank took too long to answer, so a failed or partial run is
+ * recorded under what happened rather than a generic phase code.
  */
 export function providerReportedCodeOf(error: unknown): BankReportedErrorCode | undefined {
-  return error instanceof ProviderReportedError ? error.reportedCode : undefined;
+  if (error instanceof ProviderReportedError) return error.reportedCode;
+  return error instanceof ProviderTimeoutError ? 'timeout' : undefined;
 }
 
 /**
@@ -70,6 +72,7 @@ export function providerReportedCodeOf(error: unknown): BankReportedErrorCode | 
  */
 export function skippableBalanceFailureCodeOf(error: unknown): BankReportedErrorCode | undefined {
   if (error instanceof RequestRejectedError) return 'institution_unavailable';
+  if (error instanceof ProviderTimeoutError) return 'timeout';
   if (error instanceof UnavailableError) return 'provider_unavailable';
   return undefined;
 }

@@ -13,6 +13,7 @@ import accountInitialSyncTransactionService from '@service/account/account-initi
 import { bankConnectionSyncState } from '@service/bank-providers/bank-connection-sync-state.service';
 import { bankConnectionRef, getBankProvider } from '@service/bank-providers/registry';
 import {
+  BankSyncRunOutcomeError,
   classifyBankSyncError,
   runBankSyncPhases,
   safeAccountCount,
@@ -47,7 +48,9 @@ interface IncidentDeps {
   startAttempt: (input: { incidentId: string; queueAttempt: number; queueJobId: string }) => Promise<{ attempt: number; completedAt?: Date; final?: boolean; result?: string }>;
 }
 
-class AccountAutoSyncOutcomeError extends Error {}
+// The run's outcome is on its incident and its failure already reported (`runBankSyncPhases`):
+// thrown only so pg-boss retries, so the job wrapper keeps it out of Sentry.
+class AccountAutoSyncOutcomeError extends BankSyncRunOutcomeError {}
 class AccountAutoSyncPersistenceError extends Error {}
 
 // `EnableBankingCredentialInvalidError`: a per-user BYOK credential that's

@@ -227,6 +227,7 @@ import {
 } from '@app/jobs/worker-heartbeat.queue';
 import { handleWorkerHeartbeatJob } from '@app/jobs/worker-heartbeat.worker';
 import { BackgroundOperationStatus } from '@entity/BackgroundOperation';
+import { isBankSyncRunOutcome } from '@service/bank-sync-run/bank-sync-run';
 import { isEmailConfigured } from '@service/email/email-transport';
 import backgroundOperationRecoveryService from '@service/operations/background-operation-recovery.service';
 import backgroundOperationService from '@service/operations/background-operation.service';
@@ -318,8 +319,8 @@ export const createWorker = (deps: WorkerDeps = {}) => {
    * handler never reaches it, which is how a queue could fail every job for days with
    * nothing but a stdout line to show for it. See `job-instrumentation.ts`.
    */
-  const workJobs = <TJob extends { data?: unknown; id: string }>(queue: string, run: (job: TJob) => Promise<unknown>) =>
-    instrumentedBatch<TJob>(queue, run);
+  const workJobs = <TJob extends { data?: unknown; id: string }>(queue: string, run: (job: TJob) => Promise<unknown>, options?: Parameters<typeof instrumentedBatch>[2]) =>
+    instrumentedBatch<TJob>(queue, run, options);
 
   /**
    * As `workJobs`, plus a Sentry cron check-in.
@@ -489,15 +490,20 @@ export const createWorker = (deps: WorkerDeps = {}) => {
     await boss.work<AccountInitialSyncJobPayload>(
       ACCOUNT_INITIAL_SYNC_QUEUE,
       { includeMetadata: true },
-      workJobs<JobWithMetadata<AccountInitialSyncJobPayload>>(ACCOUNT_INITIAL_SYNC_QUEUE, (job) =>
-        runInRequestContext(() =>
-          handleAccountInitialSyncJob(job, {
-            backgroundOperationService: backgroundOperationServiceImpl,
-            boss,
-            enqueue,
-            logger: log,
-          }),
-        ),
+      // A failed run is reported once by `runBankSyncPhases`; the outcome error that asks pg-boss
+      // for a retry is not reported again.
+      workJobs<JobWithMetadata<AccountInitialSyncJobPayload>>(
+        ACCOUNT_INITIAL_SYNC_QUEUE,
+        (job) =>
+          runInRequestContext(() =>
+            handleAccountInitialSyncJob(job, {
+              backgroundOperationService: backgroundOperationServiceImpl,
+              boss,
+              enqueue,
+              logger: log,
+            }),
+          ),
+        { expectedRetry: isBankSyncRunOutcome },
       ),
     );
 
@@ -891,6 +897,7 @@ export const createWorker = (deps: WorkerDeps = {}) => {
     await boss.work(
       ACCOUNT_AUTO_SYNC_REQUISITION_QUEUE,
       { includeMetadata: true },
+      // As the initial sync: one Sentry event per failed run, from `runBankSyncPhases`.
       workJobs<JobWithMetadata<AccountAutoSyncRequisitionJobPayload>>(
         ACCOUNT_AUTO_SYNC_REQUISITION_QUEUE,
         (job) =>
@@ -901,6 +908,7 @@ export const createWorker = (deps: WorkerDeps = {}) => {
               logger: log,
             }),
           ),
+        { expectedRetry: isBankSyncRunOutcome },
       ),
     );
 

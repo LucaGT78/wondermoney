@@ -9,6 +9,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * bank answers badly.
  */
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+const sentry = vi.hoisted(() => ({ captureException: vi.fn() }));
+
+vi.mock('@sentry/node', async (importOriginal) => ({ ...await importOriginal<typeof import('@sentry/node')>(), captureException: sentry.captureException }));
 
 vi.mock('axios', async (importOriginal) => {
   const actual = await importOriginal<typeof import('axios')>();
@@ -44,6 +47,7 @@ import { buildEnableBankingInstitutionRecordId } from '@utils/enable-banking-ins
 import logger from '@utils/logger';
 
 import { EnableBankingProvider } from '../enable-banking.provider';
+import { type ProviderTimeoutError, UnavailableError } from '../errors';
 
 const BANK = { country: 'ES', name: 'Test Bank' };
 const ACCOUNT_UID = 'eb-account-1';
@@ -506,6 +510,65 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       const result = await sync(household, connection, 5);
 
       expect(result).toMatchObject({ everyAccountRejected: true, failedAt: 'account', status: 'failed' });
+    });
+  });
+
+  describe('when the bank is too slow to answer', () => {
+    /** A second account behind the same connection. */
+    async function secondAccount(first: Account) {
+      const em = db.em();
+      const account = em.create(Account, {
+        accountFinancialInstitutionKey: first.accountFinancialInstitutionKey,
+        accountId: 'eb-account-2',
+        accountName: 'Savings',
+        accountOwnerAppuserKey: first.accountOwnerAppuserKey,
+        bankConnectionKey: first.bankConnectionKey,
+        closed: false,
+        currencyKey: first.currencyKey,
+        enableBankingConnectionKey: first.enableBankingConnectionKey,
+        isPrivate: false,
+        tenantKey: first.tenantKey,
+      }, { partial: true });
+      await em.flush();
+      return account;
+    }
+
+    it.each([
+      ['our request times out', timeout],
+      ['Enable Banking says its call to the bank timed out', () => enableBankingFailure(408, { code: 408, error: 'ASPSP_TIMEOUT', message: 'Timeout interacting with ASPSP' })],
+    ] as const)('records the run as the bank timing out, not as Enable Banking being down, when %s', async (_case, failure) => {
+      const { connection, household } = await linkedBank();
+      stubEnableBanking({ balances: failure(), transactions: () => failure() });
+
+      const result = await sync(household, connection, 5);
+
+      expect(result).toMatchObject({ failedAt: 'transaction', reportedErrorCode: 'timeout', status: 'failed' });
+    });
+
+    it('reports a run that timed out on every account to Sentry once, with the timeout as its error', async () => {
+      const { account, connection, household } = await linkedBank();
+      await secondAccount(account);
+      stubEnableBanking({ balances: timeout(), transactions: () => timeout() });
+
+      await sync(household, connection, 5);
+
+      expect(sentry.captureException).toHaveBeenCalledOnce();
+      const [error, context] = sentry.captureException.mock.calls[0] as [ProviderTimeoutError, { extra: Record<string, unknown>; tags: Record<string, string> }];
+      // Still an outage to the sync (retried, a balance skipped), but one that says it timed out.
+      expect(error).toBeInstanceOf(UnavailableError);
+      expect(error).toMatchObject({ incidentCode: 'timeout', message: expect.stringContaining('timed out') });
+      expect(context.tags).toMatchObject({ correlationId: 'correlation-1', stage: 'transaction-phase' });
+      expect(context.extra).toMatchObject({ accountFailures: 2, runStatus: 'failed' });
+    });
+
+    it('reports nothing when the only thing that timed out was a balance', async () => {
+      const { connection, household } = await linkedBank();
+      stubEnableBanking({ balances: timeout(), transactions: () => ({ data: { transactions: [] }, status: 200 }) });
+
+      const result = await sync(household, connection, 5);
+
+      expect(result).toMatchObject({ reportedErrorCode: 'balance_unavailable', status: 'partial' });
+      expect(sentry.captureException).not.toHaveBeenCalled();
     });
   });
 

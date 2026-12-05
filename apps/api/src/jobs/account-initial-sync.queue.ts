@@ -2,7 +2,9 @@ export const ACCOUNT_INITIAL_SYNC_QUEUE = 'account.initial-sync';
 const ACCOUNT_INITIAL_SYNC_RETRY_OPTIONS = {
   // A first sync pulls up to 365 days of transactions across every account behind one
   // consent, then rebuilds the balance chain. pg-boss's 900 s default is the wrong
-  // number for this job. One hour is sized to the real work.
+  // number for this job. One hour is sized to the real work, and to a slow bank: at most two
+  // account-data calls per account can time out (`ENABLE_BANKING_ACCOUNT_DATA_TIMEOUT_MS`, 90 s),
+  // so an hour holds 20 accounts that all do.
   expireInSeconds: 3_600,
   retentionSeconds: 1_209_600,
   retryBackoff: true,

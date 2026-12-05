@@ -9,7 +9,9 @@ export const ACCOUNT_AUTO_SYNC_REQUISITION_OPERATION_TYPE = 'account.auto-sync.r
 // scheduled scan picks it up again (see `lastSyncAttemptAt`).
 const ACCOUNT_AUTO_SYNC_SCHEDULE_MAX_RETRIES = 3;
 // Explicit rather than pg-boss's 900 s default: a requisition job does the same shape of
-// provider work as an initial sync, so both are sized to the work.
+// provider work as an initial sync, so both are sized to the work. A slow bank can hold each
+// account for two account-data timeouts (`ENABLE_BANKING_ACCOUNT_DATA_TIMEOUT_MS`, 90 s), so an
+// hour holds 20 accounts that all time out.
 const ACCOUNT_AUTO_SYNC_BASE_OPTIONS = {
   expireInSeconds: 3_600,
   retentionSeconds: 1_209_600,

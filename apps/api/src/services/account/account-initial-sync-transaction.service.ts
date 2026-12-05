@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 
 import { type EntityData, type EntityManager, type FilterQuery, UniqueConstraintViolationException } from '@mikro-orm/core';
-import * as Sentry from '@sentry/node';
 import { generateInternalTransactionId } from '@wondermoney/shared';
 
 import { DI } from '@app/database/di';
@@ -24,6 +23,7 @@ import type {
   BankStableIdFields,
   BankTransactionIdentity,
 } from '@service/bank-providers/types';
+import { type AccountFailureReporter, captureAccountFailure } from '@service/bank-sync-run/bank-sync-run';
 import { isProviderRejection, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { isCardAccount, syncedTransactionDate, syncedTransactionDates } from '@service/bank-sync/synced-transaction-date';
@@ -57,7 +57,7 @@ export interface AccountInitialSyncTransactionsResult { accountsFailed: number; 
 /** One provider transaction row, re-exported under the name the sync services and tests use. */
 export type BankSyncTransaction = BankProviderTransaction;
 export type StableIdFields = BankStableIdFields;
-interface Deps { backgroundOperationService?: typeof backgroundOperationService; em?: EntityManager; enqueue?: Enqueue; logger?: Pick<typeof logger, 'error' | 'info' | 'warn'>; /** The aggregator to sync through; tests inject a fake, production gets it from the registry. */ provider?: BankProvider; }
+interface Deps { backgroundOperationService?: typeof backgroundOperationService; em?: EntityManager; enqueue?: Enqueue; logger?: Pick<typeof logger, 'error' | 'info' | 'warn'>; /** The aggregator to sync through; tests inject a fake, production gets it from the registry. */ provider?: BankProvider; /** Where an account the phase failed on goes; a run reports them once (`runBankSyncPhases`). */ reportAccountFailure?: AccountFailureReporter; }
 
 /** The provider seam — see the identical-purpose `SyncTarget` in
  * `account-initial-sync-account.service.ts` for the full rationale. */
@@ -218,7 +218,7 @@ class AccountInitialSyncTransactionService {
         // catch, which does report.
         const providerResponse = sanitizeProviderResponse(error);
         const providerError = providerErrorInfoOf(error);
-        Sentry.captureException(error, {
+        (deps.reportAccountFailure ?? captureAccountFailure)(error, {
           ...(providerResponse || providerError ? { extra: { ...(providerError ? { providerError } : {}), ...(providerResponse ? { providerResponse } : {}) } } : {}),
           tags: { accountId: account.accountId, requisitionId, stage: 'transaction-phase' },
         });

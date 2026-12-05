@@ -14,7 +14,23 @@ import { signEnableBankingJwt } from './enable-banking-jwt.service';
  */
 export const ENABLE_BANKING_BASE_URL = 'https://api.enablebanking.com';
 
-const ENABLE_BANKING_REQUEST_TIMEOUT_MS = 15_000;
+/**
+ * Calls Enable Banking answers itself: authorization, sessions, the ASPSP list, the application.
+ * Short, since a person may be waiting on them.
+ */
+export const ENABLE_BANKING_REQUEST_TIMEOUT_MS = 15_000;
+
+/**
+ * Calls Enable Banking relays to the bank (ASPSP) while we wait: an account's balances and
+ * transactions. A slow bank has been seen to take over 15 s on them. Enable Banking times out its own call
+ * to the bank and answers 408 with `ASPSP_TIMEOUT` ("Timeout interacting with ASPSP",
+ * https://enablebanking.com/docs/api/reference/#errorcode), but does not publish how long it waits,
+ * so this is set well above a usual gateway timeout: long enough for Enable Banking's own answer to
+ * reach us rather than our abort. Only background jobs make these calls. A sync run makes at most
+ * two of them per account before giving up on it (balances, then the first transactions page), so
+ * the bank-sync queues' `expireInSeconds` (3 600 s) covers 20 accounts that all time out.
+ */
+export const ENABLE_BANKING_ACCOUNT_DATA_TIMEOUT_MS = 90_000;
 
 /**
  * Enable Banking identifies a bank by `{name, country}`, not an opaque id
@@ -131,7 +147,9 @@ export function createEnableBankingClient({ applicationId, privateKeyPem }: Crea
 
     async getAccountBalances(accountId) {
       const headers = await authHeaders();
-      const { data } = await request('getAccountBalances', () => httpClient.get(`/accounts/${encodeURIComponent(accountId)}/balances`, { headers }));
+      const { data } = await request('getAccountBalances', () =>
+        httpClient.get(`/accounts/${encodeURIComponent(accountId)}/balances`, { headers, timeout: ENABLE_BANKING_ACCOUNT_DATA_TIMEOUT_MS }),
+      );
       return data;
     },
 
@@ -145,6 +163,7 @@ export function createEnableBankingClient({ applicationId, privateKeyPem }: Crea
             date_from: params.dateFrom,
             date_to: params.dateTo,
           },
+          timeout: ENABLE_BANKING_ACCOUNT_DATA_TIMEOUT_MS,
         }),
       );
       return data;
@@ -212,13 +231,19 @@ function mapRequestError(operation: string, error: unknown): Error {
   }
 
   if (!error.response) {
-    if (error.code === 'ECONNABORTED') {
+    // Axios names its own timeout `ECONNABORTED` (`ETIMEDOUT` with `clarifyTimeoutError`); Node
+    // names a socket that timed out `ETIMEDOUT`.
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
       return new GatewayTimeoutError('Enable Banking request timed out');
     }
     return new BadGatewayError('Enable Banking is temporarily unavailable');
   }
 
   const { status } = error.response;
+  // Enable Banking's own call to the bank timed out: a 408, or its `ASPSP_TIMEOUT` code under any status.
+  if (status === 408 || readEnableBankingError(status, error.response.data).code === 'ASPSP_TIMEOUT') {
+    return new GatewayTimeoutError('Enable Banking timed out waiting for the bank');
+  }
   if (status === 400) return new BadRequestError('Enable Banking rejected the request');
   if (status === 401) return new UnauthorizedError('Enable Banking credential is invalid or expired');
   if (status === 403) return new ForbiddenError('Enable Banking rejected the request as forbidden');

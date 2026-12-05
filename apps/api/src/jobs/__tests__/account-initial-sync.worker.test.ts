@@ -202,9 +202,9 @@ describe('account initial sync producer contract worker — Enable Banking', () 
     await expect(handleAccountInitialSyncJob(job(ebPayload, 'eb-job-1'), { accountInitialSyncAccountService: h.account, accountInitialSyncTransactionService: h.transactions, backgroundOperationService: h.background, bankSyncIncidentService: h.incident, enqueue })).resolves.toBe(true);
     expect(h.incident.assertIncident).toHaveBeenCalledWith({ correlationId: ebCorrelationId, flow: 'initial-add', incidentId, producer: 'pgboss-initial', requisitionId: 'session-1', userVisible: true });
     // eslint-disable-next-line @typescript-eslint/unbound-method
-    expect(h.account.syncAccountsForRequisition).toHaveBeenCalledWith({ connection: expect.objectContaining({ bankConnectionKey: 5 }), correlationId: ebCorrelationId, queueJobId: 'eb-job-1' }, { provider });
+    expect(h.account.syncAccountsForRequisition).toHaveBeenCalledWith({ connection: expect.objectContaining({ bankConnectionKey: 5 }), correlationId: ebCorrelationId, queueJobId: 'eb-job-1' }, expect.objectContaining({ provider }));
     // eslint-disable-next-line @typescript-eslint/unbound-method
-    expect(h.transactions.syncTransactionsForRequisition).toHaveBeenCalledWith({ connection: expect.objectContaining({ bankConnectionKey: 5 }), correlationId: ebCorrelationId, fetchWindowDays: 365, queueJobId: 'eb-job-1' }, { enqueue, provider });
+    expect(h.transactions.syncTransactionsForRequisition).toHaveBeenCalledWith({ connection: expect.objectContaining({ bankConnectionKey: 5 }), correlationId: ebCorrelationId, fetchWindowDays: 365, queueJobId: 'eb-job-1' }, expect.objectContaining({ enqueue, provider }));
   });
 
   it('rejects an Enable Banking payload missing incidentId rather than falling into legacy reconciliation', async () => {

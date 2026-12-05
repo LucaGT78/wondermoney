@@ -10,6 +10,7 @@ import accountInitialSyncAccountService from '@service/account/account-initial-s
 import accountInitialSyncTransactionService from '@service/account/account-initial-sync-transaction.service';
 import { bankConnectionRef, getBankProvider } from '@service/bank-providers/registry';
 import {
+  BankSyncRunOutcomeError,
   classifyBankSyncError,
   runBankSyncPhases,
   safeAccountCount,
@@ -48,7 +49,9 @@ interface WorkerDeps {
   sendAfter?: PgBossSendAfterLike['sendAfter'];
 }
 
-class BankSyncOutcomeError extends Error {}
+// The run's outcome is on its incident and its failure already reported (`runBankSyncPhases`):
+// thrown only so pg-boss retries, so the job wrapper keeps it out of Sentry.
+class BankSyncOutcomeError extends BankSyncRunOutcomeError {}
 class BankSyncPersistenceError extends Error {}
 
 export const handleAccountInitialSyncJob = async (job: JobWithMetadata<AccountInitialSyncJobPayload>, deps: WorkerDeps = {}) => {
