@@ -66,7 +66,7 @@ Para correr todas as regras ativas sobre as transações que já tens (por exemp
 
 - O que definiste à mão: uma categoria que escolheste, um comerciante ou uma descrição que editaste, e notas que escreveste. A regra continua a contar como correspondência, mas deixa esses campos como estão.
 - O tipo de transação. Só a deteção de transferências marca uma transação como transferência.
-- Transações em contas que o membro da regra não pode editar. Uma regra atua em nome do membro que alterou por último as suas condições ou ações, e só sobre transações que esse membro pode ver e editar: nunca em contas privadas ocultas para ele ou que só pode ver.
+- Transações em contas que o membro da regra não pode editar. Uma regra atua em nome do membro que alterou por último as suas condições, as suas ações ou se cumpre todas as condições ou qualquer uma, ou que a voltou a ativar. Só atua sobre transações que esse membro pode ver e editar: nunca em contas privadas ocultas para ele ou que só pode ver. Mudar o nome de uma regra, desativá-la ou alterar **Parar depois desta regra** não muda o seu membro. Uma regra só pode indicar contas que podes editar, por isso não podes fazer uma dessas alterações numa regra que indique uma conta que não podes editar.
 
 ## Ordem
 
@@ -112,7 +112,7 @@ O ficheiro não tem identificadores internos. Uma regra nomeia aquilo a que se r
 **O ensaio.** Antes de escrever seja o que for, a importação mostra as regras que vai criar, as que vai ignorar por já existir uma regra com o mesmo nome, e as referências que não encontrou. Depois:
 
 - Uma categoria personalizada em falta pode ser criada, se marcares a caixa.
-- Uma regra que nomeia uma conta que este agregado não tem é importada desligada, sem essa condição de conta.
+- Uma regra que nomeia uma conta que este agregado não tem, ou que não podes editar, é importada desligada, sem essa condição de conta.
 - Uma regra que nomeia uma categoria de sistema ou etiqueta em falta é ignorada.
 
 Um ficheiro que não seja uma exportação de regras do WonderMoney, tenha mais de 1 MB, ou tenha mais de 1.000 regras é recusado com uma mensagem a explicar porquê.

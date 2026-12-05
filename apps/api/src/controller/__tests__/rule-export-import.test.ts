@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }));
 vi.mock('@service/auth/better-auth', async () => (await import('@app/__tests__/__helpers__/auth-session-double')).mockAuthSession());
 
-import { addAccount, addCategory, addMerchant, addPartner, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
+import { addAccount, addCategory, addMerchant, addPartner, addShare, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { tenantHttp, useRequestContextEm } from '@app/__tests__/__helpers__/tenant-http';
 import { Category } from '@entity/Category';
@@ -282,6 +282,28 @@ describe('rule export and import', () => {
       const rule = await db.em().findOneOrFail(Rule, { deletedAt: null });
       expect(rule).toMatchObject({ active: false, name: 'Netflix' });
       expect(rule.conditions).toEqual([{ field: 'merchant', operator: 'contains', value: 'netflix' }]);
+    });
+
+    it.each([
+      ['only view', 'read', false],
+      ['change', 'write', true],
+    ] as const)('keeps an account the importer can %s in the rule only when they can change it', async (_label, access, kept) => {
+      const household = await seedHousehold(db.em());
+      const partner = await addPartner(db.em(), household);
+      const privateAccount = await addAccount(db.em(), household, { isPrivate: true, name: 'Savings' });
+      await addShare(db.em(), household, privateAccount, partner, access);
+      const file = {
+        format: RULE_EXPORT_FORMAT,
+        rules: [{ actions: [{ type: 'hide' }], conditions: [{ field: 'merchant', operator: 'contains', value: 'netflix' }, { field: 'account', operator: 'in', values: ['Savings'] }], name: 'Netflix' }],
+        version: RULE_EXPORT_VERSION,
+      };
+
+      const response = await importAs(partner, file, { dryRun: false });
+
+      expect(response.status).toBe(200);
+      const rule = await db.em().findOneOrFail(Rule, { deletedAt: null });
+      expect(rule.active).toBe(kept);
+      expect(rule.conditions.some((condition) => condition.field === 'account')).toBe(kept);
     });
 
     it('skips a rule naming a system category this instance does not have', async () => {
