@@ -66,7 +66,7 @@ Para ejecutar todas las reglas activas sobre las transacciones que ya tienes (po
 
 - Lo que definiste a mano: una categoría que elegiste, un comercio o una descripción que editaste, y notas que escribiste. La regla sigue contando como coincidencia, pero deja esos campos como están.
 - El tipo de transacción. Solo la detección de transferencias marca una transacción como transferencia.
-- Las transacciones de cuentas que el miembro de la regla no puede editar. Una regla actúa en nombre del miembro que cambió por última vez sus condiciones, sus acciones, si cumple todas las condiciones o cualquiera, o **Detenerse tras esta regla**, o que la volvió a activar. Solo actúa sobre las transacciones que ese miembro puede ver y editar: nunca en cuentas privadas ocultas para él o que solo puede ver. Cambiar el nombre de una regla o desactivarla no cambia su miembro. No puedes hacer uno de esos cambios en una regla que nombre una cuenta que no ves.
+- Las transacciones de cuentas que el miembro de la regla no puede editar. Una regla actúa en nombre del miembro que cambió por última vez sus condiciones, sus acciones o si cumple todas las condiciones o cualquiera, o que la volvió a activar. Solo actúa sobre las transacciones que ese miembro puede ver y editar: nunca en cuentas privadas ocultas para él o que solo puede ver. Cambiar el nombre de una regla, desactivarla o cambiar **Detenerse tras esta regla** no cambia su miembro. Una regla solo puede nombrar cuentas que puedes editar, así que no puedes hacer uno de esos cambios en una regla que nombre una cuenta que no puedes editar.
 
 ## Orden
 
@@ -112,7 +112,7 @@ El archivo no contiene identificadores internos. Una regla nombra aquello a lo q
 **La simulación.** Antes de escribir nada, la importación muestra las reglas que creará, las que omitirá porque ya existe una regla con ese nombre, y las referencias que no encontró. Después:
 
 - Una categoría personalizada que falta se puede crear, si marcas la casilla.
-- Una regla que nombra una cuenta que este hogar no tiene se importa desactivada, sin esa condición de cuenta.
+- Una regla que nombra una cuenta que este hogar no tiene, o que no puedes editar, se importa desactivada, sin esa condición de cuenta.
 - Una regla que nombra una categoría del sistema o una etiqueta que falta se omite.
 
 Un archivo que no sea una exportación de reglas de WonderMoney, supere 1 MB o contenga más de 1.000 reglas se rechaza con un mensaje que explica por qué.

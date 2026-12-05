@@ -4,7 +4,7 @@ vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }))
 vi.mock('@service/auth/better-auth', async () => (await import('@app/__tests__/__helpers__/auth-session-double')).mockAuthSession());
 vi.mock('@service/recurring/post-transaction-ingestion-detection.service', () => ({ triggerRecurringDetectionAfterTransactionIngestion: vi.fn().mockResolvedValue(undefined) }));
 
-import { addAccount, addCategory, addMerchant, addPartner, addTransaction, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
+import { addAccount, addCategory, addMerchant, addPartner, addShare, addTransaction, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { tenantHttp, useRequestContextEm } from '@app/__tests__/__helpers__/tenant-http';
 import type { Account } from '@entity/Account';
@@ -18,10 +18,11 @@ import ruleRoutes from '@route/rule';
 /*
  * Rules belong to a household: both members see and manage every rule, and no other household
  * sees or changes any. A rule may only name things its owner can see: the household's own
- * categories, merchants and tags, and accounts that are shared or the owner's own. An edit that
- * can widen what a rule reaches (its conditions, actions, match mode or stop setting, or switching
- * it back on) makes the editor its owner, so a member cannot use the other's rule to reach their
- * private account. Renaming a rule or switching it off keeps its owner.
+ * categories, merchants and tags, and accounts that are shared, the owner's own or shared with
+ * them to change. An edit that can widen what a rule reaches (its conditions, actions or match
+ * mode, or switching it back on) makes the editor its owner, so a member cannot use the other's
+ * rule to reach their private account. Renaming a rule, switching it off or changing its stop
+ * setting keeps its owner.
  */
 describe('rules', () => {
   const db = useTestDatabase();
@@ -223,6 +224,25 @@ describe('rules', () => {
       expect(response.body.message).toContain('conditions[0]');
     });
 
+    it('does not let a partner who can only view the owner\'s private account name it in a rule', async () => {
+      const { owner, partner, privateAccount } = await households();
+      await addShare(db.em(), owner, privateAccount, partner, 'read');
+
+      const response = await rules.as(partner).post('/v1/rule').send({ actions: [hide], conditions: [{ field: 'account', operator: 'not_in', values: [privateAccount.accountKey] }], name: 'Shared' });
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toContain('conditions[0]');
+    });
+
+    it('lets a partner who can change the owner\'s private account name it in a rule', async () => {
+      const { owner, partner, privateAccount } = await households();
+      await addShare(db.em(), owner, privateAccount, partner, 'write');
+
+      const response = await rules.as(partner).post('/v1/rule').send({ actions: [hide], conditions: [{ field: 'account', operator: 'in', values: [privateAccount.accountKey] }], name: 'Shared' });
+
+      expect(response.status).toBe(201);
+    });
+
     it('does not let the partner take over a rule that names the owner\'s private account', async () => {
       const { owner, partner, privateAccount } = await households();
       const rule = await create(owner.appuser, { conditions: [{ field: 'account', operator: 'in', values: [privateAccount.accountKey] }] });
@@ -257,7 +277,6 @@ describe('rules', () => {
       it.each([
         ['switch it from all to any conditions', {}, { match: 'any' }, 'Pharmacy'],
         ['switch it back on', { active: false }, { active: true }, 'Netflix'],
-        ['change its stop setting', {}, { stopProcessing: true }, 'Pharmacy'],
       ])('does not let the partner %s when it names the owner\'s private account', async (_label, initial, change, merchant) => {
         const { owner, partner, privateAccount } = await households();
         const rule = await privateRule(owner.appuser, privateAccount, initial);
@@ -276,6 +295,7 @@ describe('rules', () => {
       it.each([
         ['renames it', { name: 'Streaming' }],
         ['switches it off', { active: false }],
+        ['changes its stop setting', { stopProcessing: true }],
         ['sends what it already has', { active: true, match: 'all', stopProcessing: false }],
       ])('keeps the owner when the partner %s', async (_label, change) => {
         const { owner, partner, privateAccount } = await households();
@@ -290,7 +310,6 @@ describe('rules', () => {
       it.each([
         ['switch it from all to any conditions', {}, { match: 'any' }],
         ['switch it back on', { active: false }, { active: true }],
-        ['change its stop setting', {}, { stopProcessing: true }],
       ])('makes the partner the owner when they %s and can see everything it names', async (_label, initial, change) => {
         const { owner, partner } = await households();
         const rule = await create(owner.appuser, { conditions: [onPrivate(owner.account), netflix], ...initial });
@@ -299,6 +318,22 @@ describe('rules', () => {
 
         expect(response.status).toBe(200);
         expect(response.body.rule).toMatchObject({ ...change, ownerAppuserKey: partner.appuserKey });
+      });
+
+      it.each([
+        ['switch it from all to any conditions', {}, { match: 'any' }],
+        ['switch it back on', { active: false }, { active: true }],
+      ])('does not let a partner who can only view the owner\'s private account %s when it names that account', async (_label, initial, change) => {
+        const { owner, partner, privateAccount } = await households();
+        await addShare(db.em(), owner, privateAccount, partner, 'read');
+        const rule = await privateRule(owner.appuser, privateAccount, initial);
+
+        const response = await rules.as(partner).patch(`/v1/rule/${rule.ruleKey}`).send(change);
+
+        expect(response.status).toBe(400);
+        expect(response.body.message).toContain('conditions[0]');
+        const stored = await db.em().findOneOrFail(Rule, { ruleKey: rule.ruleKey }, { filters: false });
+        expect(stored).toMatchObject({ active: rule.active, match: 'all', ownerAppuserKey: expect.objectContaining({ appuserKey: owner.appuser.appuserKey }) });
       });
 
       it('leaves the owner\'s private transactions alone once the partner has taken over a rule they can see', async () => {
