@@ -8,6 +8,8 @@ import { enqueueRuleApplyJob } from '@app/jobs/rule-apply.queue';
 import { BackgroundOperation, BackgroundOperationStatus } from '@entity/BackgroundOperation';
 import { Transaction } from '@entity/Transaction';
 import backgroundOperationService from '@service/operations/background-operation.service';
+import { type JobLease, JobLeaseError } from '@service/operations/job-lease';
+import { finishLeasedJob } from '@service/operations/leased-job';
 import type { Enqueue } from '@service/queue/enqueue';
 import { ConflictError, ERROR_CODE, NotFoundError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -131,14 +133,15 @@ export async function startRuleRun(em: EntityManager, scope: RuleRunScope, deps:
 }
 
 /**
- * The job: claim the operation (or take it back after a dead worker), then work through the
- * remaining batches from the recorded cursor and finish it as succeeded. Returns false when the
- * operation was not this job's to run. Throws when a batch fails, after its rollback; the worker
- * decides whether pg-boss retries.
+ * The job, once its delivery holds the operation (`runWithJobLease` with `resume`: a delivery
+ * takes the run back from an earlier one that died or outlived its expiry): work through the
+ * remaining batches from the recorded cursor and finish it as succeeded. Throws when a batch
+ * fails, after its rollback; the worker decides whether pg-boss retries. A delivery that lost the
+ * run to a later one stops at its next batch, which rolls back (`JobLeaseError`).
  */
-export async function runRuleRun(em: EntityManager, correlationId: string, queueJobId: string, options: RuleRunOptions = {}): Promise<boolean> {
+export async function runRuleRun(em: EntityManager, lease: JobLease, options: RuleRunOptions = {}): Promise<boolean> {
   const bg = backgroundOperationService;
-  if (!(await bg.claimJobStartOrResume(correlationId, queueJobId))) return false;
+  const { correlationId } = lease;
   const operation = await em.fork().findOneOrFail(BackgroundOperation, { correlationId, deletedAt: null }, { populate: ['appuserKey', 'tenantKey'] });
   const appuserKey = operation.appuserKey?.appuserKey;
   const tenantKey = operation.tenantKey?.tenantKey;
@@ -148,7 +151,7 @@ export async function runRuleRun(em: EntityManager, correlationId: string, queue
 
   const rules = await rulesFor(em, { appuserKey, ruleKey: progress.ruleKey, tenantKey });
   if (!rules) {
-    await bg.finishJob(correlationId, queueJobId, { errorCode: 'rule.apply:rule-not-found', stage: 'rule.apply:failed', status: BackgroundOperationStatus.FAILED });
+    await finishLeasedJob(bg, lease, { errorCode: 'rule.apply:rule-not-found', stage: 'rule.apply:failed', status: BackgroundOperationStatus.FAILED });
     return true;
   }
 
@@ -160,7 +163,7 @@ export async function runRuleRun(em: EntityManager, correlationId: string, queue
       { afterKey: progress.cursor, dryRun: false, limit, rules, tenantKey, viewerAppuserKey: appuserKey },
       async (txEm, result) => {
         next = { ...progress, changed: progress.changed + result.changed, cursor: result.lastKey ?? progress.cursor, processed: progress.processed + result.scanned };
-        if (!(await recordProgress(txEm, correlationId, queueJobId, next))) throw new Error('rule.apply operation is no longer this job\'s');
+        if (!(await recordProgress(txEm, lease, next))) throw new JobLeaseError('lost');
       },
     );
     progress = next;
@@ -170,18 +173,18 @@ export async function runRuleRun(em: EntityManager, correlationId: string, queue
 
   // Transactions that arrived during the run were gone through too.
   const final = { ...progress, total: Math.max(progress.total, progress.processed) };
-  await bg.heartbeatJob(correlationId, queueJobId, { progress: { ...final }, stage: 'rule.apply:complete' });
-  if (!(await bg.finishJob(correlationId, queueJobId, { stage: 'rule.apply:complete', status: BackgroundOperationStatus.SUCCEEDED }))) throw new Error('rule.apply job could not finish');
+  await bg.heartbeatJobLease(lease, { progress: { ...final }, stage: 'rule.apply:complete' });
+  await finishLeasedJob(bg, lease, { stage: 'rule.apply:complete', status: BackgroundOperationStatus.SUCCEEDED });
   logger.info({ changed: final.changed, correlationId, processed: final.processed, ruleKey: final.ruleKey, tenantKey }, 'Applied rules to existing transactions');
   return true;
 }
 
-/** Record a batch's progress inside its database transaction, while the job still owns the run. */
-async function recordProgress(txEm: EntityManager, correlationId: string, queueJobId: string, progress: RuleRunProgress): Promise<boolean> {
+/** Record a batch's progress inside its database transaction, while the delivery still holds the run. */
+async function recordProgress(txEm: EntityManager, lease: JobLease, progress: RuleRunProgress): Promise<boolean> {
   const rows = await txEm.getConnection().execute(
     `UPDATE background_operation SET progress = ?, stage = 'rule.apply:running', last_heartbeat_at = NOW(), updated_at = NOW()
-     WHERE correlation_id = ? AND queue_job_id = ? AND status = 'running' AND deleted_at IS NULL RETURNING background_operation_key`,
-    [JSON.stringify(progress), correlationId, queueJobId],
+     WHERE correlation_id = ? AND queue_job_id = ? AND attempt_count = ? AND status = 'running' AND deleted_at IS NULL RETURNING background_operation_key`,
+    [JSON.stringify(progress), lease.correlationId, lease.queueJobId, lease.token],
     'all',
     txEm.getTransactionContext(),
   );

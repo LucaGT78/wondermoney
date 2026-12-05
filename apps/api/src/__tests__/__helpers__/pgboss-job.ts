@@ -5,7 +5,7 @@
  * a `pgBossJob<T>(payload, options?)` helper that returns the correct
  * `PgBoss.Job<T>` shape with sane defaults.
  */
-import type { Job } from 'pg-boss';
+import type { Job, JobWithMetadata } from 'pg-boss';
 import { vi } from 'vitest';
 
 export interface PgBossJobOptions {
@@ -36,4 +36,9 @@ export function pgBossJob<T>(payload: T, options: PgBossJobOptions = {}): Job<T>
 
 export function pgBossJobMock(handler: ReturnType<typeof vi.fn>) {
   return { data: undefined, handler } as unknown as Job;
+}
+
+/** As `pgBossJob`, typed as a worker registered with `includeMetadata: true` receives it (`retryCount`, `retryLimit`). */
+export function pgBossJobWithMetadata<T>(payload: T, options: PgBossJobOptions = {}): JobWithMetadata<T> {
+  return pgBossJob(payload, options) as unknown as JobWithMetadata<T>;
 }

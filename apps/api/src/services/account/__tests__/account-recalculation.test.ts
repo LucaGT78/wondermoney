@@ -184,11 +184,18 @@ describe('recalculating an account', () => {
 
     const operation = (correlationId: string) => db.em().findOneOrFail(BackgroundOperation, { correlationId });
 
+    /** Claim the queued run for its job's first delivery, as the worker does, then run it. */
+    async function work(operationId: string) {
+      const claim = await backgroundOperationService.claimJobLease(operationId, 'job-1', 1, { resume: true });
+      if (!claim.claimed) throw new Error('expected the delivery to claim the run');
+      return runAccountRecalculation(db.em(), claim.lease, { now: NOW });
+    }
+
     it('runs a queued recalculation and records its result on the operation', async () => {
       const { account, household } = await corruptedManualAccount();
       const { operationId } = await startAccountRecalculation(db.em(), scopeOf(household, account), { enqueue: enqueue() }, { now: NOW });
 
-      await expect(runAccountRecalculation(db.em(), operationId, 'job-1', { now: NOW })).resolves.toBe(true);
+      await expect(work(operationId)).resolves.toBe(true);
 
       const finished = await operation(operationId);
       expect(finished.status).toBe(BackgroundOperationStatus.SUCCEEDED);
@@ -211,7 +218,7 @@ describe('recalculating an account', () => {
       const { account, household } = await corruptedManualAccount();
       const queue = enqueue();
       const { operationId } = await startAccountRecalculation(db.em(), scopeOf(household, account), { enqueue: queue }, { now: NOW });
-      await runAccountRecalculation(db.em(), operationId, 'job-1', { now: NOW });
+      await work(operationId);
 
       const tooSoon = startAccountRecalculation(db.em(), scopeOf(household, account), { enqueue: queue }, { now: new Date(NOW.getTime() + 30_000) });
       await expect(tooSoon).rejects.toBeInstanceOf(TooManyRequestsError);
@@ -234,7 +241,7 @@ describe('recalculating an account', () => {
       const { account, household } = await corruptedManualAccount();
       const queue = enqueue();
       const { operationId } = await startAccountRecalculation(db.em(), scopeOf(household, account), { enqueue: queue }, { now: NOW });
-      await runAccountRecalculation(db.em(), operationId, 'job-1', { now: NOW });
+      await work(operationId);
 
       const edit = await startAccountRecalculation(db.em(), scopeOf(household, account), { enqueue: queue }, { now: new Date(NOW.getTime() + 1_000), rateLimited: false });
 
@@ -249,18 +256,10 @@ describe('recalculating an account', () => {
       // The owner makes the account private before the job runs.
       await db.em().nativeUpdate(Account, { accountKey: account.accountKey }, { isPrivate: true });
 
-      await runAccountRecalculation(db.em(), operationId, 'job-1', { now: NOW });
+      await work(operationId);
 
       expect((await operation(operationId)).status).toBe(BackgroundOperationStatus.FAILED);
       expect(await balances(rows)).toEqual([150, 999, 1009]);
-    });
-
-    it('does not run an operation another job owns', async () => {
-      const { account, household } = await corruptedManualAccount();
-      const { operationId } = await startAccountRecalculation(db.em(), scopeOf(household, account), { enqueue: enqueue() }, { now: NOW });
-
-      await expect(runAccountRecalculation(db.em(), operationId, 'some-other-job', { now: NOW })).resolves.toBe(false);
-      expect((await reloadAccount(account.accountKey)).balance).toBe(500);
     });
 
     it('marks the operation failed when the job cannot be queued', async () => {
@@ -277,7 +276,7 @@ describe('recalculating an account', () => {
       const { account, household } = await corruptedManualAccount();
       const queue = enqueue();
       const first = await startAccountRecalculation(db.em(), scopeOf(household, account), { enqueue: queue }, { now: NOW });
-      await backgroundOperationService.claimJobStartOrResume(first.operationId, 'job-1');
+      await backgroundOperationService.claimJobLease(first.operationId, 'job-1', 1, { resume: true });
 
       const next = await startAccountRecalculation(db.em(), scopeOf(household, account), { enqueue: queue }, { now: new Date(NOW.getTime() + 61_000) });
 

@@ -1,5 +1,5 @@
 import type { BackgroundOperationStatus } from '@entity/BackgroundOperation';
-import type { JobLease, JobLeaseClaim } from '@service/operations/job-lease';
+import type { JobLeaseService } from '@service/operations/leased-job';
 
 /**
  * The background-operation seam a worker handler may receive from `createWorker`.
@@ -9,9 +9,8 @@ import type { JobLease, JobLeaseClaim } from '@service/operations/job-lease';
  * injected override once and hand it to every handler without casting it to `never`.
  * Handlers narrow this further to the subset of methods they actually call.
  */
-export interface BackgroundOperationServiceDeps {
+export interface BackgroundOperationServiceDeps extends JobLeaseService {
   attachQueueJob: (correlationId: string, queueJobId: string) => Promise<boolean>;
-  claimJobLease: (correlationId: string, queueJobId: string, queueAttempt: number) => Promise<JobLeaseClaim>;
   claimJobStart: (correlationId: string, queueJobId: string) => Promise<boolean>;
   createQueuedOperation: (input: {
     correlationId: string;
@@ -29,10 +28,4 @@ export interface BackgroundOperationServiceDeps {
     queueJobId: string,
     input: { progress?: Record<string, unknown>; stage?: string },
   ) => Promise<boolean>;
-  markAttemptFailedForRetry: (
-    correlationId: string,
-    queueJobId: string,
-    input: { errorCode?: string; stage?: string },
-  ) => Promise<boolean>;
-  releaseJobLease: (lease: JobLease, input: { errorCode?: string; stage?: string }) => Promise<'finished' | 'lost' | 'requeued'>;
 }

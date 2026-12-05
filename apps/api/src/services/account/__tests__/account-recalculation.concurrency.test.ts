@@ -9,6 +9,7 @@ import { ADVISORY_LOCK_NAMESPACE } from '@app/database/advisory-locks';
 import { BackgroundOperation } from '@entity/BackgroundOperation';
 import { Transaction } from '@entity/Transaction';
 import { type AccountRecalculationResult, runAccountRecalculation, startAccountRecalculation } from '@service/account/account-recalculation.service';
+import backgroundOperationService from '@service/operations/background-operation.service';
 
 /*
  * Two people can press "Recalculate balances" on the same account at once, from two devices or
@@ -91,7 +92,12 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('recalculating one account from
     const first = await startAccountRecalculation(db.em(), owner, { enqueue: { send, sendAfter: vi.fn() } });
     const second = await startAccountRecalculation(db.em(), partner, { enqueue: { send, sendAfter: vi.fn() } }, { rateLimited: false });
 
-    await Promise.all([runAccountRecalculation(db.em(), first.operationId, 'job-1'), runAccountRecalculation(db.em(), second.operationId, 'job-2')]);
+    const work = async (operationId: string, jobId: string) => {
+      const claim = await backgroundOperationService.claimJobLease(operationId, jobId, 1, { resume: true });
+      if (!claim.claimed) throw new Error('expected the job to claim its run');
+      return runAccountRecalculation(db.em(), claim.lease);
+    };
+    await Promise.all([work(first.operationId, 'job-1'), work(second.operationId, 'job-2')]);
 
     const results = await Promise.all([first, second].map(async ({ operationId }) => (await db.em().findOneOrFail(BackgroundOperation, { correlationId: operationId })).progress as unknown as AccountRecalculationResult));
     // Whichever ran first fixed every row; the other found the chain already right.

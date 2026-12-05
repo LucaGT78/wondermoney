@@ -11,6 +11,8 @@ import { Category } from '@entity/Category';
 import { Rule, RuleMatchMode } from '@entity/Rule';
 import { Transaction } from '@entity/Transaction';
 import { TransactionAuditLog } from '@entity/TransactionAuditLog';
+import backgroundOperationService from '@service/operations/background-operation.service';
+import { JobLeaseError } from '@service/operations/job-lease';
 import { countRuleRun, type RuleRunProgress, type RuleRunScope, runRuleRun, startRuleRun } from '@service/rules/rule-run.service';
 import type { RuleAction, RuleCondition } from '@service/rules/rule-schema';
 
@@ -60,10 +62,17 @@ describe('applying rules to existing transactions', () => {
 
   const enqueue = () => ({ send: vi.fn().mockResolvedValue('job-1'), sendAfter: vi.fn() });
 
+  /** Work a queued run as delivery `queueAttempt` of its job: claim it, as the worker does, then run it. */
+  async function work(operationId: string, options: Parameters<typeof runRuleRun>[2] = {}, queueAttempt = 1): Promise<boolean> {
+    const claim = await backgroundOperationService.claimJobLease(operationId, 'job-1', queueAttempt, { resume: true });
+    if (!claim.claimed) throw new Error('expected the delivery to claim the run');
+    return runRuleRun(db.em(), claim.lease, options);
+  }
+
   /** Start a run and work it to the end as the worker would, `batchSize` rows at a time. */
   async function applyNow(scope: RuleRunScope, options: { batchSize?: number } = {}): Promise<RuleRunProgress> {
     const { operationId } = await startRuleRun(db.em(), scope, { enqueue: enqueue() });
-    await runRuleRun(db.em(), operationId, 'job-1', options);
+    await work(operationId, options);
     return progressOf(operationId);
   }
 
@@ -239,7 +248,7 @@ describe('applying rules to existing transactions', () => {
       expect(await operation(operationId)).toMatchObject({ appuserKey: { appuserKey: owner.appuser.appuserKey }, queueJobId: 'job-1', status: BackgroundOperationStatus.QUEUED, tenantKey: { tenantKey: owner.tenant.tenantKey } });
       await expect(startRuleRun(db.em(), scopeOf(owner, partner, null), { enqueue: enqueue() })).rejects.toMatchObject({ code: 'rule_apply_in_progress', status: 409 });
 
-      await runRuleRun(db.em(), operationId, 'job-1');
+      await work(operationId);
       await expect(startRuleRun(db.em(), scopeOf(owner, partner, null), { enqueue: enqueue() })).resolves.toMatchObject({ operationId: expect.any(String) });
     });
 
@@ -250,7 +259,7 @@ describe('applying rules to existing transactions', () => {
       const { operationId } = await startRuleRun(db.em(), scopeOf(owner, owner.appuser, rule), { enqueue: enqueue() });
       const seen: RuleRunProgress[] = [];
 
-      await runRuleRun(db.em(), operationId, 'job-1', { afterBatch: async () => { seen.push(await progressOf(operationId)); }, batchSize: 2 });
+      await work(operationId, { afterBatch: async () => { seen.push(await progressOf(operationId)); }, batchSize: 2 });
 
       expect(seen.map((progress) => progress.processed)).toEqual([2, 4, 5]);
       expect(await operation(operationId)).toMatchObject({ progress: { changed: 5, processed: 5, ruleKey: rule.ruleKey, total: 5 }, status: BackgroundOperationStatus.SUCCEEDED });
@@ -267,15 +276,32 @@ describe('applying rules to existing transactions', () => {
       const { operationId } = await startRuleRun(db.em(), scope, { enqueue: enqueue() });
 
       const crash = new Error('worker stopped');
-      await expect(runRuleRun(db.em(), operationId, 'job-1', { afterBatch: () => Promise.reject(crash), batchSize: 2 })).rejects.toBe(crash);
+      await expect(work(operationId, { afterBatch: () => Promise.reject(crash), batchSize: 2 })).rejects.toBe(crash);
       expect(await operation(operationId)).toMatchObject({ progress: { changed: 2, processed: 2 }, status: BackgroundOperationStatus.RUNNING });
 
       // pg-boss hands the same job back once the dead worker's job expires.
-      await runRuleRun(db.em(), operationId, 'job-1', { batchSize: 2 });
+      await work(operationId, { batchSize: 2 }, 2);
 
       expect(await operation(operationId)).toMatchObject({ progress: { changed: counted, processed: 5, total: 5 }, status: BackgroundOperationStatus.SUCCEEDED });
       for (const payment of payments) expect(await categoryOf(payment)).toBe(streaming.categoryKey);
       expect(await db.em().count(TransactionAuditLog, {}, { filters: false })).toBe(5);
+    });
+
+    it('stops a delivery at its next batch once a later delivery has taken the run over, writing nothing of that batch', async () => {
+      const { owner } = await households();
+      const streaming = await addCategory(db.em(), owner, 'Streaming');
+      const rule = await addRule(owner, owner.appuser, [{ categoryId: streaming.categoryKey, type: 'set_category' }]);
+      const payments: Transaction[] = [];
+      for (let index = 0; index < 5; index++) payments.push(await netflixPayment(owner));
+      const { operationId } = await startRuleRun(db.em(), scopeOf(owner, owner.appuser, rule), { enqueue: enqueue() });
+
+      // After its first batch the delivery stalls past its expiry, and pg-boss's next delivery takes the run over.
+      const takeOver = async () => { await backgroundOperationService.claimJobLease(operationId, 'job-1', 2, { resume: true }); };
+      await expect(work(operationId, { afterBatch: takeOver, batchSize: 2 })).rejects.toBeInstanceOf(JobLeaseError);
+
+      expect(await operation(operationId)).toMatchObject({ progress: { changed: 2, processed: 2 }, queueAttempt: 2, status: BackgroundOperationStatus.RUNNING });
+      expect(await Promise.all(payments.map(categoryOf))).toEqual([streaming.categoryKey, streaming.categoryKey, null, null, null]);
+      expect(await db.em().count(TransactionAuditLog, {}, { filters: false })).toBe(2);
     });
 
     it('fails without changing anything when its rule was deleted before it ran', async () => {
@@ -287,7 +313,7 @@ describe('applying rules to existing transactions', () => {
       (await em.findOneOrFail(Rule, { ruleKey: rule.ruleKey })).deletedAt = new Date();
       await em.flush();
 
-      await runRuleRun(db.em(), operationId, 'job-1');
+      await work(operationId);
 
       expect(await operation(operationId)).toMatchObject({ errorCode: 'rule.apply:rule-not-found', status: BackgroundOperationStatus.FAILED });
       expect(await reload(payment)).toMatchObject({ hidden: false });

@@ -190,8 +190,9 @@ const backgroundOperationServiceMock = () => ({
   claimJobStart: claimJobStartMock,
   createQueuedOperation: vi.fn().mockResolvedValue(true),
   finishJob: finishJobMock,
+  finishJobLease: vi.fn().mockResolvedValue(true),
   heartbeatJob: vi.fn().mockResolvedValue(true),
-  markAttemptFailedForRetry: vi.fn().mockResolvedValue(true),
+  heartbeatJobLease: vi.fn().mockResolvedValue(true),
   releaseJobLease: vi.fn().mockResolvedValue('requeued'),
 });
 
@@ -295,8 +296,8 @@ describe('createWorker', () => {
     expect(workMock).toHaveBeenCalledWith('analytics.visitor-alias', expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('asset-price.refresh', expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('demo-data.refresh', expect.any(Function));
-    expect(workMock).toHaveBeenCalledWith('exchange-rate.refresh', expect.any(Function));
-    expect(workMock).toHaveBeenCalledWith('fx.reconvert', expect.any(Function));
+    expect(workMock).toHaveBeenCalledWith('exchange-rate.refresh', { includeMetadata: true }, expect.any(Function));
+    expect(workMock).toHaveBeenCalledWith('fx.reconvert', { includeMetadata: true }, expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('rule.apply', { includeMetadata: true }, expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('account.recalculate', { includeMetadata: true }, expect.any(Function));
     expect(workMock).toHaveBeenCalledWith('asset-price.historical-backfill', expect.any(Function));

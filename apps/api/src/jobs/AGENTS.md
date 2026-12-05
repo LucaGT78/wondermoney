@@ -25,7 +25,7 @@ binds handlers.
 - Queue setup is idempotent. Existing pg-boss policies may not be fully updated after creation; only supported retry settings are refreshed.
 - Schedule ownership is explicit. `PGBOSS_SCHEDULE`/supervision and feature flags must yield exactly one deployed scheduler owner.
 - Background operations are the durable source of truth for retries and terminal outcomes.
-- pg-boss runs a job again under the same id when its handler outlives `expireInSeconds`, while that handler keeps running. The bank-sync workers hold their operation through a `JobLease` (`services/operations/job-lease.ts`): only the holder moves it, and it hands the operation back to `queued` only while its retry is still to come.
+- pg-boss runs a job again under the same id when its handler outlives `expireInSeconds`, while that handler keeps running. A worker that hands its operation back to `queued` for pg-boss's retry holds it through a `JobLease` (`services/operations/job-lease.ts`; `runWithJobLease` in `leased-job.ts` for all but the bank-sync workers) and is registered with `includeMetadata: true`: only the holder moves the operation, and it hands it back only while its retry is still to come. A job that resumes from its own progress (`resume`) lets a later delivery take the operation over from an earlier one. A worker that only ever finishes its operation may keep `claimJobStart`.
 - Shutdown stops health server, worker, then database; keep cleanup safe after partial startup.
 
 ## ANTI-PATTERNS

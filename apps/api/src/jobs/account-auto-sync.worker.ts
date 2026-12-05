@@ -5,6 +5,7 @@ import type { Logger } from 'pino';
 import { normalizeBankSyncError } from '@app/analytics/bank-sync-contract';
 import { DI } from '@app/database/di';
 import { type AccountAutoSyncRequisitionJobPayload, buildAccountAutoSyncRequisitionCorrelationId } from '@app/jobs/account-auto-sync.queue';
+import type { BackgroundOperationServiceDeps } from '@app/jobs/types';
 import { BackgroundOperationStatus } from '@entity/BackgroundOperation';
 import { BankConnection } from '@entity/BankConnection';
 import schedulerService from '@service/account/account-auto-sync-scheduler.service';
@@ -21,22 +22,14 @@ import {
 } from '@service/bank-sync-run/bank-sync-run';
 import { BankSyncIncidentService } from '@service/bank-sync/bank-sync-incident.service';
 import backgroundOperationService from '@service/operations/background-operation.service';
-import { type JobLease, type JobLeaseClaim, JobLeaseError } from '@service/operations/job-lease';
+import { type JobLease, JobLeaseError } from '@service/operations/job-lease';
+import { finishLeasedJob, type JobLeaseService, releaseLeasedJob, runWithJobLease } from '@service/operations/leased-job';
 import type { Enqueue } from '@service/queue/enqueue';
 import type { PgBossLike } from '@service/queue/pgboss-client';
 import { EnableBankingCredentialInvalidError } from '@utils/errors';
 import logger from '@utils/logger';
 
-interface BgDeps {
-  attachQueueJob: (correlationId: string, queueJobId: string) => Promise<boolean>;
-  claimJobLease: (correlationId: string, queueJobId: string, queueAttempt: number) => Promise<JobLeaseClaim>;
-  claimJobStart: (correlationId: string, queueJobId: string) => Promise<boolean>;
-  createQueuedOperation: (input: { correlationId: string; operationType: string; resourceId: string }) => Promise<unknown>;
-  finishJob: (correlationId: string, queueJobId: string, input: { retryable?: boolean; stage?: string; status: BackgroundOperationStatus }) => Promise<boolean>;
-  heartbeatJob: (correlationId: string, queueJobId: string, input: { progress?: Record<string, unknown>; stage?: string }) => Promise<boolean>;
-  markAttemptFailedForRetry: (correlationId: string, queueJobId: string, input: { errorCode?: string; stage?: string }) => Promise<boolean>;
-  releaseJobLease: (lease: JobLease, input: { errorCode?: string; stage?: string }) => Promise<'finished' | 'lost' | 'requeued'>;
-}
+type BgDeps = JobLeaseService & Pick<BackgroundOperationServiceDeps, 'createQueuedOperation'>;
 
 interface ConnectionSyncStateDeps {
   checkConsent: (bankConnectionKey: number) => Promise<'active' | 'ended' | 'unknown'>;
@@ -264,34 +257,36 @@ export const handleAccountAutoSyncScheduleJob = async (job: JobWithMetadata<{ co
   const correlationId = job.data.correlationId ?? `account.auto-sync.schedule:${job.id}`;
   const bg = deps.backgroundOperationService ?? backgroundOperationService;
   try { await bg.createQueuedOperation({ correlationId, operationType: 'account.auto-sync.schedule', resourceId: 'account-auto-sync:scheduled-scan' }); } catch (error) { if (!isDuplicate(error)) throw error; }
-  const claimed = await bg.claimJobStart(correlationId, job.id); if (!claimed) return false;
-  const persistFailure = async (status: BackgroundOperationStatus.FAILED | BackgroundOperationStatus.PARTIAL, stage: string) => {
-    if (job.retryCount >= job.retryLimit) {
-      if (!await bg.finishJob(correlationId, job.id, { retryable: false, stage, status })) throw new AccountAutoSyncPersistenceError('account.auto-sync schedule finish failed');
+  return runWithJobLease({ correlationId, job, label: 'Account auto sync schedule', log: deps.logger, service: bg }, async (lease) => {
+    // True when no retry is left to run the scan again: the operation is finished, not queued.
+    const persistFailure = async (status: BackgroundOperationStatus.FAILED | BackgroundOperationStatus.PARTIAL, stage: string) => {
+      if (job.retryCount >= job.retryLimit) {
+        await finishLeasedJob(bg, lease, { retryable: false, stage, status });
+        return true;
+      }
+      return await releaseLeasedJob(bg, lease, { stage }) === 'finished';
+    };
+    try {
+      const result = await (deps.schedulerService ?? schedulerService).enqueueDueAccountSyncs({ boss: deps.boss, scheduleRunId: job.id });
+      await bg.heartbeatJobLease(lease, { progress: result, stage: 'account.auto-sync.schedule:scan-complete' });
+      const status = result.failed > 0 && result.enqueued + result.skipped > 0 ? BackgroundOperationStatus.PARTIAL : result.failed > 0 ? BackgroundOperationStatus.FAILED : BackgroundOperationStatus.SUCCEEDED;
+      const stage = `account.auto-sync.schedule:${status.toLowerCase()}`;
+      if (status !== BackgroundOperationStatus.SUCCEEDED) {
+        if (await persistFailure(status, stage)) return false;
+        throw new AccountAutoSyncOutcomeError(stage);
+      }
+      await finishLeasedJob(bg, lease, { retryable: false, stage, status });
       return true;
-    } else if (!await bg.markAttemptFailedForRetry(correlationId, job.id, { stage })) throw new AccountAutoSyncPersistenceError('account.auto-sync schedule retry transition failed');
-    return false;
-  };
-  try {
-    const result = await (deps.schedulerService ?? schedulerService).enqueueDueAccountSyncs({ boss: deps.boss, scheduleRunId: job.id });
-    await bg.heartbeatJob(correlationId, job.id, { progress: result, stage: 'account.auto-sync.schedule:scan-complete' });
-    const status = result.failed > 0 && result.enqueued + result.skipped > 0 ? BackgroundOperationStatus.PARTIAL : result.failed > 0 ? BackgroundOperationStatus.FAILED : BackgroundOperationStatus.SUCCEEDED;
-    const stage = `account.auto-sync.schedule:${status.toLowerCase()}`;
-    if (status !== BackgroundOperationStatus.SUCCEEDED) {
-      if (await persistFailure(status, stage)) return false;
-      throw new AccountAutoSyncOutcomeError(stage);
+    } catch (error) {
+      if (error instanceof AccountAutoSyncOutcomeError || error instanceof JobLeaseError) throw error;
+      const terminal = await persistFailure(BackgroundOperationStatus.FAILED, 'account.auto-sync.schedule:failed');
+      if (terminal) {
+        Sentry.captureException(new Error('Account auto sync schedule exhausted after unexpected failure'), { tags: { job: 'account.auto-sync.schedule', stage: 'retries-exhausted' } });
+        return false;
+      }
+      throw error;
     }
-    if (!await bg.finishJob(correlationId, job.id, { retryable: false, stage, status })) throw new AccountAutoSyncPersistenceError('account.auto-sync schedule finish failed');
-    return true;
-  } catch (error) {
-    if (error instanceof AccountAutoSyncOutcomeError || error instanceof AccountAutoSyncPersistenceError) throw error;
-    const terminal = await persistFailure(BackgroundOperationStatus.FAILED, 'account.auto-sync.schedule:failed');
-    if (terminal) {
-      Sentry.captureException(new Error('Account auto sync schedule exhausted after unexpected failure'), { tags: { job: 'account.auto-sync.schedule', stage: 'retries-exhausted' } });
-      return false;
-    }
-    throw error;
-  }
+  });
 };
 
 function isDuplicate(error: unknown) { return /unique|duplicate|constraint/i.test(String(error instanceof Error ? error.message : error)); }

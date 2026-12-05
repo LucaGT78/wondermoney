@@ -43,7 +43,8 @@ class BackgroundOperationService {
    */
   async applyBankSyncTransition(em: EntityManager, input: Readonly<{ errorCode?: string; final: boolean; lease: JobLease; result: 'failed' | 'full_success' | 'partial'; stage: string }>): Promise<'applied' | JobLeaseRefusal> {
     const operation = await this.lockLeasedOperation(em, input.lease);
-    if (!operation) return 'lost';
+    // Finished meanwhile (recovery gave up on it, say): no longer the holder's to move.
+    if (operation?.status !== 'running') return 'lost';
     if (!input.final && operation.queue_attempt !== input.lease.queueAttempt) return 'no-retry-left';
     const status = input.result === 'full_success' ? BackgroundOperationStatus.SUCCEEDED
       : input.final ? (input.result === 'partial' ? BackgroundOperationStatus.PARTIAL : BackgroundOperationStatus.FAILED)
@@ -65,8 +66,12 @@ class BackgroundOperationService {
    * job's latest delivery and leaves the operation alone. When the operation is still `running`,
    * an earlier delivery that outlived its expiry holds it (`heldByEarlierAttempt`): that one
    * finishes it, and no longer hands it back to `queued`.
+   *
+   * `resume` is for a job that carries on from its own recorded progress (`claimJobStartOrResume`):
+   * a later delivery takes over an operation still `running` under its job, and the earlier
+   * delivery, slow or dead, loses its lease and can no longer move the operation.
    */
-  async claimJobLease(correlationId: string, queueJobId: string, queueAttempt: number): Promise<JobLeaseClaim> {
+  async claimJobLease(correlationId: string, queueJobId: string, queueAttempt: number, options: { resume?: boolean } = {}): Promise<JobLeaseClaim> {
     return DI.em.transactional(async (em) => {
       const [operation] = await this.executeIn<{ background_operation_key: number; queue_attempt: null | number; queue_job_id: null | string; status: string }>(
         em,
@@ -74,7 +79,10 @@ class BackgroundOperationService {
         [correlationId],
       );
       if (!operation) return { claimed: false, heldByEarlierAttempt: false };
-      if (operation.status === 'queued' && (operation.queue_job_id === null || operation.queue_job_id === queueJobId)) {
+      const claimable = operation.status === 'queued' && (operation.queue_job_id === null || operation.queue_job_id === queueJobId);
+      const resumable = options.resume === true && operation.status === 'running' && operation.queue_job_id === queueJobId
+        && (operation.queue_attempt === null || operation.queue_attempt < queueAttempt);
+      if (claimable || resumable) {
         const [claimed] = await this.executeIn<{ attempt_count: number }>(
           em,
           `UPDATE background_operation SET status = 'running', queue_job_id = ?, queue_attempt = ?, started_at = COALESCE(started_at, NOW()), last_heartbeat_at = NOW(), attempt_count = attempt_count + 1, updated_at = NOW() WHERE background_operation_key = ? RETURNING attempt_count`,
@@ -90,14 +98,15 @@ class BackgroundOperationService {
   }
 
   /**
-   * As `markAttemptFailedForRetry`, for the delivery that holds `lease`: hands the operation back
+   * For the delivery that holds `lease`, after a failed attempt: hands the running operation back
    * to `queued` for pg-boss's retry, or, when that retry has already been and gone, finishes it as
    * a retryable failure, so it is never left queued with no job to run it.
    */
   async releaseJobLease(lease: JobLease, input: Pick<FinishInput, 'errorCode' | 'stage'>): Promise<'finished' | 'lost' | 'requeued'> {
     return DI.em.transactional(async (em) => {
       const operation = await this.lockLeasedOperation(em, lease);
-      if (!operation) return 'lost';
+      // Finished meanwhile (recovery gave up on it, say): no longer the holder's to hand back.
+      if (operation?.status !== 'running') return 'lost';
       const requeue = operation.queue_attempt === lease.queueAttempt;
       await this.executeIn(
         em,
@@ -108,6 +117,23 @@ class BackgroundOperationService {
       );
       return requeue ? 'requeued' : 'finished';
     });
+  }
+
+  /** As `finishJob`, for the delivery that holds `lease` only. False when it no longer does, or the operation is already finished. */
+  async finishJobLease(lease: JobLease, input: FinishInput) {
+    if (!TERMINAL_STATUSES.includes(input.status)) return false;
+    return this.executeUpdate(
+      `UPDATE background_operation SET status = ?, stage = COALESCE(?, stage), error_code = ?, retryable = ?, finished_at = NOW(), last_heartbeat_at = NOW(), updated_at = NOW() WHERE correlation_id = ? AND queue_job_id = ? AND attempt_count = ? AND deleted_at IS NULL AND status NOT IN ('succeeded', 'partial', 'needs_action', 'failed', 'stale') RETURNING background_operation_key`,
+      [input.status, input.stage ?? null, input.errorCode ?? null, input.retryable ?? false, lease.correlationId, lease.queueJobId, lease.token],
+    );
+  }
+
+  /** As `heartbeatJob`, for the delivery that holds `lease` only: one that lost it no longer writes its progress. */
+  async heartbeatJobLease(lease: JobLease, input: QueueJobInput) {
+    return this.executeUpdate(
+      `UPDATE background_operation SET progress = COALESCE(?, progress), stage = COALESCE(?, stage), last_heartbeat_at = NOW(), updated_at = NOW() WHERE correlation_id = ? AND queue_job_id = ? AND attempt_count = ? AND deleted_at IS NULL AND status NOT IN ('succeeded', 'partial', 'needs_action', 'failed', 'stale') RETURNING background_operation_key`,
+      [input.progress ? JSON.stringify(input.progress) : null, input.stage ?? null, lease.correlationId, lease.queueJobId, lease.token],
+    );
   }
 
   async applyBankSyncPreEnqueueTransition(em: EntityManager, input: Readonly<{ correlationId: string; errorCode: string }>) {
@@ -296,12 +322,6 @@ class BackgroundOperationService {
     );
   }
 
-  async markAttemptFailedForRetry(correlationId: string, queueJobId: string, input: Pick<FinishInput, 'errorCode' | 'stage'>) {
-    return this.executeUpdate(
-      `UPDATE background_operation SET status = 'queued', error_code = ?, stage = COALESCE(?, stage), retryable = TRUE, queued_at = NOW(), finished_at = NULL, last_heartbeat_at = NOW(), updated_at = NOW() WHERE correlation_id = ? AND queue_job_id IS NOT DISTINCT FROM ? AND deleted_at IS NULL AND status = 'running' RETURNING background_operation_key`,
-      [input.errorCode ?? null, input.stage ?? null, correlationId, queueJobId],
-    );
-  }
 
   async markClaimedRecoveryNeedsAction(correlationId: string, recoveryToken: string, errorCode: string, stage?: string) {
     return this.executeUpdate(
@@ -455,9 +475,9 @@ class BackgroundOperationService {
 
   /** The operation `lease` still holds, locked for this transaction; none once anyone else claimed it. */
   private async lockLeasedOperation(em: EntityManager, lease: JobLease) {
-    const [operation] = await this.executeIn<{ background_operation_key: number; queue_attempt: null | number }>(
+    const [operation] = await this.executeIn<{ background_operation_key: number; queue_attempt: null | number; status: string }>(
       em,
-      `SELECT background_operation_key, queue_attempt FROM background_operation WHERE correlation_id = ? AND queue_job_id = ? AND attempt_count = ? AND deleted_at IS NULL FOR UPDATE`,
+      `SELECT background_operation_key, queue_attempt, status FROM background_operation WHERE correlation_id = ? AND queue_job_id = ? AND attempt_count = ? AND deleted_at IS NULL FOR UPDATE`,
       [lease.correlationId, lease.queueJobId, lease.token],
     );
     return operation;
