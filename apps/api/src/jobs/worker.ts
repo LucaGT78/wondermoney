@@ -706,6 +706,7 @@ export const createWorker = (deps: WorkerDeps = {}) => {
           await runInRequestContext(() =>
             handlePortfolioSnapshotManualJob(job, {
               backgroundOperationService: backgroundOperationServiceImpl,
+              rebuildUnclaimed: queue === PORTFOLIO_SNAPSHOT_REBUILD_QUEUE,
             }),
           );
         }),

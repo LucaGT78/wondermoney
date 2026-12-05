@@ -39,7 +39,9 @@ export const ensurePortfolioSnapshotManualQueue = (boss: { createQueue: (queue: 
 
 /**
  * pg-boss never changes an existing queue's policy, which is why this is a new queue rather than
- * the manual one made `stately`.
+ * the manual one made `stately`. pg-boss learns which keys have a job running from a cache it
+ * refreshes every `queueCacheIntervalSeconds` (60 s by default), so the next rebuild of a portfolio
+ * can wait up to about a minute after the one before it ends.
  */
 export const ensurePortfolioSnapshotRebuildQueue = (boss: { createQueue: (queue: string, options?: Record<string, unknown>) => Promise<unknown> }) =>
   boss.createQueue(PORTFOLIO_SNAPSHOT_REBUILD_QUEUE, { expireInSeconds: 3_600, policy: 'stately', retryLimit: 0 });

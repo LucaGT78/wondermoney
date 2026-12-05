@@ -446,7 +446,7 @@ describe('portfolio controller scenarios', () => {
   it('answers the rebuild already waiting when the queue takes no new job for the portfolio', async () => {
     mocked.findOne.mockResolvedValueOnce({ portfolioKey: 1, portfolioOwnerAppuserKey: { appuserKey: 1 }, tenantKey: { tenantKey: 9 } });
     mocked.send.mockResolvedValueOnce(null);
-    mocked.findOpenOperation.mockResolvedValueOnce({ correlationId: 'waiting-rebuild' });
+    mocked.findOpenOperation.mockResolvedValueOnce({ appuserKey: { appuserKey: 1 }, correlationId: 'waiting-rebuild' });
     const status = vi.fn().mockReturnThis();
     const json = vi.fn();
 

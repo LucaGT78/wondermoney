@@ -1,7 +1,7 @@
 import type { Job } from 'pg-boss';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type Household, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
+import { addPartner, type Household, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { addAssetPrice, addExchangeRate, seedPortfolio } from '@app/__tests__/__helpers__/portfolio-fixtures';
 import { FINANCIAL_TRANSACTION_TYPES } from '@app/constants/financial-transaction-types';
@@ -12,6 +12,7 @@ import { Appuser } from '@entity/Appuser';
 import { BackgroundOperation, BackgroundOperationStatus } from '@entity/BackgroundOperation';
 import { Portfolio } from '@entity/Portfolio';
 import { PortfolioSnapshot } from '@entity/PortfolioSnapshot';
+import backgroundOperationService from '@service/operations/background-operation.service';
 import type { Enqueue } from '@service/queue/enqueue';
 
 vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }));
@@ -66,7 +67,7 @@ function statelyQueue(rebuilds: typeof portfolioSnapshotService = noRebuild) {
       if (running.has(job.key)) throw new Error('pg-boss runs one job per key at a time');
       waiting.delete(job.key);
       running.set(job.key, job);
-      await handlePortfolioSnapshotManualJob({ data: job.payload, id: job.id } as Job<PortfolioSnapshotManualJobPayload>, { portfolioSnapshotService: rebuilds });
+      await handlePortfolioSnapshotManualJob({ data: job.payload, id: job.id } as Job<PortfolioSnapshotManualJobPayload>, { portfolioSnapshotService: rebuilds, rebuildUnclaimed: true });
     },
   };
   return queue;
@@ -156,6 +157,18 @@ describe('requesting a portfolio snapshot rebuild', () => {
     expect(await operation(next)).toMatchObject({ queueJobId: nth(queue, 1).id, status: BackgroundOperationStatus.QUEUED });
   });
 
+  it('answers a request from someone else in the household with its own operation, which they can see', async () => {
+    const queue = statelyQueue();
+    const partner = await addPartner(db.em(), household);
+    const first = await request(queue, portfolio);
+
+    const theirs = await requestPortfolioSnapshotRebuild({ appuserKey: partner.appuserKey, enqueue: queue.enqueue, portfolioId: portfolio.portfolioKey, tenantKey: household.tenant.tenantKey });
+
+    expect(queue.sent).toHaveLength(1);
+    expect(theirs).not.toBe(first);
+    expect(await operation(theirs)).toMatchObject({ appuserKey: { appuserKey: partner.appuserKey }, stage: 'portfolio.snapshot:coalesced' });
+  });
+
   it('does not answer another household\'s operation on a portfolio with the same resource', async () => {
     const queue = statelyQueue();
     const stranger = await seedHousehold(db.em());
@@ -180,7 +193,8 @@ describe('a manual price set while its portfolio is being rebuilt', () => {
   const db = useTestDatabase();
   const isoDaysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
 
-  it('queues another rebuild, and the stored history takes the new price in', async () => {
+  /** Two shares bought three days ago, priced 10 by the market, and a rebuild queue. */
+  const holdingAtTen = async () => {
     const household = await seedHousehold(db.em());
     const setup = await seedPortfolio(db.em(), household);
     await addExchangeRate(setup.em, setup.usd, household.currency, isoDaysAgo(5), 1);
@@ -197,6 +211,11 @@ describe('a manual price set while its portfolio is being rebuilt', () => {
       return snapshot && Number(snapshot.totalValue);
     };
 
+    return { actor, queue, setup, valueOn };
+  };
+
+  it('queues another rebuild, and the stored history takes the new price in', async () => {
+    const { actor, queue, setup, valueOn } = await holdingAtTen();
     await requestPortfolioSnapshotRebuild({ ...actor, enqueue: queue.enqueue, portfolioId: setup.portfolio.portfolioKey });
     await queue.start(nth(queue, 0));
     expect(await valueOn(isoDaysAgo(1))).toBe(20);
@@ -207,6 +226,20 @@ describe('a manual price set while its portfolio is being rebuilt', () => {
     queue.complete(nth(queue, 0));
     await queue.run(nth(queue, 1));
     expect(await valueOn(isoDaysAgo(2))).toBe(20);
+    expect(await valueOn(isoDaysAgo(1))).toBe(60);
+  });
+
+  it('still takes the new price in when the rebuild it joined could not be attached to its operation', async () => {
+    const { actor, queue, setup, valueOn } = await holdingAtTen();
+    const attach = vi.spyOn(backgroundOperationService, 'attachQueueJob').mockResolvedValueOnce(false);
+
+    await expect(requestPortfolioSnapshotRebuild({ ...actor, enqueue: queue.enqueue, portfolioId: setup.portfolio.portfolioKey })).rejects.toThrow('could not be attached');
+    attach.mockRestore();
+    // The job is queued all the same, in the portfolio's only waiting slot: this change joins it.
+    await setAssetPriceOverride(DI.em, actor, setup.asset.financialAssetKey, isoDaysAgo(1), { currency: 'USD', price: 30 }, { enqueue: queue.enqueue });
+    expect(queue.sent).toHaveLength(1);
+
+    await queue.run(nth(queue, 0));
     expect(await valueOn(isoDaysAgo(1))).toBe(60);
   });
 });

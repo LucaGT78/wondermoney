@@ -385,7 +385,11 @@ export class DataRestoreService {
         await enqueueFxReconvertJob({ correlationId: `fx.reconvert:${correlationId}:${pair.fromCurrency}-${pair.toCurrency}`, override: { ...pair, tenantKey: target.tenantKey } }, { enqueue });
       }
       for (const portfolioId of outcome.portfolioKeys) {
-        await requestPortfolioSnapshotRebuild({ appuserKey: target.appuserKey, enqueue, portfolioId, tenantKey: target.tenantKey });
+        try {
+          await requestPortfolioSnapshotRebuild({ appuserKey: target.appuserKey, enqueue, portfolioId, tenantKey: target.tenantKey });
+        } catch (error) {
+          logger.warn({ correlationId, error, portfolioId }, 'A restored portfolio\'s snapshot rebuild could not be queued');
+        }
       }
     } catch (error) {
       // The restore is done; balances and snapshots also catch up on their own schedules.
