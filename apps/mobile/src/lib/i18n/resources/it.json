@@ -98,6 +98,7 @@
       "invalidCredentials": "Email o password non corretti",
       "unavailable": "L'accesso non è disponibile. Riprova",
       "signupUnavailable": "La creazione dell'account non è disponibile. Riprova",
+      "appCheckFailed": "Non siamo riusciti a verificare questa copia dell'app. Aggiornala dall'App Store o da Google Play, oppure continua con Apple o Google",
       "emailTaken": "Esiste già un account con questa email. Accedi",
       "weakPassword": "Scegli una password più sicura (almeno 8 caratteri)",
       "provisionFailed": "Non siamo riusciti a completare la configurazione del tuo account. Riprova",

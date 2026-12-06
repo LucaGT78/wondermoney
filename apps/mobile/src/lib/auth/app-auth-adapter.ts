@@ -26,6 +26,7 @@ import type { AuthErrorClassification } from './auth-recovery'
 import type { NativeIdentityProviderId } from './native-identity'
 import { isPasskeyCancellation, type PasskeyAuthenticator, type WebAuthnJson } from './native-passkeys'
 import { extractSessionTokenFromCookieHeader } from './session-token'
+import type { SignupAttestation } from './signup-attestation'
 
 /**
  * The subset of the better-auth client this adapter depends on. Declaring it
@@ -111,6 +112,10 @@ const INVALID_SESSION_STATUSES = new Set([401, 403])
 const INVALID_CREDENTIALS_CODES = new Set(['INVALID_EMAIL_OR_PASSWORD', 'INVALID_EMAIL', 'USER_NOT_FOUND'])
 /** Carries the household invite a sign-up started from; with `SIGNUP_MODE=invite` the API admits a password sign-up only with it. */
 const INVITE_TOKEN_HEADER = 'x-invite-token'
+/** Carries the one-time token the device's attestation earned (`signup-attestation.ts`), in place of a captcha. */
+const ATTESTATION_HEADER = 'x-app-attestation'
+/** The server asks for an attestation from the app and this one had none it accepted. */
+const ATTESTATION_REFUSED_CODES = new Set(['APP_ATTESTATION_REQUIRED'])
 const EMAIL_TAKEN_CODES = new Set(['USER_ALREADY_EXISTS', 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL'])
 const WEAK_PASSWORD_CODES = new Set(['PASSWORD_TOO_SHORT', 'PASSWORD_TOO_LONG'])
 const INVALID_CODE_CODES = new Set(['INVALID_CODE', 'INVALID_BACKUP_CODE', 'OTP_HAS_EXPIRED'])
@@ -255,6 +260,7 @@ const toPasskeySummary = (row: unknown): PasskeySummary | null => {
 export function createAppAuthAdapter(
   client: BetterAuthClientPort,
   passkeys: PasskeyAuthenticator = UNSUPPORTED_PASSKEYS,
+  attestSignup: SignupAttestation = async () => null,
 ): AppAuthAdapter {
   // better-auth issues no session until the second factor is verified, so the
   // pending state cannot be re-derived from `getSession`; it is recorded here
@@ -546,9 +552,12 @@ export function createAppAuthAdapter(
         // better-auth requires a name; like the web form, the address's local part stands in.
         // The app sends no callback page, so the API reads the sign-up's language from
         // Accept-Language: its verification email goes out before the account exists.
+        // On a server that protects sign-up, the device's attestation stands in for a captcha.
+        const attestation = await attestSignup(email).catch(() => null)
         const headers: Record<string, string> = {
           ...(locale ? { 'Accept-Language': locale } : {}),
           ...(inviteToken ? { [INVITE_TOKEN_HEADER]: inviteToken } : {}),
+          ...(attestation ? { [ATTESTATION_HEADER]: attestation } : {}),
         }
         const { data, error } = await client.signUp.email({
           email,
@@ -560,6 +569,7 @@ export function createAppAuthAdapter(
           const code = errorCode(error)
           if (code !== null && EMAIL_TAKEN_CODES.has(code)) return { status: 'email-taken' }
           if (code !== null && WEAK_PASSWORD_CODES.has(code)) return { status: 'weak-password' }
+          if (code !== null && ATTESTATION_REFUSED_CODES.has(code)) return { status: 'app-check-failed' }
           return { status: 'unavailable' }
         }
         return data ? { status: 'accepted' } : { status: 'unavailable' }

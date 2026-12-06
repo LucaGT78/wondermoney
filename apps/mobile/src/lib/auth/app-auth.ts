@@ -64,6 +64,8 @@ export type SignUpOutcome =
   | { status: 'accepted' }
   | { status: 'email-taken' }
   | { status: 'weak-password' }
+  /** The server wants proof this is a genuine copy of the app, and the device could not give it. */
+  | { status: 'app-check-failed' }
   | { status: 'unavailable' }
 
 export type MfaTotpEnrollOutcome =

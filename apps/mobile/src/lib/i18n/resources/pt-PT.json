@@ -98,6 +98,7 @@
       "invalidCredentials": "O email ou a palavra-passe estão incorretos",
       "unavailable": "Não é possível iniciar sessão. Tenta novamente",
       "signupUnavailable": "A criação de conta está indisponível. Tenta novamente",
+      "appCheckFailed": "Não conseguimos verificar esta cópia da aplicação. Atualiza-a na App Store ou no Google Play, ou continua com a Apple ou a Google",
       "emailTaken": "Esse email já tem conta. Inicia sessão",
       "weakPassword": "Escolhe uma palavra-passe mais forte (mínimo 8 caracteres)",
       "provisionFailed": "Não foi possível concluir a configuração da conta. Tenta novamente",
