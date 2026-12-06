@@ -26,7 +26,7 @@ import { BankProviderError, type BankReportedErrorCode } from '@service/bank-pro
 import type { BankConnectionRef, BankProvider } from '@service/bank-providers/types';
 import logger from '@utils/logger';
 
-import { isProviderApplicationInactive, providerErrorInfoOf, providerIncidentCodeOf, type ProviderRateLimit, providerRateLimitOf } from './provider-failure';
+import { isInstitutionFailure, isProviderApplicationInactive, providerErrorInfoOf, providerIncidentCodeOf, type ProviderRateLimit, providerRateLimitOf } from './provider-failure';
 
 export type BankSyncPhaseStatus = 'failed' | 'full_success' | 'partial';
 
@@ -55,13 +55,14 @@ export type AccountFailureReporter = (error: unknown, context: AccountFailureCon
 /**
  * A phase run on its own reports each account it fails on as it goes. An application the provider
  * refuses is the household's to fix there, not a fault to investigate: it is logged, never sent.
+ * A bank that failed the call is sent as a warning ({@link sentryLevelOf}).
  */
 export const captureAccountFailure: AccountFailureReporter = (error, context) => {
   if (isProviderApplicationInactive(error)) {
     logApplicationInactive(error, { ...context.tags, accountsFailedThisWay: 1 });
     return;
   }
-  Sentry.captureException(error, context);
+  Sentry.captureException(error, { ...context, ...sentryLevelOf(error) });
 };
 
 function logApplicationInactive(error: unknown, context: Record<string, unknown>) {
@@ -69,6 +70,16 @@ function logApplicationInactive(error: unknown, context: Record<string, unknown>
     { ...context, providerError: providerErrorInfoOf(error) },
     'Bank sync: the bank data provider says the household\'s application is not active; the household must fix it there',
   );
+}
+
+/**
+ * A bank that failed the call (`InstitutionUnavailableError`, Enable Banking's `ASPSP_ERROR`) is the
+ * bank's fault, which nothing here can fix, and the household is alerted once it has lasted. It
+ * still reaches Sentry, once per run, so a bank failing for many households shows, but as a warning,
+ * not an error that pages. Every other failure keeps Sentry's default level.
+ */
+function sentryLevelOf(error: unknown): { level?: 'warning' } {
+  return isInstitutionFailure(error) ? { level: 'warning' } : {};
 }
 
 /**
@@ -324,7 +335,8 @@ export interface RunBankSyncPhasesResult extends BankSyncPhaseSignals {
  * kind is reported once when the run ends, with how many accounts it hit: a bank that is down for
  * every account of a connection is one event per run, not one per account. An application the
  * provider says is not active is the household's to fix, so its kind is a warning in the log, not a
- * Sentry event; the run is recorded as `provider_application_inactive` and not retried. Anything
+ * Sentry event; the run is recorded as `provider_application_inactive` and not retried. A bank that
+ * failed the call (`ASPSP_ERROR`) is reported as a warning, retried like any outage. Anything
  * else is our own failure and is reported at once, as it happens, so a timeout never hides it. A phase that
  * throws still has what it collected reported; the worker handles what it threw.
  */
@@ -361,6 +373,7 @@ function collectAccountFailures() {
         }
         Sentry.captureException(error, {
           extra: { ...context.extra, accountsFailedThisWay: accountIds.size, runStatus: run.status },
+          ...sentryLevelOf(error),
           tags: { ...context.tags, correlationId: run.correlationId },
         });
       }

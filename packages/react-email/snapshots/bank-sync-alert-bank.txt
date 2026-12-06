@@ -1,0 +1,85 @@
+# bank-sync-alert-bank: subject, preheader and plain text as sent (pnpm snapshots rewrites this file)
+
+## en
+Subject: Example Bank isn't responding
+Preheader: Example Bank hasn't responded since 3 November. If it keeps failing, reconnecting may help.
+
+Hi Marta,
+
+
+YOUR BANK ISN'T RESPONDING
+
+We haven't been able to update your Example Bank accounts since 3 November, because the bank isn't responding. This is usually on the bank's side and passes on its own, and we keep trying. If it keeps failing, reconnecting the bank may help.
+
+Reconnect your bank https://app.wonder.money/en/settings?tab=connections
+
+You're receiving this because a bank is connected to your WonderMoney account.
+
+Unsubscribe from bank connection alerts https://app.wonder.money/en/unsubscribe?token=EXAMPLE · Notification settings https://app.wonder.money/en/settings?tab=notifications
+
+----------------------------------------
+
+WonderMoney · Radix Catch, Lda. · Portugal
+
+## pt
+Subject: O Example Bank não está a responder
+Preheader: O Example Bank não responde desde 3 November. Se continuar a falhar, voltar a ligar o banco pode ajudar.
+
+Olá Marta,
+
+
+O TEU BANCO NÃO ESTÁ A RESPONDER
+
+Não conseguimos atualizar as tuas contas do Example Bank desde 3 November, porque o banco não está a responder. Normalmente o problema é do banco e passa sozinho, e continuamos a tentar. Se continuar a falhar, voltar a ligar o banco pode ajudar.
+
+Voltar a ligar o banco https://app.wonder.money/en/settings?tab=connections
+
+Recebes este email porque tens um banco ligado à tua conta WonderMoney.
+
+Deixar de receber alertas de ligações bancárias https://app.wonder.money/en/unsubscribe?token=EXAMPLE · Definições de notificações https://app.wonder.money/en/settings?tab=notifications
+
+----------------------------------------
+
+WonderMoney · Radix Catch, Lda. · Portugal
+
+## es
+Subject: Example Bank no responde
+Preheader: Example Bank no responde desde el 3 November. Si sigue fallando, volver a conectar el banco puede ayudar.
+
+Hola Marta,
+
+
+TU BANCO NO RESPONDE
+
+No hemos podido actualizar tus cuentas de Example Bank desde el 3 November, porque el banco no responde. Suele ser un problema del banco que se resuelve solo, y seguimos intentándolo. Si sigue fallando, volver a conectar el banco puede ayudar.
+
+Volver a conectar el banco https://app.wonder.money/en/settings?tab=connections
+
+Recibes este correo porque tienes un banco conectado a tu cuenta de WonderMoney.
+
+Dejar de recibir alertas de conexiones bancarias https://app.wonder.money/en/unsubscribe?token=EXAMPLE · Ajustes de notificaciones https://app.wonder.money/en/settings?tab=notifications
+
+----------------------------------------
+
+WonderMoney · Radix Catch, Lda. · Portugal
+
+## it
+Subject: Example Bank non risponde
+Preheader: Example Bank non risponde dal 3 November. Se il problema continua, ricollegare la banca può aiutare.
+
+Ciao Marta,
+
+
+LA TUA BANCA NON RISPONDE
+
+Non riusciamo ad aggiornare i tuoi conti di Example Bank dal 3 November, perché la banca non risponde. Di solito il problema è della banca e si risolve da solo, e continuiamo a riprovare. Se il problema continua, ricollegare la banca può aiutare.
+
+Ricollega la tua banca https://app.wonder.money/en/settings?tab=connections
+
+Ricevi questa email perché hai una banca collegata al tuo account WonderMoney.
+
+Annulla l'iscrizione agli avvisi sulle connessioni bancarie https://app.wonder.money/en/unsubscribe?token=EXAMPLE · Impostazioni delle notifiche https://app.wonder.money/en/settings?tab=notifications
+
+----------------------------------------
+
+WonderMoney · Radix Catch, Lda. · Portugal
