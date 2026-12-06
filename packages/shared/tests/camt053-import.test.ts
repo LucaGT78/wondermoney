@@ -93,6 +93,28 @@ describe('a German bank statement', () => {
     expect(entry?.normalized).toMatchObject({ amount: -50, description: 'ZEITSCHRIFT', externalId: 'camt:DE-BATCH-2' });
     expect(result.rows).toHaveLength(4);
   });
+
+  it('keeps a batch entry as one row when its details miss it by less than half a cent', async () => {
+    const file = fixture('bank-de.camt053.xml')
+      .toString('utf8')
+      .replace('<Amt Ccy="EUR">60.00</Amt>', '<Amt Ccy="EUR">60.0030</Amt>')
+      .replace('<Amt Ccy="EUR">40.00</Amt>', '<Amt Ccy="EUR">40.0010</Amt>');
+    const result = await camt053ImportAdapter.parse(new TextEncoder().encode(file), {});
+
+    expect(result.rows[0]?.normalized).toMatchObject({ amount: -100, externalId: 'camt:DE-BATCH-1' });
+    expect(result.rows).toHaveLength(3);
+  });
+
+  it('splits a batch of amounts in the tens of trillions when they add up', async () => {
+    const file = fixture('bank-de.camt053.xml')
+      .toString('utf8')
+      .replace('<Amt Ccy="EUR">100.00</Amt>', '<Amt Ccy="EUR">30098039088049.26</Amt>')
+      .replace('<Amt Ccy="EUR">60.00</Amt>', '<Amt Ccy="EUR">14826312386680.83</Amt>')
+      .replace('<Amt Ccy="EUR">40.00</Amt>', '<Amt Ccy="EUR">15271726701368.43</Amt>');
+    const result = await camt053ImportAdapter.parse(new TextEncoder().encode(file), {});
+
+    expect(result.rows.slice(0, 2).map((row) => row.normalized?.amount)).toEqual([-14826312386680.83, -15271726701368.43]);
+  });
 });
 
 describe('a file with several statements', () => {
