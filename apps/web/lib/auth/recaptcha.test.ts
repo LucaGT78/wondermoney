@@ -80,7 +80,8 @@ test("a server answer that is not the route's carries its status", async () => {
   });
 
   assert.deepEqual(failure, { stage: "server_verify", httpStatus: 502, errorName: "SyntaxError" });
-  assert.equal(recaptchaFailureKind(failure), "network");
+  // The browser reached a server: its connection is fine, so it is told to try again in a moment.
+  assert.equal(recaptchaFailureKind(failure), "unavailable");
 });
 
 test("a low score is its own stage, with the score", async () => {
@@ -124,13 +125,13 @@ test("Google's refusal is a server failure with Google's error codes", async () 
   assert.equal(recaptchaFailureKind(failure), "rejected");
 });
 
-test("Google out of reach from the server reads as a network failure", async () => {
+test("Google out of reach from the server is not blamed on the person's connection", async () => {
   const failure = await failureOf({
     fetch: answer(502, { reason: "siteverify_unreachable", success: false }),
   });
 
   assert.equal(failure.stage, "server_verify");
-  assert.equal(recaptchaFailureKind(failure), "network");
+  assert.equal(recaptchaFailureKind(failure), "unavailable");
 });
 
 test("a non-production E2E run passes a check the browser could not run, never a server refusal", async () => {

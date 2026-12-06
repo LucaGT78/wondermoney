@@ -238,10 +238,12 @@ export function recaptchaFailureReport(failure: RecaptchaFailure, page: Recaptch
 }
 
 /**
- * Which explanation the person gets: the check could not run in this browser (`blocked`), could
- * not reach the server (`network`), or ran and refused (`rejected`). Each comes with a retry.
+ * Which explanation the person gets: the check could not run in this browser (`blocked`), the
+ * browser could not reach our server (`network`), our server answered but could not verify, as
+ * when Google is out of its reach (`unavailable`: the person's connection is fine, so it says to
+ * try again in a moment), or the check ran and refused (`rejected`). Each comes with a retry.
  */
-export type RecaptchaFailureKind = "blocked" | "network" | "rejected";
+export type RecaptchaFailureKind = "blocked" | "network" | "rejected" | "unavailable";
 
 export function recaptchaFailureKind(failure: RecaptchaFailure): RecaptchaFailureKind {
   switch (failure.stage) {
@@ -255,7 +257,7 @@ export function recaptchaFailureKind(failure: RecaptchaFailure): RecaptchaFailur
     case "server_verify":
       return failure.reason === "siteverify_unreachable" ||
         (!failure.reason && (failure.httpStatus ?? 0) >= 500)
-        ? "network"
+        ? "unavailable"
         : "rejected";
   }
 }

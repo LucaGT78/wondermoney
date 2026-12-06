@@ -813,6 +813,7 @@
   "signup-recaptcha-blocked": "A verificação de segurança não conseguiu correr neste navegador. Um bloqueador de conteúdo ou a tradução da página podem impedi-la: desativa-os nesta página e tenta novamente.",
   "signup-recaptcha-network": "Não foi possível contactar a verificação de segurança. Verifica a tua ligação e tenta novamente.",
   "signup-recaptcha-rejected": "A verificação de segurança não deixou passar este registo. Tenta novamente. Se continuar a falhar, atualiza a página.",
+  "signup-recaptcha-unavailable": "A verificação de segurança não está a responder neste momento. Tenta novamente daqui a pouco.",
   "toast-login-error": "Erro a iniciar sessão. Por favor, tenta mais tarde.",
   "auth-code-error-title": "Não foi possível concluir o início de sessão",
   "auth-code-error-description": "Não foi possível validar a ligação de início de sessão ou o retorno do fornecedor. Tenta iniciar sessão novamente.",

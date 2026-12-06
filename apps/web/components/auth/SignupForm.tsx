@@ -137,6 +137,9 @@ export default function SignupForm({
   const onSubmit: SubmitHandler<SignupFormSchema> = async (values, e) => {
     e?.preventDefault();
     form.clearErrors();
+    // After a script that never loaded, any new attempt (Try again or Join now) fetches it again;
+    // the check then waits for it. The reload does nothing while a script is still on its way.
+    if (recaptchaFailure?.stage === "client_script") reloadRecaptcha();
     setRecaptchaFailure(null);
     captureSignupFunnelEvent(SIGNUP_FUNNEL_EVENTS.submitClicked, {
       locale,
@@ -225,8 +228,6 @@ export default function SignupForm({
   };
 
   const retryAfterRecaptchaFailure = () => {
-    // A script that never loaded is fetched again; the check then waits for it.
-    if (recaptchaFailure?.stage === "client_script") reloadRecaptcha();
     void form.handleSubmit(onSubmit)();
   };
 

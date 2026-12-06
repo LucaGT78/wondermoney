@@ -110,9 +110,43 @@ test("the retry loads the script again and, once it runs, the sign-up goes ahead
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ action: "signup", score: 0.9, success: true })));
   await user.click(screen.getByRole("button", { name: enMessages["try-again"] }));
 
-  assert.equal(mocks.reload.mock.calls.length, 1);
   await waitFor(() => assert.equal(mocks.signUpEmail.mock.calls.length, 1));
+  assert.equal(mocks.reload.mock.calls.length, 1);
   assert.equal(screen.queryByRole("alert"), null);
+});
+
+test("Join now after a script that did not load loads it again too", async () => {
+  const user = await submit();
+  await screen.findByRole("alert");
+  assert.equal(mocks.reload.mock.calls.length, 0);
+
+  await user.click(screen.getByRole("button", { name: /join now/i }));
+
+  await waitFor(() => assert.equal(mocks.reload.mock.calls.length, 1));
+  // Still blocked: the failure is shown again, and the next attempt reloads again.
+  await screen.findByRole("alert");
+  await waitFor(() => assert.equal(mocks.capture.mock.calls.length, 2));
+  await user.click(screen.getByRole("button", { name: /join now/i }));
+  await waitFor(() => assert.equal(mocks.reload.mock.calls.length, 2));
+  // Let that attempt finish here, so its report does not land in the next test.
+  await waitFor(() => assert.equal(mocks.capture.mock.calls.length, 3));
+});
+
+test("our server unable to reach Google asks to try again in a moment, not to check the connection", async () => {
+  mocks.execute = async () => "token-from-google";
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ reason: "siteverify_unreachable", success: false }, { status: 502 })),
+  );
+
+  await submit();
+
+  const alert = await screen.findByRole("alert");
+  assert.equal(alert.textContent?.includes(enMessages["signup-recaptcha-unavailable"]), true);
+  assert.equal(alert.textContent?.includes(enMessages["signup-recaptcha-network"]), false);
+  const report = await reported();
+  assert.equal(report.extra.httpStatus, 502);
+  assert.equal(report.extra.reason, "siteverify_unreachable");
 });
 
 test("a refusal from the server shows the refusal, and the report carries the status and score", async () => {

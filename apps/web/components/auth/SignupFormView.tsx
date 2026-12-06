@@ -25,6 +25,7 @@ const RECAPTCHA_FAILURE_MESSAGES = {
   blocked: "signup-recaptcha-blocked",
   network: "signup-recaptcha-network",
   rejected: "signup-recaptcha-rejected",
+  unavailable: "signup-recaptcha-unavailable",
 } as const satisfies Record<RecaptchaFailureKind, string>;
 
 type SignupFormViewProps = {
@@ -139,10 +140,12 @@ export function SignupFormView({
                 <AlertDescription>
                   {t(RECAPTCHA_FAILURE_MESSAGES[recaptchaFailure])}
                 </AlertDescription>
+                {/* Secondary: a neutral action inside a red alert, above the violet submit
+                    (DESIGN.md, Buttons: outline is primary-tinted and wants attention). */}
                 {onRecaptchaRetry && (
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     className="w-fit"
                     disabled={form.formState.isSubmitting}
                     onClick={onRecaptchaRetry}
