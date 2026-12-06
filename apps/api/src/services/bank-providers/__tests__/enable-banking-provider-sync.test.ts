@@ -222,7 +222,7 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
     it.each([
       ['rejects it (400)', balancesRefused(), false],
       ['times out', timeout(), true],
-      ['says the bank failed (400 ASPSP_ERROR)', bankFailed(), true],
+      ['says the bank failed (400 ASPSP_ERROR)', bankFailed(), false],
     ] as const)('syncs the transactions and keeps the last balance when Enable Banking %s', async (_case, failure, retryable) => {
       const { account, connection, earlier, household } = await linkedBank();
       stubEnableBanking({ balances: failure, transactions: () => ({ data: { transactions: [booked('new-1', '2026-11-20', '12.50', 'DBIT')] }, status: 200 }) });
@@ -233,7 +233,8 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
       // waits, never asks for a reconnect, and is not the generic "your bank isn't available".
       expect(result).toMatchObject({ reportedErrorCode: 'balance_unavailable', status: 'partial' });
       expect(result.everyAccountRejected).toBeFalsy();
-      // A refusal would be refused again tomorrow, so it is not retried; a timeout may pass.
+      // A refusal, or a bank that fails every balances call, answers the same tomorrow, so it is not
+      // retried; a timeout may pass.
       expect(result.partialRetryable).toBe(retryable ? undefined : false);
       expect(result.transaction?.status).toBe('full_success');
 

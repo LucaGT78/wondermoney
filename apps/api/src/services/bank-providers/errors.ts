@@ -71,8 +71,9 @@ export class UserActionRequiredError extends BankProviderError {
 
 /**
  * The provider refused one request (an HTTP 400) for a reason that is not the consent: a bank
- * whose balances endpoint rejects every call, a parameter it does not accept. The connection is
- * fine and a reconnect does not help, so this is never an `authentication` failure. `status` stays
+ * whose balances endpoint rejects every call, a parameter it does not accept. It is never an
+ * `authentication` failure: a refused balances call leaves the connection fine, and a reconnect
+ * does not change it, so the balance is skipped and the transactions call decides. `status` stays
  * 400, so a rejection on every account still makes the worker ask the provider whether the consent
  * ended (`provider-failure.ts`).
  */

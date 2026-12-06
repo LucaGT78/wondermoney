@@ -4,7 +4,7 @@ import { Appuser } from '@entity/Appuser';
 import { BankSyncAlertChannel, BankSyncAlertDelivery, BankSyncAlertDeliveryStatus, BankSyncAlertEventType } from '@entity/BankSyncAlertDelivery';
 import { EmailNotificationPreference } from '@entity/EmailNotificationPreference';
 import { loadConnectionHealth } from '@service/bank-sync-alerts/bank-sync-alert-health.repository';
-import { bankSyncAlertAction, decideBankSyncAlert } from '@service/bank-sync-alerts/bank-sync-alert-policy';
+import { bankSyncAlertAction, bankSyncAlertReason, decideBankSyncAlert } from '@service/bank-sync-alerts/bank-sync-alert-policy';
 
 import type { BankSyncAlertChannelOutcome, BankSyncAlertChannels } from './bank-sync-alert-channel';
 
@@ -108,6 +108,7 @@ export async function sendBankSyncAlert(deliveryKey: number, dependencies: SendB
   const blocked = handler.gate(recipient, preference);
   if (blocked) return suppress(blocked);
 
+  const reason = delivery.event === BankSyncAlertEventType.SYNC_FAILING ? bankSyncAlertReason(health.failureStreak?.latestErrorCode) : undefined;
   let outcome: BankSyncAlertChannelOutcome;
   try {
     outcome = await handler.deliver({
@@ -117,6 +118,7 @@ export async function sendBankSyncAlert(deliveryKey: number, dependencies: SendB
       deliveryId: `bank-sync-alert-${delivery.bankSyncAlertDeliveryKey}`,
       event: delivery.event,
       failingSince: health.failureStreak?.since ?? null,
+      ...(reason ? { reason } : {}),
       recipient,
     });
   } catch {

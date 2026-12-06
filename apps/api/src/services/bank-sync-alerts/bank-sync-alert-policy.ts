@@ -103,6 +103,19 @@ export function bankSyncAlertAction(latestErrorCode: null | string | undefined):
   return latestErrorCode === 'provider_application_inactive' ? 'fix-provider-application' : 'reconnect';
 }
 
+/**
+ * Why a `sync_failing` alert's syncs fail, when that changes its words but not its action:
+ * `bank-not-responding` when the bank itself kept failing or timing out (`institution_unavailable`,
+ * `timeout`). That is usually the bank's and passes, so the alert says the bank isn't responding
+ * and that reconnecting may help if it persists, rather than that reconnecting usually fixes it.
+ * The action stays `reconnect`. Only the email reads it so far.
+ */
+export type BankSyncAlertReason = 'bank-not-responding';
+
+export function bankSyncAlertReason(latestErrorCode: null | string | undefined): BankSyncAlertReason | undefined {
+  return latestErrorCode === 'institution_unavailable' || latestErrorCode === 'timeout' ? 'bank-not-responding' : undefined;
+}
+
 function isTransientSyncError(code: null | string | undefined): boolean {
   return !code || TRANSIENT_ERROR_CODES.has(code);
 }

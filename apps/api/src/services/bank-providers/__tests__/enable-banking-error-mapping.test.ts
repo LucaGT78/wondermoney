@@ -21,7 +21,7 @@ import { createEnableBankingClient } from '@service/enable-banking/enable-bankin
 import { InternalServerError } from '@utils/errors';
 
 import { mapEnableBankingError } from '../enable-banking.provider';
-import { BankProviderError, ConsentExpiredError, InstitutionUnavailableError, ProviderApplicationInactiveError, ProviderForbiddenError, ProviderTimeoutError, RequestRejectedError, UnavailableError } from '../errors';
+import { BankProviderError, ConsentExpiredError, InstitutionUnavailableError, ProviderApplicationInactiveError, ProviderForbiddenError, ProviderTimeoutError, RequestRejectedError, UnavailableError, UserActionRequiredError } from '../errors';
 
 function answered(status: number, body: unknown = {}): AxiosError {
   const response = { config: { headers: new AxiosHeaders() }, data: body, headers: new AxiosHeaders(), status, statusText: 'error' } as AxiosResponse;
@@ -101,6 +101,26 @@ describe('an Enable Banking failure, as the provider reports it', () => {
     expect(mapped).toMatchObject({ incidentCode: 'institution_unavailable', providerError: { code: 'ASPSP_ERROR', status } });
     // Not a 400 or 401: a bank failing on every account is not taken for a lost consent.
     expect(isProviderRejection(mapped)).toBe(false);
+  });
+
+  it('keeps a 401 carrying ASPSP_ERROR a lost consent', async () => {
+    const mapped = await providerErrorFor(answered(401, { code: 401, error: 'ASPSP_ERROR', message: 'Error interacting with ASPSP' }));
+
+    expect(mapped).toBeInstanceOf(ConsentExpiredError);
+  });
+
+  it('keeps a 408 carrying ASPSP_ERROR the bank being slow', async () => {
+    const mapped = await providerErrorFor(answered(408, { code: 408, error: 'ASPSP_ERROR', message: 'Error interacting with ASPSP' }));
+
+    expect(mapped).toBeInstanceOf(ProviderTimeoutError);
+    expect(mapped).toMatchObject({ incidentCode: 'timeout' });
+  });
+
+  it.each([400, 422])('reports ASPSP_PSU_ACTION_REQUIRED on an HTTP %i as something the person must act on', async (status) => {
+    const mapped = await providerErrorFor(answered(status, { code: status, error: 'ASPSP_PSU_ACTION_REQUIRED', message: 'PSU action is required to proceed' }));
+
+    expect(mapped).toBeInstanceOf(UserActionRequiredError);
+    expect(mapped).toMatchObject({ incidentCode: 'authentication', providerError: { code: 'ASPSP_PSU_ACTION_REQUIRED', status } });
   });
 
   it('still reports any other 400 as a rejected request', async () => {

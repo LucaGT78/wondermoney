@@ -342,10 +342,13 @@ const TIMEOUT_CODES = new Set(['ASPSP_TIMEOUT']);
  * HTTP status: seen as a 400 on `/balances` and `/transactions` while the session answered as
  * authorized. Of the other bank-side codes in the `ErrorCode` list, `ASPSP_TIMEOUT`,
  * `ASPSP_RATE_LIMIT_EXCEEDED` and `ASPSP_ACCOUNT_NOT_ACCESSIBLE` have their own meaning above,
- * `ASPSP_PSU_ACTION_REQUIRED` asks the person to act, and `ASPSP_PAYMENT_NOT_ACCESSIBLE` is about
- * payments; none of them says the bank is failing.
+ * `ASPSP_PSU_ACTION_REQUIRED` asks the person to act (below), and `ASPSP_PAYMENT_NOT_ACCESSIBLE` is
+ * about payments; none of them says the bank is failing.
  */
 const INSTITUTION_FAILURE_CODES = new Set(['ASPSP_ERROR']);
+
+/** The bank needs the person to act before it answers ("PSU action is required to proceed"). */
+const PSU_ACTION_REQUIRED_CODES = new Set(['ASPSP_PSU_ACTION_REQUIRED']);
 
 /**
  * A restricted application with no linked account ("No allowed accounts added to the application"),
@@ -399,14 +402,17 @@ function mapToProviderError(error: unknown): BankProviderError {
   if (isApplicationInactive(status, enableBankingErrorOf(error))) return new ProviderApplicationInactiveError('Enable Banking says the application is not active');
   if (code && ACCOUNT_GONE_CODES.has(code)) return new AccountUnavailableError('Enable Banking says the bank no longer gives access to this account');
   if (status === 429 || (code && RATE_LIMIT_CODES.has(code))) return new RateLimitedError('Enable Banking rate limit reached', retryAfterOf(error));
-  // The bank itself failed, not our request: an outage at the bank, whatever the status says.
-  if (code && INSTITUTION_FAILURE_CODES.has(code)) return new InstitutionUnavailableError('Enable Banking says the bank failed to answer');
   if (status === 401 || (code && SESSION_ENDED_CODES.has(code))) return new ConsentExpiredError('Enable Banking credential or consent is no longer valid');
   // A slow bank, not Enable Banking being down: either Enable Banking's own call to the bank timed
   // out (it answered `ASPSP_TIMEOUT` or 408), or our request did while Enable Banking waited on the
   // bank (the client's `GatewayTimeoutError`, or a raw socket timeout; an HTTP 5xx from Enable Banking is a `BadGatewayError`).
   if ((code && TIMEOUT_CODES.has(code)) || enableBankingErrorOf(error)?.status === 408) return new ProviderTimeoutError('Enable Banking timed out waiting for the bank');
   if (error instanceof GatewayTimeoutError || isNetworkTimeout(error)) return new ProviderTimeoutError('Enable Banking request timed out waiting for the bank');
+  // The bank itself failed, not our request: an outage at the bank, whatever else the status says.
+  // A lost consent (401) and a timeout (408) above keep their own meaning.
+  if (code && INSTITUTION_FAILURE_CODES.has(code)) return new InstitutionUnavailableError('Enable Banking says the bank failed to answer');
+  // The bank needs the person to act (sign in again, confirm at the bank): a reconnect, whatever the status.
+  if (code && PSU_ACTION_REQUIRED_CODES.has(code)) return new UserActionRequiredError('Enable Banking says the bank needs the user to act');
   if (status === 400) return new RequestRejectedError('Enable Banking rejected the request');
   // Any other refusal (`ACCESS_DENIED`, an IP the application does not allow): something about the
   // household's application or connection, never an outage that waiting fixes.

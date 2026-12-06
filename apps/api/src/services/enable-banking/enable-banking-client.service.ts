@@ -258,6 +258,12 @@ function mapRequestError(operation: string, error: unknown): Error {
   return markEnableBankingCallFailure(mapResponseError(error.response));
 }
 
+/**
+ * Enable Banking `ErrorCode`s that relay the bank's own answer (the bank failed, or it needs the
+ * person to act), mapped by the provider (`enable-banking.provider.ts`) whatever the status.
+ */
+const BANK_ANSWER_CODES = new Set(['ASPSP_ERROR', 'ASPSP_PSU_ACTION_REQUIRED']);
+
 /** An error answer from Enable Banking, as one of this app's typed errors. */
 function mapResponseError(response: AxiosResponse): Error {
   const { status } = response;
@@ -273,10 +279,16 @@ function mapResponseError(response: AxiosResponse): Error {
     return new TooManyRequestsError('Enable Banking rate limit reached', parseRetryAfter(response.headers['retry-after']));
   }
   if (status >= 500) return new BadGatewayError('Enable Banking is temporarily unavailable');
+  const { code } = readEnableBankingError(status, response.data);
   // A refused transaction period is retried with a shorter window (`enable-banking-sync-adapter.ts`),
   // so it is not an unexpected response, and not logged as an error.
-  if (readEnableBankingError(status, response.data).code === 'WRONG_TRANSACTIONS_PERIOD') {
+  if (code === 'WRONG_TRANSACTIONS_PERIOD') {
     return new UnprocessableEntityError('Enable Banking refused the transaction period');
+  }
+  // What the bank answered, relayed under a 422: the provider maps it by its code, so it is not
+  // an unexpected response either.
+  if (status === 422 && code && BANK_ANSWER_CODES.has(code)) {
+    return new UnprocessableEntityError('Enable Banking could not complete the request at the bank');
   }
   return new InternalServerError(`Unexpected Enable Banking response (${status})`);
 }

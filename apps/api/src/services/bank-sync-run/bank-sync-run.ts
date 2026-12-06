@@ -65,12 +65,6 @@ export const captureAccountFailure: AccountFailureReporter = (error, context) =>
   Sentry.captureException(error, { ...context, ...sentryLevelOf(error) });
 };
 
-/**
- * A bank that failed the call (`InstitutionUnavailableError`, Enable Banking's `ASPSP_ERROR`) is the
- * bank's fault, which nothing here can fix, and the household is alerted once it has lasted. It
- * still reaches Sentry, once per run, so a bank failing for many households shows, but as a warning,
- * not an error that pages. Every other failure keeps Sentry's default level.
- */
 function logApplicationInactive(error: unknown, context: Record<string, unknown>) {
   logger.warn(
     { ...context, providerError: providerErrorInfoOf(error) },
@@ -78,6 +72,12 @@ function logApplicationInactive(error: unknown, context: Record<string, unknown>
   );
 }
 
+/**
+ * A bank that failed the call (`InstitutionUnavailableError`, Enable Banking's `ASPSP_ERROR`) is the
+ * bank's fault, which nothing here can fix, and the household is alerted once it has lasted. It
+ * still reaches Sentry, once per run, so a bank failing for many households shows, but as a warning,
+ * not an error that pages. Every other failure keeps Sentry's default level.
+ */
 function sentryLevelOf(error: unknown): { level?: 'warning' } {
   return isInstitutionFailure(error) ? { level: 'warning' } : {};
 }

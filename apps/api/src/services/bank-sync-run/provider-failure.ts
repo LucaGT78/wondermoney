@@ -137,11 +137,14 @@ export function skippableBalanceFailureCodeOf(error: unknown): BankReportedError
 }
 
 /**
- * Whether a skipped balance may come back on a retry: an outage (`UnavailableError`: the provider
- * down, the bank slow or failing) may pass; a refusal is given again.
+ * Whether a skipped balance may come back on a retry: the provider down or the bank slow
+ * (`UnavailableError`) may pass. A refusal is given again, and so is a balances call the bank fails
+ * (`InstitutionUnavailableError`, `ASPSP_ERROR`): a bank that answers it to every balances call
+ * would spend another of its daily calls on each retry, so a run short only of those balances is
+ * finished, not retried.
  */
 export function isRetryableBalanceFailure(error: unknown): boolean {
-  return error instanceof UnavailableError;
+  return error instanceof UnavailableError && !(error instanceof InstitutionUnavailableError);
 }
 
 /** The aggregator's own code and message for a failed call, for logs. */
