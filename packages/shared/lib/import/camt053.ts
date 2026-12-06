@@ -423,11 +423,20 @@ function splitDetails(entry: CamtEntry, entryAmount: number, decimal: DecimalSep
     if (amount === undefined) return undefined;
     signed.push({ ...detail, signedAmount: signOf(amount, detail.creditDebit ?? entry.creditDebit) });
   }
-  // Exactly, in ten-thousandths: every amount read has at most four decimals, so each scales to
-  // an integer without loss, and details a fraction of a cent off the entry do not add up to it.
-  const units = (amount: number) => Math.round(amount * 10 ** IMPORT_AMOUNT_SCALE);
-  const total = signed.reduce((sum, detail) => sum + units(detail.signedAmount), 0);
-  return total === units(entryAmount) ? signed : undefined;
+  // Exactly, in ten-thousandths: details a fraction of a cent off the entry do not add up to it.
+  const total = signed.reduce((sum, detail) => sum + tenThousandths(detail.signedAmount), BigInt(0));
+  return total === tenThousandths(entryAmount) ? signed : undefined;
+}
+
+/**
+ * An amount read by `parseImportAmount` (at most four decimals) as a whole number of
+ * ten-thousandths, from its decimal digits: multiplying the float can be a unit off for large
+ * amounts (14826312386680.83).
+ */
+function tenThousandths(amount: number): bigint {
+  const [integer = '0', fraction = ''] = Math.abs(amount).toString().split('.');
+  const units = BigInt(`${integer}${fraction.padEnd(IMPORT_AMOUNT_SCALE, '0')}`);
+  return amount < 0 ? -units : units;
 }
 
 function rowsOf(drafts: RowDraft[], label: string | undefined): ParsedImportRow[] {
