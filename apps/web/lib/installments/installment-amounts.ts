@@ -8,7 +8,8 @@ export const MAX_INSTALLMENTS = 120;
  * last one takes the remainder, so the installments always add up to exactly the total.
  *
  * Returns an empty list when the inputs do not describe a plan (a non-positive or non-finite
- * total, or a count outside 2..120), so a form preview can show nothing rather than a guess.
+ * total, a count outside 2..120, or a total with fewer cents than installments), so a form
+ * preview can show nothing rather than a guess.
  */
 export function installmentAmounts(total: number, count: number): number[] {
   if (!Number.isFinite(total) || total <= 0) return [];
@@ -19,13 +20,28 @@ export function installmentAmounts(total: number, count: number): number[] {
   ) {
     return [];
   }
-  const totalCents = Math.round(total * 100);
+  const totalCents = centsOf(total);
   const baseCents = Math.floor(totalCents / count);
+  // The API refuses a total that cannot give every installment a cent.
+  if (baseCents < 1) return [];
   const lastCents = totalCents - baseCents * (count - 1);
   return Array.from(
     { length: count },
     (_, index) => (index === count - 1 ? lastCents : baseCents) / 100,
   );
+}
+
+/**
+ * A total in cents as the API stores it: rounded once, half away from zero, from the digits
+ * of the number (`10.075` is 1008), never from the float `total * 100` (1007.4999…).
+ */
+function centsOf(total: number): number {
+  const text = String(total);
+  // Exponent notation: a total under a millionth, which is no cent at all.
+  if (/e/i.test(text)) return Math.round(total * 100);
+  const [integer = '0', fraction = ''] = text.split('.');
+  const cents = Number(integer) * 100 + Number(fraction.slice(0, 2).padEnd(2, '0'));
+  return (fraction[2] ?? '0') >= '5' ? cents + 1 : cents;
 }
 
 /** The regular installment and the last one, which carries the rounding remainder. */

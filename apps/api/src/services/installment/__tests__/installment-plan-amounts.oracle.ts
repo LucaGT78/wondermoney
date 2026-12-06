@@ -95,9 +95,11 @@ oracleProperty<PlanHistory, Expected>({
       name: 'a half-cent tie rounded down',
     },
   ],
-  check: (_h, observations, expected) => {
+  check: (h, observations, expected) => {
     const seen = (checkpoint: string) => observations.find((o) => o.checkpoint === checkpoint)?.value;
-    if ('refused' in expected) return differs('refused', SUMS, seen('refused'), 400) ?? pass;
+    if ('refused' in expected) {
+      return differs('refused', SUMS, seen('refused'), 400) ?? (h.reschedule ? differs('kept', SUMS, seen('kept'), { amounts: [50, 50], total: 100 }) : undefined) ?? pass;
+    }
     return differs('total', SUMS, seen('total'), expected.total) ?? differs('amounts', SUMS, seen('amounts'), expected.amounts) ?? pass;
   },
   driver: async (h, observe) => {
@@ -107,7 +109,13 @@ oracleProperty<PlanHistory, Expected>({
       const context = { tenant: owner.tenant, tenantKey: owner.tenant.tenantKey, user: owner.appuser };
       const base = { accountKey: owner.account.accountKey, description: 'Purchase', purchaseDate: new Date('2026-01-10T00:00:00.000Z') };
       const total = Number(written(h));
-      let planKey: number;
+      let planKey: number | undefined;
+      const stored = async (key: number) => {
+        const reader = db.em();
+        const plan = await reader.findOneOrFail(InstallmentPlan, { installmentPlanKey: key }, { filters: false });
+        const rows = await reader.find(Installment, { deletedAt: null, installmentPlanKey: { installmentPlanKey: key } }, { filters: false, orderBy: { installmentNumber: 'asc' } });
+        return { amounts: rows.map((row) => row.amount), total: plan.totalAmount };
+      };
       try {
         if (h.reschedule) {
           planKey = (await createInstallmentPlan(em, { ...base, installmentCount: 2, totalAmount: 100 }, context)).installmentPlanKey;
@@ -118,13 +126,13 @@ oracleProperty<PlanHistory, Expected>({
         }
       } catch (error) {
         observe('refused', (error as { status?: number }).status ?? (error as Error).constructor.name);
+        // A refused reschedule leaves the plan as it was: 100 in 2.
+        if (planKey !== undefined) observe('kept', await stored(planKey));
         return;
       }
-      const reader = db.em();
-      const plan = await reader.findOneOrFail(InstallmentPlan, { installmentPlanKey: planKey }, { filters: false });
-      const rows = await reader.find(Installment, { deletedAt: null, installmentPlanKey: { installmentPlanKey: planKey } }, { filters: false, orderBy: { installmentNumber: 'asc' } });
-      observe('total', plan.totalAmount);
-      observe('amounts', rows.map((row) => row.amount));
+      const after = await stored(planKey);
+      observe('total', after.total);
+      observe('amounts', after.amounts);
     } catch (error) {
       observe('total', { threw: String(error) });
     }
