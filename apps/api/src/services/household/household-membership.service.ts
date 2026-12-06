@@ -79,8 +79,8 @@ export async function lockHouseholdsOf(tx: EntityManager, appuserKey: number): P
  * Revoke a departing member's bank connections: the household keeps
  * the member's historical accounts/transactions, but their live bank connections are
  * soft-deleted so the household stops pulling their bank feed — the scheduled refresh
- * only picks up connections with no `deletedAt`. Mirrors the manual unlink behaviour
- * (local soft-delete). Enable Banking connections are what actually sync; legacy
+ * only picks up connections with no `deletedAt`. The Enable Banking revocation sweep closes
+ * removed provider sessions without holding this transaction open for network calls. Legacy
  * requisitions are revoked too so neither provider's rows linger. A connection belongs to the
  * member who made it, so the household's other connections are untouched.
  */

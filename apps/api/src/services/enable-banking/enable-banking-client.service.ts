@@ -44,6 +44,7 @@ export interface CreateEnableBankingClientParams {
 }
 
 export interface EnableBankingClient {
+  deleteSession(sessionId: string): Promise<void>;
   exchangeSession(code: string): Promise<EnableBankingExchangeSessionResult>;
   getAccountBalances(accountId: string): Promise<unknown>;
   getAccountTransactions(accountId: string, params: EnableBankingTransactionsParams): Promise<unknown>;
@@ -130,6 +131,11 @@ export function createEnableBankingClient({ applicationId, privateKeyPem }: Crea
   }
 
   return {
+    async deleteSession(sessionId) {
+      const headers = await authHeaders();
+      await request('deleteSession', () => httpClient.delete(`/sessions/${encodeURIComponent(sessionId)}`, { headers }));
+    },
+
     async exchangeSession(code) {
       const headers = await authHeaders();
       const { data } = await request<{

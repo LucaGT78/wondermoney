@@ -430,6 +430,7 @@ describe('createWorker', () => {
       'mcp-oauth.client-prune',
       'privacy.retention-purge',
       'signup-attestation.cleanup',
+      'enable-banking.revoke-sessions',
     ]));
     const dispatchQueueCall = createQueueMock.mock.invocationCallOrder[
       createQueueMock.mock.calls.findIndex(([name]) => name === 'bank-recovery.dispatch')
