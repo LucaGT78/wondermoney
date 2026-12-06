@@ -206,6 +206,29 @@ describe('bank sync alerts', () => {
     expect(html.indexOf('/en/settings?tab=connections')).toBeGreaterThan(html.indexOf('/en/settings?tab=bank-provider'));
   });
 
+  // A bank that keeps failing or timing out is usually the bank's: the email must not promise that a
+  // reconnect fixes it, but still offers one.
+  it.each(['institution_unavailable', 'timeout'])('emails a connection whose bank keeps failing (%s) in its own words, still offering a reconnect', async (code) => {
+    const em = db.em();
+    const household = await seedHousehold(em);
+    const bankFailing = await connection(em, household);
+    const ours = await connection(em, household);
+    for (const conn of [bankFailing, ours]) await syncRun(conn, day(-1), 'success');
+    const { run, sent } = harness();
+
+    for (let n = 0; n < 3; n += 1) {
+      await syncRun(bankFailing, day(n), code);
+      await syncRun(ours, day(n), 'transaction_phase_failed');
+      await run(new Date(day(n).getTime() + HOUR));
+    }
+
+    expect(sent).toHaveLength(2);
+    const [first, second] = sent;
+    expect(first?.subject).not.toBe(second?.subject);
+    expect(first?.text).not.toBe(second?.text);
+    for (const email of sent) expect(email.html).toContain('/en/settings?tab=connections');
+  });
+
   it('emails a failing connection once after 48 hours, not on every run', async () => {
     const em = db.em();
     const household = await seedHousehold(em);

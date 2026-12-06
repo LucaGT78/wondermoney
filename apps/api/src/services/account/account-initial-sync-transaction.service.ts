@@ -26,7 +26,7 @@ import type {
 } from '@service/bank-providers/types';
 import { type AccountFailureReporter, captureAccountFailure } from '@service/bank-sync-run/bank-sync-run';
 import { reportableSyncError } from '@service/bank-sync-run/database-error';
-import { isAccountUnavailable, isProviderRejection, isProviderTimeout, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf } from '@service/bank-sync-run/provider-failure';
+import { isAccountUnavailable, isProviderRejection, isProviderTimeout, type PhaseOutageCode, phaseOutageCodeOf, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf, sharedOutageCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { fetchWindowFor, FULL_HISTORY_WINDOW_DAYS, SyncDeadlineReachedError, TransactionPageLimitError } from '@service/bank-sync/sync-window';
 import { isCardAccount, syncedTransactionDate, syncedTransactionDates } from '@service/bank-sync/synced-transaction-date';
@@ -175,9 +175,10 @@ class AccountInitialSyncTransactionService {
     // batch added; the balance is derived from the stored chain instead (`deriveStaleBalance`).
     const staleBalanceAccountIds = new Set(input.staleBalanceAccountIds ?? []);
     const derivedBalanceReplacedAccountIds = new Set(input.derivedBalanceReplacedAccountIds ?? []);
-    // Accounts that failed because the bank took too long: a timeout, or the run's deadline reached
-    // before they were started. The run says `timeout` only when they are all that failed.
-    const timedOutAccountIds = new Set<string>();
+    // Accounts that failed with an outage: the bank took too long (a timeout, or the run's deadline
+    // reached before they were started), or the bank failed. The run says `timeout` or
+    // `institution_unavailable` only when every account it failed on failed the same way.
+    const outageByAccount = new Map<string, PhaseOutageCode>();
     // Accounts the bank no longer gives access to (closed there, or left out of the consent): gone,
     // not failing, so they are never reported to Sentry.
     const unavailableAccountIds: string[] = [];
@@ -194,7 +195,7 @@ class AccountInitialSyncTransactionService {
       if (deps.deadlineAt !== undefined && Date.now() >= deps.deadlineAt) {
         const rest = accounts.slice(index).map((later) => later.accountId ?? String(later.accountKey));
         failedAccountIds.push(...rest);
-        for (const id of rest) timedOutAccountIds.add(id);
+        for (const id of rest) outageByAccount.set(id, 'timeout');
         log.warn({ accountsLeft: rest.length, requisitionId }, 'Account initial sync stopped: the run reached its deadline');
         break;
       }
@@ -290,13 +291,14 @@ class AccountInitialSyncTransactionService {
         if (error instanceof SyncDeadlineReachedError) {
           // As an account the deadline left unstarted: failed for time, and the loop stops at the next one.
           failedAccountIds.push(account.accountId ?? String(account.accountKey));
-          timedOutAccountIds.add(account.accountId ?? String(account.accountKey));
+          outageByAccount.set(account.accountId ?? String(account.accountKey), 'timeout');
           log.warn({ accountId: account.accountId, requisitionId }, 'Account initial sync stopped inside an account: the run reached its deadline');
           continue;
         }
         failedAccountIds.push(account.accountId ?? String(account.accountKey)); transactionsFailed += 1;
         if (isProviderRejection(error)) rejectedCount += 1;
-        if (isProviderTimeout(error)) timedOutAccountIds.add(account.accountId ?? String(account.accountKey));
+        const outage = phaseOutageCodeOf(error);
+        if (outage) outageByAccount.set(account.accountId ?? String(account.accountKey), outage);
         reportedErrorCode ??= providerReportedCodeOf(error);
         rateLimited = providerRateLimitOf(error);
         if (rateLimited) {
@@ -397,7 +399,7 @@ class AccountInitialSyncTransactionService {
     // syncs nothing and must not read as fine. A gone account beside one that synced only keeps the
     // phase from being complete.
     const status = processedAccountIds.size === 0 ? 'failed' : failedAccountIds.length > 0 || unavailableAccountIds.length > 0 ? 'partial' : 'completed';
-    if (!reportedErrorCode && failedAccountIds.length > 0 && failedAccountIds.every((id) => timedOutAccountIds.has(id))) reportedErrorCode = 'timeout';
+    reportedErrorCode ??= sharedOutageCodeOf(failedAccountIds, outageByAccount);
     // A gone account counts as a refusal here: when no account answers, the bank may have ended the
     // consent, and the worker asks Enable Banking whether it did.
     const signals = { ...(processedAccountIds.size === 0 && rejectedCount + unavailableAccountIds.length === accounts.length ? { everyAccountRejected: true } : {}), ...(rateLimited ? { rateLimited } : {}), ...(reportedErrorCode ? { reportedErrorCode } : {}) };

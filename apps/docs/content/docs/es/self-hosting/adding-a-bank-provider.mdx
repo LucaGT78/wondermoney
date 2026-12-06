@@ -20,7 +20,8 @@ Todo vive en `apps/api/src/services/bank-providers/`:
   `ProviderReportedError` lleva un problema que el agregador indicó para una cuenta (un
   `BankReportedErrorCode`, como `unsupported_currency`). `RequestRejectedError` es una petición
   que el banco rechazó por un motivo que no es el consentimiento (`institution_unavailable`), que
-  volver a conectar no arreglaría.
+  volver a conectar no arreglaría. `InstitutionUnavailableError` es el banco detrás del agregador
+  fallando la petición (también `institution_unavailable`), que se reintenta como cualquier caída.
 - `registry.ts` — los proveedores compilados y el filtro de activación `BANK_PROVIDERS`.
 - `enable-banking.provider.ts` — la implementación de referencia, con redirección de
   consentimiento.
