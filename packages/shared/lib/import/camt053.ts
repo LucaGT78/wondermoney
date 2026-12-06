@@ -2,7 +2,7 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
 
 import type { DecimalSeparator } from '../decimal';
 
-import { fileDecimalSeparator, parseImportAmount } from './amount';
+import { fileDecimalSeparator, IMPORT_AMOUNT_SCALE, parseImportAmount } from './amount';
 import type { ImportAdapter, ImportParseResult, ImportSourceAccount, ImportWarning, NormalizedImportRow, ParsedImportRow } from './types';
 
 /**
@@ -423,8 +423,11 @@ function splitDetails(entry: CamtEntry, entryAmount: number, decimal: DecimalSep
     if (amount === undefined) return undefined;
     signed.push({ ...detail, signedAmount: signOf(amount, detail.creditDebit ?? entry.creditDebit) });
   }
-  const total = signed.reduce((sum, detail) => sum + detail.signedAmount, 0);
-  return Math.abs(total - entryAmount) > 0.005 ? undefined : signed;
+  // Exactly, in ten-thousandths: every amount read has at most four decimals, so each scales to
+  // an integer without loss, and details a fraction of a cent off the entry do not add up to it.
+  const units = (amount: number) => Math.round(amount * 10 ** IMPORT_AMOUNT_SCALE);
+  const total = signed.reduce((sum, detail) => sum + units(detail.signedAmount), 0);
+  return total === units(entryAmount) ? signed : undefined;
 }
 
 function rowsOf(drafts: RowDraft[], label: string | undefined): ParsedImportRow[] {
