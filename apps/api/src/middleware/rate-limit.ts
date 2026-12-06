@@ -92,6 +92,34 @@ export const RATE_LIMIT_FAMILIES = {
   assistant: { limit: 60, relaxable: true, scope: 'identity', windowMs: QUARTER_HOUR_MS },
 
   /**
+   * `/api/auth/app-attestation/*` — the mobile app's sign-up attestation: a challenge (a row in
+   * better-auth's verification table) and its check (an App Attest verification, or a call to
+   * Google's Play Integrity API). A sign-up takes two requests, a few more on a retry. Public and
+   * pre-account, so IP-keyed and never relaxed.
+   */
+  appAttestation: { limit: 30, relaxable: false, scope: 'ip', windowMs: QUARTER_HOUR_MS },
+
+  /**
+   * `POST /api/auth/app-attestation/verify` from Android, on top of `appAttestation`: each one may
+   * send a token to Google's Play Integrity API, whose daily quota every Android sign-up on the
+   * server shares (`PLAY_INTEGRITY_DAILY_DECODE_LIMIT`). A sign-up checks once, a retry or two
+   * more; this keeps one address from spending more than a sliver of the day's decodes. Counted
+   * inside better-auth. Never relaxed.
+   */
+  appAttestationAndroid: { limit: 5, relaxable: false, scope: 'ip', windowMs: HOUR_MS },
+
+  /**
+   * Password sign-ups that say they come from the mobile app (`expo-origin`) and carry no valid
+   * attestation, while the server still lets app builds from before attestation through
+   * (`SIGNUP_APP_ATTESTATION_REQUIRED` off; `services/auth/signup-guard.ts`). Anyone can send that
+   * header, so it stands in for the captcha only on this budget: a person signs up once, a family
+   * on one network a few times. Counted inside better-auth, beside its own sign-up limit. Never
+   * relaxed. Each API process keeps its own count, so the server-wide hourly ceiling
+   * (`SIGNUP_APP_UNATTESTED_HOURLY_LIMIT`, counted in the database) is what bounds them.
+   */
+  appSignupUnattested: { limit: 5, relaxable: false, scope: 'ip', windowMs: HOUR_MS },
+
+  /**
    * `/v1/auth/callback` — the Supabase token exchange that provisions the app user.
    * Forging a token needs the HS256 secret, but this is the credential-shaped edge of the
    * API and the one place a token-replay probe would aim, so it stays IP-keyed, strict,
@@ -595,6 +623,9 @@ export const passkeyRateLimit = (): RequestHandler =>
  * spends one attempt of each budget: `POST /sign-in/social` counts against the sign-in one.
  */
 export const oidcCallbackRateLimit = (): RequestHandler => createRateLimiter({ family: 'authExchange' });
+
+/** `/api/auth/app-attestation/*` — the mobile app's sign-up challenge and attestation check. */
+export const appAttestationRateLimit = (): RequestHandler => createRateLimiter({ family: 'appAttestation' });
 
 /** `/v1/household/invites/validate` — public invite-token lookup. */
 export const inviteLookupRateLimit = (): RequestHandler => createRateLimiter({ family: 'inviteLookup' });

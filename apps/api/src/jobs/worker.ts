@@ -205,6 +205,12 @@ import {
 import { handleQueueDepthMonitorJob } from '@app/jobs/queue-depth-monitor.worker';
 import { removeRetiredQueues } from '@app/jobs/retired-queues';
 import { ensureRuleApplyQueue, RULE_APPLY_QUEUE, type RuleApplyPayload } from '@app/jobs/rule-apply.queue';
+import {
+  ensureSignupAttestationCleanupQueue,
+  scheduleSignupAttestationCleanupJob,
+  SIGNUP_ATTESTATION_CLEANUP_CRON,
+  SIGNUP_ATTESTATION_CLEANUP_QUEUE,
+} from '@app/jobs/signup-attestation-cleanup.queue';
 import { handleTransactionEnrichmentDlqJob } from '@app/jobs/transaction-enrichment-dlq.worker';
 import { ensureTransactionEnrichmentGptQueue, TRANSACTION_ENRICHMENT_GPT_DLQ, TRANSACTION_ENRICHMENT_GPT_QUEUE } from '@app/jobs/transaction-enrichment.queue';
 import { handleTransactionEnrichmentGptJob } from '@app/jobs/transaction-enrichment.worker';
@@ -385,6 +391,7 @@ export const createWorker = (deps: WorkerDeps = {}) => {
     await ensureApiTokenExpiryQueue(boss);
     await ensureAssistantProposalExpiryQueue(boss);
     await ensureMcpOAuthClientPruneQueue(boss);
+    await ensureSignupAttestationCleanupQueue(boss);
     await ensurePrivacyRetentionQueue(boss);
     await ensureWorkerHeartbeatQueue(boss);
     await ensureInstanceHeartbeatQueue(boss);
@@ -436,6 +443,7 @@ export const createWorker = (deps: WorkerDeps = {}) => {
       await scheduleApiTokenExpiryJob(boss);
       await scheduleAssistantProposalExpiryJob(boss);
       await scheduleMcpOAuthClientPruneJob(boss);
+      await scheduleSignupAttestationCleanupJob(boss);
       await schedulePrivacyRetentionJob(boss);
       // Unschedule-then-conditionally-schedule keeps the schedule from drifting
       // when the heartbeat URL is added or removed between deploys.
@@ -783,6 +791,18 @@ export const createWorker = (deps: WorkerDeps = {}) => {
         async (job) => {
           const { handleMcpOAuthClientPruneJob } = await import('@app/jobs/mcp-oauth-client-prune.worker');
           await runInRequestContext(() => handleMcpOAuthClientPruneJob(job, { logger: log }));
+        },
+      ),
+    );
+
+    await boss.work<Record<string, never>>(
+      SIGNUP_ATTESTATION_CLEANUP_QUEUE,
+      workCronJobs<Job<Record<string, never>>>(
+        SIGNUP_ATTESTATION_CLEANUP_QUEUE,
+        { checkinMarginMinutes: 30, maxRuntimeMinutes: 10, monitorSlug: SIGNUP_ATTESTATION_CLEANUP_QUEUE, schedule: SIGNUP_ATTESTATION_CLEANUP_CRON },
+        async (job) => {
+          const { handleSignupAttestationCleanupJob } = await import('@app/jobs/signup-attestation-cleanup.worker');
+          await runInRequestContext(() => handleSignupAttestationCleanupJob(job, { logger: log }));
         },
       ),
     );

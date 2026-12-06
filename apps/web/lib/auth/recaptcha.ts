@@ -57,8 +57,7 @@ export interface RecaptchaFailure {
 }
 
 export type RecaptchaCheckResult =
-  | { ok: true; action: string }
-  | { failure: RecaptchaFailure; ok: false };
+  { ok: true; action: string } | { failure: RecaptchaFailure; ok: false };
 
 export type ExecuteRecaptcha = (action: string) => Promise<string>;
 
@@ -90,7 +89,10 @@ export function safeCode(value: unknown): string | undefined {
 /** A thrown value's name, never its message: messages can hold addresses or other text. */
 export function errorNameOf(error: unknown): string {
   if (error === null) return "null";
-  if (error instanceof Error || (typeof error === "object" && "name" in error)) {
+  if (
+    error instanceof Error ||
+    (typeof error === "object" && "name" in error)
+  ) {
     return safeCode((error as { name?: unknown }).name) ?? "Error";
   }
   if (typeof error === "string") return safeCode(error) ?? "string";
@@ -100,7 +102,11 @@ export function errorNameOf(error: unknown): string {
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => {
-      reject(Object.assign(new Error("reCAPTCHA timed out"), { name: "TimeoutError" }));
+      reject(
+        Object.assign(new Error("reCAPTCHA timed out"), {
+          name: "TimeoutError",
+        }),
+      );
     }, ms);
     promise.then(
       (value) => {
@@ -120,17 +126,25 @@ function isRejectReason(value: unknown): value is RecaptchaRejectReason {
 }
 
 /** The server's refusal, keeping only the fields a report may carry. */
-function serverFailure(status: number, data: RecaptchaVerifyResponse): RecaptchaFailure {
+function serverFailure(
+  status: number,
+  data: RecaptchaVerifyResponse,
+): RecaptchaFailure {
   const reason = isRejectReason(data.reason) ? data.reason : undefined;
   const errorCodes = Array.isArray(data.errorCodes)
-    ? data.errorCodes.map(safeCode).filter((code): code is string => Boolean(code)).slice(0, 5)
+    ? data.errorCodes
+        .map(safeCode)
+        .filter((code): code is string => Boolean(code))
+        .slice(0, 5)
     : undefined;
   return {
     stage: reason === "low_score" ? "score" : "server_verify",
     httpStatus: status,
     reason,
     ...(errorCodes?.length ? { errorCodes } : {}),
-    ...(typeof data.score === "number" && Number.isFinite(data.score) ? { score: data.score } : {}),
+    ...(typeof data.score === "number" && Number.isFinite(data.score)
+      ? { score: data.score }
+      : {}),
     ...(safeCode(data.action) ? { action: data.action } : {}),
     ...(safeCode(data.hostname) ? { hostname: data.hostname } : {}),
   };
@@ -160,7 +174,10 @@ export async function checkRecaptcha({
   try {
     token = await withTimeout(execute("signup"), tokenTimeoutMs);
   } catch (error) {
-    return clientFailure({ stage: "client_token", errorName: errorNameOf(error) });
+    return clientFailure({
+      stage: "client_token",
+      errorName: errorNameOf(error),
+    });
   }
   if (typeof token !== "string" || token.length === 0) {
     return clientFailure({ stage: "client_token", errorName: "EmptyToken" });
@@ -175,7 +192,10 @@ export async function checkRecaptcha({
       signal: AbortSignal.timeout(requestTimeoutMs),
     });
   } catch (error) {
-    return clientFailure({ stage: "client_network", errorName: errorNameOf(error) });
+    return clientFailure({
+      stage: "client_network",
+      errorName: errorNameOf(error),
+    });
   }
 
   let data: RecaptchaVerifyResponse;
@@ -184,13 +204,40 @@ export async function checkRecaptcha({
   } catch (error) {
     // Something answered, but not our route: a proxy's error page, a gateway timeout.
     return {
-      failure: { stage: "server_verify", httpStatus: response.status, errorName: errorNameOf(error) },
+      failure: {
+        stage: "server_verify",
+        httpStatus: response.status,
+        errorName: errorNameOf(error),
+      },
       ok: false,
     };
   }
 
-  if (data?.success === true) return { ok: true, action: safeCode(data.action) ?? "verified" };
-  return { failure: serverFailure(response.status, data ?? { success: false }), ok: false };
+  if (data?.success === true)
+    return { ok: true, action: safeCode(data.action) ?? "verified" };
+  return {
+    failure: serverFailure(response.status, data ?? { success: false }),
+    ok: false,
+  };
+}
+
+/**
+ * A fresh token for the sign-up request itself, which the API verifies when the server asks for it
+ * (`SIGNUP_RECAPTCHA_ENABLED`). Google verifies a token once, and `checkRecaptcha` spends its own
+ * on `/api/recaptcha`, so the sign-up needs another. Null when there is no script or it fails: the
+ * sign-up then goes without, and a server that needs one says so.
+ */
+export async function signupRequestToken(
+  execute: ExecuteRecaptcha | undefined,
+  tokenTimeoutMs: number = TOKEN_TIMEOUT_MS,
+): Promise<string | null> {
+  if (!execute) return null;
+  try {
+    const token = await withTimeout(execute("signup"), tokenTimeoutMs);
+    return typeof token === "string" && token.length > 0 ? token : null;
+  } catch {
+    return null;
+  }
 }
 
 /** What the page looked like when the check failed: tells a blocked script from a slow one. */
@@ -204,23 +251,38 @@ export interface RecaptchaPageState {
 
 export function readRecaptchaPageState(): RecaptchaPageState {
   if (typeof document === "undefined") {
-    return { grecaptchaLoaded: false, pageTranslated: false, scriptElementPresent: false };
+    return {
+      grecaptchaLoaded: false,
+      pageTranslated: false,
+      scriptElementPresent: false,
+    };
   }
   const root = document.documentElement;
-  const grecaptcha = (globalThis as { grecaptcha?: { execute?: unknown } }).grecaptcha;
+  const grecaptcha = (globalThis as { grecaptcha?: { execute?: unknown } })
+    .grecaptcha;
   return {
     grecaptchaLoaded: typeof grecaptcha?.execute === "function",
     pageTranslated:
-      root.classList.contains("translated-ltr") || root.classList.contains("translated-rtl"),
-    scriptElementPresent: Boolean(document.querySelector('script[src*="/recaptcha/"]')),
+      root.classList.contains("translated-ltr") ||
+      root.classList.contains("translated-rtl"),
+    scriptElementPresent: Boolean(
+      document.querySelector('script[src*="/recaptcha/"]'),
+    ),
   };
 }
 
 /** The Sentry message's options for a failed check: fixed tags, and codes and numbers only. */
-export function recaptchaFailureReport(failure: RecaptchaFailure, page: RecaptchaPageState) {
+export function recaptchaFailureReport(
+  failure: RecaptchaFailure,
+  page: RecaptchaPageState,
+) {
   return {
     level: "warning" as const,
-    tags: { type: "recaptcha_failed", action: "signup", recaptcha_stage: failure.stage },
+    tags: {
+      type: "recaptcha_failed",
+      action: "signup",
+      recaptcha_stage: failure.stage,
+    },
     extra: {
       recaptchaStage: failure.stage,
       httpStatus: failure.httpStatus,
@@ -243,9 +305,12 @@ export function recaptchaFailureReport(failure: RecaptchaFailure, page: Recaptch
  * when Google is out of its reach (`unavailable`: the person's connection is fine, so it says to
  * try again in a moment), or the check ran and refused (`rejected`). Each comes with a retry.
  */
-export type RecaptchaFailureKind = "blocked" | "network" | "rejected" | "unavailable";
+export type RecaptchaFailureKind =
+  "blocked" | "network" | "rejected" | "unavailable";
 
-export function recaptchaFailureKind(failure: RecaptchaFailure): RecaptchaFailureKind {
+export function recaptchaFailureKind(
+  failure: RecaptchaFailure,
+): RecaptchaFailureKind {
   switch (failure.stage) {
     case "client_script":
     case "client_token":

@@ -12,7 +12,7 @@ import { usePalette } from '@/theme/use-palette'
 
 import { AuthField, AuthFooter, AuthLayout, AuthLink, AuthTextInput, FieldError } from './auth-form-styles'
 
-export type SignUpOutcomeView = 'accepted' | 'email-taken' | 'weak-password' | 'unavailable'
+export type SignUpOutcomeView = 'accepted' | 'email-taken' | 'weak-password' | 'app-check-failed' | 'unavailable'
 
 export type SignUpScreenProps = {
   onSubmit: (email: string, password: string) => Promise<SignUpOutcomeView>
@@ -87,6 +87,7 @@ export function SignUpScreen({
       .then((outcome) => {
         if (outcome === 'email-taken') setErrors({ submit: t('auth.errors.emailTaken') })
         if (outcome === 'weak-password') setErrors({ submit: t('auth.errors.weakPassword') })
+        if (outcome === 'app-check-failed') setErrors({ submit: t('auth.errors.appCheckFailed') })
         if (outcome === 'unavailable') setErrors({ submit: t('auth.errors.signupUnavailable') })
       })
       .catch(() => setErrors({ submit: t('auth.errors.unavailable') }))

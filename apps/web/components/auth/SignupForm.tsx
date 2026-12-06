@@ -24,11 +24,13 @@ import {
   type RecaptchaFailure,
   recaptchaFailureKind,
   recaptchaFailureReport,
+  signupRequestToken,
 } from "@/lib/auth/recaptcha";
 import { getSafeNextPath, withNextParam } from "@/lib/auth/safe-next-path";
 import {
   getSignupCallbackErrorKey,
   getSignupProviderErrorKey,
+  getSignupProviderRecaptchaFailure,
 } from "@/lib/auth/signup-error";
 import {
   captureSignupFunnelEvent,
@@ -44,12 +46,16 @@ import {
   withoutLandingVisitorId,
 } from "@/lib/utils/analytics";
 import { SENTRY_CLIENT_ENABLED } from "@/lib/utils/sentry-enabled";
-import { getCallbackURL, getEmailVerificationCallbackURL } from "@/lib/utils/url";
+import {
+  getCallbackURL,
+  getEmailVerificationCallbackURL,
+} from "@/lib/utils/url";
 import { useHydrated } from "@/lib/utils/useHydrated";
 
 import { useRecaptchaReload } from "./ReCaptchaProvider";
 import {
   canBypassRecaptchaClientFailure,
+  CAPTCHA_RESPONSE_HEADER,
   deriveNameFromEmail,
   INVITE_TOKEN_HEADER,
   isRecaptchaConfigured,
@@ -121,7 +127,8 @@ export default function SignupForm({
     executeRef.current = executeRecaptcha;
   }, [executeRecaptcha]);
   const reloadRecaptcha = useRecaptchaReload();
-  const [recaptchaFailure, setRecaptchaFailure] = useState<RecaptchaFailure | null>(null);
+  const [recaptchaFailure, setRecaptchaFailure] =
+    useState<RecaptchaFailure | null>(null);
 
   const verifyRecaptcha = useCallback(
     (): Promise<RecaptchaCheckResult> =>
@@ -129,10 +136,32 @@ export default function SignupForm({
         canBypassClientFailure: canBypassRecaptchaClientFailure(),
         configured: isRecaptchaConfigured(),
         forceFailure: forceRecaptchaFailure,
-        waitForExecute: () => waitForExecute(executeRef, RECAPTCHA_SCRIPT_WAIT_MS),
+        waitForExecute: () =>
+          waitForExecute(executeRef, RECAPTCHA_SCRIPT_WAIT_MS),
       }),
     [forceRecaptchaFailure],
   );
+
+  /** Report a failed reCAPTCHA check, and show it in the form, with a retry, until the next attempt. */
+  const failRecaptcha = (failure: RecaptchaFailure) => {
+    captureSignupFunnelEvent(SIGNUP_FUNNEL_EVENTS.submitFailed, {
+      failure_category: getSignupFailureCategory("recaptcha"),
+      locale,
+      method: "email",
+    });
+    if (SENTRY_CLIENT_ENABLED) {
+      const report = recaptchaFailureReport(failure, readRecaptchaPageState());
+      void import("@/lib/utils/sentry-client")
+        .then(({ captureClientMessage }) => {
+          captureClientMessage(
+            "reCAPTCHA verification failed on signup",
+            report,
+          );
+        })
+        .catch(() => {});
+    }
+    setRecaptchaFailure(failure);
+  };
 
   const onSubmit: SubmitHandler<SignupFormSchema> = async (values, e) => {
     e?.preventDefault();
@@ -148,22 +177,7 @@ export default function SignupForm({
 
     const recaptchaResult = await verifyRecaptcha();
     if (!recaptchaResult.ok) {
-      const { failure } = recaptchaResult;
-      captureSignupFunnelEvent(SIGNUP_FUNNEL_EVENTS.submitFailed, {
-        failure_category: getSignupFailureCategory("recaptcha"),
-        locale,
-        method: "email",
-      });
-      if (SENTRY_CLIENT_ENABLED) {
-        const report = recaptchaFailureReport(failure, readRecaptchaPageState());
-        void import("@/lib/utils/sentry-client")
-          .then(({ captureClientMessage }) => {
-            captureClientMessage("reCAPTCHA verification failed on signup", report);
-          })
-          .catch(() => {});
-      }
-      // Shown in the form, with a retry, until the next attempt.
-      setRecaptchaFailure(failure);
+      failRecaptcha(recaptchaResult.failure);
       return;
     }
 
@@ -173,20 +187,31 @@ export default function SignupForm({
     // From an invite, the token goes along too: on a server that signs up only
     // invited people (SIGNUP_MODE=invite), the invite itself is what admits the
     // account, not the address typed.
+    // The check above spent its token; the API gets a fresh one (none without a site key).
+    const captchaToken = isRecaptchaConfigured()
+      ? await signupRequestToken(executeRef.current)
+      : null;
+    const headers: Record<string, string> = {
+      ...(values.inviteToken
+        ? { [INVITE_TOKEN_HEADER]: values.inviteToken }
+        : {}),
+      ...(captchaToken ? { [CAPTCHA_RESPONSE_HEADER]: captchaToken } : {}),
+    };
     const { data, error } = await authClient.signUp.email({
       email: values.email,
       password: values.password,
       name: deriveNameFromEmail(values.email),
       callbackURL: getEmailVerificationCallbackURL(locale),
-      ...(values.inviteToken
-        ? {
-            fetchOptions: {
-              headers: { [INVITE_TOKEN_HEADER]: values.inviteToken },
-            },
-          }
-        : {}),
+      ...(Object.keys(headers).length > 0 ? { fetchOptions: { headers } } : {}),
     });
 
+    // The API checks the request's own token too; its refusal is the same news as the form's
+    // check, so it is shown the same way, in place, with Try again.
+    const apiRecaptchaFailure = getSignupProviderRecaptchaFailure(error);
+    if (apiRecaptchaFailure) {
+      failRecaptcha(apiRecaptchaFailure);
+      return;
+    }
     if (error || !data?.user) {
       captureSignupFunnelEvent(SIGNUP_FUNNEL_EVENTS.submitFailed, {
         failure_category: getSignupFailureCategory(error ?? "missing_user"),
@@ -234,7 +259,9 @@ export default function SignupForm({
   const signUpWithGoogle = async () => {
     // `/auth/complete` hands the landing source, referrer class and website visitor id to the
     // API with the signup.
-    const callbackURL = new URL(withNextParam(getCallbackURL(locale), getNext()));
+    const callbackURL = new URL(
+      withNextParam(getCallbackURL(locale), getNext()),
+    );
     const landingSource = getConsentedLandingSource(searchParams);
     if (landingSource) {
       callbackURL.searchParams.set(LANDING_SOURCE_PARAM, landingSource);

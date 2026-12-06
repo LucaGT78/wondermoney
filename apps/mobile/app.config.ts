@@ -110,10 +110,16 @@ const PASSKEY_DOMAINS = [...new Set((process.env.WONDERMONEY_PASSKEY_DOMAINS ?? 
   .map((domain: string) => domain.trim().toLowerCase())
   .filter((domain: string) => /^[a-z\d-]+(?:\.[a-z\d-]+)+$/.test(domain)))]
 
+// Sign-up attestation (@expo/app-integrity, src/lib/auth/app-integrity.ts): the App Attest
+// environment the build's key attestations come from. `production` for store builds;
+// `development` for a development-signed build whose server sets APP_ATTEST_ALLOW_DEVELOPMENT.
+// The entitlement needs the App Attest capability on the App ID (EAS syncs capabilities on build).
+const APP_ATTEST_ENVIRONMENT = process.env.WONDERMONEY_APP_ATTEST_ENVIRONMENT === 'development' ? 'development' : 'production'
+
 const config: ExpoConfig = {
   name: 'WonderMoney',
   slug: 'wondermoney',
-  version: '1.0.14',
+  version: '1.0.15',
   ...(EAS_PROJECT_ID ? {
     runtimeVersion: { policy: 'fingerprint' },
     updates: {
@@ -133,6 +139,9 @@ const config: ExpoConfig = {
     // Adds the com.apple.developer.applesignin entitlement the native flow needs.
     usesAppleSignIn: true,
     ...(PASSKEY_DOMAINS.length > 0 ? { associatedDomains: PASSKEY_DOMAINS.map((domain) => `webcredentials:${domain}`) } : {}),
+    entitlements: {
+      'com.apple.developer.devicecheck.appattest-environment': APP_ATTEST_ENVIRONMENT,
+    },
     infoPlist: {
       // The app only uses standard HTTPS/TLS (exempt) and SHA-256 hashing for
       // OAuth nonces (not encryption) — no proprietary/non-exempt encryption.

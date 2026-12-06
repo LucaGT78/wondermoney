@@ -87,6 +87,7 @@ describe('SignUpScreen', () => {
   it.each([
     ['email-taken', 'That email already has an account. Sign in instead'],
     ['weak-password', 'Choose a stronger password (at least 8 characters)'],
+    ['app-check-failed', "We couldn't verify this copy of the app. Update it from the App Store or Google Play, or continue with Apple or Google"],
     ['unavailable', 'Account creation is unavailable. Try again'],
   ] as const)('renders %s outcome as an error', async (outcome, message) => {
     const onSubmit = jest.fn().mockResolvedValue(outcome)

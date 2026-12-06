@@ -1,0 +1,21 @@
+---
+title: WonderMoney 1.26.6
+description: Um banco que continua a falhar é tratado como indisponível em vez de recusado, o registo explica uma verificação de segurança falhada, as pré-visualizações de ligações voltam a mostrar a imagem do WonderMoney, e as cotações fazem menos pedidos ao fornecedor de dados de mercado.
+---
+
+[Notas da versão no GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.6)
+
+## Atualizar
+
+Nada a fazer: não há migrações nem definições novas.
+
+## Correções
+
+- **Um banco que continua a falhar.** Quando os sistemas do teu banco falham, a sincronização passa a tratá-lo como indisponível: continua a tentar e, ao fim de 48 horas, recebes um email a dizer que o teu banco não está a responder. Se o teu banco te pedir alguma ação, és convidado a voltar a ligá-lo.
+- **Verificação de segurança no registo.** Se a verificação de segurança no registo falhar, o formulário passa a explicar porquê e oferece um botão para tentar de novo.
+- **Pré-visualizações de ligações.** Os convites e a página inicial voltam a mostrar a imagem do WonderMoney quando são partilhados.
+- **Dados de mercado.** As cotações e o calendário do portefólio fazem menos pedidos ao fornecedor de dados de mercado.
+
+## Agradecimentos
+
+- @nip10

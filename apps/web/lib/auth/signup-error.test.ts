@@ -4,11 +4,15 @@ import { test } from "vitest";
 
 import en from "@/messages/en/common.json";
 import es from "@/messages/es/common.json";
+import it from "@/messages/it/common.json";
 import pt from "@/messages/pt/common.json";
 
+import { recaptchaFailureKind } from "./recaptcha";
 import {
   getSignupCallbackErrorKey,
   getSignupProviderErrorKey,
+  getSignupProviderRecaptchaFailure,
+  SIGNUP_ERROR_MESSAGE_KEYS,
   type SignupErrorMessageKey,
 } from "./signup-error";
 
@@ -39,6 +43,33 @@ test("provider validation failures name the field the user has to fix", () => {
     getSignupProviderErrorKey({ code: "PASSWORD_TOO_SHORT", status: 400 }),
     "toast-signup-error-password-length",
   );
+});
+
+test("a sign-up the API refuses for its security check is one of the form's own reCAPTCHA failures", () => {
+  const rejected = getSignupProviderRecaptchaFailure({
+    code: "VERIFICATION_FAILED",
+    status: 403,
+  });
+  const missing = getSignupProviderRecaptchaFailure({
+    code: "MISSING_RESPONSE",
+    status: 400,
+  });
+
+  assert.ok(rejected && missing);
+  assert.equal(recaptchaFailureKind(rejected), "rejected");
+  assert.equal(recaptchaFailureKind(missing), "blocked");
+  assert.equal(rejected.httpStatus, 403);
+});
+
+test("every other sign-up error is no reCAPTCHA failure, and keeps its message", () => {
+  for (const error of [
+    { code: "USER_ALREADY_EXISTS", status: 422 },
+    { status: 429 },
+    { code: "SOMETHING_NEW", status: 400 },
+    null,
+  ]) {
+    assert.equal(getSignupProviderRecaptchaFailure(error), null);
+  }
 });
 
 test("a rate-limited signup tells the user to wait, at either stage", () => {
@@ -116,22 +147,9 @@ test("server faults and unknown errors stay generic and never echo the API's mes
   assert.equal(getSignupProviderErrorKey(null), "toast-signup-error");
 });
 
-test("every signup error message exists in en, pt and es", () => {
-  const keys: SignupErrorMessageKey[] = [
-    "toast-signup-error",
-    "toast-signup-error-email-taken",
-    "toast-signup-error-invalid-email",
-    "toast-signup-error-household-full",
-    "toast-signup-error-invite",
-    "toast-signup-error-invite-email-mismatch",
-    "toast-signup-error-invite-expired",
-    "toast-signup-error-invite-invalid",
-    "toast-signup-error-invite-used",
-    "toast-signup-error-password-length",
-    "toast-signup-error-rate-limited",
-  ];
-  for (const [locale, messages] of Object.entries({ en, es, pt })) {
-    for (const key of keys) {
+test("every message a failed signup can show exists in every locale", () => {
+  for (const [locale, messages] of Object.entries({ en, es, it, pt })) {
+    for (const key of SIGNUP_ERROR_MESSAGE_KEYS) {
       const value = (messages as Record<string, unknown>)[key];
       assert.ok(
         typeof value === "string" && value.length > 0,
