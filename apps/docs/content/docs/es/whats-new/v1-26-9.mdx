@@ -1,0 +1,20 @@
+---
+title: WonderMoney 1.26.9
+description: Los importes se calculan e importan con exactitud, Recalcular saldos registra cada corrección, y la protección del registro puede usar su propia clave reCAPTCHA.
+---
+
+[Notas de la versión en GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.9)
+
+## Actualizar
+
+Nada que hacer: no hay migraciones. Un ajuste opcional, `SIGNUP_RECAPTCHA_SECRET_KEY`, permite que la protección del registro use una clave reCAPTCHA distinta de la del formulario de contacto.
+
+## Correcciones
+
+- **Campos de importe.** Los cálculos escritos son exactos (2,01 / 2 = 1,01), y dividir entre algo que da cero se rechaza.
+- **Importes importados.** Los importes de extractos y archivos se leen con exactitud y conservan hasta 4 decimales. El separador decimal se decide una vez por archivo, y un importe que pueda leerse de dos formas aparece en la revisión como un importe que no se pudo leer, en lugar de adivinarse.
+- **Recalcular saldos.** Cada corrección que hace se cuenta y se registra, incluidas las inferiores a medio céntimo.
+
+## Agradecimientos
+
+- @nip10
