@@ -27,8 +27,8 @@
  *   account's balance to its tail, reports as changed exactly the rows whose stored balances
  *   differed at four decimals or were missing, and writes one balance audit entry for each. The recalculation
  *   tests: "every row it corrects is audited. A correct account changes nothing". Balances are
- *   `numeric(18, 4)`, and the service's own comment allows only "under half a hundredth of a
- *   cent" of noise. Decision by nip10 (GitHub nip10), 2026-12-04: a change at the columns' four
+ *   `numeric(18, 4)`, and `moved` compares "the canonical numbers of four-decimal values".
+ *   Decision by nip10 (GitHub nip10), 2026-12-04: a change at the columns' four
  *   decimals counts, compared exactly.
  *
  * The model sums the amounts in integer ten-thousandths. Histories are accounts of one to six
@@ -191,7 +191,7 @@ oracleProperty<RecalcHistory, Expected>({
   id: 'account recalculation: every correction is reported and audited',
   law: {
     authority:
-      'src/services/account/__tests__/account-recalculation.test.ts header: "every row it corrects is audited. A correct account changes nothing"; account-recalculation.service.ts: "Balances are numeric(18, 4); anything under half a hundredth of a cent is float noise"; utils/money.ts moneyEquals. Decision by nip10 (GitHub nip10), 2026-12-04: a change at the columns\' four decimals counts, compared exactly.',
+      'src/services/account/__tests__/account-recalculation.test.ts header: "every row it corrects is audited. A correct account changes nothing"; account-recalculation.service.ts moved: "Both sides are the canonical numbers of four-decimal values"; utils/money.ts moneyEquals. Decision by nip10 (GitHub nip10), 2026-12-04: a change at the columns\' four decimals counts, compared exactly.',
     limits: 'Manual accounts in the owner\'s currency. Bank-linked accounts, currency conversion and the chain-rebuild counts in balance-chain.service.ts are outside.',
     statement:
       'For every manual account with an opening balance and booked rows whose stored running balances (or owner-currency balances) are off by any amount or missing, recalculateAccount stores the exact chain, sets the account\'s balance to its tail, reports as changed exactly the rows whose stored balances differed at four decimals or were missing, and writes one balance audit entry for each.',
