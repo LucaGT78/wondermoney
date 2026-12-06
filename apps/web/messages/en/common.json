@@ -809,7 +809,6 @@
   "signup-recaptcha-blocked": "The security check couldn't run in this browser. A content blocker or a translated page can stop it: turn them off for this page, then try again.",
   "signup-recaptcha-network": "The security check couldn't be reached. Check your connection, then try again.",
   "signup-recaptcha-rejected": "The security check didn't let this sign-up through. Try again. If it keeps failing, refresh the page.",
-  "toast-signup-recaptcha-error": "The security check didn't let this sign-up through. Refresh the page and try again.",
   "signup-recaptcha-unavailable": "The security check isn't responding right now. Try again in a moment.",
   "toast-login-error": "Error logging in. Please, try again later.",
   "auth-code-error-title": "We couldn't complete your sign in",

@@ -30,6 +30,7 @@ import { getSafeNextPath, withNextParam } from "@/lib/auth/safe-next-path";
 import {
   getSignupCallbackErrorKey,
   getSignupProviderErrorKey,
+  getSignupProviderRecaptchaFailure,
 } from "@/lib/auth/signup-error";
 import {
   captureSignupFunnelEvent,
@@ -141,6 +142,27 @@ export default function SignupForm({
     [forceRecaptchaFailure],
   );
 
+  /** Report a failed reCAPTCHA check, and show it in the form, with a retry, until the next attempt. */
+  const failRecaptcha = (failure: RecaptchaFailure) => {
+    captureSignupFunnelEvent(SIGNUP_FUNNEL_EVENTS.submitFailed, {
+      failure_category: getSignupFailureCategory("recaptcha"),
+      locale,
+      method: "email",
+    });
+    if (SENTRY_CLIENT_ENABLED) {
+      const report = recaptchaFailureReport(failure, readRecaptchaPageState());
+      void import("@/lib/utils/sentry-client")
+        .then(({ captureClientMessage }) => {
+          captureClientMessage(
+            "reCAPTCHA verification failed on signup",
+            report,
+          );
+        })
+        .catch(() => {});
+    }
+    setRecaptchaFailure(failure);
+  };
+
   const onSubmit: SubmitHandler<SignupFormSchema> = async (values, e) => {
     e?.preventDefault();
     form.clearErrors();
@@ -155,28 +177,7 @@ export default function SignupForm({
 
     const recaptchaResult = await verifyRecaptcha();
     if (!recaptchaResult.ok) {
-      const { failure } = recaptchaResult;
-      captureSignupFunnelEvent(SIGNUP_FUNNEL_EVENTS.submitFailed, {
-        failure_category: getSignupFailureCategory("recaptcha"),
-        locale,
-        method: "email",
-      });
-      if (SENTRY_CLIENT_ENABLED) {
-        const report = recaptchaFailureReport(
-          failure,
-          readRecaptchaPageState(),
-        );
-        void import("@/lib/utils/sentry-client")
-          .then(({ captureClientMessage }) => {
-            captureClientMessage(
-              "reCAPTCHA verification failed on signup",
-              report,
-            );
-          })
-          .catch(() => {});
-      }
-      // Shown in the form, with a retry, until the next attempt.
-      setRecaptchaFailure(failure);
+      failRecaptcha(recaptchaResult.failure);
       return;
     }
 
@@ -204,6 +205,13 @@ export default function SignupForm({
       ...(Object.keys(headers).length > 0 ? { fetchOptions: { headers } } : {}),
     });
 
+    // The API checks the request's own token too; its refusal is the same news as the form's
+    // check, so it is shown the same way, in place, with Try again.
+    const apiRecaptchaFailure = getSignupProviderRecaptchaFailure(error);
+    if (apiRecaptchaFailure) {
+      failRecaptcha(apiRecaptchaFailure);
+      return;
+    }
     if (error || !data?.user) {
       captureSignupFunnelEvent(SIGNUP_FUNNEL_EVENTS.submitFailed, {
         failure_category: getSignupFailureCategory(error ?? "missing_user"),

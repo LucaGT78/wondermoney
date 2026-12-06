@@ -1,5 +1,7 @@
 import { API_ERROR_CODE, getApiErrorCode } from "@/lib/api/errors";
 
+import type { RecaptchaFailure } from "./recaptcha";
+
 /**
  * Translation keys (in `common.json`) for a failed email signup.
  *
@@ -23,7 +25,6 @@ export const SIGNUP_ERROR_MESSAGE_KEYS = [
   "toast-signup-error-password-length",
   "toast-signup-error-rate-limited",
   "toast-signup-error-reconnect-verify",
-  "toast-signup-recaptcha-error",
 ] as const;
 
 export type SignupErrorMessageKey = (typeof SIGNUP_ERROR_MESSAGE_KEYS)[number];
@@ -36,19 +37,40 @@ function readField(error: unknown, field: string): unknown {
     : undefined;
 }
 
-/**
- * better-auth error codes (`BASE_ERROR_CODES`) a signup can return, and the captcha plugin's when
- * the API checks the sign-up's reCAPTCHA token (`SIGNUP_RECAPTCHA_ENABLED`).
- */
+/** better-auth error codes (`BASE_ERROR_CODES`) a signup can return. */
 const PROVIDER_CODE_KEYS: Readonly<Record<string, SignupErrorMessageKey>> = {
   INVALID_EMAIL: "toast-signup-error-invalid-email",
-  MISSING_RESPONSE: "toast-signup-recaptcha-error",
   PASSWORD_TOO_LONG: "toast-signup-error-password-length",
   PASSWORD_TOO_SHORT: "toast-signup-error-password-length",
   USER_ALREADY_EXISTS: "toast-signup-error-email-taken",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "toast-signup-error-email-taken",
-  VERIFICATION_FAILED: "toast-signup-recaptcha-error",
 };
+
+/**
+ * The API's own reCAPTCHA refusal of the sign-up request (better-auth's captcha plugin, on a
+ * server with `SIGNUP_RECAPTCHA_ENABLED`), as one of the form's reCAPTCHA failures, so the form
+ * explains it in place, with Try again, like a refusal from its own check:
+ *
+ * - `VERIFICATION_FAILED`: Google's verdict on the request's token did not pass (`rejected`);
+ * - `MISSING_RESPONSE`: the request carried no token, because the script handed none over
+ *   (`blocked`).
+ *
+ * Null for every other error, which keeps its toast (`getSignupProviderErrorKey`).
+ */
+export function getSignupProviderRecaptchaFailure(
+  error: unknown,
+): RecaptchaFailure | null {
+  const code = readField(error, "code");
+  const status = readField(error, "status");
+  const httpStatus = typeof status === "number" ? { httpStatus: status } : {};
+  if (code === "VERIFICATION_FAILED") {
+    return { stage: "server_verify", errorName: code, ...httpStatus };
+  }
+  if (code === "MISSING_RESPONSE") {
+    return { stage: "client_token", errorName: code, ...httpStatus };
+  }
+  return null;
+}
 
 /** The `error` from `authClient.signUp.email` (`{ code?, status, message? }`). */
 export function getSignupProviderErrorKey(

@@ -178,6 +178,32 @@ test("a refusal from the server shows the refusal, and the report carries the st
   assert.equal(screen.queryByText(enMessages["signup-recaptcha-rejected"]), null);
 });
 
+test.each([
+  ["VERIFICATION_FAILED", 403, "signup-recaptcha-rejected", "server_verify"],
+  ["MISSING_RESPONSE", 400, "signup-recaptcha-blocked", "client_token"],
+] as const)(
+  "the API refusing the sign-up's own token (%s) shows the form's explanation in place, with a retry, not a toast",
+  async (code, status, message, stage) => {
+    mocks.execute = async () => "token-from-google";
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ action: "signup", score: 0.9, success: true })));
+    mocks.signUpEmail.mockImplementationOnce(async () => ({ data: null, error: { code, status } }));
+
+    const user = await submit();
+
+    const alert = await screen.findByRole("alert");
+    assert.equal(alert.textContent?.includes(enMessages[message]), true);
+    const report = await reported();
+    assert.equal(report.tags.recaptcha_stage, stage);
+    assert.equal(report.extra.httpStatus, status);
+
+    // Try again runs the sign-up again, and a pass clears the explanation.
+    mocks.signUpEmail.mockImplementationOnce(async () => ({ data: null, error: { code: "USER_ALREADY_EXISTS", status: 422 } }));
+    await user.click(screen.getByRole("button", { name: enMessages["try-again"] }));
+    await waitFor(() => assert.equal(mocks.signUpEmail.mock.calls.length, 2));
+    await waitFor(() => assert.equal(screen.queryByText(enMessages[message]), null));
+  },
+);
+
 test("a request that does not reach the server asks to check the connection", async () => {
   mocks.execute = async () => "token-from-google";
   vi.stubGlobal(

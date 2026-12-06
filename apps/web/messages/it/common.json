@@ -809,7 +809,6 @@
   "signup-recaptcha-blocked": "Il controllo di sicurezza non è riuscito ad avviarsi in questo browser. Un blocco dei contenuti o la traduzione della pagina possono impedirlo: disattivali per questa pagina e riprova.",
   "signup-recaptcha-network": "Impossibile raggiungere il controllo di sicurezza. Controlla la connessione e riprova.",
   "signup-recaptcha-rejected": "Il controllo di sicurezza non ha consentito questa registrazione. Riprova. Se continua a non funzionare, aggiorna la pagina.",
-  "toast-signup-recaptcha-error": "Il controllo di sicurezza non ha consentito questa registrazione. Aggiorna la pagina e riprova.",
   "signup-recaptcha-unavailable": "Il controllo di sicurezza non risponde in questo momento. Riprova tra poco.",
   "toast-login-error": "Errore durante l'accesso. Riprova più tardi.",
   "auth-code-error-title": "Non siamo riusciti a completare l'accesso",
