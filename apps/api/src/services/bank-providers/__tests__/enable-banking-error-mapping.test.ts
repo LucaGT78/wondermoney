@@ -16,11 +16,12 @@ vi.mock('axios', async (importOriginal) => {
 });
 vi.mock('@service/enable-banking/enable-banking-jwt.service', () => ({ signEnableBankingJwt: vi.fn().mockResolvedValue('signed.jwt') }));
 
+import { isProviderRejection } from '@service/bank-sync-run/provider-failure';
 import { createEnableBankingClient } from '@service/enable-banking/enable-banking-client.service';
 import { InternalServerError } from '@utils/errors';
 
 import { mapEnableBankingError } from '../enable-banking.provider';
-import { BankProviderError, ConsentExpiredError, ProviderApplicationInactiveError, ProviderForbiddenError, ProviderTimeoutError, UnavailableError } from '../errors';
+import { BankProviderError, ConsentExpiredError, InstitutionUnavailableError, ProviderApplicationInactiveError, ProviderForbiddenError, ProviderTimeoutError, RequestRejectedError, UnavailableError } from '../errors';
 
 function answered(status: number, body: unknown = {}): AxiosError {
   const response = { config: { headers: new AxiosHeaders() }, data: body, headers: new AxiosHeaders(), status, statusText: 'error' } as AxiosResponse;
@@ -87,6 +88,26 @@ describe('an Enable Banking failure, as the provider reports it', () => {
     expect(mapped).toMatchObject({ incidentCode: 'authentication', status: 403 });
     expect(mapped).not.toBeInstanceOf(UnavailableError);
     expect(mapped).not.toBeInstanceOf(ProviderApplicationInactiveError);
+  });
+
+  // Seen in production: 400 `ASPSP_ERROR` on `/balances` and `/transactions` while the session
+  // answered as authorized. The bank failed, not our request.
+  it.each([400, 422, 500])('reports ASPSP_ERROR on an HTTP %i as the bank failing, an outage to retry, not a rejected request', async (status) => {
+    const mapped = await providerErrorFor(answered(status, { code: status, error: 'ASPSP_ERROR', message: 'Error interacting with ASPSP' }));
+
+    expect(mapped).toBeInstanceOf(InstitutionUnavailableError);
+    expect(mapped).toBeInstanceOf(UnavailableError);
+    expect(mapped).not.toBeInstanceOf(RequestRejectedError);
+    expect(mapped).toMatchObject({ incidentCode: 'institution_unavailable', providerError: { code: 'ASPSP_ERROR', status } });
+    // Not a 400 or 401: a bank failing on every account is not taken for a lost consent.
+    expect(isProviderRejection(mapped)).toBe(false);
+  });
+
+  it('still reports any other 400 as a rejected request', async () => {
+    const mapped = await providerErrorFor(answered(400, { code: 400, error: 'WRONG_REQUEST_PARAMETERS', message: 'Wrong request parameters provided' }));
+
+    expect(mapped).toBeInstanceOf(RequestRejectedError);
+    expect(mapped).not.toBeInstanceOf(UnavailableError);
   });
 
   it('keeps a 403 that says the session ended a lost consent', async () => {

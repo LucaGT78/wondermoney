@@ -11,8 +11,9 @@ import { EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
  *   connection `EXPIRED` only after Enable Banking confirms the session is no longer authorized).
  * - `sync_failing`: scheduled syncs have failed for at least 48 hours and the latest failure is one
  *   the user can act on. Transient failures (rate limits, a bank or provider outage, our own errors)
- *   never alert on their own: they clear up without the user. A bank that keeps timing out does
- *   alert: two days of it is not passing, and the alert is how the user learns their data is stale.
+ *   never alert on their own: they clear up without the user. A bank that keeps timing out or
+ *   failing (`timeout`, `institution_unavailable`) does alert: two days of it is not passing, and the
+ *   alert is how the user learns their data is stale.
  *
  * A connection has at most one alert at a time; the consent alerts win, since reconnecting fixes a
  * failing sync too. `episodeKey` identifies the occurrence: the consent's end date, or the start
@@ -53,7 +54,9 @@ const SYNC_FAILING_AFTER_MS = 48 * HOUR_MS;
  * never alert by themselves. A code not listed here (authentication, invalid_requisition,
  * account_phase_failed, ...) is one reconnecting or fixing the bank key can solve;
  * `provider_application_inactive` (the Enable Banking application is not active) is fixed at Enable
- * Banking, and the alert says so ({@link bankSyncAlertAction}). `unknown` and a missing code are
+ * Banking, and the alert says so ({@link bankSyncAlertAction}). A bank that has timed out or failed
+ * (`timeout`, `institution_unavailable`) for two days alerts too, with the usual reconnect copy:
+ * waiting has not helped, and a new consent is what the household can try. `unknown` and a missing code are
  * treated as transient: an alert should not ask the user to act on a failure nobody has classified.
  */
 const TRANSIENT_ERROR_CODES: ReadonlySet<string> = new Set([
@@ -61,7 +64,6 @@ const TRANSIENT_ERROR_CODES: ReadonlySet<string> = new Set([
   'account_unavailable',
   'balance_unavailable',
   'cancelled',
-  'institution_unavailable',
   'internal',
   'provider_unavailable',
   'queue_unavailable',

@@ -23,7 +23,7 @@ import { buildEnableBankingInstitutionRecordId, decodeEnableBankingInstitutionId
 import { BadRequestError, ConflictError, ERROR_CODE, ForbiddenError, GatewayTimeoutError, InternalServerError, NotFoundError } from '@utils/errors';
 import { isNetworkFailure, isNetworkTimeout } from '@utils/network-failure';
 
-import { AccountUnavailableError, BankProviderError, ConsentExpiredError, ProviderApplicationInactiveError, ProviderForbiddenError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
+import { AccountUnavailableError, BankProviderError, ConsentExpiredError, InstitutionUnavailableError, ProviderApplicationInactiveError, ProviderForbiddenError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
 import type {
   BankAccountsResult,
   BankCompleteConnectionInput,
@@ -338,6 +338,16 @@ const ACCOUNT_GONE_CODES = new Set(['ASPSP_ACCOUNT_NOT_ACCESSIBLE']);
 const TIMEOUT_CODES = new Set(['ASPSP_TIMEOUT']);
 
 /**
+ * The bank failed the call Enable Banking made to it ("Error interacting with ASPSP"), whatever the
+ * HTTP status: seen as a 400 on `/balances` and `/transactions` while the session answered as
+ * authorized. Of the other bank-side codes in the `ErrorCode` list, `ASPSP_TIMEOUT`,
+ * `ASPSP_RATE_LIMIT_EXCEEDED` and `ASPSP_ACCOUNT_NOT_ACCESSIBLE` have their own meaning above,
+ * `ASPSP_PSU_ACTION_REQUIRED` asks the person to act, and `ASPSP_PAYMENT_NOT_ACCESSIBLE` is about
+ * payments; none of them says the bank is failing.
+ */
+const INSTITUTION_FAILURE_CODES = new Set(['ASPSP_ERROR']);
+
+/**
  * A restricted application with no linked account ("No allowed accounts added to the application"),
  * whatever the HTTP status, as `enable-banking-application-check.ts` reads it too.
  */
@@ -362,7 +372,8 @@ function isApplicationInactive(status: unknown, info: undefined | { code?: strin
  *
  * A 400 is a rejected request, not a lost consent: a bank whose balances endpoint answers 400 on
  * every call still serves transactions, and a reconnect does not change that. The consent is over
- * only on a 401 or a session-ended code. Enable Banking's own code and message ride along on
+ * only on a 401 or a session-ended code. A 400 that says the bank itself failed (`ASPSP_ERROR`) is
+ * the bank's outage, not a rejection. Enable Banking's own code and message ride along on
  * `providerError` for the sync's logs.
  *
  * Only a failed call is the provider's failure: an error answer from Enable Banking, or a network
@@ -388,6 +399,8 @@ function mapToProviderError(error: unknown): BankProviderError {
   if (isApplicationInactive(status, enableBankingErrorOf(error))) return new ProviderApplicationInactiveError('Enable Banking says the application is not active');
   if (code && ACCOUNT_GONE_CODES.has(code)) return new AccountUnavailableError('Enable Banking says the bank no longer gives access to this account');
   if (status === 429 || (code && RATE_LIMIT_CODES.has(code))) return new RateLimitedError('Enable Banking rate limit reached', retryAfterOf(error));
+  // The bank itself failed, not our request: an outage at the bank, whatever the status says.
+  if (code && INSTITUTION_FAILURE_CODES.has(code)) return new InstitutionUnavailableError('Enable Banking says the bank failed to answer');
   if (status === 401 || (code && SESSION_ENDED_CODES.has(code))) return new ConsentExpiredError('Enable Banking credential or consent is no longer valid');
   // A slow bank, not Enable Banking being down: either Enable Banking's own call to the bank timed
   // out (it answered `ASPSP_TIMEOUT` or 408), or our request did while Enable Banking waited on the

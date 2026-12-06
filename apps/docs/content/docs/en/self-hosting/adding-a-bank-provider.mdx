@@ -20,7 +20,8 @@ Everything lives in `apps/api/src/services/bank-providers/`:
   `ProviderReportedError` carries a problem the aggregator reported for one account (a
   `BankReportedErrorCode`, such as `unsupported_currency`). `RequestRejectedError` is a request
   the bank refused for a reason other than the consent (`institution_unavailable`), which a
-  reconnect would not fix.
+  reconnect would not fix. `InstitutionUnavailableError` is the bank behind the aggregator failing
+  the call (`institution_unavailable` too), retried like any outage.
 - `registry.ts` — the compiled-in providers and the `BANK_PROVIDERS` enablement filter.
 - `enable-banking.provider.ts` — the reference implementation, with a consent redirect.
 - `simplefin.provider.ts` — a provider connected with a setup token instead of a redirect. It

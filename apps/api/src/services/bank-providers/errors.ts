@@ -131,7 +131,7 @@ export class ProviderApplicationInactiveError extends BankProviderError {
 
 /** The provider is unreachable or returned a server error; retrying later may work. */
 export class UnavailableError extends BankProviderError {
-  constructor(message = 'Bank provider is temporarily unavailable', incidentCode: 'provider_unavailable' | 'timeout' = 'provider_unavailable', status = 502) {
+  constructor(message = 'Bank provider is temporarily unavailable', incidentCode: 'institution_unavailable' | 'provider_unavailable' | 'timeout' = 'provider_unavailable', status = 502) {
     super(message, incidentCode, status);
   }
 }
@@ -145,6 +145,23 @@ export class UnavailableError extends BankProviderError {
 export class ProviderTimeoutError extends UnavailableError {
   constructor(message = 'The bank took too long to answer') {
     super(message, 'timeout', 504);
+  }
+}
+
+/**
+ * The bank behind the provider failed the call (Enable Banking's `ASPSP_ERROR`, "Error interacting
+ * with ASPSP", sent as a 400 or any other status): the provider reached the bank and the bank
+ * answered with an error. Not our request being wrong, and not the consent: the session still
+ * answers as authorized. An outage like any other, so it is retried and a balance that fails this
+ * way is skipped, but recorded as `institution_unavailable`, so the sync history says the bank
+ * failed rather than the provider. `status` is 502, never a 400 or 401 rejection, so a bank failing
+ * on every account does not make the worker ask whether the consent ended. A connection whose runs
+ * keep failing this way alerts the household after the usual 48 hours (`bank-sync-alert-policy.ts`),
+ * and the run reports it to Sentry as a warning, once per run (`bank-sync-run.ts`).
+ */
+export class InstitutionUnavailableError extends UnavailableError {
+  constructor(message = 'The bank failed to answer the bank data provider') {
+    super(message, 'institution_unavailable', 502);
   }
 }
 

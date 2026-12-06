@@ -48,7 +48,7 @@ import { buildEnableBankingInstitutionRecordId } from '@utils/enable-banking-ins
 import logger from '@utils/logger';
 
 import { EnableBankingProvider } from '../enable-banking.provider';
-import { BankProviderError, type ProviderTimeoutError, UnavailableError } from '../errors';
+import { BankProviderError, InstitutionUnavailableError, type ProviderTimeoutError, UnavailableError } from '../errors';
 
 const BANK = { country: 'ES', name: 'Test Bank' };
 const ACCOUNT_UID = 'eb-account-1';
@@ -213,13 +213,16 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
     return db.em().find(Transaction, { accountKey: { accountKey: account.accountKey } }, { filters: false, orderBy: { transactionDate: 'ASC' } });
   }
 
-  const balancesRefused = () => enableBankingFailure(400, { code: 400, error: 'ASPSP_ERROR', message: 'Error interacting with ASPSP' });
+  const balancesRefused = () => enableBankingFailure(400, { code: 400, error: 'WRONG_REQUEST_PARAMETERS', message: 'Wrong request parameters provided' });
+  /** The bank behind Enable Banking failed the call, as seen in production: a 400 with `ASPSP_ERROR`. */
+  const bankFailed = () => enableBankingFailure(400, { code: 400, error: 'ASPSP_ERROR', message: 'Error interacting with ASPSP' });
   const balancesOk = (amount: string) => ({ data: { balances: [{ balance_amount: { amount, currency: 'EUR' }, balance_type: 'CLBD' }] }, status: 200 });
 
   describe('when the balances call fails', () => {
     it.each([
       ['rejects it (400)', balancesRefused(), false],
       ['times out', timeout(), true],
+      ['says the bank failed (400 ASPSP_ERROR)', bankFailed(), true],
     ] as const)('syncs the transactions and keeps the last balance when Enable Banking %s', async (_case, failure, retryable) => {
       const { account, connection, earlier, household } = await linkedBank();
       stubEnableBanking({ balances: failure, transactions: () => ({ data: { transactions: [booked('new-1', '2026-11-20', '12.50', 'DBIT')] }, status: 200 }) });
@@ -583,6 +586,74 @@ describe('an Enable Banking bank that answers badly still syncs what it can', ()
 
       expect(result).toMatchObject({ reportedErrorCode: 'balance_unavailable', status: 'partial' });
       expect(sentry.captureException).not.toHaveBeenCalled();
+    });
+  });
+
+  // A bank failing for one connection answered 400 `ASPSP_ERROR` on every call, and each run was
+  // reported as Enable Banking rejecting our request.
+  describe('when the bank itself fails (ASPSP_ERROR)', () => {
+    it('records the run as the bank being unavailable, retried, without asking whether the consent ended', async () => {
+      const { account, connection, household } = await linkedBank();
+      await secondAccount(account);
+      stubEnableBanking({ balances: bankFailed(), transactions: () => bankFailed() });
+
+      const result = await sync(household, connection, 5);
+
+      // The balances were skipped and the transactions call decided: it failed for every account.
+      expect(result).toMatchObject({ failedAt: 'transaction', reportedErrorCode: 'institution_unavailable', status: 'failed' });
+      expect(result.failureRetryable).toBeUndefined();
+      // Not a rejection: the worker does not ask Enable Banking whether the consent ended.
+      expect(result.everyAccountRejected).toBeFalsy();
+      // Nothing is marked fresh, and the last balance stays.
+      const after = await db.em().fork().findOneOrFail(Account, { accountKey: account.accountKey }, { filters: false });
+      expect(after).toMatchObject({ balance: 500, refreshedAt: LAST_REFRESH });
+      expect(after.transactionsRefreshedAt).toBeFalsy();
+    });
+
+    it('reports it to Sentry once for the run, as a warning', async () => {
+      const { account, connection, household } = await linkedBank();
+      await secondAccount(account);
+      stubEnableBanking({ balances: bankFailed(), transactions: () => bankFailed() });
+
+      await sync(household, connection, 5);
+
+      expect(sentry.captureException).toHaveBeenCalledOnce();
+      const [error, context] = sentry.captureException.mock.calls[0] as [InstitutionUnavailableError, { extra: Record<string, unknown>; level?: string }];
+      expect(error).toBeInstanceOf(InstitutionUnavailableError);
+      expect(error).toMatchObject({ incidentCode: 'institution_unavailable', providerError: { code: 'ASPSP_ERROR', status: 400 } });
+      expect(context).toMatchObject({ extra: { accountsFailedThisWay: 2, runStatus: 'failed' }, level: 'warning' });
+    });
+
+    it('keeps the run partial and retried when the bank fails for one account and another syncs', async () => {
+      const { account, connection, household } = await linkedBank();
+      const savings = await secondAccount(account);
+      stubPerAccount({
+        [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: { data: { transactions: [booked('new-1', '2026-11-20', '12.50', 'DBIT')] }, status: 200 } },
+        'eb-account-2': { balances: bankFailed(), transactions: bankFailed() },
+      });
+
+      const result = await sync(household, connection, 5);
+
+      expect(result).toMatchObject({ reportedErrorCode: 'institution_unavailable', status: 'partial' });
+      expect(result.partialRetryable).toBeUndefined();
+      expect((await rowsOf(account)).map((row) => row.enableBankingTransactionId)).toEqual(['earlier', 'new-1']);
+      expect(await rowsOf(savings)).toEqual([]);
+    });
+
+    it('keeps its own code apart from a timeout on another account', async () => {
+      const { account, connection, household } = await linkedBank();
+      await secondAccount(account);
+      stubPerAccount({
+        [ACCOUNT_UID]: { balances: balancesOk('500'), transactions: timeout() },
+        'eb-account-2': { balances: balancesOk('80'), transactions: bankFailed() },
+      });
+
+      const result = await sync(household, connection, 5);
+
+      // Two different outages: neither names the run, which keeps the phase's generic code.
+      expect(result).toMatchObject({ failedAt: 'transaction', status: 'failed' });
+      expect(result.reportedErrorCode).toBeUndefined();
+      expect(sentry.captureException).toHaveBeenCalledTimes(2);
     });
   });
 
