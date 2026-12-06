@@ -13,10 +13,11 @@ import { type CreditCardCycle, toCalendarDate, utcDayNumber } from '@service/acc
 import { EXPIRED_TRANSACTION_STATUS, isExpiredStatusName, isPendingStatusName, onlyPosted } from '@service/transaction/transaction-status';
 import { accountNameOrNull } from '@utils/account-name';
 import { BadRequestError, ConflictError, ERROR_CODE, NotFoundError } from '@utils/errors';
-import { roundDisplay, toNumber } from '@utils/money';
+import { addMoney, DISPLAY_SCALE, roundDisplay, sumMoney, toNumber } from '@utils/money';
 
 import { normalizeInstallmentStem, parseInstallmentMarker } from './installment-description';
 import { buildInstallmentSchedule, installmentStatus, type InstallmentStatus, startOfUtcDay } from './installment-schedule';
+import { canSplitInstallments, totalInCents } from './installment-split';
 import { buildInstallmentSuggestions, type InstallmentSuggestion } from './installment-suggestions';
 
 /**
@@ -124,7 +125,15 @@ interface PostedRow {
   transactionKey: number;
 }
 
-const roundCents = (amount: number) => Math.round(amount * 100) / 100;
+/** A total as the plan stores it: rounded once to the cent, half away from zero (`installment-split.ts`). */
+const roundCents = (amount: number) => totalInCents(amount) / 100;
+
+/** A total that cannot give every installment a cent is refused, never stored. */
+function assertSplittable(totalAmount: number, installmentCount: number): void {
+  if (!canSplitInstallments(totalAmount, installmentCount)) {
+    throw new BadRequestError(`A total of ${totalAmount} cannot be split into ${installmentCount} installments of at least one cent`);
+  }
+}
 
 async function cycleFor(em: EntityManager, accountKey: number): Promise<CreditCardCycle | null> {
   const detail = await em.findOne(CreditCardDetail, { accountKey: { accountKey }, deletedAt: null });
@@ -193,10 +202,10 @@ export async function describePlans(em: EntityManager, plans: InstallmentPlan[],
       installmentPlanKey: plan.installmentPlanKey,
       installments,
       nextInstallment: upcoming[0] ?? null,
-      paidAmount: roundCents(paid.reduce((sum, row) => sum + row.amount, 0)),
+      paidAmount: sumMoney(paid.map((row) => row.amount), DISPLAY_SCALE),
       paidCount: paid.length,
       purchaseDate: toCalendarDate(plan.purchaseDate),
-      remainingAmount: roundCents(upcoming.reduce((sum, row) => sum + row.amount, 0)),
+      remainingAmount: sumMoney(upcoming.map((row) => row.amount), DISPLAY_SCALE),
       remainingCount: upcoming.length,
       totalAmount: toNumber(plan.totalAmount),
       unmatchedCount: installments.filter((row) => row.status === 'unmatched').length,
@@ -257,6 +266,7 @@ async function findCategoryOrFail(em: EntityManager, categoryKey: number, tenant
 export async function createInstallmentPlan(em: EntityManager, input: CreateInstallmentPlanInput, context: InstallmentPlanContext): Promise<InstallmentPlan> {
   const account = await findAccountOrFail(em, input.accountKey, context.tenantKey);
   const category = input.categoryKey == null ? null : await findCategoryOrFail(em, input.categoryKey, context.tenantKey);
+  assertSplittable(input.totalAmount, input.installmentCount);
   const links = input.links ?? [];
   if (new Set(links.map((link) => link.installmentNumber)).size !== links.length) throw new BadRequestError('Each installment can be linked once');
   if (new Set(links.map((link) => link.transactionKey)).size !== links.length) throw new BadRequestError('Each transaction can pay one installment');
@@ -295,6 +305,7 @@ export async function updateInstallmentPlan(em: EntityManager, plan: Installment
   const posted = (await loadPostedRows(em, [plan.installmentPlanKey])).get(plan.installmentPlanKey) ?? [];
   const highestPaid = Math.max(0, ...posted.map((row) => row.installmentNumber));
   if (count < highestPaid) throw new BadRequestError(`Installment ${highestPaid} is already paid; the plan cannot have fewer installments`);
+  assertSplittable(input.totalAmount ?? toNumber(plan.totalAmount), count);
 
   await em.transactional(async (tx) => {
     plan.installmentCount = count;
@@ -402,7 +413,7 @@ export async function listCommitments(em: EntityManager, input: { accountKey?: n
       remainingAmount: 0,
       remainingCount: 0,
     };
-    entry.remainingAmount = roundCents(entry.remainingAmount + plan.remainingAmount);
+    entry.remainingAmount = addMoney(entry.remainingAmount, plan.remainingAmount, DISPLAY_SCALE);
     entry.remainingCount += plan.remainingCount;
     if (plan.remainingCount > 0) entry.activePlanCount += 1;
     const next = plan.nextInstallment;
