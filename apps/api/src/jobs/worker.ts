@@ -122,6 +122,12 @@ import {
   unscheduleDemoDataRefreshJob,
 } from '@app/jobs/demo-data-refresh.queue';
 import {
+  ENABLE_BANKING_REVOCATION_CRON,
+  ENABLE_BANKING_REVOCATION_QUEUE,
+  ensureEnableBankingRevocationQueue,
+  scheduleEnableBankingRevocationJob,
+} from '@app/jobs/enable-banking-revocation.queue';
+import {
   ensureExchangeRateRefreshQueue,
   EXCHANGE_RATE_REFRESH_CRON,
   EXCHANGE_RATE_REFRESH_QUEUE,
@@ -393,6 +399,7 @@ export const createWorker = (deps: WorkerDeps = {}) => {
     await ensureMcpOAuthClientPruneQueue(boss);
     await ensureSignupAttestationCleanupQueue(boss);
     await ensurePrivacyRetentionQueue(boss);
+    await ensureEnableBankingRevocationQueue(boss);
     await ensureWorkerHeartbeatQueue(boss);
     await ensureInstanceHeartbeatQueue(boss);
     // monthlyStory ships unconditionally (no feature flag), so its queues must always exist —
@@ -445,6 +452,7 @@ export const createWorker = (deps: WorkerDeps = {}) => {
       await scheduleMcpOAuthClientPruneJob(boss);
       await scheduleSignupAttestationCleanupJob(boss);
       await schedulePrivacyRetentionJob(boss);
+      await scheduleEnableBankingRevocationJob(boss);
       // Unschedule-then-conditionally-schedule keeps the schedule from drifting
       // when the heartbeat URL is added or removed between deploys.
       await unscheduleWorkerHeartbeatJob(boss);
@@ -818,6 +826,15 @@ export const createWorker = (deps: WorkerDeps = {}) => {
         },
       ),
     );
+
+    await boss.work(ENABLE_BANKING_REVOCATION_QUEUE, workCronJobs<Job<unknown>>(
+      ENABLE_BANKING_REVOCATION_QUEUE,
+      { checkinMarginMinutes: 10, maxRuntimeMinutes: 10, monitorSlug: ENABLE_BANKING_REVOCATION_QUEUE, schedule: ENABLE_BANKING_REVOCATION_CRON },
+      async () => {
+        const { handleEnableBankingRevocationJob } = await import('@app/jobs/enable-banking-revocation.worker');
+        await runInRequestContext(() => handleEnableBankingRevocationJob());
+      },
+    ));
 
     await boss.work(BANK_SYNC_ALERT_SWEEP_QUEUE, workCronJobs<Job<unknown>>(
       BANK_SYNC_ALERT_SWEEP_QUEUE,

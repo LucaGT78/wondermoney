@@ -3,14 +3,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const em = vi.hoisted(() => ({
   findOne: vi.fn(),
   flush: vi.fn().mockResolvedValue(undefined),
+  nativeUpdate: vi.fn().mockResolvedValue(1),
   persist: vi.fn().mockReturnThis(),
 }));
 
 vi.mock('@app/app', () => ({ DI: { em } }));
 vi.mock('@app/validators/banking', () => ({ bankConnectionCallbackRequestSchema: {}, bankListByCountryRequestSchema: {}, startBankConnectionRequestSchema: {}, unlinkRequisitionRequestSchema: {} }));
-vi.mock('@service/enable-banking/enable-banking-client.service', () => ({ createEnableBankingClient: vi.fn() }));
+const provider = vi.hoisted(() => ({ decrypt: vi.fn(), deleteSession: vi.fn() }));
+vi.mock('@service/enable-banking/enable-banking-client.service', () => ({ createEnableBankingClient: () => ({ deleteSession: provider.deleteSession }) }));
 vi.mock('@service/enable-banking/enable-banking-credential.service', () => ({
-  enableBankingCredentialService: { decryptCredentialEntity: vi.fn(), getActiveCredentialEntity: vi.fn(), getDecryptedCredential: vi.fn() },
+  enableBankingCredentialService: { decryptForConnection: provider.decrypt },
 }));
 vi.mock('@utils/logger', () => ({ default: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
 vi.mock('@sentry/node', () => ({ captureException: vi.fn() }));
@@ -28,6 +30,9 @@ describe('unlinkRequisition (Enable Banking connection)', () => {
     em.flush.mockResolvedValue(undefined);
     em.persist.mockReset();
     em.persist.mockReturnThis();
+    em.nativeUpdate.mockReset().mockResolvedValue(1);
+    provider.deleteSession.mockReset().mockResolvedValue(undefined);
+    provider.decrypt.mockReset().mockReturnValue({ applicationId: 'original-application', privateKeyPem: 'test-key' });
     zParse.mockReset();
     zParse.mockResolvedValue({ params: { requisitionId: 'req-123' } });
   });
@@ -52,16 +57,17 @@ describe('unlinkRequisition (Enable Banking connection)', () => {
         enableBankingConnectionKey: 'req-123',
         tenantKey: req.tenant,
       },
-      { populate: ['bankConnectionKey'] },
+      { populate: ['bankConnectionKey', 'enableBankingCredentialKey'] },
     );
     expect(em.findOne).toHaveBeenNthCalledWith(2, expect.anything(), {
       appuserKey: req.user,
       enableBankingConnectionKey: 'req-123',
       tenantKey: req.tenant,
-    });
+    }, { populate: ['bankConnectionKey', 'enableBankingCredentialKey'] });
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('req-123'), name: 'NotFoundError', status: 404 }));
     expect(em.persist).not.toHaveBeenCalled();
     expect(sendStatus).not.toHaveBeenCalled();
+    expect(provider.deleteSession).not.toHaveBeenCalled();
   });
 
   it('is idempotent when the connection was already unlinked (double-delete/race)', async () => {
@@ -97,7 +103,7 @@ describe('unlinkRequisition (Enable Banking connection)', () => {
         enableBankingConnectionKey: 'req-123',
         tenantKey: req.tenant,
       },
-      { populate: ['bankConnectionKey'] },
+      { populate: ['bankConnectionKey', 'enableBankingCredentialKey'] },
     );
     expect(connection.deletedAt).toBeInstanceOf(Date);
     expect(bankConnection.deletedAt).toEqual(connection.deletedAt);
@@ -119,6 +125,40 @@ describe('unlinkRequisition (Enable Banking connection)', () => {
     await expect(unlinkRequisition(req as unknown as Parameters<typeof unlinkRequisition>[0], res, next)).rejects.toThrow('persist failed');
 
     expect(sendStatus).not.toHaveBeenCalled();
+  });
+
+  it('stops local sync before revoking the provider session', async () => {
+    const bankConnection = { deletedAt: undefined as Date | undefined };
+    const connection = { bankConnectionKey: bankConnection, deletedAt: undefined as Date | undefined, enableBankingConnectionKey: 123, sessionId: 'session-123' as string | undefined };
+    em.findOne.mockResolvedValueOnce(connection);
+    provider.deleteSession.mockImplementationOnce(() => {
+      expect(connection.deletedAt).toBeInstanceOf(Date);
+      expect(bankConnection.deletedAt).toEqual(connection.deletedAt);
+      expect(em.flush).toHaveBeenCalled();
+      return Promise.resolve();
+    });
+    const sendStatus = vi.fn();
+    const res = mockRes({ sendStatus });
+
+    await unlinkRequisition(createReq() as unknown as Parameters<typeof unlinkRequisition>[0], res, vi.fn());
+
+    expect(connection.sessionId).toBeUndefined();
+    expect(sendStatus).toHaveBeenCalledWith(200);
+  });
+
+  it('keeps local sync stopped when the provider is down, and retries the removed session on another disconnect', async () => {
+    const connection = { deletedAt: undefined as Date | undefined, enableBankingConnectionKey: 123, sessionId: 'session-123' as string | undefined };
+    em.findOne.mockResolvedValueOnce(connection);
+    provider.deleteSession.mockRejectedValueOnce(new Error('provider unavailable'));
+    const req = createReq() as unknown as Parameters<typeof unlinkRequisition>[0];
+
+    await unlinkRequisition(req, mockRes(), vi.fn());
+    expect(connection.deletedAt).toBeInstanceOf(Date);
+    expect(connection.sessionId).toBe('session-123');
+
+    em.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(connection);
+    await unlinkRequisition(req, mockRes(), vi.fn());
+    expect(connection.sessionId).toBeUndefined();
   });
 
   it('fails closed when the request is missing a resolved tenant', async () => {

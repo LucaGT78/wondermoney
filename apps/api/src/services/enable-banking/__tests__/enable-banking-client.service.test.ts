@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
+  delete: vi.fn(),
   get: vi.fn(),
   post: vi.fn(),
   signEnableBankingJwt: vi.fn(),
@@ -15,6 +16,7 @@ vi.mock('axios', async (importOriginal) => {
     default: {
       ...actual.default,
       create: mocks.create.mockImplementation(() => ({
+        delete: mocks.delete,
         get: mocks.get,
         post: mocks.post,
       })),
@@ -206,6 +208,24 @@ describe('createEnableBankingClient', () => {
     const client = createEnableBankingClient({ applicationId: 'app-123', privateKeyPem: 'test-pem' });
     await expect(client.getSession('sess/1')).resolves.toEqual({ status: 'REVOKED', validUntil: '2027-01-01T00:00:00Z' });
     expect(mocks.get).toHaveBeenCalledWith('/sessions/sess%2F1', { headers: { Authorization: 'Bearer signed.jwt.token' } });
+  });
+
+  it('deletes the provider session using its application credential and an encoded session ID', async () => {
+    const { createEnableBankingClient } = await importClient();
+    mocks.delete.mockResolvedValueOnce({ data: { message: 'OK' } });
+    const client = createEnableBankingClient({ applicationId: 'app-123', privateKeyPem: 'test-pem' });
+
+    await client.deleteSession('sess/1');
+
+    expect(mocks.delete).toHaveBeenCalledWith('/sessions/sess%2F1', { headers: { Authorization: 'Bearer signed.jwt.token' } });
+  });
+
+  it('propagates a failed session deletion so it can be retried', async () => {
+    const { createEnableBankingClient } = await importClient();
+    mocks.delete.mockRejectedValueOnce(axiosErrorWithStatus(503));
+    const client = createEnableBankingClient({ applicationId: 'app-123', privateKeyPem: 'test-pem' });
+
+    await expect(client.deleteSession('session-1')).rejects.toMatchObject({ status: 502 });
   });
 
   describe('Enable Banking error bodies', () => {

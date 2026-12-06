@@ -16,6 +16,7 @@ import { BankProviderError } from '@service/bank-providers/errors';
 import { toHttpError } from '@service/bank-providers/http-errors';
 import { ENABLE_BANKING_PROVIDER_ID, requireBankProvider } from '@service/bank-providers/registry';
 import { BankSyncStatusService } from '@service/bank-sync/bank-sync-status.service';
+import { revokeDeletedEnableBankingSession } from '@service/enable-banking/enable-banking-revocation';
 import { householdCan } from '@service/household/household-permissions';
 import { ENABLE_BANKING_CALLBACK_URL } from '@utils/constants';
 import { ERROR_CODE, ForbiddenError, InternalServerError, NotFoundError } from '@utils/errors';
@@ -103,9 +104,8 @@ function isOwnRefusal(error: unknown): boolean {
  * kept for the URL contract; it resolves an `EnableBankingConnection` by its
  * `enableBankingConnectionKey`.
  *
- * Soft-delete only — Enable Banking has no documented session/consent-revocation
- * endpoint, so this stops WonderMoney's own polling/sync but may leave the bank-side consent
- * live until its natural expiry.
+ * Stop local sync first, then DELETE the provider session. A failed remote deletion remains
+ * on the removed row for the background revocation sweep (and a repeated disconnect) to retry.
  */
 export async function unlinkRequisition(req: Request, res: Response, next: NextFunction) {
   const user = authedUser(req);
@@ -127,7 +127,7 @@ export async function unlinkRequisition(req: Request, res: Response, next: NextF
       enableBankingConnectionKey: requisitionId,
       tenantKey: req.tenant,
     },
-    { populate: ['bankConnectionKey'] },
+    { populate: ['bankConnectionKey', 'enableBankingCredentialKey'] },
   );
   if (!connection) {
     // Idempotent delete: a duplicate/retried unlink request (double-click, client
@@ -141,8 +141,9 @@ export async function unlinkRequisition(req: Request, res: Response, next: NextF
       appuserKey: user,
       enableBankingConnectionKey: requisitionId,
       tenantKey: req.tenant,
-    });
+    }, { populate: ['bankConnectionKey', 'enableBankingCredentialKey'] });
     if (existingConnection?.deletedAt) {
+      await revokeDeletedEnableBankingSession(DI.em, existingConnection);
       return res.sendStatus(200);
     }
     next(new NotFoundError(`Connection ${requisitionId} not found`));
@@ -157,6 +158,7 @@ export async function unlinkRequisition(req: Request, res: Response, next: NextF
     DI.em.persist(connection.bankConnectionKey);
   }
   await DI.em.persist(connection).flush();
+  await revokeDeletedEnableBankingSession(DI.em, connection);
 
   return res.sendStatus(200);
 }

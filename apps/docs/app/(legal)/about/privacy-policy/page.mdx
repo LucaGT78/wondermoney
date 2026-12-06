@@ -6,6 +6,8 @@ export const metadata = {
 
 # Privacy Policy
 
+**Last updated: December 6, 2026**
+
 ## 1. Introduction
 
 Welcome to **Radix Catch LDA**.
@@ -50,7 +52,7 @@ When using our Service, we may ask you to provide us with certain personally ide
 - First name and last name
 - Cookies and usage data
 
-We may use your personal data to contact you about the Service, including account, security, billing, product update, or optional communication notices. You may opt out of optional communications by following the unsubscribe link where one is provided.
+We may use your personal data to contact you about the Service, including account, security, product update, or optional communication notices. You may opt out of optional communications by following the unsubscribe link where one is provided.
 
 ### Usage Data
 
@@ -88,7 +90,7 @@ Radix Catch, Lda uses the collected data for various purposes:
 - To detect, prevent and resolve technical problems
 - To fulfill any other agreed-upon purpose
 - To fulfill our obligations and enforce our rights arising from any contracts entered into between the user and Radix Catch, Lda, including billing and collection
-- To notify you about account and/or subscription, including expiration and renewal notices, email instructions, etc.
+- To notify you about your account, security and service changes
 - To provide product updates or optional communications related to the Service, unless you opt out of receiving such information
 - For any other purpose with explicit consent
 
@@ -116,7 +118,7 @@ The periods below apply to the hosted Service. A self-hosted server keeps data a
 - **Uploaded files and statement imports.** A bank statement you upload for import, and the lines read from it, are deleted 7 days after you complete the import; we keep a summary of the import (file name, status, dates and the number of rows). An import you do not complete expires after 7 days and is deleted with its file. A file you attach to a transaction is deleted from storage when you remove it. A data export is deleted 24 hours after it is created, and a backup file you upload to restore is deleted when the restore ends, at the latest a day after it started. A receipt or invoice image you submit for automatic reading, and a portfolio file you import, are deleted 30 days after they are processed. A receipt you confirm stays as the transaction's attachment until you remove it.
 - **Server logs.** Our servers log each request: its method, address and result and, for a request that fails, the network address it came from and the browser's user agent. We keep server logs for 30 days at most.
 - **Backups.** Deleted data can remain in our database backups.
-- **Billing records.** The Service is free, so we keep no billing records.
+- **Billing records.** The free Service creates no new subscription billing records. Records from earlier paid purchases may be retained where required by applicable tax or accounting law.
 
 ## 7. Location and Transfer of Data
 
@@ -323,19 +325,21 @@ For more information about Microsoft, please visit its Privacy Statement: [https
 
 ### GoCardless, SAS
 
-GoCardless, SAS is a licensed Account Information Service Provider that will act upon user instruction and indication to access and share bank account information, including bank transactions.
+GoCardless, SAS provided regulated account access for bank connections made before the move to Enable Banking. The integration is no longer active; historical records imported through it may remain in WonderMoney under this policy's retention rules.
 
-Access will not include sensitive payment data.
-
-For more information about GoCardless, SAS, please visit their [Privacy Policy for bank account holders](https://gocardless.com/privacy/account-holders/).
+For information about GoCardless's own processing, see its [Privacy Policy for bank account holders](https://gocardless.com/privacy/account-holders/).
 
 ### Enable Banking
 
-New bank connections use Enable Banking, a Registered Account Information Service Provider regulated by the Finnish Financial Supervisory Authority (FIN-FSA). WonderMoney does not hold a shared connection with Enable Banking on your behalf: you register your own free Enable Banking application and provide its Application ID and private key, and our servers use those credentials to access and share your bank account information, including your transactions, on your instruction.
+New European bank connections use Enable Banking Oy, a registered Account Information Service Provider supervised by the Finnish Financial Supervisory Authority (FIN-FSA). On the hosted service, you register your own Enable Banking application. You can have WonderMoney generate a private key and provide its public certificate for registration, or supply an existing Application ID and private key. Our servers use that application's credentials on your instruction to retrieve the bank account information you authorise, including account identifiers, balances and transactions.
 
-Your private key is encrypted at rest and is used only to sign requests to Enable Banking from our servers — it is never sent to Enable Banking itself. Access does not include the ability to move money or make payments.
+The private key is encrypted at rest with AES-256-GCM and used to sign API requests; it is not sent to Enable Banking. The account information we receive is stored and processed for the personal finance features described in this policy. Radix Catch, Lda is the controller for its processing of that information. Enable Banking acts as a separate controller for its regulated account-access service under its own API Privacy Notice. Access is read-only and does not permit WonderMoney to move money or make payments.
 
-For more information about Enable Banking, please visit their [Privacy Policy](https://enablebanking.com/privacy-policy).
+A self-hosted operator may optionally configure an instance-wide Enable Banking application. Your own configured credential takes precedence for new connections, and existing connections keep the credential used to create them. The operator of the server you use is responsible for explaining its own processing and permitted use of any instance credential; this hosted-service policy does not describe that operator's infrastructure.
+
+Disconnecting a bank stops further scheduled imports and requests deletion of the Enable Banking session. A background job retries provider deletion when it cannot be completed. Enable Banking closes the bank consent where possible; you can also revoke access through your bank or its [data-sharing consent service](https://enablebanking.com/data-sharing-consents/). Already imported records follow this policy's retention and deletion rules.
+
+Read Enable Banking's [API Privacy Notice](https://auth.enablebanking.com/privacy) and [API Terms for End Users](https://auth.enablebanking.com/terms). Its [Control Panel and API Terms](https://enablebanking.com/terms/) govern registration and use of your application.
 
 ## 13. CI/CD Tools
 
@@ -351,23 +355,17 @@ For more information about what data GitHub collects, for what purpose and how d
 
 ## 14. Advertising and Remarketing
 
-WonderMoney is funded by subscriptions. We do not sell user data, and we do not use financial data for advertising or behavioral remarketing.
+The hosted WonderMoney service is currently free. We do not sell user data, and we do not use financial data for advertising or behavioral remarketing.
 
 ## 15. Payments
 
-We may provide paid products and/or services within the Service. In that case, we use third party services for payment processing (e.g., payment processors).
-
-We will not store or collect your payment card details. This information is provided directly to our third party payment processors, whose use of your personal information is governed by their Privacy Policy. These payment processors adhere to the standards set by PCI-DSS as managed by the PCI Security Standards Council, which is a joint effort of brands like Visa, Mastercard, American Express and Discover. PCI-DSS requirements help ensure the secure handling of payment information.
-
-The payment processors we work with are:
-
-**Stripe** - The Privacy Policy can be viewed at: [https://stripe.com/privacy](https://stripe.com/privacy)
+The hosted service is currently free and does not collect new subscription payments or payment card details. **Stripe** previously processed payments for the paid service; records relating to earlier purchases may remain with Stripe under its own retention obligations and [Privacy Policy](https://stripe.com/privacy).
 
 ### Moloni
 
-Moloni is the invoicing platform we use to issue the statutory invoices required in Portugal. When a subscription payment succeeds, we send Moloni your name, your tax identification number and your country so the invoice can be issued in your name. Moloni processes this data in Portugal.
+Moloni previously received the customer's name, tax identification number and country to issue statutory invoices for paid subscriptions. The free service does not send new subscription payments for invoicing. Records relating to earlier purchases may be retained to meet applicable legal obligations. Moloni processes this information in Portugal.
 
-For more information about Moloni, please visit their Privacy Policy: [https://www.moloni.pt/politica-de-privacidade/](https://www.moloni.pt/politica-de-privacidade/)
+For more information, see Moloni's [Privacy Policy](https://www.moloni.pt/politica-de-privacidade/).
 
 ## 16. Links to Other Sites
 
