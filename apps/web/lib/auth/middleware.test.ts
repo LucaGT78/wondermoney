@@ -122,6 +122,20 @@ test("an email's unsubscribe link opens its page signed out and signed in", asyn
   }
 });
 
+test("the share-preview image is served signed out, so invite links and the home page get it", async () => {
+  for (const path of ["/en/opengraph-image", "/pt/opengraph-image"]) {
+    assert.equal(await redirectFor(`http://localhost:3000${path}`), null, path);
+  }
+});
+
+test("only the image itself is open: paths beside it still need sign-in", async () => {
+  for (const path of ["/en/opengraph-image-x", "/en/opengraph-image/x", "/en/accounts/opengraph-image"]) {
+    const location = await redirectFor(`http://localhost:3000${path}`);
+    assert.ok(location, path);
+    assert.equal(location.pathname, "/en/auth/login");
+  }
+});
+
 test("only the unsubscribe page itself is open: neighbouring paths still need sign-in", async () => {
   for (const path of ["/en/unsubscribe-x", "/en/unsubscribe/x"]) {
     const location = await redirectFor(`http://localhost:3000${path}`);

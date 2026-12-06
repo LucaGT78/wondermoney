@@ -120,6 +120,16 @@ const nextConfig: NextConfig = {
   // output's file tracing have to look there.
   turbopack: { root: path.join(__dirname, "../..") },
   outputFileTracingRoot: path.join(__dirname, "../.."),
+  // The Open Graph image reads its fonts and logo from disk at request time
+  // (lib/og/render-og-image.tsx#OG_IMAGE_ASSET_FILES); listed so the deployed function has them
+  // whatever the tracer makes of the `process.cwd()` paths.
+  outputFileTracingIncludes: {
+    "/\\[locale\\]/opengraph-image*": [
+      "./lib/og/fonts/Geist-Regular.ttf",
+      "./lib/og/fonts/Geist-Bold.ttf",
+      "./public/logo.png",
+    ],
+  },
   // @ts-ignore
   webpack(config, { dev, isServer }) {
     if (dev && !isServer && process.env.NEXT_PUBLIC_ENABLE_WDYR === "1") {

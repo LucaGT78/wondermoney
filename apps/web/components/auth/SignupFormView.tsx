@@ -1,9 +1,12 @@
 "use client";
 
+import { RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { SubmitHandler, UseFormReturn } from "react-hook-form";
 
+import { Alert, AlertDescription } from "@/components/ui/Alert";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import type { RecaptchaFailureKind } from "@/lib/auth/recaptcha";
 
 import { Button } from "../ui/button";
 import {
@@ -18,6 +21,13 @@ import { Input } from "../ui/input";
 import { OidcSignInButton } from "./OidcSignInButton";
 import type { SignupFormSchema } from "./signup-form-contract";
 
+const RECAPTCHA_FAILURE_MESSAGES = {
+  blocked: "signup-recaptcha-blocked",
+  network: "signup-recaptcha-network",
+  rejected: "signup-recaptcha-rejected",
+  unavailable: "signup-recaptcha-unavailable",
+} as const satisfies Record<RecaptchaFailureKind, string>;
+
 type SignupFormViewProps = {
   readonly form: UseFormReturn<SignupFormSchema>;
   readonly hideGoogle?: boolean;
@@ -29,9 +39,12 @@ type SignupFormViewProps = {
   /** The single sign-on provider, when the server has one. */
   readonly oidc?: null | { name: string };
   readonly onGoogleSignup: () => Promise<void>;
+  readonly onRecaptchaRetry?: () => void;
   readonly onSubmit: SubmitHandler<SignupFormSchema>;
   /** False under `OIDC_ONLY`: accounts come only through the provider. */
   readonly passwordSignIn?: boolean;
+  /** Why the last attempt's security check failed, shown with a retry until the next one. */
+  readonly recaptchaFailure?: RecaptchaFailureKind | null;
   /** The submit button's label, when it is not the usual "Join now". */
   readonly submitLabel?: string;
 };
@@ -45,8 +58,10 @@ export function SignupFormView({
   lockedEmail,
   oidc = null,
   onGoogleSignup,
+  onRecaptchaRetry,
   onSubmit,
   passwordSignIn = true,
+  recaptchaFailure = null,
   submitLabel,
 }: SignupFormViewProps) {
   const t = useTranslations();
@@ -120,6 +135,27 @@ export function SignupFormView({
                 </FormItem>
               )}
             />
+            {recaptchaFailure && (
+              <Alert variant="destructive" className="space-y-3">
+                <AlertDescription>
+                  {t(RECAPTCHA_FAILURE_MESSAGES[recaptchaFailure])}
+                </AlertDescription>
+                {/* Secondary: a neutral action inside a red alert, above the violet submit
+                    (DESIGN.md, Buttons: outline is primary-tinted and wants attention). */}
+                {onRecaptchaRetry && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="w-fit"
+                    disabled={form.formState.isSubmitting}
+                    onClick={onRecaptchaRetry}
+                  >
+                    <RotateCw className="mr-2 size-4" aria-hidden />
+                    {t("try-again")}
+                  </Button>
+                )}
+              </Alert>
+            )}
             <Button
               type="submit"
               className="w-full font-semibold"

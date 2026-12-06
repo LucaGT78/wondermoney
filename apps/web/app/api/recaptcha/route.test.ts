@@ -91,3 +91,53 @@ test("a low score from Google is a refusal", async () => {
 
   assert.equal(body.success, false);
 });
+
+const LIVE_ENV = { E2E_BYPASS_RECAPTCHA: undefined, RECAPTCHA_SECRET_KEY: "secret", VERCEL_ENV: undefined };
+
+test("every refusal names its reason, for the sign-up form's report", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ action: "signup", score: 0.1, success: true })),
+  );
+  assert.equal((await verify(LIVE_ENV)).body.reason, "low_score");
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ "error-codes": ["timeout-or-duplicate"], success: false })),
+  );
+  const rejected = await verify(LIVE_ENV);
+  assert.equal(rejected.body.reason, "google_rejected");
+  assert.deepEqual(rejected.body.errorCodes, ["timeout-or-duplicate"]);
+
+  const unconfigured = await verify({ ...LIVE_ENV, RECAPTCHA_SECRET_KEY: undefined });
+  assert.equal(unconfigured.body.reason, "not_configured");
+});
+
+test("Google out of reach is a 502, not a pass", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => {
+      throw new TypeError("fetch failed");
+    }),
+  );
+
+  const { body, status } = await verify(LIVE_ENV);
+
+  assert.equal(body.success, false);
+  assert.equal(status, 502);
+  assert.equal(body.reason, "siteverify_unreachable");
+});
+
+test("the token reaches Google form-encoded", async () => {
+  const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+    Response.json({ action: "signup", score: 0.9, success: true }),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+
+  const { body } = await verify(LIVE_ENV);
+
+  assert.equal(body.success, true);
+  const sent = new URLSearchParams(String(fetchMock.mock.calls[0]?.[1].body));
+  assert.equal(sent.get("response"), "client-token");
+  assert.equal(sent.get("secret"), "secret");
+});

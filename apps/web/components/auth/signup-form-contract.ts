@@ -32,6 +32,9 @@ export function isRecaptchaConfigured() {
   return Boolean(env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY);
 }
 
+/** How long a submit waits for a reCAPTCHA script still loading before calling it unavailable. */
+export const RECAPTCHA_SCRIPT_WAIT_MS = 5_000;
+
 export function canBypassRecaptchaClientFailure() {
   return canBypassRecaptchaForE2E({
     appUrl: env.NEXT_PUBLIC_APP_URL,
