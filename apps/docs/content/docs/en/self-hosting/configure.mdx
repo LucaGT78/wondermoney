@@ -266,15 +266,16 @@ Off unless you turn it on: without these settings, anyone `SIGNUP_MODE` allows s
 
 | Setting | What it does |
 |---|---|
-| `SIGNUP_RECAPTCHA_ENABLED` | `true`: the API refuses a password sign-up without a reCAPTCHA v3 token that Google scores 0.5 or more for the `signup` action. The web sign-up form sends one when the web app has `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`. Needs `RECAPTCHA_SECRET_KEY` on the API, the secret of the same key pair |
+| `SIGNUP_RECAPTCHA_ENABLED` | `true`: the API refuses a password sign-up without a reCAPTCHA v3 token that Google scores 0.5 or more for the `signup` action on the web app's hostname (from `APP_URL`). The web sign-up form sends one when the web app has `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`. Needs `RECAPTCHA_SECRET_KEY` on the API, the secret of the same key pair |
 | `IOS_APP_TEAM_ID`, `IOS_APP_BUNDLE_ID` | The iOS app's Apple team ID and bundle ID. The app then proves itself with Apple App Attest instead of reCAPTCHA. Set both, or neither |
-| `APP_ATTEST_ALLOW_DEVELOPMENT` | `true` also accepts development builds of the iOS app. Never on a production server |
-| `ANDROID_APP_PACKAGE`, `PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER`, `PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE` | The Android app's package name, the number of the Google Cloud project linked to the app in Play Console, and the path of a JSON key for a service account in that project. The app then proves itself with Google Play Integrity. The project number and the key file need each other and the package |
+| `APP_ATTEST_ALLOW_DEVELOPMENT` | `true` also accepts development builds of the iOS app. With `NODE_ENV=production` the API refuses to start with it on, unless `APP_ATTEST_ALLOW_DEVELOPMENT_IN_PRODUCTION=true` says it is a test server |
+| `ANDROID_APP_PACKAGE`, `PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER`, `PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE` | The Android app's package name, the number of the Google Cloud project linked to the app in Play Console, and the path of a JSON key for a service account in that project. The app then proves itself with Google Play Integrity. The project number and the key file need each other and the package. The API reads the key file when it first checks a token, and checks it at start-up |
+| `PLAY_INTEGRITY_DAILY_DECODE_LIMIT` | The most integrity tokens the API sends Google to decode in one UTC day, across all API processes. Default `2000`, inside Google's default quota of 10,000. Past it, Android sign-up attestation is refused until the next day, with a warning in the log |
 | `SIGNUP_APP_ATTESTATION_REQUIRED` | `true`: a sign-up from the mobile app needs a verified attestation too. Until then, app versions from before attestation may sign up without one. Needs `SIGNUP_RECAPTCHA_ENABLED` |
 
 The mobile app can't show a reCAPTCHA, so it asks the API for a single-use challenge, has the phone attest it (App Attest on iOS, Play Integrity on Android), and sends the result with the sign-up. Only a hash of the challenge and the address reaches Apple or Google. The published app attests only for the published app's identity, so these settings are for a server whose users run an app built with your own Apple team and Play listing; on any other server leave them empty and keep `SIGNUP_APP_ATTESTATION_REQUIRED` off.
 
-Turn `SIGNUP_APP_ATTESTATION_REQUIRED` on only once the app version that attests is the one your users have: an older version can't attest, and is refused once it is on. A setting the API can't use, such as a missing secret or an unreadable key file, stops it at start-up.
+Until `SIGNUP_APP_ATTESTATION_REQUIRED` is on, the protection is partial: any client can present itself as the mobile app (the `expo-origin` header) and sign up without a reCAPTCHA token or an attestation. Those sign-ups are held to 5 an hour from each IP address. Turn `SIGNUP_APP_ATTESTATION_REQUIRED` on only once the app version that attests is the one your users have: an older version can't attest, and is refused once it is on. A setting the API can't use, such as a missing secret or an unreadable key file, stops it at start-up.
 
 ## Your instance
 
