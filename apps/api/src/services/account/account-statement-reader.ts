@@ -285,7 +285,7 @@ const round = (value: number) => Math.round(value * 100) / 100;
  * column of numbers (two could be the amount and the balance, which only the names or the model can
  * tell apart), and the longest text column as the description.
  */
-function fillColumnsByValues(grid: StatementGrid, headerRowIndex: number, profiles: StatementColumnProfile[], columns: Partial<StatementColumns>, taken: Set<number>) {
+function fillColumnsByValues(grid: StatementGrid, headerRowIndex: number, profiles: StatementColumnProfile[], columns: Partial<StatementColumns>, taken: Set<number>, language?: string) {
   if (columns.date === undefined) {
     const dates = profiles.find((profile) => !taken.has(profile.index) && profile.dateShare >= 0.9);
     if (dates) { columns.date = dates.index; taken.add(dates.index); }
@@ -294,7 +294,7 @@ function fillColumnsByValues(grid: StatementGrid, headerRowIndex: number, profil
     const numbers = profiles.filter((profile) => !taken.has(profile.index) && profile.numberShare >= 0.9 && profile.emptyShare < 0.1);
     if (numbers.length === 1) { columns.amount = numbers[0]!.index; taken.add(numbers[0]!.index); }
     if (numbers.length === 2) {
-      const pair = runningBalancePair(dataRows(grid, headerRowIndex), numbers[0]!.index, numbers[1]!.index);
+      const pair = runningBalancePair(dataRows(grid, headerRowIndex), numbers[0]!.index, numbers[1]!.index, language);
       if (pair) { columns.amount = pair.amount; columns.balance = pair.balance; taken.add(pair.amount); taken.add(pair.balance); }
     }
   }
@@ -320,8 +320,8 @@ function fitsKind(profile: StatementColumnProfile, field: StatementColumnField) 
   return profile.dateShare < 0.6;
 }
 
-function runningBalancePair(rows: StatementGrid, first: number, second: number): undefined | { amount: number; balance: number } {
-  const decimalSeparator = inferDecimalSeparator(rows.flatMap((row) => [row[first] ?? '', row[second] ?? '']));
+function runningBalancePair(rows: StatementGrid, first: number, second: number, language?: string): undefined | { amount: number; balance: number } {
+  const decimalSeparator = inferDecimalSeparator(rows.flatMap((row) => [row[first] ?? '', row[second] ?? '']), language);
   const read = (index: number) => rows.map((row) => parseStatementAmount(row[index] ?? '', decimalSeparator));
   const matches = (amounts: (number | undefined)[], balances: (number | undefined)[]) => {
     let hits = 0;
@@ -362,7 +362,7 @@ export function isMappingComplete(columns: Partial<StatementColumns>): columns i
   return columns.date !== undefined && columns.description !== undefined && (columns.amount !== undefined || columns.debit !== undefined || columns.credit !== undefined);
 }
 
-export function reconcileColumns(grid: StatementGrid, headerRowIndex: number, guess: Partial<StatementColumns>, fallback: Partial<StatementColumns>): Partial<StatementColumns> {
+export function reconcileColumns(grid: StatementGrid, headerRowIndex: number, guess: Partial<StatementColumns>, fallback: Partial<StatementColumns>, language?: string): Partial<StatementColumns> {
   const profiles = profileColumns(grid, headerRowIndex);
   const order: StatementColumnField[] = ['date', 'amount', 'debit', 'credit', 'description', 'balance', 'currency', 'direction', 'reference'];
   const taken = new Set<number>();
@@ -388,11 +388,12 @@ export function reconcileColumns(grid: StatementGrid, headerRowIndex: number, gu
     const isMoney = field === 'amount' || field === 'debit' || field === 'credit';
     if (columns[field] === undefined && !(isMoney && guessedMoney)) place(field, fallback[field]);
   }
-  fillColumnsByValues(grid, headerRowIndex, profiles, columns, taken);
+  fillColumnsByValues(grid, headerRowIndex, profiles, columns, taken, language);
   return columns;
 }
 
-export function suggestColumnsByName(grid: StatementGrid, headerRowIndex: number): Partial<StatementColumns> {
+/** `language` decides the decimal separator when the values do not (`inferDecimalSeparator`). */
+export function suggestColumnsByName(grid: StatementGrid, headerRowIndex: number, language?: string): Partial<StatementColumns> {
   const profiles = profileColumns(grid, headerRowIndex);
   const taken = new Set<number>();
   const columns: Partial<StatementColumns> = {};
@@ -410,7 +411,7 @@ export function suggestColumnsByName(grid: StatementGrid, headerRowIndex: number
     // "Valor" beside "Débito"/"Crédito" is usually the balance or a value date; the split columns are the money.
     delete columns.amount;
   }
-  fillColumnsByValues(grid, headerRowIndex, profiles, columns, taken);
+  fillColumnsByValues(grid, headerRowIndex, profiles, columns, taken, language);
   const direction = profiles.find((profile) => !taken.has(profile.index) && profile.distinctValues?.every((value) => directionOf(value) !== undefined));
   if (direction && columns.amount !== undefined) columns.direction = direction.index;
   return columns;

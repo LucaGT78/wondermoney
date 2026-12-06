@@ -19,12 +19,20 @@ export function fileDecimalSeparator<Fallback extends DecimalSeparator | undefin
   amounts: Iterable<string>,
   fallback: Fallback
 ): DecimalSeparator | Fallback {
-  return detectDecimalSeparator(amounts) ?? fallback;
+  return detectDecimalSeparator(Array.from(amounts, withoutPadding)) ?? fallback;
+}
+
+/**
+ * An amount without the padding some exporters add and the decimal module does not read: zeros
+ * before its first digit ("00001,234.56") and a separator with no decimals after it ("100.").
+ */
+function withoutPadding(text: string): string {
+  return text.trim().replace(/^([-+\u2212]?)0+(?=\d)/, '$1').replace(/(\d)[.,]$/, '$1');
 }
 
 /** An amount read with the file's separator, or undefined when it is not a number or is ambiguous. */
 export function parseImportAmount(text: string, separator: DecimalSeparator | undefined): number | undefined {
-  const decimal = parseDecimal(text, separator ? { decimalSeparator: separator } : {});
+  const decimal = parseDecimal(withoutPadding(text), separator ? { decimalSeparator: separator } : {});
   return decimal === null ? undefined : roundImportAmount(decimal);
 }
 

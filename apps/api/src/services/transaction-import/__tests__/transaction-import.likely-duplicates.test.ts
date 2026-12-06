@@ -108,6 +108,14 @@ describe('likely duplicates on import', () => {
     expect(view.rows.items.map((row) => row.status)).toEqual(['new', 'new']);
   });
 
+  it('finds a transaction stored with three decimals for a row of the same amount, since amounts keep up to four', async () => {
+    await synced({ amount: -12.345, date: day('2026-09-02') });
+
+    const candidates = await findLikelyDuplicateCandidates(DI.em.fork(), ownerScope(), household.account.accountKey, [{ amount: -12.345, date: day('2026-09-02') }]);
+
+    expect(candidates.map((candidate) => candidate.amounts)).toEqual([[-12.345]]);
+  });
+
   it('writes a flagged row the person chose to import, as a new transaction beside the one it resembles', async () => {
     const ctx = setup();
     await synced({ amount: -42.5, date: day('2026-09-01'), merchant: 'Continente' });

@@ -70,7 +70,7 @@ export async function detectStatement(input: DetectStatementInput): Promise<Stat
 
   const grid = await readStatementGrid(input.buffer);
   const headerRowIndex = findHeaderRow(grid);
-  const byName = suggestColumnsByName(grid, headerRowIndex);
+  const byName = suggestColumnsByName(grid, headerRowIndex, input.language);
   const fromNames = tryMapping(grid, headerRowIndex, byName, false, input.language);
   if (fromNames) return { ...fromNames, source: 'columns' };
 
@@ -81,7 +81,7 @@ export async function detectStatement(input: DetectStatementInput): Promise<Stat
       // file suggests is tried with its answer checked against the values, and the one reading most rows wins.
       const headerRows = [...new Set([guess.headerRowIndex, headerRowIndex])].filter((index) => index >= -1 && index < grid.length);
       const readings = headerRows.flatMap((index) => {
-        const reading = tryMapping(grid, index, reconcileColumns(grid, index, guess.columns, suggestColumnsByName(grid, index)), guess.spendingIsPositive, input.language);
+        const reading = tryMapping(grid, index, reconcileColumns(grid, index, guess.columns, suggestColumnsByName(grid, index, input.language), input.language), guess.spendingIsPositive, input.language);
         return reading ? [reading] : [];
       });
       const best = readings.sort((a, b) => b.applied.rows.length - a.applied.rows.length)[0];
