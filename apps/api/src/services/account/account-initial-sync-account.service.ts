@@ -14,7 +14,7 @@ import type { BankReportedErrorCode } from '@service/bank-providers/errors';
 import type { BankConnectionRef, BankProvider, BankProviderBalance } from '@service/bank-providers/types';
 import { type AccountFailureReporter, type BankSyncRunErrorCode, captureAccountFailure } from '@service/bank-sync-run/bank-sync-run';
 import { reportableSyncError } from '@service/bank-sync-run/database-error';
-import { isProviderRejection, isProviderTimeout, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf, skippableBalanceFailureCodeOf } from '@service/bank-sync-run/provider-failure';
+import { isProviderRejection, isRetryableBalanceFailure, type PhaseOutageCode, phaseOutageCodeOf, providerErrorInfoOf, type ProviderRateLimit, providerRateLimitOf, providerReportedCodeOf, sharedOutageCodeOf, skippableBalanceFailureCodeOf } from '@service/bank-sync-run/provider-failure';
 import { connectionHousehold } from '@service/bank-sync/connection-household';
 import { convertWithStatus, type FxConversion, rateScope } from '@service/currency/exchange-rate';
 import backgroundOperationService from '@service/operations/background-operation.service';
@@ -206,15 +206,16 @@ class AccountInitialSyncAccountService {
     let rateLimited: ProviderRateLimit | undefined;
     let rejectedCount = 0;
     let reportedErrorCode = providerAccounts.reportedErrorCode;
-    // Accounts that failed because the bank took too long: a timeout, or the run's deadline reached
-    // before they were started. The phase says `timeout` only when they are all that failed.
-    const timedOutAccountIds = new Set<string>();
+    // Accounts that failed with an outage: the bank took too long (a timeout, or the run's deadline
+    // reached before they were started), or the bank failed. The phase says `timeout` or
+    // `institution_unavailable` only when every account it failed on failed the same way.
+    const outageByAccount = new Map<string, PhaseOutageCode>();
     for (const [index, providerAccount] of providerAccounts.accounts.entries()) {
       const accountId = providerAccount.externalId;
       if (deps.deadlineAt !== undefined && Date.now() >= deps.deadlineAt) {
         const rest = accountIds.slice(index);
         failedAccountIds.push(...rest);
-        for (const id of rest) timedOutAccountIds.add(id);
+        for (const id of rest) outageByAccount.set(id, 'timeout');
         log.warn({ accountsLeft: rest.length, requisitionId }, 'Account initial sync stopped: the run reached its deadline');
         break;
       }
@@ -236,7 +237,7 @@ class AccountInitialSyncAccountService {
       const { balances } = fetched;
       if (fetched.skippedCode) {
         balanceUnavailableCode ??= fetched.skippedCode;
-        if (fetched.skippedCode === 'provider_unavailable') balanceUnavailableRetryable = true;
+        if (fetched.skippedRetryable) balanceUnavailableRetryable = true;
       }
       const institutionId = providerAccount.institutionId ?? providerAccounts.institutionId ?? '';
       institutionIds.add(institutionId);
@@ -365,7 +366,8 @@ class AccountInitialSyncAccountService {
         for (const { account: touched, fields } of balanceBefore) Object.assign(touched, fields);
         failedAccountIds.push(accountId);
         if (isProviderRejection(error)) rejectedCount += 1;
-        if (isProviderTimeout(error)) timedOutAccountIds.add(accountId);
+        const outage = phaseOutageCodeOf(error);
+        if (outage) outageByAccount.set(accountId, outage);
         reportedErrorCode ??= providerReportedCodeOf(error);
         rateLimited = providerRateLimitOf(error);
         if (rateLimited) {
@@ -389,6 +391,7 @@ class AccountInitialSyncAccountService {
     // Accounts that stay with another household are no part of this connection's run.
     const accountsToSync = accountIds.length - heldByAnotherHouseholdAccountIds.length;
     const everyAccountHeldElsewhere = accountIds.length > 0 && accountsToSync === 0;
+    const outageCode = sharedOutageCodeOf(failedAccountIds, outageByAccount);
     const result: AccountInitialSyncAccountsResult = {
       accountsCreated: fulfilled.filter((r) => r.created).length,
       accountsFailed: failedAccountIds.length,
@@ -414,7 +417,7 @@ class AccountInitialSyncAccountService {
         ? { reportedErrorCode: 'account_in_other_household' as const }
         : reportedErrorCode
           ? { reportedErrorCode }
-          : failedAccountIds.length > 0 && failedAccountIds.every((id) => timedOutAccountIds.has(id)) ? { reportedErrorCode: 'timeout' as const } : {}),
+          : outageCode ? { reportedErrorCode: outageCode } : {}),
     };
 
     if (input.correlationId && input.queueJobId) {
@@ -427,7 +430,7 @@ class AccountInitialSyncAccountService {
 
   /**
    * One account's balances. A failure the sync can go on without (`skippableBalanceFailureCodeOf`:
-   * the bank is down, timed out or refuses the balances call) is logged with the provider's own
+   * the bank is down, slow or failing, or refuses the balances call) is logged with the provider's own
    * code and returns no balances, so the account keeps its last balance and its transactions still
    * sync. Anything else (a rate limit, a lost consent) is thrown and fails the account as before.
    */
@@ -437,14 +440,14 @@ class AccountInitialSyncAccountService {
     accountId: string,
     requisitionId: string,
     log: Pick<typeof logger, 'warn'>,
-  ): Promise<{ balances?: BankProviderBalance[]; skippedCode?: BankReportedErrorCode }> {
+  ): Promise<{ balances?: BankProviderBalance[]; skippedCode?: BankReportedErrorCode; skippedRetryable?: boolean }> {
     try {
       return { balances: await client.getBalances(connection, accountId) };
     } catch (error) {
       const skippedCode = skippableBalanceFailureCodeOf(error);
       if (!skippedCode) throw error;
       log.warn({ accountId, error: sanitizeError(error), requisitionId, skippedCode }, 'Account initial sync balance fetch failed; keeping the last balance');
-      return { skippedCode };
+      return { skippedCode, skippedRetryable: isRetryableBalanceFailure(error) };
     }
   }
 

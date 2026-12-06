@@ -2,7 +2,7 @@ import type { Appuser } from '@entity/Appuser';
 import type { BankSyncAlertChannel, BankSyncAlertEventType } from '@entity/BankSyncAlertDelivery';
 import type { EmailNotificationPreference } from '@entity/EmailNotificationPreference';
 
-import type { BankSyncAlertAction } from './bank-sync-alert-policy';
+import type { BankSyncAlertAction, BankSyncAlertReason } from './bank-sync-alert-policy';
 
 /**
  * A way of telling the user about a bank sync alert. The decision (what, when, dedupe) is made
@@ -39,5 +39,7 @@ export interface BankSyncAlertMessage {
   event: BankSyncAlertEventType;
   /** The first failed sync of the streak (`sync_failing`). */
   failingSince: Date | null;
+  /** Why a `sync_failing` alert's syncs fail, when that changes its words (`bankSyncAlertReason`). */
+  reason?: BankSyncAlertReason;
   recipient: Appuser;
 }

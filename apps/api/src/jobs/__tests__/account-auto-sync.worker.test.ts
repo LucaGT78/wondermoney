@@ -25,7 +25,7 @@ import { ACCOUNT_AUTO_SYNC_REQUISITION_QUEUE } from '@app/jobs/account-auto-sync
 import { handleAccountAutoSyncRequisitionJob, handleAccountAutoSyncScheduleJob } from '@app/jobs/account-auto-sync.worker';
 import { instrumentedBatch } from '@app/jobs/job-instrumentation';
 import { EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
-import { ProviderApplicationInactiveError, ProviderTimeoutError, UserActionRequiredError } from '@service/bank-providers/errors';
+import { InstitutionUnavailableError, ProviderApplicationInactiveError, ProviderTimeoutError, UserActionRequiredError } from '@service/bank-providers/errors';
 import { decideBankSyncAlert } from '@service/bank-sync-alerts/bank-sync-alert-policy';
 import { type AccountFailureReporter, isBankSyncRunOutcome } from '@service/bank-sync-run/bank-sync-run';
 
@@ -247,6 +247,51 @@ describe('scheduled bank sync producer contract worker', () => {
           extra: expect.objectContaining({ accountsFailedThisWay: 2 }),
           tags: expect.objectContaining({ accountId: 'acc-1', correlationId: 'account.auto-sync.requisition:run-1:20', stage: 'transaction-phase' }),
         }));
+      });
+    });
+
+    // A bank failing for one connection (Enable Banking's `ASPSP_ERROR`) was reported as Enable
+    // Banking rejecting our request, and took the consent check.
+    describe('a run the bank failed on', () => {
+      const work = (h: ReturnType<typeof harness>, id: string, retryCount = 0) => instrumentedBatch(
+        ACCOUNT_AUTO_SYNC_REQUISITION_QUEUE,
+        (job: Parameters<typeof handleAccountAutoSyncRequisitionJob>[0]) => handleAccountAutoSyncRequisitionJob(job, h as unknown as Parameters<typeof handleAccountAutoSyncRequisitionJob>[1]),
+        { expectedRetry: isBankSyncRunOutcome },
+      )([pgBossJob(bankPayload(), { id, retryCount, retryLimit: 1 }) as Parameters<typeof handleAccountAutoSyncRequisitionJob>[0]]);
+
+      function failedOnEveryAccount() {
+        const h = harness();
+        h.accountService.syncAccountsForRequisition.mockResolvedValueOnce({ balanceUnavailableAccountIds: ['acc-1', 'acc-2'], failedAccountIds: [], status: 'partial' } as { status: string });
+        h.transactionService.syncTransactionsForRequisition.mockImplementationOnce((_input: unknown, deps: { reportAccountFailure: AccountFailureReporter }) => {
+          for (const accountId of ['acc-1', 'acc-2']) deps.reportAccountFailure(new InstitutionUnavailableError(), { tags: { accountId, requisitionId: 'session-20', stage: 'transaction-phase' } });
+          return Promise.resolve({ failedAccountIds: ['acc-1', 'acc-2'], reportedErrorCode: 'institution_unavailable', status: 'failed' });
+        });
+        return h;
+      }
+
+      it('records it as the bank being unavailable and retries it, without a consent check', async () => {
+        const h = failedOnEveryAccount();
+        await expect(work(h, 'eb-bank-failed-1')).rejects.toThrow('failed');
+        expect(h.bankSyncIncidentService.finalizeAttempt).toHaveBeenCalledWith(expect.objectContaining({ errorCode: 'institution_unavailable', final: false, result: 'failed' }));
+        expect(h.connectionSyncState.checkConsent).not.toHaveBeenCalled();
+      });
+
+      it('sends Sentry one warning for the run, rather than one per account and one for the retry', async () => {
+        const h = failedOnEveryAccount();
+        await expect(work(h, 'eb-bank-failed-2')).rejects.toThrow('failed');
+        expect(sentry.captureException).toHaveBeenCalledExactlyOnceWith(expect.any(InstitutionUnavailableError), expect.objectContaining({ extra: expect.objectContaining({ accountsFailedThisWay: 2 }), level: 'warning' }));
+      });
+
+      it('counts its last attempt towards the sync-failing alert', async () => {
+        const h = failedOnEveryAccount();
+        // The last attempt: pg-boss completes the job rather than retrying it.
+        await work(h, 'eb-bank-failed-3', 1);
+
+        const [recorded] = h.bankSyncIncidentService.finalizeAttempt.mock.calls[0] as unknown as [{ errorCode: string; final: boolean }];
+        expect(recorded).toMatchObject({ errorCode: 'institution_unavailable', final: true });
+        const now = new Date('2026-11-09T09:00:00.000Z');
+        const decision = decideBankSyncAlert({ accessValidUntil: new Date(now.getTime() + 90 * DAY_MS), failureStreak: { latestErrorCode: recorded.errorCode, since: new Date(now.getTime() - 2 * DAY_MS) }, status: EnableBankingConnectionStatus.LINKED }, now);
+        expect(decision?.event).toBe('sync_failing');
       });
     });
 

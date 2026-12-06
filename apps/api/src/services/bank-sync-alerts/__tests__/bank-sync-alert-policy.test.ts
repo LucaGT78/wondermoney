@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { EnableBankingConnectionStatus } from '@entity/EnableBankingConnection';
 
-import { type ConnectionHealth, decideBankSyncAlert } from '../bank-sync-alert-policy';
+import { bankSyncAlertAction, type ConnectionHealth, decideBankSyncAlert } from '../bank-sync-alert-policy';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -88,18 +88,23 @@ describe('decideBankSyncAlert', () => {
       expect(later?.episodeKey).not.toBe(first?.episodeKey);
     });
 
-    it.each(['rate_limited', 'provider_unavailable', 'institution_unavailable', 'queue_unavailable', 'cancelled', 'internal', 'unknown', null])(
+    it.each(['rate_limited', 'provider_unavailable', 'queue_unavailable', 'cancelled', 'internal', 'unknown', null])(
       'does not alert while the latest failure is transient or unexplained (%s)',
       (latestErrorCode) => {
         expect(decideBankSyncAlert(linked({ failureStreak: { latestErrorCode, since: at(-10 * DAY) } }), NOW)).toBeNull();
       },
     );
 
-    // Runs whose every account timed out used to be recorded as `transaction_phase_failed`, which
-    // alerts; a bank that has been too slow for two days still has to reach the person.
-    it('alerts after 48 hours of a bank that keeps timing out, as it did before those runs were recorded as timeouts', () => {
-      expect(decideBankSyncAlert(linked({ failureStreak: { latestErrorCode: 'timeout', since: at(-47 * HOUR) } }), NOW)).toBeNull();
-      expect(decideBankSyncAlert(linked({ failureStreak: { latestErrorCode: 'timeout', since: at(-48 * HOUR) } }), NOW)?.event).toBe('sync_failing');
+    // Runs whose every account timed out, or that the bank failed (`ASPSP_ERROR`), used to be
+    // recorded as `transaction_phase_failed`, which alerts; a bank that has been too slow or failing
+    // for two days still has to reach the person.
+    it.each([
+      ['keeps timing out', 'timeout'],
+      ['keeps failing', 'institution_unavailable'],
+    ])('alerts after 48 hours of a bank that %s, as it did before those runs had their own code', (_case, latestErrorCode) => {
+      expect(decideBankSyncAlert(linked({ failureStreak: { latestErrorCode, since: at(-47 * HOUR) } }), NOW)).toBeNull();
+      expect(decideBankSyncAlert(linked({ failureStreak: { latestErrorCode, since: at(-48 * HOUR) } }), NOW)?.event).toBe('sync_failing');
+      expect(bankSyncAlertAction(latestErrorCode)).toBe('reconnect');
     });
 
     it('does not alert about accounts that stay with a household the person left: nothing they do here changes it', () => {

@@ -278,6 +278,20 @@ describe('createEnableBankingClient', () => {
       warn.mockRestore();
     });
 
+    it.each(['ASPSP_ERROR', 'ASPSP_PSU_ACTION_REQUIRED'])('keeps the code of a bank answer relayed under a 422 (%s), without logging it as an unexpected error', async (code) => {
+      const { createEnableBankingClient } = await importClient();
+      const { default: logger } = await import('@utils/logger');
+      const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+      mocks.get.mockRejectedValueOnce(failure(422, { code: 422, error: code, message: 'Bank answer' }));
+      const client = createEnableBankingClient({ applicationId: 'app-123', privateKeyPem: 'test-pem' });
+
+      const thrown = await client.getAccountTransactions('acc-1', {}).catch((caught: unknown) => caught);
+
+      expect((thrown as { enableBankingError?: unknown }).enableBankingError).toMatchObject({ code, status: 422 });
+      expect(error).not.toHaveBeenCalled();
+      error.mockRestore();
+    });
+
     it('ignores an error field that is not an Enable Banking code', async () => {
       const { createEnableBankingClient } = await importClient();
       mocks.get.mockRejectedValueOnce(failure(400, { error: 'provider says no' }));

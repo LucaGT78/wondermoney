@@ -23,7 +23,7 @@ import { buildEnableBankingInstitutionRecordId, decodeEnableBankingInstitutionId
 import { BadRequestError, ConflictError, ERROR_CODE, ForbiddenError, GatewayTimeoutError, InternalServerError, NotFoundError } from '@utils/errors';
 import { isNetworkFailure, isNetworkTimeout } from '@utils/network-failure';
 
-import { AccountUnavailableError, BankProviderError, ConsentExpiredError, ProviderApplicationInactiveError, ProviderForbiddenError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
+import { AccountUnavailableError, BankProviderError, ConsentExpiredError, InstitutionUnavailableError, ProviderApplicationInactiveError, ProviderForbiddenError, ProviderTimeoutError, RateLimitedError, RequestRejectedError, UnavailableError, UserActionRequiredError } from './errors';
 import type {
   BankAccountsResult,
   BankCompleteConnectionInput,
@@ -338,6 +338,19 @@ const ACCOUNT_GONE_CODES = new Set(['ASPSP_ACCOUNT_NOT_ACCESSIBLE']);
 const TIMEOUT_CODES = new Set(['ASPSP_TIMEOUT']);
 
 /**
+ * The bank failed the call Enable Banking made to it ("Error interacting with ASPSP"), whatever the
+ * HTTP status: seen as a 400 on `/balances` and `/transactions` while the session answered as
+ * authorized. Of the other bank-side codes in the `ErrorCode` list, `ASPSP_TIMEOUT`,
+ * `ASPSP_RATE_LIMIT_EXCEEDED` and `ASPSP_ACCOUNT_NOT_ACCESSIBLE` have their own meaning above,
+ * `ASPSP_PSU_ACTION_REQUIRED` asks the person to act (below), and `ASPSP_PAYMENT_NOT_ACCESSIBLE` is
+ * about payments; none of them says the bank is failing.
+ */
+const INSTITUTION_FAILURE_CODES = new Set(['ASPSP_ERROR']);
+
+/** The bank needs the person to act before it answers ("PSU action is required to proceed"). */
+const PSU_ACTION_REQUIRED_CODES = new Set(['ASPSP_PSU_ACTION_REQUIRED']);
+
+/**
  * A restricted application with no linked account ("No allowed accounts added to the application"),
  * whatever the HTTP status, as `enable-banking-application-check.ts` reads it too.
  */
@@ -362,7 +375,8 @@ function isApplicationInactive(status: unknown, info: undefined | { code?: strin
  *
  * A 400 is a rejected request, not a lost consent: a bank whose balances endpoint answers 400 on
  * every call still serves transactions, and a reconnect does not change that. The consent is over
- * only on a 401 or a session-ended code. Enable Banking's own code and message ride along on
+ * only on a 401 or a session-ended code. A 400 that says the bank itself failed (`ASPSP_ERROR`) is
+ * the bank's outage, not a rejection. Enable Banking's own code and message ride along on
  * `providerError` for the sync's logs.
  *
  * Only a failed call is the provider's failure: an error answer from Enable Banking, or a network
@@ -394,6 +408,11 @@ function mapToProviderError(error: unknown): BankProviderError {
   // bank (the client's `GatewayTimeoutError`, or a raw socket timeout; an HTTP 5xx from Enable Banking is a `BadGatewayError`).
   if ((code && TIMEOUT_CODES.has(code)) || enableBankingErrorOf(error)?.status === 408) return new ProviderTimeoutError('Enable Banking timed out waiting for the bank');
   if (error instanceof GatewayTimeoutError || isNetworkTimeout(error)) return new ProviderTimeoutError('Enable Banking request timed out waiting for the bank');
+  // The bank itself failed, not our request: an outage at the bank, whatever else the status says.
+  // A lost consent (401) and a timeout (408) above keep their own meaning.
+  if (code && INSTITUTION_FAILURE_CODES.has(code)) return new InstitutionUnavailableError('Enable Banking says the bank failed to answer');
+  // The bank needs the person to act (sign in again, confirm at the bank): a reconnect, whatever the status.
+  if (code && PSU_ACTION_REQUIRED_CODES.has(code)) return new UserActionRequiredError('Enable Banking says the bank needs the user to act');
   if (status === 400) return new RequestRejectedError('Enable Banking rejected the request');
   // Any other refusal (`ACCESS_DENIED`, an IP the application does not allow): something about the
   // household's application or connection, never an outage that waiting fixes.

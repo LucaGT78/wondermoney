@@ -208,6 +208,12 @@ export interface BankSyncAlertEmailProps {
    * which a reconnect cannot fix. Then the email says so and links to `bankProviderUrl`.
    */
   action?: BankSyncAlertAction;
+  /**
+   * Why a `sync_failing` alert's syncs fail, when that changes the words: `bank-not-responding` when
+   * the bank itself kept failing or timing out, which usually passes and a reconnect only may help.
+   * The button still reconnects. Ignored for `fix-provider-application` and the other kinds.
+   */
+  reason?: BankSyncAlertReason;
   /** Absolute link to the bank provider settings, where the key is updated. Required for `fix-provider-application`. */
   bankProviderUrl?: string;
   /** Absolute link to the notification settings. */
@@ -217,6 +223,8 @@ export interface BankSyncAlertEmailProps {
 }
 
 export type BankSyncAlertAction = "fix-provider-application" | "reconnect";
+
+export type BankSyncAlertReason = "bank-not-responding";
 
 export interface InternalAlertDetail {
   label: string;
