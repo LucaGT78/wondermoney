@@ -33,6 +33,15 @@ describe('sign-up protection settings', () => {
     expect(loadSignupGuardConfiguration({ ANDROID_APP_PACKAGE: 'org.example.money' }).playIntegrity).toBeNull();
   });
 
+  it('checks sign-up with its own reCAPTCHA secret when the contact form uses another key, else the shared one', () => {
+    const on = { SIGNUP_RECAPTCHA_ENABLED: 'true' };
+
+    expect(loadSignupGuardConfiguration({ ...on, RECAPTCHA_SECRET_KEY: 'contact-form', SIGNUP_RECAPTCHA_SECRET_KEY: 'web-sign-up' }).recaptcha?.secretKey).toBe('web-sign-up');
+    expect(loadSignupGuardConfiguration({ ...on, RECAPTCHA_SECRET_KEY: 'shared' }).recaptcha?.secretKey).toBe('shared');
+    expect(loadSignupGuardConfiguration({ ...on, RECAPTCHA_SECRET_KEY: 'shared', SIGNUP_RECAPTCHA_SECRET_KEY: '  ' }).recaptcha?.secretKey).toBe('shared');
+    expect(loadSignupGuardConfiguration({ ...on, SIGNUP_RECAPTCHA_SECRET_KEY: 'web-sign-up' }).recaptcha?.secretKey).toBe('web-sign-up');
+  });
+
   it('reads everything a fully protected server sets, without opening the key file', () => {
     const config = loadSignupGuardConfiguration({
       ...PLAY,
@@ -116,7 +125,7 @@ describe('sign-up protection settings', () => {
   });
 
   it('stops the API at start-up on a broken setting or an unreadable key, beside every other problem', () => {
-    expect(() => loadEnv({ readFile, role: 'api', source: { SIGNUP_RECAPTCHA_ENABLED: 'true' } })).toThrow(/RECAPTCHA_SECRET_KEY is required when SIGNUP_RECAPTCHA_ENABLED/u);
+    expect(() => loadEnv({ readFile, role: 'api', source: { SIGNUP_RECAPTCHA_ENABLED: 'true' } })).toThrow(/SIGNUP_RECAPTCHA_SECRET_KEY \(or RECAPTCHA_SECRET_KEY\) is required when SIGNUP_RECAPTCHA_ENABLED/u);
     expect(() => loadEnv({ readFile, role: 'api', source: { ...PLAY, PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE: '/run/secrets/gone.json' } })).toThrow(/PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE: cannot read/u);
   });
 
