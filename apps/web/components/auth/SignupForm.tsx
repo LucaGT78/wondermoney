@@ -44,12 +44,16 @@ import {
   withoutLandingVisitorId,
 } from "@/lib/utils/analytics";
 import { SENTRY_CLIENT_ENABLED } from "@/lib/utils/sentry-enabled";
-import { getCallbackURL, getEmailVerificationCallbackURL } from "@/lib/utils/url";
+import {
+  getCallbackURL,
+  getEmailVerificationCallbackURL,
+} from "@/lib/utils/url";
 import { useHydrated } from "@/lib/utils/useHydrated";
 
 import { useRecaptchaReload } from "./ReCaptchaProvider";
 import {
   canBypassRecaptchaClientFailure,
+  CAPTCHA_RESPONSE_HEADER,
   deriveNameFromEmail,
   INVITE_TOKEN_HEADER,
   isRecaptchaConfigured,
@@ -134,6 +138,17 @@ export default function SignupForm({
     [forceRecaptchaFailure],
   );
 
+  // A reCAPTCHA token verifies once, and the check above spent its own, so the sign-up gets a
+  // fresh one for the API, which verifies it when the server asks for it. None without a site key.
+  const signupCaptchaToken = useCallback(async (): Promise<string | null> => {
+    if (!isRecaptchaConfigured() || !executeRecaptcha) return null;
+    try {
+      return await executeRecaptcha("signup");
+    } catch {
+      return null;
+    }
+  }, [executeRecaptcha]);
+
   const onSubmit: SubmitHandler<SignupFormSchema> = async (values, e) => {
     e?.preventDefault();
     form.clearErrors();
@@ -173,18 +188,19 @@ export default function SignupForm({
     // From an invite, the token goes along too: on a server that signs up only
     // invited people (SIGNUP_MODE=invite), the invite itself is what admits the
     // account, not the address typed.
+    const captchaToken = await signupCaptchaToken();
+    const headers: Record<string, string> = {
+      ...(values.inviteToken
+        ? { [INVITE_TOKEN_HEADER]: values.inviteToken }
+        : {}),
+      ...(captchaToken ? { [CAPTCHA_RESPONSE_HEADER]: captchaToken } : {}),
+    };
     const { data, error } = await authClient.signUp.email({
       email: values.email,
       password: values.password,
       name: deriveNameFromEmail(values.email),
       callbackURL: getEmailVerificationCallbackURL(locale),
-      ...(values.inviteToken
-        ? {
-            fetchOptions: {
-              headers: { [INVITE_TOKEN_HEADER]: values.inviteToken },
-            },
-          }
-        : {}),
+      ...(Object.keys(headers).length > 0 ? { fetchOptions: { headers } } : {}),
     });
 
     if (error || !data?.user) {
@@ -234,7 +250,9 @@ export default function SignupForm({
   const signUpWithGoogle = async () => {
     // `/auth/complete` hands the landing source, referrer class and website visitor id to the
     // API with the signup.
-    const callbackURL = new URL(withNextParam(getCallbackURL(locale), getNext()));
+    const callbackURL = new URL(
+      withNextParam(getCallbackURL(locale), getNext()),
+    );
     const landingSource = getConsentedLandingSource(searchParams);
     if (landingSource) {
       callbackURL.searchParams.set(LANDING_SOURCE_PARAM, landingSource);

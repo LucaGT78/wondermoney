@@ -41,6 +41,17 @@ test("provider validation failures name the field the user has to fix", () => {
   );
 });
 
+test("a sign-up the API refuses for its security check says so, as the form's own check does", () => {
+  assert.equal(
+    getSignupProviderErrorKey({ code: "MISSING_RESPONSE", status: 400 }),
+    "toast-signup-recaptcha-error",
+  );
+  assert.equal(
+    getSignupProviderErrorKey({ code: "VERIFICATION_FAILED", status: 403 }),
+    "toast-signup-recaptcha-error",
+  );
+});
+
 test("a rate-limited signup tells the user to wait, at either stage", () => {
   assert.equal(
     getSignupProviderErrorKey({ status: 429 }),
