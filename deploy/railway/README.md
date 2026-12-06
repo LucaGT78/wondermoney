@@ -8,6 +8,11 @@ the database, files and generated secrets. No separate database or bucket is nee
 one; it is also enough to set up an instance manually. Do not add a README deploy button until
 a template exists and a fresh deployment from its share URL has been checked.
 
+Use a paid Railway plan that supports always-on services and about 2 GB of memory. Railway's
+[Free plan](https://docs.railway.com/pricing/free-plan) requires sleeping when idle and caps
+each service at 0.5 GB RAM, so it does not fit this configuration. Check
+[current pricing](https://railway.com/pricing) before creating the instance.
+
 ## Create an instance
 
 In a Railway project, add a service from this public Docker image:
