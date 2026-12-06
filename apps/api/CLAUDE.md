@@ -262,8 +262,9 @@ Every integration is optional and fails closed: unconfigured, its feature report
   cache there is capped in entries and bytes and keyed on the validated values the handler
   reads (`keyFromSchema`), or on a fixed name when it reads none, never on the raw URL.
   Beneath them, `services/market-data/market-data-memo.ts` keeps registry answers per symbol (a
-  symbol's listing a week, a quote a minute, the calendar's dividends 12 hours) and shares one
-  call between concurrent requests; it never keeps a failure.
+  symbol's listing a week, or an hour when a backup provider gave it; a quote a minute; the
+  calendar's dividends 12 hours), frozen, and shares one call between concurrent requests; it
+  never keeps a failure.
 - **AI** (`services/ai/ai-provider.ts`): per feature (assistant, CSV mapping, enrichment,
   monthly story, OCR, PDF statement import), Azure when `AZURE_OPENAI_*` (or `AZURE_AI_FOUNDRY_*` for enrichment) is
   complete, else Anthropic when `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` are set, else any

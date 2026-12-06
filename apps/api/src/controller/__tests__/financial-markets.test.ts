@@ -607,12 +607,15 @@ describe('provider calls behind a ticker quote', () => {
     clearMarketDataMemos();
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(T0);
+    // EODHD set up, so it is the server's first search provider and its listings are kept a week.
+    vi.stubEnv('EODHD_API_KEY', 'test-key');
     eodhdMocks.getQuote.mockImplementation((ticker: string) => Promise.resolve(quoteOf(ticker)));
     eodhdMocks.search.mockResolvedValue([listing('AAPL', 'US', 'USD')]);
   });
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllEnvs();
   });
 
   it('asks for the price and the listing once each on a cold request', async () => {

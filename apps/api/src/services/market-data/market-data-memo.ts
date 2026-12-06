@@ -1,4 +1,4 @@
-import type { DateRange, DividendEvent, MarketQuote, SecurityMatch } from './providers/types';
+import type { DateRange, DividendEvent, MarketDataProviderId, MarketQuote, SecurityMatch } from './providers/types';
 import { marketData, type MarketDataAnswer, type MarketDataRegistry } from './registry';
 
 /**
@@ -6,7 +6,9 @@ import { marketData, type MarketDataAnswer, type MarketDataRegistry } from './re
  * provider is asked once per symbol rather than once per request:
  *
  * - `symbolListings`: the search for an exact symbol, which gives a quote its listing currency and
- *   the company card its profile. Listings hardly ever change: kept a week (an empty answer an hour).
+ *   the company card its profile. Listings hardly ever change: kept a week when the server's first
+ *   search provider gave them, and an hour when it found nothing or a backup provider answered
+ *   (its listings can differ: CoinGecko's are exchange `CC` in USD), so the next hour asks again.
  * - `latestQuote`: one quote shared by the requests that want it at the same moment (the quote and
  *   the company card of one asset screen), kept a minute; the routes cache their responses longer.
  * - `dividendsInRange`: the upcoming dividends the portfolio calendar asks for, per symbol and window,
@@ -14,8 +16,10 @@ import { marketData, type MarketDataAnswer, type MarketDataRegistry } from './re
  *
  * Concurrent callers of one key share a single request. Only answers are kept: a failure (including
  * a not-found) is never stored, so the next caller asks the registry again, with its fallbacks. The
- * answers are public market data, shared by every household. Each memo is bounded in entries and
- * drops its least recently used one; keys are symbols the routes validated or the household holds.
+ * answers are public market data, shared by every household, and deeply frozen, so a caller that
+ * sorted or edited one in place would throw instead of changing it for everyone. Each memo is
+ * bounded in entries and drops its least recently used one; keys are symbols the routes validated
+ * or the household holds.
  */
 
 const MINUTE = 60 * 1000;
@@ -32,14 +36,14 @@ interface Entry<T> {
   value: T;
 }
 
-/** A bounded, expiring memo of async answers that shares one in-flight load per key. */
 interface Memos {
   dividends: AnswerMemo<MarketDataAnswer<DividendEvent[]>>;
   listings: AnswerMemo<MarketDataAnswer<SecurityMatch[]>>;
   quotes: AnswerMemo<MarketDataAnswer<MarketQuote>>;
 }
 
-class AnswerMemo<T> {
+/** A bounded, expiring memo of async answers that shares one in-flight load per key. */
+export class AnswerMemo<T> {
   private readonly entries = new Map<string, Entry<T>>();
   private readonly inFlight = new Map<string, Promise<T>>();
 
@@ -62,7 +66,8 @@ class AnswerMemo<T> {
     if (pending) return pending;
 
     const request = (async () => load())()
-      .then((value) => {
+      .then((loaded) => {
+        const value = deepFreeze(loaded);
         this.store(key, value);
         return value;
       })
@@ -83,12 +88,26 @@ class AnswerMemo<T> {
   }
 }
 
-function createMemos(): Memos {
+function createMemos(registry: MarketDataRegistry): Memos {
   return {
     dividends: new AnswerMemo(2000, () => DIVIDENDS_TTL_MS),
-    listings: new AnswerMemo(1000, (answer) => (answer.value.length > 0 ? LISTING_TTL_MS : EMPTY_LISTING_TTL_MS)),
+    listings: new AnswerMemo(1000, (answer) => (answer.value.length > 0 && answer.provider === primarySearchProvider(registry) ? LISTING_TTL_MS : EMPTY_LISTING_TTL_MS)),
     quotes: new AnswerMemo(500, () => QUOTE_TTL_MS),
   };
+}
+
+/** Freezes `value` and every object and array inside it (answers are plain JSON-like data). */
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const inner of Object.values(value)) deepFreeze(inner);
+  }
+  return value;
+}
+
+/** The provider a search goes to first on this server: the first set-up one that can search. */
+function primarySearchProvider(registry: MarketDataRegistry): MarketDataProviderId | undefined {
+  return registry.providers.find((provider) => provider.capabilities.includes('search') && provider.search !== undefined && provider.isConfigured())?.id;
 }
 
 // One set per registry: a registry built for other providers (`MARKET_DATA_PROVIDERS` changed)
@@ -98,13 +117,13 @@ let memosByRegistry = new WeakMap<MarketDataRegistry, Memos>();
 function memosOf(registry: MarketDataRegistry): Memos {
   let memos = memosByRegistry.get(registry);
   if (!memos) {
-    memos = createMemos();
+    memos = createMemos(registry);
     memosByRegistry.set(registry, memos);
   }
   return memos;
 }
 
-/** The registry's search for `symbol` (trimmed and upper-cased), kept for a week. */
+/** The registry's search for `symbol` (trimmed and upper-cased), kept for a week (or an hour, above). */
 export function symbolListings(symbol: string): Promise<MarketDataAnswer<SecurityMatch[]>> {
   const registry = marketData();
   const key = symbol.trim().toUpperCase();
