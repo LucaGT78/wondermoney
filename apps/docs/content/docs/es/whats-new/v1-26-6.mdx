@@ -1,0 +1,21 @@
+---
+title: WonderMoney 1.26.6
+description: Un banco que sigue fallando se trata como caído en lugar de rechazado, el registro explica una comprobación de seguridad fallida, las vistas previas de enlaces vuelven a mostrar la imagen de WonderMoney, y las cotizaciones hacen menos llamadas al proveedor de datos de mercado.
+---
+
+[Notas de la versión en GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.6)
+
+## Actualizar
+
+Nada que hacer: no hay migraciones ni ajustes nuevos.
+
+## Correcciones
+
+- **Un banco que sigue fallando.** Cuando fallan los sistemas de tu banco, la sincronización lo trata como caído: sigue intentándolo y, al cabo de 48 horas, recibes un correo que dice que tu banco no responde. Si tu banco te pide hacer algo, se te pide que lo vuelvas a conectar.
+- **Comprobación de seguridad en el registro.** Si falla la comprobación de seguridad del registro, el formulario explica por qué y ofrece un botón para volver a intentarlo.
+- **Vistas previas de enlaces.** Las invitaciones y la página de inicio vuelven a mostrar la imagen de WonderMoney al compartirlas.
+- **Datos de mercado.** Las cotizaciones y el calendario de la cartera hacen menos llamadas al proveedor de datos de mercado.
+
+## Agradecimientos
+
+- @nip10

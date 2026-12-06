@@ -1,0 +1,21 @@
+---
+title: WonderMoney 1.26.6
+description: A bank that keeps failing is treated as down instead of rejected, sign-up explains a failed security check, link previews show the WonderMoney image again, and quotes make fewer calls to the market-data provider.
+---
+
+[Release notes on GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.6)
+
+## Upgrading
+
+Nothing to do: no migrations and no new settings.
+
+## Fixes
+
+- **A bank that keeps failing.** When your bank's own systems fail, the sync now treats it as the bank being down: it keeps trying, and after 48 hours you get an email saying your bank isn't responding. If your bank asks you to do something, you're asked to reconnect.
+- **Sign-up security check.** If the security check at sign-up fails, the form now says why and offers a Try again button.
+- **Link previews.** Invite links and the home page show the WonderMoney image again when shared.
+- **Market data.** Quotes and the portfolio calendar make fewer calls to the market-data provider.
+
+## Thanks to
+
+- @nip10
