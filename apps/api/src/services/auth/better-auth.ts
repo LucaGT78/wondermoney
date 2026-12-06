@@ -17,7 +17,13 @@ import { ConfigurationError, loadAuthConfiguration } from '@config/configuration
 import { IS_PROD, IS_PRODUCTION_LIKE } from '@config/env';
 import { instanceName } from '@config/instance-name';
 import { isMcpOAuthSwitchOn } from '@config/mcp';
-import { loadSignupGuardConfiguration, SIGNUP_GUARD_OFF, type SignupGuardConfiguration, SignupGuardConfigurationError } from '@config/signup-guard';
+import {
+  loadSignupGuardConfiguration,
+  SIGNUP_GUARD_OFF,
+  type SignupGuardConfiguration,
+  SignupGuardConfigurationError,
+  signupRecaptchaHostnames,
+} from '@config/signup-guard';
 import { SupportedLanguages } from '@entity/Appuser';
 import { BETTER_AUTH_IP_ADDRESS_OPTIONS } from '@middleware/client-ip';
 import { recordOAuthClientConnected } from '@service/analytics/service-events.service';
@@ -35,7 +41,7 @@ import { androidCertFingerprints, passkeyPlugins, type PasskeyStepUpSession } fr
 import { securityAlertHandlers } from '@service/auth/security-alert-handlers';
 import { securityAlerts } from '@service/auth/security-alerts';
 import { signUpLocale } from '@service/auth/sign-up-locale';
-import { countPlayIntegrityDecode } from '@service/auth/signup-attestation-store';
+import { countPlayIntegrityDecode, countUnattestedAppSignup, type VerificationQuery } from '@service/auth/signup-attestation-store';
 import { signupAttestationVerifiers, signupGuard } from '@service/auth/signup-guard';
 import { signupPolicy, type SignupPolicyDeps } from '@service/auth/signup-policy';
 import { TWO_FACTOR_COOKIE_MAX_AGE_SECONDS, twoFactorOAuthGuard } from '@service/auth/two-factor-oauth-guard';
@@ -66,6 +72,8 @@ if (IS_PRODUCTION_LIKE && !authConfig.betterAuthSecret) {
 // better-auth runs embedded inside `api`, on its own pool over its own `better_auth` schema
 // (`better-auth-pool.ts`).
 const betterAuthPool = buildBetterAuthPool();
+/** Sign-up protection's own counts in better-auth's verification table (services/auth/signup-attestation-store.ts). */
+const verificationQuery: VerificationQuery = async <R extends object>(query: string, params: unknown[]) => (await betterAuthPool.query<R>(query, params)).rows;
 
 // What a password sign-up must show (reCAPTCHA, or the app's platform attestation); all off unless
 // configured (config/signup-guard.ts, services/auth/signup-guard.ts). Reading them reads no file,
@@ -365,11 +373,13 @@ const auth = betterAuth({
     // in its place, when the operator turns it on (services/auth/signup-guard.ts).
     signupGuard({
       config: signupGuardConfig,
+      countUnattestedAppSignup: () => countUnattestedAppSignup(verificationQuery),
       misconfigured: signupGuardMisconfigured,
-      // A reCAPTCHA token counts only from the web app's own pages.
-      recaptchaHostnames: [new URL(FRONTEND_URL).hostname],
+      // A reCAPTCHA token counts only from the web app's own pages (APP_URL's hostname), or the
+      // hostnames the operator lists (SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES).
+      recaptchaHostnames: signupRecaptchaHostnames(signupGuardConfig.recaptcha, FRONTEND_URL),
       verifiers: signupAttestationVerifiers(signupGuardConfig, {
-        countDecode: () => countPlayIntegrityDecode(async <R extends object>(query: string, params: unknown[]) => (await betterAuthPool.query<R>(query, params)).rows),
+        countDecode: () => countPlayIntegrityDecode(verificationQuery),
       }),
     }),
     ...(authConfig.oidc

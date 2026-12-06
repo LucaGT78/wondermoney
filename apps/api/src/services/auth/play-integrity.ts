@@ -4,6 +4,7 @@ import { JWT } from 'google-auth-library';
 
 import { type PlayIntegrityConfiguration, readPlayIntegrityServiceAccount } from '@config/signup-guard';
 import type { AttestationCheck } from '@service/auth/app-attest';
+import { reportPlayIntegrityDailyLimitReached } from '@service/auth/signup-guard-alerts';
 import logger from '@utils/logger';
 import { readSecretFile } from '@utils/read-secret-file';
 
@@ -136,21 +137,26 @@ export function googleIntegrityTokenDecoder(
  * The Android check for one sign-up: decode the token with Google, then hold the verdict to this
  * app, the client data and `maxAgeMs`. Only something shaped like an integrity token is sent, and
  * at most `dailyDecodeLimit` a day across the API (`countDecode` counts one and answers the day's
- * total), so a flood of tokens cannot spend the app's Play Integrity quota.
+ * total), so a flood of tokens cannot spend the app's Play Integrity quota. The request that
+ * crosses the limit reports it (`onDailyLimitReached`, to the log and Sentry), once a day.
  */
 export function createPlayIntegrityVerifier(
   config: Pick<PlayIntegrityConfiguration, 'dailyDecodeLimit' | 'packageName'>,
   decode: IntegrityTokenDecoder,
-  { countDecode, maxAgeMs, now = Date.now }: { countDecode: () => Promise<number>; maxAgeMs: number; now?: () => number },
+  {
+    countDecode,
+    maxAgeMs,
+    now = Date.now,
+    onDailyLimitReached = reportPlayIntegrityDailyLimitReached,
+  }: { countDecode: () => Promise<number>; maxAgeMs: number; now?: () => number; onDailyLimitReached?: (limit: number) => void },
 ): (input: { clientData: string; integrityToken: string }) => Promise<AttestationCheck> {
   return async ({ clientData, integrityToken }) => {
     if (!isCompactJwe(integrityToken)) return { ok: false, reason: 'not an integrity token' };
     const decodesToday = await countDecode();
     if (decodesToday > config.dailyDecodeLimit) {
-      // Once a day is enough: every refusal after the first is the same news.
-      if (decodesToday === config.dailyDecodeLimit + 1) {
-        logger.warn({ limit: config.dailyDecodeLimit }, 'Play Integrity: the daily decode limit is reached (PLAY_INTEGRITY_DAILY_DECODE_LIMIT); Android sign-up attestation is refused until tomorrow (UTC)');
-      }
+      // Once a day is enough: every refusal after the first is the same news. The count is shared,
+      // so exactly one request across the API sees the first refusal.
+      if (decodesToday === config.dailyDecodeLimit + 1) onDailyLimitReached(config.dailyDecodeLimit);
       return { ok: false, reason: 'daily decode limit', unavailable: true };
     }
     const decoded = await decode(config.packageName, integrityToken);

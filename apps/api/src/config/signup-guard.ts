@@ -6,7 +6,8 @@ import { readSecretFile } from '@utils/read-secret-file';
  * self-hosted server and a development machine sign up exactly as before.
  *
  * - `SIGNUP_RECAPTCHA_ENABLED` with `RECAPTCHA_SECRET_KEY`: a sign-up needs a reCAPTCHA v3 token
- *   (score 0.5 or more), which the web form sends in `x-captcha-response`.
+ *   (score 0.5 or more), which the web form sends in `x-captcha-response`, issued on the web app's
+ *   hostname (from `APP_URL`) or one of `SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES`.
  * - The mobile app cannot run reCAPTCHA. It proves itself with platform attestation instead:
  *   Apple App Attest (`IOS_APP_TEAM_ID`, `IOS_APP_BUNDLE_ID`) and Google Play Integrity
  *   (`ANDROID_APP_PACKAGE`, `PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER`,
@@ -16,7 +17,8 @@ import { readSecretFile } from '@utils/read-secret-file';
  *   the Expo client's `expo-origin` header) may go without either, so app builds from before
  *   attestation keep working. Any client can send that header, so until then the protection is
  *   partial. Turn it on once the build that attests is the one people have. It changes only
- *   what the captcha asks of the app, so it needs `SIGNUP_RECAPTCHA_ENABLED`.
+ *   what the captcha asks of the app, so it needs `SIGNUP_RECAPTCHA_ENABLED`. Until then those
+ *   sign-ups are held to `SIGNUP_APP_UNATTESTED_HOURLY_LIMIT` an hour across the server.
  *
  * Reading the settings touches no file: the worker imports better-auth too and must start
  * whatever the API's key file holds. The Play Integrity service account key is read when the
@@ -46,29 +48,52 @@ export interface PlayIntegrityServiceAccount {
   privateKey: string;
 }
 
+export interface RecaptchaConfiguration {
+  /** The hostnames a token may have been issued on; empty means the web app's (`signupRecaptchaHostnames`). */
+  allowedHostnames: readonly string[];
+  secretKey: string;
+}
+
 export interface SignupGuardConfiguration {
   appAttest: AppAttestConfiguration | null;
   /** Whether a sign-up from the app needs a verified attestation (it never skips the captcha otherwise). */
   appAttestationRequired: boolean;
   playIntegrity: null | PlayIntegrityConfiguration;
   /** reCAPTCHA on sign-up; null when it is off. */
-  recaptcha: null | { secretKey: string };
+  recaptcha: null | RecaptchaConfiguration;
+  /**
+   * The most app sign-ups without an attestation the server admits in one hour, across every API
+   * process, while `appAttestationRequired` is off.
+   */
+  unattestedAppSignupHourlyLimit: number;
 }
 
 export type SignupGuardSource = Readonly<Record<string, string | undefined>>;
+
+/**
+ * App sign-ups without an attestation, across the server, in one hour. The per-address budget
+ * (`appSignupUnattested`) is held by each API process in memory, so it is this that bounds them.
+ */
+export const DEFAULT_UNATTESTED_APP_SIGNUP_HOURLY_LIMIT = 100;
 
 export const SIGNUP_GUARD_OFF: SignupGuardConfiguration = Object.freeze({
   appAttest: null,
   appAttestationRequired: false,
   playIntegrity: null,
   recaptcha: null,
+  unattestedAppSignupHourlyLimit: DEFAULT_UNATTESTED_APP_SIGNUP_HOURLY_LIMIT,
 });
 
 /**
- * Google's default Play Integrity quota is 10,000 decodes a day per app; this keeps well inside it,
- * and far above the sign-ups a day the hosted instance sees.
+ * Google's default Play Integrity quota is 10,000 decodes a day per app; this keeps headroom under
+ * it for other uses of the same quota, and for Google's day not starting at midnight UTC.
+ * Each address gets a few verify calls an hour (`appAttestationAndroid`), so reaching it takes
+ * many addresses.
  */
-export const DEFAULT_PLAY_INTEGRITY_DAILY_DECODE_LIMIT = 2_000;
+export const DEFAULT_PLAY_INTEGRITY_DAILY_DECODE_LIMIT = 8_000;
+
+/** A bare, lower-case hostname: labels of letters, digits and hyphens, joined by dots. */
+const HOSTNAME = /^(?=.{1,253}$)[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*$/u;
 
 export class SignupGuardConfigurationError extends Error {
   readonly problems: readonly string[];
@@ -87,6 +112,22 @@ function isOn(source: SignupGuardSource, key: string): boolean {
 
 function value(source: SignupGuardSource, key: string): string | undefined {
   return source[key]?.trim() || undefined;
+}
+
+/** A whole-number setting of 1 or more, `fallback` when unset; null when it is set to anything else. */
+function positiveWholeNumber(source: SignupGuardSource, key: string, fallback: number): null | number {
+  const setting = value(source, key);
+  if (setting === undefined) return fallback;
+  const parsed = Number(setting);
+  return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : null;
+}
+
+/**
+ * The hostnames a sign-up's reCAPTCHA token may have been issued on: the ones the operator lists
+ * (`SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES`), else the web app's own (`appUrl`, from `APP_URL`).
+ */
+export function signupRecaptchaHostnames(recaptcha: null | Pick<RecaptchaConfiguration, 'allowedHostnames'>, appUrl: string): string[] {
+  return recaptcha?.allowedHostnames.length ? [...recaptcha.allowedHostnames] : [new URL(appUrl).hostname];
 }
 
 /**
@@ -132,9 +173,21 @@ export function loadSignupGuardConfiguration(source: SignupGuardSource): SignupG
   if (recaptchaOn && !secretKey) {
     problems.push('RECAPTCHA_SECRET_KEY is required when SIGNUP_RECAPTCHA_ENABLED is on: the reCAPTCHA v3 secret of the site key the web app uses');
   }
+  const allowedHostnames = [...new Set((value(source, 'SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES') ?? '')
+    .split(',')
+    .map((hostname) => hostname.trim().toLowerCase())
+    .filter(Boolean))];
+  const notHostnames = allowedHostnames.filter((hostname) => !HOSTNAME.test(hostname));
+  if (notHostnames.length > 0) {
+    problems.push(`SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES must list bare hostnames, comma-separated (app.example.com), with no scheme, port or path: ${notHostnames.join(', ')}`);
+  }
   const appAttestationRequired = isOn(source, 'SIGNUP_APP_ATTESTATION_REQUIRED');
   if (appAttestationRequired && !recaptchaOn) {
     problems.push('SIGNUP_APP_ATTESTATION_REQUIRED needs SIGNUP_RECAPTCHA_ENABLED: it takes away the app\'s exemption from the sign-up captcha, which is off');
+  }
+  const unattestedAppSignupHourlyLimit = positiveWholeNumber(source, 'SIGNUP_APP_UNATTESTED_HOURLY_LIMIT', DEFAULT_UNATTESTED_APP_SIGNUP_HOURLY_LIMIT);
+  if (unattestedAppSignupHourlyLimit === null) {
+    problems.push('SIGNUP_APP_UNATTESTED_HOURLY_LIMIT must be a whole number of 1 or more');
   }
 
   const teamId = value(source, 'IOS_APP_TEAM_ID');
@@ -151,9 +204,8 @@ export function loadSignupGuardConfiguration(source: SignupGuardSource): SignupG
   const packageName = value(source, 'ANDROID_APP_PACKAGE');
   const cloudProjectNumber = value(source, 'PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER');
   const serviceAccountFile = value(source, 'PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE');
-  const dailyLimitSetting = value(source, 'PLAY_INTEGRITY_DAILY_DECODE_LIMIT');
-  const dailyDecodeLimit = dailyLimitSetting === undefined ? DEFAULT_PLAY_INTEGRITY_DAILY_DECODE_LIMIT : Number(dailyLimitSetting);
-  if (!Number.isSafeInteger(dailyDecodeLimit) || dailyDecodeLimit < 1) {
+  const dailyDecodeLimit = positiveWholeNumber(source, 'PLAY_INTEGRITY_DAILY_DECODE_LIMIT', DEFAULT_PLAY_INTEGRITY_DAILY_DECODE_LIMIT);
+  if (dailyDecodeLimit === null) {
     problems.push('PLAY_INTEGRITY_DAILY_DECODE_LIMIT must be a whole number of 1 or more');
   }
   let playIntegrity: null | PlayIntegrityConfiguration = null;
@@ -162,17 +214,18 @@ export function loadSignupGuardConfiguration(source: SignupGuardSource): SignupG
     if (!cloudProjectNumber) problems.push('PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER is required for Play Integrity: the number of the Google Cloud project linked in Play Console');
     else if (!/^\d+$/u.test(cloudProjectNumber)) problems.push('PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER must be the project number (digits), not the project ID');
     if (!serviceAccountFile) problems.push('PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE is required for Play Integrity: the path of a service account JSON key in that project');
-    if (packageName && cloudProjectNumber && serviceAccountFile) {
+    if (packageName && cloudProjectNumber && serviceAccountFile && dailyDecodeLimit !== null) {
       playIntegrity = { cloudProjectNumber, dailyDecodeLimit, packageName, serviceAccountFile };
     }
   }
 
-  if (problems.length > 0) throw new SignupGuardConfigurationError(problems);
+  if (problems.length > 0 || unattestedAppSignupHourlyLimit === null) throw new SignupGuardConfigurationError(problems);
   return {
     appAttest,
     appAttestationRequired,
     playIntegrity,
-    recaptcha: recaptchaOn && secretKey ? { secretKey } : null,
+    recaptcha: recaptchaOn && secretKey ? { allowedHostnames, secretKey } : null,
+    unattestedAppSignupHourlyLimit,
   };
 }
 
@@ -212,6 +265,9 @@ export function signupGuardWarnings(source: SignupGuardSource): string[] {
   }
   if (value(source, 'ANDROID_APP_PACKAGE') && !playIntegritySet) {
     warnings.push('ANDROID_APP_PACKAGE is set without PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER and PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE, so Play Integrity is off');
+  }
+  if (!recaptchaOn && value(source, 'SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES')) {
+    warnings.push('SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES is set but SIGNUP_RECAPTCHA_ENABLED is off, so sign-up checks no reCAPTCHA token');
   }
   if (isOn(source, 'APP_ATTEST_ALLOW_DEVELOPMENT')) {
     warnings.push('APP_ATTEST_ALLOW_DEVELOPMENT is on: development-signed iOS builds pass the sign-up check');

@@ -100,12 +100,22 @@ export const RATE_LIMIT_FAMILIES = {
   appAttestation: { limit: 30, relaxable: false, scope: 'ip', windowMs: QUARTER_HOUR_MS },
 
   /**
+   * `POST /api/auth/app-attestation/verify` from Android, on top of `appAttestation`: each one may
+   * send a token to Google's Play Integrity API, whose daily quota every Android sign-up on the
+   * server shares (`PLAY_INTEGRITY_DAILY_DECODE_LIMIT`). A sign-up checks once, a retry or two
+   * more; this keeps one address from spending more than a sliver of the day's decodes. Counted
+   * inside better-auth. Never relaxed.
+   */
+  appAttestationAndroid: { limit: 5, relaxable: false, scope: 'ip', windowMs: HOUR_MS },
+
+  /**
    * Password sign-ups that say they come from the mobile app (`expo-origin`) and carry no valid
    * attestation, while the server still lets app builds from before attestation through
    * (`SIGNUP_APP_ATTESTATION_REQUIRED` off; `services/auth/signup-guard.ts`). Anyone can send that
    * header, so it stands in for the captcha only on this budget: a person signs up once, a family
    * on one network a few times. Counted inside better-auth, beside its own sign-up limit. Never
-   * relaxed.
+   * relaxed. Each API process keeps its own count, so the server-wide hourly ceiling
+   * (`SIGNUP_APP_UNATTESTED_HOURLY_LIMIT`, counted in the database) is what bounds them.
    */
   appSignupUnattested: { limit: 5, relaxable: false, scope: 'ip', windowMs: HOUR_MS },
 

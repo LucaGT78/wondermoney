@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { ensureSignupAttestationCleanupQueue, scheduleSignupAttestationCleanupJob } from '@app/jobs/signup-attestation-cleanup.queue';
 import { handleSignupAttestationCleanupJob } from '@app/jobs/signup-attestation-cleanup.worker';
-import { countPlayIntegrityDecode, verificationQueryOf } from '@service/auth/signup-attestation-store';
+import { countPlayIntegrityDecode, countUnattestedAppSignup, verificationQueryOf } from '@service/auth/signup-attestation-store';
 
 vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }));
 
@@ -32,13 +32,15 @@ describe('signup-attestation.cleanup', () => {
     await addValue('signup-attestation-challenge:expired', new Date(NOW.getTime() - MINUTE));
     await addValue('signup-attestation-pass:expired', new Date(NOW.getTime() - 60 * MINUTE));
     await addValue('signup-attestation-decodes:2026-12-03', new Date('2026-12-05T00:00:00Z'));
+    await addValue('signup-attestation-unattested:2026-12-06T08', new Date('2026-12-06T10:00:00Z'));
     await addValue('signup-attestation-challenge:live', new Date(NOW.getTime() + 4 * MINUTE));
     await addValue('signup-attestation-decodes:2026-12-06', new Date('2026-12-08T00:00:00Z'));
+    await addValue('signup-attestation-unattested:2026-12-06T10', new Date('2026-12-06T12:00:00Z'));
 
     const result = await handleSignupAttestationCleanupJob(job, { em: db.em(), logger: { info: vi.fn() }, now: () => NOW });
 
-    expect(result).toEqual({ deleted: 3 });
-    expect(await identifiers()).toEqual(['signup-attestation-challenge:live', 'signup-attestation-decodes:2026-12-06']);
+    expect(result).toEqual({ deleted: 4 });
+    expect(await identifiers()).toEqual(['signup-attestation-challenge:live', 'signup-attestation-decodes:2026-12-06', 'signup-attestation-unattested:2026-12-06T10']);
   });
 
   it('leaves every other feature\'s values alone, expired or not', async () => {
@@ -85,5 +87,37 @@ describe('the Play Integrity daily decode count', () => {
     expect(row?.identifier).toBe('signup-attestation-decodes:2026-12-06');
     // Kept a day past its own, then the cleanup takes it.
     expect(new Date(row?.expiresAt ?? 0).toISOString()).toBe('2026-12-08T00:00:00.000Z');
+  });
+});
+
+describe('the hourly count of app sign-ups without an attestation', () => {
+  beforeEach(async () => {
+    await sql('delete from better_auth.verification');
+  });
+
+  it('counts every one of a UTC hour in one shared row, concurrent ones included, and starts again the next hour', async () => {
+    const hour = new Date('2026-12-06T10:59:00Z');
+
+    const counts = await Promise.all(Array.from({ length: 5 }, () => countUnattestedAppSignup(verificationQueryOf(db.em().fork()), hour)));
+    const nextHour = await countUnattestedAppSignup(verificationQueryOf(db.em()), new Date('2026-12-06T11:00:30Z'));
+
+    expect([...counts].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5]);
+    expect(nextHour).toBe(1);
+    const [row] = await sql<{ expiresAt: Date }>('select "expiresAt" from better_auth.verification where identifier = ?', ['signup-attestation-unattested:2026-12-06T10']);
+    // Kept an hour past its own, then the cleanup takes it.
+    expect(new Date(row?.expiresAt ?? 0).toISOString()).toBe('2026-12-06T12:00:00.000Z');
+  });
+
+  it('keeps its count apart from the Play Integrity decodes and from every other feature\'s values', async () => {
+    const query = verificationQueryOf(db.em());
+    const at = new Date('2026-12-06T10:00:00Z');
+    await addValue('passkey-registration-step-up:session-1', new Date(at.getTime() + MINUTE));
+
+    await countPlayIntegrityDecode(query, at);
+    await countPlayIntegrityDecode(query, at);
+
+    expect(await countUnattestedAppSignup(query, at)).toBe(1);
+    const [other] = await sql<{ value: string }>('select value from better_auth.verification where identifier = ?', ['passkey-registration-step-up:session-1']);
+    expect(other?.value).toBe('v');
   });
 });

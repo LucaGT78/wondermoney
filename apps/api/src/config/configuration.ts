@@ -302,6 +302,8 @@ const apiSchema = sharedSchema.extend({
   PLAY_INTEGRITY_DAILY_DECODE_LIMIT: positiveInt('Play Integrity decodes a day').optional(),
   PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE: z.string().trim().optional(),
   SIGNUP_APP_ATTESTATION_REQUIRED: boolFlag('Sign-up app attestation requirement').optional(),
+  SIGNUP_APP_UNATTESTED_HOURLY_LIMIT: positiveInt('App sign-ups without an attestation an hour').optional(),
+  SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES: z.string().trim().optional(),
   SIGNUP_RECAPTCHA_ENABLED: boolFlag('Sign-up reCAPTCHA flag').optional(),
   SPONSOR_URL: httpUrl('Sponsor page URL').optional(),
 });
