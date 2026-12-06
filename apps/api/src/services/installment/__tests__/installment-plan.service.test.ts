@@ -74,6 +74,26 @@ describe('installment plans', () => {
     await expect(accountRows(em, owner.account)).resolves.toBe(0);
   });
 
+  it('stores a total rounded once to the cent, half away from zero, from its digits', async () => {
+    const { em, owner } = await household();
+
+    const created = await plan(em, owner, { count: 3, total: 10.075 });
+    const described = await describePlan(em, created, utc('2026-01-01'));
+
+    expect(described.totalAmount).toBe(10.08);
+    expect(described.installments.map((row) => row.amount)).toEqual([3.36, 3.36, 3.36]);
+  });
+
+  it('refuses a total that cannot give every installment a cent, on creation and on a reschedule', async () => {
+    const { em, owner } = await household();
+    const context = { tenant: owner.tenant, tenantKey: owner.tenant.tenantKey, user: owner.appuser };
+
+    await expect(plan(em, owner, { count: 2, total: 0.01 })).rejects.toMatchObject({ status: 400 });
+    await expect(plan(em, owner, { count: 2, total: 0.004 })).rejects.toMatchObject({ status: 400 });
+    const created = await plan(em, owner, { count: 2, total: 0.02 });
+    await expect(updateInstallmentPlan(em, created, { installmentCount: 3 }, context)).rejects.toMatchObject({ status: 400 });
+  });
+
   it('links a posted bank installment to its schedule row as paid, without a second row', async () => {
     const { em, owner } = await household();
     const created = await plan(em, owner);
