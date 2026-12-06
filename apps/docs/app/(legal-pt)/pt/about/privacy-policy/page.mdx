@@ -6,6 +6,8 @@ export const metadata = {
 
 # Política de Privacidade
 
+**Última atualização: 6 de dezembro de 2026**
+
 ## 1. Introdução
 
 Bem-vindo à **Radix Catch LDA**.
@@ -50,7 +52,7 @@ Ao usar o nosso Serviço, podemos solicitar que nos forneça determinadas inform
 - Primeiro nome e último nome
 - Cookies e dados de utilização
 
-Podemos usar os seus dados pessoais para entrar em contacto consigo sobre o Serviço, incluindo avisos de conta, segurança, faturação, atualizações de produto ou comunicações opcionais. Pode optar por não receber comunicações opcionais seguindo a ligação para cancelar a subscrição, quando disponível.
+Podemos usar os seus dados pessoais para entrar em contacto consigo sobre o Serviço, incluindo avisos de conta, segurança, atualizações de produto ou comunicações opcionais. Pode optar por não receber comunicações opcionais seguindo a ligação para cancelar a subscrição, quando disponível.
 
 ### Dados de Utilização
 
@@ -88,7 +90,7 @@ A Radix Catch, Lda utiliza os dados recolhidos para diversos fins:
 - Para detetar, prevenir e resolver problemas técnicos
 - Para cumprir qualquer outro objetivo no âmbito acordado
 - Para cumprir as nossas obrigações e fazer valer os nossos direitos decorrentes de quaisquer contratos firmados entre o utilizador e a Radix Catch, Lda, incluindo faturação e cobrança
-- Para notificar sobre conta e/ou subscrição, incluindo avisos de expiração e renovação, instruções por e-mail, etc.
+- Para notificar sobre a conta, segurança e alterações ao serviço
 - Para fornecer atualizações de produto ou comunicações opcionais relacionadas com o Serviço, a menos que opte por não receber tais informações
 - Para qualquer outro fim com o consentimento explícito
 
@@ -116,7 +118,7 @@ Os prazos abaixo aplicam-se ao Serviço alojado. Um servidor auto-alojado conser
 - **Ficheiros carregados e importações de extratos.** Um extrato bancário que carregue para importar, e as linhas lidas dele, são apagados 7 dias depois de concluir a importação; conservamos um resumo da importação (nome do ficheiro, estado, datas e número de linhas). Uma importação que não conclua expira ao fim de 7 dias e é apagada com o seu ficheiro. Um ficheiro que anexe a uma transação é apagado do armazenamento quando o remove. Uma exportação de dados é apagada 24 horas depois de ser criada, e um ficheiro de cópia de segurança que carregue para restaurar é apagado quando o restauro termina, no máximo um dia depois de ter começado. Uma imagem de recibo ou fatura que envie para leitura automática, e um ficheiro de carteira que importe, são apagados 30 dias depois de serem processados. Um recibo que confirme fica como anexo da transação até o remover.
 - **Registos do servidor.** Os nossos servidores registam cada pedido: o método, o endereço e o resultado e, para um pedido que falhe, o endereço de rede de onde veio e o agente de utilizador do navegador. Conservamos os registos do servidor durante 30 dias, no máximo.
 - **Cópias de segurança.** Os dados apagados podem permanecer nas nossas cópias de segurança da base de dados.
-- **Registos de faturação.** O Serviço é gratuito, pelo que não conservamos registos de faturação.
+- **Registos de faturação.** O Serviço gratuito não cria novos registos de faturação de subscrições. Os registos de compras pagas anteriores podem ser conservados quando a legislação fiscal ou contabilística aplicável o exigir.
 
 ## 7. Localização e Transferência de Dados
 
@@ -323,19 +325,21 @@ Para mais informações sobre a Microsoft, por favor visite a sua Declaração d
 
 ### GoCardless, SAS
 
-A GoCardless, SAS é um Account Information Service Provider (Serviço de Informação Sobre Contas) licenciado, que irá atuar sobre instrução e indicação do utilizador para o acesso e partilha de informação de contas bancárias, incluindo transações bancárias.
+A GoCardless, SAS prestou o serviço regulado de acesso às contas nas ligações bancárias criadas antes da mudança para a Enable Banking. A integração já não está ativa; os registos históricos importados através dela podem permanecer no WonderMoney de acordo com as regras de conservação desta política.
 
-O acesso não irá incluir dados de pagamento sensíveis.
-
-Para mais informações sobre a GoCardless, SAS, por favor visite a sua [Política de Privacidade para os detentores de contas bancárias](https://gocardless.com/privacy/account-holders/).
+Para informação sobre o tratamento efetuado pela GoCardless, consultar a sua [Política de Privacidade para titulares de contas bancárias](https://gocardless.com/privacy/account-holders/).
 
 ### Enable Banking
 
-As novas ligações bancárias utilizam a Enable Banking, um Registered Account Information Service Provider regulado pela autoridade de supervisão financeira finlandesa (FIN-FSA). A WonderMoney não mantém uma ligação partilhada com a Enable Banking em teu nome: és tu que registas a tua própria aplicação gratuita na Enable Banking e fornece-nos o respetivo Application ID e chave privada, e são os nossos servidores que utilizam essas credenciais para aceder e partilhar a informação da tua conta bancária, incluindo as tuas transações, por tua instrução.
+As novas ligações bancárias europeias utilizam a Enable Banking Oy, prestador registado de serviços de informação sobre contas supervisionado pela autoridade de supervisão financeira finlandesa (FIN-FSA). No serviço alojado, o utilizador regista a sua própria aplicação na Enable Banking. Pode pedir ao WonderMoney que gere uma chave privada e forneça o respetivo certificado público para registo, ou fornecer um Application ID e uma chave privada existentes. Os nossos servidores utilizam as credenciais dessa aplicação, por instrução do utilizador, para obter a informação bancária que este autoriza, incluindo identificadores de contas, saldos e transações.
 
-A tua chave privada é encriptada em repouso e é usada apenas para assinar pedidos à Enable Banking a partir dos nossos servidores — nunca é enviada à própria Enable Banking. O acesso não inclui a possibilidade de mover dinheiro ou efetuar pagamentos.
+A chave privada é encriptada em repouso com AES-256-GCM e utilizada para assinar pedidos à API; não é enviada à Enable Banking. A informação bancária recebida é guardada e tratada para as funcionalidades de finanças pessoais descritas nesta política. A Radix Catch, Lda é responsável pelo tratamento que efetua dessa informação. A Enable Banking atua como responsável autónomo pelo tratamento no seu serviço regulado de acesso às contas, nos termos do seu próprio Aviso de Privacidade da API. O acesso é apenas de leitura e não permite ao WonderMoney movimentar dinheiro ou efetuar pagamentos.
 
-Para mais informações sobre a Enable Banking, por favor visita a sua [Política de Privacidade](https://enablebanking.com/privacy-policy).
+O operador de uma instância de alojamento próprio pode configurar, opcionalmente, uma aplicação Enable Banking comum à instância. A credencial configurada pelo próprio utilizador tem prioridade nas novas ligações, e as ligações existentes mantêm a credencial com que foram criadas. O operador do servidor utilizado é responsável por explicar o seu próprio tratamento e a utilização permitida de qualquer credencial da instância; esta política do serviço alojado não descreve a infraestrutura desse operador.
+
+Desligar um banco impede novas importações agendadas e solicita a eliminação da sessão na Enable Banking. Uma tarefa em segundo plano volta a tentar a eliminação no fornecedor quando esta não puder ser concluída. A Enable Banking encerra o consentimento bancário sempre que possível; o utilizador também pode revogar o acesso junto do banco ou do [serviço de consentimentos de partilha de dados](https://enablebanking.com/data-sharing-consents/). Os registos já importados seguem as regras de conservação e eliminação desta política.
+
+Consultar o [Aviso de Privacidade da API](https://auth.enablebanking.com/privacy) e os [Termos da API para Utilizadores Finais](https://auth.enablebanking.com/terms) da Enable Banking. Os [Termos do Painel de Controlo e da API](https://enablebanking.com/terms/) regulam o registo e a utilização da aplicação do utilizador.
 
 ## 13. Ferramentas de CI/CD
 
@@ -351,23 +355,17 @@ Para obter mais informações sobre que dados o GitHub recolhe, para que finalid
 
 ## 14. Publicidade e Remarketing
 
-A WonderMoney é financiada por subscrições. Não vendemos dados dos utilizadores e não usamos dados financeiros para publicidade ou remarketing comportamental.
+O serviço alojado do WonderMoney é atualmente gratuito. Não vendemos dados dos utilizadores e não usamos dados financeiros para publicidade ou remarketing comportamental.
 
 ## 15. Pagamentos
 
-Podemos fornecer produtos e/ou serviços pagos dentro do Serviço. Nesse caso, usamos serviços de terceiros para tratamento de pagamentos (por exemplo, processadores de pagamento).
-
-Não armazenaremos nem recolheremos os detalhes do seu cartão de pagamento. Essas informações são fornecidas diretamente aos nossos processadores de pagamento de terceiros, cuja utilização das suas informações pessoais é regida pela respetiva Política de Privacidade. Esses processadores de pagamento seguem os padrões estabelecidos pelo PCI-DSS, conforme gerido pelo PCI Security Standards Council, que é um esforço conjunto de marcas como Visa, Mastercard, American Express e Discover. Os requisitos do PCI-DSS ajudam a garantir o tratamento seguro das informações de pagamento.
-
-Os processadores de pagamento com os quais trabalhamos são:
-
-**Stripe** - A Política de Privacidade pode ser consultada em: [https://stripe.com/privacy](https://stripe.com/privacy)
+O serviço alojado é atualmente gratuito e não recolhe novos pagamentos de subscrições nem dados de cartões de pagamento. A **Stripe** processava os pagamentos do serviço pago; os registos relativos a compras anteriores podem permanecer na Stripe de acordo com as suas próprias obrigações de conservação e [Política de Privacidade](https://stripe.com/privacy).
 
 ### Moloni
 
-O Moloni é a plataforma de faturação que utilizamos para emitir as faturas exigidas por lei em Portugal. Quando um pagamento de subscrição é concluído, enviamos ao Moloni o seu nome, o seu número de identificação fiscal e o seu país, para que a fatura possa ser emitida em seu nome. O Moloni trata estes dados em Portugal.
+O Moloni recebia o nome, número de identificação fiscal e país do cliente para emitir faturas legais de subscrições pagas. O serviço gratuito não envia novos pagamentos de subscrições para faturação. Os registos relativos a compras anteriores podem ser conservados para cumprir obrigações legais aplicáveis. O Moloni trata esta informação em Portugal.
 
-Para mais informações sobre o Moloni, por favor visite a sua Política de Privacidade: [https://www.moloni.pt/politica-de-privacidade/](https://www.moloni.pt/politica-de-privacidade/)
+Para mais informação, consultar a [Política de Privacidade](https://www.moloni.pt/politica-de-privacidade/) do Moloni.
 
 ## 16. Links para Outros Sites
 

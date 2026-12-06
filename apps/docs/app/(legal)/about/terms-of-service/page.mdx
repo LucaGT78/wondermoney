@@ -6,144 +6,89 @@ export const metadata = {
 
 # Terms and Conditions
 
-These general conditions regulate the provision of the service provided by WonderMoney (hereinafter "Service") through a web application, accessible via an internet browser.
+**Last updated: December 6, 2026**
 
-Through the Service, **Radix Catch, Lda** provides the user with information services about accounts and their transactions, as well as the aggregation and visualization of data of various natures and applications.
+## 1. Scope and Service Operator
 
----
+**Radix Catch, Lda** ("we", "our" or "us") operates the official hosted WonderMoney service ("Hosted Service"). These terms govern access to that service through its website, web application, mobile applications and API. Contact: [support@wonder.money](mailto:support@wonder.money).
 
-## 1. Disclaimer
+WonderMoney is free, open-source personal finance software for recording, importing, aggregating and displaying financial information. The Hosted Service is currently offered free of charge, without a trial expiry or a required subscription. Optional third-party services may have their own charges and terms.
 
-Radix Catch, Lda is not responsible for any damages, losses, or expenses incurred by the user resulting from the use of the software. The service should be perceived as data aggregation and visualization software, not as financial or tax advice.
+WonderMoney can also be self-hosted. The software's applicable open-source licences govern copying, modification, distribution and self-hosting; these terms do not restrict those licence rights. An independently operated instance is managed by its own operator, whose service terms and privacy notice apply. Radix Catch, Lda does not operate or provide support, backups or security administration for those independent instances.
 
-Information of a financial or other nature, such as values, calculations, and graphical representations presented may contain errors or delays. These may be reported to support@wonder.money for correction, being subsequently corrected internally or communicated to the financial data provider for subsequent rectification.
+By creating an account or using the Hosted Service, you agree to these terms. You must be at least 18 years old and legally entitled to provide the information and connect the accounts you use.
 
-Calculations related to securities and real estate assets should not be considered as financial advice and may contain errors or inconsistencies.
+## 2. Hosted Service Provided “As Is” and “As Available”
 
-Similarly, any forecasts presented (e.g., predictive regressions) do not constitute any type of financial advice nor have any guarantee of materialization.
+**To the fullest extent permitted by applicable law, the Hosted Service is provided “as is” and “as available”, without any express or implied warranty of merchantability, fitness for a particular purpose, accuracy or uninterrupted availability.**
 
-**The user assumes all responsibility and risk for using the software and agrees to release Radix Catch, Lda from any liability arising from the use of the software.**
+We do not offer a service-level agreement or guarantee uptime, a support response time, error-free operation, completeness of imported data, compatibility with every bank or device, a particular feature, or continued hosting for any particular period. Maintenance, security incidents, infrastructure failures, third-party changes and resource constraints may interrupt or limit the service.
 
----
+We may change, limit, suspend or discontinue the Hosted Service or individual features for operational, security, legal or financial reasons, subject to applicable law. We will provide the notice and access to your data required by applicable law. Where reasonably practicable, we will also give advance notice of material changes or planned discontinuation and an opportunity to export your data. Urgent security or legal measures may require immediate action.
 
-## 2. Registration
+These provisions do not exclude statutory guarantees, remedies or other rights that cannot lawfully be excluded.
 
-The user may register on the platform at no cost using their email address. After the trial period, the user must subscribe to a monthly or annual billing option to continue using the Service.
+## 3. Financial Information, Data and Your Responsibilities
 
-The user must be at least 18 (eighteen) years old to register.
+WonderMoney provides information and organisational tools, not financial, investment, tax, accounting or legal advice. Amounts, exchange rates, valuations, categorisation, forecasts, AI-generated outputs and imported transactions can be incomplete, delayed or incorrect. Check information against your bank's or other provider's original records before making decisions, payments, filings or other commitments.
 
----
+Keep independent copies of important records and use the export and backup features appropriate to your needs. The Hosted Service is not an authoritative bank record or a guaranteed archive. We do not promise recovery of every deleted, corrupted or lost record. Your responsibility to keep copies does not limit our legal data-protection or security obligations.
 
-## 3. Access
+Keep your sign-in details, recovery codes, API tokens and provider credentials secure. Use only accounts and data you are entitled to access, obtain any necessary permissions before sharing information with household members or connected applications, and report suspected unauthorised access to support@wonder.money. You remain responsible for activity you authorise through your account.
 
-The user can access their personal area through a secure authentication process via email address (token) or through Social Network authentication (Google, Facebook).
+Do not use the Hosted Service unlawfully, access another person's data without authority, circumvent access controls or rate limits, distribute malicious code, or interfere with the service. We may restrict or suspend access to address misuse or a material security or legal risk, with notice where appropriate and lawful.
 
-An additional security method called **Two-Factor Authentication** is also available, which can be activated at no cost to the user. In case of loss of access to Two-Factor Authentication, the user should contact support@wonder.money to initiate the access recovery process.
+## 4. Bank Connections and Third-Party Services
 
-Access is considered personal and non-transferable.
+### 4.1 Enable Banking
 
----
+New European bank connections use **Enable Banking Oy**, Otakaari 5, 02150 Espoo, Finland, a registered Account Information Service Provider supervised by the Finnish Financial Supervisory Authority (FIN-FSA). Enable Banking provides the regulated account-access service; WonderMoney imports and displays the data you authorise it to receive.
 
-## 4. Account Connection and Data Import
+With bring-your-own-key (BYOK), you register your own Enable Banking application. You can have WonderMoney generate a private key and give you its public certificate to register, or supply an existing Application ID and private key. The server of the instance you use stores the key encrypted at rest and uses it to sign requests for that application. The private key is not sent to Enable Banking. On the Hosted Service, that server is operated by Radix Catch, Lda; on a self-hosted instance, it is operated by that instance's operator.
 
-The user can integrate their data in various ways, namely:
+A self-hosted operator may optionally configure an instance-wide Enable Banking application. Your own configured credential takes precedence for new connections; existing connections keep the credential used to create them. The operator must ensure that any instance application is used within its Enable Banking permissions. A personal restricted application is for its registrant's own linked personal accounts; sharing a WonderMoney household does not expand that permission.
 
-### 4.1 Through Open Banking Protocols
+Your use of Enable Banking remains subject to its applicable terms and permissions. These terms do not grant any additional licence or entitlement to its API:
 
-When using the automatic import method through Application Programming Interface (API) protocols, the account information service is provided through one of the following third-party partner entities, depending on how the connection was set up:
+- [Enable Banking Control Panel and API Terms](https://enablebanking.com/terms/)
+- [Enable Banking API Terms for End Users](https://auth.enablebanking.com/terms)
+- [Enable Banking API Privacy Notice](https://auth.enablebanking.com/privacy)
+- [Review or terminate Enable Banking data-sharing consents](https://enablebanking.com/data-sharing-consents/)
 
-**GoCardless SAS**, headquartered at 7 rue de Madrid, 75008 Paris, France, used for bank connections created before WonderMoney moved to the bring-your-own-key model described below. GoCardless SAS is registered as an Account Information Service Provider (AISP) since 17.07.2019, and is regulated by the respective national authority Autorité de Contrôle Prudentiel et de Résolution (code 17118), with Portugal included in the scope of its registration ([IF Code 5655 assigned by Banco de Portugal](https://www.bportugal.pt/entidadeautorizada/gocardless-sas)). The user accepts data processing through GoCardless and the respective terms and conditions as presented at the following addresses:
+You approve account access through Enable Banking and your bank. WonderMoney requests read-only access to account information, including balances and transactions; it does not request payment initiation or transfer authority. Your bank may require strong customer authentication and periodically require reauthorisation.
 
-- [GoCardless – Terms and Conditions](https://gocardless.com/legal/terms/)
-- [GoCardless – Privacy Policy](https://gocardless.com/legal/privacy/)
+Disconnecting a connection stops further scheduled imports and requests deletion of its Enable Banking session. If the provider cannot be reached, deletion is retried in the background. Closing the bank-side consent depends on the bank and provider; you can also revoke access through your bank or Enable Banking's consent-management service. Previously imported records remain until deleted under the application's controls and retention policy.
 
-**Enable Banking Oy**, headquartered at Otakaari 5, 02150 Espoo, Finland, used for new bank connections. Enable Banking Oy is a Registered Account Information Service Provider regulated by the Finnish Financial Supervisory Authority (FIN-FSA). Under this bring-your-own-key (BYOK) model, the user registers their own free Enable Banking application and provides its Application ID and private key to WonderMoney, and WonderMoney's servers use those credentials — never a WonderMoney-wide credential — to access and share the user's bank account information on the user's instruction. The user's private key is encrypted at rest and used only to sign requests from WonderMoney's servers; it is never sent to Enable Banking itself. The user accepts data processing through Enable Banking and its terms and conditions as presented at:
+### 4.2 Other Integrations and Imports
 
-- [Enable Banking – Privacy Policy](https://enablebanking.com/privacy-policy)
+Optional bank providers, market-data services, AI services and applications you connect are subject to their own terms, permissions, availability and privacy notices. Each self-hosted operator chooses which integrations to enable. Provider access can change or end independently of WonderMoney. We do not promise that any integration will remain available or free, and these terms do not replace a provider agreement that is otherwise required.
 
-Radix Catch, Lda will always explicitly inform the moment when authorization will be requested through the aforementioned partners, adding that:
+You can also enter information manually or import supported files. Historical records imported through the former GoCardless integration may remain in your data; their presence does not mean that integration is still active.
 
-i) Communication with the processing partner will be secure and encrypted, with the shared content explicitly described on screen before consent;
+## 5. Privacy and Personal Data
 
-ii) Access will only be made with the explicit consent of the user, being initiated on the WonderMoney platform upon request and completed with the relevant data processing partner. The process implies acceptance of these terms and the terms presented by that partner (GoCardless SAS or Enable Banking Oy, as applicable), as presented at the time of authorization;
+Our [Privacy Policy](https://docs.wonder.money/about/privacy-policy) explains how the Hosted Service processes personal data, including bank information, credentials, connected applications, retention, deletion and your rights. It also explains how to contact us about data protection. A self-hosted instance's operator is responsible for explaining its own processing.
 
-iii) No sensitive payment data from accounts will be requested or transmitted;
+You retain your rights in the information you provide. We process it to operate the service and for the purposes and legal bases described in the Privacy Policy. These terms do not create blanket consent to unrelated processing, sale of your information or advertising use of financial data.
 
-iv) Data will not be used for any purpose other than that described in the subscribed service or shared with third parties, except with explicit permission or request from the user;
+## 6. Liability
 
-v) No payment initiation authorization will be requested, being limited to access to payment account information (i.e., balances and transactions).
+To the fullest extent permitted by applicable law, Radix Catch, Lda excludes liability for indirect or consequential loss, including lost profits, lost opportunities and loss arising from reliance on inaccurate or delayed financial information, service interruptions or third-party failures. The same qualification applies to losses of data or inability to restore it.
 
-The user will be informed at all times regarding the data and accounts they will share, with the authorization being valid for the period the user's bank allows, unless manual removal of authorization by the user, possible at any time with their banks. After this period, the user will be prompted to authorize access again to resume data processing.
+**Nothing in these terms excludes or limits liability for fraud, wilful misconduct, gross negligence, death or personal injury where applicable, or any liability or remedy that applicable law does not allow us to exclude or limit.** Your mandatory consumer rights and rights under data-protection law remain unaffected. The “as is” wording and the free nature of the Hosted Service do not override those rights or our legal obligations.
 
-**The service will never request access to initiate payments or transfers, limiting itself to reading and importing banking data.** WonderMoney will never request authentication to authorize payments or transactions. Your bank may still require strong customer authentication to approve read-only account access. Radix Catch, Lda will never have direct access to banking institutions.
+## 7. Ending Use and Previous Agreements
 
-The custody of data and information by Radix Catch, Lda for its users will comply with the General Data Protection Regulation, with their rights conferred as explained in this document and in the [Privacy Policy](https://docs.wonder.money/about/privacy-policy).
+You may stop using the Hosted Service at any time, disconnect integrations, export your data and delete your account using the available controls. The Privacy Policy explains deletion, including what happens to shared household records and retained backups.
 
-### 4.2 Manually
+Free access does not create a promise of lifetime hosting or support. We may end access or discontinue the service as described in section 2, subject to applicable law. These terms do not cancel any rights or obligations arising from a previous paid plan, purchase or separate agreement.
 
-The user can enter data manually in different modules or use the import of .csv and .xls files, with this functionality limited to data structures prepared to be received by the platform.
+## 8. Changes, Applicable Law and Contact
 
----
+We will publish updated terms here and update the date above. We will give reasonable advance notice of material changes through the service or by email where required by applicable law, and obtain consent where legally required. Changes do not retrospectively remove rights that have already arisen. If you do not accept a change, you may stop using the Hosted Service and export or delete your data, subject to your statutory rights.
 
-## 5. Privacy and Personal Data Protection
+Portuguese law applies, without depriving consumers of mandatory protections available under the law of their habitual residence or their right to bring proceedings before a competent court. Contact [support@wonder.money](mailto:support@wonder.money) with questions or complaints.
 
-**5.1** Radix Catch, Lda guarantees the confidentiality of all data provided by users. Please consult the [Privacy Policy](https://docs.wonder.money/about/privacy-policy) for more information.
+## 9. Governing Language
 
-**5.2** Personal data submitted when using the Service is essential for its provision. Omission or inaccuracy of data provided by the user will be their responsibility and may result in refusal to provide the Service by Radix Catch, Lda.
-
-**5.3** The user's personal data will be processed and stored electronically and is intended to be used by Radix Catch, Lda within the scope of the contractual and/or commercial relationship with the user, and may be shared with partners for commercial purposes only and exclusively with the explicit consent of the user.
-
-**5.4** Under the applicable General Data Protection Regulation legislation, the user is guaranteed, at no additional cost, the right to access, rectify, and update their personal data, directly or upon written request, as well as the right to object to their use for the purposes provided in the previous paragraph. To do so, the user should contact the entity responsible for processing personal data via email at support@wonder.money.
-
----
-
-## 6. Service Subscription
-
-After the trial period, the user will have the option to subscribe to continue accessing the Service.
-
-### 6.1 Billing Period and Price
-
-The billing period can be monthly or annual, subject to the price applicable at the time of subscription and subject to annual updates with at least 30 days' prior notice.
-
-The subscription will automatically renew, except for cancellation as described in section 6.2. The user may also use a discount coupon or referral discount, subject to additional terms to access the promotional discount.
-
-### 6.2 Subscription Modification and Cancellation
-
-The subscription can be changed to an alternative billing period, where available.
-
-Monthly renewal can be cancelled at any time, taking effect at the end of the current monthly cycle.
-
-In the case of annual billing, the user will have 30 days after initial subscription to cancel, without any justification required, with a refund equivalent to 91.6% of the amount paid. After the initial 30 days, the user may cancel the renewal of their annual subscription, which will take effect after the end of the current cycle.
-
-### 6.3 Scope and Limits
-
-The platform may offer monthly and annual billing options, with applicable prices and usage limits shown at the time of subscription and on its [website](https://www.wonder.money/pricing).
-
-These terms will be communicated at the time of subscription and will be subject to change by Radix Catch, Lda, with 30 days' prior notice.
-
-### 6.4 Founding Member Plan (Lifetime Access)
-
-The Service may also offer a one-time payment plan ("Founding Member"), granting lifetime access to the modules available at the time of purchase and their future updates. This plan is limited to a maximum number of participants disclosed at the time of purchase and does not include new, separately priced products launched after the purchase.
-
-The user has 14 days after purchase to request a refund, without justification required.
-
-Founding Member access is tied to the continued operation of the Service. In the event Radix Catch, Lda ceases operations, becomes insolvent, or discontinues the Service, the Founding Member plan does not entitle the user to a refund of any amount paid, in whole or in part, beyond the 14-day period described above.
-
----
-
-## 7. Changes to Terms and Conditions
-
-Radix Catch, Lda reserves the right to modify these terms and conditions at any time, with the user being informed in advance by email. The user agrees to comply with the most recent versions of these terms and acknowledges that continued use of the service after modification of the terms and conditions constitutes implicit acceptance of these changes.
-
----
-
-## 8. Governing Language
-
-This document is published in English, Portuguese and Spanish. In the event of any discrepancy between the versions, the **English version** prevails.
-
----
-
-**Last updated:** October 25, 2026
-
-**Radix Catch, Lda**
-Contact: support@wonder.money
+These terms are published in English, Portuguese and Spanish. In the event of a discrepancy, the **English version** prevails to the extent permitted by applicable law.

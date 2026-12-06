@@ -6,6 +6,8 @@ export const metadata = {
 
 # Política de Privacidad
 
+**Última actualización: 6 de diciembre de 2026**
+
 ## 1. Introducción
 
 Bienvenido a **Radix Catch LDA**.
@@ -50,7 +52,7 @@ Al utilizar nuestro Servicio, podemos solicitarle determinada información de id
 - Nombre y apellidos
 - Cookies y datos de uso
 
-Podemos utilizar sus datos personales para comunicarnos con usted en relación con el Servicio, incluidos avisos sobre la cuenta, seguridad, facturación, actualizaciones del producto o comunicaciones opcionales. Puede darse de baja de las comunicaciones opcionales mediante el enlace de cancelación de suscripción, cuando se facilite.
+Podemos utilizar sus datos personales para comunicarnos con usted en relación con el Servicio, incluidos avisos sobre la cuenta, seguridad, actualizaciones del producto o comunicaciones opcionales. Puede darse de baja de las comunicaciones opcionales mediante el enlace de cancelación de suscripción, cuando se facilite.
 
 ### Datos de Uso
 
@@ -88,7 +90,7 @@ Radix Catch, Lda utiliza los datos recopilados con diversas finalidades:
 - Detectar, prevenir y resolver problemas técnicos
 - Cumplir cualquier otra finalidad acordada
 - Cumplir nuestras obligaciones y hacer valer nuestros derechos derivados de los contratos celebrados entre el usuario y Radix Catch, Lda, incluidas la facturación y el cobro
-- Notificarle cuestiones relativas a la cuenta y/o la suscripción, incluidos avisos de vencimiento y renovación, instrucciones por correo electrónico, etc.
+- Notificarle cuestiones relativas a su cuenta, seguridad y cambios en el servicio
 - Facilitar actualizaciones del producto o comunicaciones opcionales relacionadas con el Servicio, salvo que usted opte por no recibir dicha información
 - Cualquier otra finalidad con su consentimiento expreso
 
@@ -116,7 +118,7 @@ Los plazos siguientes se aplican al Servicio alojado. Un servidor autoalojado co
 - **Archivos subidos e importaciones de extractos.** Un extracto bancario que suba para importarlo, y las líneas leídas de él, se eliminan 7 días después de completar la importación; conservamos un resumen de la importación (nombre del archivo, estado, fechas y número de filas). Una importación que no complete caduca a los 7 días y se elimina con su archivo. Un archivo que adjunte a una transacción se elimina del almacenamiento cuando lo quita. Una exportación de datos se elimina 24 horas después de crearse, y un archivo de copia de seguridad que suba para restaurar se elimina cuando termina la restauración, como máximo un día después de que empezara. Una imagen de recibo o factura que envíe para su lectura automática, y un archivo de cartera que importe, se eliminan 30 días después de procesarse. Un recibo que confirme se queda como adjunto de la transacción hasta que lo quite.
 - **Registros del servidor.** Nuestros servidores registran cada petición: su método, su dirección y su resultado y, en una petición que falla, la dirección de red de la que procede y el agente de usuario del navegador. Conservamos los registros del servidor durante 30 días como máximo.
 - **Copias de seguridad.** Los datos eliminados pueden permanecer en nuestras copias de seguridad de la base de datos.
-- **Registros de facturación.** El Servicio es gratuito, por lo que no conservamos registros de facturación.
+- **Registros de facturación.** El Servicio gratuito no crea nuevos registros de facturación de suscripciones. Los registros de compras de pago anteriores pueden conservarse cuando lo exija la legislación fiscal o contable aplicable.
 
 ## 7. Ubicación y Transferencia de los Datos
 
@@ -323,19 +325,21 @@ Para más información sobre Microsoft, consulte su Declaración de Privacidad: 
 
 ### GoCardless, SAS
 
-GoCardless, SAS es un proveedor autorizado de servicios de información sobre cuentas que actuará conforme a las instrucciones e indicaciones del usuario para acceder a la información de sus cuentas bancarias, incluidas las transacciones, y compartirla.
+GoCardless, SAS prestaba el servicio regulado de acceso a cuentas para las conexiones bancarias creadas antes del cambio a Enable Banking. La integración ya no está activa; los registros históricos importados a través de ella pueden permanecer en WonderMoney conforme a las reglas de conservación de esta política.
 
-El acceso no incluirá datos de pago sensibles.
-
-Para más información sobre GoCardless, SAS, consulte su [Política de Privacidad para titulares de cuentas bancarias](https://gocardless.com/privacy/account-holders/).
+Para información sobre el tratamiento de GoCardless, consulte su [Política de Privacidad para titulares de cuentas bancarias](https://gocardless.com/privacy/account-holders/).
 
 ### Enable Banking
 
-Las nuevas conexiones bancarias utilizan Enable Banking, un Registered Account Information Service Provider regulado por la autoridad de supervisión financiera finlandesa (FIN-FSA). WonderMoney no mantiene una conexión compartida con Enable Banking en tu nombre: eres tú quien registra tu propia aplicación gratuita en Enable Banking y nos facilita su Application ID y clave privada, y son nuestros servidores los que usan esas credenciales para acceder a la información de tu cuenta bancaria y compartirla, incluidas tus transacciones, siguiendo tus instrucciones.
+Las nuevas conexiones bancarias europeas utilizan Enable Banking Oy, proveedor registrado de servicios de información sobre cuentas supervisado por la autoridad de supervisión financiera finlandesa (FIN-FSA). En el servicio alojado, el usuario registra su propia aplicación en Enable Banking. Puede pedir a WonderMoney que genere una clave privada y proporcione su certificado público para registrarlo, o aportar un Application ID y una clave privada existentes. Nuestros servidores utilizan las credenciales de esa aplicación, siguiendo las instrucciones del usuario, para obtener la información bancaria que autoriza, incluidos identificadores de cuentas, saldos y transacciones.
 
-Tu clave privada se cifra en reposo y solo se utiliza para firmar las solicitudes a Enable Banking desde nuestros servidores — nunca se envía a Enable Banking. El acceso no incluye la posibilidad de mover dinero ni realizar pagos.
+La clave privada se cifra en reposo con AES-256-GCM y se utiliza para firmar solicitudes a la API; no se envía a Enable Banking. La información bancaria recibida se almacena y trata para las funciones de finanzas personales descritas en esta política. Radix Catch, Lda es responsable de su tratamiento de esa información. Enable Banking actúa como responsable independiente del tratamiento de su servicio regulado de acceso a cuentas, conforme a su propio Aviso de Privacidad de la API. El acceso es de solo lectura y no permite a WonderMoney mover dinero ni realizar pagos.
 
-Para más información sobre Enable Banking, consulta su [Política de Privacidad](https://enablebanking.com/privacy-policy).
+El operador de una instancia autoalojada puede configurar opcionalmente una aplicación de Enable Banking común a la instancia. La credencial configurada por el propio usuario tiene prioridad en las nuevas conexiones, y las conexiones existentes conservan la credencial con la que se crearon. El operador del servidor utilizado es responsable de explicar su propio tratamiento y el uso permitido de cualquier credencial de la instancia; esta política del servicio alojado no describe la infraestructura de ese operador.
+
+Desconectar un banco impide nuevas importaciones programadas y solicita la eliminación de la sesión de Enable Banking. Una tarea en segundo plano vuelve a intentar la eliminación en el proveedor cuando no puede completarse. Enable Banking cierra el consentimiento bancario cuando es posible; el usuario también puede revocar el acceso a través de su banco o del [servicio de consentimientos de intercambio de datos](https://enablebanking.com/data-sharing-consents/). Los registros ya importados siguen las reglas de conservación y eliminación de esta política.
+
+Consulte el [Aviso de Privacidad de la API](https://auth.enablebanking.com/privacy) y los [Términos de la API para Usuarios Finales](https://auth.enablebanking.com/terms) de Enable Banking. Los [Términos del Panel de Control y la API](https://enablebanking.com/terms/) regulan el registro y uso de la aplicación del usuario.
 
 ## 13. Herramientas de CI/CD
 
@@ -351,23 +355,17 @@ Para más información sobre qué datos recopila GitHub, con qué finalidad y c�
 
 ## 14. Publicidad y Remarketing
 
-WonderMoney se financia mediante suscripciones. No vendemos datos de los usuarios ni utilizamos datos financieros con fines publicitarios o de remarketing conductual.
+El servicio alojado de WonderMoney es actualmente gratuito. No vendemos datos de los usuarios ni utilizamos datos financieros con fines publicitarios o de remarketing conductual.
 
 ## 15. Pagos
 
-Podemos ofrecer productos y/o servicios de pago dentro del Servicio. En tal caso, utilizamos servicios de terceros para el procesamiento de pagos (por ejemplo, procesadores de pago).
-
-No almacenamos ni recopilamos los datos de su tarjeta de pago. Esa información se facilita directamente a nuestros procesadores de pago terceros, cuyo uso de su información personal se rige por su propia Política de Privacidad. Dichos procesadores cumplen las normas establecidas por PCI-DSS, gestionadas por el PCI Security Standards Council, iniciativa conjunta de marcas como Visa, Mastercard, American Express y Discover. Los requisitos PCI-DSS contribuyen a garantizar el tratamiento seguro de la información de pago.
-
-Los procesadores de pago con los que trabajamos son:
-
-**Stripe**: puede consultar su Política de Privacidad en [https://stripe.com/privacy](https://stripe.com/privacy)
+El servicio alojado es actualmente gratuito y no recoge nuevos pagos de suscripciones ni datos de tarjetas de pago. **Stripe** procesaba los pagos del servicio de pago; los registros relativos a compras anteriores pueden permanecer en Stripe conforme a sus propias obligaciones de conservación y [Política de Privacidad](https://stripe.com/privacy).
 
 ### Moloni
 
-Moloni es la plataforma de facturación que utilizamos para emitir las facturas exigidas por la normativa portuguesa. Cuando se completa un pago de suscripción, enviamos a Moloni su nombre, su número de identificación fiscal y su país, para que la factura pueda emitirse a su nombre. Moloni trata estos datos en Portugal.
+Moloni recibía el nombre, número de identificación fiscal y país del cliente para emitir las facturas legales de suscripciones de pago. El servicio gratuito no envía nuevos pagos de suscripciones para facturación. Los registros relativos a compras anteriores pueden conservarse para cumplir las obligaciones legales aplicables. Moloni trata esta información en Portugal.
 
-Para más información sobre Moloni, consulte su Política de Privacidad: [https://www.moloni.pt/politica-de-privacidade/](https://www.moloni.pt/politica-de-privacidade/)
+Para más información, consulte la [Política de Privacidad](https://www.moloni.pt/politica-de-privacidade/) de Moloni.
 
 ## 16. Enlaces a Otros Sitios
 
