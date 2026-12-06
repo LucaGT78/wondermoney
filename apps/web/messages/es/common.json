@@ -546,6 +546,7 @@
   "signup-recaptcha-blocked": "La verificación de seguridad no ha podido ejecutarse en este navegador. Un bloqueador de contenido o la traducción de la página pueden impedirla: desactívalos en esta página y vuelve a intentarlo.",
   "signup-recaptcha-network": "No se ha podido contactar con la verificación de seguridad. Comprueba tu conexión y vuelve a intentarlo.",
   "signup-recaptcha-rejected": "La verificación de seguridad no ha permitido este registro. Vuelve a intentarlo. Si sigue fallando, actualiza la página.",
+  "toast-signup-recaptcha-error": "La verificación de seguridad no ha permitido este registro. Actualiza la página e inténtalo de nuevo.",
   "signup-recaptcha-unavailable": "La verificación de seguridad no responde en este momento. Vuelve a intentarlo en unos instantes.",
   "toast-login-error": "Error al iniciar sesión. Vuelve a intentarlo más tarde.",
   "auth-code-error-title": "No hemos podido completar tu inicio de sesión",

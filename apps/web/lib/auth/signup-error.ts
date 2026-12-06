@@ -10,20 +10,23 @@ import { API_ERROR_CODE, getApiErrorCode } from "@/lib/api/errors";
  * for a 500, can be a raw exception message. So the toast is chosen from the
  * code and status alone, and anything unrecognised gets the generic message.
  */
-export type SignupErrorMessageKey =
-  | "toast-signup-error"
-  | "toast-signup-error-email-taken"
-  | "toast-signup-error-invalid-email"
-  | "toast-signup-error-household-full"
-  | "toast-signup-error-invite"
-  | "toast-signup-error-invite-email-mismatch"
-  | "toast-signup-error-invite-expired"
-  | "toast-signup-error-invite-invalid"
-  | "toast-signup-error-invite-used"
-  | "toast-signup-error-password-length"
-  | "toast-signup-error-rate-limited"
-  | "toast-signup-error-reconnect-verify"
-  | "toast-signup-recaptcha-error";
+export const SIGNUP_ERROR_MESSAGE_KEYS = [
+  "toast-signup-error",
+  "toast-signup-error-email-taken",
+  "toast-signup-error-invalid-email",
+  "toast-signup-error-household-full",
+  "toast-signup-error-invite",
+  "toast-signup-error-invite-email-mismatch",
+  "toast-signup-error-invite-expired",
+  "toast-signup-error-invite-invalid",
+  "toast-signup-error-invite-used",
+  "toast-signup-error-password-length",
+  "toast-signup-error-rate-limited",
+  "toast-signup-error-reconnect-verify",
+  "toast-signup-recaptcha-error",
+] as const;
+
+export type SignupErrorMessageKey = (typeof SIGNUP_ERROR_MESSAGE_KEYS)[number];
 
 const GENERIC: SignupErrorMessageKey = "toast-signup-error";
 
