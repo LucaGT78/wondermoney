@@ -17,6 +17,7 @@ import { ConfigurationError, loadAuthConfiguration } from '@config/configuration
 import { IS_PROD, IS_PRODUCTION_LIKE } from '@config/env';
 import { instanceName } from '@config/instance-name';
 import { isMcpOAuthSwitchOn } from '@config/mcp';
+import { loadSignupGuardConfiguration } from '@config/signup-guard';
 import { SupportedLanguages } from '@entity/Appuser';
 import { BETTER_AUTH_IP_ADDRESS_OPTIONS } from '@middleware/client-ip';
 import { recordOAuthClientConnected } from '@service/analytics/service-events.service';
@@ -34,6 +35,7 @@ import { androidCertFingerprints, passkeyPlugins, type PasskeyStepUpSession } fr
 import { securityAlertHandlers } from '@service/auth/security-alert-handlers';
 import { securityAlerts } from '@service/auth/security-alerts';
 import { signUpLocale } from '@service/auth/sign-up-locale';
+import { signupAttestationVerifiers, signupGuard } from '@service/auth/signup-guard';
 import { signupPolicy, type SignupPolicyDeps } from '@service/auth/signup-policy';
 import { TWO_FACTOR_COOKIE_MAX_AGE_SECONDS, twoFactorOAuthGuard } from '@service/auth/two-factor-oauth-guard';
 import { sendEmailVerificationEmail, sendPasswordResetEmail } from '@service/email/email';
@@ -58,6 +60,20 @@ if (IS_PRODUCTION_LIKE && !authConfig.betterAuthSecret) {
     message: 'BETTER_AUTH_SECRET is required in production/staging environments.',
     path: 'BETTER_AUTH_SECRET',
   }]);
+}
+
+// What a password sign-up must show (reCAPTCHA, or the app's platform attestation); all off unless
+// configured (config/signup-guard.ts, services/auth/signup-guard.ts).
+const signupGuardConfig = loadSignupGuardConfiguration(process.env);
+if (signupGuardConfig.recaptcha) {
+  logger.info({
+    appAttest: Boolean(signupGuardConfig.appAttest),
+    appAttestationRequired: signupGuardConfig.appAttestationRequired,
+    playIntegrity: Boolean(signupGuardConfig.playIntegrity),
+  }, 'Password sign-up needs a reCAPTCHA token, or an app attestation');
+  if (signupGuardConfig.appAttestationRequired && !signupGuardConfig.appAttest && !signupGuardConfig.playIntegrity) {
+    logger.warn('SIGNUP_APP_ATTESTATION_REQUIRED is on with neither App Attest nor Play Integrity configured: the mobile app cannot create password accounts');
+  }
 }
 
 // better-auth runs embedded inside `api`, on its own pool over its own `better_auth` schema
@@ -345,6 +361,9 @@ const auth = betterAuth({
     // A sign-up without a page of its own (the mobile app) takes its language from
     // Accept-Language, for its verification email and landing page (services/auth/sign-up-locale.ts).
     signUpLocale({ appUrl: FRONTEND_URL }),
+    // reCAPTCHA on password sign-up, or the mobile app's App Attest / Play Integrity attestation
+    // in its place, when the operator turns it on (services/auth/signup-guard.ts).
+    signupGuard({ config: signupGuardConfig, verifiers: signupAttestationVerifiers(signupGuardConfig) }),
     ...(authConfig.oidc
       ? oidcPlugins(authConfig.oidc, {
         // Outside a request's MikroORM context: a fork of its own.

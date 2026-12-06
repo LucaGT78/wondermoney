@@ -260,6 +260,22 @@ Browsers only allow passkeys over HTTPS, or on `http://localhost`. An IP address
 
 If the web app moves to another hostname, existing passkeys stop working and your users have to add them again. Their passwords still work. `GET /v1/instance` reports `features.passkey: true`.
 
+## Bot protection on sign-up
+
+Off unless you turn it on: without these settings, anyone `SIGNUP_MODE` allows signs up with an email and a password, as before. It applies to password sign-up only; Google, Apple and single sign-on accounts come from a provider that already vouched for the person.
+
+| Setting | What it does |
+|---|---|
+| `SIGNUP_RECAPTCHA_ENABLED` | `true`: the API refuses a password sign-up without a reCAPTCHA v3 token that Google scores 0.5 or more for the `signup` action. The web sign-up form sends one when the web app has `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`. Needs `RECAPTCHA_SECRET_KEY` on the API, the secret of the same key pair |
+| `IOS_APP_TEAM_ID`, `IOS_APP_BUNDLE_ID` | The iOS app's Apple team ID and bundle ID. The app then proves itself with Apple App Attest instead of reCAPTCHA. Set both, or neither |
+| `APP_ATTEST_ALLOW_DEVELOPMENT` | `true` also accepts development builds of the iOS app. Never on a production server |
+| `ANDROID_APP_PACKAGE`, `PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER`, `PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE` | The Android app's package name, the number of the Google Cloud project linked to the app in Play Console, and the path of a JSON key for a service account in that project. The app then proves itself with Google Play Integrity. The project number and the key file need each other and the package |
+| `SIGNUP_APP_ATTESTATION_REQUIRED` | `true`: a sign-up from the mobile app needs a verified attestation too. Until then, app versions from before attestation may sign up without one. Needs `SIGNUP_RECAPTCHA_ENABLED` |
+
+The mobile app can't show a reCAPTCHA, so it asks the API for a single-use challenge, has the phone attest it (App Attest on iOS, Play Integrity on Android), and sends the result with the sign-up. Only a hash of the challenge and the address reaches Apple or Google. The published app attests only for the published app's identity, so these settings are for a server whose users run an app built with your own Apple team and Play listing; on any other server leave them empty and keep `SIGNUP_APP_ATTESTATION_REQUIRED` off.
+
+Turn `SIGNUP_APP_ATTESTATION_REQUIRED` on only once the app version that attests is the one your users have: an older version can't attest, and is refused once it is on. A setting the API can't use, such as a missing secret or an unreadable key file, stops it at start-up.
+
 ## Your instance
 
 | Setting | What it does |
@@ -352,6 +368,8 @@ Nothing is sent to the WonderMoney project. Each outside service your instance c
 | Google sign-in | Browsers and the API, when a user chooses "Continue with Google" | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
 | Sign in with Apple | The iOS app, when a user chooses Apple, and the API, which fetches Apple's public keys to check the sign-in | `APPLE_NATIVE_AUDIENCE` |
 | Your identity provider (OIDC) | Browsers and the API, when a user chooses `Sign in with <name>`. The API fetches the provider's discovery document and keys, and exchanges the sign-in code | `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` |
-| reCAPTCHA | Browsers on the contact form, and the web app to check the answer | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` |
+| reCAPTCHA | Browsers on the contact and sign-up forms, the web app to check the contact form's answer, and the API to check a sign-up's | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY`, and `SIGNUP_RECAPTCHA_ENABLED` for sign-up |
+| Apple App Attest | The iOS app, when someone signs up with a password, with a hash of the sign-up. The API checks the result itself and contacts nobody ([Bot protection on sign-up](#bot-protection-on-sign-up)) | `IOS_APP_TEAM_ID` and `IOS_APP_BUNDLE_ID`, with `SIGNUP_RECAPTCHA_ENABLED` |
+| Google Play Integrity | The Android app, when someone signs up with a password, and the API, which sends the token to Google's Play Integrity API to read the verdict | `PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER` and `PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE`, with `SIGNUP_RECAPTCHA_ENABLED` |
 
 Browsers also load bank and exchange logos from the addresses stored in the bank and asset catalogue, and a merchant logo from the address a member typed in for it. The mobile app sends no analytics or error reports while it is connected to your server.

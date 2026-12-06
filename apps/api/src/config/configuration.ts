@@ -292,6 +292,15 @@ const apiSchema = sharedSchema.extend({
     .refine(isMerchantLogoTemplate, 'Merchant logo URL template (must be an https URL whose path or query holds {domain}, such as https://logos.example.com/{domain}.png)')
     .optional(),
   RECAPTCHA_SECRET_KEY: z.string().trim().optional(),
+  // Sign-up protection (`config/signup-guard.ts`, which also checks how they combine). All off unless set.
+  ANDROID_APP_PACKAGE: z.string().trim().optional(),
+  APP_ATTEST_ALLOW_DEVELOPMENT: boolFlag('App Attest development-environment flag').optional(),
+  IOS_APP_BUNDLE_ID: z.string().trim().optional(),
+  IOS_APP_TEAM_ID: z.string().trim().optional(),
+  PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER: z.string().trim().optional(),
+  PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE: z.string().trim().optional(),
+  SIGNUP_APP_ATTESTATION_REQUIRED: boolFlag('Sign-up app attestation requirement').optional(),
+  SIGNUP_RECAPTCHA_ENABLED: boolFlag('Sign-up reCAPTCHA flag').optional(),
   SPONSOR_URL: httpUrl('Sponsor page URL').optional(),
 });
 

@@ -92,6 +92,14 @@ export const RATE_LIMIT_FAMILIES = {
   assistant: { limit: 60, relaxable: true, scope: 'identity', windowMs: QUARTER_HOUR_MS },
 
   /**
+   * `/api/auth/app-attestation/*` — the mobile app's sign-up attestation: a challenge (a row in
+   * better-auth's verification table) and its check (an App Attest verification, or a call to
+   * Google's Play Integrity API). A sign-up takes two requests, a few more on a retry. Public and
+   * pre-account, so IP-keyed and never relaxed.
+   */
+  appAttestation: { limit: 30, relaxable: false, scope: 'ip', windowMs: QUARTER_HOUR_MS },
+
+  /**
    * `/v1/auth/callback` — the Supabase token exchange that provisions the app user.
    * Forging a token needs the HS256 secret, but this is the credential-shaped edge of the
    * API and the one place a token-replay probe would aim, so it stays IP-keyed, strict,
@@ -595,6 +603,9 @@ export const passkeyRateLimit = (): RequestHandler =>
  * spends one attempt of each budget: `POST /sign-in/social` counts against the sign-in one.
  */
 export const oidcCallbackRateLimit = (): RequestHandler => createRateLimiter({ family: 'authExchange' });
+
+/** `/api/auth/app-attestation/*` — the mobile app's sign-up challenge and attestation check. */
+export const appAttestationRateLimit = (): RequestHandler => createRateLimiter({ family: 'appAttestation' });
 
 /** `/v1/household/invites/validate` — public invite-token lookup. */
 export const inviteLookupRateLimit = (): RequestHandler => createRateLimiter({ family: 'inviteLookup' });

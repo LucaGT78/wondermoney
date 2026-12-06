@@ -260,6 +260,22 @@ Os navegadores só permitem chaves de acesso por HTTPS, ou em `http://localhost`
 
 Se a aplicação web mudar para outro domínio, as chaves de acesso existentes deixam de funcionar e os teus utilizadores têm de as adicionar outra vez. As palavras-passe continuam a funcionar. `GET /v1/instance` reporta `features.passkey: true`.
 
+## Proteção contra bots no registo
+
+Desligada até a ligares: sem estas definições, quem `SIGNUP_MODE` permitir regista-se com email e palavra-passe, como até aqui. Aplica-se só ao registo com palavra-passe; as contas Google, Apple e de início de sessão único vêm de um fornecedor que já confirmou a pessoa.
+
+| Definição | O que faz |
+|---|---|
+| `SIGNUP_RECAPTCHA_ENABLED` | `true`: a API recusa um registo com palavra-passe sem um token reCAPTCHA v3 a que a Google dê 0,5 ou mais para a ação `signup`. O formulário de registo web envia-o quando a aplicação web tem `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`. Precisa de `RECAPTCHA_SECRET_KEY` na API, o segredo do mesmo par de chaves |
+| `IOS_APP_TEAM_ID`, `IOS_APP_BUNDLE_ID` | O ID de equipa Apple e o bundle ID da aplicação iOS. A aplicação passa então a provar quem é com o Apple App Attest em vez do reCAPTCHA. Define as duas, ou nenhuma |
+| `APP_ATTEST_ALLOW_DEVELOPMENT` | `true` aceita também versões de desenvolvimento da aplicação iOS. Nunca num servidor de produção |
+| `ANDROID_APP_PACKAGE`, `PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER`, `PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE` | O nome do pacote da aplicação Android, o número do projeto Google Cloud associado à aplicação na Play Console e o caminho de uma chave JSON de uma conta de serviço desse projeto. A aplicação passa então a provar quem é com o Google Play Integrity. O número do projeto e o ficheiro da chave precisam um do outro e do pacote |
+| `SIGNUP_APP_ATTESTATION_REQUIRED` | `true`: um registo a partir da aplicação móvel também precisa de uma atestação verificada. Até lá, as versões da aplicação anteriores à atestação podem registar-se sem ela. Precisa de `SIGNUP_RECAPTCHA_ENABLED` |
+
+A aplicação móvel não consegue mostrar um reCAPTCHA, por isso pede à API um desafio de uso único, o telemóvel atesta-o (App Attest no iOS, Play Integrity no Android) e envia o resultado com o registo. Só um hash do desafio e do endereço chega à Apple ou à Google. A aplicação publicada só atesta com a identidade da aplicação publicada, por isso estas definições são para um servidor cujos utilizadores usam uma aplicação compilada com a tua própria equipa Apple e ficha na Play Store; em qualquer outro servidor deixa-as vazias e mantém `SIGNUP_APP_ATTESTATION_REQUIRED` desligado.
+
+Liga `SIGNUP_APP_ATTESTATION_REQUIRED` só quando a versão da aplicação que atesta for a que os teus utilizadores têm: uma versão anterior não consegue atestar e é recusada quando estiver ligado. Uma definição que a API não consegue usar, como um segredo em falta ou um ficheiro de chave ilegível, para-a no arranque.
+
 ## A tua instância
 
 | Definição | O que faz |
@@ -352,6 +368,8 @@ Nada é enviado para o projeto WonderMoney. Cada serviço externo que a tua inst
 | Início de sessão com Google | Os navegadores e a API, quando um utilizador escolhe "Continuar com Google" | `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` |
 | Iniciar sessão com a Apple | A aplicação para iOS, quando um utilizador escolhe a Apple, e a API, que obtém as chaves públicas da Apple para verificar o início de sessão | `APPLE_NATIVE_AUDIENCE` |
 | O teu fornecedor de identidade (OIDC) | Os navegadores e a API, quando um utilizador escolhe `Iniciar sessão com <nome>`. A API obtém o documento de descoberta e as chaves do fornecedor, e troca o código de início de sessão | `OIDC_ISSUER`, `OIDC_CLIENT_ID` e `OIDC_CLIENT_SECRET` |
-| reCAPTCHA | Os navegadores no formulário de contacto, e a aplicação web para verificar a resposta | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` e `RECAPTCHA_SECRET_KEY` |
+| reCAPTCHA | Os navegadores nos formulários de contacto e de registo, a aplicação web para verificar a resposta do formulário de contacto, e a API para verificar a de um registo | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` e `RECAPTCHA_SECRET_KEY`, e `SIGNUP_RECAPTCHA_ENABLED` para o registo |
+| Apple App Attest | A aplicação iOS, quando alguém se regista com palavra-passe, com um hash do registo. A API verifica o resultado sozinha e não contacta ninguém ([Proteção contra bots no registo](#proteção-contra-bots-no-registo)) | `IOS_APP_TEAM_ID` e `IOS_APP_BUNDLE_ID`, com `SIGNUP_RECAPTCHA_ENABLED` |
+| Google Play Integrity | A aplicação Android, quando alguém se regista com palavra-passe, e a API, que envia o token à API Play Integrity da Google para ler o veredicto | `PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER` e `PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE`, com `SIGNUP_RECAPTCHA_ENABLED` |
 
 Os navegadores também carregam os logótipos de bancos e bolsas a partir dos endereços guardados no catálogo de bancos e ativos, e o logótipo de um comerciante a partir do endereço que um membro escreveu para ele. A aplicação móvel não envia analytics nem relatórios de erros enquanto está ligada ao teu servidor.

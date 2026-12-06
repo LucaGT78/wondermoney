@@ -223,6 +223,21 @@ describe('Auth endpoint rate limiting', () => {
     expect((await request(app.host).post('/api/auth/sign-in/email').send({ email: 'a@b.com', password: 'x' })).status).not.toBe(429);
   });
 
+  it('rate-limits the app\'s sign-up attestation per address, apart from sign-in, challenge and check together', async () => {
+    const app = await loadApp();
+    // Keep in sync with the appAttestation family in src/middleware/rate-limit.ts.
+    const ATTESTATION_LIMIT = 30;
+
+    for (let i = 0; i < ATTESTATION_LIMIT; i += 1) {
+      const path = i % 2 === 0 ? '/api/auth/app-attestation/challenge' : '/api/auth/app-attestation/verify';
+      expect((await request(app.host).post(path).send({ platform: 'ios' })).status).toBe(200);
+    }
+
+    expect((await request(app.host).post('/api/auth/app-attestation/challenge').send({ platform: 'ios' })).status).toBe(429);
+    expect((await request(app.host).post('/api/auth/app-attestation/verify').send({ platform: 'ios' })).status).toBe(429);
+    expect((await request(app.host).post('/api/auth/sign-in/email').send({ email: 'a@b.com', password: 'x' })).status).not.toBe(429);
+  });
+
   it('does not apply the strict auth limit to non-sensitive auth paths', async () => {
     const app = await loadApp();
 

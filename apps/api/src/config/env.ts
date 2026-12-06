@@ -19,6 +19,7 @@ import {
   loadConfiguration,
 } from './configuration';
 import { instanceEnableBankingCredentialProblems } from './enable-banking-instance';
+import { signupGuardProblems } from './signup-guard';
 import { parseTrustProxy, type TrustProxySetting } from './trust-proxy';
 
 export type ApiEnv = Readonly<Record<string, string>>;
@@ -62,8 +63,9 @@ export function assertEnv(role: AppRole, source: NodeJS.ProcessEnv = process.env
 
 /**
  * Validate the environment for the API or the worker. Beyond the variables themselves, it reads
- * the instance-wide Enable Banking key file when one is configured (`readFile` replaces the read
- * in tests), so an unreadable or malformed key stops the process at start-up.
+ * the instance-wide Enable Banking key file when one is configured, and on the API the Play
+ * Integrity service account key (`readFile` replaces the reads in tests), so an unreadable or
+ * malformed key stops the process at start-up.
  */
 export function loadEnv(options: { readFile?: (path: string) => string; role: AppRole; source?: NodeJS.ProcessEnv }): AppEnv {
   const flat = flatten(options.source ?? process.env);
@@ -75,6 +77,7 @@ export function loadEnv(options: { readFile?: (path: string) => string; role: Ap
     problems.push(...error.issues.map((issue) => `${issue.path === '(root)' ? '' : `${issue.path}: `}${issue.message}`));
   }
   problems.push(...instanceEnableBankingCredentialProblems(flat, options.readFile));
+  if (options.role === 'api') problems.push(...signupGuardProblems(flat, options.readFile));
   if (problems.length > 0) throw new EnvValidationError(problems, options.role);
   return flat;
 }

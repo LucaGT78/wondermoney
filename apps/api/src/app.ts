@@ -30,6 +30,7 @@ import { requireInstanceAdmin } from '@middleware/instance-admin';
 import {
   accountImportRateLimit,
   adminApiRateLimit,
+  appAttestationRateLimit,
   assistantRateLimit,
   authExchangeRateLimit,
   calendarFeedRateLimit,
@@ -185,6 +186,9 @@ export default class Application {
       this.host.use('/api/auth/passkey', passkeyRateLimit());
       // The OIDC callback: the same family, its own store.
       this.host.use('/api/auth/callback/oidc', oidcCallbackRateLimit());
+      // The mobile app's sign-up attestation (services/auth/signup-guard.ts). Sign-up itself is
+      // held by better-auth's own limit (3 per 10 seconds per address in production) and the backstop.
+      this.host.use('/api/auth/app-attestation', appAttestationRateLimit());
       // The shared demo account cannot change itself through better-auth's account routes
       // (name, email, password, TOTP, passkeys, sessions); see the middleware.
       this.host.use('/api/auth', blockDemoAuthAccountChanges);
