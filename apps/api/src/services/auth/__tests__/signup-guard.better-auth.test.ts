@@ -73,6 +73,8 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('sign-up protection in better-a
       PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE: '/run/secrets/play-integrity.json',
       RECAPTCHA_SECRET_KEY: 'recaptcha-secret',
       SIGNUP_APP_ATTESTATION_REQUIRED: 'true',
+      // The web app on its own hostname and on a www one.
+      SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES: 'app.example.test, www.example.test',
       SIGNUP_RECAPTCHA_ENABLED: 'true',
     })) {
       vi.stubEnv(key, value);
@@ -88,11 +90,12 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('sign-up protection in better-a
   });
 
   beforeEach(() => {
-    // Google's siteverify: a token named `human` passes with a good score for the signup action.
+    // Google's siteverify: a token named `human` passes with a good score for the signup action,
+    // issued on app.example.test; `human@<hostname>` the same, issued on that hostname.
     siteverify.mockImplementation((_url: string, init?: RequestInit) => {
-      const human = new URLSearchParams(String(init?.body)).get('response') === 'human';
-      return Promise.resolve(new Response(JSON.stringify(human
-        ? { action: 'signup', challenge_ts: new Date().toISOString(), hostname: 'app.example.test', score: 0.9, success: true }
+      const [name, hostname = 'app.example.test'] = (new URLSearchParams(String(init?.body)).get('response') ?? '').split('@');
+      return Promise.resolve(new Response(JSON.stringify(name === 'human'
+        ? { action: 'signup', challenge_ts: new Date().toISOString(), hostname, score: 0.9, success: true }
         : { 'error-codes': ['invalid-input-response'], success: false }), { headers: { 'content-type': 'application/json' } }));
     });
     vi.stubGlobal('fetch', siteverify);
@@ -169,6 +172,19 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('sign-up protection in better-a
     expect(await userExists(email)).toBe(true);
   });
 
+  it('accepts a captcha token from each hostname the operator lists, and from no other', async () => {
+    const www = `${randomUUID()}@example.test`;
+    const elsewhere = `${randomUUID()}@example.test`;
+
+    const fromWww = await webSignUp(www, 'human@www.example.test');
+    const fromElsewhere = await webSignUp(elsewhere, 'human@elsewhere.example.test');
+
+    expect(fromWww.status).toBe(200);
+    expect(fromElsewhere.status).toBe(403);
+    expect(fromElsewhere.body).toMatchObject({ code: 'VERIFICATION_FAILED' });
+    expect(await userExists(elsewhere)).toBe(false);
+  });
+
   it('signs up from an iPhone that attests the challenge for its address', async () => {
     const email = `${randomUUID()}@example.test`;
     const { challenge } = await challengeFor('ios');
@@ -199,6 +215,34 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('sign-up protection in better-a
       [`signup-attestation-decodes:${new Date().toISOString().slice(0, 10)}`],
     );
     expect(Number(counted?.value)).toBeGreaterThanOrEqual(1);
+  });
+
+  it('gives each address a few Android checks an hour, and sends Google nothing past them', async () => {
+    const fromAddress = (path: string) => appRequest(path).set('x-wondermoney-client-ip', '198.51.100.77');
+    const decodesToday = async () => {
+      const [row] = await db.em().getConnection().execute<{ value: string }[]>(
+        'select value from better_auth.verification where id = ?',
+        [`signup-attestation-decodes:${new Date().toISOString().slice(0, 10)}`],
+      );
+      return Number(row?.value ?? 0);
+    };
+    const check = async () => {
+      const email = `${randomUUID()}@example.test`;
+      const { challenge } = (await fromAddress('/app-attestation/challenge').send({ platform: 'android' })).body as { challenge: string };
+      return fromAddress('/app-attestation/verify').send(androidAttestation(challenge, email));
+    };
+
+    for (let i = 0; i < 5; i += 1) expect((await check()).status).toBe(200);
+    const decodedBefore = await decodesToday();
+    const refused = await check();
+
+    expect(refused.status).toBe(429);
+    expect(Number(refused.headers['retry-after'])).toBeGreaterThan(0);
+    expect(await decodesToday()).toBe(decodedBefore);
+    // Another address still checks.
+    const email = `${randomUUID()}@example.test`;
+    const { challenge } = await challengeFor('android');
+    expect((await appRequest('/app-attestation/verify').set('x-wondermoney-client-ip', '198.51.100.78').send(androidAttestation(challenge, email))).status).toBe(200);
   });
 
   it('sends Google nothing that is not shaped like an integrity token', async () => {

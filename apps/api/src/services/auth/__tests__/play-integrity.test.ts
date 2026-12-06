@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import * as Sentry from '@sentry/node';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   checkIntegrityVerdict,
@@ -6,6 +7,8 @@ import {
   integrityRequestHash,
   type IntegrityTokenDecoding,
 } from '@service/auth/play-integrity';
+
+vi.mock('@sentry/node', () => ({ captureMessage: vi.fn() }));
 
 const PACKAGE = 'org.example.money';
 const NOW = Date.UTC(2026, 11, 6, 12, 0, 0);
@@ -95,5 +98,37 @@ describe('Play Integrity verdicts for a sign-up', () => {
     await expect(verify({ clientData: CLIENT_DATA, integrityToken: TOKEN })).resolves.toMatchObject({ ok: false, unavailable: true });
 
     expect(decode).toHaveBeenCalledTimes(2);
+  });
+
+  describe('when the daily limit is reached', () => {
+    afterEach(() => {
+      vi.mocked(Sentry.captureMessage).mockClear();
+    });
+
+    it('tells the operator in Sentry once, not on every refusal after it', async () => {
+      const { verify } = verifierAnswering({ status: 'decoded', verdict: verdict() }, { dailyDecodeLimit: 1 });
+
+      for (let i = 0; i < 4; i += 1) await verify({ clientData: CLIENT_DATA, integrityToken: TOKEN });
+
+      expect(Sentry.captureMessage).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(Sentry.captureMessage).mock.calls[0]?.[0]).toContain('PLAY_INTEGRITY_DAILY_DECODE_LIMIT');
+    });
+
+    it('says nothing while the day stays under the limit', async () => {
+      const { verify } = verifierAnswering({ status: 'decoded', verdict: verdict() }, { dailyDecodeLimit: 3 });
+
+      for (let i = 0; i < 3; i += 1) await verify({ clientData: CLIENT_DATA, integrityToken: TOKEN });
+
+      expect(Sentry.captureMessage).not.toHaveBeenCalled();
+    });
+
+    it('leaves the report to the process whose decode crossed the limit, when another one did', async () => {
+      // Another API process counted the first refusal: this one sees the count past it.
+      const { verify } = verifierAnswering({ status: 'decoded', verdict: verdict() }, { dailyDecodeLimit: 2, decodesToday: { count: 3 } });
+
+      await expect(verify({ clientData: CLIENT_DATA, integrityToken: TOKEN })).resolves.toMatchObject({ ok: false, unavailable: true });
+
+      expect(Sentry.captureMessage).not.toHaveBeenCalled();
+    });
   });
 });

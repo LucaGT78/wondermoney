@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/node';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SIGNUP_GUARD_OFF, type SignupGuardConfiguration } from '@config/signup-guard';
@@ -8,6 +9,8 @@ import {
   verifyAttestationSubmission,
 } from '@service/auth/signup-attestation';
 import { logSignupGuardSettings, signupGuard, type SignupGuardContext } from '@service/auth/signup-guard';
+
+vi.mock('@sentry/node', () => ({ addBreadcrumb: vi.fn(), captureMessage: vi.fn() }));
 
 /*
  * The sign-up check as better-auth runs it: `onRequest` on the incoming request, before the
@@ -30,7 +33,7 @@ function memoryStore(): VerificationStore {
   };
 }
 
-const RECAPTCHA_ON: SignupGuardConfiguration = { ...SIGNUP_GUARD_OFF, recaptcha: { secretKey: 'recaptcha-secret' } };
+const RECAPTCHA_ON: SignupGuardConfiguration = { ...SIGNUP_GUARD_OFF, recaptcha: { allowedHostnames: [], secretKey: 'recaptcha-secret' } };
 const EMAIL = 'ana@example.test';
 const passingVerifiers: PlatformVerifiers = { android: () => Promise.resolve({ ok: true }), ios: () => Promise.resolve({ ok: true }) };
 
@@ -66,14 +69,21 @@ describe('sign-up guard', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.mocked(Sentry.captureMessage).mockClear();
   });
+
+  /** The server-wide hourly count every API process shares, as the database keeps it. */
+  const sharedHourlyCount = () => {
+    const count = { value: 0 };
+    return { count, countUnattestedAppSignup: () => Promise.resolve(++count.value) };
+  };
 
   const run = async (plugin: ReturnType<typeof signupGuard>, request: Request) => {
     const result = await plugin.onRequest?.(request, context as unknown as Parameters<NonNullable<typeof plugin.onRequest>>[1]) as undefined | { response: Response };
     return result?.response ?? null;
   };
   const guard = (config: SignupGuardConfiguration, options: Partial<Parameters<typeof signupGuard>[0]> = {}) =>
-    signupGuard({ config, recaptchaHostnames: ['app.example.test'], verifiers: passingVerifiers, ...options });
+    signupGuard({ config, recaptchaHostnames: ['app.example.test'], verifiers: passingVerifiers, ...sharedHourlyCount(), ...options });
   const check = (config: SignupGuardConfiguration, request: Request, verifiers = passingVerifiers) => run(guard(config, { verifiers }), request);
 
   /** A token the app earned for `email` by attesting a challenge. */
@@ -155,9 +165,42 @@ describe('sign-up guard', () => {
       expect(await run(plugin, fromIp('192.0.2.11'))).toBeNull();
     });
 
-    it('does not count attested app sign-ups or web sign-ups against that budget', async () => {
+    it('holds them to the server-wide hourly ceiling however many addresses and API processes they come from, and tells the operator once', async () => {
+      const hour = sharedHourlyCount();
+      const config = { ...RECAPTCHA_ON, unattestedAppSignupHourlyLimit: 3 };
+      // Two API processes, each with its own per-address budget, counting in one shared row.
+      const first = guard(config, { countUnattestedAppSignup: hour.countUnattestedAppSignup });
+      const second = guard(config, { countUnattestedAppSignup: hour.countUnattestedAppSignup });
+      const fromIp = (i: number) => signUpRequest({ headers: { ...APP, 'x-wondermoney-client-ip': `198.51.100.${i}` } });
+
+      const answers = [];
+      for (let i = 0; i < 6; i += 1) answers.push(await run(i % 2 === 0 ? first : second, fromIp(i)));
+
+      expect(answers.slice(0, 3)).toEqual([null, null, null]);
+      for (const refused of answers.slice(3)) {
+        expect(refused?.status).toBe(429);
+        expect(Number(refused?.headers.get('retry-after'))).toBeGreaterThan(0);
+        expect(Number(refused?.headers.get('retry-after'))).toBeLessThanOrEqual(3600);
+      }
+      expect(Sentry.captureMessage).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(Sentry.captureMessage).mock.calls[0]?.[0]).toContain('SIGNUP_APP_UNATTESTED_HOURLY_LIMIT');
+    });
+
+    it('does not let one address spend the server-wide ceiling: what its own budget refuses is not counted', async () => {
+      const hour = sharedHourlyCount();
+      const plugin = guard({ ...RECAPTCHA_ON, unattestedAppSignupHourlyLimit: 10 }, { countUnattestedAppSignup: hour.countUnattestedAppSignup });
+      const fromIp = () => signUpRequest({ headers: { ...APP, 'x-wondermoney-client-ip': '203.0.113.5' } });
+
+      for (let i = 0; i < 20; i += 1) await run(plugin, fromIp());
+
+      expect(hour.count.value).toBe(5);
+      expect(Sentry.captureMessage).not.toHaveBeenCalled();
+    });
+
+    it('does not count attested app sign-ups or web sign-ups against that budget or the ceiling', async () => {
       siteverifyAnswers({});
-      const plugin = guard(RECAPTCHA_ON);
+      const hour = sharedHourlyCount();
+      const plugin = guard({ ...RECAPTCHA_ON, unattestedAppSignupHourlyLimit: 1 }, { countUnattestedAppSignup: hour.countUnattestedAppSignup });
       const ip = { 'x-wondermoney-client-ip': '192.0.2.20' };
 
       for (let i = 0; i < 6; i += 1) {
@@ -165,6 +208,7 @@ describe('sign-up guard', () => {
         expect(await run(plugin, signUpRequest({ headers: { ...BROWSER, ...ip, 'x-captcha-response': 'token' } }))).toBeNull();
       }
       expect(await run(plugin, signUpRequest({ headers: { ...APP, ...ip } }))).toBeNull();
+      expect(hour.count.value).toBe(1);
     });
 
     it('refuses a token Google issued on another site', async () => {

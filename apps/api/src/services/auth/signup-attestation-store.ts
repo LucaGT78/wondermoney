@@ -24,17 +24,16 @@ export function verificationQueryOf(em: { getConnection: () => { execute: (sql: 
 export const SIGNUP_ATTESTATION_IDENTIFIER_PREFIX = 'signup-attestation-';
 
 const DECODES_PREFIX = `${SIGNUP_ATTESTATION_IDENTIFIER_PREFIX}decodes:`;
-const DAY_MS = 24 * 60 * 60 * 1000;
+const UNATTESTED_PREFIX = `${SIGNUP_ATTESTATION_IDENTIFIER_PREFIX}unattested:`;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
 
 /**
- * Count one Play Integrity decode for the UTC day of `now`, across every API process, and answer
- * the day's count including it. The day's row has a fixed id, so concurrent counts add up in one
- * statement; it expires a day after its day ends.
+ * Count one event in the window whose row is `id`, across every API process, and answer the
+ * window's count including it. The row's id is fixed for the window, so concurrent counts add up
+ * in one statement; it expires at `expiresAt`, after which the cleanup takes it.
  */
-export async function countPlayIntegrityDecode(query: VerificationQuery, now: Date = new Date()): Promise<number> {
-  const day = now.toISOString().slice(0, 10);
-  const id = `${DECODES_PREFIX}${day}`;
-  const expiresAt = new Date(Date.parse(`${day}T00:00:00Z`) + 2 * DAY_MS);
+async function countInWindow(query: VerificationQuery, id: string, expiresAt: Date): Promise<number> {
   const rows = await query<{ count: number }>(
     `insert into better_auth.verification (id, identifier, value, "expiresAt", "createdAt", "updatedAt")
      values ($1, $2, '1', $3, now(), now())
@@ -43,6 +42,25 @@ export async function countPlayIntegrityDecode(query: VerificationQuery, now: Da
     [id, id, expiresAt],
   );
   return rows[0]?.count ?? Number.MAX_SAFE_INTEGER;
+}
+
+/**
+ * Count one Play Integrity decode for the UTC day of `now`, across every API process, and answer
+ * the day's count including it. The day's row expires a day after its day ends.
+ */
+export async function countPlayIntegrityDecode(query: VerificationQuery, now: Date = new Date()): Promise<number> {
+  const day = now.toISOString().slice(0, 10);
+  return countInWindow(query, `${DECODES_PREFIX}${day}`, new Date(Date.parse(`${day}T00:00:00Z`) + 2 * DAY_MS));
+}
+
+/**
+ * Count one app sign-up without an attestation for the UTC hour of `now`, across every API
+ * process, and answer the hour's count including it. The hour's row expires an hour after its
+ * hour ends.
+ */
+export async function countUnattestedAppSignup(query: VerificationQuery, now: Date = new Date()): Promise<number> {
+  const hour = now.toISOString().slice(0, 13);
+  return countInWindow(query, `${UNATTESTED_PREFIX}${hour}`, new Date(Date.parse(`${hour}:00:00Z`) + 2 * HOUR_MS));
 }
 
 /** Delete the sign-up attestation's rows that expired before `now`; answers how many. */

@@ -17,6 +17,8 @@ import {
   type VerificationStore,
   verifyAttestationSubmission,
 } from '@service/auth/signup-attestation';
+import { reportUnattestedAppSignupLimitReached } from '@service/auth/signup-guard-alerts';
+import { ERROR_CODE } from '@utils/errors';
 import logger from '@utils/logger';
 
 /**
@@ -32,9 +34,14 @@ import logger from '@utils/logger';
  * Until `SIGNUP_APP_ATTESTATION_REQUIRED` is on, a request from the app (`expo-origin`, the header
  * the Expo client adds) may sign up with neither, so app builds from before attestation keep
  * working. Any client can send that header, so those sign-ups get a tight budget of their own
- * (`appSignupUnattested`, per IP). Once the switch is on, nothing exempts a request: claiming to
- * be the app only changes the refusal's code. An attestation token that does not check out
- * counts as no token.
+ * (`appSignupUnattested`, per IP and per API process), under a ceiling across the server
+ * (`SIGNUP_APP_UNATTESTED_HOURLY_LIMIT` an hour, counted in the database), which is what really
+ * bounds them: addresses are cheap to spread over, and each process counts its own. Once the
+ * switch is on, nothing exempts a request: claiming to be the app only changes the refusal's
+ * code. An attestation token that does not check out counts as no token.
+ *
+ * An Android attestation check may cost a Play Integrity decode, from a daily quota every Android
+ * sign-up shares, so each address gets a few an hour (`appAttestationAndroid`).
  *
  * Only the password sign-up is guarded. Google, Apple and single sign-on accounts come from an
  * identity provider that vouched for the person; passkeys and two-factor need an account first;
@@ -60,9 +67,16 @@ export interface SignupGuardContext {
 }
 
 export interface SignupGuardOptions {
+  /** The budget for Android attestation checks; one per plugin unless a test shares one. */
+  androidAttestationChecks?: AuthFailureLimiter;
   /** better-auth's reCAPTCHA check; replaced in tests. Default: its `captcha` plugin, for `config.recaptcha`. */
   captchaCheck?: (request: Request, context: PluginRequestContext) => Promise<OnRequestResult | void>;
   config: SignupGuardConfiguration;
+  /**
+   * Counts one app sign-up without an attestation against the hour's ceiling, across every API
+   * process, and answers the hour's count including it (`countUnattestedAppSignup`).
+   */
+  countUnattestedAppSignup: () => Promise<number>;
   /**
    * The settings could not be read (`config/signup-guard.ts`): every password sign-up answers 503
    * rather than going unchecked. The API's start-up check stops it before it serves anything then;
@@ -127,6 +141,9 @@ export function logSignupGuardSettings(
     appAttestAllowDevelopment: config.appAttest?.allowDevelopment ?? false,
     appAttestationRequired: config.appAttestationRequired,
     playIntegrity: Boolean(config.playIntegrity),
+    playIntegrityDailyDecodeLimit: config.playIntegrity?.dailyDecodeLimit,
+    recaptchaAllowedHostnames: config.recaptcha.allowedHostnames.length > 0 ? config.recaptcha.allowedHostnames : 'the APP_URL hostname',
+    unattestedAppSignupHourlyLimit: config.appAttestationRequired ? undefined : config.unattestedAppSignupHourlyLimit,
   }, 'Password sign-up needs a reCAPTCHA token, or an app attestation');
   if (config.appAttestationRequired && !config.appAttest && !config.playIntegrity) {
     log.warn({}, 'SIGNUP_APP_ATTESTATION_REQUIRED is on with neither App Attest nor Play Integrity configured: the mobile app cannot create password accounts');
@@ -159,6 +176,18 @@ const refusal = (status: number, code: string, message: string): { response: Res
   response: new Response(JSON.stringify({ code, message }), { headers: { 'content-type': 'application/json' }, status }),
 });
 
+const tooMany = (body: object, retryAfter: number): { response: Response } => ({
+  response: new Response(JSON.stringify(body), {
+    headers: { 'content-type': 'application/json', 'retry-after': String(retryAfter) },
+    status: 429,
+  }),
+});
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/** Seconds until the next UTC hour, when the server-wide count starts again. */
+const secondsToNextHour = (now: number): number => Math.max(1, Math.ceil((HOUR_MS - (now % HOUR_MS)) / 1000));
+
 const platformSchema = z.enum(ATTESTATION_PLATFORMS as [string, ...string[]]);
 const tokenField = z.string().min(1).max(128);
 const emailField = z.string().trim().min(3).max(320);
@@ -168,8 +197,10 @@ const verifyBodySchema = z.discriminatedUnion('platform', [
 ]);
 
 export function signupGuard({
+  androidAttestationChecks = createAuthFailureLimiter('appAttestationAndroid'),
   captchaCheck,
   config,
+  countUnattestedAppSignup,
   misconfigured = false,
   recaptchaHostnames,
   unattestedAppSignups = createAuthFailureLimiter('appSignupUnattested'),
@@ -197,13 +228,22 @@ export function signupGuard({
     const where = { method: request.method, mount: '/api/auth', path: SIGN_UP_PATH };
     const budget = await unattestedAppSignups.checkSubject({ ip: clientIpFromHeaders(request.headers), userId: undefined }, where);
     const refused = budget.overBudget ? budget.refusal() : await budget.failed();
-    if (!refused) return undefined;
-    return {
-      response: new Response(JSON.stringify(refused.body), {
-        headers: { 'content-type': 'application/json', 'retry-after': String(refused.retryAfter) },
-        status: 429,
-      }),
-    };
+    if (refused) return tooMany(refused.body, refused.retryAfter);
+    // The address is within its budget; the server-wide ceiling decides. Only a sign-up the
+    // address budget let through is counted, so one address cannot spend the hour's ceiling.
+    const limit = config.unattestedAppSignupHourlyLimit;
+    const thisHour = await countUnattestedAppSignup();
+    if (thisHour <= limit) return undefined;
+    // The count is shared, so exactly one request across the API sees the first refusal.
+    if (thisHour === limit + 1) reportUnattestedAppSignupLimitReached(limit);
+    const retryAfter = secondsToNextHour(Date.now());
+    return tooMany({ code: ERROR_CODE.TOO_MANY_REQUESTS, message: 'Too many requests. Please retry shortly.', retryAfter }, retryAfter);
+  };
+  /** Spends one of the address's Android checks; a refusal to answer with when it has none left. */
+  const androidCheckBudget = async (headers: Headers | undefined): Promise<null | { body: object; retryAfter: number }> => {
+    const where = { method: 'POST', mount: '/api/auth', path: '/app-attestation/verify' };
+    const budget = await androidAttestationChecks.checkSubject({ ip: headers ? clientIpFromHeaders(headers) : undefined, userId: undefined }, where);
+    return budget.overBudget ? budget.refusal() : await budget.failed();
   };
   const platformOffered = (platform: string): boolean =>
     config.recaptcha !== null && (platform === 'ios' ? Boolean(verifiers.ios) : platform === 'android' && Boolean(verifiers.android));
@@ -230,6 +270,10 @@ export function signupGuard({
         body: verifyBodySchema,
         method: 'POST',
       }, async (ctx) => {
+        if (ctx.body.platform === 'android' && platformOffered('android')) {
+          const refused = await androidCheckBudget(ctx.headers);
+          if (refused) throw new APIError('TOO_MANY_REQUESTS', refused.body, { 'retry-after': String(refused.retryAfter) });
+        }
         const outcome = await verifyAttestationSubmission(ctx.context.internalAdapter, config.recaptcha ? verifiers : {}, ctx.body);
         if (outcome.ok) {
           logger.info({ platform: ctx.body.platform }, 'Sign-up attestation passed');
