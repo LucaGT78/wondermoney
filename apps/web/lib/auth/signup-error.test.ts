@@ -4,11 +4,13 @@ import { test } from "vitest";
 
 import en from "@/messages/en/common.json";
 import es from "@/messages/es/common.json";
+import it from "@/messages/it/common.json";
 import pt from "@/messages/pt/common.json";
 
 import {
   getSignupCallbackErrorKey,
   getSignupProviderErrorKey,
+  SIGNUP_ERROR_MESSAGE_KEYS,
   type SignupErrorMessageKey,
 } from "./signup-error";
 
@@ -38,6 +40,17 @@ test("provider validation failures name the field the user has to fix", () => {
   assert.equal(
     getSignupProviderErrorKey({ code: "PASSWORD_TOO_SHORT", status: 400 }),
     "toast-signup-error-password-length",
+  );
+});
+
+test("a sign-up the API refuses for its security check says so, as the form's own check does", () => {
+  assert.equal(
+    getSignupProviderErrorKey({ code: "MISSING_RESPONSE", status: 400 }),
+    "toast-signup-recaptcha-error",
+  );
+  assert.equal(
+    getSignupProviderErrorKey({ code: "VERIFICATION_FAILED", status: 403 }),
+    "toast-signup-recaptcha-error",
   );
 });
 
@@ -116,22 +129,9 @@ test("server faults and unknown errors stay generic and never echo the API's mes
   assert.equal(getSignupProviderErrorKey(null), "toast-signup-error");
 });
 
-test("every signup error message exists in en, pt and es", () => {
-  const keys: SignupErrorMessageKey[] = [
-    "toast-signup-error",
-    "toast-signup-error-email-taken",
-    "toast-signup-error-invalid-email",
-    "toast-signup-error-household-full",
-    "toast-signup-error-invite",
-    "toast-signup-error-invite-email-mismatch",
-    "toast-signup-error-invite-expired",
-    "toast-signup-error-invite-invalid",
-    "toast-signup-error-invite-used",
-    "toast-signup-error-password-length",
-    "toast-signup-error-rate-limited",
-  ];
-  for (const [locale, messages] of Object.entries({ en, es, pt })) {
-    for (const key of keys) {
+test("every message a failed signup can show exists in every locale", () => {
+  for (const [locale, messages] of Object.entries({ en, es, it, pt })) {
+    for (const key of SIGNUP_ERROR_MESSAGE_KEYS) {
       const value = (messages as Record<string, unknown>)[key];
       assert.ok(
         typeof value === "string" && value.length > 0,

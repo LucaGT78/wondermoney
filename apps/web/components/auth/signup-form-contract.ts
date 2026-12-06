@@ -17,6 +17,12 @@ export type SignupFormSchema = z.infer<typeof signupFormSchema>;
  */
 export const INVITE_TOKEN_HEADER = "x-invite-token";
 
+/**
+ * The request header a sign-up carries its reCAPTCHA token in. With `SIGNUP_RECAPTCHA_ENABLED`
+ * the API verifies it (better-auth's captcha plugin) and refuses a sign-up without one.
+ */
+export const CAPTCHA_RESPONSE_HEADER = "x-captcha-response";
+
 // better-auth's signUp.email requires a non-empty `name`, but the signup
 // form only collects email + password. Derive a reasonable default from the
 // email's local part — users can rename themselves later in settings.

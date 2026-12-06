@@ -98,6 +98,7 @@
       "invalidCredentials": "Email or password is incorrect",
       "unavailable": "Sign in is unavailable. Try again",
       "signupUnavailable": "Account creation is unavailable. Try again",
+      "appCheckFailed": "We couldn't verify this copy of the app. Update it from the App Store or Google Play, or continue with Apple or Google",
       "emailTaken": "That email already has an account. Sign in instead",
       "weakPassword": "Choose a stronger password (at least 8 characters)",
       "provisionFailed": "We couldn't finish setting up your account. Try again",

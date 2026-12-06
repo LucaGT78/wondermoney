@@ -10,19 +10,23 @@ import { API_ERROR_CODE, getApiErrorCode } from "@/lib/api/errors";
  * for a 500, can be a raw exception message. So the toast is chosen from the
  * code and status alone, and anything unrecognised gets the generic message.
  */
-export type SignupErrorMessageKey =
-  | "toast-signup-error"
-  | "toast-signup-error-email-taken"
-  | "toast-signup-error-invalid-email"
-  | "toast-signup-error-household-full"
-  | "toast-signup-error-invite"
-  | "toast-signup-error-invite-email-mismatch"
-  | "toast-signup-error-invite-expired"
-  | "toast-signup-error-invite-invalid"
-  | "toast-signup-error-invite-used"
-  | "toast-signup-error-password-length"
-  | "toast-signup-error-rate-limited"
-  | "toast-signup-error-reconnect-verify";
+export const SIGNUP_ERROR_MESSAGE_KEYS = [
+  "toast-signup-error",
+  "toast-signup-error-email-taken",
+  "toast-signup-error-invalid-email",
+  "toast-signup-error-household-full",
+  "toast-signup-error-invite",
+  "toast-signup-error-invite-email-mismatch",
+  "toast-signup-error-invite-expired",
+  "toast-signup-error-invite-invalid",
+  "toast-signup-error-invite-used",
+  "toast-signup-error-password-length",
+  "toast-signup-error-rate-limited",
+  "toast-signup-error-reconnect-verify",
+  "toast-signup-recaptcha-error",
+] as const;
+
+export type SignupErrorMessageKey = (typeof SIGNUP_ERROR_MESSAGE_KEYS)[number];
 
 const GENERIC: SignupErrorMessageKey = "toast-signup-error";
 
@@ -32,13 +36,18 @@ function readField(error: unknown, field: string): unknown {
     : undefined;
 }
 
-/** better-auth error codes (`BASE_ERROR_CODES`) a signup can return. */
+/**
+ * better-auth error codes (`BASE_ERROR_CODES`) a signup can return, and the captcha plugin's when
+ * the API checks the sign-up's reCAPTCHA token (`SIGNUP_RECAPTCHA_ENABLED`).
+ */
 const PROVIDER_CODE_KEYS: Readonly<Record<string, SignupErrorMessageKey>> = {
   INVALID_EMAIL: "toast-signup-error-invalid-email",
+  MISSING_RESPONSE: "toast-signup-recaptcha-error",
   PASSWORD_TOO_LONG: "toast-signup-error-password-length",
   PASSWORD_TOO_SHORT: "toast-signup-error-password-length",
   USER_ALREADY_EXISTS: "toast-signup-error-email-taken",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "toast-signup-error-email-taken",
+  VERIFICATION_FAILED: "toast-signup-recaptcha-error",
 };
 
 /** The `error` from `authClient.signUp.email` (`{ code?, status, message? }`). */

@@ -110,6 +110,7 @@ from environment variables, with no defaults, so a fork sets its own:
 | `WONDERMONEY_EAS_PROJECT_ID` | `app.config.ts` (`extra.eas.projectId`) | EAS project ID (`eas init` prints it) |
 | `WONDERMONEY_GOOGLE_SERVICES_FILE` | `app.config.ts` (`android.googleServicesFile`) | Path to the Firebase project's `google-services.json`, for Android push (optional) |
 | `WONDERMONEY_PASSKEY_DOMAINS` | `app.config.ts` (`ios.associatedDomains`, `extra.passkeyDomains`) | Hostnames whose passkeys the app may use, comma-separated (optional; see "Passkeys") |
+| `WONDERMONEY_APP_ATTEST_ENVIRONMENT` | `app.config.ts` (`ios.entitlements`) | `development` for a development-signed build; anything else, or unset, is `production` (see "Sign-up attestation") |
 
 Set them once as EAS environment variables (`eas env:create`, for `production`, `preview` and
 `development`), so EAS Build workers resolve the same config. Locally, put them in
@@ -159,6 +160,25 @@ the phone hands one to the app only when three things agree:
 Nothing account-specific is in the repository; until these are set, the app shows no passkey
 option and the sign-in screen offers the other methods. The docs' self-hosting "Mobile app" page
 has the operator's side.
+
+### Sign-up attestation
+
+A server that protects sign-up with reCAPTCHA (`SIGNUP_RECAPTCHA_ENABLED` on the API) can't ask the
+app for one, so the app proves itself instead, through Expo's `@expo/app-integrity`
+(`src/lib/auth/app-integrity.ts`, `src/lib/auth/signup-attestation.ts`): Apple App Attest on iOS,
+Google Play Integrity on Android. Before a password sign-up it asks the API for a challenge, has
+the device attest the challenge and the address, and sends the token the API answers in
+`x-app-attestation`. A server that asks for nothing answers no challenge, and the app signs up as
+before.
+
+- **iOS**: the build carries the `com.apple.developer.devicecheck.appattest-environment`
+  entitlement (`WONDERMONEY_APP_ATTEST_ENVIRONMENT`, `production` by default), which needs the App
+  Attest capability on the App ID; EAS syncs it on build. App Attest doesn't run in the Simulator.
+  The API checks attestations for `IOS_APP_TEAM_ID` and `IOS_APP_BUNDLE_ID`.
+- **Android**: nothing in the build. The API hands the app the Google Cloud project number it
+  prepares Play Integrity with (`PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER`), and decodes the token with
+  that project's service account. Only a build installed from Google Play passes, so a sideloaded
+  or internal build signs up only while the server doesn't require attestation.
 
 ## Important
 

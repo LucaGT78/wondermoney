@@ -3,7 +3,9 @@ import { createFetchTransport, isValidApiBaseUrl } from '@/lib/api/fetch-transpo
 import type { AppAuthAdapter, AuthSession } from '@/lib/auth/app-auth'
 import { createAppAuthAdapter, type BetterAuthClientPort } from '@/lib/auth/app-auth-adapter'
 import { createApiAuthClient } from '@/lib/auth/auth-client'
+import { nativeAppIntegrity } from '@/lib/auth/app-integrity'
 import { nativePasskeyAuthenticator } from '@/lib/auth/native-passkeys'
+import { createSignupAttestation } from '@/lib/auth/signup-attestation'
 import {
   createPasswordRecoveryAdapter,
   type PasswordRecoveryAdapter,
@@ -72,7 +74,12 @@ export function createLiveAppDependencies(
     const client = createApiAuthClient({ baseUrl: apiBaseUrl, scheme: AUTH_SCHEME })
     // The better-auth client exposes a superset of both ports; the casts only
     // narrow it to the members each consumer is allowed to touch.
-    const auth = createAppAuthAdapter(client as unknown as BetterAuthClientPort, nativePasskeyAuthenticator)
+    const authClientPort = client as unknown as BetterAuthClientPort
+    const auth = createAppAuthAdapter(
+      authClientPort,
+      nativePasskeyAuthenticator,
+      createSignupAttestation(authClientPort.$fetch, nativeAppIntegrity()),
+    )
     const passwordRecovery = createPasswordRecoveryAdapter(client as unknown as PasswordRecoveryClientPort)
     const transport = createFetchTransport({ baseUrl: apiBaseUrl, fetchImpl })
     return {
