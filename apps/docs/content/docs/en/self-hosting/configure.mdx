@@ -266,7 +266,7 @@ Off unless you turn it on: without these settings, anyone `SIGNUP_MODE` allows s
 
 | Setting | What it does |
 |---|---|
-| `SIGNUP_RECAPTCHA_ENABLED` | `true`: the API refuses a password sign-up without a reCAPTCHA v3 token that Google scores 0.5 or more for the `signup` action on the web app's hostname (from `APP_URL`, or those in `SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES`). The web sign-up form sends one when the web app has `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`. Needs `RECAPTCHA_SECRET_KEY` on the API, the secret of the same key pair |
+| `SIGNUP_RECAPTCHA_ENABLED` | `true`: the API refuses a password sign-up without a reCAPTCHA v3 token that Google scores 0.5 or more for the `signup` action on the web app's hostname (from `APP_URL`, or those in `SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES`). The web sign-up form sends one when the web app has `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`. Needs the secret of the same key pair on the API: `SIGNUP_RECAPTCHA_SECRET_KEY`, or `RECAPTCHA_SECRET_KEY` when the contact form uses the same key pair |
 | `SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES` | The hostnames a sign-up's reCAPTCHA token may come from, comma-separated, such as `example.com,www.example.com`, when the web app is reached under more than one: an apex and a `www` hostname, or a second domain. Bare hostnames, with no scheme, port or path. Default: the hostname of `APP_URL` |
 | `IOS_APP_TEAM_ID`, `IOS_APP_BUNDLE_ID` | The iOS app's Apple team ID and bundle ID. The app then proves itself with Apple App Attest instead of reCAPTCHA. Set both, or neither |
 | `APP_ATTEST_ALLOW_DEVELOPMENT` | `true` also accepts development builds of the iOS app. With `NODE_ENV=production` the API refuses to start with it on, unless `APP_ATTEST_ALLOW_DEVELOPMENT_IN_PRODUCTION=true` says it is a test server |
@@ -371,7 +371,7 @@ Nothing is sent to the WonderMoney project. Each outside service your instance c
 | Google sign-in | Browsers and the API, when a user chooses "Continue with Google" | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
 | Sign in with Apple | The iOS app, when a user chooses Apple, and the API, which fetches Apple's public keys to check the sign-in | `APPLE_NATIVE_AUDIENCE` |
 | Your identity provider (OIDC) | Browsers and the API, when a user chooses `Sign in with <name>`. The API fetches the provider's discovery document and keys, and exchanges the sign-in code | `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` |
-| reCAPTCHA | Browsers on the contact and sign-up forms, the web app to check the contact form's answer, and the API to check a sign-up's | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY`, and `SIGNUP_RECAPTCHA_ENABLED` for sign-up |
+| reCAPTCHA | Browsers on the contact and sign-up forms, the web app to check the contact form's answer, and the API to check a sign-up's | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY`, and `SIGNUP_RECAPTCHA_ENABLED` with `SIGNUP_RECAPTCHA_SECRET_KEY` for sign-up |
 | Apple App Attest | The iOS app, when someone signs up with a password, with a hash of the sign-up. The API checks the result itself and contacts nobody ([Bot protection on sign-up](#bot-protection-on-sign-up)) | `IOS_APP_TEAM_ID` and `IOS_APP_BUNDLE_ID`, with `SIGNUP_RECAPTCHA_ENABLED` |
 | Google Play Integrity | The Android app, when someone signs up with a password, and the API, which sends the token to Google's Play Integrity API to read the verdict | `PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER` and `PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE`, with `SIGNUP_RECAPTCHA_ENABLED` |
 

@@ -5,7 +5,8 @@ import { readSecretFile } from '@utils/read-secret-file';
  * (`services/auth/signup-guard.ts`). Every part is off unless the operator configures it, so a
  * self-hosted server and a development machine sign up exactly as before.
  *
- * - `SIGNUP_RECAPTCHA_ENABLED` with `RECAPTCHA_SECRET_KEY`: a sign-up needs a reCAPTCHA v3 token
+ * - `SIGNUP_RECAPTCHA_ENABLED` with `SIGNUP_RECAPTCHA_SECRET_KEY` (or, without it, the
+ *   `RECAPTCHA_SECRET_KEY` the support form uses): a sign-up needs a reCAPTCHA v3 token
  *   (score 0.5 or more), which the web form sends in `x-captcha-response`, issued on the web app's
  *   hostname (from `APP_URL`) or one of `SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES`.
  * - The mobile app cannot run reCAPTCHA. It proves itself with platform attestation instead:
@@ -169,9 +170,11 @@ export function loadSignupGuardConfiguration(source: SignupGuardSource): SignupG
   const problems: string[] = [];
 
   const recaptchaOn = isOn(source, 'SIGNUP_RECAPTCHA_ENABLED');
-  const secretKey = value(source, 'RECAPTCHA_SECRET_KEY');
+  // The web app's sign-up and the public site's contact form can use different reCAPTCHA keys,
+  // so sign-up has its own secret; the shared one is the fallback for a single key.
+  const secretKey = value(source, 'SIGNUP_RECAPTCHA_SECRET_KEY') ?? value(source, 'RECAPTCHA_SECRET_KEY');
   if (recaptchaOn && !secretKey) {
-    problems.push('RECAPTCHA_SECRET_KEY is required when SIGNUP_RECAPTCHA_ENABLED is on: the reCAPTCHA v3 secret of the site key the web app uses');
+    problems.push('SIGNUP_RECAPTCHA_SECRET_KEY (or RECAPTCHA_SECRET_KEY) is required when SIGNUP_RECAPTCHA_ENABLED is on: the reCAPTCHA v3 secret of the site key the web app uses');
   }
   const allowedHostnames = [...new Set((value(source, 'SIGNUP_RECAPTCHA_ALLOWED_HOSTNAMES') ?? '')
     .split(',')

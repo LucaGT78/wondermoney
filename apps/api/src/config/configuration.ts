@@ -292,6 +292,7 @@ const apiSchema = sharedSchema.extend({
     .refine(isMerchantLogoTemplate, 'Merchant logo URL template (must be an https URL whose path or query holds {domain}, such as https://logos.example.com/{domain}.png)')
     .optional(),
   RECAPTCHA_SECRET_KEY: z.string().trim().optional(),
+  SIGNUP_RECAPTCHA_SECRET_KEY: z.string().trim().optional(),
   // Sign-up protection (`config/signup-guard.ts`, which also checks how they combine). All off unless set.
   ANDROID_APP_PACKAGE: z.string().trim().optional(),
   APP_ATTEST_ALLOW_DEVELOPMENT: boolFlag('App Attest development-environment flag').optional(),
