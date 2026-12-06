@@ -24,6 +24,7 @@ import {
   type RecaptchaFailure,
   recaptchaFailureKind,
   recaptchaFailureReport,
+  signupRequestToken,
 } from "@/lib/auth/recaptcha";
 import { getSafeNextPath, withNextParam } from "@/lib/auth/safe-next-path";
 import {
@@ -125,7 +126,8 @@ export default function SignupForm({
     executeRef.current = executeRecaptcha;
   }, [executeRecaptcha]);
   const reloadRecaptcha = useRecaptchaReload();
-  const [recaptchaFailure, setRecaptchaFailure] = useState<RecaptchaFailure | null>(null);
+  const [recaptchaFailure, setRecaptchaFailure] =
+    useState<RecaptchaFailure | null>(null);
 
   const verifyRecaptcha = useCallback(
     (): Promise<RecaptchaCheckResult> =>
@@ -133,21 +135,11 @@ export default function SignupForm({
         canBypassClientFailure: canBypassRecaptchaClientFailure(),
         configured: isRecaptchaConfigured(),
         forceFailure: forceRecaptchaFailure,
-        waitForExecute: () => waitForExecute(executeRef, RECAPTCHA_SCRIPT_WAIT_MS),
+        waitForExecute: () =>
+          waitForExecute(executeRef, RECAPTCHA_SCRIPT_WAIT_MS),
       }),
     [forceRecaptchaFailure],
   );
-
-  // A reCAPTCHA token verifies once, and the check above spent its own, so the sign-up gets a
-  // fresh one for the API, which verifies it when the server asks for it. None without a site key.
-  const signupCaptchaToken = useCallback(async (): Promise<string | null> => {
-    if (!isRecaptchaConfigured() || !executeRecaptcha) return null;
-    try {
-      return await executeRecaptcha("signup");
-    } catch {
-      return null;
-    }
-  }, [executeRecaptcha]);
 
   const onSubmit: SubmitHandler<SignupFormSchema> = async (values, e) => {
     e?.preventDefault();
@@ -170,10 +162,16 @@ export default function SignupForm({
         method: "email",
       });
       if (SENTRY_CLIENT_ENABLED) {
-        const report = recaptchaFailureReport(failure, readRecaptchaPageState());
+        const report = recaptchaFailureReport(
+          failure,
+          readRecaptchaPageState(),
+        );
         void import("@/lib/utils/sentry-client")
           .then(({ captureClientMessage }) => {
-            captureClientMessage("reCAPTCHA verification failed on signup", report);
+            captureClientMessage(
+              "reCAPTCHA verification failed on signup",
+              report,
+            );
           })
           .catch(() => {});
       }
@@ -188,7 +186,10 @@ export default function SignupForm({
     // From an invite, the token goes along too: on a server that signs up only
     // invited people (SIGNUP_MODE=invite), the invite itself is what admits the
     // account, not the address typed.
-    const captchaToken = await signupCaptchaToken();
+    // The check above spent its token; the API gets a fresh one (none without a site key).
+    const captchaToken = isRecaptchaConfigured()
+      ? await signupRequestToken(executeRef.current)
+      : null;
     const headers: Record<string, string> = {
       ...(values.inviteToken
         ? { [INVITE_TOKEN_HEADER]: values.inviteToken }
