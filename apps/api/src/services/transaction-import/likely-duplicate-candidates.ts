@@ -5,12 +5,14 @@ import { HIDDEN_FILTER } from '@app/database/filters/tenant-filter';
 import { Account } from '@entity/Account';
 import { Transaction } from '@entity/Transaction';
 import { accountAccessOf } from '@service/account/account-access';
-import { roundMoney } from '@utils/money';
+import { addMoney, roundMoney, subtractMoney } from '@utils/money';
 
 import { LIKELY_DUPLICATE_WINDOW_DAYS, type LikelyDuplicateCandidate } from './likely-duplicate-match';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const AMOUNT_BATCH_SIZE = 500;
+const AMOUNT_BATCH_SIZE = 200;
+/** Half a cent: a stored amount within it of a row's cents rounds to them (amounts keep four decimals). */
+const HALF_CENT = 0.005;
 
 /**
  * The transactions a file's rows may repeat, for `matchLikelyDuplicates`: on the target
@@ -36,12 +38,14 @@ export async function findLikelyDuplicateCandidates(
   if (days.length === 0) return [];
   const from = new Date((Math.min(...days) - LIKELY_DUPLICATE_WINDOW_DAYS) * MS_PER_DAY);
   const to = new Date((Math.max(...days) + LIKELY_DUPLICATE_WINDOW_DAYS + 1) * MS_PER_DAY);
+  // The match compares cents (`likely-duplicate-match.ts`), and amounts are stored with up to four
+  // decimals, so a row's candidates are the amounts that round to its cents: within half a cent.
   const amounts = [...new Set(rows.map((row) => roundMoney(row.amount, 2)))];
   const found = new Map<number, Transaction>();
   for (let start = 0; start < amounts.length; start += AMOUNT_BATCH_SIZE) {
-    const batch = amounts.slice(start, start + AMOUNT_BATCH_SIZE);
+    const ranges = amounts.slice(start, start + AMOUNT_BATCH_SIZE).map((amount) => ({ $gte: subtractMoney(amount, HALF_CENT), $lte: addMoney(amount, HALF_CENT) }));
     const where = {
-      $or: [{ settlementAmount: { $in: batch } }, { editedSettlementAmount: { $in: batch } }],
+      $or: ranges.flatMap((range) => [{ settlementAmount: range }, { editedSettlementAmount: range }]),
       accountKey: account.accountKey,
       deletedAt: null,
       tenantKey: scope.tenantKey,

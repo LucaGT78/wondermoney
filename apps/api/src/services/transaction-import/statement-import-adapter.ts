@@ -20,6 +20,8 @@ export interface StatementAdapterOptions {
   accountCurrency: string;
   /** The account's bank, when it has its own parser. */
   bankName?: string;
+  /** The importing person's language, which settles the decimal separator when the file does not. */
+  language?: string;
   /** The columns the person confirmed in the preview. */
   mapping?: StatementMapping;
 }
@@ -36,7 +38,7 @@ export const statementImportAdapter: transactionImport.ImportAdapter<StatementAd
   async parse(input, options) {
     let detection: Awaited<ReturnType<typeof detectStatement>>;
     try {
-      detection = await detectStatement({ bankName: options.bankName, buffer: Buffer.from(input), mapping: options.mapping });
+      detection = await detectStatement({ bankName: options.bankName, buffer: Buffer.from(input), language: options.language, mapping: options.mapping });
     } catch (error) {
       // No spreadsheet reader free: the file is fine, so the job is tried again rather than failed.
       if (error instanceof SpreadsheetBusyError) throw error;

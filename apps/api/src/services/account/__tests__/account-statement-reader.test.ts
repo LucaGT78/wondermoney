@@ -41,6 +41,14 @@ describe('reading a bank statement export', () => {
     expect(result.invalid).toEqual([]);
   });
 
+  it('pairs unnamed amount and balance columns in the person\'s number format when the values leave it open', async () => {
+    const text = ['Quando;O quê;Coluna A;Coluna B', '01-02-2026;ABC LDA;500;1.000', '02-02-2026;PADARIA;500;1.500', '03-02-2026;RENDA;-300;1.200', '04-02-2026;LOJA;-200;1.000', '05-02-2026;SALARIO;700;1.700'].join('\r\n');
+    const grid = await readStatementGrid(Buffer.from(text));
+    const headerRowIndex = findHeaderRow(grid);
+
+    expect(suggestColumnsByName(grid, headerRowIndex, 'PT')).toMatchObject({ amount: 2, balance: 3 });
+  });
+
   it('reads a comma export with a signed amount, month-first dates and a currency column', async () => {
     const text = 'Date,Description,Amount,Currency,Balance\n01/31/2026,"Coffee, Inc.",-4.50,USD,"1,095.50"\n02/01/2026,Payroll,"2,000.00",USD,"3,095.50"\n';
 
