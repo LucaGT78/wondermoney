@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   checkIntegrityVerdict,
@@ -46,16 +46,54 @@ describe('Play Integrity verdicts for a sign-up', () => {
     expect(checkIntegrityVerdict({ requestDetails: 'x' }, expected)).toMatchObject({ ok: false });
   });
 
-  const verifierAnswering = (decoding: IntegrityTokenDecoding) =>
-    createPlayIntegrityVerifier({ packageName: PACKAGE }, (packageName) => Promise.resolve(packageName === PACKAGE ? decoding : { status: 'invalid' }), { maxAgeMs: MAX_AGE_MS, now: () => NOW });
+  /** The shape of a standard integrity token: a compact JWE, five base64url parts. */
+  const TOKEN = ['eyJhbGciOiJBMjU2S1ciLCJlbmMiOiJBMjU2R0NNIn0', 'a'.repeat(54), 'b'.repeat(16), 'c'.repeat(600), 'd'.repeat(22)].join('.');
+
+  const verifierAnswering = (decoding: IntegrityTokenDecoding, { dailyDecodeLimit = 100, decodesToday = { count: 0 } } = {}) => {
+    const decode = vi.fn((packageName: string) => Promise.resolve(packageName === PACKAGE ? decoding : { status: 'invalid' as const }));
+    const verify = createPlayIntegrityVerifier({ dailyDecodeLimit, packageName: PACKAGE }, decode, {
+      countDecode: () => Promise.resolve(++decodesToday.count),
+      maxAgeMs: MAX_AGE_MS,
+      now: () => NOW,
+    });
+    return { decode, verify };
+  };
 
   it('decodes the token with Google for this package and checks the verdict against the client data', async () => {
-    await expect(verifierAnswering({ status: 'decoded', verdict: verdict() })({ clientData: CLIENT_DATA, integrityToken: 'token' })).resolves.toEqual({ ok: true });
-    await expect(verifierAnswering({ status: 'decoded', verdict: verdict() })({ clientData: `${CLIENT_DATA}x`, integrityToken: 'token' })).resolves.toMatchObject({ ok: false });
+    const { verify } = verifierAnswering({ status: 'decoded', verdict: verdict() });
+
+    await expect(verify({ clientData: CLIENT_DATA, integrityToken: TOKEN })).resolves.toEqual({ ok: true });
+    await expect(verify({ clientData: `${CLIENT_DATA}x`, integrityToken: TOKEN })).resolves.toMatchObject({ ok: false });
   });
 
   it('refuses a token Google refuses, and reports Google not answering as unavailable', async () => {
-    await expect(verifierAnswering({ status: 'invalid' })({ clientData: CLIENT_DATA, integrityToken: 'token' })).resolves.toMatchObject({ ok: false });
-    await expect(verifierAnswering({ status: 'unavailable' })({ clientData: CLIENT_DATA, integrityToken: 'token' })).resolves.toMatchObject({ ok: false, unavailable: true });
+    await expect(verifierAnswering({ status: 'invalid' }).verify({ clientData: CLIENT_DATA, integrityToken: TOKEN })).resolves.toMatchObject({ ok: false });
+    await expect(verifierAnswering({ status: 'unavailable' }).verify({ clientData: CLIENT_DATA, integrityToken: TOKEN })).resolves.toMatchObject({ ok: false, unavailable: true });
+  });
+
+  it.each([
+    ['a short string', 'token'],
+    ['four parts', TOKEN.split('.').slice(0, 4).join('.')],
+    ['six parts', `${TOKEN}.e`],
+    ['characters outside base64url', TOKEN.replace('a', '+')],
+    ['far too long', `${TOKEN}${'c'.repeat(20_000)}`],
+  ])('refuses %s as no integrity token, without counting it or asking Google', async (_case, integrityToken) => {
+    const decodesToday = { count: 0 };
+    const { decode, verify } = verifierAnswering({ status: 'decoded', verdict: verdict() }, { decodesToday });
+
+    await expect(verify({ clientData: CLIENT_DATA, integrityToken })).resolves.toMatchObject({ ok: false });
+
+    expect(decode).not.toHaveBeenCalled();
+    expect(decodesToday.count).toBe(0);
+  });
+
+  it('sends Google no more than the daily limit, and answers unavailable past it', async () => {
+    const { decode, verify } = verifierAnswering({ status: 'decoded', verdict: verdict() }, { dailyDecodeLimit: 2 });
+
+    await expect(verify({ clientData: CLIENT_DATA, integrityToken: TOKEN })).resolves.toEqual({ ok: true });
+    await expect(verify({ clientData: CLIENT_DATA, integrityToken: TOKEN })).resolves.toEqual({ ok: true });
+    await expect(verify({ clientData: CLIENT_DATA, integrityToken: TOKEN })).resolves.toMatchObject({ ok: false, unavailable: true });
+
+    expect(decode).toHaveBeenCalledTimes(2);
   });
 });

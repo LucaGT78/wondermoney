@@ -100,6 +100,16 @@ export const RATE_LIMIT_FAMILIES = {
   appAttestation: { limit: 30, relaxable: false, scope: 'ip', windowMs: QUARTER_HOUR_MS },
 
   /**
+   * Password sign-ups that say they come from the mobile app (`expo-origin`) and carry no valid
+   * attestation, while the server still lets app builds from before attestation through
+   * (`SIGNUP_APP_ATTESTATION_REQUIRED` off; `services/auth/signup-guard.ts`). Anyone can send that
+   * header, so it stands in for the captcha only on this budget: a person signs up once, a family
+   * on one network a few times. Counted inside better-auth, beside its own sign-up limit. Never
+   * relaxed.
+   */
+  appSignupUnattested: { limit: 5, relaxable: false, scope: 'ip', windowMs: HOUR_MS },
+
+  /**
    * `/v1/auth/callback` — the Supabase token exchange that provisions the app user.
    * Forging a token needs the HS256 secret, but this is the credential-shaped edge of the
    * API and the one place a token-replay probe would aim, so it stays IP-keyed, strict,

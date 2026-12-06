@@ -7,7 +7,7 @@ import {
   type VerificationStore,
   verifyAttestationSubmission,
 } from '@service/auth/signup-attestation';
-import { signupGuard, type SignupGuardContext } from '@service/auth/signup-guard';
+import { logSignupGuardSettings, signupGuard, type SignupGuardContext } from '@service/auth/signup-guard';
 
 /*
  * The sign-up check as better-auth runs it: `onRequest` on the incoming request, before the
@@ -43,7 +43,7 @@ function signUpRequest({ email = EMAIL, headers = {}, path = '/api/auth/sign-up/
   });
 }
 
-function siteverifyAnswers(verdict: { action?: string; score?: number; success?: boolean }) {
+function siteverifyAnswers(verdict: { action?: string; hostname?: string; score?: number; success?: boolean }) {
   const fetchMock = vi.fn((_url: string | URL, _init?: RequestInit) => Promise.resolve(new Response(
     JSON.stringify({ action: 'signup', challenge_ts: new Date().toISOString(), hostname: 'app.example.test', score: 0.9, success: true, ...verdict }),
     { headers: { 'content-type': 'application/json' } },
@@ -68,11 +68,13 @@ describe('sign-up guard', () => {
     vi.unstubAllGlobals();
   });
 
-  const check = async (config: SignupGuardConfiguration, request: Request, verifiers = passingVerifiers) => {
-    const plugin = signupGuard({ config, verifiers });
+  const run = async (plugin: ReturnType<typeof signupGuard>, request: Request) => {
     const result = await plugin.onRequest?.(request, context as unknown as Parameters<NonNullable<typeof plugin.onRequest>>[1]) as undefined | { response: Response };
     return result?.response ?? null;
   };
+  const guard = (config: SignupGuardConfiguration, options: Partial<Parameters<typeof signupGuard>[0]> = {}) =>
+    signupGuard({ config, recaptchaHostnames: ['app.example.test'], verifiers: passingVerifiers, ...options });
+  const check = (config: SignupGuardConfiguration, request: Request, verifiers = passingVerifiers) => run(guard(config, { verifiers }), request);
 
   /** A token the app earned for `email` by attesting a challenge. */
   async function attestationToken(email = EMAIL): Promise<string> {
@@ -140,6 +142,37 @@ describe('sign-up guard', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
+    it('holds those app sign-ups to 5 an hour per IP, a token that does not check out included', async () => {
+      const plugin = guard(RECAPTCHA_ON);
+      const fromIp = (ip: string, headers: Record<string, string> = {}) => signUpRequest({ headers: { ...APP, 'x-wondermoney-client-ip': ip, ...headers } });
+
+      for (let i = 0; i < 4; i += 1) expect(await run(plugin, fromIp('192.0.2.10'))).toBeNull();
+      expect(await run(plugin, fromIp('192.0.2.10', { 'x-app-attestation': 'A'.repeat(43) }))).toBeNull();
+      const refused = await run(plugin, fromIp('192.0.2.10'));
+
+      expect(refused?.status).toBe(429);
+      expect(refused?.headers.get('retry-after')).toMatch(/^\d+$/u);
+      expect(await run(plugin, fromIp('192.0.2.11'))).toBeNull();
+    });
+
+    it('does not count attested app sign-ups or web sign-ups against that budget', async () => {
+      siteverifyAnswers({});
+      const plugin = guard(RECAPTCHA_ON);
+      const ip = { 'x-wondermoney-client-ip': '192.0.2.20' };
+
+      for (let i = 0; i < 6; i += 1) {
+        expect(await run(plugin, signUpRequest({ headers: { ...APP, ...ip, 'x-app-attestation': await attestationToken() } }))).toBeNull();
+        expect(await run(plugin, signUpRequest({ headers: { ...BROWSER, ...ip, 'x-captcha-response': 'token' } }))).toBeNull();
+      }
+      expect(await run(plugin, signUpRequest({ headers: { ...APP, ...ip } }))).toBeNull();
+    });
+
+    it('refuses a token Google issued on another site', async () => {
+      siteverifyAnswers({ hostname: 'elsewhere.example.test' });
+
+      expect((await check(RECAPTCHA_ON, signUpRequest({ headers: { ...BROWSER, 'x-captcha-response': 'token-1' } })))?.status).toBe(403);
+    });
+
     it('admits the app with an attestation token for the address being signed up, once', async () => {
       const token = await attestationToken();
 
@@ -191,6 +224,15 @@ describe('sign-up guard', () => {
     });
   });
 
+  it('turns every password sign-up away while its settings can\'t be read, and nothing else', async () => {
+    const plugin = guard(SIGNUP_GUARD_OFF, { misconfigured: true });
+
+    for (const headers of [BROWSER, APP, {}]) {
+      expect((await run(plugin, signUpRequest({ headers })))?.status).toBe(503);
+    }
+    expect(await run(plugin, signUpRequest({ headers: BROWSER, path: '/api/auth/sign-in/email' }))).toBeNull();
+  });
+
   it('leaves the request body for the endpoint to read', async () => {
     const token = await attestationToken();
     const request = signUpRequest({ headers: { ...APP, 'x-app-attestation': token } });
@@ -198,5 +240,28 @@ describe('sign-up guard', () => {
     await check({ ...RECAPTCHA_ON, appAttestationRequired: true }, request);
 
     await expect(request.json()).resolves.toMatchObject({ email: EMAIL });
+  });
+});
+
+describe('sign-up protection at the API\'s start-up', () => {
+  const logged = (source: Record<string, string>) => {
+    const log = { info: vi.fn(), warn: vi.fn() };
+    logSignupGuardSettings(source, log);
+    return {
+      info: log.info.mock.calls.map(([context]) => context as object),
+      warn: log.warn.mock.calls.map(([, message]) => message as string),
+    };
+  };
+
+  it('says what sign-up asks for, development iOS builds included, and warns that they pass', () => {
+    const { info, warn } = logged({ APP_ATTEST_ALLOW_DEVELOPMENT: 'true', IOS_APP_BUNDLE_ID: 'org.example.money', IOS_APP_TEAM_ID: 'ABCDE12345', RECAPTCHA_SECRET_KEY: 's', SIGNUP_RECAPTCHA_ENABLED: 'true' });
+
+    expect(info).toEqual([expect.objectContaining({ appAttest: true, appAttestAllowDevelopment: true })]);
+    expect(warn.join('\n')).toContain('APP_ATTEST_ALLOW_DEVELOPMENT');
+  });
+
+  it('warns about attestation settings that take no effect, and says nothing when nothing is set', () => {
+    expect(logged({ IOS_APP_BUNDLE_ID: 'org.example.money', IOS_APP_TEAM_ID: 'ABCDE12345' }).warn.join('\n')).toContain('SIGNUP_RECAPTCHA_ENABLED is off');
+    expect(logged({})).toEqual({ info: [], warn: [] });
   });
 });

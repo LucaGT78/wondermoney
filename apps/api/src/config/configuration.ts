@@ -295,9 +295,11 @@ const apiSchema = sharedSchema.extend({
   // Sign-up protection (`config/signup-guard.ts`, which also checks how they combine). All off unless set.
   ANDROID_APP_PACKAGE: z.string().trim().optional(),
   APP_ATTEST_ALLOW_DEVELOPMENT: boolFlag('App Attest development-environment flag').optional(),
+  APP_ATTEST_ALLOW_DEVELOPMENT_IN_PRODUCTION: boolFlag('App Attest development-environment override for production').optional(),
   IOS_APP_BUNDLE_ID: z.string().trim().optional(),
   IOS_APP_TEAM_ID: z.string().trim().optional(),
   PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER: z.string().trim().optional(),
+  PLAY_INTEGRITY_DAILY_DECODE_LIMIT: positiveInt('Play Integrity decodes a day').optional(),
   PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE: z.string().trim().optional(),
   SIGNUP_APP_ATTESTATION_REQUIRED: boolFlag('Sign-up app attestation requirement').optional(),
   SIGNUP_RECAPTCHA_ENABLED: boolFlag('Sign-up reCAPTCHA flag').optional(),

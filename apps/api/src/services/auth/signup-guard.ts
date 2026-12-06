@@ -3,7 +3,9 @@ import { APIError, createAuthEndpoint } from 'better-auth/api';
 import { captcha } from 'better-auth/plugins/captcha';
 import { z } from 'zod';
 
-import type { SignupGuardConfiguration } from '@config/signup-guard';
+import { loadSignupGuardConfiguration, type SignupGuardConfiguration, type SignupGuardSource, signupGuardWarnings } from '@config/signup-guard';
+import { clientIpFromHeaders } from '@middleware/client-ip';
+import { type AuthFailureLimiter, createAuthFailureLimiter } from '@middleware/rate-limit';
 import { verifyAppAttestation } from '@service/auth/app-attest';
 import { createPlayIntegrityVerifier, googleIntegrityTokenDecoder, type IntegrityTokenDecoder } from '@service/auth/play-integrity';
 import {
@@ -29,8 +31,10 @@ import logger from '@utils/logger';
  *
  * Until `SIGNUP_APP_ATTESTATION_REQUIRED` is on, a request from the app (`expo-origin`, the header
  * the Expo client adds) may sign up with neither, so app builds from before attestation keep
- * working. Once it is on, nothing exempts a request: claiming to be the app only changes the
- * refusal's code. An attestation token that does not check out counts as no token.
+ * working. Any client can send that header, so those sign-ups get a tight budget of their own
+ * (`appSignupUnattested`, per IP). Once the switch is on, nothing exempts a request: claiming to
+ * be the app only changes the refusal's code. An attestation token that does not check out
+ * counts as no token.
  *
  * Only the password sign-up is guarded. Google, Apple and single sign-on accounts come from an
  * identity provider that vouched for the person; passkeys and two-factor need an account first;
@@ -59,6 +63,16 @@ export interface SignupGuardOptions {
   /** better-auth's reCAPTCHA check; replaced in tests. Default: its `captcha` plugin, for `config.recaptcha`. */
   captchaCheck?: (request: Request, context: PluginRequestContext) => Promise<OnRequestResult | void>;
   config: SignupGuardConfiguration;
+  /**
+   * The settings could not be read (`config/signup-guard.ts`): every password sign-up answers 503
+   * rather than going unchecked. The API's start-up check stops it before it serves anything then;
+   * this covers a process that imports better-auth without that check.
+   */
+  misconfigured?: boolean;
+  /** The hostnames a reCAPTCHA token may have been issued on: the web app's. */
+  recaptchaHostnames: readonly string[];
+  /** The budget for app sign-ups without an attestation; one per plugin unless a test shares one. */
+  unattestedAppSignups?: AuthFailureLimiter;
   verifiers: PlatformVerifiers;
 }
 
@@ -67,10 +81,14 @@ type OnRequestResult = undefined | { response: Response };
 /** The context better-auth hands a plugin's `onRequest`. */
 type PluginRequestContext = Parameters<NonNullable<BetterAuthPlugin['onRequest']>>[1];
 
-/** The App Attest and Play Integrity checks the configuration turns on. `decodeIntegrityToken` is replaced in tests. */
+/**
+ * The App Attest and Play Integrity checks the configuration turns on. `countDecode` counts one
+ * Play Integrity decode against the day's limit (`countPlayIntegrityDecode`);
+ * `decodeIntegrityToken` is replaced in tests.
+ */
 export function signupAttestationVerifiers(
   config: SignupGuardConfiguration,
-  decodeIntegrityToken?: IntegrityTokenDecoder,
+  { countDecode, decodeIntegrityToken }: { countDecode: () => Promise<number>; decodeIntegrityToken?: IntegrityTokenDecoder },
 ): PlatformVerifiers {
   const { appAttest, playIntegrity } = config;
   return {
@@ -79,12 +97,40 @@ export function signupAttestationVerifiers(
       ? {
         android: createPlayIntegrityVerifier(
           playIntegrity,
-          decodeIntegrityToken ?? googleIntegrityTokenDecoder(playIntegrity.serviceAccount),
-          { maxAgeMs: SIGNUP_ATTESTATION_LIFETIME_MS },
+          decodeIntegrityToken ?? googleIntegrityTokenDecoder(playIntegrity.serviceAccountFile),
+          { countDecode, maxAgeMs: SIGNUP_ATTESTATION_LIFETIME_MS },
         ),
       }
       : {}),
   };
+}
+
+/**
+ * Say at the API's start-up what password sign-up asks for, and warn about settings that take no
+ * effect as they stand (`signupGuardWarnings`). Settings that don't add up are `assertEnv`'s to
+ * report; this says nothing more about them.
+ */
+export function logSignupGuardSettings(
+  source: SignupGuardSource,
+  log: { info: (context: object, message: string) => void; warn: (context: object, message: string) => void } = logger,
+): void {
+  for (const warning of signupGuardWarnings(source)) log.warn({}, warning);
+  let config: SignupGuardConfiguration;
+  try {
+    config = loadSignupGuardConfiguration(source);
+  } catch { // no-excuse-ok: catch -- assertEnv('api') has already reported the problems and stopped the API
+    return;
+  }
+  if (!config.recaptcha) return;
+  log.info({
+    appAttest: Boolean(config.appAttest),
+    appAttestAllowDevelopment: config.appAttest?.allowDevelopment ?? false,
+    appAttestationRequired: config.appAttestationRequired,
+    playIntegrity: Boolean(config.playIntegrity),
+  }, 'Password sign-up needs a reCAPTCHA token, or an app attestation');
+  if (config.appAttestationRequired && !config.appAttest && !config.playIntegrity) {
+    log.warn({}, 'SIGNUP_APP_ATTESTATION_REQUIRED is on with neither App Attest nor Play Integrity configured: the mobile app cannot create password accounts');
+  }
 }
 
 /**
@@ -121,9 +167,17 @@ const verifyBodySchema = z.discriminatedUnion('platform', [
   z.object({ challenge: tokenField, email: emailField, integrityToken: z.string().min(1).max(16_384), platform: z.literal('android') }),
 ]);
 
-export function signupGuard({ captchaCheck, config, verifiers }: SignupGuardOptions): BetterAuthPlugin {
+export function signupGuard({
+  captchaCheck,
+  config,
+  misconfigured = false,
+  recaptchaHostnames,
+  unattestedAppSignups = createAuthFailureLimiter('appSignupUnattested'),
+  verifiers,
+}: SignupGuardOptions): BetterAuthPlugin {
   const recaptcha = config.recaptcha
     ? captcha({
+      allowedHostnames: [...recaptchaHostnames],
       endpoints: [SIGN_UP_PATH],
       expectedAction: RECAPTCHA_ACTION,
       minScore: RECAPTCHA_MIN_SCORE,
@@ -139,6 +193,18 @@ export function signupGuard({ captchaCheck, config, verifiers }: SignupGuardOpti
     canonical.pathname = `${context.options.basePath ?? '/api/auth'}${SIGN_UP_PATH}`;
     return recaptcha?.onRequest(new Request(canonical, { headers: request.headers }), context);
   });
+  const unattestedAppSignupBudget = async (request: Request): Promise<OnRequestResult> => {
+    const where = { method: request.method, mount: '/api/auth', path: SIGN_UP_PATH };
+    const budget = await unattestedAppSignups.checkSubject({ ip: clientIpFromHeaders(request.headers), userId: undefined }, where);
+    const refused = budget.overBudget ? budget.refusal() : await budget.failed();
+    if (!refused) return undefined;
+    return {
+      response: new Response(JSON.stringify(refused.body), {
+        headers: { 'content-type': 'application/json', 'retry-after': String(refused.retryAfter) },
+        status: 429,
+      }),
+    };
+  };
   const platformOffered = (platform: string): boolean =>
     config.recaptcha !== null && (platform === 'ios' ? Boolean(verifiers.ios) : platform === 'android' && Boolean(verifiers.android));
 
@@ -178,8 +244,9 @@ export function signupGuard({ captchaCheck, config, verifiers }: SignupGuardOpti
     },
     id: 'signup-guard',
     onRequest: async (request, context) => {
-      if (!config.recaptcha) return;
+      if (!misconfigured && !config.recaptcha) return;
       if (authPath(request, context.options.basePath ?? '/api/auth') !== SIGN_UP_PATH) return;
+      if (misconfigured) return refusal(503, 'SIGNUP_UNAVAILABLE', 'Sign-up is unavailable on this server right now.');
       const fromApp = request.headers.has(APP_HEADER);
 
       const attestationToken = request.headers.get(ATTESTATION_HEADER);
@@ -190,8 +257,9 @@ export function signupGuard({ captchaCheck, config, verifiers }: SignupGuardOpti
       }
       if (request.headers.get(CAPTCHA_HEADER)) return (await checkCaptcha(request, context)) ?? undefined;
       if (fromApp) {
-        // App builds from before attestation, until the operator says they are gone.
-        if (!config.appAttestationRequired) return;
+        // App builds from before attestation, until the operator says they are gone, on a budget:
+        // anyone can send the header.
+        if (!config.appAttestationRequired) return unattestedAppSignupBudget(request);
         return refusal(403, 'APP_ATTESTATION_REQUIRED', 'Update the app to sign up, or continue with Apple or Google.');
       }
       return (await checkCaptcha(request, context)) ?? undefined;

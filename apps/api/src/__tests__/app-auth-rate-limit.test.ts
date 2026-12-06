@@ -223,7 +223,7 @@ describe('Auth endpoint rate limiting', () => {
     expect((await request(app.host).post('/api/auth/sign-in/email').send({ email: 'a@b.com', password: 'x' })).status).not.toBe(429);
   });
 
-  it('rate-limits the app\'s sign-up attestation per address, apart from sign-in, challenge and check together', async () => {
+  it('rate-limits the app\'s sign-up attestation per IP, apart from sign-in, challenge and check together', async () => {
     const app = await loadApp();
     // Keep in sync with the appAttestation family in src/middleware/rate-limit.ts.
     const ATTESTATION_LIMIT = 30;

@@ -10,10 +10,17 @@ import { googleIntegrityTokenDecoder } from '@service/auth/play-integrity';
  */
 
 const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-const serviceAccount = {
-  clientEmail: 'signup@example.iam.gserviceaccount.test',
-  privateKey: privateKey.export({ format: 'pem', type: 'pkcs8' }),
-};
+const KEY_FILE = '/run/secrets/play-integrity.json';
+const SERVICE_ACCOUNT_JSON = JSON.stringify({
+  client_email: 'signup@example.iam.gserviceaccount.test',
+  private_key: privateKey.export({ format: 'pem', type: 'pkcs8' }),
+  type: 'service_account',
+});
+const readKey = vi.fn((path: string) => {
+  if (path === KEY_FILE) return SERVICE_ACCOUNT_JSON;
+  throw Object.assign(new Error('missing'), { code: 'ENOENT' });
+});
+const decoder = () => googleIntegrityTokenDecoder(KEY_FILE, readKey);
 
 function googleAnswering(decode: () => Promise<Response> | Response) {
   const calls: { body: string; headers: Headers; url: string }[] = [];
@@ -33,13 +40,14 @@ function googleAnswering(decode: () => Promise<Response> | Response) {
 describe('decoding an integrity token with Google', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    readKey.mockClear();
   });
 
   it('asks decodeIntegrityToken for this package, as the service account, and answers the verdict', async () => {
     const verdict = { requestDetails: { requestPackageName: 'org.example.money' } };
     const calls = googleAnswering(() => new Response(JSON.stringify({ tokenPayloadExternal: verdict }), { headers: { 'content-type': 'application/json' } }));
 
-    const decoded = await googleIntegrityTokenDecoder(serviceAccount)('org.example.money', 'integrity-token');
+    const decoded = await decoder()('org.example.money', 'integrity-token');
 
     expect(decoded).toEqual({ status: 'decoded', verdict });
     const decodeCall = calls.find((call) => call.url.startsWith('https://playintegrity.googleapis.com/'));
@@ -48,10 +56,32 @@ describe('decoding an integrity token with Google', () => {
     expect(JSON.parse(decodeCall?.body ?? '{}')).toEqual({ integrity_token: 'integrity-token' });
   });
 
+  it('reads the key file on the first decode, not before, and once', async () => {
+    googleAnswering(() => new Response(JSON.stringify({ tokenPayloadExternal: {} }), { headers: { 'content-type': 'application/json' } }));
+
+    const decode = decoder();
+    expect(readKey).not.toHaveBeenCalled();
+    await decode('org.example.money', 'integrity-token');
+    await decode('org.example.money', 'integrity-token');
+
+    expect(readKey).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers unavailable while the key file can\'t be read, without asking Google, and reads it again next time', async () => {
+    const calls = googleAnswering(() => new Response('{}'));
+    const decode = googleIntegrityTokenDecoder('/run/secrets/not-mounted.json', readKey);
+
+    await expect(decode('org.example.money', 'integrity-token')).resolves.toEqual({ status: 'unavailable' });
+    await expect(decode('org.example.money', 'integrity-token')).resolves.toEqual({ status: 'unavailable' });
+
+    expect(calls).toEqual([]);
+    expect(readKey).toHaveBeenCalledTimes(2);
+  });
+
   it('answers invalid for a token Google refuses (400)', async () => {
     googleAnswering(() => new Response('{"error":{"code":400}}', { status: 400 }));
 
-    await expect(googleIntegrityTokenDecoder(serviceAccount)('org.example.money', 'junk')).resolves.toEqual({ status: 'invalid' });
+    await expect(decoder()('org.example.money', 'junk')).resolves.toEqual({ status: 'invalid' });
   });
 
   it.each([
@@ -61,6 +91,6 @@ describe('decoding an integrity token with Google', () => {
   ])('answers unavailable when Google %s', async (_case, answer) => {
     googleAnswering(answer);
 
-    await expect(googleIntegrityTokenDecoder(serviceAccount)('org.example.money', 'integrity-token')).resolves.toEqual({ status: 'unavailable' });
+    await expect(decoder()('org.example.money', 'integrity-token')).resolves.toEqual({ status: 'unavailable' });
   });
 });

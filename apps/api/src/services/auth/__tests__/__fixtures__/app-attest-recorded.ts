@@ -5,6 +5,10 @@
  * verification (certificate chain to Apple's App Attestation Root CA, nonce, key id, App ID,
  * counter, AAGUID) on bytes Apple produced, which no test can mint. The challenge each was made
  * with is a UUID string, passed here as the client data.
+ *
+ * The attestation objects, key ids and challenges below come from node-app-attest:
+ * Copyright (c) 2024-2026 David Übelacker. Licensed under the MIT License (see the project's
+ * LICENSE file); the copyright notice and permission notice apply to that data.
  */
 export const RECORDED_APP_ID = { bundleId: 'io.uebelacker.AppAttestExample', teamId: 'V8H6LQ9448' } as const;
 

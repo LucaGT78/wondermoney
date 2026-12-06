@@ -13,12 +13,6 @@ vi.unmock('@service/auth/better-auth');
 const PACKAGE = 'org.example.money';
 const CLOUD_PROJECT = '123456789012';
 
-// The service account key the API reads at start; Google's token endpoint is never reached,
-// because the decoder below stands in for decodeIntegrityToken.
-vi.mock('@utils/read-secret-file', () => ({
-  readSecretFile: () => JSON.stringify({ client_email: 'signup@example.iam.gserviceaccount.test', private_key: 'unused', type: 'service_account' }),
-}));
-
 // No test can mint an attestation Apple signs over a fresh challenge (app-attest.test.ts runs the
 // real check on recorded ones), so the device is simulated: its "attestation" is the SHA-256 of the
 // client data it was asked to attest, which is what Apple's nonce commits to.
@@ -29,17 +23,22 @@ vi.mock('@service/auth/app-attest', () => ({
       : { ok: false, reason: 'nonce does not match' },
 }));
 
-// Google's decodeIntegrityToken, simulated: the "token" is the verdict itself, as JSON.
+// Google's decodeIntegrityToken, simulated: the "token" is shaped like a compact JWE whose
+// ciphertext is the verdict itself, as base64url JSON. The service account key file is never
+// read (the path below is mounted nowhere), as on a worker.
 vi.mock('@service/auth/play-integrity', async (importOriginal) => ({
   ...await importOriginal<object>(),
   googleIntegrityTokenDecoder: () => (_packageName: string, token: string) => {
     try {
-      return Promise.resolve({ status: 'decoded', verdict: JSON.parse(token) });
+      return Promise.resolve({ status: 'decoded', verdict: JSON.parse(Buffer.from(token.split('.')[3] ?? '', 'base64url').toString()) });
     } catch {
       return Promise.resolve({ status: 'invalid' });
     }
   },
 }));
+
+const integrityTokenFor = (verdict: object): string =>
+  ['eyJhbGciOiJBMjU2S1ciLCJlbmMiOiJBMjU2R0NNIn0', 'a'.repeat(54), 'b'.repeat(16), Buffer.from(JSON.stringify(verdict)).toString('base64url'), 'c'.repeat(22)].join('.');
 
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { integrityRequestHash } from '@service/auth/play-integrity';
@@ -141,7 +140,7 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('sign-up protection in better-a
   const androidAttestation = (challenge: string, email: string, overrides: { packageName?: string } = {}) => ({
     challenge,
     email,
-    integrityToken: JSON.stringify({
+    integrityToken: integrityTokenFor({
       appIntegrity: { appRecognitionVerdict: 'PLAY_RECOGNIZED', packageName: overrides.packageName ?? PACKAGE },
       deviceIntegrity: { deviceRecognitionVerdict: ['MEETS_DEVICE_INTEGRITY'] },
       requestDetails: { requestHash: integrityRequestHash(signupAttestationClientData(challenge, email)), requestPackageName: overrides.packageName ?? PACKAGE, timestampMillis: String(Date.now()) },
@@ -194,6 +193,21 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('sign-up protection in better-a
 
     expect(signUp.status).toBe(200);
     expect(await userExists(email)).toBe(true);
+    // Counted against the day's Play Integrity limit, in a row every API process shares.
+    const [counted] = await db.em().getConnection().execute<{ value: string }[]>(
+      'select value from better_auth.verification where id = ?',
+      [`signup-attestation-decodes:${new Date().toISOString().slice(0, 10)}`],
+    );
+    expect(Number(counted?.value)).toBeGreaterThanOrEqual(1);
+  });
+
+  it('sends Google nothing that is not shaped like an integrity token', async () => {
+    const email = `${randomUUID()}@example.test`;
+    const { challenge } = await challengeFor('android');
+
+    const verified = await appRequest('/app-attestation/verify').send({ ...androidAttestation(challenge, email), integrityToken: 'not-a-token' });
+
+    expect(verified.status).toBe(403);
   });
 
   it('refuses another app\'s integrity verdict', async () => {
