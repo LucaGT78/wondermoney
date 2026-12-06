@@ -121,6 +121,25 @@ describe('recalculating an account', () => {
       expect(audits.map((audit) => audit.transactionKey.transactionKey)).toEqual(rows.slice(1).map((row) => row.transactionKey));
       expect(audits[0]).toMatchObject({ actorType: TransactionAuditActorType.SYSTEM, changes: { balance: { from: 999, to: 130 } } });
     });
+
+    it('reports and audits a balance off by less than half a cent, since balances keep four decimals', async () => {
+      const { account, rows } = await corruptedManualAccount();
+      await recalculateAccount(db.em(), account.accountKey, { now: NOW });
+      const second = rows[1]!;
+      const em = db.em();
+      const stored = await em.findOneOrFail(Transaction, { transactionKey: second.transactionKey }, { filters: false });
+      stored.balance = 130.004;
+      stored.appuserCurrencyBalance = 130.004;
+      await em.flush();
+      const auditsOf = () => db.em().count(TransactionAuditLog, { eventType: TransactionAuditEventType.BALANCE_RECALC, transactionKey: { transactionKey: second.transactionKey } });
+      const before = await auditsOf();
+
+      const result = await recalculateAccount(db.em(), account.accountKey, { now: NOW });
+
+      expect(result).toMatchObject({ rowsChanged: 1 });
+      expect(await balances(rows)).toEqual([150, 130, 140]);
+      expect(await auditsOf()).toBe(before + 1);
+    });
   });
 
   describe('currencies', () => {
