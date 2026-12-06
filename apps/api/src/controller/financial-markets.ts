@@ -26,6 +26,7 @@ import {
 import { zParse } from '@app/validators/parser';
 import type { MarketDataProviderId } from '@config/market-data-providers';
 import { handleMarketDataError } from '@service/market-data/errors';
+import { latestQuote, symbolListings } from '@service/market-data/market-data-memo';
 import { marketData } from '@service/market-data/registry';
 import { FeatureDisabledError, NotFoundError } from '@utils/errors';
 import logger from '@utils/logger';
@@ -38,7 +39,8 @@ export async function getCompanyInformation(req: Request, res: Response) {
     params: { ticker },
   } = await zParse(getCompanyInfoRequestSchema, req)
   try {
-    const { value: results } = await marketData().search(ticker)
+    // The same kept search the quote reads its listing currency from.
+    const { value: results } = await symbolListings(ticker)
     // search() is a fuzzy/fielded lookup — take the first exact symbol match,
     // falling back to the first result so a near-miss ticker still resolves.
     const profile = results.find((row) => readSymbol(row.Code) === readSymbol(ticker)) ?? results[0]
@@ -180,7 +182,7 @@ export async function getQuote(req: Request, res: Response) {
     params: { ticker },
   } = await zParse(getQuoteRequestSchema, req)
   try {
-    const [{ provider, value: quote }, currency] = await Promise.all([marketData().quote(ticker), listingCurrency(ticker)])
+    const [{ provider, value: quote }, currency] = await Promise.all([latestQuote(ticker), listingCurrency(ticker)])
     const price = numeric(quote.close)
     const change = numeric(quote.change)
     const changePercent = roundPercent(numeric(quote.change_p))
@@ -248,7 +250,8 @@ function dateString(value: unknown): null | string {
 
 /**
  * Real-time price + daily change for `ticker`, from the exact same
- * registry quote call `getQuote` above uses. Shared so company-information
+ * quote `getQuote` above uses (`latestQuote`: one provider call for both when the asset screen
+ * asks for the two at once). Shared so company-information
  * (Explorer) and quote (Watchlist) can never derive "current price" from two
  * different provider calls.
  *
@@ -260,7 +263,7 @@ function dateString(value: unknown): null | string {
  */
 async function fetchQuoteSnapshot(ticker: string): Promise<{ changePercentage: null | number; price: null | number }> {
   try {
-    const { value: quote } = await marketData().quote(ticker)
+    const { value: quote } = await latestQuote(ticker)
     return {
       changePercentage: roundPercent(numeric(quote.change_p)),
       price: numeric(quote.close),
@@ -271,24 +274,25 @@ async function fetchQuoteSnapshot(ticker: string): Promise<{ changePercentage: n
   }
 }
 
-/**
- * The currency `ticker` trades in, from the provider's search: the listings whose code (and,
- * for `CODE.EXCHANGE`, exchange) match exactly. Null when none match, when they disagree (one
- * symbol on exchanges in different currencies) or when the search fails, so a client shows
- * the bare number rather than a wrong currency. Never fails the quote.
- */
 function ignoreDisabled(error: unknown): null {
   if (error instanceof FeatureDisabledError) return null
   throw error
 }
 
+/**
+ * The currency `ticker` trades in, from the provider's search: the listings whose code (and,
+ * for `CODE.EXCHANGE`, exchange) match exactly. Null when none match, when they disagree (one
+ * symbol on exchanges in different currencies) or when the search fails, so a client shows
+ * the bare number rather than a wrong currency. Never fails the quote. The search is kept per
+ * symbol for a week (`symbolListings`), so only a symbol's first quote asks for it.
+ */
 async function listingCurrency(ticker: string): Promise<null | string> {
   const symbol = readSymbol(ticker)
   const dot = symbol.lastIndexOf('.')
   const code = dot > 0 ? symbol.slice(0, dot) : symbol
   const exchange = dot > 0 ? symbol.slice(dot + 1) : null
   try {
-    const { value: results } = await marketData().search(symbol)
+    const { value: results } = await symbolListings(symbol)
     const currencies = new Set(
       results
         .filter((row) => readSymbol(row.Code) === code && (exchange === null || readSymbol(row.Exchange) === exchange))

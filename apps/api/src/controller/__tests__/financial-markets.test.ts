@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { clearMarketDataMemos, EMPTY_LISTING_TTL_MS, LISTING_TTL_MS, QUOTE_TTL_MS } from '@service/market-data/market-data-memo';
 import { BadRequestError, NotFoundError } from '@utils/errors';
 
 const eodhdMocks = vi.hoisted(() => ({
@@ -32,6 +33,7 @@ function fakeRes() {
 describe('financial-markets controller (stable DTOs)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearMarketDataMemos();
   });
 
   describe('getCompanyInformation', () => {
@@ -579,5 +581,117 @@ describe('financial-markets controller (stable DTOs)', () => {
         symbol: 'AAPL',
       });
     });
+  });
+});
+
+/*
+ * How many times one quote request asks the market-data provider. A quote needs the price and,
+ * for its currency, the symbol's listing; the listing hardly ever changes, so it is asked for
+ * once per symbol and kept, and the asset screen's quote and company card share both calls.
+ */
+describe('provider calls behind a ticker quote', () => {
+  const T0 = new Date('2026-11-29T18:50:00.000Z').getTime();
+  const quoteOf = (code: string) => ({ change: 1, change_p: 1, close: 100, code, timestamp: 1767340800, volume: 1000 });
+  const listing = (Code: string, Exchange: string, Currency: string) => ({ Code, Country: 'USA', Currency, Exchange, ISIN: '', Name: `${Code} Inc`, Type: 'Common Stock' });
+  const calls = () => ({ quote: eodhdMocks.getQuote.mock.calls.length, search: eodhdMocks.search.mock.calls.length });
+
+  async function quote(ticker: string) {
+    const { getQuote } = await import('../financial-markets');
+    const { json, res } = fakeRes();
+    await getQuote({ params: { ticker } } as unknown as Request, res);
+    return json.mock.calls[0]?.[0] as Record<string, unknown>;
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clearMarketDataMemos();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(T0);
+    // EODHD set up, so it is the server's first search provider and its listings are kept a week.
+    vi.stubEnv('EODHD_API_KEY', 'test-key');
+    eodhdMocks.getQuote.mockImplementation((ticker: string) => Promise.resolve(quoteOf(ticker)));
+    eodhdMocks.search.mockResolvedValue([listing('AAPL', 'US', 'USD')]);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  it('asks for the price and the listing once each on a cold request', async () => {
+    await expect(quote('AAPL.US')).resolves.toMatchObject({ currency: 'USD', price: 100 });
+    expect(calls()).toEqual({ quote: 1, search: 1 });
+  });
+
+  it('asks only for the price on a later request for the same symbol, keeping its currency', async () => {
+    await quote('AAPL.US');
+    vi.setSystemTime(T0 + QUOTE_TTL_MS + 1);
+
+    await expect(quote('AAPL.US')).resolves.toMatchObject({ currency: 'USD', price: 100 });
+    expect(calls()).toEqual({ quote: 2, search: 1 });
+  });
+
+  it('asks the provider nothing for a request within a minute of the last one', async () => {
+    await quote('AAPL.US');
+    await quote('AAPL.US');
+    expect(calls()).toEqual({ quote: 1, search: 1 });
+  });
+
+  it('looks the listing up again after a week', async () => {
+    await quote('AAPL.US');
+    vi.setSystemTime(T0 + LISTING_TTL_MS + 1);
+
+    await quote('AAPL.US');
+    expect(calls()).toEqual({ quote: 2, search: 2 });
+  });
+
+  it('keeps a symbol the search does not know for an hour only', async () => {
+    eodhdMocks.search.mockResolvedValue([]);
+    await expect(quote('NEWCO.US')).resolves.toMatchObject({ currency: null });
+    vi.setSystemTime(T0 + QUOTE_TTL_MS + 1);
+    await quote('NEWCO.US');
+    expect(calls().search).toBe(1);
+
+    eodhdMocks.search.mockResolvedValue([listing('NEWCO', 'US', 'USD')]);
+    vi.setSystemTime(T0 + EMPTY_LISTING_TTL_MS + 1);
+    await expect(quote('NEWCO.US')).resolves.toMatchObject({ currency: 'USD' });
+    expect(calls().search).toBe(2);
+  });
+
+  it('shares one price and one listing call between concurrent quote and company requests for a symbol', async () => {
+    const { getCompanyInformation } = await import('../financial-markets');
+    const company = fakeRes();
+
+    const [quoted] = await Promise.all([
+      quote('AAPL.US'),
+      quote('AAPL.US'),
+      getCompanyInformation({ params: { ticker: 'AAPL.US' } } as unknown as Request, company.res),
+    ]);
+
+    expect(quoted).toMatchObject({ currency: 'USD', price: 100 });
+    expect(company.json.mock.calls[0]?.[0]).toMatchObject({ companyInformation: { currency: 'USD', name: 'AAPL Inc', price: 100 } });
+    expect(calls()).toEqual({ quote: 1, search: 1 });
+  });
+
+  it('asks separately for each symbol', async () => {
+    await Promise.all([quote('AAPL.US'), quote('NVDA.US'), quote('GOOGL.US')]);
+    expect(calls()).toEqual({ quote: 3, search: 3 });
+  });
+
+  it('keeps no failed listing search: the next request asks again and gets the currency', async () => {
+    eodhdMocks.search.mockRejectedValueOnce(new Error('provider timeout'));
+    await expect(quote('AAPL.US')).resolves.toMatchObject({ currency: null, price: 100 });
+
+    vi.setSystemTime(T0 + QUOTE_TTL_MS + 1);
+    await expect(quote('AAPL.US')).resolves.toMatchObject({ currency: 'USD', price: 100 });
+    expect(calls().search).toBe(2);
+  });
+
+  it('keeps no failed or unknown quote: the next request asks the provider again', async () => {
+    eodhdMocks.getQuote.mockRejectedValueOnce(new NotFoundError('Market data not found for this request'));
+    await expect(quote('AAPL.US')).rejects.toBeInstanceOf(NotFoundError);
+
+    await expect(quote('AAPL.US')).resolves.toMatchObject({ price: 100 });
+    expect(calls()).toEqual({ quote: 2, search: 1 });
   });
 });
