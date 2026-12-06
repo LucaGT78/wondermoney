@@ -3,12 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import type { RecaptchaVerifyResponse } from "@/app/api/recaptcha/route";
 import {
   useConfirmedFeature,
   useFeature,
@@ -17,6 +16,15 @@ import {
 import { resolveAuthLocale } from "@/lib/auth/auth-error-redirect";
 import { authClient } from "@/lib/auth/client";
 import { completeAuthAndRedirect } from "@/lib/auth/complete-auth";
+import {
+  checkRecaptcha,
+  type ExecuteRecaptcha,
+  readRecaptchaPageState,
+  type RecaptchaCheckResult,
+  type RecaptchaFailure,
+  recaptchaFailureKind,
+  recaptchaFailureReport,
+} from "@/lib/auth/recaptcha";
 import { getSafeNextPath, withNextParam } from "@/lib/auth/safe-next-path";
 import {
   getSignupCallbackErrorKey,
@@ -39,11 +47,13 @@ import { SENTRY_CLIENT_ENABLED } from "@/lib/utils/sentry-enabled";
 import { getCallbackURL, getEmailVerificationCallbackURL } from "@/lib/utils/url";
 import { useHydrated } from "@/lib/utils/useHydrated";
 
+import { useRecaptchaReload } from "./ReCaptchaProvider";
 import {
   canBypassRecaptchaClientFailure,
   deriveNameFromEmail,
   INVITE_TOKEN_HEADER,
   isRecaptchaConfigured,
+  RECAPTCHA_SCRIPT_WAIT_MS,
   type SignupFormSchema,
   signupFormSchema,
 } from "./signup-form-contract";
@@ -105,70 +115,52 @@ export default function SignupForm({
   }, []);
   const forceRecaptchaFailure = searchParams.get("testRecaptcha") === "fail";
 
-  const verifyRecaptcha =
-    useCallback(async (): Promise<RecaptchaVerifyResponse> => {
-      if (!isRecaptchaConfigured()) {
-        return { success: true, action: "not_configured" };
-      }
+  // The script may still be loading when the form is sent: the check waits for it a little.
+  const executeRef = useRef<ExecuteRecaptcha | undefined>(executeRecaptcha);
+  useEffect(() => {
+    executeRef.current = executeRecaptcha;
+  }, [executeRecaptcha]);
+  const reloadRecaptcha = useRecaptchaReload();
+  const [recaptchaFailure, setRecaptchaFailure] = useState<RecaptchaFailure | null>(null);
 
-      if (!executeRecaptcha) {
-        if (canBypassRecaptchaClientFailure()) {
-          return { success: true, action: "non_production_bypass" };
-        }
-
-        return { success: false, error: "reCAPTCHA is unavailable" };
-      }
-
-      try {
-        const token = await executeRecaptcha("signup");
-        const response = await fetch("/api/recaptcha", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token, forceFailure: forceRecaptchaFailure }),
-        });
-        const data = (await response.json()) as RecaptchaVerifyResponse;
-        return data;
-      } catch {
-        if (canBypassRecaptchaClientFailure()) {
-          return { success: true, action: "non_production_bypass" };
-        }
-
-        return { success: false, error: "reCAPTCHA verification failed" };
-      }
-    }, [executeRecaptcha, forceRecaptchaFailure]);
+  const verifyRecaptcha = useCallback(
+    (): Promise<RecaptchaCheckResult> =>
+      checkRecaptcha({
+        canBypassClientFailure: canBypassRecaptchaClientFailure(),
+        configured: isRecaptchaConfigured(),
+        forceFailure: forceRecaptchaFailure,
+        waitForExecute: () => waitForExecute(executeRef, RECAPTCHA_SCRIPT_WAIT_MS),
+      }),
+    [forceRecaptchaFailure],
+  );
 
   const onSubmit: SubmitHandler<SignupFormSchema> = async (values, e) => {
     e?.preventDefault();
     form.clearErrors();
+    setRecaptchaFailure(null);
     captureSignupFunnelEvent(SIGNUP_FUNNEL_EVENTS.submitClicked, {
       locale,
       method: "email",
     });
 
     const recaptchaResult = await verifyRecaptcha();
-    if (!recaptchaResult.success) {
+    if (!recaptchaResult.ok) {
+      const { failure } = recaptchaResult;
       captureSignupFunnelEvent(SIGNUP_FUNNEL_EVENTS.submitFailed, {
         failure_category: getSignupFailureCategory("recaptcha"),
         locale,
         method: "email",
       });
       if (SENTRY_CLIENT_ENABLED) {
+        const report = recaptchaFailureReport(failure, readRecaptchaPageState());
         void import("@/lib/utils/sentry-client")
           .then(({ captureClientMessage }) => {
-            captureClientMessage("reCAPTCHA verification failed on signup", {
-              level: "warning",
-              tags: { type: "recaptcha_failed", action: "signup" },
-              extra: {
-                recaptchaScore: recaptchaResult.score,
-                recaptchaAction: recaptchaResult.action,
-                recaptchaHostname: recaptchaResult.hostname,
-                recaptchaErrorCodes: recaptchaResult.errorCodes,
-              },
-            });
+            captureClientMessage("reCAPTCHA verification failed on signup", report);
           })
           .catch(() => {});
       }
-      toast.error(t("toast-signup-recaptcha-error"), { duration: 9000 });
+      // Shown in the form, with a retry, until the next attempt.
+      setRecaptchaFailure(failure);
       return;
     }
 
@@ -232,6 +224,12 @@ export default function SignupForm({
     }
   };
 
+  const retryAfterRecaptchaFailure = () => {
+    // A script that never loaded is fetched again; the check then waits for it.
+    if (recaptchaFailure?.stage === "client_script") reloadRecaptcha();
+    void form.handleSubmit(onSubmit)();
+  };
+
   const signUpWithGoogle = async () => {
     // `/auth/complete` hands the landing source, referrer class and website visitor id to the
     // API with the signup.
@@ -267,9 +265,25 @@ export default function SignupForm({
       lockedEmail={lockedEmail}
       oidc={oidc}
       onGoogleSignup={signUpWithGoogle}
+      onRecaptchaRetry={retryAfterRecaptchaFailure}
       onSubmit={onSubmit}
       passwordSignIn={passwordSignIn}
+      recaptchaFailure={
+        recaptchaFailure ? recaptchaFailureKind(recaptchaFailure) : null
+      }
       submitLabel={submitLabel}
     />
   );
+}
+
+/** The execute function once the script has loaded, polling until `waitMs` has passed. */
+async function waitForExecute(
+  executeRef: { current: ExecuteRecaptcha | undefined },
+  waitMs: number,
+): Promise<ExecuteRecaptcha | undefined> {
+  const deadline = Date.now() + waitMs;
+  while (!executeRef.current && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return executeRef.current;
 }
