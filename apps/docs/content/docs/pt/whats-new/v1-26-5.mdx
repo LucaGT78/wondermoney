@@ -1,0 +1,20 @@
+---
+title: WonderMoney 1.26.5
+description: Os dias em que uma conta bancária não sincronizou são recuperados em vez de perdidos, e uma aplicação Enable Banking inativa é explicada em vez de repetida.
+---
+
+[Notas da versão no GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.5)
+
+## Atualizar
+
+Nada a fazer: não há migrações nem definições novas.
+
+## Correções
+
+- **Os dias sem sincronização são recuperados.** Quando uma conta bancária não conseguiu sincronizar durante algum tempo, a sincronização agendada vai buscar as transações desde a última atualização bem-sucedida (até 88 dias atrás) em vez de só os últimos 5 dias, por isso essas transações já não se perdem. Um banco lento continua a sincronizar os dias mais recentes enquanto o resto é obtido mais tarde.
+- **Uma aplicação Enable Banking inativa.** Quando a tua própria aplicação Enable Banking deixa de estar ativa, a sincronização deixa de repetir e explica-te, por email, na web e na app, como resolver: reativa a aplicação no Control Panel da Enable Banking, ou regista uma nova, adiciona a chave em Definições → Fornecedor bancário e volta a ligar cada banco. Adicionar um banco com uma aplicação inativa também passa a indicá-lo.
+- **Saldos recusados pelo banco.** Um banco que recusa o saldo de uma conta já não impede a sincronização das transações dessa conta.
+
+## Agradecimentos
+
+- @nip10

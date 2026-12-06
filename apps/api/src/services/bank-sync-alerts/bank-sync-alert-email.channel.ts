@@ -47,6 +47,7 @@ export function createBankSyncAlertEmailChannel(dependencies: EmailChannelDepend
         failingSinceDate: date(message.failingSince),
         firstName: message.recipient.firstName ?? undefined,
         kind: message.event,
+        ...(message.reason ? { reason: message.reason } : {}),
         language: lang,
         reconnectUrl: `${app}/${link}/settings?tab=connections`,
         settingsUrl: `${app}/${link}/settings?tab=notifications`,

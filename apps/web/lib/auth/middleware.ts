@@ -69,6 +69,10 @@ export async function updateSession(
   // A notification email's unsubscribe link: its token is the authority, so it works signed out
   // and signed in alike, in any browser the email is opened in.
   const isUnsubscribeRoute = pathAfterLocale === "/unsubscribe";
+  // The share-preview image (`app/[locale]/opengraph-image.tsx`) of public pages such as an
+  // invite link: it holds the translated headline, the logo and the public instance name, and
+  // reads no session, so crawlers fetch it signed out.
+  const isOgImageRoute = pathAfterLocale === "/opengraph-image";
 
   // Preserve any cookies next-intl set on the routing response when we swap
   // in a redirect. No auth cookies are refreshed here — better-auth sessions
@@ -104,7 +108,8 @@ export async function updateSession(
     !isJoinRoute &&
     !isFaqRoute &&
     !isSetupRoute &&
-    !isUnsubscribeRoute
+    !isUnsubscribeRoute &&
+    !isOgImageRoute
   ) {
     // Only `next` rides on the login URL: the page's own query string goes
     // inside it, so /en/accounts?tab=x comes back with its tab. Readers

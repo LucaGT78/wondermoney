@@ -21,22 +21,45 @@ type OgImageAssets = {
   logoDataUri: string;
 };
 
+/**
+ * The files the image is drawn with, relative to the app's directory (the working directory of
+ * `next dev`, `next start`, the standalone server and a Vercel function alike). The two Geist
+ * weights are kept in the app rather than read from the `geist` package: with the hoisted
+ * install that package sits in the repository's `node_modules`, outside the app, where neither
+ * the working directory nor the route's file trace reaches it. `next.config.ts` adds these
+ * paths to the route's trace (`outputFileTracingIncludes`).
+ */
+export const OG_IMAGE_ASSET_FILES = {
+  fontBold: "lib/og/fonts/Geist-Bold.ttf",
+  fontRegular: "lib/og/fonts/Geist-Regular.ttf",
+  logo: "public/logo.png",
+} as const;
+
 let assetsPromise: Promise<OgImageAssets> | null = null;
 
-function loadAssets(): Promise<OgImageAssets> {
-  assetsPromise ??= (async () => {
-    const fontsDir = path.join(process.cwd(), "node_modules/geist/dist/fonts/geist-sans");
-    const [fontRegular, fontBold, logoBuffer] = await Promise.all([
-      readFile(path.join(fontsDir, "Geist-Regular.ttf")),
-      readFile(path.join(fontsDir, "Geist-Bold.ttf")),
-      readFile(path.join(process.cwd(), "public/logo.png")),
-    ]);
-    return {
-      fontBold,
-      fontRegular,
-      logoDataUri: `data:image/png;base64,${logoBuffer.toString("base64")}`,
-    };
-  })();
+async function readAssets(): Promise<OgImageAssets> {
+  const read = (file: string) => readFile(path.join(process.cwd(), file));
+  const [fontRegular, fontBold, logoBuffer] = await Promise.all([
+    read(OG_IMAGE_ASSET_FILES.fontRegular),
+    read(OG_IMAGE_ASSET_FILES.fontBold),
+    read(OG_IMAGE_ASSET_FILES.logo),
+  ]);
+  return {
+    fontBold,
+    fontRegular,
+    logoDataUri: `data:image/png;base64,${logoBuffer.toString("base64")}`,
+  };
+}
+
+/**
+ * The fonts and logo, read once per server instance. A failed read is not kept: the next image
+ * tries again, instead of every image failing until the instance restarts.
+ */
+export function loadOgImageAssets(): Promise<OgImageAssets> {
+  assetsPromise ??= readAssets().catch((error: unknown) => {
+    assetsPromise = null;
+    throw error;
+  });
   return assetsPromise;
 }
 
@@ -54,7 +77,7 @@ export async function buildOgImageResponse({
   headline,
   instanceName = DEFAULT_INSTANCE_NAME,
 }: OgImageContent) {
-  const assets = await loadAssets();
+  const assets = await loadOgImageAssets();
 
   return new ImageResponse(
     (

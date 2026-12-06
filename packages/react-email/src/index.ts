@@ -84,7 +84,7 @@ import AccountDeletedEmail, {
 } from "./templates/account-deleted.js";
 import type { AccountDeletedEmailProps } from "./types.js";
 
-export type { ApiTokenExpiryEmailProps, AppLocale, BankRecoveryEmailProps, BankSyncAlertAction, BankSyncAlertEmailProps, BankSyncAlertKind, BudgetThresholdAlertProps, BudgetThresholdItem, CreditCardDueReminderEmailProps, DataExportReadyEmailProps, EmailDate, EmailVerificationEmailProps, HouseholdInviteEmailProps, InternalAlertDetail, InternalAlertEmailProps, MonthlyStoryCategoryDelta, MonthlyStoryDataSufficientProps, MonthlyStoryInsufficientDataProps, MonthlyStoryMetric, MonthlyStoryProps, MonthlyStoryRecurringChange, PasswordResetEmailProps, TransactionalEmailLanguage, WeeklyBudgetSummary, WeeklyInsightsProps, WelcomeEmailProps } from "./types.js";
+export type { ApiTokenExpiryEmailProps, AppLocale, BankRecoveryEmailProps, BankSyncAlertAction, BankSyncAlertEmailProps, BankSyncAlertKind, BankSyncAlertReason, BudgetThresholdAlertProps, BudgetThresholdItem, CreditCardDueReminderEmailProps, DataExportReadyEmailProps, EmailDate, EmailVerificationEmailProps, HouseholdInviteEmailProps, InternalAlertDetail, InternalAlertEmailProps, MonthlyStoryCategoryDelta, MonthlyStoryDataSufficientProps, MonthlyStoryInsufficientDataProps, MonthlyStoryMetric, MonthlyStoryProps, MonthlyStoryRecurringChange, PasswordResetEmailProps, TransactionalEmailLanguage, WeeklyBudgetSummary, WeeklyInsightsProps, WelcomeEmailProps } from "./types.js";
 export type { ActivationNudgeEmailProps } from "./templates/activation-nudge.js";
 export type { SecurityAlertBrowser, SecurityAlertDevice, SecurityAlertEmailProps, SecurityAlertEvent, SecurityAlertOs } from "./types.js";
 export { getWeeklyInsightsPreheader } from "./weekly-insights-preheader.js";

@@ -4,7 +4,7 @@ import { TransactionalEmailLayout } from "../../emails/components/TransactionalE
 import { resolveBrandName } from "../components/Brand";
 import type { BankSyncAlertEmailProps, BankSyncAlertKind, TransactionalEmailLanguage } from "../types";
 
-export type { BankSyncAlertAction, BankSyncAlertEmailProps, BankSyncAlertKind } from "../types";
+export type { BankSyncAlertAction, BankSyncAlertEmailProps, BankSyncAlertKind, BankSyncAlertReason } from "../types";
 
 interface KindCopy {
   subject: (bank: string, brand: string, date: string) => string;
@@ -17,6 +17,8 @@ interface LanguageCopy {
   kinds: Record<BankSyncAlertKind, KindCopy>;
   /** `sync_failing` when the bank data provider refuses the application: fixed there, not by reconnecting. */
   syncFailingAtProvider: KindCopy;
+  /** `sync_failing` when the bank itself kept failing or timing out: usually the bank's, and a reconnect only may help. */
+  syncFailingBankNotResponding: KindCopy;
   cta: string;
   ctaAtProvider: string;
   /** Under the button of a fix at the provider: a new key serves only new links, so each bank is reconnected. */
@@ -64,6 +66,13 @@ export const COPY: Record<TransactionalEmailLanguage, LanguageCopy> = {
       intro: (bank, _brand, date) =>
         `We haven't been able to update your ${bank} accounts since ${date}, because Enable Banking says your application is no longer active. Reconnecting the bank alone won't fix this. Reactivate the application in Enable Banking's Control Panel. Or register a new one, add its key under Settings → Bank Provider, then reconnect each bank.`,
     },
+    syncFailingBankNotResponding: {
+      subject: (bank) => `${bank} isn't responding`,
+      preheader: (bank, date) => `${bank} hasn't responded since ${date}. If it keeps failing, reconnecting may help.`,
+      heading: "Your bank isn't responding",
+      intro: (bank, _brand, date) =>
+        `We haven't been able to update your ${bank} accounts since ${date}, because the bank isn't responding. This is usually on the bank's side and passes on its own, and we keep trying. If it keeps failing, reconnecting the bank may help.`,
+    },
     cta: "Reconnect your bank",
     ctaAtProvider: "Open bank provider settings",
     reconnectAtProvider: { lead: "Added a new key?", link: "Reconnect your banks" },
@@ -107,6 +116,13 @@ export const COPY: Record<TransactionalEmailLanguage, LanguageCopy> = {
       heading: "A tua aplicação da Enable Banking não está ativa",
       intro: (bank, _brand, date) =>
         `Não conseguimos atualizar as tuas contas do ${bank} desde ${date}, porque a Enable Banking diz que a tua aplicação deixou de estar ativa. Voltar a ligar o banco, só por si, não resolve. Reativa a aplicação no Painel de Controlo da Enable Banking. Ou regista uma nova, adiciona a chave dela em Definições → Fornecedor bancário e volta a ligar cada banco.`,
+    },
+    syncFailingBankNotResponding: {
+      subject: (bank) => `O ${bank} não está a responder`,
+      preheader: (bank, date) => `O ${bank} não responde desde ${date}. Se continuar a falhar, voltar a ligar o banco pode ajudar.`,
+      heading: "O teu banco não está a responder",
+      intro: (bank, _brand, date) =>
+        `Não conseguimos atualizar as tuas contas do ${bank} desde ${date}, porque o banco não está a responder. Normalmente o problema é do banco e passa sozinho, e continuamos a tentar. Se continuar a falhar, voltar a ligar o banco pode ajudar.`,
     },
     cta: "Voltar a ligar o banco",
     ctaAtProvider: "Abrir as definições do fornecedor bancário",
@@ -152,6 +168,13 @@ export const COPY: Record<TransactionalEmailLanguage, LanguageCopy> = {
       intro: (bank, _brand, date) =>
         `No hemos podido actualizar tus cuentas de ${bank} desde el ${date}, porque Enable Banking dice que tu aplicación ya no está activa. Volver a conectar el banco, por sí solo, no lo soluciona. Reactiva la aplicación en el Panel de Control de Enable Banking. O registra una nueva, añade su clave en Configuración → Proveedor bancario y vuelve a conectar cada banco.`,
     },
+    syncFailingBankNotResponding: {
+      subject: (bank) => `${bank} no responde`,
+      preheader: (bank, date) => `${bank} no responde desde el ${date}. Si sigue fallando, volver a conectar el banco puede ayudar.`,
+      heading: "Tu banco no responde",
+      intro: (bank, _brand, date) =>
+        `No hemos podido actualizar tus cuentas de ${bank} desde el ${date}, porque el banco no responde. Suele ser un problema del banco que se resuelve solo, y seguimos intentándolo. Si sigue fallando, volver a conectar el banco puede ayudar.`,
+    },
     cta: "Volver a conectar el banco",
     ctaAtProvider: "Abrir la configuración del proveedor bancario",
     reconnectAtProvider: { lead: "¿Has añadido una clave nueva?", link: "Volver a conectar los bancos" },
@@ -196,6 +219,13 @@ export const COPY: Record<TransactionalEmailLanguage, LanguageCopy> = {
       intro: (bank, _brand, date) =>
         `Non riusciamo ad aggiornare i tuoi conti di ${bank} dal ${date}, perché Enable Banking dice che la tua applicazione non è più attiva. Ricollegare la banca, da solo, non risolve il problema. Riattiva l'applicazione nel Control Panel di Enable Banking. Oppure registrane una nuova, aggiungi la sua chiave in Impostazioni → Provider bancario e ricollega ogni banca.`,
     },
+    syncFailingBankNotResponding: {
+      subject: (bank) => `${bank} non risponde`,
+      preheader: (bank, date) => `${bank} non risponde dal ${date}. Se il problema continua, ricollegare la banca può aiutare.`,
+      heading: "La tua banca non risponde",
+      intro: (bank, _brand, date) =>
+        `Non riusciamo ad aggiornare i tuoi conti di ${bank} dal ${date}, perché la banca non risponde. Di solito il problema è della banca e si risolve da solo, e continuiamo a riprovare. Se il problema continua, ricollegare la banca può aiutare.`,
+    },
     cta: "Ricollega la tua banca",
     ctaAtProvider: "Apri le impostazioni del provider bancario",
     reconnectAtProvider: { lead: "Hai aggiunto una nuova chiave?", link: "Ricollega le tue banche" },
@@ -226,7 +256,9 @@ function fixedAtProvider(props: Pick<BankSyncAlertEmailProps, "action" | "bankPr
 
 function kindCopy(props: BankSyncAlertEmailProps): KindCopy {
   const t = COPY[props.language];
-  return fixedAtProvider(props) ? t.syncFailingAtProvider : t.kinds[props.kind];
+  if (fixedAtProvider(props)) return t.syncFailingAtProvider;
+  if (props.kind === "sync_failing" && props.reason === "bank-not-responding") return t.syncFailingBankNotResponding;
+  return t.kinds[props.kind];
 }
 
 export const getBankSyncAlertSubject = (props: BankSyncAlertEmailProps) =>
@@ -238,7 +270,9 @@ export const getBankSyncAlertPreheader = (props: BankSyncAlertEmailProps) =>
  * A bank connection needs the user: its consent ends in about 7 days or within a day, the bank
  * ended it early, or scheduled syncs have kept failing. A failing sync the bank data provider has
  * to clear (`action: "fix-provider-application"`, the Enable Banking application not active) says so and
- * links to the bank provider settings instead of asking for a reconnect. Notification mail (bank
+ * links to the bank provider settings instead of asking for a reconnect. One whose bank kept failing
+ * or timing out (`reason: "bank-not-responding"`) says the bank isn't responding and that a reconnect
+ * may help if it persists. Notification mail (bank
  * connection alerts): its unsubscribe turns off that kind only, and the API sends the same link as
  * `List-Unsubscribe`.
  */

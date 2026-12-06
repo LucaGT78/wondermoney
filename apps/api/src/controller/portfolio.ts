@@ -45,7 +45,7 @@ import { FinancialTransactionType } from '@entity/FinancialTransactionType';
 import { Portfolio } from '@entity/Portfolio';
 import { PortfolioImportSessionType } from '@entity/PortfolioImportSession';
 import { authedContext } from '@middleware/authed-context';
-import { marketData } from '@service/market-data/registry';
+import { dividendsInRange } from '@service/market-data/market-data-memo';
 import { loadVisiblePortfolioAccountLinks, setPortfolioAccountLink } from '@service/portfolio/portfolio-account-link';
 import { latestImportBrokers } from '@service/portfolio/portfolio-brokers';
 import portfolioImportSessionService from '@service/portfolio/portfolio-import-session.service';
@@ -612,10 +612,12 @@ export async function getPortfolioCalendar(req: Request, res: Response) {
   // against AAPL/MSFT/JNJ/KO/PG.US: e.g. AAPL's 2026-08-10 ex-dividend row
   // carried declarationDate 2026-07-30, five days before "today". So this
   // half of the endpoint calls EODHD rather than being stubbed to [].
+  // One call per held symbol (the provider has no multi-symbol dividends call), each kept for
+  // 12 hours per window (`dividendsInRange`), so a reload or another member does not ask again.
   const dividendResults = await Promise.all(
     symbols.map(async (s) => {
       try {
-        const { value: rows } = await marketData().dividends(s, { from: fromStr, to: toStr });
+        const { value: rows } = await dividendsInRange(s, { from: fromStr, to: toStr });
         // Dividend rows don't carry a `symbol` field, so tag
         // each row with the symbol it was queried for before merging.
         return rows.map((row) => ({ ...row, symbol: s }));

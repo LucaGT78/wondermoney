@@ -67,6 +67,7 @@ vi.mock('@service/operations/background-operation.service', () => ({ default: { 
 vi.mock('../../services/portfolio/portfolio-holdings.service.js', () => ({ default: { getPortfoliosHoldings: mocked.getPortfoliosHoldings, getPortfolioValues: mocked.getPortfolioValues } }));
 
 import { zParse } from '@app/validators/parser';
+import { clearMarketDataMemos, DIVIDENDS_TTL_MS } from '@service/market-data/market-data-memo';
 import { BadRequestError, NotFoundError } from '@utils/errors';
 
 import { mockRes } from '../../__tests__/__helpers__/mock-request';
@@ -78,6 +79,8 @@ describe('portfolio controller scenarios', () => {
   });
 
   beforeEach(() => {
+    clearMarketDataMemos();
+    mocked.getEodhdDividends.mockReset();
     process.env['PORTFOLIO_SNAPSHOT_MANUAL_URL'] = 'https://snapshot.example';
     process.env['PORTFOLIO_SNAPSHOT_MANUAL_TOKEN'] = 'snapshot-token';
     mocked.find.mockReset();
@@ -332,6 +335,46 @@ describe('portfolio controller scenarios', () => {
       dividends: [{ date: '2026-09-01', symbol: 'AMD', value: 0.1 }],
       earnings: [],
     });
+  });
+
+  it('asks the provider once per held symbol, and not again for the same window until the dividends are 12 hours old', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-07-15T08:00:00.000Z'));
+    mocked.getPortfoliosHoldings.mockResolvedValue([
+      { financialAssetSymbol: 'AAPL', isInvalid: false },
+      { financialAssetSymbol: 'AMD', isInvalid: false },
+      { financialAssetSymbol: 'AAPL', isInvalid: false },
+    ]);
+    mocked.getEodhdDividends.mockImplementation((symbol: string) => {
+      if (symbol === 'AMD') return Promise.reject(new Error('provider down'));
+      return Promise.resolve([{ date: '2026-07-30', value: 0.26 }]);
+    });
+    const { getPortfolioCalendar } = await import('../portfolio');
+    const load = async () => {
+      vi.mocked(zParse).mockResolvedValueOnce({ query: {} });
+      // The household's portfolios, none excluded from the aggregate dashboard.
+      mocked.find.mockResolvedValueOnce([]);
+      const json = vi.fn();
+      await getPortfolioCalendar({ tenant: { tenantKey: 5 }, user: { appuserKey: 1 } } as unknown as Parameters<typeof getPortfolioCalendar>[0], mockRes({ json }));
+      return json.mock.calls[0]?.[0] as { dividends: { symbol: string }[] };
+    };
+    const askedFor = () => mocked.getEodhdDividends.mock.calls.map(([symbol]) => symbol as string).sort();
+
+    // Cold: one call per distinct symbol.
+    await expect(load()).resolves.toMatchObject({ dividends: [{ date: '2026-07-30', symbol: 'AAPL', value: 0.26 }] });
+    expect(askedFor()).toEqual(['AAPL', 'AMD']);
+
+    // Warm: AAPL's answer is kept; AMD's failure is not, so it is asked again.
+    mocked.getEodhdDividends.mockClear();
+    vi.setSystemTime(new Date('2026-07-15T09:00:00.000Z'));
+    await expect(load()).resolves.toMatchObject({ dividends: [{ symbol: 'AAPL' }] });
+    expect(askedFor()).toEqual(['AMD']);
+
+    // Once the kept answer is 12 hours old, it is asked again.
+    mocked.getEodhdDividends.mockClear();
+    vi.setSystemTime(new Date(new Date('2026-07-15T08:00:00.000Z').getTime() + DIVIDENDS_TTL_MS + 1));
+    await load();
+    expect(askedFor()).toEqual(['AAPL', 'AMD']);
   });
 
   it('returns each portfolio at its current value in app-user currency, the value the dashboards show, with the broker it was imported from', async () => {

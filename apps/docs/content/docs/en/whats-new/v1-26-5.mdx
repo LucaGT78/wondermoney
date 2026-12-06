@@ -1,0 +1,20 @@
+---
+title: WonderMoney 1.26.5
+description: Days a bank account couldn't sync are caught up instead of lost, and an inactive Enable Banking application is explained instead of retried.
+---
+
+[Release notes on GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.5)
+
+## Upgrading
+
+Nothing to do: no migrations and no new settings.
+
+## Fixes
+
+- **Missed sync days are caught up.** When a bank account couldn't sync for a while, the scheduled sync now fetches from its last successful refresh (up to 88 days back) instead of only the last 5 days, so those transactions are no longer lost. A slow bank still syncs its latest days while the rest is fetched later.
+- **An inactive Enable Banking application.** When your own Enable Banking application is no longer active, the sync stops retrying and tells you, by email, on the web and in the app, how to fix it: reactivate the application in Enable Banking's Control Panel, or register a new one, add its key in Settings → Bank Provider, then reconnect each bank. Adding a bank with an inactive application now says so too.
+- **Balances refused by the bank.** A bank that refuses an account's balance no longer stops that account's transactions from syncing.
+
+## Thanks to
+
+- @nip10
