@@ -147,6 +147,30 @@ describe('reading a spreadsheet statement within the import limits', () => {
     expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-1.234, 2.345]);
   });
 
+  it('writes number cells in the convention of the file\'s text amounts, so neither misreads the other', async () => {
+    // Amounts as text with a decimal comma, balances as number cells with three decimals.
+    const file = handWrittenXlsx({ cells: { A1: 'Date', A2: '02/01/2026', A3: '03/01/2026', B1: 'Description', B2: 'Coffee', B3: 'Refund', C1: 'Amount', C2: '-12,50', C3: '20,00', D1: 'Balance', D2: 1.234, D3: 21.234 } });
+    const grid = await readStatementGrid(file);
+    const headerRowIndex = findHeaderRow(grid);
+    const columns = suggestColumnsByName(grid, headerRowIndex, 'EN');
+    if (!isMappingComplete(columns)) throw new Error(`incomplete mapping: ${JSON.stringify(columns)}`);
+    const mapping: StatementMapping = { columns, headerRowIndex, invertAmounts: false, ...inferFormats(grid, headerRowIndex, columns, 'EN') };
+
+    expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-12.5, 20]);
+    expect(grid.slice(1).map((row) => row[3])).toEqual(['1,234', '21,234']);
+  });
+
+  it('reads an HTML-table statement\'s amounts as the bank wrote them, with a decimal comma', async () => {
+    const html = '<html><body><table><tr><td>Data mov.</td><td>Descrição</td><td>Montante</td><td>Saldo</td></tr><tr><td>15-01-2026</td><td>Cafe</td><td>-12,50</td><td>1.234,00</td></tr><tr><td>16-01-2026</td><td>Renda</td><td>-1.200,00</td><td>34,00</td></tr></table></body></html>';
+    const grid = await readStatementGrid(Buffer.from(html));
+    const headerRowIndex = findHeaderRow(grid);
+    const columns = suggestColumnsByName(grid, headerRowIndex, 'PT');
+    if (!isMappingComplete(columns)) throw new Error(`incomplete mapping: ${JSON.stringify(columns)}`);
+    const mapping: StatementMapping = { columns, headerRowIndex, invertAmounts: false, ...inferFormats(grid, headerRowIndex, columns, 'PT') };
+
+    expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-12.5, -1200]);
+  });
+
   // A sheet's range, its repeated rows or its packed cells, not the file's size, decide what a
   // spreadsheet would build: a few hundred bytes can name millions of cells, and are refused first.
   it.each([
