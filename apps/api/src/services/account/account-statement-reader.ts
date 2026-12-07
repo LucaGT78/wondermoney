@@ -102,8 +102,20 @@ function normalizeSpreadsheetRows(rows: unknown[][]): StatementGrid {
   return rows.map((row) => row.map((cell) => {
     if (cell === null || cell === undefined) return '';
     if (cell instanceof Date) return `${cell.getFullYear()}-${pad(cell.getMonth() + 1)}-${pad(cell.getDate())}`;
+    if (typeof cell === 'number') return numberCellText(cell);
     return String(cell);
   }));
+}
+
+/**
+ * A number cell as text the amount reader cannot misread. Its decimal point is a point whatever
+ * the person's language, but `1.234` (one to three digits, a point, three digits) reads as a
+ * thousands group when nothing else in the file decides; a fourth decimal (`1.2340`) keeps the
+ * value and leaves only the decimal reading.
+ */
+function numberCellText(value: number): string {
+  const text = String(value);
+  return /^-?[1-9]\d{0,2}\.\d{3}$/.test(text) ? `${text}0` : text;
 }
 
 const pad = (value: number) => String(value).padStart(2, '0');

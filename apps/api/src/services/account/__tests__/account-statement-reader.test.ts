@@ -136,6 +136,17 @@ describe('reading a spreadsheet statement within the import limits', () => {
     ]);
   });
 
+  it('reads number cells by their value, never by the person\'s language, in a three-decimal currency', async () => {
+    const file = handWrittenXlsx({ cells: { A1: 'Date', A2: '02/01/2026', A3: '03/01/2026', B1: 'Description', B2: 'Coffee', B3: 'Refund', C1: 'Amount', C2: -1.234, C3: 2.345 } });
+    const grid = await readStatementGrid(file);
+    const headerRowIndex = findHeaderRow(grid);
+    const columns = suggestColumnsByName(grid, headerRowIndex, 'PT');
+    if (!isMappingComplete(columns)) throw new Error(`incomplete mapping: ${JSON.stringify(columns)}`);
+    const mapping: StatementMapping = { columns, headerRowIndex, invertAmounts: false, ...inferFormats(grid, headerRowIndex, columns, 'PT') };
+
+    expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-1.234, 2.345]);
+  });
+
   // A sheet's range, its repeated rows or its packed cells, not the file's size, decide what a
   // spreadsheet would build: a few hundred bytes can name millions of cells, and are refused first.
   it.each([
