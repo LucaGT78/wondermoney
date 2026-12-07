@@ -19,7 +19,7 @@ each service at 0.5 GB RAM, so it does not fit this configuration. Check
 In a Railway project, add a service from this public Docker image:
 
 ```text
-ghcr.io/wondermoney/wondermoney-aio:1.26.8
+ghcr.io/wondermoney/wondermoney-aio:1.26.10
 ```
 
 Configure the service before deploying:

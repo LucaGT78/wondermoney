@@ -1,0 +1,25 @@
+---
+title: WonderMoney 1.26.10
+description: Exact CAMT batch totals and installment rounding, plus clearer self-hosting options.
+---
+
+[Release notes on GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.10)
+
+## Upgrading
+
+No migrations, new required settings or one-off commands. Existing installment plans are not rewritten; the corrected rounding applies when you create or reschedule a plan.
+
+## Fixes
+
+- **CAMT.053 imports.** Batch entries split into individual transactions only when their details add up exactly to the booked amount, preserving totals that include fractions of a cent.
+- **Installment plans.** Totals and paid/remaining amounts use exact cent rounding. The web preview matches the API, and totals too small to give each installment at least one cent show a clear validation error.
+
+## Self-hosting
+
+- The README groups install options for Render, Docker, Unraid and Kubernetes, with a quick-start command for the all-in-one container.
+- Railway has an experimental manual setup guide with persistent storage and paid-plan requirements. The image passed local checks; deployment on Railway remains unverified.
+- PikaPods listing preparation is documented. Its deploy button still needs catalogue acceptance.
+
+## Thanks to
+
+- @nip10
