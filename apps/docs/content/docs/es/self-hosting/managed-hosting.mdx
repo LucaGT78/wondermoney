@@ -97,6 +97,8 @@ Para elegir cuándo actualizar, pon Auto Sync en **No** en la página de ajustes
 
 [Railway](https://railway.com) puede ejecutar la imagen todo en uno publicada como un servicio con un volumen persistente. Incluye la base de datos, el almacenamiento de archivos, la API, el worker y la aplicación web. **Aún no hay una plantilla pública de WonderMoney en Railway**, por lo que esta instalación es manual, sin botón de despliegue.
 
+**Experimental:** la imagen pasó las comprobaciones locales de configuración inicial, inicio de sesión, estado del servicio y persistencia de datos, pero esta configuración aún no se ha desplegado en Railway.
+
 Esta configuración necesita un plan de pago que permita servicios siempre activos y unos 2 GB de memoria. El [plan Free](https://docs.railway.com/pricing/free-plan) de Railway exige la suspensión cuando el servicio está inactivo y limita cada servicio a 0,5 GB de RAM, por lo que no sirve para estos ajustes.
 
 1. Añade un servicio desde `ghcr.io/wondermoney/wondermoney-aio:1.26.8`.

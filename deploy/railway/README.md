@@ -4,9 +4,10 @@ WonderMoney can run as one Railway service using the released [all-in-one image]
 It includes Postgres 16, file storage, the API, worker and web app. A persistent volume holds
 the database, files and generated secrets. No separate database or bucket is needed.
 
-**There is no public WonderMoney Railway template yet.** The configuration below prepares
-one; it is also enough to set up an instance manually. Do not add a README deploy button until
-a template exists and a fresh deployment from its share URL has been checked.
+**Experimental: this configuration has not been deployed on Railway.** The released image
+passed local setup, sign-in, health and persistence checks. The configuration below prepares
+a template and describes manual setup, but there is no public WonderMoney Railway template
+yet. A deploy button needs a real template share URL.
 
 Use a paid Railway plan that supports always-on services and about 2 GB of memory. Railway's
 [Free plan](https://docs.railway.com/pricing/free-plan) requires sleeping when idle and caps
@@ -79,12 +80,13 @@ addresses for your deployment.
    storage: recreating the container would lose its database and encryption keys.
 3. Create the template and copy its share URL. Railway allows sharing without marketplace
    publication. A normal `railway.toml` file cannot create the service, volume or deploy link.
-4. Deploy a **fresh** instance using the share URL. Check first-account setup, sign-in, a CSV
+4. To verify the template on Railway, deploy a **fresh** instance using the share URL. Check first-account setup, sign-in, a CSV
    import with file storage, a scheduled job and a redeploy that preserves the account and files.
    Check shutdown logs to confirm Postgres gets time to stop cleanly.
 5. Add the actual share URL to the root README and the managed-hosting docs in en, pt and es,
    using [Railway's official button](https://docs.railway.com/templates/publish-and-share).
-   Publish to the marketplace only after the deployment checks pass.
+   Keep it labelled **experimental** until the Railway deployment checks pass. Publish to the
+   marketplace only after those checks pass.
 
 ## Updates and backups
 

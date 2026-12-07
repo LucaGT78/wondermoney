@@ -23,7 +23,7 @@ and Android.
 | Where | Install | What you need |
 |---|---|---|
 | Render | **Deploy to Render** above | A Render account and paid resources; [setup, cost and backups](https://docs.wonder.money/en/docs/self-hosting/managed-hosting#render) |
-| Railway | [Setup guide and template settings](deploy/railway/README.md) | A paid Railway plan, one service and a persistent volume; a public deploy template is still pending |
+| Railway | [Experimental setup guide and template settings](deploy/railway/README.md) | A paid Railway plan, one service and a persistent volume; a public deploy template is still pending |
 | Your server or NAS | [Docker Compose installer](apps/api/deploy/selfhost/README.md) or [one Docker container](deploy/aio/README.md#run-a-released-image) | Docker and about 2 GB of free memory |
 | Unraid | [Container template](https://docs.wonder.money/en/docs/self-hosting/unraid) | An Unraid server; the guide includes manual template installation |
 | Kubernetes | [Helm chart](https://docs.wonder.money/en/docs/self-hosting/kubernetes) | Your own cluster |

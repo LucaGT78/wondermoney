@@ -97,6 +97,8 @@ To choose when you upgrade, set Auto Sync to **No** on the Blueprint's settings 
 
 [Railway](https://railway.com) can run the released all-in-one image as one service with a persistent volume. It includes the database, file storage, API, worker and web app. **A public WonderMoney Railway template is not available yet**, so this is a manual setup rather than a deploy button.
 
+**Experimental:** the image passed local setup, sign-in, health and persistence checks, but this configuration has not been deployed on Railway.
+
 This configuration needs a paid plan that supports always-on services and about 2 GB of memory. Railway's [Free plan](https://docs.railway.com/pricing/free-plan) requires sleeping when idle and limits each service to 0.5 GB RAM, so it does not fit these settings.
 
 1. Add a service from `ghcr.io/wondermoney/wondermoney-aio:1.26.8`.
