@@ -2,7 +2,7 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
 
 import type { DecimalSeparator } from '../decimal';
 
-import { fileDecimalSeparator, parseImportAmount } from './amount';
+import { fileDecimalSeparator, IMPORT_AMOUNT_SCALE, parseImportAmount } from './amount';
 import type { ImportAdapter, ImportParseResult, ImportSourceAccount, ImportWarning, NormalizedImportRow, ParsedImportRow } from './types';
 
 /**
@@ -423,8 +423,20 @@ function splitDetails(entry: CamtEntry, entryAmount: number, decimal: DecimalSep
     if (amount === undefined) return undefined;
     signed.push({ ...detail, signedAmount: signOf(amount, detail.creditDebit ?? entry.creditDebit) });
   }
-  const total = signed.reduce((sum, detail) => sum + detail.signedAmount, 0);
-  return Math.abs(total - entryAmount) > 0.005 ? undefined : signed;
+  // Exactly, in ten-thousandths: details a fraction of a cent off the entry do not add up to it.
+  const total = signed.reduce((sum, detail) => sum + tenThousandths(detail.signedAmount), BigInt(0));
+  return total === tenThousandths(entryAmount) ? signed : undefined;
+}
+
+/**
+ * An amount read by `parseImportAmount` (at most four decimals) as a whole number of
+ * ten-thousandths, from its decimal digits: multiplying the float can be a unit off for large
+ * amounts (14826312386680.83).
+ */
+function tenThousandths(amount: number): bigint {
+  const [integer = '0', fraction = ''] = Math.abs(amount).toString().split('.');
+  const units = BigInt(`${integer}${fraction.padEnd(IMPORT_AMOUNT_SCALE, '0')}`);
+  return amount < 0 ? -units : units;
 }
 
 function rowsOf(drafts: RowDraft[], label: string | undefined): ParsedImportRow[] {

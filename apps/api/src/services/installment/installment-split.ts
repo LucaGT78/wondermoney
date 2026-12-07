@@ -1,3 +1,21 @@
+import { Big } from 'big.js';
+
+import { big } from '@utils/money';
+
+/**
+ * A plan's total in cents: the amount as written, rounded once to the cent, half away from zero
+ * (1.005 is 101), the way the amount field rounds what a person types. Never `total * 100`, whose
+ * float rounds some halves down (1.005 * 100 is 100.49999…).
+ */
+export function totalInCents(totalAmount: number): number {
+  return Number(big(totalAmount).times(100).round(0, Big.roundHalfUp));
+}
+
+/** Whether `totalAmount` gives each of `installmentCount` installments at least one cent. */
+export function canSplitInstallments(totalAmount: number, installmentCount: number): boolean {
+  return totalInCents(totalAmount) >= installmentCount;
+}
+
 /**
  * Splitting a purchase into equal installments.
  *
@@ -9,7 +27,7 @@ export function splitInstallmentAmounts(totalAmount: number, installmentCount: n
   if (!Number.isInteger(installmentCount) || installmentCount < 1) {
     throw new RangeError(`An installment count must be a positive integer, got ${installmentCount}`);
   }
-  const totalCents = Math.round(totalAmount * 100);
+  const totalCents = totalInCents(totalAmount);
   const baseCents = Math.floor(totalCents / installmentCount);
   if (baseCents < 1) throw new RangeError('Every installment must be at least one cent');
   const lastCents = totalCents - baseCents * (installmentCount - 1);

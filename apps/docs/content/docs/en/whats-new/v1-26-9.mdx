@@ -1,0 +1,20 @@
+---
+title: WonderMoney 1.26.9
+description: Amounts are computed and imported exactly, Recalculate balances records every correction, and sign-up protection can use its own reCAPTCHA key.
+---
+
+[Release notes on GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.9)
+
+## Upgrading
+
+Nothing to do: no migrations. One optional setting, `SIGNUP_RECAPTCHA_SECRET_KEY`, lets sign-up protection use a different reCAPTCHA key from the contact form.
+
+## Fixes
+
+- **Amount fields.** Typed calculations are exact (2.01 / 2 = 1.01), and dividing by something that equals zero is refused.
+- **Imported amounts.** Amounts from statements and files are read exactly and keep up to 4 decimals. The decimal separator is decided once per file, and an amount that could be read two ways shows as "Unreadable amount" in review instead of being guessed.
+- **Recalculate balances.** Every correction it makes is counted and recorded, including ones under half a cent.
+
+## Thanks to
+
+- @nip10

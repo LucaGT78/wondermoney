@@ -46,6 +46,17 @@ describe("installmentAmounts", () => {
     assert.deepEqual(installmentAmounts(100, 121), []);
     assert.deepEqual(installmentAmounts(100, 2.5), []);
   });
+
+  test("rounds the total to cents as the API stores it, half away from zero on its digits", () => {
+    assert.deepEqual(installmentAmounts(10.075, 3), [3.36, 3.36, 3.36]);
+    assert.deepEqual(installmentAmounts(1.005, 2), [0.5, 0.51]);
+  });
+
+  test("returns nothing for a total the API refuses: fewer cents than installments", () => {
+    assert.deepEqual(installmentAmounts(0.01, 2), []);
+    assert.deepEqual(installmentAmounts(0.004, 2), []);
+    assert.deepEqual(installmentAmounts(1e-7, 2), []);
+  });
 });
 
 describe("installmentPreview", () => {
