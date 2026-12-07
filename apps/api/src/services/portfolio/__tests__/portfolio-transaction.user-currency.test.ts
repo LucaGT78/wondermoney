@@ -54,6 +54,19 @@ describe('portfolio cost basis in the user currency', () => {
     await expect(averageBuyPrice()).resolves.toBe(90);
   });
 
+  it('stores a fractional purchase\'s amount exactly, rounded once to four decimals', async () => {
+    const { appuser, asset, em, household, portfolio } = await setup();
+
+    await portfolioTransactionService.createPortfolioTransaction(appuser, {
+      assetSymbol: asset.symbol, financialAsset: asset, financialTransactionTypeId: FINANCIAL_TRANSACTION_TYPES.BUY, portfolioId: portfolio.portfolioKey,
+      quantity: 0.7, settlementCurrencyId: household.currency.currencyKey, skipMaintenance: true, transactionDate: new Date('2026-07-17T00:00:00Z'), unitPrice: 1.2345,
+    }, em);
+
+    // 0.7 × 1.2345 is exactly 0.86415; the float product is 0.86414999…
+    const [stored] = await db.em().find(FinancialTransaction, {}, { filters: false });
+    expect(stored?.settlementAmount).toBe(0.8642);
+  });
+
   it('stops converting a purchase whose settlement currency is changed to the user currency', async () => {
     const { appuser, averageBuyPrice, buy, em, household, portfolio } = await setup();
     await buy(new Date('2026-07-17T00:00:00Z'));
