@@ -1,0 +1,25 @@
+---
+title: WonderMoney 1.26.10
+description: Totales exactos en lotes CAMT y planes de cuotas, y opciones de instalación más claras.
+---
+
+[Notas de la versión en GitHub](https://github.com/wondermoney/wondermoney/releases/tag/v1.26.10)
+
+## Actualizar
+
+Sin migraciones, nuevos ajustes obligatorios ni comandos adicionales. Los planes de cuotas existentes no se reescriben; el redondeo corregido se aplica cuando creas o reprogramas un plan.
+
+## Correcciones
+
+- **Importaciones CAMT.053.** Los apuntes por lotes solo se dividen en transacciones individuales cuando sus detalles suman exactamente el importe registrado, preservando los totales con fracciones de céntimo.
+- **Planes de cuotas.** Los totales y los importes pagados y pendientes usan un redondeo exacto al céntimo. La vista previa web coincide con la API, y los totales demasiado pequeños para asignar al menos un céntimo a cada cuota muestran un error de validación claro.
+
+## Alojamiento propio
+
+- El README agrupa las opciones de instalación en Render, con Docker, en Unraid y en Kubernetes, con un comando de inicio rápido para el contenedor todo en uno.
+- Railway tiene una guía experimental de instalación manual con almacenamiento persistente y requisitos de plan de pago. La imagen pasó las comprobaciones locales; el despliegue en Railway sigue sin verificarse.
+- La preparación de la solicitud a PikaPods está documentada. El botón de despliegue aún depende de la aceptación en el catálogo.
+
+## Agradecimientos
+
+- @nip10
