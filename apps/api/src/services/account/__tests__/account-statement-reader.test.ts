@@ -157,7 +157,30 @@ describe('reading a spreadsheet statement within the import limits', () => {
     const mapping: StatementMapping = { columns, headerRowIndex, invertAmounts: false, ...inferFormats(grid, headerRowIndex, columns, 'EN') };
 
     expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-12.5, 20]);
-    expect(grid.slice(1).map((row) => row[3])).toEqual(['1,234', '21,234']);
+    expect(grid.slice(1).map((row) => row[3])).toEqual(['1,2340', '21,2340']);
+  });
+
+  it('reads three-decimal number cells by their value whatever text sits elsewhere in the sheet', async () => {
+    // A title row in comma style above number-cell amounts that say nothing about the separator.
+    const file = handWrittenXlsx({ cells: { A1: 'Saldo inicial', A2: 'Date', A3: '02/01/2026', A4: '03/01/2026', B1: '1.000,000', B2: 'Description', B3: 'Coffee', B4: 'Refund', C2: 'Amount', C3: -1.234, C4: 2.345 } });
+    const grid = await readStatementGrid(file);
+    const headerRowIndex = findHeaderRow(grid);
+    const columns = suggestColumnsByName(grid, headerRowIndex, 'EN');
+    if (!isMappingComplete(columns)) throw new Error(`incomplete mapping: ${JSON.stringify(columns)}`);
+    const mapping: StatementMapping = { columns, headerRowIndex, invertAmounts: false, ...inferFormats(grid, headerRowIndex, columns, 'EN') };
+
+    expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-1.234, 2.345]);
+  });
+
+  it('follows the convention most text amounts use, not a stray title row', async () => {
+    const file = handWrittenXlsx({ cells: { A1: 'Total', A2: 'Date', A3: '02/01/2026', A4: '03/01/2026', B1: '1,234.56', B2: 'Description', B3: 'Coffee', B4: 'Refund', C2: 'Amount', C3: '-12,50', C4: '20,00', D2: 'Balance', D3: 1.234, D4: 21.234 } });
+    const grid = await readStatementGrid(file);
+    const headerRowIndex = findHeaderRow(grid);
+    const columns = suggestColumnsByName(grid, headerRowIndex, 'EN');
+    if (!isMappingComplete(columns)) throw new Error(`incomplete mapping: ${JSON.stringify(columns)}`);
+    const mapping: StatementMapping = { columns, headerRowIndex, invertAmounts: false, ...inferFormats(grid, headerRowIndex, columns, 'EN') };
+
+    expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-12.5, 20]);
   });
 
   it('reads an HTML-table statement\'s amounts as the bank wrote them, with a decimal comma', async () => {
