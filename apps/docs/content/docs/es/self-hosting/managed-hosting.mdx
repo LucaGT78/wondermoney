@@ -7,7 +7,7 @@ Si no quieres ocuparte de un servidor, un proveedor de alojamiento puede ejecuta
 
 | | Tu propio servidor | Render | Railway | PikaPods |
 |---|---|---|---|---|
-| Cómo | [Script de instalación](/es/docs/self-hosting/install) o [chart de Helm](/es/docs/self-hosting/kubernetes) | El botón "Deploy to Render" | Instalación manual (abajo); plantilla de despliegue pendiente | Aún no disponible |
+| Cómo | [Script de instalación](/es/docs/self-hosting/install) o [chart de Helm](/es/docs/self-hosting/kubernetes) | El botón "Deploy to Render" | Plantilla de despliegue (experimental) | Aún no disponible |
 | Coste | La máquina que ya tienes, o un VPS pequeño | Cinco recursos de pago de Render, facturados cada mes: [precios de Render](https://render.com/pricing) | Según el uso: [precios de Railway](https://railway.com/pricing) | |
 | Dónde quedan tus datos | Donde esté la máquina | En la región de Render que indica el Blueprint (Fráncfort), más la región de tu bucket de almacenamiento | La región que elijas para el servicio y el volumen | |
 | Quién gestiona las máquinas | Tú, o tu proveedor de VPS | Render, Inc., una empresa de EE. UU. | Railway | |
@@ -95,7 +95,7 @@ Para elegir cuándo actualizar, pon Auto Sync en **No** en la página de ajustes
 
 ## Railway
 
-[Railway](https://railway.com) puede ejecutar la imagen todo en uno publicada como un servicio con un volumen persistente. Incluye la base de datos, el almacenamiento de archivos, la API, el worker y la aplicación web. **Aún no hay una plantilla pública de WonderMoney en Railway**, por lo que esta instalación es manual, sin botón de despliegue.
+[Railway](https://railway.com) puede ejecutar la imagen todo en uno publicada como un servicio con un volumen persistente. Incluye la base de datos, el almacenamiento de archivos, la API, el worker y la aplicación web. Abre la [plantilla de despliegue experimental](https://railway.com/deploy/Kd9DQ7?referralCode=mg3O-_&utm_medium=integration&utm_source=template&utm_campaign=generic) y revisa sus ajustes antes de desplegar. Los pasos siguientes también describen la instalación manual.
 
 **Experimental:** la imagen pasó las comprobaciones locales de configuración inicial, inicio de sesión, estado del servicio y persistencia de datos, pero esta configuración aún no se ha desplegado en Railway.
 
@@ -121,8 +121,8 @@ Railway cobra por los recursos que usas; consulta los [precios actuales](https:/
 
 Conserva el volumen `/config` al actualizar y haz copias de seguridad de la base de datos, los archivos y `secrets.env`. Necesitas la clave de cifrado original para restaurar las credenciales bancarias. Fija una etiqueta de imagen publicada, lee las notas de la versión y haz una copia de seguridad antes de actualizar la imagen del servicio. Las plantillas de Railway basadas en imágenes no actualizan automáticamente las instancias existentes.
 
-La [guía de Railway](https://github.com/wondermoney/wondermoney/tree/develop/deploy/railway) del repositorio incluye un archivo Compose para importar en el editor de plantillas, todos los ajustes y las comprobaciones de una instalación nueva. La [guía de plantillas de Railway](https://docs.railway.com/templates/create) explica cómo un responsable del proyecto crea el enlace compartido necesario para un botón de despliegue.
+La [guía de Railway](https://github.com/wondermoney/wondermoney/tree/develop/deploy/railway) del repositorio incluye un archivo Compose para importar en el editor de plantillas, todos los ajustes y las comprobaciones de una instalación nueva.
 
 ## PikaPods
 
-[PikaPods](https://www.pikapods.com) ejecuta aplicaciones de código abierto de su catálogo por una cuota mensual. WonderMoney aún no está en el catálogo, por lo que no hay botón de despliegue en PikaPods. Primero, PikaPods debe aceptar y probar la aplicación mediante su [proceso para nuevas aplicaciones](https://help.pikapods.com/faq/apps). El repositorio incluye los [detalles de preparación de la solicitud](https://github.com/wondermoney/wondermoney/tree/develop/deploy/pikapods); esto no significa que se haya aceptado una solicitud. Hasta entonces, usa Render, la instalación manual en Railway o tu propio servidor.
+[PikaPods](https://www.pikapods.com) ejecuta aplicaciones de código abierto de su catálogo por una cuota mensual. WonderMoney aún no está en el catálogo, por lo que no hay botón de despliegue en PikaPods. Primero, PikaPods debe aceptar y probar la aplicación mediante su [proceso para nuevas aplicaciones](https://help.pikapods.com/faq/apps). El repositorio incluye los [detalles de preparación de la solicitud](https://github.com/wondermoney/wondermoney/tree/develop/deploy/pikapods); esto no significa que se haya aceptado una solicitud. Hasta entonces, usa Render, la plantilla experimental de Railway o tu propio servidor.

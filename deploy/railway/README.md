@@ -5,9 +5,10 @@ It includes Postgres 16, file storage, the API, worker and web app. A persistent
 the database, files and generated secrets. No separate database or bucket is needed.
 
 **Experimental: this configuration has not been deployed on Railway.** The released image
-passed local setup, sign-in, health and persistence checks. The configuration below prepares
-a template and describes manual setup, but there is no public WonderMoney Railway template
-yet. A deploy button needs a real template share URL.
+passed local setup, sign-in, health and persistence checks. Review the template's service,
+persistent volume and settings below before deploying.
+
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/Kd9DQ7?referralCode=mg3O-_&utm_medium=integration&utm_source=template&utm_campaign=generic)
 
 Use a paid Railway plan that supports always-on services and about 2 GB of memory. Railway's
 [Free plan](https://docs.railway.com/pricing/free-plan) requires sleeping when idle and caps
@@ -16,7 +17,8 @@ each service at 0.5 GB RAM, so it does not fit this configuration. Check
 
 ## Create an instance
 
-In a Railway project, add a service from this public Docker image:
+Open the template above and review its settings before deploying. To configure an instance
+manually, add a service in a Railway project from this public Docker image:
 
 ```text
 ghcr.io/wondermoney/wondermoney-aio:1.26.10
