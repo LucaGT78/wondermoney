@@ -12,7 +12,7 @@ Si no quieres ocuparte de un servidor, un proveedor de alojamiento puede ejecuta
 | Dónde quedan tus datos | Donde esté la máquina | En la región de Render que indica el Blueprint (Fráncfort), más la región de tu bucket de almacenamiento | La región que elijas para el servicio y el volumen | |
 | Quién gestiona las máquinas | Tú, o tu proveedor de VPS | Render, Inc., una empresa de EE. UU. | Railway | |
 | Copias de seguridad | El servicio de copias de seguridad incluido | Las copias y exportaciones de la base de datos de Render, en los planes de pago | Exportación de la base de datos, archivos y secretos generados; snapshots del volumen | |
-| Actualizaciones | Las haces tú | Automáticas con Auto Sync, o con una sincronización manual | Actualizas la etiqueta de la imagen y vuelves a desplegar | |
+| Actualizaciones | Las haces tú | Automáticas con Auto Sync, o con una sincronización manual | Nuevo despliegue o actualizaciones automáticas de la imagen | |
 
 ## Render
 
@@ -119,7 +119,7 @@ Esta configuración necesita un plan de pago que permita servicios siempre activ
 
 Railway cobra por los recursos que usas; consulta los [precios actuales](https://railway.com/pricing). Elige la región del servicio y del volumen antes del despliegue: tu base de datos y tus archivos se guardan ahí. Para un dominio propio, completa la configuración DNS en Railway y sustituye `APP_URL` por esa dirección HTTPS exacta. La aplicación móvil usa la misma dirección.
 
-Conserva el volumen `/config` al actualizar y haz copias de seguridad de la base de datos, los archivos y `secrets.env`. Necesitas la clave de cifrado original para restaurar las credenciales bancarias. Fija una etiqueta de imagen publicada, lee las notas de la versión y haz una copia de seguridad antes de actualizar la imagen del servicio. Las plantillas de Railway basadas en imágenes no actualizan automáticamente las instancias existentes.
+Conserva el volumen `/config` al actualizar y haz copias de seguridad de la base de datos, los archivos y `secrets.env`. Necesitas la clave de cifrado original para restaurar las credenciales bancarias. La plantilla compartida sigue `latest`; vuelve a desplegar para obtener la imagen actual o activa [Image Auto Updates](https://docs.railway.com/deployments/image-auto-updates) en **Settings → Source → Configure Auto Updates** y elige una ventana de mantenimiento. Para controlar las versiones manualmente, usa una etiqueta de versión específica y mantén desactivadas las actualizaciones automáticas. Lee las notas de la versión y haz una copia de seguridad antes de las actualizaciones manuales; configura las copias de seguridad antes de activar actualizaciones sin intervención. Cambiar la plantilla compartida no cambia las instancias existentes.
 
 La [guía de Railway](https://github.com/wondermoney/wondermoney/tree/develop/deploy/railway) del repositorio incluye un archivo Compose para importar en el editor de plantillas, todos los ajustes y las comprobaciones de una instalación nueva.
 

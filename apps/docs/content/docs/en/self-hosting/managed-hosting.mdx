@@ -12,7 +12,7 @@ If you don't want to look after a server, a hosting provider can run your instan
 | Where your data lives | Wherever the machine is | The Render region in the Blueprint (Frankfurt), plus your storage bucket's region | Your chosen service and volume region | |
 | Who runs the machines | You, or your VPS provider | Render, Inc., a US company | Railway | |
 | Backups | The bundled backup service | Render's database backups and exports, on paid plans | Database dump, files and generated secrets; volume snapshots | |
-| Upgrades | You run them | Automatic with Auto Sync, or a manual sync | You update the image tag and redeploy | |
+| Upgrades | You run them | Automatic with Auto Sync, or a manual sync | Redeploy, or enable image auto updates | |
 
 ## Render
 
@@ -119,7 +119,7 @@ This configuration needs a paid plan that supports always-on services and about 
 
 Railway charges for the resources you use; see [current pricing](https://railway.com/pricing). Choose the service and volume region before deploying: your database and files live there. For a custom domain, complete Railway's DNS setup and replace `APP_URL` with that exact HTTPS address. The mobile app uses the same address.
 
-Keep the `/config` volume when upgrading and back up the database, files and `secrets.env`. The original encryption key is needed to restore bank credentials. Pin a released image tag, read its release notes and take a backup before updating the service's image. Image-based Railway templates do not automatically update existing instances.
+Keep the `/config` volume when upgrading and back up the database, files and `secrets.env`. The original encryption key is needed to restore bank credentials. The shared template follows `latest`; redeploy to pull a new image, or enable [Image Auto Updates](https://docs.railway.com/deployments/image-auto-updates) under **Settings → Source → Configure Auto Updates** and choose a maintenance window. For manual version control, use a specific release tag with automatic updates disabled. Read release notes and take a backup before manual upgrades; arrange backups before enabling unattended updates. Changing the shared template does not change existing instances.
 
 The repository's [Railway guide](https://github.com/wondermoney/wondermoney/tree/develop/deploy/railway) includes a Compose file for importing into the template editor, the full settings and fresh-deployment checks.
 
