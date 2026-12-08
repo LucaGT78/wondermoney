@@ -99,11 +99,42 @@ function countOutsideQuotes(line: string, delimiter: string) {
 }
 
 function normalizeSpreadsheetRows(rows: unknown[][]): StatementGrid {
+  const textDecimal = textAmountsDecimal(rows.flat().filter((cell): cell is string => typeof cell === 'string' && isNumberLike(cell)));
   return rows.map((row) => row.map((cell) => {
     if (cell === null || cell === undefined) return '';
     if (cell instanceof Date) return `${cell.getFullYear()}-${pad(cell.getMonth() + 1)}-${pad(cell.getDate())}`;
+    if (typeof cell === 'number') return numberCellText(cell, textDecimal);
     return String(cell);
   }));
+}
+
+/**
+ * The decimal separator most of the sheet's text amounts state, each on its own; null when as
+ * many state one as the other. A title row or a stray note does not outvote the amounts.
+ */
+function textAmountsDecimal(cells: string[]): ',' | '.' | null {
+  let commas = 0;
+  let points = 0;
+  for (const cell of cells) {
+    const states = detectDecimalSeparator([bareNumber(cell)]);
+    if (states === ',') commas++;
+    if (states === '.') points++;
+  }
+  return commas > points ? ',' : points > commas ? '.' : null;
+}
+
+/**
+ * A number cell as text the amount reader reads as the same number. The cell holds a value, not
+ * text, so it is written in the convention most of the file's text amounts use (`1,25` beside
+ * `-12,50`), else with a point. A cell that would then look like a thousands group (`1.234`,
+ * `1,234`: one to three digits, a separator, three digits) gets a fourth decimal (`1.2340`,
+ * `1,2340`): the same value, which states its separator itself and is never read a thousand
+ * times off.
+ */
+function numberCellText(value: number, textDecimal: ',' | '.' | null): string {
+  const point = String(value);
+  const text = textDecimal === ',' ? point.replace('.', ',') : point;
+  return /^-?[1-9]\d{0,2}[.,]\d{3}$/.test(text) ? `${text}0` : text;
 }
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -188,8 +219,12 @@ function stripCurrency(value: string) {
  * language, English by default).
  */
 export function inferDecimalSeparator(values: string[], language = 'EN'): ',' | '.' {
-  const amounts = values.map((raw) => stripCurrency(raw).replace(/-$|^\(|\)$/g, ''));
-  return detectDecimalSeparator(amounts) ?? decimalSeparatorForLocale(language);
+  return detectDecimalSeparator(values.map(bareNumber)) ?? decimalSeparatorForLocale(language);
+}
+
+/** An amount without its currency, a trailing minus or brackets, as the decimal module reads it. */
+function bareNumber(raw: string): string {
+  return stripCurrency(raw).replace(/-$|^\(|\)$/g, '');
 }
 
 // ---------------------------------------------------------------------------------------------
