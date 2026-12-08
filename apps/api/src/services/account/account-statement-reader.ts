@@ -287,7 +287,7 @@ export function profileColumns(grid: StatementGrid, headerRowIndex: number): Sta
       negativeShare: round(share((value) => (typeof value === 'number' ? value < 0 : isNumberLike(value) && /^\s*-|-\s*$|^\(/.test(stripCurrency(value))))),
       numberShare: round(share((value) => !isDateLike(value) && isNumericCell(value))),
     };
-    if (distinct.length > 0 && distinct.length <= 4 && filled.length >= 4 && distinct.every((value) => typeof value === 'string' && value.length <= 12 && !isNumberLike(value) && !isDateLike(value))) profile.distinctValues = distinct;
+    if (distinct.length > 0 && distinct.length <= 4 && filled.length >= 4 && distinct.every((value): value is string => typeof value === 'string' && value.length <= 12 && !isNumberLike(value) && !isDateLike(value))) profile.distinctValues = distinct;
     return profile;
   });
 }
