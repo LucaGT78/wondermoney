@@ -1,0 +1,117 @@
+name: Publish personal Unraid image
+
+on:
+  push:
+    tags:
+      - 'personal-v*'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: personal-unraid-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'LucaGT78/wondermoney'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate release tag
+        id: release
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^personal-v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]] || {
+            echo "::error::Use a tag like personal-v1.26.10-1"
+            exit 1
+          }
+          echo "version=${TAG#personal-v}" >> "$GITHUB_OUTPUT"
+          echo "source=sha-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build API
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          target: api
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/lucagt78/wondermoney-api:${{ steps.release.outputs.source }}
+          build-args: |
+            GIT_COMMIT_SHA=${{ github.sha }}
+            WM_VERSION=${{ steps.release.outputs.version }}
+            DBIP_CACHE_MONTH=${{ steps.release.outputs.month }}
+          cache-from: type=gha,scope=personal-api-amd64
+          cache-to: type=gha,mode=max,scope=personal-api-amd64
+      - name: Build web app
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          target: runner
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/lucagt78/wondermoney-web:${{ steps.release.outputs.source }}
+          build-args: |
+            GIT_COMMIT_SHA=${{ github.sha }}
+            WM_VERSION=${{ steps.release.outputs.version }}
+          cache-from: type=gha,scope=personal-web-amd64
+          cache-to: type=gha,mode=max,scope=personal-web-amd64
+      - name: Build the all-in-one release
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/aio/Dockerfile
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            WM_IMAGE_REGISTRY=ghcr.io/lucagt78
+            WM_VERSION=${{ steps.release.outputs.source }}
+          tags: ghcr.io/lucagt78/wondermoney-aio:${{ github.ref_name }}
+          cache-from: type=gha,scope=personal-aio-amd64
+          cache-to: type=gha,mode=max,scope=personal-aio-amd64
+      - name: Check that the release starts
+        env:
+          IMAGE: ghcr.io/lucagt78/wondermoney-aio:${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          name="wondermoney-smoke-${GITHUB_RUN_ID}"
+          trap 'docker rm -fv "$name" >/dev/null 2>&1 || true' EXIT
+          docker run -d --name "$name" --stop-timeout 30 \
+            -p 127.0.0.1:3000:3000 -e APP_URL=http://localhost:3000 "$IMAGE"
+          for attempt in {1..60}; do
+            if [ "$(docker inspect -f '{{.State.Running}}' "$name")" != true ]; then
+              echo "::error::The container stopped during startup"
+              docker logs "$name"
+              exit 1
+            fi
+            if curl -fsS http://localhost:3000/v1/health >/dev/null &&
+               curl -fsS http://localhost:3000/ >/dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The container did not become ready in five minutes"
+          docker logs "$name"
+          exit 1
+      - name: Publish latest after the startup check
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          docker buildx imagetools create \
+            --tag ghcr.io/lucagt78/wondermoney-aio:latest \
+            "ghcr.io/lucagt78/wondermoney-aio:$TAG"

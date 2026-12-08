@@ -1,27 +1,62 @@
-# Unraid template
+# Personal Unraid test installation
 
-`wondermoney.xml` is the Community Applications template for the all-in-one image
-(`ghcr.io/wondermoney/wondermoney-aio`, built from `deploy/aio`); `wondermoney.png` is its icon.
-The user guide is the docs page `self-hosting/unraid` (en, pt and es).
+This fork's template installs the personal all-in-one image from
+`ghcr.io/lucagt78/wondermoney-aio:latest`. It is separate from the official installation:
+the default name is `WonderMoney-Personale`, the host port is `3001`, and the data directory
+is `/mnt/user/appdata/wondermoney-personale`. Check that the port and directory are unused;
+never point the test installation at the existing instance's data.
 
-Unraid reads the template and the icon from the `main` branch (`TemplateURL`, `Icon`), so a change
-reaches installs with the next release. Keep the template's variables in step with
-`deploy/aio/wm-aio.sh` (what the container sets itself) and with `apps/api/deploy/selfhost/.env.example`
-(the names and meanings of everything else).
+## Publishing a version
 
-## Listing it in Community Applications
+The `Publish personal Unraid image` GitHub Actions workflow runs when a tag such as
+`personal-v1.26.10-1` is pushed. It builds the API, web and all-in-one images for
+**linux/amd64**, checks that the container starts and responds, and only then updates
+`latest`. Both the app and server report `1.26.10-1` and the commit used for the build.
+It does not build the Android app.
 
-Once the first release with the `wondermoney-aio` image is out and the image is public on ghcr.io:
+Enable Actions for the fork in GitHub if they are disabled. Once the first successful build
+has created the `wondermoney-aio` package, set that package's visibility to **public** in its
+GitHub package settings. New GHCR packages may initially be private. The API and web build
+packages need not be public.
 
-1. Install the template by hand on an Unraid server (the docs page's `wget` line), install the
-   container from it, and check a fresh install end to end: first account, a CSV import, a restart.
-2. Sign in at https://ca.unraid.net/submit/new with an Unraid account, add
-   `https://github.com/wondermoney/wondermoney`, run Validate and Scan, fix what they flag, and
-   submit. The scan needs the root `LICENSE` (AGPL-3.0, OSI-approved) and `ca_profile.xml`, the
-   publisher profile, with a non-empty `<Profile>`. It finds `<Container>` templates anywhere in
-   the repository, so keep `deploy/unraid/` the only folder with one (the other XML files are bank
-   statement fixtures). Field reference: https://ca.unraid.net/submit/help/xml-field-reference
-3. `<Support>` is the GitHub issues page; a forum thread is optional. If one is opened later (only
-   approved Community Developers start threads in the Docker Containers board, so post it elsewhere
-   and ask a moderator to move it), add it as `<Forum>` in `ca_profile.xml`.
-4. After moderation, search for WonderMoney in the Apps tab of a server to confirm the listing.
+After testing and committing a version on the `personalizzazione` branch, push the branch,
+then create and push a new tag on that commit:
+
+```sh
+git tag personal-v1.26.10-1
+git push origin personal-v1.26.10-1
+```
+
+Use a new number for every release, for example `personal-v1.26.10-2`; never move or reuse
+a tag. Wait for the workflow to succeed under **Actions** before installing or updating.
+Do not rerun an older release after a newer one: a successful rerun would move `latest` back.
+The startup check is not a substitute for testing the app or the Android client.
+
+## Install on Unraid
+
+After the branch and first successful image are available on GitHub and the package is
+public, open the Unraid terminal and run:
+
+```sh
+wget -O /boot/config/plugins/dockerMan/templates-user/my-WonderMoney-Personale.xml \
+  https://raw.githubusercontent.com/LucaGT78/wondermoney/personalizzazione/deploy/unraid/wondermoney.xml
+```
+
+In **Docker > Add Container**, select **WonderMoney-Personale** under **Template**. Check
+that the host port and app data folder are separate from the existing instance. Set **App
+URL** to the exact address used in the browser, including the selected port, and Apply.
+The first account created is the instance administrator: complete setup on the local network
+before exposing the instance to anyone else.
+
+The new instance starts with an empty database. It does not import, replace or synchronize
+the current installation's data. The [official Unraid guide](https://docs.wonder.money/en/docs/self-hosting/unraid)
+explains optional settings and secure remote access.
+
+## Updates and backups
+
+After a new personal release passes its workflow, use **Check for Updates** and **Apply
+Update** in Unraid's Docker tab. Back up the entire personal app data folder first, including
+`postgres`, `storage` and `secrets.env`, with the container stopped for a consistent copy.
+Database migrations run automatically on startup. A previous image does not necessarily
+support a migrated database; restoring an earlier release may also require restoring its
+matching backup. Keep the existing instance and its backup separate.

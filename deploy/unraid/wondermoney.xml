@@ -1,23 +1,23 @@
 <?xml version="1.0"?>
 <Container version="2">
-  <Name>WonderMoney</Name>
-  <Repository>ghcr.io/wondermoney/wondermoney-aio:latest</Repository>
-  <Registry>https://github.com/wondermoney/wondermoney/pkgs/container/wondermoney-aio</Registry>
+  <Name>WonderMoney-Personale</Name>
+  <Repository>ghcr.io/lucagt78/wondermoney-aio:latest</Repository>
+  <Registry>https://github.com/LucaGT78/wondermoney/pkgs/container/wondermoney-aio</Registry>
   <Network>bridge</Network>
   <MyIP/>
   <Shell>bash</Shell>
   <Privileged>false</Privileged>
-  <Support>https://github.com/wondermoney/wondermoney/issues</Support>
+  <Support>https://github.com/LucaGT78/wondermoney</Support>
   <Project>https://wonder.money</Project>
   <ReadMe>https://docs.wonder.money/en/docs/self-hosting/unraid</ReadMe>
   <Overview>Free, open-source personal finance for you and your household: accounts and bank sync, budgets, investments and net worth, in one place you host yourself.&#xD;
 &#xD;
-This one container holds everything WonderMoney needs: its database (Postgres 16), file storage for imports and receipts, the API, the background jobs and the web app. Set APP_URL to the address you will open it at, then Apply. Secrets are generated on the first start and kept with the database in the app data folder: back that folder up, it is the whole instance.&#xD;
+This personal test installation uses a separate port and app data folder. It holds its own database (Postgres 16), file storage, API, background jobs and web app. Set APP_URL to the address you will open it at, then Apply. Secrets are generated on the first start and kept with the database in the app data folder: back that folder up, it is the whole instance.&#xD;
 &#xD;
 The first account you create is the instance's owner. Email, AI features, market data and single sign-on are optional; the guide lists every setting.</Overview>
   <Category>Productivity: Tools:</Category>
   <WebUI>http://[IP]:[PORT:3000]/</WebUI>
-  <TemplateURL>https://raw.githubusercontent.com/wondermoney/wondermoney/main/deploy/unraid/wondermoney.xml</TemplateURL>
+  <TemplateURL>https://raw.githubusercontent.com/LucaGT78/wondermoney/personalizzazione/deploy/unraid/wondermoney.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/wondermoney/wondermoney/main/deploy/unraid/wondermoney.png</Icon>
   <ExtraParams>--stop-timeout=30</ExtraParams>
   <PostArgs/>
@@ -26,9 +26,9 @@ The first account you create is the instance's owner. Email, AI features, market
   <DonateText/>
   <DonateLink/>
   <Requires/>
-  <Config Name="Web UI port" Target="3000" Default="3000" Mode="tcp" Description="The port you open WonderMoney on. Keep it in step with APP_URL." Type="Port" Display="always" Required="true" Mask="false">3000</Config>
-  <Config Name="App data" Target="/config" Default="/mnt/user/appdata/wondermoney" Mode="rw" Description="The database, uploaded files and generated secrets. Back this folder up: without secrets.env, a restored database cannot read the stored bank credentials." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/wondermoney</Config>
-  <Config Name="App URL" Target="APP_URL" Default="" Mode="" Description="The address you open WonderMoney at, without a path: http://YOUR-SERVER-IP:3000, or https://money.example.com behind a reverse proxy. Links in emails and sign-in redirects use it. Passkeys need an https hostname." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Web UI port" Target="3000" Default="3001" Mode="tcp" Description="The port you open WonderMoney on. Keep it in step with APP_URL and choose a port not used by another container." Type="Port" Display="always" Required="true" Mask="false">3001</Config>
+  <Config Name="App data" Target="/config" Default="/mnt/user/appdata/wondermoney-personale" Mode="rw" Description="The separate test database, uploaded files and generated secrets. Back this folder up: without secrets.env, a restored database cannot read the stored bank credentials." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/wondermoney-personale</Config>
+  <Config Name="App URL" Target="APP_URL" Default="" Mode="" Description="The address you open WonderMoney at, without a path: http://YOUR-SERVER-IP:3001, or https://money.example.com behind a reverse proxy. The port must match Web UI port. Links in emails and sign-in redirects use it. Passkeys need an https hostname." Type="Variable" Display="always" Required="true" Mask="false"></Config>
   <Config Name="Instance name" Target="INSTANCE_NAME" Default="WonderMoney" Mode="" Description="Shown in the app, in emails and in authenticator apps." Type="Variable" Display="always" Required="false" Mask="false">WonderMoney</Config>
   <Config Name="Sign-up" Target="SIGNUP_MODE" Default="open|invite|closed" Mode="" Description="open: anyone who can reach the server can sign up. invite: only people invited to a household. closed: nobody. The first account can always sign up." Type="Variable" Display="always" Required="false" Mask="false">open</Config>
   <Config Name="Trusted proxies" Target="TRUSTED_PROXIES" Default="" Mode="" Description="Behind a reverse proxy (SWAG, Nginx Proxy Manager, Traefik, a Cloudflare tunnel): its address or network, such as 172.17.0.0/16, comma-separated. Sign-in limits then see each visitor's address. Empty when browsers reach this port directly." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
