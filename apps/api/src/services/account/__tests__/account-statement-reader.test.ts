@@ -132,7 +132,7 @@ describe('reading a spreadsheet statement within the import limits', () => {
   it('reads a small xlsx statement', async () => {
     await expect(readStatementGrid(handWrittenXlsx({ cells: STATEMENT_CELLS, dimension: 'A1:C2' }))).resolves.toEqual([
       ['Date', 'Description', 'Amount'],
-      ['02/01/2026', 'Coffee', '-2.4'],
+      ['02/01/2026', 'Coffee', -2.4],
     ]);
   });
 
@@ -147,7 +147,7 @@ describe('reading a spreadsheet statement within the import limits', () => {
     expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-1.234, 2.345]);
   });
 
-  it('writes number cells in the convention of the file\'s text amounts, so neither misreads the other', async () => {
+  it('infers the separator from text amounts alongside numeric balances', async () => {
     // Amounts as text with a decimal comma, balances as number cells with three decimals.
     const file = handWrittenXlsx({ cells: { A1: 'Date', A2: '02/01/2026', A3: '03/01/2026', B1: 'Description', B2: 'Coffee', B3: 'Refund', C1: 'Amount', C2: '-12,50', C3: '20,00', D1: 'Balance', D2: 1.234, D3: 21.234 } });
     const grid = await readStatementGrid(file);
@@ -157,7 +157,7 @@ describe('reading a spreadsheet statement within the import limits', () => {
     const mapping: StatementMapping = { columns, headerRowIndex, invertAmounts: false, ...inferFormats(grid, headerRowIndex, columns, 'EN') };
 
     expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-12.5, 20]);
-    expect(grid.slice(1).map((row) => row[3])).toEqual(['1,2340', '21,2340']);
+    expect(mapping.decimalSeparator).toBe(',');
   });
 
   it('reads three-decimal number cells by their value whatever text sits elsewhere in the sheet', async () => {
@@ -172,7 +172,7 @@ describe('reading a spreadsheet statement within the import limits', () => {
     expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-1.234, 2.345]);
   });
 
-  it('follows the convention most text amounts use, not a stray title row', async () => {
+  it('infers the separator from mapped text amounts below the header', async () => {
     const file = handWrittenXlsx({ cells: { A1: 'Total', A2: 'Date', A3: '02/01/2026', A4: '03/01/2026', B1: '1,234.56', B2: 'Description', B3: 'Coffee', B4: 'Refund', C2: 'Amount', C3: '-12,50', C4: '20,00', D2: 'Balance', D3: 1.234, D4: 21.234 } });
     const grid = await readStatementGrid(file);
     const headerRowIndex = findHeaderRow(grid);
@@ -181,6 +181,24 @@ describe('reading a spreadsheet statement within the import limits', () => {
     const mapping: StatementMapping = { columns, headerRowIndex, invertAmounts: false, ...inferFormats(grid, headerRowIndex, columns, 'EN') };
 
     expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-12.5, 20]);
+  });
+
+  it.each(['inferred', 'manual'])('reads mixed spreadsheet amounts with the %s decimal setting', async (mode) => {
+    const file = handWrittenXlsx({
+      cells: {
+        A1: 'Total', A2: 'Date', A3: '2026-01-02', A4: '2026-01-03',
+        B1: '1,234.56', B2: 'Description', B3: 'Coffee', B4: 'Refund',
+        C2: 'Amount', C3: '-12,50', C4: 1.234,
+      },
+    });
+    const grid = await readStatementGrid(file);
+    const headerRowIndex = findHeaderRow(grid);
+    const columns = suggestColumnsByName(grid, headerRowIndex, 'EN');
+    if (!isMappingComplete(columns)) throw new Error(`incomplete mapping: ${JSON.stringify(columns)}`);
+    const mapping: StatementMapping = { columns, headerRowIndex, invertAmounts: false, ...inferFormats(grid, headerRowIndex, columns, 'EN') };
+    if (mode === 'manual') mapping.decimalSeparator = ',';
+
+    expect(applyStatementMapping(grid, mapping).rows.map((row) => row.amount)).toEqual([-12.5, 1.234]);
   });
 
   it('reads an HTML-table statement\'s amounts as the bank wrote them, with a decimal comma', async () => {
