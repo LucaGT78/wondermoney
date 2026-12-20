@@ -21,7 +21,7 @@
 // from scripts/agent-env.mjs (cores divided by active worktrees).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { delimiter, join, relative, resolve } from 'node:path';
 
 import { agentEnv, repoRoot } from './agent-env.mjs';
 import { createDatabase, databaseEnv, dropDatabase, scratchName } from './scratch-db.mjs';
@@ -112,7 +112,25 @@ const any = (pattern) => changed.some((file) => pattern.test(file));
 const steps = [];
 const childEnv = { ...process.env, VITEST_MAX_WORKERS: String(env.maxWorkers), WM_TEST_DB_PREFIX: env.dbPrefix };
 const nodeMajor = Number(process.versions.node.split('.')[0]);
-const commandExists = (cmd) => spawnSync('sh', ['-c', `command -v ${cmd}`], { stdio: 'ignore' }).status === 0;
+const commandExists = (cmd) => process.platform === 'win32'
+  ? spawnSync('where.exe', [`${cmd}.exe`], { stdio: 'ignore' }).status === 0
+  : spawnSync('sh', ['-c', `command -v ${cmd}`], { stdio: 'ignore' }).status === 0;
+
+function windowsPnpm() {
+  for (const directory of process.env.PATH.split(delimiter)) {
+    const candidate = resolve(directory, '..', 'pnpm', 'pnpm.exe');
+    if (existsSync(candidate)) return candidate;
+  }
+  throw new Error('Could not find pnpm.exe. Install the workspace-pinned pnpm version and retry.');
+}
+
+function windowsBash() {
+  const gitExecPath = git('exec-path');
+  const gitRoot = resolve(gitExecPath, '..', '..', '..');
+  const candidate = join(gitRoot, 'usr', 'bin', 'bash.exe');
+  if (existsSync(candidate)) return candidate;
+  throw new Error('Could not find Git Bash. Install Git for Windows and retry.');
+}
 
 /** Prefix that runs a command under the Node version a package's .nvmrc names. */
 function nodeFor(pkg) {
@@ -270,7 +288,16 @@ const results = [];
 function runCommand(command) {
   if (command.note) console.log(`note: ${command.note}`);
   console.log(`$ ${show(command)}`);
-  const result = spawnSync(command.argv[0], command.argv.slice(1), { cwd: command.cwd, env: { ...childEnv, ...command.env }, stdio: 'inherit' });
+  let executable = command.argv[0];
+  let args = command.argv.slice(1);
+  if (process.platform === 'win32') {
+    if (executable === 'pnpm') executable = windowsPnpm();
+    else if (executable.endsWith('.sh')) {
+      args = [executable, ...args];
+      executable = windowsBash();
+    }
+  }
+  const result = spawnSync(executable, args, { cwd: command.cwd, env: { ...childEnv, ...command.env }, stdio: 'inherit' });
   if (result.error) console.error(result.error.message);
   return result.status === 0;
 }
