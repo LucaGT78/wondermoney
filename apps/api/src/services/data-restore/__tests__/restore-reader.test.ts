@@ -119,7 +119,7 @@ describe('restore reader', () => {
 
   describe('versions', () => {
     it('reads an older archive without account lifecycle dates', async () => {
-      const parsed = await readRestoreArchive(await archive({ manifest: { formatVersion: '1.13' } as Partial<ExportManifest> }));
+      const parsed = await readRestoreArchive(await archive({ manifest: { formatVersion: '1.13' } as unknown as Partial<ExportManifest> }));
 
       expect(parsed.rows.accounts[0]).not.toHaveProperty('openedAt');
       expect(parsed.rows.accounts[0]).not.toHaveProperty('closedAt');
