@@ -21,7 +21,7 @@
 // from scripts/agent-env.mjs (cores divided by active worktrees).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { delimiter, join, relative, resolve } from 'node:path';
+import { delimiter, dirname, join, relative, resolve } from 'node:path';
 
 import { agentEnv, repoRoot } from './agent-env.mjs';
 import { createDatabase, databaseEnv, dropDatabase, scratchName } from './scratch-db.mjs';
@@ -125,7 +125,7 @@ function windowsPnpm() {
 }
 
 function windowsBash() {
-  const gitExecPath = git('exec-path');
+  const gitExecPath = git('--exec-path');
   const gitRoot = resolve(gitExecPath, '..', '..', '..');
   const candidate = join(gitRoot, 'usr', 'bin', 'bash.exe');
   if (existsSync(candidate)) return candidate;
@@ -193,7 +193,12 @@ if (FULL) {
 // Tier 2: type-check, lint.
 for (const pkg of [...touched, ...dependents]) {
   const short = pkg.name.replace('@wondermoney/', '');
-  if (pkg.scripts['type-check']) add(2, `${short}: type-check${touchedNames.has(pkg.name) ? '' : ' (dependent)'}`, cmd(pkg, ['pnpm', 'run', 'type-check']));
+  if (pkg.scripts['type-check']) {
+    const command = process.platform === 'win32' && pkg.name === '@wondermoney/api'
+      ? cmd(pkg, ['pnpm', 'exec', 'tsc', '--noEmit', '-p', 'tsconfig.json'], { env: { NODE_OPTIONS: '--max-old-space-size=4096' } })
+      : cmd(pkg, ['pnpm', 'run', 'type-check']);
+    add(2, `${short}: type-check${touchedNames.has(pkg.name) ? '' : ' (dependent)'}`, command);
+  }
 }
 for (const pkg of touched) {
   const short = pkg.name.replace('@wondermoney/', '');
@@ -290,14 +295,17 @@ function runCommand(command) {
   console.log(`$ ${show(command)}`);
   let executable = command.argv[0];
   let args = command.argv.slice(1);
+  const env = { ...childEnv, ...command.env };
   if (process.platform === 'win32') {
     if (executable === 'pnpm') executable = windowsPnpm();
     else if (executable.endsWith('.sh')) {
+      const bash = windowsBash();
+      env.PATH = [dirname(bash), env.PATH].filter(Boolean).join(delimiter);
       args = [executable, ...args];
-      executable = windowsBash();
+      executable = bash;
     }
   }
-  const result = spawnSync(executable, args, { cwd: command.cwd, env: { ...childEnv, ...command.env }, stdio: 'inherit' });
+  const result = spawnSync(executable, args, { cwd: command.cwd, env, stdio: 'inherit' });
   if (result.error) console.error(result.error.message);
   return result.status === 0;
 }
