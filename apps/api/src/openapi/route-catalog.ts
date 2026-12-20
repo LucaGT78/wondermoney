@@ -459,7 +459,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'PATCH /v1/account/:accountId': {
     tag: 'Accounts',
     summary: 'Update an account',
-    description: 'Answers 200 with no body. A new `openingBalance` or `openingBalanceDate` (a manual account only) also rebuilds the account\'s running balances in the background, and the 200 then carries the operation to follow on `GET /v1/operations/{operationId}`. Read the account from `GET /v1/account/{accountId}`.',
+    description: 'Updates the account type and lifecycle dates independently of its opening balance. An account with credit card settings must retain its credit card type. Closing keeps the account and its history but prevents statement imports. Answers 200 with no body. A new `openingBalance` or `openingBalanceDate` (a manual account only) also rebuilds the account\'s running balances in the background, and the 200 then carries the operation to follow on `GET /v1/operations/{operationId}`. Read the account from `GET /v1/account/{accountId}`.',
     request: updateAccountRequestSchema,
     response: operationStartedSchema,
     bodyOnlyWhen: 'when the request changes the opening balance or its date',

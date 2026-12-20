@@ -127,6 +127,7 @@ test("supports finalized detail payloads", async () => {
   assert.deepEqual(response.account, {
     ...finalizedAccount,
     accountType: null,
+    accountTypeId: null,
     appuserCurrencyAvailableBalance: null,
     balanceDerivedAt: null,
     bankUnavailableSince: null,
@@ -138,5 +139,7 @@ test("supports finalized detail payloads", async () => {
     creditCard: null,
     myAccess: "write",
     closed: false,
+    closedAt: null,
+    openedAt: null,
   });
 });

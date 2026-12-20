@@ -105,6 +105,7 @@ export const accountSchema = open('Account', {
   accountKey: id,
   accountName: nullableString,
   accountType: nullableString,
+  accountTypeId: nullableNumber,
   appuserCurrencyAvailableBalance: nullableNumber,
   appuserCurrencyBalance: nullableNumber,
   attribution: z.object(attributionFields).openapi({ description: 'The account\u2019s attribution: its owner, or Shared when joint.' }),
@@ -113,6 +114,7 @@ export const accountSchema = open('Account', {
   balanceDerivedAt: nullableString.openapi({ description: 'When the balance was last derived from the transactions because the bank sent none; null while it is the bank\u2019s own figure. The bank last confirmed it at `refreshedAt`.' }),
   bankUnavailableSince: nullableString.openapi({ description: 'Since when the bank no longer gives access to this bank-linked account (closed there, or left out of the consent); null while it does. Cleared when the bank sends the account\u2019s transactions again.' }),
   closed: z.boolean().openapi({ description: 'A closed account: it keeps its history and takes no statement imports (409).' }),
+  closedAt: nullableString.openapi({ description: 'The date the account was closed; null when it is open or the date is unknown.' }),
   creditCard: z.record(z.string(), z.unknown()).nullable(),
   currencyKey: z.object({ code: z.string() }),
   fxStatus: z.string(),
@@ -122,6 +124,7 @@ export const accountSchema = open('Account', {
   myAccess: z.enum(['owner', 'write', 'read']),
   ownerAppuserKey: nullableNumber,
   ownerFirstName: nullableString,
+  openedAt: nullableString.openapi({ description: 'The date the account was opened; null when unknown.' }),
   refreshedAt: nullableString,
   source: z.enum(['manual', 'open_banking']),
 });

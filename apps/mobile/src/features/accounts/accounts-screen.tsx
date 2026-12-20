@@ -126,6 +126,7 @@ export function AccountsScreen({
   const [addOpen, setAddOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [menuAccount, setMenuAccount] = useState<AccountSummaryViewModel | null>(null)
+  const [showClosedAccounts, setShowClosedAccounts] = useState(false)
   // Reorder mode: the list is local until a move is saved, and a refused save puts it back.
   const [reorderOpen, setReorderOpen] = useState(false)
   const [order, setOrder] = useState<number[] | null>(null)
@@ -158,16 +159,18 @@ export function AccountsScreen({
   }
 
   const { accounts, insights } = state.data
+  const openAccounts = accounts.filter((account) => !account.closed)
+  const closedAccounts = accounts.filter((account) => account.closed)
   const hasAccounts = accounts.length > 0
   // Transactions go only into accounts the person may change (web's `hasEditableAccounts`).
-  const hasWritableAccounts = accounts.some(canWriteAccount)
+  const hasWritableAccounts = openAccounts.some(canWriteAccount)
   const currency = accounts[0]?.primaryCurrencyCode ?? 'EUR'
   const timeframe = insights?.timeframe ?? 'YTD'
   // Reorder mode: the saved order, then any account created since it was opened.
-  const reorderKeys = reorderOpen ? (order ?? accounts.map((account) => account.accountId)) : null
+  const reorderKeys = reorderOpen ? (order ?? openAccounts.map((account) => account.accountId)) : null
   const displayAccounts = reorderKeys
-    ? reorderKeys.flatMap((accountId) => accounts.find((account) => account.accountId === accountId) ?? [])
-    : accounts
+    ? reorderKeys.flatMap((accountId) => openAccounts.find((account) => account.accountId === accountId) ?? [])
+    : openAccounts
   const moveAccount = async (from: number, to: number) => {
     if (!reorderKeys || to < 0 || to >= reorderKeys.length || from === to) return
     const next = [...reorderKeys]
@@ -402,6 +405,33 @@ export function AccountsScreen({
                   />
                 ))}
               </List>
+              {!reorderOpen && closedAccounts.length > 0 ? (
+                <>
+                  <Button
+                    label={showClosedAccounts
+                      ? t('accountsOverview.hideClosedAccounts')
+                      : t('accountsOverview.showClosedAccounts', { count: closedAccounts.length })}
+                    onPress={() => setShowClosedAccounts((visible) => !visible)}
+                    size="sm"
+                    variant="link"
+                  />
+                  {showClosedAccounts ? (
+                    <List>
+                      {closedAccounts.map((account, index) => (
+                        <AccountRow
+                          account={account}
+                          key={account.accountId}
+                          locale={locale}
+                          members={members}
+                          onMore={onEditAccount ? setMenuAccount : undefined}
+                          onSelect={selectAccount}
+                          separated={index > 0}
+                        />
+                      ))}
+                    </List>
+                  ) : null}
+                </>
+              ) : null}
               <View style={[styles.total, { borderTopColor: palette.border }]}>
                 <Text tone="muted" variant="metaStrong">{t('accountsOverview.total')}</Text>
                 {totalBalance === null

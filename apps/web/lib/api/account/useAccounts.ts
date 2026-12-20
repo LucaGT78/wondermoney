@@ -49,6 +49,11 @@ export interface Account {
   source: "manual" | "open_banking";
   /** The account type ('CHECKING', 'SAVINGS', 'INVESTMENT', ...), or null when none was set. */
   accountType?: string | null;
+  accountTypeId?: number | null;
+  /** Calendar date when the account was opened. */
+  openedAt?: string | null;
+  /** Calendar date when a manually closed account was closed. */
+  closedAt?: string | null;
   /**
    * Which file the account's CSV import reads: its bank's statement export ("bank"), or the
    * generic CSV format, for any other bank or an account without one ("generic").
@@ -353,6 +358,22 @@ function normalizeAccount(account: unknown): Account {
     source,
     accountType:
       typeof account.accountType === "string" ? account.accountType : null,
+    accountTypeId:
+      typeof account.accountTypeId === "number" &&
+      Number.isSafeInteger(account.accountTypeId) &&
+      account.accountTypeId > 0
+        ? account.accountTypeId
+        : null,
+    openedAt:
+      typeof account.openedAt === "string" &&
+      Number.isFinite(Date.parse(account.openedAt))
+        ? account.openedAt.slice(0, 10)
+        : null,
+    closedAt:
+      typeof account.closedAt === "string" &&
+      Number.isFinite(Date.parse(account.closedAt))
+        ? account.closedAt.slice(0, 10)
+        : null,
     // Lenient: a missing or unknown value reads as the generic format.
     csvImportFormat: account.csvImportFormat === "bank" ? "bank" : "generic",
     // Household fields default off for payloads deployed before these existed.

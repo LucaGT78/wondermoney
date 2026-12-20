@@ -32,6 +32,9 @@ test("normalizes omitted legacy fields and derives source when omitted", () => {
     bankUnavailableSince: null,
     source: "manual",
     accountType: null,
+    accountTypeId: null,
+    openedAt: null,
+    closedAt: null,
     csvImportFormat: "generic",
     isPrivate: false,
     isOwnedByViewer: false,
@@ -49,6 +52,22 @@ test("normalizes omitted legacy fields and derives source when omitted", () => {
     creditCard: null,
   });
   assert.equal(response.accounts[1].source, "open_banking");
+});
+
+test("reads account lifecycle dates and ignores malformed metadata", () => {
+  const response = normalizeAccountsResponse({
+    accounts: [
+      { ...requiredAccountFields(1), accountTypeId: 3, openedAt: "2020-05-04T00:00:00.000Z", closedAt: "2025-03-10T00:00:00.000Z" },
+      { ...requiredAccountFields(2), accountTypeId: -1, openedAt: "invalid", closedAt: "invalid" },
+    ],
+  });
+  assert.deepEqual(
+    response.accounts.map(({ accountTypeId, openedAt, closedAt }) => ({ accountTypeId, openedAt, closedAt })),
+    [
+      { accountTypeId: 3, openedAt: "2020-05-04", closedAt: "2025-03-10" },
+      { accountTypeId: null, openedAt: null, closedAt: null },
+    ],
+  );
 });
 
 test("reads when a balance was derived, and drops an unreadable date", () => {

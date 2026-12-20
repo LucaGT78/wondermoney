@@ -78,6 +78,7 @@ export async function createOfflineAccount(req: Request, res: Response, next: Ne
   // from today until a transaction carries a running balance.
   account.openingBalance = currentBalance;
   account.openingBalanceDate = new Date();
+  account.openedAt = new Date();
   // The balance in the owner's currency, through the one rate resolver. With no rate none is
   // stored (`missing`), so totals report the account as unconverted rather than at face value.
   const converted = await convertWithStatus(DI.em, account.balance, accountCurrency, user.currencyKey, new Date(), rateScope(appUserTenant.tenantKey));
@@ -352,6 +353,7 @@ export function mapAccountSummary(account: Account, syncContext?: AccountSyncCon
     // client can pick a glyph for an account with no institution logo. Null when none was set.
     accountOwnerAppuserKey: { currencyKey: { code: ownerCurrencyCode } },
     accountType: account.accountTypeKey?.description ?? null,
+    accountTypeId: account.accountTypeKey?.accountTypeKey ?? null,
     // The card's cycle and limit, or null for a non-card account. Drives the card settings and the
     // statement summary on web and mobile.
     appuserCurrencyAvailableBalance:
@@ -368,6 +370,7 @@ export function mapAccountSummary(account: Account, syncContext?: AccountSyncCon
     // A closed account keeps its history but takes no new transactions from a file, so the
     // clients leave it out of the accounts an import maps to.
     closed: account.closed,
+    closedAt: account.closedAt?.toISOString() ?? null,
     creditCard,
     // Which file the account's CSV import reads: the bank's statement export, or the generic format.
     csvImportFormat: resolveAccountCsvImportFormat(institution?.name).format,
@@ -388,6 +391,7 @@ export function mapAccountSummary(account: Account, syncContext?: AccountSyncCon
     // owner has left the household. Not who can see it.
     attribution: accountAttributionDto(account, syncContext?.members ?? new Map()),
     isJoint: account.isJoint,
+    openedAt: account.openedAt?.toISOString() ?? null,
     ownerAppuserKey: account.accountOwnerAppuserKey?.appuserKey ?? null,
     ownerFirstName: account.accountOwnerAppuserKey?.firstName ?? null,
     refreshedAt: account.refreshedAt?.toISOString() ?? null,
@@ -423,7 +427,7 @@ function accountRequisitionId(account: Account): string | undefined {
 export async function updateAccount(req: Request, res: Response, next: NextFunction) {
   const user = authedUser(req);
   const {
-    body: { accountName, isJoint, isPrivate, openingBalance, openingBalanceDate },
+    body: { accountName, accountTypeId, closed, closedAt, isJoint, isPrivate, openedAt, openingBalance, openingBalanceDate },
     params: { accountId },
   } = await zParse(updateAccountRequestSchema, req);
   const account = await DI.em.findOne(Account, {
@@ -434,9 +438,40 @@ export async function updateAccount(req: Request, res: Response, next: NextFunct
     next(new NotFoundError(`Account not found: ${accountId}`));
     return;
   }
-  if (accountName !== undefined) {
-    account.accountName = accountName;
+  let nextAccountType: AccountType | undefined;
+  if (accountTypeId !== undefined) {
+    if (accountTypeId !== null) {
+      const accountType = await DI.em.findOne(AccountType, { accountTypeKey: accountTypeId });
+      if (!accountType) {
+        next(new NotFoundError(`Account type not found: ${accountTypeId}`));
+        return;
+      }
+      nextAccountType = accountType;
+    }
+    if (nextAccountType?.description !== 'CREDIT_CARD') {
+      const card = await DI.em.findOne(CreditCardDetail, { accountKey: { accountKey: accountId }, deletedAt: undefined });
+      if (card) {
+        next(new BadRequestError('An account with credit card settings must retain its credit card type.'));
+        return;
+      }
+    }
   }
+  if (openedAt !== undefined || closed !== undefined || closedAt !== undefined) {
+    const nextClosed = closed ?? (closedAt !== undefined ? closedAt !== null : account.closed);
+    const nextClosedAt = !nextClosed
+      ? undefined
+      : closedAt ?? account.closedAt ?? (closed === true ? new Date() : undefined);
+    const nextOpenedAt = openedAt === undefined ? account.openedAt : openedAt ?? undefined;
+    if (nextOpenedAt && nextClosedAt && nextOpenedAt.toISOString().slice(0, 10) > nextClosedAt.toISOString().slice(0, 10)) {
+      next(new BadRequestError('The closing date cannot be before the opening date.'));
+      return;
+    }
+    account.closed = nextClosed;
+    account.closedAt = nextClosedAt;
+  }
+  if (accountName !== undefined) account.accountName = accountName;
+  if (accountTypeId !== undefined) account.accountTypeKey = nextAccountType;
+  if (openedAt !== undefined) account.openedAt = openedAt ?? undefined;
   if (isPrivate !== undefined) {
     // The account owner or the household owner controls whether it is private (hidden from the
     // members it is not shared with). Other members may rename a shared account but not change

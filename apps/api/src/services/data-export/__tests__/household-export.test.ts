@@ -128,6 +128,9 @@ describe('household export', () => {
     const sharedAccount = owner.account;
     sharedAccount.accountName = 'Joint current account';
     sharedAccount.accountId = 'PROVIDER-ACCOUNT-ID-shared';
+    sharedAccount.closed = true;
+    sharedAccount.closedAt = new Date('2025-03-10T00:00:00.000Z');
+    sharedAccount.openedAt = new Date('2019-02-01T00:00:00.000Z');
     const privateAccount = await addAccount(em, owner, { isPrivate: true, name: 'SECRET-ACCOUNT' });
     privateAccount.accountId = 'PROVIDER-ACCOUNT-ID-private';
 
@@ -409,6 +412,11 @@ describe('household export', () => {
     }
     // A formerly bank-linked account says so, without the connection.
     expect(archive.data['accounts']![0]).toEqual(expect.objectContaining({ bankLinked: true, name: 'Joint current account' }));
+    expect(archive.data['accounts']![0]).toEqual(expect.objectContaining({
+      closed: true,
+      closedAt: '2025-03-10T00:00:00.000Z',
+      openedAt: '2019-02-01T00:00:00.000Z',
+    }));
     expect(archive.data['transactions']!.find((row) => row['description'] === 'SHARED-DESCRIPTION')).toEqual(expect.objectContaining({ bankSynced: true }));
   });
 

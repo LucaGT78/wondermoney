@@ -5,8 +5,9 @@ import { Alert, BackHandler, ScrollView, StyleSheet, View } from 'react-native'
 import { pageColumn } from '@/components/ui/content-column'
 import { FormScrollView } from '@/components/ui/form-scroll-view'
 import { Button } from '@/components/ui/button'
+import { DateField, formatIsoDate } from '@/components/ui/date-field'
 import { FormBar } from '@/components/ui/form-bar'
-import { FormGroup, FormSwitchRow, FormTextRow } from '@/components/ui/form-row'
+import { FormGroup, FormSelectRow, FormSwitchRow, FormTextRow } from '@/components/ui/form-row'
 import { Notice } from '@/components/ui/notice'
 import { SafeAreaView } from '@/components/ui/screen-safe-area'
 import { Text as UiText } from '@/components/ui/text'
@@ -14,6 +15,7 @@ import { themeTokens, type Palette } from '@/theme/tokens'
 import { usePalette } from '@/theme/use-palette'
 
 import { canWriteAccount } from './account-access'
+import { useAccountTypes } from './use-account-types'
 import {
   buildAccountSharesWrite,
   initialShareChoices,
@@ -39,6 +41,10 @@ import { classifyAccountSharingFailure, type AccountSharingFailure } from './use
 export type AccountEditModel = Readonly<{
   id: number
   name: string
+  accountTypeId?: number | null
+  openedAt?: string | null
+  closed?: boolean
+  closedAt?: string | null
   isPrivate: boolean
   isOwnedByViewer: boolean
   /** Joint: its spending counts as Shared. Absent when the API doesn't say (older servers). */
@@ -117,11 +123,17 @@ export function createCreditCardChanges(
 }
 
 export function createAccountMetadataChanges(
-  original: Pick<AccountEditModel, 'name' | 'isPrivate' | 'isOwnedByViewer' | 'isJoint'>,
-  current: { name: string; isPrivate: boolean; isJoint?: boolean },
+  original: Pick<AccountEditModel, 'name' | 'isPrivate' | 'isOwnedByViewer' | 'isJoint' | 'accountTypeId' | 'openedAt' | 'closed' | 'closedAt'>,
+  current: { name: string; isPrivate: boolean; isJoint?: boolean; accountTypeId?: number | null; openedAt?: string | null; closed?: boolean; closedAt?: string | null },
 ): AccountUpdateWrite | null {
   const changes: AccountUpdateWrite = {}
+  const originalOpenedAt = original.openedAt?.slice(0, 10) ?? null
+  const originalClosedAt = original.closedAt?.slice(0, 10) ?? null
   if (current.name !== original.name) changes.accountName = current.name
+  if ((current.accountTypeId ?? null) !== (original.accountTypeId ?? null)) changes.accountTypeId = current.accountTypeId ?? null
+  if ((current.openedAt ?? null) !== originalOpenedAt) changes.openedAt = current.openedAt ?? null
+  if ((current.closed ?? false) !== (original.closed ?? false)) changes.closed = current.closed === true
+  if ((current.closedAt ?? null) !== originalClosedAt || (current.closed ?? false) !== (original.closed ?? false)) changes.closedAt = current.closedAt ?? null
   if (original.isOwnedByViewer && current.isPrivate !== original.isPrivate) changes.isPrivate = current.isPrivate
   // Owner only, like privacy; an account whose joint state the API didn't send is never changed.
   if (original.isOwnedByViewer && original.isJoint !== undefined && current.isJoint !== undefined && current.isJoint !== original.isJoint) changes.isJoint = current.isJoint
@@ -151,6 +163,7 @@ export function AccountEditScreen(props: Props) {
 
 function AccountEditForm({ model, stale, onBack, onSaveAccount, onSaveCreditCard, onDeleteAccount, pending, creditCardPending, deletePending, sharing = { status: 'unsupported' }, onSaveSharing, onRetrySharing, sharingPending = false, multiMember = false, palette }: Omit<Props, 'state' | 'onRetry'> & { model: AccountEditModel; stale: boolean; palette: Palette }) {
   const { t } = useTranslation()
+  const accountTypes = useAccountTypes()
   // A member who can only view the account sees its sharing and nothing to change on it.
   const readOnly = !canWriteAccount(model)
   // An older API has no per-member sharing: the owner's private switch is saved with the name.
@@ -170,15 +183,29 @@ function AccountEditForm({ model, stale, onBack, onSaveAccount, onSaveCreditCard
   const [name, setName] = useState(model.name)
   const [isPrivate, setIsPrivate] = useState(model.isPrivate)
   const [isJoint, setIsJoint] = useState(model.isJoint)
+  const [accountTypeId, setAccountTypeId] = useState<number | null>(model.accountTypeId ?? null)
+  const [openedAt, setOpenedAt] = useState(model.openedAt?.slice(0, 10) ?? null)
+  const [closed, setClosed] = useState(model.closed === true)
+  const [closedAt, setClosedAt] = useState(model.closedAt?.slice(0, 10) ?? null)
+  const lifecycleDateOrderInvalid = Boolean(closed && openedAt && closedAt && closedAt < openedAt)
   const showJoint = canSetJointAccount(model, multiMember)
   const [cardEnabled, setCardEnabled] = useState(Boolean(model.creditCard))
+  const creditCardTypeId = accountTypes.data?.accountTypes.find((type) => type.description === 'CREDIT_CARD')?.accountTypeKey
   const [statementCloseDay, setStatementCloseDay] = useState(String(model.creditCard?.statementCloseDay ?? 1))
   const [paymentDueDay, setPaymentDueDay] = useState(String(model.creditCard?.paymentDueDay ?? 1))
   const [creditLimit, setCreditLimit] = useState(model.creditCard?.creditLimit == null ? '' : String(model.creditCard.creditLimit))
   const [minimumPaymentPercent, setMinimumPaymentPercent] = useState(model.creditCard?.minimumPaymentPercent == null ? '' : String(model.creditCard.minimumPaymentPercent))
   const [failure, setFailure] = useState<AccountWriteFailure | null>(null)
   const [deleteFailure, setDeleteFailure] = useState<AccountDeleteFailure | null>(null)
-  const changes = readOnly ? null : createAccountMetadataChanges(saved, { name, isPrivate: legacyPrivacy ? isPrivate : saved.isPrivate, isJoint: showJoint ? isJoint : saved.isJoint })
+  const changes = readOnly ? null : createAccountMetadataChanges(saved, {
+    name,
+    isPrivate: legacyPrivacy ? isPrivate : saved.isPrivate,
+    isJoint: showJoint ? isJoint : saved.isJoint,
+    accountTypeId: cardEnabled ? saved.accountTypeId : accountTypeId,
+    openedAt,
+    closed,
+    closedAt,
+  })
   const cardForm: CreditCardForm = { creditLimit, enabled: cardEnabled, minimumPaymentPercent, paymentDueDay, statementCloseDay }
   const cardChanges = readOnly ? null : createCreditCardChanges(saved.creditCard ?? null, cardForm)
   const dirty = changes !== null || cardChanges !== null || sharingChanges !== null
@@ -223,6 +250,10 @@ function AccountEditForm({ model, stale, onBack, onSaveAccount, onSaveCreditCard
         name,
         isPrivate: legacyPrivacy ? isPrivate : current.isPrivate,
         isJoint: changes?.isJoint ?? current.isJoint,
+        accountTypeId: cardEnabled ? creditCardTypeId ?? current.accountTypeId : accountTypeId,
+        openedAt,
+        closed,
+        closedAt,
         creditCard: cardChanges
           ? {
               statementCloseDay: cardChanges.statementCloseDay,
@@ -293,7 +324,7 @@ function AccountEditForm({ model, stale, onBack, onSaveAccount, onSaveCreditCard
         closeLabel={t('common.close')}
         onClose={() => void requestExit()}
         onSave={() => void saveAccount()}
-        saveDisabled={!dirty || locked}
+        saveDisabled={!dirty || locked || lifecycleDateOrderInvalid}
         saveLabel={saving ? t('accountEdit.saving') : t('accountEdit.saveDetails')}
         saving={saving}
         title={t('accountEdit.title')}
@@ -303,6 +334,7 @@ function AccountEditForm({ model, stale, onBack, onSaveAccount, onSaveCreditCard
           <UiText tone="muted" variant="meta">{t('accountEdit.helper')}</UiText>
           {stale ? <Notice message={t('accountEdit.stale')} /> : null}
           {failure ? <Notice message={t(`accountEdit.failures.${failure}`)} tone="destructive" /> : null}
+          {lifecycleDateOrderInvalid ? <Notice message={t('accountEdit.closedBeforeOpened')} tone="destructive" /> : null}
           {deleteFailure ? <Notice message={t(`accountEdit.deleteFailures.${deleteFailure}`)} tone="destructive" /> : null}
           {sharingFailureNotice}
           <FormGroup>
@@ -317,6 +349,52 @@ function AccountEditForm({ model, stale, onBack, onSaveAccount, onSaveCreditCard
               onChangeText={setName}
               value={name}
             />
+            <FormSelectRow
+              disabled={locked || cardEnabled}
+              label={t('accountEdit.accountType')}
+              options={[
+                { label: t('accountEdit.noAccountType'), value: 'none' },
+                ...(accountTypes.data?.accountTypes ?? []).map((type) => ({
+                  label: t(`accountEdit.accountTypes.${type.description.toLowerCase()}`),
+                  value: String(type.accountTypeKey),
+                })),
+              ]}
+              onChange={(value) => setAccountTypeId(value === 'none' ? null : Number(value))}
+              placeholder={t('common.unavailable')}
+              value={cardEnabled && creditCardTypeId != null ? String(creditCardTypeId) : accountTypeId === null ? 'none' : String(accountTypeId)}
+            />
+            <DateField
+              appearance="row"
+              disabled={locked}
+              label={t('accountEdit.openedAt')}
+              maximumDate={formatIsoDate(new Date())}
+              onChange={setOpenedAt}
+              optional
+              value={openedAt}
+            />
+            <FormSwitchRow
+              accessibilityLabel={t('accountEdit.closed')}
+              disabled={locked}
+              hint={t('accountEdit.closedHelper')}
+              label={t('accountEdit.closed')}
+              onValueChange={(value) => {
+                setClosed(value)
+                if (value && !closedAt) setClosedAt(formatIsoDate(new Date()))
+                else if (!value) setClosedAt(null)
+              }}
+              value={closed}
+            />
+            {closed ? (
+              <DateField
+                appearance="row"
+                disabled={locked}
+                label={t('accountEdit.closedAt')}
+                maximumDate={formatIsoDate(new Date())}
+                minimumDate={openedAt ?? undefined}
+                onChange={setClosedAt}
+                value={closedAt}
+              />
+            ) : null}
             {legacyPrivacy && model.isOwnedByViewer ? (
               <FormSwitchRow
                 key="privacy"

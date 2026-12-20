@@ -164,6 +164,12 @@
               "null"
             ]
           },
+          "accountTypeId": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "appuserCurrencyAvailableBalance": {
             "type": [
               "number",
@@ -229,6 +235,13 @@
             "type": "boolean",
             "description": "A closed account: it keeps its history and takes no statement imports (409)."
           },
+          "closedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date the account was closed; null when it is open or the date is unknown."
+          },
           "creditCard": {
             "type": [
               "object",
@@ -280,6 +293,13 @@
               "null"
             ]
           },
+          "openedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date the account was opened; null when unknown."
+          },
           "refreshedAt": {
             "type": [
               "string",
@@ -299,6 +319,7 @@
           "accountKey",
           "accountName",
           "accountType",
+          "accountTypeId",
           "appuserCurrencyAvailableBalance",
           "appuserCurrencyBalance",
           "attribution",
@@ -307,6 +328,7 @@
           "balanceDerivedAt",
           "bankUnavailableSince",
           "closed",
+          "closedAt",
           "creditCard",
           "currencyKey",
           "fxStatus",
@@ -316,6 +338,7 @@
           "myAccess",
           "ownerAppuserKey",
           "ownerFirstName",
+          "openedAt",
           "refreshedAt",
           "source"
         ],
@@ -11409,7 +11432,7 @@
         }
       },
       "patch": {
-        "description": "**Required scope:** `write`.\n\nAnswers 200 with no body. A new `openingBalance` or `openingBalanceDate` (a manual account only) also rebuilds the account's running balances in the background, and the 200 then carries the operation to follow on `GET /v1/operations/{operationId}`. Read the account from `GET /v1/account/{accountId}`.",
+        "description": "**Required scope:** `write`.\n\nUpdates the account type and lifecycle dates independently of its opening balance. An account with credit card settings must retain its credit card type. Closing keeps the account and its history but prevents statement imports. Answers 200 with no body. A new `openingBalance` or `openingBalanceDate` (a manual account only) also rebuilds the account's running balances in the background, and the 200 then carries the operation to follow on `GET /v1/operations/{operationId}`. Read the account from `GET /v1/account/{accountId}`.",
         "security": [
           {
             "bearerAuth": []
@@ -11452,11 +11475,62 @@
                     "minLength": 1,
                     "maxLength": 100
                   },
+                  "accountTypeId": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d*$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "closed": {
+                    "type": "boolean"
+                  },
+                  "closedAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "isPrivate": {
                     "type": "boolean"
                   },
                   "isJoint": {
                     "type": "boolean"
+                  },
+                  "openedAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "openingBalance": {
                     "anyOf": [

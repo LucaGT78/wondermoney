@@ -2,6 +2,8 @@ import {
   accountDetailResponseSchema,
   accountSummarySchema,
   accountUpdateWriteSchema,
+  accountTypesResponseSchema,
+  createAccountTypesEndpoint,
   accountsEndpoint,
   accountsResponseSchema,
   createAccountDetailEndpoint,
@@ -184,6 +186,23 @@ describe('accounts contract', () => {
     expect(createDeleteAccountEndpoint(12)).toMatchObject({ method: 'DELETE', path: '/v1/account/12' })
     expect(() => createUpdateAccountEndpoint(0)).toThrow(/account id/i)
     expect(() => createDeleteAccountEndpoint(0)).toThrow(/account id/i)
+  })
+
+  it('reads the seeded account-type options and accepts account lifecycle metadata writes', () => {
+    const accountTypes = { accountTypes: [{ accountTypeKey: 10, description: 'CASH' }] }
+    expect(accountTypesResponseSchema.parse(accountTypes)).toEqual(accountTypes)
+    expect(createAccountTypesEndpoint()).toMatchObject({ method: 'GET', path: '/v1/account/account-types' })
+    expect(accountUpdateWriteSchema.parse({
+      accountTypeId: 10,
+      openedAt: '2020-05-04',
+      closed: true,
+      closedAt: '2025-03-10',
+    })).toEqual({
+      accountTypeId: 10,
+      openedAt: '2020-05-04',
+      closed: true,
+      closedAt: '2025-03-10',
+    })
   })
 
   it('accepts a partial rename/privacy write and rejects out-of-range or unknown fields', () => {

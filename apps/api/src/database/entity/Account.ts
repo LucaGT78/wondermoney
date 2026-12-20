@@ -67,12 +67,18 @@ export class Account extends Base {
   @Property({ default: false })
   closed = false;
 
+  @Property({ columnType: 'timestamptz', nullable: true })
+  closedAt?: Date;
+
   /** How `appuserCurrencyBalance` was converted; see {@link FxStatus}. */
   @Enum({ items: () => FxStatus, nullable: true })
   fxStatus?: FxStatus | null;
 
   @Property({ length: 255, nullable: true })
   holderName?: string;
+
+  @Property({ columnType: 'timestamptz', nullable: true })
+  openedAt?: Date;
 
   /**
    * What the account held, in the account currency, before its first transaction: the balance
