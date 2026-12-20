@@ -7,6 +7,10 @@ import { initMobileI18n } from '@/lib/i18n'
 
 import { AccountEditScreen, createAccountMetadataChanges, type AccountEditModel } from './account-edit-screen'
 
+jest.mock('./use-account-types', () => ({
+  useAccountTypes: () => ({ data: { accountTypes: [] } }),
+}))
+
 const owned: AccountEditModel = { id: 12, name: 'Everyday', isPrivate: false, isOwnedByViewer: true, isJoint: false }
 
 async function renderEditor(model: AccountEditModel, multiMember: boolean) {
