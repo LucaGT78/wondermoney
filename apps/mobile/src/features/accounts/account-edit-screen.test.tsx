@@ -9,6 +9,13 @@ import { AccountEditScreen, createAccountMetadataChanges, createCreditCardChange
 import type { AccountSharesDto } from './account-sharing-contract'
 import { classifyAccountWriteFailure } from './use-account-metadata-mutation'
 
+jest.mock('./use-account-types', () => ({
+  useAccountTypes: () => ({ data: { accountTypes: [
+    { accountTypeKey: 3, description: 'CASH' },
+    { accountTypeKey: 4, description: 'CREDIT_CARD' },
+  ] } }),
+}))
+
 const ownedModel: AccountEditModel = { id: 12, name: 'Everyday', isPrivate: false, isOwnedByViewer: true }
 const sharedModel: AccountEditModel = { id: 13, name: 'Joint savings', isPrivate: false, isOwnedByViewer: false }
 
@@ -260,6 +267,28 @@ describe('createAccountMetadataChanges', () => {
     expect(createAccountMetadataChanges(ownedModel, { name: 'Everyday', isPrivate: true })).toEqual({ isPrivate: true })
     expect(createAccountMetadataChanges(ownedModel, { name: 'Renamed', isPrivate: true })).toEqual({ accountName: 'Renamed', isPrivate: true })
   })
+
+  it('sends type and lifecycle updates without treating a reopen as a delete', () => {
+    const original: AccountEditModel = {
+      ...ownedModel,
+      accountTypeId: 4,
+      openedAt: '2020-01-02T00:00:00.000Z',
+      closed: true,
+      closedAt: '2025-01-03T00:00:00.000Z',
+    }
+    expect(createAccountMetadataChanges(original, {
+      name: original.name,
+      isPrivate: false,
+      accountTypeId: 10,
+      openedAt: '2020-01-02',
+      closed: false,
+      closedAt: null,
+    })).toEqual({
+      accountTypeId: 10,
+      closed: false,
+      closedAt: null,
+    })
+  })
 })
 
 describe('createCreditCardChanges', () => {
@@ -298,6 +327,19 @@ describe('createCreditCardChanges', () => {
 })
 
 describe('credit card settings in the editor', () => {
+  it('keeps the card type when card settings are enabled after changing the account type', async () => {
+    const saveCard = jest.fn().mockResolvedValue(undefined)
+    const save = jest.fn().mockResolvedValue(undefined)
+    const { view } = await renderEditor({ onSaveCreditCard: saveCard, onSaveAccount: save })
+    await fireEvent.press(view.getByRole('button', { name: /Account type/ }))
+    await fireEvent.press(view.getByRole('radio', { name: 'Cash' }))
+    await fireEvent(view.getByRole('switch', { name: 'Credit card account' }), 'valueChange', true)
+    expect(view.getByRole('button', { name: /Account type/ }).props.accessibilityState.disabled).toBe(true)
+    await fireEvent.press(view.getByRole('button', { name: 'Save details' }))
+    await waitFor(() => expect(saveCard).toHaveBeenCalled())
+    expect(save).not.toHaveBeenCalled()
+  })
+
   it('reveals the cycle fields once the card switch is on', async () => {
     const { view } = await renderEditor()
     const toggle = view.getByRole('switch', { name: 'Credit card account' })

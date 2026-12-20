@@ -37,6 +37,7 @@ const api = vi.hoisted(() => ({
   shares: undefined as AccountSharesResponse | undefined,
   ownership: undefined as AccountOwnershipResponse | undefined,
   editAccount: vi.fn(),
+  updateCreditCard: vi.fn(),
   updateShares: vi.fn(),
   updateOwnership: vi.fn(),
   toastError: vi.fn(),
@@ -52,8 +53,20 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@/lib/api/account/useEditAccount", () => ({
   default: () => ({ mutateAsync: api.editAccount }),
 }));
+vi.mock("@/lib/api/account/useAccountTypes", () => ({
+  default: () => ({
+    data: {
+      accountTypes: [
+        { accountTypeKey: 3, description: "SAVINGS" },
+        { accountTypeKey: 10, description: "CASH" },
+      ],
+    },
+  }),
+  accountTypeTranslationKey: (description: string) =>
+    `account-type-${description.toLowerCase().replace(/_/g, "-")}`,
+}));
 vi.mock("@/lib/api/account/useUpdateCreditCard", () => ({
-  default: () => ({ mutateAsync: vi.fn() }),
+  default: () => ({ mutateAsync: api.updateCreditCard }),
 }));
 vi.mock("@/lib/household/useHouseholdMembers", () => ({
   useHouseholdMembers: () => ({
@@ -90,6 +103,7 @@ beforeAll(() => {
 });
 beforeEach(() => {
   api.editAccount.mockReset().mockResolvedValue(undefined);
+  api.updateCreditCard.mockReset().mockResolvedValue(undefined);
   api.updateShares.mockReset().mockResolvedValue(undefined);
   api.updateOwnership.mockReset().mockResolvedValue(undefined);
   api.ownership = undefined;
@@ -135,6 +149,7 @@ function shares(
 function renderSheet(
   creditCard: Parameters<typeof AccountEditSheet>[0]["creditCard"] = null,
   accountName = "Everyday card",
+  lifecycle: Pick<Parameters<typeof AccountEditSheet>[0], "closed" | "closedAt" | "openedAt"> = {},
 ) {
   return render(
     <NextIntlClientProvider
@@ -147,6 +162,7 @@ function renderSheet(
         creditCard={creditCard}
         isOpen
         onOpenChange={() => {}}
+        {...lifecycle}
       />
     </NextIntlClientProvider>,
   );
@@ -203,6 +219,77 @@ describe("the account name in the edit sheet", () => {
   });
 });
 
+describe("account metadata", () => {
+  beforeEach(() => {
+    api.shares = shares();
+  });
+
+  test("saves the selected account type and opening date", async () => {
+    const user = userEvent.setup();
+    renderSheet();
+    await user.click(screen.getByRole("combobox", { name: "Account type" }));
+    await user.click(screen.getByRole("option", { name: "Cash" }));
+    fireEvent.change(screen.getByLabelText("Date opened"), {
+      target: { value: "2020-05-04" },
+    });
+    save();
+
+    await waitFor(() => expect(api.editAccount).toHaveBeenCalled());
+    expect(api.editAccount.mock.calls[0][0]).toMatchObject({
+      accountTypeId: 10,
+      openedAt: "2020-05-04",
+    });
+  });
+
+  test("closing requires a date and reopening clears it", async () => {
+    renderSheet();
+    fireEvent.click(screen.getByRole("switch", { name: "Closed account" }));
+    expect(screen.getByLabelText("Date closed")).toHaveProperty(
+      "value",
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    );
+    fireEvent.change(screen.getByLabelText("Date closed"), {
+      target: { value: "2025-03-10" },
+    });
+    save();
+    await waitFor(() => expect(api.editAccount).toHaveBeenCalled());
+    expect(api.editAccount.mock.calls[0][0]).toMatchObject({
+      closed: true,
+      closedAt: "2025-03-10",
+    });
+  });
+
+  test("an already closed account without a recorded closing date can still be renamed", async () => {
+    const user = userEvent.setup();
+    renderSheet(null, "Old account", { closed: true, closedAt: null });
+    const name = screen.getByRole("textbox", { name: /Name/ });
+    await user.clear(name);
+    await user.type(name, "Renamed account");
+    save();
+
+    await waitFor(() => expect(api.editAccount).toHaveBeenCalled());
+    expect(api.editAccount.mock.calls[0][0]).toMatchObject({
+      accountName: "Renamed account",
+    });
+    expect(api.editAccount.mock.calls[0][0]).not.toHaveProperty("closedAt");
+  });
+
+  test("shows saved timestamps as dates without changing them on save", async () => {
+    renderSheet(null, "Old account", {
+      closed: true,
+      closedAt: "2025-03-10T00:00:00.000Z",
+      openedAt: "2020-05-04T00:00:00.000Z",
+    });
+    expect(screen.getByLabelText("Date opened")).toHaveProperty("value", "2020-05-04");
+    expect(screen.getByLabelText("Date closed")).toHaveProperty("value", "2025-03-10");
+
+    save();
+    await waitFor(() => expect(api.editAccount).toHaveBeenCalled());
+    expect(api.editAccount.mock.calls[0][0]).not.toHaveProperty("openedAt");
+    expect(api.editAccount.mock.calls[0][0]).not.toHaveProperty("closedAt");
+  });
+});
+
 describe("credit card settings in the account edit sheet", () => {
   beforeEach(() => {
     api.shares = shares();
@@ -220,6 +307,19 @@ describe("credit card settings in the account edit sheet", () => {
     expect(screen.getByLabelText("Statement closes on")).toBeTruthy();
     expect(screen.getByLabelText("Payment due on")).toBeTruthy();
     expect(screen.getByLabelText("Credit limit")).toBeTruthy();
+  });
+
+  test("does not overwrite the credit card type when card settings are enabled", async () => {
+    const user = userEvent.setup();
+    renderSheet();
+    await user.click(screen.getByRole("combobox", { name: "Account type" }));
+    await user.click(screen.getByRole("option", { name: "Cash" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Credit card account" }));
+    save();
+
+    await waitFor(() => expect(api.editAccount).toHaveBeenCalled());
+    expect(api.updateCreditCard).toHaveBeenCalled();
+    expect(api.editAccount.mock.calls[0][0]).not.toHaveProperty("accountTypeId");
   });
 
   test("prefills the cycle of an account that is already a card and locks the toggle", () => {

@@ -18,17 +18,14 @@ import { isSafeImageUrl, MERCHANT_LOGO_URL_MAX_LENGTH, MERCHANT_WEBSITE_MAX_LENG
  * Versions: a restore reads every 1.x export. Rows are parsed leniently about fields (an unknown
  * field from a newer minor version is dropped), strictly about values. An older minor version is
  * brought up to the current one by {@link MINOR_MIGRATIONS} before the rows are checked. 1.1 to
- * 1.13 only added files (manual assets, loan rate periods, reimbursement links, crypto wallet addresses
+ * 1.14 only added files (manual assets, loan rate periods, reimbursements, crypto wallet addresses
  * and tokens, card settings, installment plans and schedules, transaction templates, exchange-rate
- * and price overrides), a loan rate type, a manual asset kind and optional fields (a loan's secured
- * asset, a budget's month start day, which defaults to the 1st, a merchant's website and logo URL,
- * the 1.8 fields, 1.9's account shares, 1.10's joint accounts and transaction attribution, and 1.13's
- * ownership shares, each defaulting to what the
- * app gives a row created without it), which an
- * older export simply does not have, so there is nothing to migrate yet. 1.11 added the expense
- * group files and a split line's `memberId`, likewise absent from older exports. 1.12 added a
- * budget's owner (`ownerMemberId`); an older export has none, so every budget in it is a household
- * budget. Another major version is refused.
+ * and price overrides, and expense groups), a loan rate type, a manual asset kind and optional fields
+ * (a loan's secured asset, a budget's month start day, a merchant's website and logo URL, account
+ * shares, joint accounts and transaction attribution, ownership shares, and account lifecycle dates).
+ * Older exports omit those optional fields, which default to what the app gives a row created without
+ * them, so there is nothing to migrate yet. The expense-group files and the split line's `memberId`
+ * are likewise absent from older exports. Another major version is refused.
  */
 export const RESTORE_MAJOR_VERSION = 1;
 
@@ -89,6 +86,7 @@ const account = z.object({
   balance: optionalDecimal,
   bankLinked: z.boolean(),
   closed: z.boolean(),
+  closedAt: optionalTimestamp.optional(),
   createdAt: optionalTimestamp,
   currency,
   holderName: text(255),
@@ -98,6 +96,7 @@ const account = z.object({
   isJoint: z.boolean().optional(),
   isPrivate: z.boolean(),
   name: text(255),
+  openedAt: optionalTimestamp.optional(),
   openingBalance: optionalDecimal,
   openingBalanceDate: optionalTimestamp,
   ownerMemberId: ref,

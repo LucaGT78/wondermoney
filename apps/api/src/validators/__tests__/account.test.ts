@@ -60,6 +60,34 @@ describe('account names', () => {
   });
 });
 
+describe('account metadata updates', () => {
+  const request = (body: Record<string, unknown>) => ({ body, params: { accountId: 1 } });
+
+  it('accepts type and account lifecycle dates independently of the opening balance date', () => {
+    expect(updateAccountRequestSchema.parse(request({
+      accountTypeId: 10,
+      closed: true,
+      closedAt: '2025-12-31',
+      openedAt: '2020-01-02',
+    })).body).toMatchObject({ accountTypeId: 10, closed: true });
+  });
+
+  it('refuses contradictory close state and invalid account type ids', () => {
+    expect(updateAccountRequestSchema.safeParse(request({ accountTypeId: 0 })).success).toBe(false);
+    expect(updateAccountRequestSchema.safeParse(request({ closed: false, closedAt: '2025-12-31' })).success).toBe(false);
+    expect(updateAccountRequestSchema.safeParse(request({ closed: true, closedAt: null })).success).toBe(false);
+    expect(updateAccountRequestSchema.safeParse(request({ closedAt: '2025-03-09', openedAt: '2025-03-10' })).success).toBe(false);
+  });
+
+  it('accepts opening and closing timestamps on the same calendar day', () => {
+    expect(updateAccountRequestSchema.safeParse(request({
+      closed: true,
+      closedAt: '2025-03-10T00:00:00.000Z',
+      openedAt: '2025-03-10T12:00:00.000Z',
+    })).success).toBe(true);
+  });
+});
+
 describe('getTransactionMerchantsRequestSchema', () => {
   it('defaults and trims merchant search params', () => {
     const parsed = getTransactionMerchantsRequestSchema.parse({

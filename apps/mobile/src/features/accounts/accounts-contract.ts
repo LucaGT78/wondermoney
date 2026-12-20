@@ -94,6 +94,9 @@ const accountSummaryObjectSchema = z.object({
   // The account type's key ('CHECKING', 'CREDIT_CARD', 'MORTGAGE', …) for the row's glyph when there
   // is no institution logo. Optional: older APIs don't send it.
   accountType: z.string().max(255).nullish().catch(null),
+  accountTypeId: z.number().int().positive().nullish().catch(null),
+  openedAt: z.iso.datetime().nullish().catch(null),
+  closedAt: z.iso.datetime().nullish().catch(null),
   // How `appuserCurrencyBalance` was converted; optional, an older API doesn't send them.
   fxStatus: fxStatusSchema,
   fxRateDate: fxRateDateSchema,
@@ -119,10 +122,21 @@ export const accountSummarySchema = accountSummaryObjectSchema.transform((accoun
 export const accountUpdateWriteSchema = z.object({
   /** Trimmed, as the API saves it; a name of only spaces is refused like an empty one. */
   accountName: z.string().trim().min(1).max(100).optional(),
+  accountTypeId: z.number().int().positive().nullable().optional(),
+  openedAt: z.iso.date().nullable().optional(),
+  closed: z.boolean().optional(),
+  closedAt: z.iso.date().nullable().optional(),
   isPrivate: z.boolean().optional(),
   /** Owner only: a joint account's spending counts as Shared. */
   isJoint: z.boolean().optional(),
 }).strict()
+
+export const accountTypesResponseSchema = z.object({
+  accountTypes: z.array(z.object({
+    accountTypeKey: z.number().int().positive(),
+    description: z.string().max(255),
+  })),
+})
 
 /** The member's accounts in their new display order, each once. */
 export const reorderAccountsWriteSchema = z.object({
@@ -208,6 +222,14 @@ export function createAccountDetailEndpoint(accountId: number) {
     method: 'GET',
     path: `/v1/account/${accountId}`,
     schema: accountDetailResponseSchema,
+  })
+}
+
+export function createAccountTypesEndpoint() {
+  return readEndpoint({
+    method: 'GET',
+    path: '/v1/account/account-types',
+    schema: accountTypesResponseSchema,
   })
 }
 

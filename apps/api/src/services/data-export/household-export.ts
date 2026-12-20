@@ -221,6 +221,7 @@ class HouseholdExport {
 
     this.accountRows = await rowsOf(db, sql`
       select a.account_key, a.account_name, a.account_number, a.holder_name, a.account_owner_appuser_key, a.is_private, a.is_joint, a.closed,
+        ${sql.raw(tsx('a.closed_at'))} as closed_at, ${sql.raw(tsx('a.opened_at'))} as opened_at,
         a.balance::text as balance, a.opening_balance::text as opening_balance, ${sql.raw(tsx('a.opening_balance_date'))} as opening_balance_date,
         ${sql.raw(tsx('a.created_at'))} as created_at,
         c.code as currency, at.description as account_type, fi.name as institution,
@@ -391,6 +392,7 @@ class HouseholdExport {
         balance: dec(row['balance']),
         bankLinked: bool(row['bank_linked']),
         closed: bool(row['closed']),
+        closedAt: str(row['closed_at']),
         createdAt: str(row['created_at']),
         currency: str(row['currency']),
         holderName: str(row['holder_name']),
@@ -400,6 +402,7 @@ class HouseholdExport {
         isJoint: bool(row['is_joint']),
         isPrivate: bool(row['is_private']),
         name: str(row['account_name']),
+        openedAt: str(row['opened_at']),
         openingBalance: dec(row['opening_balance']),
         openingBalanceDate: str(row['opening_balance_date']),
         ownerMemberId: this.members.get(row['account_owner_appuser_key']),

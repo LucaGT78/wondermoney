@@ -215,6 +215,7 @@ export const getAccountsMetricsRequestSchema = z.object({ query: z.object({ from
 export const getAccountMetricsRequestSchema = z.object({ params: z.object({ accountId: positiveIntId }), query: z.object({ fromDate: validDate.optional(), timezone: viewerTimeZone }) });
 /** Up to the end of today in any timezone: an opening date is when the account was opened, never later. */
 const openingBalanceDate = validDate.refine((value) => value.getTime() <= Date.now() + 86_400_000, { message: 'openingBalanceDate cannot be in the future' });
+const accountLifecycleDate = validDate.refine((value) => value.getTime() <= Date.now() + 86_400_000, { message: 'Account lifecycle dates cannot be in the future' });
 /**
  * `openingBalance` / `openingBalanceDate` apply to manual and CSV accounts only, and start a
  * recalculation of the account's balances (`account-recalculation.service.ts`).
@@ -222,12 +223,24 @@ const openingBalanceDate = validDate.refine((value) => value.getTime() <= Date.n
 export const updateAccountRequestSchema = z.object({
   body: z.object({
     accountName: z.string().trim().min(1).max(100).optional(),
+    accountTypeId: positiveIntId.nullable().optional(),
+    closed: z.boolean().optional(),
+    closedAt: accountLifecycleDate.nullable().optional(),
     isPrivate: z.boolean().optional(),
     /** A joint account's money is Shared in reports and the member filter; owner only. */
     isJoint: z.boolean().optional(),
+    openedAt: accountLifecycleDate.nullable().optional(),
     openingBalance: finiteAmount.refine((value) => Math.abs(value) <= 999_999_999_999, { message: 'openingBalance is too large' }).optional(),
     openingBalanceDate: openingBalanceDate.optional(),
-  }),
+  })
+    .refine(
+      ({ closed, closedAt }) => !(closed === false && closedAt != null) && !(closed === true && closedAt === null),
+      { message: 'closed and closedAt must describe the same account state', path: ['closedAt'] },
+    )
+    .refine(
+      ({ closedAt, openedAt }) => !openedAt || !closedAt || openedAt.toISOString().slice(0, 10) <= closedAt.toISOString().slice(0, 10),
+      { message: 'closedAt cannot be before openedAt', path: ['closedAt'] },
+    ),
   params: z.object({ accountId: positiveIntId }),
 });
 /** The caller's account list in its new display order, each account once. */

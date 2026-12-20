@@ -4,8 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Account } from '@entity/Account';
 import { AccountType } from '@entity/AccountType';
+import { CreditCardDetail } from '@entity/CreditCardDetail';
 import { Currency } from '@entity/Currency';
-import { ForbiddenError, NotFoundError } from '@utils/errors';
+import { BadRequestError, ForbiddenError, NotFoundError } from '@utils/errors';
 
 const mocks = vi.hoisted(() => ({
   find: vi.fn(),
@@ -50,7 +51,7 @@ type AccountFixtureOverrides = Partial<
 > & {
   accountFinancialInstitutionKey?: null | { displayName?: null | string; logoUrl?: null | string; name?: string };
   accountOwnerAppuserKey?: null | { appuserKey?: number; currencyKey?: { code?: string }; firstName?: string };
-  accountTypeKey?: null | { description?: string };
+  accountTypeKey?: null | { accountTypeKey?: number; description?: string };
   currencyKey?: null | { code?: string };
   nordigenRequisitionKey?: null | { nordigenRequisitionKey?: number; requisitionId?: string };
   tenantKey?: null | { tenantKey?: number };
@@ -157,6 +158,7 @@ describe('getAccount', () => {
         accountName: null,
         accountOwnerAppuserKey: { currencyKey: { code: 'USD' } },
         accountType: null,
+        accountTypeId: null,
         appuserCurrencyAvailableBalance: null,
         appuserCurrencyBalance: null,
         availableBalance: 0,
@@ -164,6 +166,7 @@ describe('getAccount', () => {
         balanceDerivedAt: null,
         bankUnavailableSince: null,
         closed: false,
+        closedAt: null,
         creditCard: null,
         csvImportFormat: 'generic',
         currencyKey: { code: 'GBP' },
@@ -175,6 +178,7 @@ describe('getAccount', () => {
         isOwnedByViewer: false,
         isPrivate: false,
         myAccess: 'write',
+        openedAt: null,
         ownerAppuserKey: null,
         ownerFirstName: null,
         refreshedAt: '2026-07-18T10:15:00.000Z',
@@ -330,6 +334,7 @@ describe('getAccounts', () => {
           accountName: 'Linked',
           accountOwnerAppuserKey: { currencyKey: { code: 'EUR' } },
           accountType: null,
+          accountTypeId: null,
           appuserCurrencyAvailableBalance: 0,
           appuserCurrencyBalance: 0,
           attribution: { appuserKey: null, displayName: null },
@@ -338,6 +343,7 @@ describe('getAccounts', () => {
           balanceDerivedAt: null,
           bankUnavailableSince: null,
           closed: false,
+          closedAt: null,
           creditCard: null,
           csvImportFormat: 'generic',
           currencyKey: { code: 'EUR' },
@@ -347,6 +353,7 @@ describe('getAccounts', () => {
           isOwnedByViewer: false,
           isPrivate: false,
           myAccess: 'write',
+          openedAt: null,
           ownerAppuserKey: null,
           ownerFirstName: null,
           refreshedAt: '2026-07-17T09:30:00.000Z',
@@ -359,6 +366,7 @@ describe('getAccounts', () => {
           accountName: null,
           accountOwnerAppuserKey: { currencyKey: { code: 'EUR' } },
           accountType: null,
+          accountTypeId: null,
           appuserCurrencyAvailableBalance: null,
           appuserCurrencyBalance: null,
           attribution: { appuserKey: null, displayName: null },
@@ -367,6 +375,7 @@ describe('getAccounts', () => {
           balanceDerivedAt: null,
           bankUnavailableSince: null,
           closed: false,
+          closedAt: null,
           creditCard: null,
           csvImportFormat: 'generic',
           currencyKey: { code: 'EUR' },
@@ -376,6 +385,7 @@ describe('getAccounts', () => {
           isOwnedByViewer: false,
           isPrivate: false,
           myAccess: 'write',
+          openedAt: null,
           ownerAppuserKey: null,
           ownerFirstName: null,
           refreshedAt: null,
@@ -592,6 +602,92 @@ describe('updateAccount privacy', () => {
       next,
     )).rejects.toBeInstanceOf(ForbiddenError);
     expect(account.isPrivate).toBe(false);
+  });
+
+  it('updates account type and opening date without changing the opening balance', async () => {
+    const account = { accountName: 'Cash', accountOwnerAppuserKey: { appuserKey: 1 }, openingBalance: 120 };
+    const accountType = { accountTypeKey: 8, description: 'CASH' };
+    mocks.findOne.mockImplementation((Entity: unknown) => Entity === AccountType ? accountType : Entity === CreditCardDetail ? null : account);
+    const sendStatus = vi.fn();
+
+    await updateAccount(
+      { body: { accountTypeId: '8', openedAt: '2021-06-01' }, params: { accountId: '5' }, user: { appuserKey: 1 } } as unknown as Request,
+      { sendStatus } as unknown as Response,
+      vi.fn(),
+    );
+
+    expect(account).toMatchObject({ accountTypeKey: accountType, openedAt: new Date('2021-06-01T00:00:00.000Z'), openingBalance: 120 });
+    expect(sendStatus).toHaveBeenCalledWith(200);
+  });
+
+  it.each([null, 8])('does not change the type of an account with card settings to %s', async (accountTypeId) => {
+    const cardType = { accountTypeKey: 4, description: 'CREDIT_CARD' };
+    const account = { accountName: 'Card', accountTypeKey: cardType };
+    mocks.findOne.mockImplementation((Entity: unknown) =>
+      Entity === CreditCardDetail ? {} : Entity === AccountType ? { accountTypeKey: 8, description: 'CASH' } : account,
+    );
+    const next = vi.fn();
+    const sendStatus = vi.fn();
+
+    await updateAccount(
+      { body: { accountName: 'Renamed', accountTypeId }, params: { accountId: '5' }, user: { appuserKey: 1 } } as unknown as Request,
+      { sendStatus } as unknown as Response,
+      next,
+    );
+
+    expect(next).toHaveBeenCalledWith(expect.any(BadRequestError));
+    expect(account).toMatchObject({ accountName: 'Card', accountTypeKey: cardType });
+    expect(sendStatus).not.toHaveBeenCalled();
+    expect(mocks.persist).not.toHaveBeenCalled();
+  });
+
+  it('closes with a date and reopens without deleting account history', async () => {
+    const account = { accountName: 'Old account', closed: false, closedAt: undefined };
+    mocks.findOne.mockResolvedValue(account);
+    const sendStatus = vi.fn();
+
+    await updateAccount(
+      { body: { closed: true, closedAt: '2025-03-10' }, params: { accountId: '5' }, user: { appuserKey: 1 } } as unknown as Request,
+      { sendStatus } as unknown as Response,
+      vi.fn(),
+    );
+    expect(account).toMatchObject({ closed: true, closedAt: new Date('2025-03-10T00:00:00.000Z') });
+
+    await updateAccount(
+      { body: { closed: false, closedAt: null }, params: { accountId: '5' }, user: { appuserKey: 1 } } as unknown as Request,
+      { sendStatus } as unknown as Response,
+      vi.fn(),
+    );
+    expect(account).toMatchObject({ closed: false, closedAt: undefined });
+    expect(sendStatus).toHaveBeenLastCalledWith(200);
+  });
+
+  it('allows opening and closing on the same calendar day and rejects a closing date before opening', async () => {
+    const account = {
+      accountName: 'Old account',
+      closed: false,
+      closedAt: undefined,
+      openedAt: new Date('2025-03-10T12:00:00.000Z'),
+    };
+    mocks.findOne.mockResolvedValue(account);
+    const sendStatus = vi.fn();
+    const next = vi.fn();
+
+    await updateAccount(
+      { body: { closed: true, closedAt: '2025-03-10' }, params: { accountId: '5' }, user: { appuserKey: 1 } } as unknown as Request,
+      { sendStatus } as unknown as Response,
+      next,
+    );
+    expect(next).not.toHaveBeenCalled();
+    expect(sendStatus).toHaveBeenCalledWith(200);
+
+    await updateAccount(
+      { body: { openedAt: '2025-03-11' }, params: { accountId: '5' }, user: { appuserKey: 1 } } as unknown as Request,
+      { sendStatus } as unknown as Response,
+      next,
+    );
+    expect(next).toHaveBeenCalledWith(expect.any(BadRequestError));
+    expect(sendStatus).toHaveBeenCalledTimes(1);
   });
 });
 

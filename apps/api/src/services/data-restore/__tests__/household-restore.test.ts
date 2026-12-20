@@ -97,6 +97,31 @@ describe('household restore', () => {
   });
 
   describe('round trip', () => {
+    it('restores account lifecycle dates and keeps old exports without them compatible', async () => {
+      const em = db.em();
+      const { owner } = await richHousehold(em);
+      owner.account.closed = true;
+      owner.account.openedAt = new Date('2019-02-01T00:00:00Z');
+      owner.account.closedAt = new Date('2025-03-10T00:00:00Z');
+      await em.flush();
+      const parsed = await parsedExportOf(scopeOf(owner));
+      const target = await emptyHousehold(db.em());
+
+      await restore(scopeOf(target), parsed);
+
+      const restored = dataFiles(await exportBytes(db.em(), scopeOf(target)))['accounts']?.find((row) => row['name'] === 'Current account');
+      expect(restored).toMatchObject({ closed: true, closedAt: '2025-03-10T00:00:00.000Z', openedAt: '2019-02-01T00:00:00.000Z' });
+
+      for (const row of parsed.rows.accounts) {
+        delete row.closedAt;
+        delete row.openedAt;
+      }
+      const oldTarget = await emptyHousehold(db.em());
+      await restore(scopeOf(oldTarget), parsed);
+      const oldRestored = dataFiles(await exportBytes(db.em(), scopeOf(oldTarget)))['accounts']?.find((row) => row['name'] === 'Current account');
+      expect(oldRestored).toMatchObject({ closed: true, closedAt: null, openedAt: null });
+    });
+
     it('gives back the same export, file for file, from a fresh household', async () => {
       const { owner } = await richHousehold(db.em());
       const source = await exportBytes(db.em(), scopeOf(owner));

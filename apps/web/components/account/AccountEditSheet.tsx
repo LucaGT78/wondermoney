@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { SubmitHandler, useForm } from "react-hook-form";
+import { SubmitHandler, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -36,6 +36,9 @@ import type { CreditCardSettings } from "@/lib/api/account/useAccounts";
 import useAccountShares, {
   useUpdateAccountShares,
 } from "@/lib/api/account/useAccountShares";
+import useAccountTypes, {
+  accountTypeTranslationKey,
+} from "@/lib/api/account/useAccountTypes";
 import useEditAccount from "@/lib/api/account/useEditAccount";
 import useUpdateCreditCard from "@/lib/api/account/useUpdateCreditCard";
 import {
@@ -49,6 +52,13 @@ import { invalidateSpendingTotals } from "@/lib/utils/queryInvalidation";
 
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/Select";
 import {
   Sheet,
   SheetContent,
@@ -71,6 +81,10 @@ interface AccountEditSheetProps {
   isJoint?: boolean;
   /** The card's cycle and limit, or null when the account is not a credit card. */
   creditCard?: CreditCardSettings | null;
+  accountTypeId?: number | null;
+  openedAt?: string | null;
+  closed?: boolean;
+  closedAt?: string | null;
   onOpenChange: (open: boolean) => void;
 }
 
@@ -78,6 +92,10 @@ interface AccountEditSheetProps {
 const buildFormSchema = (nameRequired: string) =>
   z.object({
     accountName: z.string().trim().min(1, nameRequired).max(100),
+    accountTypeId: z.string(),
+    openedAt: z.iso.date().or(z.literal("")),
+    closed: z.boolean(),
+    closedAt: z.iso.date().or(z.literal("")),
     isJoint: z.boolean(),
   });
 
@@ -88,6 +106,12 @@ const dayOfMonth = (value: string): number | null => {
   return Number.isInteger(parsed) && parsed >= 1 && parsed <= 31 ? parsed : null;
 };
 
+const localToday = (): string => {
+  const date = new Date();
+  const pad = (part: number) => String(part).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
+
 const AccountEditSheet: React.FC<AccountEditSheetProps> = ({
   accountName,
   accountKey,
@@ -95,6 +119,10 @@ const AccountEditSheet: React.FC<AccountEditSheetProps> = ({
   isOwner = false,
   isJoint = false,
   creditCard = null,
+  accountTypeId = null,
+  openedAt = null,
+  closed = false,
+  closedAt = null,
   onOpenChange,
 }) => {
   const t = useTranslations();
@@ -102,19 +130,47 @@ const AccountEditSheet: React.FC<AccountEditSheetProps> = ({
   // Attribution only means something with someone to attribute to; the API also refuses it
   // (403 `account_owner_required`) from anyone but the owner.
   const canSetJoint = isOwner && members.length > 1;
+  const openedDay = openedAt?.slice(0, 10) ?? "";
+  const closedDay = closedAt?.slice(0, 10) ?? "";
   const formSchema = useMemo(
-    () => buildFormSchema(t("account-name-required")),
-    [t],
+    () =>
+      buildFormSchema(t("account-name-required"))
+        .refine((value) => !value.closed || Boolean(value.closedAt) || (closed && !closedAt), {
+          message: t("account-closed-date-required"),
+          path: ["closedAt"],
+        })
+        .refine(
+          (value) =>
+            !value.closed ||
+            !value.openedAt ||
+            !value.closedAt ||
+            value.closedAt >= value.openedAt,
+          {
+            message: t("account-closed-date-before-opened"),
+            path: ["closedAt"],
+          },
+        ),
+    [closed, closedAt, t],
   );
   const methods = useForm({
     resolver: zodResolver(formSchema),
-    defaultValues: { accountName, isJoint },
+    defaultValues: {
+      accountName,
+      accountTypeId: accountTypeId == null ? "" : String(accountTypeId),
+      openedAt: openedDay,
+      closed,
+      closedAt: closedDay,
+      isJoint,
+    },
   });
+  const watchedClosed = useWatch({ control: methods.control, name: "closed" });
+  const watchedOpenedAt = useWatch({ control: methods.control, name: "openedAt" });
   const {
     handleSubmit,
     formState: { isSubmitting },
   } = methods;
   const editAccountMutation = useEditAccount();
+  const { data: accountTypesData } = useAccountTypes();
   const updateCreditCard = useUpdateCreditCard();
   const qc = useQueryClient();
 
@@ -205,10 +261,6 @@ const AccountEditSheet: React.FC<AccountEditSheetProps> = ({
   };
 
   const onSubmit: SubmitHandler<FormSchema> = async (data) => {
-    if (isCreditCard) {
-      const saved = await saveCreditCard();
-      if (!saved) return;
-    }
     const ownershipCheck =
       ownership?.canManage &&
       ownershipState &&
@@ -229,14 +281,21 @@ const AccountEditSheet: React.FC<AccountEditSheetProps> = ({
         : null;
     // Sent only when it changed: who the spending belongs to moves every member total.
     const jointChanged = canSetJoint && data.isJoint !== isJoint;
+    const accountUpdate: Parameters<typeof editAccountMutation.mutateAsync>[0] = {
+      accountKey,
+      accountName: data.accountName,
+    };
+    const accountTypeIdValue = data.accountTypeId ? Number(data.accountTypeId) : null;
+    if (!isCreditCard && accountTypeIdValue !== accountTypeId) accountUpdate.accountTypeId = accountTypeIdValue;
+    if (data.openedAt !== openedDay) accountUpdate.openedAt = data.openedAt || null;
+    if (data.closed !== closed) accountUpdate.closed = data.closed;
+    if (data.closedAt !== closedDay) accountUpdate.closedAt = data.closedAt || null;
+    if (jointChanged) accountUpdate.isJoint = data.isJoint;
     let step: "account" | "ownership" | "sharing" = "account";
     let accountSaved = false;
     try {
-      await editAccountMutation.mutateAsync({
-        accountKey,
-        accountName: data.accountName,
-        ...(jointChanged ? { isJoint: data.isJoint } : {}),
-      });
+      if (isCreditCard && !(await saveCreditCard())) return;
+      await editAccountMutation.mutateAsync(accountUpdate);
       accountSaved = true;
       if (sharesBody) {
         step = "sharing";
@@ -315,6 +374,87 @@ const AccountEditSheet: React.FC<AccountEditSheetProps> = ({
                 </FormItem>
               )}
             />
+            <FormField
+              control={methods.control}
+              name="accountTypeId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("account-type")}</FormLabel>
+                  <Select disabled={isSubmitting || isCreditCard} value={isCreditCard ? String(accountTypesData?.accountTypes.find((type) => type.description === "CREDIT_CARD")?.accountTypeKey ?? "none") : field.value || "none"} onValueChange={(value) => field.onChange(value === "none" ? "" : value)}>
+                    <FormControl>
+                      <SelectTrigger aria-label={t("account-type")}>
+                        <SelectValue placeholder={t("account-type-placeholder")} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="none">{t("no-account-type")}</SelectItem>
+                      {accountTypesData?.accountTypes.map((type) => (
+                        <SelectItem key={type.accountTypeKey} value={String(type.accountTypeKey)}>
+                          {t(accountTypeTranslationKey(type.description))}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={methods.control}
+              name="openedAt"
+              render={({ field }) => (
+                <FormItem className="mt-6">
+                  <FormLabel>{t("account-opened-date")}</FormLabel>
+                  <FormControl>
+                    <Input type="date" max={localToday()} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={methods.control}
+              name="closed"
+              render={({ field }) => (
+                <FormItem className="mt-6 flex items-start justify-between gap-4">
+                  <FormLabel>{t("account-closed")}</FormLabel>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      disabled={isSubmitting}
+                      onCheckedChange={(value) => {
+                        field.onChange(value);
+                        if (value && !methods.getValues("closedAt")) {
+                          methods.setValue("closedAt", localToday());
+                        } else if (!value) {
+                          methods.setValue("closedAt", "");
+                        }
+                      }}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            {watchedClosed && (
+              <FormField
+                control={methods.control}
+                name="closedAt"
+                render={({ field }) => (
+                  <FormItem className="mt-6">
+                    <FormLabel>{t("account-closed-date")}</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="date"
+                        max={localToday()}
+                        min={watchedOpenedAt || undefined}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <AccountSharingField
               shares={shares}
               isLoading={sharesQuery.isLoading}

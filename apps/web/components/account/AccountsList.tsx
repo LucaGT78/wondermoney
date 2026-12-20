@@ -89,6 +89,10 @@ export default function AccountsList({
     isOwner: boolean;
     isJoint: boolean;
     creditCard: Account["creditCard"];
+    accountTypeId: number | null;
+    openedAt: string | null;
+    closed: boolean;
+    closedAt: string | null;
   }>({
     name: null,
     accountName: null,
@@ -96,9 +100,14 @@ export default function AccountsList({
     isOwner: false,
     isJoint: false,
     creditCard: null,
+    accountTypeId: null,
+    openedAt: null,
+    closed: false,
+    closedAt: null,
   });
   const [editAccModalIsOpen, setEditAccModalIsOpen] = useState(false);
   const [deleteAccModalIsOpen, setDeleteAccModalIsOpen] = useState(false);
+  const [showClosedAccounts, setShowClosedAccounts] = useState(false);
   const [recalculating, setRecalculating] = useState<{
     key: number;
     name: string;
@@ -119,20 +128,28 @@ export default function AccountsList({
     if (!reordering) setOrder(null);
   }
 
+  const openAccounts = useMemo(
+    () => accounts.filter((account) => !account.closed),
+    [accounts],
+  );
+  const closedAccounts = useMemo(
+    () => accounts.filter((account) => account.closed),
+    [accounts],
+  );
   const orderedAccounts = useMemo(() => {
-    if (!reordering) return accounts;
-    const keys = order ?? accounts.map((account) => account.accountKey);
+    if (!reordering) return openAccounts;
+    const keys = order ?? openAccounts.map((account) => account.accountKey);
     const byKey = new Map(
-      accounts.map((account) => [account.accountKey, account]),
+      openAccounts.map((account) => [account.accountKey, account]),
     );
     const placed = keys.flatMap((key) => byKey.get(key) ?? []);
     // An account created since the mode opened has no place yet: it goes last.
     const placedKeys = new Set(placed.map((account) => account.accountKey));
     return [
       ...placed,
-      ...accounts.filter((account) => !placedKeys.has(account.accountKey)),
+      ...openAccounts.filter((account) => !placedKeys.has(account.accountKey)),
     ];
-  }, [accounts, order, reordering]);
+  }, [openAccounts, order, reordering]);
 
   const move = useCallback(
     async (from: number, to: number) => {
@@ -177,6 +194,10 @@ export default function AccountsList({
         isOwner: account.myAccess === "owner",
         isJoint: account.isJoint === true,
         creditCard: account.creditCard ?? null,
+        accountTypeId: account.accountTypeId ?? null,
+        openedAt: account.openedAt ?? null,
+        closed: account.closed === true,
+        closedAt: account.closedAt ?? null,
       });
       setEditAccModalIsOpen(true);
     },
@@ -192,6 +213,10 @@ export default function AccountsList({
         isOwner: account.myAccess === "owner",
         isJoint: account.isJoint === true,
         creditCard: account.creditCard ?? null,
+        accountTypeId: account.accountTypeId ?? null,
+        openedAt: account.openedAt ?? null,
+        closed: account.closed === true,
+        closedAt: account.closedAt ?? null,
       });
       setDeleteAccModalIsOpen(true);
     },
@@ -465,7 +490,27 @@ export default function AccountsList({
             </SortableContext>
           </DndContext>
         ) : (
-          orderedAccounts.map((account, index) => renderRow(account, index))
+          <>
+            {orderedAccounts.map((account, index) => renderRow(account, index))}
+            {closedAccounts.length > 0 && (
+              <div className="border-border border-t pt-3">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setShowClosedAccounts((visible) => !visible)}
+                >
+                  {showClosedAccounts
+                    ? t("hide-closed-accounts")
+                    : t("show-closed-accounts", { count: closedAccounts.length })}
+                </Button>
+                {showClosedAccounts && (
+                  <div className="divide-border divide-y">
+                    {closedAccounts.map((account, index) => renderRow(account, index))}
+                  </div>
+                )}
+              </div>
+            )}
+          </>
         )}
       </div>
       {/* Total footer */}
@@ -579,6 +624,10 @@ export default function AccountsList({
             isOwner={accountData.isOwner}
             isJoint={accountData.isJoint}
             creditCard={accountData.creditCard}
+            accountTypeId={accountData.accountTypeId}
+            openedAt={accountData.openedAt}
+            closed={accountData.closed}
+            closedAt={accountData.closedAt}
             onOpenChange={(open) => {
               if (!open) {
                 setEditAccModalIsOpen(false);
@@ -589,6 +638,10 @@ export default function AccountsList({
                   isOwner: false,
                   isJoint: false,
                   creditCard: null,
+                  accountTypeId: null,
+                  openedAt: null,
+                  closed: false,
+                  closedAt: null,
                 });
               }
             }}
@@ -604,6 +657,10 @@ export default function AccountsList({
                 isOwner: false,
                 isJoint: false,
                 creditCard: null,
+                accountTypeId: null,
+                openedAt: null,
+                closed: false,
+                closedAt: null,
               });
             }}
             accountName={accountData.name}

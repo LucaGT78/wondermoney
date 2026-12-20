@@ -118,6 +118,13 @@ describe('restore reader', () => {
   });
 
   describe('versions', () => {
+    it('reads an older archive without account lifecycle dates', async () => {
+      const parsed = await readRestoreArchive(await archive({ manifest: { formatVersion: '1.13' } as Partial<ExportManifest> }));
+
+      expect(parsed.rows.accounts[0]).not.toHaveProperty('openedAt');
+      expect(parsed.rows.accounts[0]).not.toHaveProperty('closedAt');
+    });
+
     it('refuses another major version', async () => {
       await expect(readRestoreArchive(await archive({ manifest: { formatVersion: '2.0' } as unknown as Partial<ExportManifest> }))).rejects.toMatchObject({ code: 'unsupported_version' });
     });

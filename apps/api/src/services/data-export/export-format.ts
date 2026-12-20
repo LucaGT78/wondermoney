@@ -92,8 +92,10 @@ export const EXPORT_FORMAT = 'wondermoney-export';
  * 1.13 added `ownership` to `data/accounts.json`: each member's share of the account in per-member net
  * worth (`memberId`, `basisPoints` with 10000 for 100%), adding up to 10000, or empty when the account
  * is not split. The shares of people no longer in the household are one entry with `memberId: null`.
+ * 1.14 added `openedAt` and `closedAt` to `data/accounts.json`: the account's opening and closing
+ * dates, or null when unknown.
  */
-export const EXPORT_FORMAT_VERSION = '1.13';
+export const EXPORT_FORMAT_VERSION = '1.14';
 
 export interface ExportManifest {
   appVersion: string;
