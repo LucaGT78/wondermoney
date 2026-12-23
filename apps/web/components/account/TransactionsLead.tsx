@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
  *
  * Money in and out are the transaction list's own sums (`moneyIn`,
  * `moneyOut`) for the date range alone: the rows the table lists with no
- * filter set, summed by the same query as its count and in the viewer's
+ * filter set, excluding transfers, in the viewer's
  * currency, a partner's rows converted. They cover every account whatever the
  * table's filters, and the caption says so.
  */
@@ -38,7 +38,7 @@ export function TransactionsLead({
   const t = useTranslations("transactionsPage");
   const common = useTranslations();
   const [expanded, setExpanded] = useState(false);
-  const flows = useTransactions({ fromDate, toDate, limit: 1 });
+  const flows = useTransactions({ fromDate, toDate, limit: 1, excludeTransfers: true });
   const unreviewed = useTransactions({
     fromDate,
     toDate,

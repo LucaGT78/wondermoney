@@ -52,4 +52,19 @@ describe('CategoriesScreen', () => {
     expect(view.getByRole('alert')).toHaveTextContent('Demo profiles are read-only. Category changes are unavailable for this sign-in.')
     expect(view.getByRole('button', { name: 'Create category' })).toBeDisabled()
   })
+
+  it('lets the user hide and restore system categories and retry a failed preference', async () => {
+    const i18n = await initMobileI18n('en')
+    const onChange = jest.fn()
+    const onRetry = jest.fn()
+    const visibility = { hidden: false, disabled: false, error: false, onChange, onRetry }
+    const props = { state: { status: 'loaded' as const, categories: [] }, onBack: jest.fn(), onRetry: jest.fn() }
+    const view = await render(<I18nextProvider i18n={i18n}><CategoriesScreen {...props} visibility={visibility} /></I18nextProvider>)
+    await fireEvent(view.getByRole('switch', { name: i18n.t('categories.hideSystem') }), 'valueChange', true)
+    await view.rerender(<I18nextProvider i18n={i18n}><CategoriesScreen {...props} visibility={{ ...visibility, hidden: true, error: true }} /></I18nextProvider>)
+    await fireEvent(view.getByRole('switch', { name: i18n.t('categories.hideSystem') }), 'valueChange', false)
+    await fireEvent.press(view.getByRole('button', { name: i18n.t('common.retry') }))
+    expect(onChange.mock.calls).toEqual([[true], [false]])
+    expect(onRetry).toHaveBeenCalledTimes(1)
+  })
 })

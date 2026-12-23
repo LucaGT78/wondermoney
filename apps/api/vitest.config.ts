@@ -18,6 +18,7 @@ const perfEnabled = process.env['VITEST_PERF'] === '1';
 // The test files that start a database (`__helpers__/pg-test-db.ts`). They form the "db" project and
 // the rest the "unit" project, so `--project unit` is the quick loop that needs no database.
 const databaseTests = globSync(TEST_FILES, { cwd: __dirname, exclude: [PERF_FILES] })
+  .map((file) => file.split(path.sep).join('/'))
   .filter((file) => /__helpers__\/pg-test-db['"]/.test(readFileSync(path.join(__dirname, file), 'utf8')))
   .sort();
 // Registers the run on TEST_POSTGRES_URL that owns, and cleans up, the run's test databases.

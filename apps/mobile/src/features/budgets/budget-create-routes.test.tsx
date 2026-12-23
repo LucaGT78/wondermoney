@@ -29,7 +29,8 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) =>
 jest.mock('@/components/providers/product-runtime-provider', () => ({
   useProductRuntime: () => ({ runtime: { epochId: 8, apiClient: { read: mockRead } } }),
 }))
-jest.mock('@/features/categories/categories-view-model', () => ({ mapCategories: () => [{ id: 12, name: 'Power', children: [] }] }))
+jest.mock('@/features/preferences/use-hide-system-categories', () => ({ useHideSystemCategories: () => false }))
+jest.mock('@/features/categories/categories-view-model', () => ({ ...jest.requireActual('@/features/categories/categories-view-model'), mapCategories: () => [{ id: 12, name: 'Power', children: [] }] }))
 jest.mock('@/features/categories/use-categories', () => ({ useCategories: () => ({ data: { categories: [] }, isLoading: false, isError: false, isAccessTransition: false, refetch: jest.fn() }) }))
 jest.mock('./use-budget-inventory', () => ({ useBudgetInventory: () => mockInventory() }))
 jest.mock('./use-budgets', () => ({ useBudgets: () => mockUseBudgets() }))

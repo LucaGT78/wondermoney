@@ -6,6 +6,7 @@ import { Alert } from 'react-native'
 
 import { useProductRuntime } from '@/components/providers/product-runtime-provider'
 import { ApiError } from '@/lib/api/errors'
+import { useHideSystemCategories } from '@/features/preferences/use-hide-system-categories'
 
 import { categoriesEndpoint, categoryIconSchema, parseCategoryId, type CategoryCreateWrite, type CategoryEditWrite } from './categories-contract'
 import { CategoryManageScreen, type CategoryManageReconciliation } from './category-manage-screen'
@@ -18,6 +19,7 @@ function useManagementRoute(mode: 'create' | 'edit', categoryId: number | null) 
   const { runtime } = useProductRuntime()
   if (!runtime) throw new Error('Category management requires an authenticated runtime')
   const query = useCategories()
+  const hideSystemCategories = useHideSystemCategories()
   const mutation = useCategoryWrite()
   const queryClient = useQueryClient()
   const router = useRouter()
@@ -164,7 +166,7 @@ function useManagementRoute(mode: 'create' | 'edit', categoryId: number | null) 
   else if (mode === 'edit' && (forcedUnavailable === 'not-found' || !current)) unavailable = 'not-found'
   else if (current?.isSystemCategory) unavailable = 'system'
 
-  const parents = query.data?.categories.map((category) => ({ id: category.categoryKey, name: displayCategoryName(category, t), countsAsSpending: category.countsAsSpending !== false })) ?? []
+  const parents = query.data?.categories.filter((category) => !hideSystemCategories || !category.isSystemCategory).map((category) => ({ id: category.categoryKey, name: displayCategoryName(category, t), countsAsSpending: category.countsAsSpending !== false })) ?? []
   const warning = (name: string, color: string) => query.data ? duplicateWarnings(query.data, { name, color }, categoryId ?? undefined) : { name: false, color: false }
   const initialIcon = current && categoryIconSchema.safeParse(current.icon).success ? current.icon! : 'folder'
   const initial = current ? { name: current.name, color: parseSafeCategoryColor(current.bgColor) ?? '#2563EB', icon: initialIcon, countsAsSpending: current.countsAsSpending !== false } : undefined

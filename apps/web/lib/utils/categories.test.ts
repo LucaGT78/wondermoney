@@ -8,6 +8,7 @@ import {
   getCategoryDisplayName,
   getCategorySearchKeywords,
   getSelectableCategories,
+  visibleCategoryChoices,
 } from "./categories";
 
 const makeCategory = (
@@ -71,6 +72,21 @@ test("getSelectableCategories keeps system parent headings out of transaction op
     getSelectableCategories(categories).map((category) => category.name),
     ["Travel"],
   );
+});
+
+test("hiding system categories retains personal children under their original group", () => {
+  const categories = [
+    makeCategory({ categoryKey: 1, name: "System", isSystemCategory: true, childCategory: [
+      makeCategory({ categoryKey: 2, name: "System child", isSystemCategory: true }),
+      makeCategory({ categoryKey: 3, name: "Personal child" }),
+    ] }),
+    makeCategory({ categoryKey: 4, name: "Personal", childCategory: [
+      makeCategory({ categoryKey: 5, name: "Another system child", isSystemCategory: true }),
+    ] }),
+  ];
+  assert.deepEqual(getSelectableCategories(visibleCategoryChoices(categories, true)).map((category) => category.categoryKey), [3, 4]);
+  assert.deepEqual(visibleCategoryChoices(categories, false), categories);
+  assert.equal(categories[0]?.childCategory?.length, 2);
 });
 
 function makeTranslator(known: Record<string, string>) {

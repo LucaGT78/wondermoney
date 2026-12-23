@@ -78,13 +78,14 @@ test("deletes a manual transaction once confirmed", async () => {
   state.remove.mockResolvedValue(undefined);
   const { closeModal } = renderModal();
 
+  assert.ok(screen.getByText(/the other movement is also deleted/i));
   await user.click(
-    screen.getByRole("button", { name: "Delete 1 transaction" }),
+    screen.getByRole("button", { name: "Delete 1 selected transaction" }),
   );
 
   await waitFor(() => assert.deepEqual(state.remove.mock.calls[0], [31]));
   await waitFor(() => assert.equal(closeModal.mock.calls.length, 1));
-  assert.equal(state.toastSuccess.mock.calls[0]?.[0], "1 transaction deleted");
+  assert.equal(state.toastSuccess.mock.calls[0]?.[0], "Transaction deleted.");
 });
 
 test("explains that a bank transaction cannot be deleted and hides it instead", async () => {

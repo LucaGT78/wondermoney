@@ -189,7 +189,7 @@ test("asks before deleting, with the count, and says the bank rows are skipped",
   await user.click(screen.getByRole("button", { name: "Delete" }));
 
   const dialog = await screen.findByRole("alertdialog");
-  assert.ok(within(dialog).getByText("Delete 2 transactions?"));
+  assert.ok(within(dialog).getByText("Delete 2 selected transactions?"));
   assert.ok(
     within(dialog).getByText(
       /1 of them came from your bank and will be skipped/,
@@ -198,7 +198,7 @@ test("asks before deleting, with the count, and says the bank rows are skipped",
   assert.equal(state.remove.mock.calls.length, 0);
 
   await user.click(
-    within(dialog).getByRole("button", { name: "Delete 2 transactions" }),
+    within(dialog).getByRole("button", { name: "Delete 2 selected transactions" }),
   );
 
   await waitFor(() => assert.equal(state.remove.mock.calls.length, 1));
@@ -288,14 +288,14 @@ test("sends the list's filter, not the loaded ids, once every matching row is se
 
   await user.click(screen.getByRole("button", { name: "Delete" }));
   const dialog = await screen.findByRole("alertdialog");
-  assert.ok(within(dialog).getByText("Delete 240 transactions?"));
+  assert.ok(within(dialog).getByText("Delete 240 selected transactions?"));
   assert.ok(
     within(dialog).getByText(
       /Transactions that came from your bank are skipped/,
     ),
   );
   await user.click(
-    within(dialog).getByRole("button", { name: "Delete 240 transactions" }),
+    within(dialog).getByRole("button", { name: "Delete 240 selected transactions" }),
   );
   await waitFor(() =>
     assert.deepEqual(state.remove.mock.calls[0]?.[0], {

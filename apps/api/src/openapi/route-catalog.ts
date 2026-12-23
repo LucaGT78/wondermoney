@@ -331,6 +331,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'GET /v1/account/:accountId/metrics': {
     tag: 'Accounts',
     summary: 'Get one account’s balance metrics',
+    description: 'Inflow and outflow exclude transfers; transaction counts include them.',
     request: getAccountMetricsRequestSchema,
     response: accountMetricsSchema,
   },
@@ -389,6 +390,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'GET /v1/account/metrics': {
     tag: 'Accounts',
     summary: 'Get household balance metrics',
+    description: 'Inflow and outflow exclude transfers; transaction counts include them.',
     request: getAccountsMetricsRequestSchema,
     response: accountMetricsSchema,
   },
@@ -481,6 +483,7 @@ export const OPERATIONS: Record<string, OperationDefinition> = {
   'POST /v1/account/:accountId/transaction': {
     tag: 'Transactions',
     summary: 'Create a transaction on an account',
+    description: 'To create a transfer, provide destinationAccountId, incomingDescription, outgoingDescription and categoryId, and select the TRANSFER_OUT type. Both accounts must be open, writable, visible to the same people and in the settlement currency. The two linked movements are created together. The possibleDuplicate hint is not evaluated for transfers.',
     request: createTransactionRequestSchema,
     status: 201,
     response: z.object({ possibleDuplicate: z.boolean() }).passthrough(),

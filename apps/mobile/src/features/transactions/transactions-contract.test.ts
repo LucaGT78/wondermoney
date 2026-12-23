@@ -6,6 +6,7 @@ import {
   createEditTransactionAmountEndpoint,
   createRemoveTransactionSplitsEndpoint,
   createSetTransactionSplitsEndpoint,
+  createTransactionFlowsEndpoint,
   freezeEditTransactionAmount,
   freezeSetTransactionSplits,
   MAX_SPLIT_LINES,
@@ -32,6 +33,12 @@ const omitNullishWireContext = () => {
 }
 
 describe('transactions endpoint contracts', () => {
+  it('requires real flow totals and keeps their currency and completeness', () => {
+    const schema = createTransactionFlowsEndpoint({ excludeTransfers: true }).schema
+    const completeness = { currencyCode: 'EUR', isComplete: false, unconvertedTransactions: 1 }
+    expect(schema.parse({ transactions: [], moneyIn: 10, moneyOut: 20, completeness })).toMatchObject({ moneyIn: 10, moneyOut: 20, completeness })
+    expect(schema.safeParse({ transactions: [] }).success).toBe(false)
+  })
   it('accepts aggregate enrichment, optional wire context, and negative synthetic ids', () => {
     const result = aggregateTransactionsResponseSchema.parse({ transactions: [
       { ...transactionFixture, loanRepayment: { loanKey: 2, loanKeys: [2, 3], loanName: 'Card', principalAmount: 40, interestAmount: 2, feeAmount: 1, spendingAmount: 3 } },

@@ -6,6 +6,7 @@ import { sqlQuery } from '@app/database/sql';
 import { authedContext } from '@middleware/authed-context';
 import { visibleAccountSql } from '@service/account/account-visibility-sql';
 import { transactionDateRangeExpression } from '@service/transaction/transaction-date-range';
+import { notTransferSql } from '@service/transaction/transaction-scope';
 import { notExpiredTransactionSql } from '@service/transaction/transaction-status';
 import { buildEffectiveAmountSql } from '@utils/account-amounts';
 import { accountNameOrNull } from '@utils/account-name';
@@ -45,7 +46,7 @@ export async function getAccountMetrics(req: Request, res: Response) {
   } = await zParse(getAccountMetricsRequestSchema, req);
 
   const { appuserKey, tenantKey } = authedContext(req);
-  const effectiveAmount = sql.raw(buildEffectiveAmountSql('t'));
+  const effectiveAmount = sql`case when ${sql.raw<boolean>(notTransferSql('t'))} then ${sql.raw(buildEffectiveAmountSql('t'))} else 0 end`;
 
   // Calculate periods
   const currentPeriodEnd = new Date();
@@ -126,7 +127,7 @@ export async function getAccountsMetrics(req: Request, res: Response) {
   } = await zParse(getAccountsMetricsRequestSchema, req);
 
   const { appuserKey, tenantKey } = authedContext(req);
-  const effectiveAmount = sql.raw(buildEffectiveAmountSql('t'));
+  const effectiveAmount = sql`case when ${sql.raw<boolean>(notTransferSql('t'))} then ${sql.raw(buildEffectiveAmountSql('t'))} else 0 end`;
 
   // Calculate periods
   const currentPeriodEnd = toDate ?? new Date();

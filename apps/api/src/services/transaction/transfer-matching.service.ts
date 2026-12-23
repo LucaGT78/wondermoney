@@ -28,6 +28,7 @@ import { TransactionAuditService } from './transaction-audit.service';
  * - both are BOOKED, not soft-deleted, not hidden, dated, and not already in a pair;
  * - they have the same settlement currency and the same absolute settlement amount, to the cent, or
  *   they are a pair across currencies (below);
+ * - when the outgoing row names a destination account, the incoming row is on that account;
  * - the same people can see both accounts: both shared with the household, or both private to the
  *   same member. A pair re-types both rows, so it must not turn a row one member sees into a
  *   transfer into an account only another member sees;
@@ -161,6 +162,7 @@ export interface TransferRow {
   /** Calendar day number (UTC), or null when undated. */
   day: null | number;
   deleted: boolean;
+  destinationAccountKey?: null | number;
   hidden: boolean;
   /**
    * Who may see the row's account: null for the whole household, else the account's audience (its
@@ -447,6 +449,7 @@ function matchPairs(candidates: TransferRow[], options: TransferPlanOptions): [T
   for (const out of outgoing) {
     for (const into of incoming) {
       if (into.accountKey === out.accountKey) continue;
+      if (out.destinationAccountKey != null && out.destinationAccountKey !== into.accountKey) continue;
       const distance = Math.abs((into.day ?? 0) - (out.day ?? 0));
       if (distance > TRANSFER_MATCH_WINDOW_DAYS) continue;
       const exact = into.currencyKey === out.currencyKey;
@@ -514,6 +517,7 @@ function toTransferRow(entity: Transaction, userTyped: Set<number>, audiences: R
     currencyKey: entity.settlementCurrencyKey?.currencyKey ?? null,
     day: entity.transactionDate ? Math.floor(new Date(entity.transactionDate).getTime() / MS_PER_DAY) : null,
     deleted: entity.deletedAt != null,
+    destinationAccountKey: entity.transferDestinationAccountKey?.accountKey ?? null,
     hidden: entity.hidden,
     privateTo: account?.isPrivate ? (audiences.get(account.accountKey) ?? '') : null,
     synced: entity.enableBankingTransactionId != null || entity.nordigenInternalTransactionId != null,

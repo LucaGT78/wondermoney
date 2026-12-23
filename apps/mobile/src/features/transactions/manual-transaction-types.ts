@@ -36,7 +36,7 @@ export const manualTransactionKinds: readonly ManualTransactionKind[] = ['expens
 const TRANSFER_TYPES = new Set(['TRANSFER_IN', 'TRANSFER_OUT'])
 /** The type each kind starts on, in order of preference; the first one the server offers wins. */
 const PREFERRED: Record<ManualTransactionKind, readonly string[]> = {
-  expense: ['CARD_PAYMENT', 'PAYMENT'],
+  expense: ['PAYMENT', 'CARD_PAYMENT'],
   income: ['DEPOSIT', 'TOPUP'],
   transfer: ['TRANSFER_OUT', 'TRANSFER_IN'],
 }

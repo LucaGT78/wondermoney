@@ -46,6 +46,19 @@ export const getSelectableCategoriesForGroup = (
 export const getSelectableCategories = (categories: Category[]): Category[] =>
   categories.flatMap(getSelectableCategoriesForGroup);
 
+/** Keep a system group only when it is needed to display its personal children. */
+export function visibleCategoryChoices(
+  categories: Category[],
+  hideSystemCategories: boolean,
+): Category[] {
+  if (!hideSystemCategories) return categories;
+  return categories.flatMap((category) => {
+    const children = category.childCategory?.filter((child) => !child.isSystemCategory);
+    if (category.isSystemCategory && !children?.length) return [];
+    return [{ ...category, childCategory: children }];
+  });
+}
+
 /**
  * The categories a budget can hold: subcategories only. A group's budget
  * figures are the sum of its subcategories', so the API refuses a group.

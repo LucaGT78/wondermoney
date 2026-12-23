@@ -66,12 +66,14 @@ type FormCategory = CategoryType & { parentCategoryKey?: number | null };
 
 interface CategoryFormProps {
   categories: FormCategory[];
+  hideSystemCategories?: boolean;
   editingCategory?: FormCategory | null;
   onFormReset?: () => void;
 }
 
 const CategoryForm: React.FC<CategoryFormProps> = ({
   categories,
+  hideSystemCategories = false,
   editingCategory,
   onFormReset,
 }) => {
@@ -179,7 +181,7 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
         name: editingCategory.name,
         color: editingCategory.bgColor,
         icon: editingCategory.icon || "",
-        parentCategoryKey: null, // Categories don't track parent relationships in the form
+        parentCategoryKey: editingCategory.parentCategoryKey?.toString() ?? null,
         countsAsSpending: editingCategory.countsAsSpending !== false,
       });
     } else {
@@ -380,6 +382,7 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
                   </FormLabel>
                   <Select
                     value={field.value ?? "none"}
+                    disabled={isEditing}
                     onValueChange={(value) =>
                       field.onChange(value === "none" ? null : value)
                     }
@@ -394,7 +397,8 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
                       {categories
                         .filter(
                           (c) =>
-                            !c.childCategory || c.childCategory.length === 0,
+                            (!hideSystemCategories || !c.isSystemCategory || c.categoryKey === editingCategory?.parentCategoryKey) &&
+                            (!c.childCategory || c.childCategory.length === 0),
                         ) // Only show parent categories
                         .map((c) => (
                           <SelectItem

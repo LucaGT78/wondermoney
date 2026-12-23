@@ -14,9 +14,9 @@ export const mapAccountFilterOptions = (accounts: readonly AccountSummaryDto[], 
 
 /** Flattens the category tree (parents + children) into one list, matching web's
  * getSelectableCategories — every category is independently filterable, not just top-level ones. */
-export const mapCategoryFilterOptions = (response: CategoriesResponse, t: TFunction): readonly ReportFilterOption[] => {
+export const mapCategoryFilterOptions = (response: CategoriesResponse, t: TFunction, hideSystemCategories = false): readonly ReportFilterOption[] => {
   const flatten = (category: CategoryDto & { childCategory?: readonly CategoryDto[] }): ReportFilterOption[] => [
-    { id: String(category.categoryKey), label: displayCategoryName(category, t) },
+    ...(!hideSystemCategories || !category.isSystemCategory ? [{ id: String(category.categoryKey), label: displayCategoryName(category, t) }] : []),
     ...(category.childCategory ?? []).flatMap(flatten),
   ]
   return response.categories.flatMap(flatten)

@@ -358,6 +358,14 @@ describe('TransactionsScreen', () => {
     expect(view.queryByText(/need review/)).not.toBeOnTheScreen()
   })
 
+  it('marks flow totals that omit amounts with no exchange rate', async () => {
+    const completeness = { currencyCode: 'EUR', isComplete: false, unconvertedTransactions: 1, unconvertedCurrencies: ['CHF'] }
+    const lead = { flows: { status: 'loaded' as const, value: { moneyIn: 10, moneyOut: 20, completeness } }, reviewCount: { status: 'loaded' as const, value: 0 } }
+    const { view } = await renderLoaded([transactionFixture], {}, { lead, leadCurrency: 'USD', total: 1 })
+    expect(view.getByTestId('unconverted-amounts-note')).toHaveTextContent(/1 transaction in CHF is left out/)
+    expect(view.getByText(/€10/)).toBeOnTheScreen()
+  })
+
   it('draws no lead on one account\'s list, and names the account in the back link only', async () => {
     const lead = { flows: { status: 'loading' as const }, reviewCount: { status: 'loading' as const } }
     const { view } = await renderLoaded([transactionFixture], {}, { lead, perAccount: true, accountName: 'Daily account' })
@@ -658,6 +666,18 @@ describe('TransactionsScreen', () => {
     expect(view.getByText('Book shop')).toBeOnTheScreen()
     expect(view.queryByText('Corner shop')).not.toBeOnTheScreen()
   })
+  it('hides system category filter choices without hiding historical transactions', async () => {
+    const books = { ...transactionFixture, transactionKey: 90, transactionMerchantKey: { name: 'Book shop' }, appuserTransactionCategories: [{ categoryKey: 9, name: 'Books', isSystemCategory: false }] }
+    const fuel = { ...transactionFixture, transactionKey: 91, transactionMerchantKey: { name: 'Fuel station' }, appuserTransactionCategories: [{ categoryKey: 10, name: 'Fuel', isSystemCategory: false }] }
+    const { view } = await renderLoaded([transactionFixture, books, fuel], {}, { hiddenCategoryIds: new Set([3]) })
+    expect(view.getByText('Groceries')).toBeOnTheScreen()
+    await openFilters(view)
+    await fireEvent.press(view.getByRole('button', { name: /^Category,/ }))
+    expect(view.queryByRole('radio', { name: 'Groceries' })).not.toBeOnTheScreen()
+    expect(view.getByRole('radio', { name: 'Books' })).toBeOnTheScreen()
+    expect(view.getByRole('radio', { name: 'Fuel' })).toBeOnTheScreen()
+    view.unmount()
+  })
   it('counts the loaded transactions in plain words', async () => {
     const rows = Array.from({ length: 99 }, (_, index) => ({ ...transactionFixture, transactionKey: index + 1, description: `Row ${index}`, transactionMerchantKey: undefined }))
     const { view } = await renderLoaded(rows, { limit: 100 })
@@ -893,10 +913,11 @@ describe('TransactionsScreen bulk tag and delete', () => {
     await fireEvent.press(view.getByRole('checkbox', { name: 'Select Corner shop' }))
     await fireEvent.press(view.getByRole('checkbox', { name: 'Select Bank shop' }))
     await fireEvent.press(view.getByRole('button', { name: 'Delete' }))
-    expect(view.getByText('Delete 1 transaction?')).toBeOnTheScreen()
+    expect(view.getByText('Delete 1 selected transaction?')).toBeOnTheScreen()
+    expect(view.getByText(/the other movement is also deleted/)).toBeOnTheScreen()
     expect(view.getByText(/1 of them came from your bank and will be skipped/)).toBeOnTheScreen()
     expect(onBulkDelete).not.toHaveBeenCalled()
-    await fireEvent.press(view.getByRole('button', { name: 'Delete 1 transaction' }))
+    await fireEvent.press(view.getByRole('button', { name: 'Delete 1 selected transaction' }))
     expect(onBulkDelete).toHaveBeenCalledWith([41, 42])
     expect(view.getByText('1 transaction deleted.')).toBeOnTheScreen()
     expect(view.getByText(/1 bank transaction was not deleted/)).toBeOnTheScreen()
@@ -945,13 +966,14 @@ describe('TransactionsScreen bulk tag and delete', () => {
     const { view } = await renderLoaded([shop(41, 'Corner shop'), shop(42, 'Bank shop', { bankSynced: true })], {}, { onDeleteOne })
     await fireEvent.press(view.getByRole('button', { name: 'Actions for Corner shop' }))
     await fireEvent.press(view.getByRole('menuitem', { name: 'Delete' }))
-    expect(view.getByText('Delete 1 transaction?')).toBeOnTheScreen()
-    await fireEvent.press(view.getByRole('button', { name: 'Delete 1 transaction' }))
+    expect(view.getByText('Delete 1 selected transaction?')).toBeOnTheScreen()
+    expect(view.getByText(/the other movement is also deleted/)).toBeOnTheScreen()
+    await fireEvent.press(view.getByRole('button', { name: 'Delete 1 selected transaction' }))
     expect(onDeleteOne).toHaveBeenCalledWith(41)
 
     await fireEvent.press(view.getByRole('button', { name: 'Actions for Bank shop' }))
     await fireEvent.press(view.getByRole('menuitem', { name: 'Delete' }))
     expect(view.getByText('This transaction came from your bank')).toBeOnTheScreen()
-    expect(view.queryByRole('button', { name: 'Delete 1 transaction' })).not.toBeOnTheScreen()
+    expect(view.queryByRole('button', { name: 'Delete 1 selected transaction' })).not.toBeOnTheScreen()
   })
 })

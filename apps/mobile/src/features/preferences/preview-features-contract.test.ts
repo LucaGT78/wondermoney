@@ -42,6 +42,12 @@ describe('preferences contract', () => {
     expect(userPreferencesSchema.safeParse({ aiHidden: 'yes', previewFeatures: false }).success).toBe(false)
   })
 
+  it('reads the category visibility preference and rejects invalid values', () => {
+    expect(userPreferencesSchema.parse({ previewFeatures: false }).hideSystemCategories).toBeUndefined()
+    expect(userPreferencesSchema.parse({ previewFeatures: false, hideSystemCategories: true }).hideSystemCategories).toBe(true)
+    expect(userPreferencesSchema.safeParse({ previewFeatures: false, hideSystemCategories: 'yes' }).success).toBe(false)
+  })
+
   it('rejects a non-boolean flag or a malformed layout', () => {
     expect(userPreferencesSchema.safeParse({ previewFeatures: 'yes' }).success).toBe(false)
     expect(userPreferencesSchema.safeParse({}).success).toBe(false)

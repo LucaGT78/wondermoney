@@ -1,4 +1,5 @@
 import { QueryOrder } from '@mikro-orm/core';
+import type { EntityManager } from '@mikro-orm/postgresql';
 import { generateInternalTransactionId } from '@wondermoney/shared';
 
 import { DI } from '@app/app';
@@ -12,6 +13,7 @@ import { Transaction } from '@entity/Transaction';
 import { TransactionAuditActorType, TransactionAuditEventType } from '@entity/TransactionAuditLog';
 import { TransactionStatus } from '@entity/TransactionStatus';
 import { TransactionType } from '@entity/TransactionType';
+import { type AccountActor, assertAccountWritable } from '@service/account/account-access';
 import { convertWithStatus, rateScope } from '@service/currency/exchange-rate';
 import { triggerRecurringDetectionAfterTransactionIngestion } from '@service/recurring/post-transaction-ingestion-detection.service';
 import { applyRulesToNewTransactions } from '@service/rules/rule-application.service';
@@ -34,6 +36,7 @@ export interface TransactionData {
    * The caller runs the household's rules itself, once for its whole batch (a file import).
    * Otherwise they run on this transaction as soon as it is created.
    */
+  deferRecurringDetection?: boolean;
   deferRules?: boolean;
   description?: string;
   /**
@@ -76,7 +79,12 @@ function getTenantKeyValue(tenantKey: Transaction['tenantKey']): number {
  * Service responsible for creating transactions with complex balance calculations
  * Extracted from the 438-line createTransactionLogic function in account.ts
  */
-class TransactionCreationService {
+export class TransactionCreationService {
+  private get em(): EntityManager {
+    return this.entityManager ?? DI.em;
+  }
+
+  constructor(private readonly entityManager?: EntityManager, private readonly accountActor?: AccountActor) {}
   /**
    * Main entry point - creates a transaction with balance recalculation
    */
@@ -102,7 +110,7 @@ class TransactionCreationService {
       // Resolving up-front keeps the "unknown category never creates a transaction" behaviour.
       const category = data.categoryId ? await this.resolveCategory(data.categoryId, prepared.appUserTenant) : null;
       // Tags likewise: an unknown or foreign tag 404s before anything is written.
-      const tags = await resolveTags(DI.em, prepared.appUserTenant.tenantKey.tenantKey, data.tagIds ?? []);
+      const tags = await resolveTags(this.em, prepared.appUserTenant.tenantKey.tenantKey, data.tagIds ?? []);
 
       // Phase 6: Set transaction status
       await this.setStatus(prepared.transaction);
@@ -111,21 +119,21 @@ class TransactionCreationService {
       await this.calculateAndSetBalance(prepared.transaction, prepared.account);
 
       // Phase 8: Persist the transaction
-      await DI.em.persist(prepared.transaction).flush();
+      await this.em.persist(prepared.transaction).flush();
 
       // Phase 9: Link the resolved category and update the merchant→category signals
       if (category) {
-        await applyUserCategorization(DI.em, { actor: prepared.appuser, category, transactions: [prepared.transaction] });
+        await applyUserCategorization(this.em, { actor: prepared.appuser, category, transactions: [prepared.transaction] });
       }
       if (tags.length > 0) {
-        linkTags(DI.em, prepared.transaction, tags);
-        await DI.em.flush();
+        linkTags(this.em, prepared.transaction, tags);
+        await this.em.flush();
       }
 
       // Record the creation in the audit trail (best-effort; never blocks the create). The type is
       // the user's choice, including a generic CSV row's, which carries a file id like a synced row:
       // transfer matching reads this entry as a user-set type and never re-types the row.
-      await TransactionAuditService.log(DI.em, {
+      await TransactionAuditService.log(this.em, {
         accountKey: data.accountId,
         actorAppuserKey: data.appuserKey,
         actorType: TransactionAuditActorType.USER,
@@ -143,13 +151,15 @@ class TransactionCreationService {
       // The household's rules, after the person's own choices (a category they picked is theirs, and
       // so are the description and merchant they typed). Never fails the create.
       if (!data.deferRules) {
-        await applyRulesToNewTransactions(DI.em, getTenantKeyValue(prepared.transaction.tenantKey), [prepared.transaction.transactionKey], 'manual-transaction');
+        await applyRulesToNewTransactions(this.em, getTenantKeyValue(prepared.transaction.tenantKey), [prepared.transaction.transactionKey], 'manual-transaction');
       }
 
-      await triggerRecurringDetectionAfterTransactionIngestion(
-        getTenantKeyValue(prepared.transaction.tenantKey),
-        'manual-transaction',
-      );
+      if (!data.deferRecurringDetection) {
+        await triggerRecurringDetectionAfterTransactionIngestion(
+          getTenantKeyValue(prepared.transaction.tenantKey),
+          'manual-transaction',
+        );
+      }
 
       logger.info({ transactionKey: prepared.transaction.transactionKey }, 'Transaction created successfully');
 
@@ -164,28 +174,31 @@ class TransactionCreationService {
    * Phase 1: Validate all required entities and return them
    */
   private async validateAndPrepareTransaction(data: TransactionData): Promise<PreparedTransaction> {
-    const appuser = await DI.em.findOne(Appuser, { appuserKey: data.appuserKey }, { populate: ['currencyKey'] });
+    const appuser = await this.em.findOne(Appuser, { appuserKey: data.appuserKey }, { populate: ['currencyKey'] });
     if (!appuser) {
       throw new InternalServerError('User not found');
     }
 
-    const appUserTenant = await DI.em.getRepository(AppuserTenant).getAppuserTenantByAppuser(appuser);
+    const appUserTenant = await this.em.getRepository(AppuserTenant).getAppuserTenantByAppuser(appuser);
     if (!appUserTenant) {
       throw new InternalServerError("User doesn't have AppuserTenant");
     }
 
-    const transactionType = await DI.em.findOne(TransactionType, {
+    const transactionType = await this.em.findOne(TransactionType, {
       transactionTypeKey: data.transactionTypeId,
     });
     if (!transactionType) {
       throw new InternalServerError(`TransactionType not found: ${data.transactionTypeId}`);
     }
 
-    const account = await DI.em.findOne(
+    if (this.accountActor) await assertAccountWritable(this.em, data.accountId, this.accountActor);
+    const account = await this.em.findOne(
       Account,
       {
         accountKey: data.accountId,
-        accountOwnerAppuserKey: appuser,
+        ...(this.accountActor
+          ? { tenantKey: { tenantKey: this.accountActor.tenantKey } }
+          : { accountOwnerAppuserKey: appuser }),
         deletedAt: undefined,
       },
       { populate: ['currencyKey'] },
@@ -223,7 +236,7 @@ class TransactionCreationService {
     transaction.notes = data.notes?.trim() || undefined;
     if (data.enteredByHand) {
       transaction.descriptionEditedByUser = !!data.description?.trim();
-      transaction.merchantEditedByUser = true;
+      transaction.merchantEditedByUser = data.transactionMerchantId != null || Boolean(data.transactionMerchantName?.trim());
     }
     transaction.appuserKey = prepared.appUserTenant.appuserKey;
     transaction.tenantKey = prepared.appUserTenant.tenantKey;
@@ -242,7 +255,7 @@ class TransactionCreationService {
 
     // Handle original amount and currency
     if (data.originalAmount && data.originalCurrencyId) {
-      const originalCurrency = await DI.em.findOne(Currency, { currencyKey: data.originalCurrencyId });
+      const originalCurrency = await this.em.findOne(Currency, { currencyKey: data.originalCurrencyId });
       if (!originalCurrency) {
         throw new InternalServerError(`Currency not found: ${data.originalCurrencyId}`);
       }
@@ -252,7 +265,7 @@ class TransactionCreationService {
     }
 
     // Handle settlement amount and currency
-    const transactionCurrency = await DI.em.findOne(Currency, {
+    const transactionCurrency = await this.em.findOne(Currency, {
       currencyKey: data.settlementCurrencyId,
     });
     if (!transactionCurrency) {
@@ -268,7 +281,7 @@ class TransactionCreationService {
     transaction.appuserCurrencyKey = userCurrency;
 
     // Through the one rate resolver: with no rate, no converted amount is stored (`missing`).
-    const converted = await convertWithStatus(DI.em, transaction.settlementAmount, transactionCurrency, userCurrency, data.transactionDate, rateScope(prepared.appUserTenant.tenantKey));
+    const converted = await convertWithStatus(this.em, transaction.settlementAmount, transactionCurrency, userCurrency, data.transactionDate, rateScope(prepared.appUserTenant.tenantKey));
     transaction.appuserSettlementAmount = converted.amount;
     transaction.appuserCurrencyExchangeRate = converted.rate ?? undefined;
     transaction.fxStatus = converted.fxStatus;
@@ -278,18 +291,19 @@ class TransactionCreationService {
    * Phase 4: Handle merchant (existing or new)
    */
   private async setMerchant(transaction: Transaction, data: TransactionData, prepared: AppuserTenant): Promise<void> {
+    if (data.transactionMerchantId == null && !data.transactionMerchantName?.trim()) return;
     transaction.transactionMerchantKey = await transactionMerchantService.resolveMerchant({
       tenant: prepared.tenantKey,
       transactionMerchantId: data.transactionMerchantId,
       transactionMerchantName: data.transactionMerchantName,
-    });
+    }, this.em);
   }
 
   /**
    * Phase 5: Resolve the requested category (read-only — see phase 9 for the write)
    */
   private async resolveCategory(categoryId: number, appUserTenant: AppuserTenant): Promise<Category> {
-    const category = await findAssignableCategory(DI.em, appUserTenant.tenantKey, categoryId);
+    const category = await findAssignableCategory(this.em, appUserTenant.tenantKey, categoryId);
 
     if (!category) {
       throw new NotFoundError('Category not found');
@@ -302,7 +316,7 @@ class TransactionCreationService {
    * Phase 6: Set transaction status
    */
   private async setStatus(transaction: Transaction): Promise<void> {
-    const transactionStatus = await DI.em.findOne(TransactionStatus, {
+    const transactionStatus = await this.em.findOne(TransactionStatus, {
       name: 'BOOKED',
     });
 
@@ -341,7 +355,7 @@ class TransactionCreationService {
   /** A bank-linked account with no balance of its own and none on any settled row. */
   private async hasNoKnownBalance(account: Account): Promise<boolean> {
     if (!isBankLinkedAccount(account) || account.balance != null) return false;
-    const withBalance = await DI.em.count(
+    const withBalance = await this.em.count(
       Transaction,
       { accountKey: account, balance: { $ne: null }, deletedAt: null, transactionStatusKey: { name: { $in: [...SETTLED_TRANSACTION_STATUSES] } } },
       { filters: { [HIDDEN_FILTER]: false } },
@@ -363,7 +377,7 @@ class TransactionCreationService {
     account: Account,
   ): Promise<{ appuserCurrencyBalance: null | number; balance: number }> {
     // A new row always sorts last within its own date (serial key), so same-date rows precede it.
-    const mostRecentOlder = await DI.em.findOne(
+    const mostRecentOlder = await this.em.findOne(
       Transaction,
       {
         accountKey: account,
@@ -391,7 +405,7 @@ class TransactionCreationService {
       };
     }
 
-    const firstNewer = await DI.em.findOne(
+    const firstNewer = await this.em.findOne(
       Transaction,
       {
         accountKey: account,
@@ -433,7 +447,7 @@ class TransactionCreationService {
     // Membership, order and the accumulation arithmetic all come from the shared chain service,
     // so this path and bank sync cannot drift apart. Manual accounts hold only
     // BOOKED rows, so restricting the chain to settled rows changes nothing here.
-    const futureTransactions = await loadChainRows(DI.em, account, {
+    const futureTransactions = await loadChainRows(this.em, account, {
       transactionDate: { $gt: transaction.transactionDate },
     });
 

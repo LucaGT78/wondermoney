@@ -63,6 +63,11 @@ describe('split editor', () => {
     ])
   })
 
+  it('keeps an existing hidden category visible when starting a split', async () => {
+    const { view } = await renderScreen({ categories: categories.filter((category) => !category.system) })
+    expect(view.getByRole('button', { name: /Category for line 1.*Groceries/ })).toBeOnTheScreen()
+  })
+
   it('blocks saving while a line is blank or unreadable, and says which line is wrong', async () => {
     const { view } = await renderScreen()
     await fireEvent.changeText(view.getByLabelText('Amount for line 1'), '60')

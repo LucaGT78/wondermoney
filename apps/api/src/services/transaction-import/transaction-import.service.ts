@@ -1050,12 +1050,23 @@ export class TransactionImportService {
       const importedRows = await tx.find(TransactionImportRow, { status: ROW_STATUS.IMPORTED, transactionImportSessionKey: bySession(sessionKey) }, { fields: ['importedTransactionKey', 'normalized', 'targetAccountKey'] });
       const importedKeys = new Set(importedRows.flatMap((row) => (keyOf(row.importedTransactionKey, 'transactionKey') === null ? [] : [keyOf(row.importedTransactionKey, 'transactionKey')!])));
       const accountKeys = [...new Set(importedRows.flatMap((row) => (keyOf(row.targetAccountKey, 'accountKey') === null ? [] : [keyOf(row.targetAccountKey, 'accountKey')!])))];
+      const transferDestinations = new Map<number, number>();
+      for (const row of importedRows) {
+        const transactionKey = keyOf(row.importedTransactionKey, 'transactionKey');
+        const label = row.normalized?.transferAccountLabel;
+        const destinationKey = label ? locked.accountMapping?.[label] : undefined;
+        if (transactionKey !== null && row.normalized?.typeHint === 'TRANSFER_OUT' && destinationKey !== undefined) transferDestinations.set(transactionKey, destinationKey);
+      }
       const accounts: { account: Account; dates: Date[] }[] = [];
       for (const accountKey of accountKeys) {
         const account = await tx.findOneOrFail(Account, { accountKey }, { filters: false, populate: ['accountOwnerAppuserKey.currencyKey', 'currencyKey', 'tenantKey'] });
         const all = await tx.find(Transaction, { accountKey: { accountKey }, deletedAt: null });
         const imported = all.filter((transaction) => importedKeys.has(transaction.transactionKey));
         const existing = all.filter((transaction) => !importedKeys.has(transaction.transactionKey));
+        for (const transaction of imported) {
+          const destinationKey = transferDestinations.get(transaction.transactionKey);
+          if (destinationKey !== undefined && destinationKey !== accountKey) transaction.transferDestinationAccountKey = accountRef(tx, destinationKey);
+        }
         await settleStatementImport(tx, account, existing, imported);
         await this.recordFileSetTypes(tx, account, importedRows.filter((row) => keyOf(row.targetAccountKey, 'accountKey') === accountKey), keyOf(locked.appuserKey, 'appuserKey'));
         accounts.push({ account, dates: imported.flatMap((transaction) => (transaction.transactionDate ? [transaction.transactionDate] : [])) });

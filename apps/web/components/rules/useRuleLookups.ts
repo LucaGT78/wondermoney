@@ -7,6 +7,7 @@ import useAccounts from "@/lib/api/account/useAccounts";
 import useCategories from "@/lib/api/category/useCategories";
 import useConfigs from "@/lib/api/configs/useConfigs";
 import useTags from "@/lib/api/tag/useTags";
+import useHideSystemCategories from "@/lib/api/user-preferences/useHideSystemCategories";
 import type { SummaryLookups } from "@/lib/rules/rule-summary";
 import {
   getCategoryDisplayName,
@@ -22,6 +23,7 @@ export function useRuleLookups() {
   const t = useTranslations();
   const locale = useLocale();
   const { data: categoriesData } = useCategories();
+  const hideSystemCategories = useHideSystemCategories();
   const { data: accountsData } = useAccounts();
   const { data: tagsData } = useTags();
   const { data: configsData } = useConfigs();
@@ -64,7 +66,7 @@ export function useRuleLookups() {
     };
 
     const options = {
-      categories: selectableCategories.map((category) => ({
+      categories: selectableCategories.filter((category) => !hideSystemCategories || !category.isSystemCategory).map((category) => ({
         value: String(category.categoryKey),
         label: categoryName.get(category.categoryKey) ?? category.name,
       })),
@@ -83,5 +85,5 @@ export function useRuleLookups() {
     };
 
     return { categories, lookups, options };
-  }, [accountsData, categoriesData, configsData, locale, t, tagsData]);
+  }, [accountsData, categoriesData, configsData, hideSystemCategories, locale, t, tagsData]);
 }

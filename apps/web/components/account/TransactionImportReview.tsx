@@ -44,6 +44,7 @@ import {
   useParseTransactionImport,
   useTransactionImport,
 } from "@/lib/api/transaction-import/useTransactionImport";
+import useHideSystemCategories from "@/lib/api/user-preferences/useHideSystemCategories";
 import { useRateLimitToast } from "@/lib/api/useRateLimitToast";
 import {
   getCategoryDisplayName,
@@ -134,6 +135,7 @@ export default function TransactionImportReview({
   const mapAccounts = useMapTransactionImportAccounts();
   const mapCategories = useMapTransactionImportCategories();
   const createCategory = useCreateCategory();
+  const hideSystemCategories = useHideSystemCategories();
   const parse = useParseTransactionImport();
   const commit = useCommitTransactionImport();
   const cancel = useCancelTransactionImport();
@@ -165,19 +167,21 @@ export default function TransactionImportReview({
         getSelectableCategories([parent]).map((category) => ({
           category,
           label:
-            category.categoryKey === parent.categoryKey
+            category.categoryKey === parent.categoryKey || (hideSystemCategories && parent.isSystemCategory && !category.isSystemCategory)
               ? getCategoryDisplayName(t, category.name)
               : `${getCategoryDisplayName(t, parent.name)}: ${getCategoryDisplayName(t, category.name)}`,
         })),
       ),
-    [categoriesQuery.data, t],
+    [categoriesQuery.data, hideSystemCategories, t],
   );
   const categoryChoice = (source: ImportSourceCategory): string =>
     categoryPicks[source.label] ??
     initialCategoryChoice(
       source,
       session?.categoryMapping ?? {},
-      categoryOptions,
+      session?.categoryMapping?.[source.label] !== undefined || !hideSystemCategories
+        ? categoryOptions
+        : categoryOptions.filter((option) => !option.category.isSystemCategory),
     );
 
   const finishedRef = useRef(false);
@@ -403,6 +407,7 @@ export default function TransactionImportReview({
             disabled={busy}
             format={session.format}
             options={categoryOptions}
+            hideSystemCategories={hideSystemCategories}
             sources={sourceCategories}
             onChoose={(label, value) =>
               setCategoryPicks((current) => ({ ...current, [label]: value }))
@@ -1179,6 +1184,7 @@ function CategoryMapping({
   disabled,
   format,
   options,
+  hideSystemCategories,
   sources,
   onChoose,
 }: {
@@ -1186,6 +1192,7 @@ function CategoryMapping({
   disabled: boolean;
   format: TransactionImportSession["format"];
   options: CategoryOption[];
+  hideSystemCategories: boolean;
   sources: ImportSourceCategory[];
   onChoose: (label: string, value: string) => void;
 }) {
@@ -1223,7 +1230,11 @@ function CategoryMapping({
               <SelectItem value={UNCATEGORISED}>
                 {t("import-review-categories-none")}
               </SelectItem>
-              {options.map((option) => (
+              {options.filter((option) =>
+                !hideSystemCategories ||
+                !option.category.isSystemCategory ||
+                String(option.category.categoryKey) === choiceOf(source),
+              ).map((option) => (
                 <SelectItem
                   key={option.category.categoryKey}
                   value={String(option.category.categoryKey)}

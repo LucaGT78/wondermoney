@@ -28,7 +28,7 @@ describe('manual transaction kinds', () => {
 
   it('starts each kind on its preferred type when the server offers it, else on its first', () => {
     const types = [{ id: 1, name: 'payment' }, { id: 2, name: 'card_payment' }, { id: 3, name: 'reward' }, { id: 4, name: 'transfer_in' }]
-    expect(defaultTypeOfKind(types, 'expense')?.id).toBe(2)
+    expect(defaultTypeOfKind(types, 'expense')?.id).toBe(1)
     expect(defaultTypeOfKind(types, 'income')?.id).toBe(3)
     expect(defaultTypeOfKind(types, 'transfer')?.id).toBe(4)
     expect(defaultTypeOfKind([], 'expense')).toBeNull()

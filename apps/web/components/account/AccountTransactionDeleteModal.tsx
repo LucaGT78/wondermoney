@@ -65,7 +65,7 @@ const AccountTransactionDeleteModal: React.FC<
     try {
       await deleteTransaction.mutateAsync(transaction.transactionKey);
       await invalidateAfterTransactionDelete(qc);
-      toast.success(tb("deleted-toast", { count: 1 }));
+      toast.success(t("transaction-deleted"));
       closeModal();
     } catch (error) {
       if (getApiErrorCode(error) === API_ERROR_CODE.TRANSACTION_BANK_SYNCED) {

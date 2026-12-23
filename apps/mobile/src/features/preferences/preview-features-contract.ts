@@ -24,6 +24,7 @@ export const dashboardLayoutEntrySchema = z.object({
  */
 export const userPreferencesSchema = z.object({
   aiHidden: z.boolean().default(false),
+  hideSystemCategories: z.boolean().optional(),
   previewFeatures: z.boolean(),
   dashboardLayout: z.array(dashboardLayoutEntrySchema).default([]),
 })
@@ -33,6 +34,7 @@ export type UserPreferencesDto = z.infer<typeof userPreferencesSchema>
 /** A partial update: only the keys present are changed. */
 export type UserPreferencesPatch = Readonly<{
   aiHidden?: boolean
+  hideSystemCategories?: boolean
   previewFeatures?: boolean
   dashboardLayout?: readonly DashboardLayoutEntry[]
 }>

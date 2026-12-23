@@ -14,6 +14,8 @@ import { Transaction } from '@entity/Transaction';
 import { TransactionImportRow } from '@entity/TransactionImportRow';
 import { TransactionImportSession } from '@entity/TransactionImportSession';
 import { TransactionType } from '@entity/TransactionType';
+import { editPairedTransfer } from '@service/transaction/paired-transfer-edit.service';
+import { canEditTransactionDate } from '@service/transaction/transaction-date-edit.service';
 import { ConflictError, NotFoundError } from '@utils/errors';
 
 import { TransactionImportService } from '../transaction-import.service';
@@ -125,6 +127,71 @@ describe('staged Actual Budget import', () => {
     const into = savings.find((row) => row.amount === 400);
     expect([out?.counterpart, into?.counterpart]).toEqual([into?.key, out?.key]);
     expect(out?.counterpart).toEqual(expect.any(Number));
+  });
+
+  it('links simultaneous equal transfers to the accounts named in the file', async () => {
+    const ctx = setup();
+    const view = await staged(ctx, actualFile([
+      { account: 'Checking', amount: '-100', date: '2026-02-03', payee: 'Savings' },
+      { account: 'Savings', amount: '100', date: '2026-02-03', payee: 'Checking' },
+      { account: 'Cash', amount: '-100', date: '2026-02-03', payee: 'Reserve' },
+      { account: 'Reserve', amount: '100', date: '2026-02-03', payee: 'Cash' },
+    ]));
+    await ctx.service().setAccountMapping(ownerScope(), view.session.id, { Checking: household.account.accountKey }, { create: ['Savings', 'Cash', 'Reserve'] });
+
+    await commitAndRun(ctx, view.session.id);
+
+    const checking = (await storedTransactions(household.account))[0];
+    const savings = (await storedTransactions(await accountNamed('Savings')))[0];
+    const cash = (await storedTransactions(await accountNamed('Cash')))[0];
+    const reserve = (await storedTransactions(await accountNamed('Reserve')))[0];
+    expect(checking?.counterpart).toBe(savings?.key);
+    expect(savings?.counterpart).toBe(checking?.key);
+    expect(cash?.counterpart).toBe(reserve?.key);
+    expect(reserve?.counterpart).toBe(cash?.key);
+  });
+
+  it('does not link a transfer to a different account when its named counterpart is missing', async () => {
+    const ctx = setup();
+    const view = await staged(ctx, actualFile([
+      { account: 'Checking', amount: '-100', date: '2026-02-03', payee: 'Savings' },
+      { account: 'Savings', amount: '50', date: '2026-02-01', payee: 'Opening balance' },
+      { account: 'Cash', amount: '100', date: '2026-02-03', payee: 'Checking' },
+    ]));
+    await ctx.service().setAccountMapping(ownerScope(), view.session.id, { Checking: household.account.accountKey }, { create: ['Savings', 'Cash'] });
+
+    await commitAndRun(ctx, view.session.id);
+
+    const checking = (await storedTransactions(household.account))[0];
+    const cash = (await storedTransactions(await accountNamed('Cash')))[0];
+    expect(checking?.counterpart).toBeNull();
+    expect(cash?.counterpart).toBeNull();
+  });
+
+  it('edits both sides of an imported transfer without changing its import identity', async () => {
+    const ctx = setup();
+    const file = actualFile([
+      { account: 'Checking', amount: '-100', date: '2026-02-03', payee: 'Savings' },
+      { account: 'Savings', amount: '100', date: '2026-02-03', payee: 'Checking' },
+    ]);
+    const view = await staged(ctx, file);
+    await ctx.service().setAccountMapping(ownerScope(), view.session.id, { Checking: household.account.accountKey }, { create: ['Savings'] });
+    await commitAndRun(ctx, view.session.id);
+    const savings = await accountNamed('Savings');
+    const outgoing = (await storedTransactions(household.account))[0];
+    if (!outgoing) throw new Error('Imported transfer missing');
+    const original = await db.em().findOneOrFail(Transaction, { transactionKey: outgoing.key }, { populate: ['accountKey'] });
+    expect(canEditTransactionDate(original)).toBe(true);
+
+    await editPairedTransfer(db.em(), { actor: ownerScope(), amount: -125, date: new Date('2026-03-01'), transactionKey: outgoing.key });
+
+    const changed = (await storedTransactions(household.account))[0];
+    const incoming = (await storedTransactions(savings))[0];
+    expect(changed).toMatchObject({ amount: -125, counterpart: incoming?.key, date: '2026-03-01' });
+    expect(incoming).toMatchObject({ amount: 125, counterpart: changed?.key, date: '2026-03-01' });
+    const second = await staged(ctx, file);
+    const mapped = await ctx.service().setAccountMapping(ownerScope(), second.session.id, { Checking: household.account.accountKey, Savings: savings.accountKey });
+    expect(mapped.counts).toMatchObject({ duplicate: 2, new: 0 });
   });
 
   it('maps categories by name, takes the person\'s choices, and leaves the rest uncategorised', async () => {

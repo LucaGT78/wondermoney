@@ -54,6 +54,20 @@ describe('/v1/user/me/preferences', () => {
     expect((await http.as(owner.appuser).get('/v1/user/me/preferences')).body.aiHidden).toBe(true);
   });
 
+  it('stores the category visibility for one user and keeps their other preferences', async () => {
+    const owner = await seedHousehold(db.em());
+    const partner = await addPartner(db.em(), owner);
+    await http.as(owner.appuser).patch('/v1/user/me/preferences').send({ previewFeatures: true });
+
+    const patched = await http.as(owner.appuser).patch('/v1/user/me/preferences').send({ hideSystemCategories: true });
+    expect(patched.status).toBe(200);
+    expect(patched.body).toMatchObject({ hideSystemCategories: true, previewFeatures: true });
+    expect((await http.as(owner.appuser).get('/v1/user/me/preferences')).body.hideSystemCategories).toBe(true);
+    expect((await http.as(partner).get('/v1/user/me/preferences')).body.hideSystemCategories).toBeUndefined();
+    expect((await http.as(owner.appuser).patch('/v1/user/me/preferences').send({ hideSystemCategories: 'yes' })).status).toBe(400);
+    expect((await http.as(owner.appuser).patch('/v1/user/me/preferences').send({ hideSystemCategories: false })).body.hideSystemCategories).toBe(false);
+  });
+
   it('persists the dashboard layout in order and reads it back', async () => {
     const owner = await seedHousehold(db.em());
     const dashboardLayout = [

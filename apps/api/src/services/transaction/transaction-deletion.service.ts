@@ -5,8 +5,9 @@ import { Account } from '@entity/Account';
 import { LoanRepaymentLink } from '@entity/LoanRepaymentLink';
 import { FxStatus, Transaction } from '@entity/Transaction';
 import { TransactionAuditActorType, TransactionAuditEventType } from '@entity/TransactionAuditLog';
+import { assertTransactionsWritable } from '@service/account/account-access';
 import { SIMPLEFIN_ID_PREFIX } from '@service/simplefin/simplefin-mapping';
-import { ConflictError, ERROR_CODE } from '@utils/errors';
+import { BadRequestError, ConflictError, ERROR_CODE } from '@utils/errors';
 
 import { isBankLinkedAccount, recalculateChainFromAccountBalance, removeFromChain } from './balance-chain.service';
 import { TransactionAuditService } from './transaction-audit.service';
@@ -45,8 +46,8 @@ import { reconcileTransfers } from './transfer-matching.service';
  * - a reimbursement link on either side is removed, so the other side counts in full again
  *   (`transaction-reimbursement.service.ts`).
  *
- * Afterwards transfer matching runs from the earliest deleted date: a pair one of whose rows was
- * deleted is dissolved and the other row gets its own type back.
+ * A linked transfer is deleted on both accounts, or neither. Both accounts must be writable and
+ * neither row may have been supplied by a bank.
  */
 
 export const BANK_SYNCED_SKIP_REASON = 'bank_synced' as const;
@@ -97,27 +98,62 @@ export async function deleteTransactions(em: EntityManager, actor: Actor, transa
   }
   if (deletable.length === 0) return { deletedTransactionIds: [], skipped };
 
-  const byAccount = new Map<null | number, number[]>();
-  for (const row of deletable) {
-    const accountKey = row.accountKey?.accountKey ?? null;
-    byAccount.set(accountKey, [...(byAccount.get(accountKey) ?? []), row.transactionKey]);
-  }
-
   const deleted: number[] = [];
   let earliest: Date | undefined;
   await em.transactional(async (tx) => {
+    const selectedIds = deletable.map((row) => row.transactionKey);
+    const selected = await tx.find(Transaction, { deletedAt: null, tenantKey: { tenantKey: actor.tenantKey }, transactionKey: { $in: selectedIds } }, {
+      filters: { [HIDDEN_FILTER]: false }, populate: ['accountKey'], refresh: true,
+    });
+    if (selected.length !== new Set(selectedIds).size) throw new ConflictError('Transactions changed while deleting; try again');
+    const counterpartIds = [...new Set(selected.flatMap((row) => row.transferCounterpartKey ? [row.transferCounterpartKey.transactionKey] : []))];
+    const counterparts = counterpartIds.length === 0 ? [] : await tx.find(Transaction, {
+      deletedAt: null, tenantKey: { tenantKey: actor.tenantKey }, transactionKey: { $in: counterpartIds },
+    }, { filters: { [HIDDEN_FILTER]: false }, populate: ['accountKey'], refresh: true });
+    const byId = new Map([...selected, ...counterparts].map((row) => [row.transactionKey, row]));
+    for (const row of selected) {
+      const partnerId = row.transferCounterpartKey?.transactionKey;
+      if (partnerId === undefined) continue;
+      const partner = byId.get(partnerId);
+      if (!partner || partner.transferCounterpartKey?.transactionKey !== row.transactionKey) throw new ConflictError('Transfer counterpart is unavailable; no transactions were deleted');
+      if (isBankSyncedTransaction(partner)) throw new BadRequestError('A bank-synced transfer cannot be deleted; no transactions were deleted');
+    }
+    const expectedCounterparts = new Map(selected.map((row) => [row.transactionKey, row.transferCounterpartKey?.transactionKey]));
+    const expanded = [...byId.values()];
+    const expectedAccounts = new Map(expanded.map((row) => [row.transactionKey, row.accountKey?.accountKey ?? null]));
+    await assertTransactionsWritable(tx, expanded, actor);
+    const byAccount = new Map<null | number, number[]>();
+    for (const row of expanded) {
+      const accountKey = row.accountKey?.accountKey ?? null;
+      byAccount.set(accountKey, [...(byAccount.get(accountKey) ?? []), row.transactionKey]);
+    }
     const now = new Date();
-    // Accounts in key order, so two requests over the same accounts lock them in the same order.
     const accountKeys = [...byAccount.keys()].sort((a, b) => (a ?? 0) - (b ?? 0));
+    const lockedAccounts = new Map<number, Account>();
+    for (const key of accountKeys) {
+      if (key !== null) lockedAccounts.set(key, await tx.findOneOrFail(Account, { accountKey: key, tenantKey: { tenantKey: actor.tenantKey } }, { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true }));
+    }
+    const locked = await tx.find(Transaction, {
+      deletedAt: null, tenantKey: { tenantKey: actor.tenantKey }, transactionKey: { $in: [...byId.keys()] },
+    }, { filters: { [HIDDEN_FILTER]: false }, lockMode: LockMode.PESSIMISTIC_WRITE, orderBy: { transactionKey: 'ASC' }, populate: ['accountKey'], refresh: true });
+    const lockedById = new Map(locked.map((row) => [row.transactionKey, row]));
+    if (locked.length !== byId.size || locked.some((row) => (row.accountKey?.accountKey ?? null) !== expectedAccounts.get(row.transactionKey))) {
+      throw new ConflictError('Transactions changed while deleting; try again');
+    }
+    if (locked.some(isBankSyncedTransaction)) throw new BadRequestError('A bank-synced transaction cannot be deleted; no transactions were deleted');
+    await assertTransactionsWritable(tx, locked, actor);
+    for (const row of selected) {
+      const current = lockedById.get(row.transactionKey);
+      const partnerId = expectedCounterparts.get(row.transactionKey);
+      if (!current || current.transferCounterpartKey?.transactionKey !== partnerId
+        || (partnerId !== undefined && lockedById.get(partnerId)?.transferCounterpartKey?.transactionKey !== row.transactionKey)) {
+        throw new ConflictError('Transactions changed while deleting; try again');
+      }
+    }
     for (const accountKey of accountKeys) {
       const keys = byAccount.get(accountKey) ?? [];
-      const account = accountKey === null ? null : await tx.findOneOrFail(Account, { accountKey, tenantKey: { tenantKey: actor.tenantKey } }, { lockMode: LockMode.PESSIMISTIC_WRITE });
-      // Read again under the lock: a row deleted meanwhile is left out, never deleted twice.
-      const rows = await tx.find(
-        Transaction,
-        { deletedAt: null, tenantKey: { tenantKey: actor.tenantKey }, transactionKey: { $in: keys } },
-        { filters: { [HIDDEN_FILTER]: false }, lockMode: LockMode.PESSIMISTIC_WRITE },
-      );
+      const account = accountKey === null ? null : lockedAccounts.get(accountKey) ?? null;
+      const rows = keys.flatMap((key) => { const row = lockedById.get(key); return row ? [row] : []; });
       if (rows.length === 0) continue;
       const removed = new Set(rows.map((row) => row.transactionKey));
       const before = new Map(rows.map((row) => [row.transactionKey, { balance: amount(row.balance), settlementAmount: amount(row.settlementAmount) }]));

@@ -48,6 +48,7 @@ export const dashboardLayoutSchema = z
 export const userPreferencesSchema = z.object({
   aiHidden: z.boolean().default(false),
   dashboardLayout: dashboardLayoutSchema.default([]),
+  hideSystemCategories: z.boolean().optional(),
   previewFeatures: z.boolean().default(false),
 });
 
@@ -64,6 +65,7 @@ export const patchUserPreferencesSchema = z.object({
     .object({
       aiHidden: z.boolean().optional(),
       dashboardLayout: dashboardLayoutSchema.optional(),
+      hideSystemCategories: z.boolean().optional(),
       previewFeatures: z.boolean().optional(),
     })
     .refine((value) => Object.keys(value).length > 0, 'At least one preference is required'),

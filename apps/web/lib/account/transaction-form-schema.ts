@@ -24,6 +24,9 @@ export const createTransactionFormSchema = (
       transactionDate: z.date().default(new Date()),
       transactionTypeId: z.string().min(1, t("invalid-transaction-type")),
       accountId: z.string().min(1, t("invalid-account")),
+      destinationAccountId: z.string().optional(),
+      incomingDescription: z.string().optional(),
+      outgoingDescription: z.string().optional(),
       notes: z.string().optional(),
       description: z.string(),
       hasOriginalAmount: z.boolean().default(false),
@@ -49,9 +52,9 @@ export const createTransactionFormSchema = (
         .transform((val) => Math.abs(val))
         .pipe(z.number().min(0, t("invalid-value"))),
       settlementCurrencyId: z.string().min(1, t("invalid-value")),
-      transactionMerchantId: z.string(),
+      transactionMerchantId: z.string().optional(),
       transactionMerchantName: z.string().trim(),
-      categoryId: z.string().optional(),
+      categoryId: z.string().min(1, t("invalid-category")),
       tagIds: z.array(z.number().int().positive()).max(50).optional(),
     })
     .refine(
@@ -70,15 +73,6 @@ export const createTransactionFormSchema = (
       {
         message: t("invalid-original-amount-currency-pair"),
         path: ["originalAmount"],
-      },
-    )
-    .refine(
-      (data) => {
-        return !!(data.transactionMerchantId || data.transactionMerchantName);
-      },
-      {
-        message: t("invalid-transaction-merchant-required"),
-        path: ["transactionMerchantId", "transactionMerchantName"],
       },
     )
     .transform(({ hasOriginalAmount, ...data }) =>

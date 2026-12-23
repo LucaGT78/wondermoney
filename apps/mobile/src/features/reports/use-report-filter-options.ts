@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useAccounts } from '@/features/accounts/use-accounts'
 import { useCategories } from '@/features/categories/use-categories'
+import { useHideSystemCategories } from '@/features/preferences/use-hide-system-categories'
 import type { HouseholdMembersModel } from '@/features/household/member-attribution'
 import { useHouseholdMembers } from '@/features/household/use-household-members'
 
@@ -26,6 +27,7 @@ export function useReportFilterOptions(): ReportFilterOptions {
   const { t } = useTranslation()
   const accountsQuery = useAccounts()
   const categoriesQuery = useCategories()
+  const hideSystemCategories = useHideSystemCategories()
   const merchantsQuery = useReportMerchants()
   // The member filter shows only in a household of more than one.
   const members = useHouseholdMembers()
@@ -35,8 +37,8 @@ export function useReportFilterOptions(): ReportFilterOptions {
     [accountsQuery.data, t],
   )
   const categories = useMemo(
-    () => (categoriesQuery.data ? mapCategoryFilterOptions(categoriesQuery.data, t) : []),
-    [categoriesQuery.data, t],
+    () => (categoriesQuery.data ? mapCategoryFilterOptions(categoriesQuery.data, t, hideSystemCategories) : []),
+    [categoriesQuery.data, hideSystemCategories, t],
   )
   const merchants = useMemo(
     () => mapMerchantFilterOptions(merchantsQuery.data?.transactionMerchants ?? []),

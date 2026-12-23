@@ -8,8 +8,10 @@ import { useReportFilterOptions } from './use-report-filter-options'
 const mockUseAccounts = jest.fn()
 const mockUseCategories = jest.fn()
 const mockUseReportMerchants = jest.fn()
+const mockHideSystemCategories = jest.fn()
 jest.mock('@/features/accounts/use-accounts', () => ({ useAccounts: () => mockUseAccounts() }))
 jest.mock('@/features/categories/use-categories', () => ({ useCategories: () => mockUseCategories() }))
+jest.mock('@/features/preferences/use-hide-system-categories', () => ({ useHideSystemCategories: () => mockHideSystemCategories() }))
 jest.mock('./use-report-merchants', () => ({ useReportMerchants: () => mockUseReportMerchants() }))
 jest.mock('@/features/household/use-household-members', () => ({ useHouseholdMembers: () => jest.requireActual('@/features/household/member-attribution').NO_HOUSEHOLD_MEMBERS }))
 
@@ -24,9 +26,19 @@ async function renderWithI18n() {
 
 describe('useReportFilterOptions', () => {
   beforeEach(() => {
+    mockHideSystemCategories.mockReturnValue(false)
     mockUseAccounts.mockReturnValue({ data: { accounts: [account(1, 'Checking', 'EUR'), account(2, null, 'USD')] } })
     mockUseCategories.mockReturnValue({ data: { categories: [{ categoryKey: 1, name: 'Groceries', textColor: '#000', bgColor: '#fff', icon: null, isSystemCategory: false, childCategory: [] }] } })
     mockUseReportMerchants.mockReturnValue({ data: { transactionMerchants: [{ transactionMerchantKey: 5, name: 'Amazon' }] } })
+  })
+
+  it('hides system choices without hiding personal children', async () => {
+    mockHideSystemCategories.mockReturnValue(true)
+    mockUseCategories.mockReturnValue({ data: { categories: [{ categoryKey: 1, name: 'OTHER', textColor: '#000', bgColor: '#fff', icon: null, isSystemCategory: true, childCategory: [
+      { categoryKey: 2, name: 'Mine', textColor: '#000', bgColor: '#fff', icon: null, isSystemCategory: false },
+    ] }] } })
+    const hook = await renderWithI18n()
+    expect(hook.result.current.categories).toEqual([{ id: '2', label: 'Mine' }])
   })
 
   it('bundles accounts, categories, merchants, and derived currencies from their independent sources', async () => {

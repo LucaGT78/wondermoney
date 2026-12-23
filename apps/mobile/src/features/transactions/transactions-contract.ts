@@ -5,6 +5,7 @@ import { transactionRowMerchantSchema } from '@/features/merchants/merchant-cont
 import { SHARED_MEMBER, transactionAttributionSchema, type SpentByValue } from '@/features/household/member-attribution'
 import { tagSchema } from '@/features/tags/tags-contract'
 import { fxRateDateSchema, fxStatusSchema } from '@/lib/api/fx-status'
+import { amountsCompletenessSchema } from '@/lib/api/completeness'
 import { readEndpoint, tolerantEnum, writeEndpoint } from '@/lib/api/runtime-schema'
 import { deviceTimeZone } from '@/lib/dates/transaction-date'
 
@@ -196,7 +197,7 @@ export type TransactionFilters = Readonly<{
   statuses?: readonly ('BOOKED' | 'PENDING')[]
   /** Members' appuser keys or `shared`: only the rows attributed to them (the member filter). */
   memberKeys?: readonly (number | typeof SHARED_MEMBER)[]
-  limit?: 100 | 500
+  limit?: 1 | 100 | 500
 }>
 export type TransactionDto = z.infer<typeof aggregateTransactionSchema>
 
@@ -237,6 +238,18 @@ export function createAggregateTransactionsEndpoint(filters: TransactionFilters,
     method: 'GET',
     path: `/v1/account/transaction${encodeFilters(filters, timeZone)}`,
     schema: aggregateTransactionsResponseSchema,
+  })
+}
+
+export function createTransactionFlowsEndpoint(filters: TransactionFilters) {
+  const endpoint = createAggregateTransactionsEndpoint(filters)
+  return readEndpoint({
+    ...endpoint,
+    schema: aggregateTransactionsResponseSchema.extend({
+      moneyIn: money,
+      moneyOut: money,
+      completeness: amountsCompletenessSchema,
+    }),
   })
 }
 

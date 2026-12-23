@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 
 import { Amount } from '@/components/ui/amount'
 import { Text } from '@/components/ui/text'
+import { UnconvertedAmountsNote } from '@/components/ui/unconverted-amounts-note'
 import { themeTokens } from '@/theme/tokens'
 import { usePalette } from '@/theme/use-palette'
 
@@ -31,6 +32,7 @@ export function TransactionsLead({
 }) {
   const { t } = useTranslation()
   const flows = data.flows
+  const flowCurrency = flows.status === 'loaded' ? flows.value.completeness?.currencyCode ?? currency : currency
   const review = data.reviewCount
   const reviewCount = review.status === 'loaded' ? review.value : 0
   return (
@@ -38,18 +40,19 @@ export function TransactionsLead({
       <View style={styles.row}>
         <Column label={t('transactions.moneyIn')} weight={MONEY}>
           {flows.status === 'loading' ? <Skeleton /> : (
-            <SignedAmount currency={currency} locale={locale} value={flows.status === 'loaded' ? flows.value.moneyIn : null} />
+            <SignedAmount currency={flowCurrency} locale={locale} value={flows.status === 'loaded' ? flows.value.moneyIn : null} />
           )}
         </Column>
         <Column label={t('transactions.moneyOut')} weight={MONEY}>
           {flows.status === 'loading' ? <Skeleton /> : (
-            <Amount currency={currency} locale={locale} size="amountBase" value={flows.status === 'loaded' ? -flows.value.moneyOut : null} />
+            <Amount currency={flowCurrency} locale={locale} size="amountBase" value={flows.status === 'loaded' ? -flows.value.moneyOut : null} />
           )}
         </Column>
         <Column label={t('transactions.inView')} weight={1}>
           <Text variant="amountBase">{viewTotal === null ? '—' : String(viewTotal)}</Text>
         </Column>
       </View>
+      {flows.status === 'loaded' ? <UnconvertedAmountsNote completeness={flows.value.completeness} /> : null}
       {reviewCount > 0 ? (
         <View style={styles.review}>
           <Text tone="warning" variant="metaStrong">{t('transactions.needReviewCount', { count: reviewCount })}</Text>

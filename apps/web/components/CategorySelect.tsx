@@ -16,11 +16,13 @@ import CategoryIcon, {
 import { Text } from "@/components/ui/Typography";
 import { useRouter } from "@/i18n/navigation";
 import type { Category } from "@/lib/api/category/useCategories";
+import useHideSystemCategories from "@/lib/api/user-preferences/useHideSystemCategories";
 import {
   getCategorySearchKeywords,
   getCategoryTranslationKey,
   getSelectableCategories,
   getSelectableCategoriesForGroup,
+  visibleCategoryChoices,
 } from "@/lib/utils/categories";
 import { useMediaQuery } from "@/lib/utils/useMediaQuery";
 
@@ -94,6 +96,7 @@ const CategorySelect: React.FC<CategorySelectProps> = React.memo(
     const [open, setOpen] = useState(false);
     const isDesktop = useMediaQuery("(min-width: 768px)");
     const t = useTranslations();
+    const hideSystemCategories = useHideSystemCategories();
     const router = useRouter();
     const triggerButtonProps = {
       ...triggerProps,
@@ -162,17 +165,19 @@ const CategorySelect: React.FC<CategorySelectProps> = React.memo(
 
     const renderCategoryOptions = useCallback(
       (category: Category) => {
-        const selectableCategories = getSelectableCategoriesForGroup(category);
+        const selectableCategories = getSelectableCategoriesForGroup(category).filter(
+          (item) => !hideSystemCategories || !item.isSystemCategory,
+        );
 
         if (selectableCategories.length === 0) return null;
 
         return (
-          <CommandGroup key={category.categoryKey} heading={category.name}>
+          <CommandGroup key={category.categoryKey} heading={hideSystemCategories && category.isSystemCategory ? undefined : category.name}>
             {selectableCategories.map(renderCategoryItem)}
           </CommandGroup>
         );
       },
-      [renderCategoryItem],
+      [hideSystemCategories, renderCategoryItem],
     );
 
     useEffect(() => {
@@ -222,7 +227,7 @@ const CategorySelect: React.FC<CategorySelectProps> = React.memo(
               />
               <CommandList ref={listRef}>
                 <CommandEmpty>{t("no-category-found")}</CommandEmpty>
-                {categories.map(renderCategoryOptions)}
+                {visibleCategoryChoices(categories, hideSystemCategories).map(renderCategoryOptions)}
               </CommandList>
               <div className="border-t-border bg-muted flex h-10 w-full shrink-0 items-center border-t">
                 <Button
@@ -272,7 +277,7 @@ const CategorySelect: React.FC<CategorySelectProps> = React.memo(
               />
               <CommandList ref={listRef}>
                 <CommandEmpty>{t("no-category-found")} </CommandEmpty>
-                {categories.map(renderCategoryOptions)}
+                {visibleCategoryChoices(categories, hideSystemCategories).map(renderCategoryOptions)}
               </CommandList>
               {/* A footer, not an overlay. Absolutely positioning this inside
                   the scroll container parked it on top of the last categories

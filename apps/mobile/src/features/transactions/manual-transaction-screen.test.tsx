@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react-native'
+import { act, fireEvent, render } from '@testing-library/react-native'
 import { I18nextProvider } from 'react-i18next'
 
 import { initMobileI18n } from '@/lib/i18n'
@@ -48,10 +48,10 @@ const fillAmount = async (view: Awaited<ReturnType<typeof renderScreen>>['view']
 }
 
 const completeRequiredFields = async (view: Awaited<ReturnType<typeof renderScreen>>['view']) => {
-  await choose(view, 'Transaction type', 'Payment')
   await fillAmount(view)
   await choose(view, 'Settlement currency', /EUR/)
   await choose(view, 'Existing merchant', 'Cafe')
+  await choose(view, 'Category', 'Food')
 }
 
 describe('manual transaction screen', () => {
@@ -59,7 +59,6 @@ describe('manual transaction screen', () => {
     const submit = jest.fn().mockResolvedValue(undefined)
     const { view } = await renderScreen({ onSubmit: submit })
     await completeRequiredFields(view)
-    await choose(view, 'Category (optional)', 'Food')
     await fireEvent.changeText(view.getByLabelText('Description (optional)'), '  Lunch  ')
     await fireEvent.press(view.getByRole('button', { name: 'Review transaction' }))
     expect(view.getByRole('header', { name: 'Review before recording' })).toBeOnTheScreen()
@@ -70,14 +69,29 @@ describe('manual transaction screen', () => {
     view.unmount()
   })
 
+  it('ignores a second confirmation while the first submission is in flight', async () => {
+    let release = () => {}
+    const submit = jest.fn().mockImplementationOnce(() => new Promise<void>((resolve) => { release = resolve }))
+    const { view } = await renderScreen({ onSubmit: submit })
+    await completeRequiredFields(view)
+    await fireEvent.press(view.getByRole('button', { name: 'Review transaction' }))
+    await fireEvent.press(view.getByRole('button', { name: 'Confirm and record' }))
+    await fireEvent.press(view.getByRole('button', { name: 'Confirm and record' }))
+    expect(submit).toHaveBeenCalledTimes(1)
+    await act(async () => release())
+    await fireEvent.press(view.getByRole('button', { name: 'Confirm and record' }))
+    expect(submit).toHaveBeenCalledTimes(2)
+    view.unmount()
+  })
+
   it('evaluates an arithmetic expression typed into the amount', async () => {
     const submit = jest.fn().mockResolvedValue(undefined)
     const { view } = await renderScreen({ onSubmit: submit })
-    await choose(view, 'Transaction type', 'Payment')
     await fireEvent.changeText(view.getByLabelText('Settlement amount'), '12.40+3.15')
     expect(view.getByText('= 15.55')).toBeOnTheScreen()
     await choose(view, 'Settlement currency', /EUR/)
     await choose(view, 'Existing merchant', 'Cafe')
+    await choose(view, 'Category', 'Food')
     await fireEvent.press(view.getByRole('button', { name: 'Review transaction' }))
     await fireEvent.press(view.getByRole('button', { name: 'Confirm and record' }))
     expect(submit).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ settlementAmount: '15.55' }) }))
@@ -116,6 +130,7 @@ describe('manual transaction screen', () => {
     expect(unavailable.queryByText(/No existing merchants match/)).toBeNull()
     expect(unavailable.getByRole('button', { name: 'Review transaction' }).props.accessibilityState.disabled).toBe(true)
     await fillAmount(unavailable)
+    await choose(unavailable, 'Category', 'Food')
     expect(unavailable.getByRole('button', { name: 'Review transaction' }).props.accessibilityState.disabled).toBe(true)
     await fireEvent.press(unavailable.getByRole('button', { name: 'Create new merchant' }))
     expect(unavailable.getByRole('button', { name: 'Review transaction' }).props.accessibilityState.disabled).toBe(false)
@@ -123,6 +138,7 @@ describe('manual transaction screen', () => {
 
     const { view: noMatches } = await renderScreen({ merchants: [], merchantSearchStatus: 'loaded' })
     await fillAmount(noMatches)
+    await choose(noMatches, 'Category', 'Food')
     await fireEvent.changeText(noMatches.getByLabelText('Merchant name or search'), 'Unique shop')
     expect(noMatches.getByText(/No existing merchants match/)).toBeOnTheScreen()
     expect(noMatches.queryByRole('alert')).toBeNull()
@@ -133,6 +149,7 @@ describe('manual transaction screen', () => {
   it('preserves a selected existing merchant across loading and transient search failure', async () => {
     const { view, rerender } = await renderScreen()
     await fillAmount(view)
+    await choose(view, 'Category', 'Food')
     await choose(view, 'Existing merchant', 'Cafe')
     await fireEvent.changeText(view.getByLabelText('Merchant name or search'), 'another')
     await rerender({ merchants: [], merchantSearchStatus: 'loading' })
@@ -173,18 +190,16 @@ describe('manual transaction screen', () => {
       { transactionTypeKey: 6, name: 'transfer_out' },
     ]
     const submit = jest.fn().mockResolvedValue(undefined)
-    const { view } = await renderScreen({ types, onSubmit: submit })
-    // Expense opens on card payment; the currency follows the account (EUR).
-    expect(view.getByRole('tab', { name: 'Expense' })).toBeSelected()
-    expect(view.getByRole('button', { name: 'Transaction type, Card payment' })).toBeOnTheScreen()
+    const savings = { ...account, accountId: 8, accountName: 'Savings' }
+    const { view } = await renderScreen({ accounts: [account, savings], types, onSubmit: submit })
+    expect(view.getByRole('tab', { name: 'Payments' })).toBeSelected()
     expect(view.getByRole('button', { name: 'Settlement currency, EUR · Euro' })).toBeOnTheScreen()
     const save = () => view.getByRole('button', { name: 'Review transaction' })
     expect(save().props.accessibilityState.disabled).toBe(true)
 
     await fireEvent.press(view.getByRole('tab', { name: 'Income' }))
-    expect(view.getByRole('button', { name: 'Transaction type, Deposit' })).toBeOnTheScreen()
     await fireEvent.press(view.getByRole('tab', { name: 'Transfer' }))
-    expect(view.getByRole('button', { name: 'Transaction type, Transfer out' })).toBeOnTheScreen()
+    expect(view.getByRole('button', { name: /^Destination account,/ })).toBeOnTheScreen()
 
     // A wrong amount says so under the figure; a comma is a decimal point.
     await fillAmount(view, '0')
@@ -192,10 +207,13 @@ describe('manual transaction screen', () => {
     await fillAmount(view, '12,5')
     expect(view.queryByText('Enter an amount greater than zero, without a sign.')).toBeNull()
     await choose(view, 'Existing merchant', 'Cafe')
+    await choose(view, 'Category', 'Food')
+    expect(save()).toBeDisabled()
+    await choose(view, 'Destination account', 'Savings')
     expect(save().props.accessibilityState.disabled).toBe(false)
     await fireEvent.press(save())
     await fireEvent.press(view.getByRole('button', { name: 'Confirm and record' }))
-    expect(submit).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ transactionTypeId: '6', settlementAmount: '12.5', settlementCurrencyId: '151' }) }))
+    expect(submit).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ transactionTypeId: '6', settlementAmount: '12.5', settlementCurrencyId: '151', destinationAccountId: 8, outgoingDescription: 'Transferred to account Savings', incomingDescription: 'Transferred from account Everyday' }) }))
     view.unmount()
   })
 
@@ -209,6 +227,7 @@ describe('manual transaction screen', () => {
     const { view, i18n } = await renderScreen({ onSubmit: submit }, language)
     await fireEvent.changeText(view.getByLabelText(i18n.t('transactionCreate.amount')), typed)
     await choose(view, i18n.t('transactionCreate.existingMerchant'), 'Cafe')
+    await choose(view, i18n.t('transactionCreate.category'), 'Food')
     await fireEvent.press(view.getByRole('button', { name: i18n.t('transactionCreate.review') }))
     await fireEvent.press(view.getByRole('button', { name: i18n.t('transactionCreate.confirm') }))
     expect(submit).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ settlementAmount: expected }) }))
@@ -255,8 +274,56 @@ describe('manual transaction screen', () => {
     expect(view.getByLabelText(i18n.t('transactionCreate.descriptionOptional')).props.value).toBe('Market')
     expect(view.getByTestId('transaction-create-notes').props.value).toBe('Cash')
     expect(view.getByRole('button', { name: `${i18n.t('transactionCreate.account')}, Savings` })).toBeOnTheScreen()
-    expect(view.getByRole('button', { name: `${i18n.t('transactionCreate.type')}, Payment` })).toBeOnTheScreen()
     expect(submit).not.toHaveBeenCalled()
+    view.unmount()
+  })
+
+  it('shows a hidden system category already assigned to a selected template', async () => {
+    const template = {
+      transactionTemplateKey: 4, name: 'Weekly groceries', direction: 'out' as const,
+      amount: 12.5, description: 'Market', notes: null, position: 0, account: null,
+      category: { categoryKey: 4, name: 'Food' }, transactionMerchant: null,
+    }
+    const { view, i18n } = await renderScreen({
+      categories: [], hiddenCategories: baseProps.categories,
+      templates: [template], templatesStatus: 'loaded',
+    })
+    await fireEvent.press(view.getByRole('button', { name: i18n.t('transactionTemplates.use', { name: template.name }) }))
+    expect(view.getByRole('button', { name: `${i18n.t('transactionCreate.category')}, Food` })).toBeOnTheScreen()
+    view.unmount()
+  })
+
+  it('requires a category and its subcategory, but no merchant', async () => {
+    const fuel = { ...baseProps.categories[0]!, id: 5, name: 'Fuel', system: false }
+    const car = { ...baseProps.categories[0]!, id: 6, name: 'Car', system: false, children: [fuel] }
+    const submit = jest.fn().mockResolvedValue(undefined)
+    const { view } = await renderScreen({ categories: [car], onSubmit: submit })
+    await fillAmount(view)
+    expect(view.getByRole('button', { name: 'Review transaction' })).toBeDisabled()
+    await choose(view, 'Category', 'Car')
+    expect(view.getByRole('button', { name: 'Review transaction' })).toBeDisabled()
+    await choose(view, 'Subcategory', 'Fuel')
+    await fireEvent.press(view.getByRole('button', { name: 'Review transaction' }))
+    await fireEvent.press(view.getByRole('button', { name: 'Confirm and record' }))
+    expect(submit).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ categoryId: '5' }) }))
+    expect(submit.mock.calls[0]![0].payload).not.toHaveProperty('transactionMerchantId')
+    expect(submit.mock.calls[0]![0].payload).not.toHaveProperty('transactionMerchantName')
+    view.unmount()
+  })
+
+  it('requires a subcategory when a template has a parent category', async () => {
+    const fuel = { ...baseProps.categories[0]!, id: 5, name: 'Fuel', system: false }
+    const car = { ...baseProps.categories[0]!, id: 6, name: 'Car', system: false, children: [fuel] }
+    const template = {
+      transactionTemplateKey: 4, name: 'Car expense', direction: 'out' as const,
+      amount: 12.5, description: null, notes: null, position: 0, account: null,
+      category: { categoryKey: 6, name: 'Car' }, transactionMerchant: null,
+    }
+    const { view, i18n } = await renderScreen({ categories: [car], templates: [template], templatesStatus: 'loaded' })
+    await fireEvent.press(view.getByRole('button', { name: i18n.t('transactionTemplates.use', { name: template.name }) }))
+    expect(view.getByRole('button', { name: 'Review transaction' })).toBeDisabled()
+    await choose(view, 'Subcategory', 'Fuel')
+    expect(view.getByRole('button', { name: 'Review transaction' })).not.toBeDisabled()
     view.unmount()
   })
 })

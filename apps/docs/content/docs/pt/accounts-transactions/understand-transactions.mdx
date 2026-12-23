@@ -5,6 +5,12 @@ description: Lê, filtra e revê as transações que aparecem na aplicação Won
 
 As transações são o registo do dinheiro a entrar ou sair de uma conta. Usa a lista para rever a atividade importada, identificar itens em falta e manter as categorias atualizadas.
 
+## Adicionar uma transação manualmente
+
+Escolhe uma categoria ao adicionar uma transação manualmente na web ou no telemóvel. Se tiver subcategorias visíveis, escolhe também uma delas. O comerciante é opcional. Estes requisitos não se aplicam às transações importadas.
+
+Escolhe Pagamento, Receita ou Transferência. Para uma transferência, escolhe outra conta de destino aberta, com a mesma moeda e visibilidade. O WonderMoney cria e associa um movimento em cada conta, com descrições automáticas. As transferências ficam fora dos relatórios por predefinição. Ao editar o valor ou a data de uma transferência ligada, manual ou importada e na mesma moeda, os dois movimentos são atualizados; tens de poder alterar as duas contas. Movimentos sincronizados com o banco não podem ser editados desta forma.
+
 ## Ciclo de vida da transação
 
 Uma transação percorre um ciclo definido:
@@ -34,7 +40,7 @@ Seleciona transações para lhes dar uma categoria, marcá-las como revistas, oc
 - **Na web**, marca as linhas na lista de transações; a caixa no cabeçalho seleciona todas as linhas da página. Aparece uma barra com as ações por baixo da lista.
 - **Na aplicação móvel**, abre o menu de uma linha e escolhe **Selecionar**; depois marca mais linhas ou escolhe **Selecionar as transações carregadas**.
 
-Quando todas as linhas da página (na aplicação móvel, todas as linhas carregadas) estão selecionadas e o período e os filtros abrangem mais, escolhe **Selecionar as transações correspondentes**. A ação passa a abranger todas as transações da lista, incluindo as que ainda não foram carregadas, e nada fora dela: nunca transações de outro agregado, nem das contas privadas que não vês. Na aplicação móvel não é oferecida enquanto estiver ativo um filtro que só restringe os resultados carregados (comerciante, conta, categoria ou tipo).
+Quando todas as linhas da página (na aplicação móvel, todas as linhas carregadas) estão selecionadas e o período e os filtros abrangem mais, escolhe **Selecionar as transações correspondentes**. A ação abrange todas as transações da lista, incluindo as que ainda não foram carregadas. Ao eliminar uma transferência ligada, o outro movimento também é eliminado, mesmo fora da seleção. As ações nunca afetam transações de outro agregado nem contas privadas que não podes alterar. Na aplicação móvel não é oferecida enquanto estiver ativo um filtro que só restringe os resultados carregados (comerciante, conta, categoria ou tipo).
 
 Uma ação abrange no máximo 5000 transações. Se os filtros abrangerem mais, restringe-os primeiro.
 
@@ -45,7 +51,7 @@ Podes eliminar transações que adicionaste manualmente, importaste de um fichei
 - **Na web**, abre o menu de uma transação e escolhe **Eliminar**, ou seleciona várias e escolhe **Eliminar** na barra.
 - **Na aplicação móvel**, abre o menu de uma linha e escolhe **Eliminar**, ou seleciona várias e escolhe **Eliminar**.
 
-O WonderMoney pede confirmação e diz quantas transações vão ser eliminadas. Uma transação eliminada sai de todas as listas, totais e relatórios, e os saldos acumulados da conta são recalculados sem ela: o saldo depois de cada transação posterior, e o saldo de uma conta que manténs à mão, ficam como se ela nunca tivesse sido introduzida. O registo de auditoria guarda o registo da eliminação, mas uma transação eliminada não pode ser recuperada.
+O WonderMoney pede confirmação e diz quantas transações estão selecionadas. Ao eliminar um movimento de uma transferência ligada, o outro também é eliminado, mesmo fora da seleção. Tens de poder alterar ambas as contas; se o outro movimento vier de um banco, nenhum dos dois é eliminado. Uma transação eliminada sai de todas as listas, totais e relatórios, e os saldos acumulados da conta são recalculados sem ela: o saldo depois de cada transação posterior, e o saldo de uma conta que manténs à mão, ficam como se ela nunca tivesse sido introduzida. O registo de auditoria guarda o registo da eliminação, mas uma transação eliminada não pode ser recuperada.
 
 As transações que o teu banco enviou não podem ser eliminadas, porque a sincronização seguinte voltaria a enviá-las. Quando uma seleção inclui algumas, essas ficam de fora e o WonderMoney propõe ocultá-las. Uma transação oculta fica fora das listas e dos totais; ativa **Mostrar transações ocultas** nos filtros para a voltar a ver.
 
@@ -93,7 +99,7 @@ Num pagamento de empréstimo associado na web, passa o cursor, coloca o foco ou 
 
 Cada total que o WonderMoney mostra para um período soma transações que podes listar, e cada um diz quais:
 
-- **Entradas** e **Saídas**, por cima da lista de transações, somam todas as transações que a lista tem para o intervalo de datas, em todas as contas e sejam quais forem os filtros da tabela, na tua moeda: as transações dos outros membros são convertidas à taxa de câmbio da sua data.
+- **Entradas** e **Saídas**, por cima da lista de transações, somam as transações do intervalo de datas em todas as contas, exceto transferências e sejam quais forem os filtros da tabela, na tua moeda: as transações dos outros membros são convertidas à taxa de câmbio da sua data.
 - **Os relatórios** contam só as transações confirmadas, a menos que ligues **Incluir transações pendentes**, e deixam de fora as transferências entre as tuas contas, a menos que ligues **Incluir transferências**.
 - **O fluxo de caixa e os gastos por categoria da página inicial** contam também as transações pendentes, e nunca as transferências entre as tuas contas.
 

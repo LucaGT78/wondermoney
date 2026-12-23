@@ -8820,7 +8820,7 @@
     },
     "/v1/account/metrics": {
       "get": {
-        "description": "**Required scope:** any of `read`, `write`.",
+        "description": "**Required scope:** any of `read`, `write`.\n\nInflow and outflow exclude transfers; transaction counts include them.",
         "security": [
           {
             "bearerAuth": []
@@ -11618,7 +11618,7 @@
     },
     "/v1/account/{accountId}/metrics": {
       "get": {
-        "description": "**Required scope:** any of `read`, `write`.",
+        "description": "**Required scope:** any of `read`, `write`.\n\nInflow and outflow exclude transfers; transaction counts include them.",
         "security": [
           {
             "bearerAuth": []
@@ -12622,7 +12622,7 @@
         }
       },
       "post": {
-        "description": "**Required scope:** `write`.",
+        "description": "**Required scope:** `write`.\n\nTo create a transfer, provide destinationAccountId, incomingDescription, outgoingDescription and categoryId, and select the TRANSFER_OUT type. Both accounts must be open, writable, visible to the same people and in the settlement currency. The two linked movements are created together. The possibleDuplicate hint is not evaluated for transfers.",
         "security": [
           {
             "bearerAuth": []
@@ -12670,8 +12670,24 @@
                     "type": "string",
                     "maxLength": 500
                   },
+                  "destinationAccountId": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d*$"
+                      }
+                    ]
+                  },
                   "exchangeRate": {
                     "type": "string"
+                  },
+                  "incomingDescription": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
                   },
                   "notes": {
                     "type": [
@@ -12685,6 +12701,11 @@
                   },
                   "originalCurrencyId": {
                     "type": "string"
+                  },
+                  "outgoingDescription": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
                   },
                   "settlementAmount": {
                     "anyOf": [

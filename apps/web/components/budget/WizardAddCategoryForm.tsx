@@ -24,6 +24,7 @@ import useAddBudgetCategory from "@/lib/api/budget/useAddBudgetCategory";
 import useCategories from "@/lib/api/category/useCategories";
 import useCreateCategory from "@/lib/api/category/useCreateCategory";
 import { isDemoReadOnlyError } from "@/lib/api/errors";
+import useHideSystemCategories from "@/lib/api/user-preferences/useHideSystemCategories";
 import { shouldAddCreatedCategoryToBudget } from "@/lib/utils/budget-wizard";
 import { getCategoryTranslationKey } from "@/lib/utils/categories";
 import { zOptionalLocaleNumber } from "@/lib/utils/number";
@@ -115,6 +116,7 @@ const WizardAddCategoryForm: React.FC<WizardAddCategoryFormProps> = ({
   const useCreateCategoryMutation = useCreateCategory();
   const useAddBudgetCategoryMutation = useAddBudgetCategory();
   const { data: categoriesResponse } = useCategories();
+  const hideSystemCategories = useHideSystemCategories();
   const categories = categoriesResponse?.categories || [];
   const locale = useLocale();
   const categoryFormSchema = getCategoryFormSchema(t, locale);
@@ -376,7 +378,7 @@ const WizardAddCategoryForm: React.FC<WizardAddCategoryFormProps> = ({
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="none">{t("none")}</SelectItem>
-                          {categories.map((c) => (
+                          {categories.filter((c) => !hideSystemCategories || !c.isSystemCategory).map((c) => (
                             <SelectItem
                               key={c.categoryKey}
                               value={c.categoryKey.toString()}

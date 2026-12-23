@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useProductRuntime } from '@/components/providers/product-runtime-provider'
 import { useAccounts } from '@/features/accounts/use-accounts'
 import { useCategories } from '@/features/categories/use-categories'
+import { useHideSystemCategories } from '@/features/preferences/use-hide-system-categories'
 import { ApiError } from '@/lib/api/errors'
 
 import { RecurringScreen, type RecurringActionResult, type RecurringScanResult, type RecurringViewState } from './recurring-screen'
@@ -20,6 +21,7 @@ export function RecurringRoute() {
   const items = useRecurringItems()
   const summary = useRecurringSummary()
   const categories = useCategories()
+  const hideSystemCategories = useHideSystemCategories()
   const mutation = useRecurringMutations()
   const { blockAccess } = useProductRuntime()
   const [demoReadOnly, setDemoReadOnly] = useState(false)
@@ -89,6 +91,7 @@ export function RecurringRoute() {
 
   const categoryOptions = (categories.data?.categories ?? [])
     .flatMap((parent) => [parent, ...parent.childCategory])
+    .filter((category) => !hideSystemCategories || !category.isSystemCategory)
     .map((category) => ({ id: category.categoryKey, name: category.name }))
 
   return <RecurringScreen

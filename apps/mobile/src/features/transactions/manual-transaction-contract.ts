@@ -65,6 +65,9 @@ export function createTransactionMerchantsEndpoint(search: string, limit = 20) {
 
 export type ManualTransactionDraft = Readonly<{
   accountId: number
+  destinationAccountId?: number | null
+  incomingDescription?: string
+  outgoingDescription?: string
   transactionDate: string
   transactionTypeId: number
   settlementAmount: string
@@ -79,6 +82,9 @@ export type ManualTransactionDraft = Readonly<{
 
 export type ManualTransactionPayload = Readonly<{
   transactionDate: string
+  destinationAccountId?: number
+  incomingDescription?: string
+  outgoingDescription?: string
   transactionTypeId: string
   settlementAmount: string
   settlementCurrencyId: string
@@ -129,8 +135,7 @@ export function freezeManualTransaction(draft: ManualTransactionDraft, now = new
     ? { transactionMerchantId: existingMerchantId }
     : newMerchantName.length > 0
       ? { transactionMerchantName: boundedName.parse(newMerchantName) }
-      : null
-  if (!merchant) throw new Error('Choose an existing merchant or enter a new merchant name.')
+      : {}
 
   const categoryId = draft.categoryId == null ? null : positiveId.parse(draft.categoryId)
   const tagIds = freezeTagIds(draft.tagIds ?? [])
@@ -138,6 +143,12 @@ export function freezeManualTransaction(draft: ManualTransactionDraft, now = new
   if (description.length > 500) throw new Error('Description is too long.')
   const notes = draft.notes?.trim() ?? ''
   if (notes.length > 1000) throw new Error('Note is too long.')
+  const transfer = draft.destinationAccountId == null ? {} : {
+    destinationAccountId: positiveId.parse(draft.destinationAccountId),
+    incomingDescription: z.string().trim().min(1).max(500).parse(draft.incomingDescription),
+    outgoingDescription: z.string().trim().min(1).max(500).parse(draft.outgoingDescription),
+  }
+  if ('destinationAccountId' in transfer && transfer.destinationAccountId === accountId) throw new Error('Transfer accounts must be different.')
 
   return Object.freeze({
     accountId,
@@ -146,6 +157,7 @@ export function freezeManualTransaction(draft: ManualTransactionDraft, now = new
       transactionTypeId: String(transactionTypeId),
       settlementAmount,
       settlementCurrencyId: String(settlementCurrencyId),
+      ...transfer,
       ...merchant,
       ...(categoryId === null ? {} : { categoryId: String(categoryId) }),
       // Only when there are tags, so a server without tag support never sees the field.

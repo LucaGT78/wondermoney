@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Plus, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { SubmitHandler } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -79,8 +78,8 @@ const AccountTransactionAddModal: React.FC<AccountTransactionAddModalProps> = ({
     setCurrentStep(TransactionAddStep.OCR_FILLED);
   };
 
-  const onManualAddSubmit: SubmitHandler<AccountTransactionFormData> = async (
-    data,
+  const onManualAddSubmit = async (
+    data: AccountTransactionFormData,
   ) => {
     await createTransactionMutation.mutateAsync(toTransactionRequest(data), {
       onSuccess: async (response) => {
@@ -110,8 +109,8 @@ const AccountTransactionAddModal: React.FC<AccountTransactionAddModalProps> = ({
     });
   };
 
-  const onOCrDataSubmit: SubmitHandler<AccountTransactionFormData> = async (
-    data,
+  const onOCrDataSubmit = async (
+    data: AccountTransactionFormData,
   ) => {
     if (!ocrKey) {
       toast.error(t("toast-add-transaction-error"), { duration: 9000 });

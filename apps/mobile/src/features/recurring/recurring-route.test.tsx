@@ -16,6 +16,7 @@ const mockPush = jest.fn()
 let mockScreenProps: Record<string, unknown>
 jest.mock('expo-router', () => ({ useRouter: () => ({ replace: jest.fn(), push: mockPush }) }))
 jest.mock('@/components/providers/product-runtime-provider', () => ({ useProductRuntime: () => ({ blockAccess: mockBlockAccess }) }))
+jest.mock('@/features/preferences/use-hide-system-categories', () => ({ useHideSystemCategories: () => false }))
 jest.mock('@/features/accounts/use-accounts', () => ({ useAccounts: () => mockAccounts() }))
 jest.mock('@/features/categories/use-categories', () => ({ useCategories: () => mockCategories() }))
 jest.mock('./use-recurring-items', () => ({ useRecurringItems: () => mockItems() }))

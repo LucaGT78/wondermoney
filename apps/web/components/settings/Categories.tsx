@@ -4,8 +4,12 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import useCategories from "@/lib/api/category/useCategories";
+import useUpdateUserPreferences from "@/lib/api/user-preferences/useUpdateUserPreferences";
+import useUserPreferences from "@/lib/api/user-preferences/useUserPreferences";
 
+import { Button } from "../ui/button";
 import { Spinner } from "../ui/Spinner";
+import { Switch } from "../ui/switch";
 import { Heading, Text } from "../ui/Typography";
 import CategoriesTable from "./CategoriesTable";
 import CategoryForm from "./CategoryForm";
@@ -13,6 +17,9 @@ import { CategoryWithUI, transformCategoryToUI } from "./types";
 
 const UserCategoriesTable: React.FC = () => {
   const t = useTranslations();
+  const preferences = useUserPreferences();
+  const updatePreferences = useUpdateUserPreferences();
+  const hideSystemCategories = preferences.data?.hideSystemCategories === true;
   const [editingCategory, setEditingCategory] = useState<CategoryWithUI | null>(
     null,
   );
@@ -44,6 +51,14 @@ const UserCategoriesTable: React.FC = () => {
   };
 
   const categories = data?.categories;
+  const visibleCategories = useMemo(() => {
+    if (!data) return [];
+    if (!hideSystemCategories) return data.categories;
+    return data.categories.flatMap((category) => {
+      const subRows = category.subRows.filter((child) => !child.isSystemCategory);
+      return category.isSystemCategory ? subRows : [{ ...category, subRows }];
+    });
+  }, [data, hideSystemCategories]);
   const allCategoriesFlattened = useMemo(() => {
     if (!categories) return [];
 
@@ -84,8 +99,44 @@ const UserCategoriesTable: React.FC = () => {
         </Text>
       </div>
 
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <label htmlFor="hide-system-categories" className="text-sm font-medium">
+            {t("hide-system-categories")}
+          </label>
+          <Text className="text-muted-foreground text-sm">
+            {t("hide-system-categories-description")}
+          </Text>
+          {preferences.isError || updatePreferences.isError ? (
+            <div role="alert">
+              <Text className="text-destructive-text text-sm">
+                {t("hide-system-categories-error")}
+              </Text>
+              <Button variant="link" onClick={() => {
+                if (updatePreferences.isError && updatePreferences.variables) {
+                  updatePreferences.mutate(updatePreferences.variables);
+                } else {
+                  void preferences.refetch();
+                }
+              }}>
+                {t("retry")}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+        <Switch
+          id="hide-system-categories"
+          checked={hideSystemCategories}
+          disabled={!preferences.data || updatePreferences.isPending}
+          onCheckedChange={(checked) =>
+            updatePreferences.mutate({ hideSystemCategories: checked })
+          }
+        />
+      </div>
+
       <CategoriesTable
-        categories={data.categories}
+        categories={visibleCategories}
+        parentCategories={data.categories}
         onEditCategory={handleEditCategory}
       />
 
@@ -95,6 +146,7 @@ const UserCategoriesTable: React.FC = () => {
         </Heading>
         <CategoryForm
           categories={allCategoriesFlattened}
+          hideSystemCategories={hideSystemCategories}
           editingCategory={
             editingCategory
               ? {

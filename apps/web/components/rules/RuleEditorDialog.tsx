@@ -115,6 +115,9 @@ function ConditionRow({
         return [
           { value: UNCATEGORIZED, label: t("uncategorized") },
           ...lookups.options.categories,
+          ...condition.values
+            .filter((value) => value !== UNCATEGORIZED && !lookups.options.categories.some((option) => option.value === value))
+            .map((value) => ({ value, label: lookups.lookups.category(Number(value)) ?? value })),
         ];
       case "transactionType":
         return lookups.options.transactionTypes;

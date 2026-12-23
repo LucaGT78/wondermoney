@@ -32,6 +32,7 @@ import useCreateBudget from "@/lib/api/budget/useCreateBudget";
 import useEditBudgetCategory from "@/lib/api/budget/useEditBudgetCategory";
 import useCategories from "@/lib/api/category/useCategories";
 import { isDemoReadOnlyError } from "@/lib/api/errors";
+import useHideSystemCategories from "@/lib/api/user-preferences/useHideSystemCategories";
 import {
   BUDGET_VISIBILITIES,
   type BudgetVisibility,
@@ -112,6 +113,7 @@ export function CalculatorBudgetHandoffReview({
 
   const { data: categoriesData, isLoading: isLoadingCategories } =
     useCategories();
+  const hideSystemCategories = useHideSystemCategories();
   const createBudget = useCreateBudget();
   const addBudgetCategory = useAddBudgetCategory();
   const addBudgetIncomes = useAddBudgetIncomes();
@@ -122,8 +124,8 @@ export function CalculatorBudgetHandoffReview({
     [categoriesData],
   );
   const selectableCategories = useMemo(
-    () => getBudgetableCategories(categories),
-    [categories],
+    () => getBudgetableCategories(categories).filter((category) => !hideSystemCategories || !category.isSystemCategory),
+    [categories, hideSystemCategories],
   );
 
   const hasIncomes = (handoff.incomes?.length ?? 0) > 0;

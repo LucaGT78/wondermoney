@@ -23,9 +23,11 @@ import { recalculateChainFromAccountBalance } from '@service/transaction/balance
 import { CATEGORY_LINE_POPULATE, spendingLinesOf } from '@service/transaction/category-lines';
 import { loadCategorySpendingFlags } from '@service/transaction/category-spending';
 import { findAssignableCategory } from '@service/transaction/household-category';
+import { createManualTransfer } from '@service/transaction/manual-transfer.service';
 import { toMerchantDto } from '@service/transaction/merchant-logo';
 import { normalizeMerchantName } from '@service/transaction/merchant-normalization';
 import { findMerchantsSeenOnlyOnOthersPrivateAccounts } from '@service/transaction/merchant-visibility';
+import { editPairedTransfer } from '@service/transaction/paired-transfer-edit.service';
 import { updateTransactionAttribution } from '@service/transaction/transaction-attribution.service';
 import { MANUAL_CATEGORIZATION_SOURCE, TransactionAuditService } from '@service/transaction/transaction-audit.service';
 import { applyBulkTransactionChange, BULK_CHANGE_POPULATE } from '@service/transaction/transaction-bulk-update.service';
@@ -95,10 +97,13 @@ export async function createTransaction(req: Request, res: Response, next: NextF
     body: {
       categoryId,
       description,
+      destinationAccountId,
       exchangeRate,
+      incomingDescription,
       notes,
       originalAmount,
       originalCurrencyId,
+      outgoingDescription,
       settlementAmount,
       settlementCurrencyId,
       tagIds,
@@ -112,6 +117,20 @@ export async function createTransaction(req: Request, res: Response, next: NextF
   const authenticatedUser = authedUser(req);
 
   try {
+    if (destinationAccountId !== undefined) {
+      if (!categoryId || !incomingDescription || !outgoingDescription || originalAmount !== undefined || originalCurrencyId !== undefined || exchangeRate !== undefined) {
+        throw new BadRequestError('Transfer requires a category, descriptions and one account currency');
+      }
+      const type = await DI.em.findOne(TransactionType, { transactionTypeKey: transactionTypeId });
+      if (type?.name !== 'TRANSFER_OUT') throw new BadRequestError('A transfer requires the outgoing transfer type');
+      await createManualTransfer(DI.em, {
+        actor: accountActor(req), categoryId, destinationAccountId, incomingDescription, notes,
+        outgoingDescription, settlementAmount, settlementCurrencyId, sourceAccountId: accountId,
+        tagIds, transactionDate, transactionMerchantId, transactionMerchantName,
+      });
+      return res.status(201).json({ possibleDuplicate: false });
+    }
+    if (incomingDescription !== undefined || outgoingDescription !== undefined) throw new BadRequestError('Transfer destination is required');
     // Warn-and-allow duplicate hint (flag-gated, additive). Never blocks the create.
     const duplicateMatch = await findManualDuplicate(DI.em, {
       accountKey: accountId,
@@ -452,12 +471,15 @@ export async function updateTransaction(req: Request, res: Response, next: NextF
   }
   // `!== undefined`, not truthiness: an edit to 0 is an edit.
   // An edit may not exceed the amount before any edit, in the same direction.
-  if (updatedAmount !== undefined && exceedsUneditedAmount(transaction, updatedAmount)) {
+  if (updatedAmount !== undefined && !transaction.transferCounterpartKey && exceedsUneditedAmount(transaction, updatedAmount)) {
     next(new BadRequestError('Amount cannot be greater than the original amount'));
     return;
   }
 
-  if (updatedAmount !== undefined || transactionDate !== undefined) {
+  if ((updatedAmount !== undefined || transactionDate !== undefined) && transaction.transferCounterpartKey) {
+    await editPairedTransfer(DI.em, { actor: accountActor(req), amount: updatedAmount, date: transactionDate, transactionKey: transactionId });
+    await DI.em.refresh(transaction);
+  } else if (updatedAmount !== undefined || transactionDate !== undefined) {
     const accountKey = transaction.accountKey?.accountKey;
     if (accountKey == null) throw new NotFoundError('Account not found');
     await DI.em.transactional(async (em) => {

@@ -89,11 +89,13 @@ const ActionButton = ({
 
 interface CategoriesTableProps {
   categories: CategoryWithUI[];
+  parentCategories?: CategoryWithUI[];
   onEditCategory: (category: CategoryWithUI) => void;
 }
 
 const CategoriesTable: React.FC<CategoriesTableProps> = ({
   categories,
+  parentCategories = categories,
   onEditCategory,
 }) => {
   const queryClient = useQueryClient();
@@ -220,7 +222,8 @@ const CategoriesTable: React.FC<CategoriesTableProps> = ({
       header: t("counts-as-spending"),
       id: "countsAsSpending",
       cell: (info) => {
-        const parent = info.row.getParentRow()?.original;
+        const parent = info.row.getParentRow()?.original ??
+          parentCategories.find((category) => category.categoryKey === info.row.original.parentCategoryKey);
         // Under a parent that doesn't count, a subcategory never counts either.
         const lockedByParent = parent != null && !countsAsSpending(parent);
         const name = categoryName(info.row.original);

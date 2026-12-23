@@ -126,6 +126,7 @@ type Props = Readonly<{
   onRefresh: () => void | Promise<void>
   onMarkReviewed: (transactionId: number) => Promise<ReviewResult>
   categories?: TransactionCategoryState
+  hiddenCategoryIds?: ReadonlySet<number>
   pending?: boolean
   onBulkReview?: (transactionIds: BulkScope) => Promise<ReviewResult>
   onAssignCategory?: (transactionIds: BulkScope, categoryId: number) => Promise<ReviewResult>
@@ -229,6 +230,7 @@ function TransactionsContent({
   onRefresh,
   onMarkReviewed,
   categories = { status: 'loading' },
+  hiddenCategoryIds,
   pending = false,
   onBulkReview,
   onAssignCategory,
@@ -319,7 +321,7 @@ function TransactionsContent({
   const [deleteRowError, setDeleteRowError] = useState<string | null>(null)
   const loaded = useMemo(() => 'transactions' in state ? state.transactions : [], [state])
   const accountOptions = useMemo(() => [...new Map(loaded.map((row) => [row.accountId, row.accountName])).entries()], [loaded])
-  const categoryOptions = useMemo(() => [...new Set(loaded.map((row) => row.category).filter((value): value is string => Boolean(value)))], [loaded])
+  const categoryOptions = useMemo(() => [...new Set(loaded.filter((row) => row.categoryId === null || !hiddenCategoryIds?.has(row.categoryId)).map((row) => row.category).filter((value): value is string => Boolean(value)))], [loaded, hiddenCategoryIds])
   const typeOptions = useMemo(() => [...new Set(loaded.map((row) => row.type).filter((value): value is string => Boolean(value)))], [loaded])
   const categoryChoices = useMemo(() => categories.status === 'loaded'
     ? categories.categories.flatMap((category) => [category, ...category.children])

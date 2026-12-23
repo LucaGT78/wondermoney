@@ -23,7 +23,7 @@ export type CategoriesViewState =
  * beneath. Web adds a category in a form below the table; mobile opens its own create
  * screen from the floating "+".
  */
-export function CategoriesScreen({ state, createBlocked = false, demoLocked = false, togglePending = false, onBack, onRetry, onCreate = () => undefined, onEdit = () => undefined, onToggleCountsAsSpending = () => undefined }: { state: CategoriesViewState; createBlocked?: boolean; demoLocked?: boolean; togglePending?: boolean; onBack: () => void; onRetry: () => void | Promise<void>; onCreate?: () => void; onEdit?: (categoryId: number) => void; onToggleCountsAsSpending?: (categoryId: number, countsAsSpending: boolean) => void }) {
+export function CategoriesScreen({ state, createBlocked = false, demoLocked = false, togglePending = false, visibility, onBack, onRetry, onCreate = () => undefined, onEdit = () => undefined, onToggleCountsAsSpending = () => undefined }: { state: CategoriesViewState; createBlocked?: boolean; demoLocked?: boolean; togglePending?: boolean; visibility?: { hidden: boolean; disabled: boolean; error: boolean; onChange: (hidden: boolean) => void; onRetry: () => void }; onBack: () => void; onRetry: () => void | Promise<void>; onCreate?: () => void; onEdit?: (categoryId: number) => void; onToggleCountsAsSpending?: (categoryId: number, countsAsSpending: boolean) => void }) {
   const { t } = useTranslation()
   const palette = usePalette()
   if (state.status === 'access-transition') return null
@@ -37,6 +37,10 @@ export function CategoriesScreen({ state, createBlocked = false, demoLocked = fa
       floatingAction={<FloatingActionButton accessibilityLabel={t('categories.create')} disabled={createBlocked || !loaded} onPress={onCreate} testID="categories-create" />}
     >
       <SettingsSection first title={t('categories.title')} description={t('settings.categories.description')}>
+        {visibility ? <SettingsGroup>
+          <ListRow title={t('categories.hideSystem')} meta={[t('categories.hideSystemDescription')]} figure={<Switch accessibilityLabel={t('categories.hideSystem')} accessibilityRole="switch" disabled={visibility.disabled} onValueChange={visibility.onChange} value={visibility.hidden} trackColor={{ false: palette.muted, true: palette.primary }} />} />
+          {visibility.error ? <SettingsNotice alert message={t('categories.hideSystemError')} action={<Button label={t('common.retry')} onPress={visibility.onRetry} size="sm" variant="outline" />} /> : null}
+        </SettingsGroup> : null}
         {createBlocked ? <Text accessibilityRole="alert" tone="muted" variant="meta">{t(demoLocked ? 'categories.demoWriteBlocked' : 'categories.writeBlocked')}</Text> : null}
         {state.status === 'loading' ? <SettingsLoading label={t('categories.loading')} /> : null}
         {state.status === 'error' || state.status === 'invalid-response' ? (

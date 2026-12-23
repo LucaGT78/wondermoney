@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { addCategory, addTransaction, type Household, ONE_OF_EACH_STATUS, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
+import { TransactionType } from '@entity/TransactionType';
 
 vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }));
 vi.mock('../../../app.js', async () => ({ DI: (await import('@app/database/di')).DI }));
@@ -46,6 +47,32 @@ describe('account aggregates and transaction status', () => {
     }
     return household;
   }
+
+  it.each([
+    ['all accounts', getAccountsMetrics as Handler, false],
+    ['one account', getAccountMetrics as Handler, true],
+  ])('excludes transfers from %s inflow and outflow without removing them from the count', async (_label, handler, single) => {
+    const em = db.em();
+    const household = await seedHousehold(em);
+    const outgoing = em.create(TransactionType, { displayName: 'Transfer out', name: 'TRANSFER_OUT' }, { partial: true });
+    const incoming = em.create(TransactionType, { displayName: 'Transfer in', name: 'TRANSFER_IN' }, { partial: true });
+    await em.flush();
+    for (const [amount, type] of [[-100, outgoing], [100, incoming], [-20, household.types.cardPayment], [50, household.types.income]] as const) {
+      await addTransaction(em, household, { amount, date: inThisMonth(), status: 'BOOKED', type });
+    }
+    const untyped = await addTransaction(em, household, { amount: 5, date: inThisMonth(), status: 'BOOKED' });
+    untyped.transactionTypeKey = undefined;
+    await em.flush();
+    const past = new Date('2026-06-20T12:00:00Z');
+    await addTransaction(em, household, { amount: -80, date: past, status: 'BOOKED', type: outgoing });
+    await addTransaction(em, household, { amount: 7, date: past, status: 'BOOKED', type: household.types.income });
+    const body = await call(handler, household, single ? { params: { accountId: String(household.account.accountKey) } } : {});
+    expect(body['metrics']).toEqual([expect.objectContaining({
+      inflowCurrentPeriod: 55, inflowPastPeriod: 7,
+      outflowCurrentPeriod: 20, outflowPastPeriod: 0,
+      transactionCountCurrentPeriod: 5, transactionCountPastPeriod: 2,
+    })]);
+  });
 
   it('leaves expired rows out of the all-accounts metrics', async () => {
     const household = await seedOneOfEach();

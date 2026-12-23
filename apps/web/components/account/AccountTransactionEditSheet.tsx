@@ -56,7 +56,10 @@ import {
   parseAmountInput,
   zLocaleNumber,
 } from "@/lib/utils/number";
-import { invalidateSpendingTotals } from "@/lib/utils/queryInvalidation";
+import {
+  invalidateAccounts,
+  invalidateSpendingTotals,
+} from "@/lib/utils/queryInvalidation";
 import { localCalendarDay } from "@/lib/utils/transaction-date";
 import { useMediaQuery } from "@/lib/utils/useMediaQuery";
 
@@ -255,11 +258,23 @@ export function AccountTransactionEditSheet({
     const dateChanged =
       savedDate !== undefined && data.transactionDate !== savedDate;
     try {
-      if (amountChanged) {
+      if (amountChanged || dateChanged) {
         await editTransactionMutation.mutateAsync({
           transactionKey: transaction.transactionKey,
-          updatedAmount: data.updatedAmount,
+          ...(amountChanged ? { updatedAmount: data.updatedAmount } : {}),
+          ...(dateChanged ? { transactionDate: data.transactionDate } : {}),
         });
+        await Promise.all([
+          invalidateAccounts(queryClient),
+          invalidateSpendingTotals(queryClient),
+          queryClient.invalidateQueries({ queryKey: ["accounts-transactions"] }),
+          queryClient.invalidateQueries({ queryKey: ["net-worth-history"] }),
+          queryClient.invalidateQueries({
+            queryKey: ["transaction-history", transaction.transactionKey],
+          }),
+          queryClient.invalidateQueries({ queryKey: ["loans"] }),
+          queryClient.invalidateQueries({ queryKey: ["loan"] }),
+        ]);
       }
       if (transferChanged) {
         await editTransactionMutation.mutateAsync({
@@ -277,12 +292,6 @@ export function AccountTransactionEditSheet({
           const key = splitSaveErrorKey(error);
           if (key) {
             toast.error(t(`transactionSplit.${key}`), { duration: 9000 });
-            // An amount saved just before is in; refresh so the sheet's source row is too.
-            if (amountChanged) {
-              await queryClient.invalidateQueries({
-                queryKey: ["accounts-transactions"],
-              });
-            }
             return;
           }
           throw error;
@@ -294,28 +303,12 @@ export function AccountTransactionEditSheet({
           tagKeys,
         });
       }
-      if (dateChanged) {
-        await editTransactionMutation.mutateAsync({
-          transactionKey: transaction.transactionKey,
-          transactionDate: data.transactionDate,
-        });
-      }
     } catch (error) {
       notifyError(error);
       return;
     }
-    if (amountChanged || transferChanged || dateChanged) {
+    if (transferChanged) {
       await invalidateSpendingTotals(queryClient);
-    }
-    if (dateChanged) {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["net-worth-history"] }),
-        queryClient.invalidateQueries({
-          queryKey: ["transaction-history", transaction.transactionKey],
-        }),
-        queryClient.invalidateQueries({ queryKey: ["loans"] }),
-        queryClient.invalidateQueries({ queryKey: ["loan"] }),
-      ]);
     }
     if (split.changed) {
       await invalidateTransactionSplits(

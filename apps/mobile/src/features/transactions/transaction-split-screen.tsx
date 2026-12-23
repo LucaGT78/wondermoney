@@ -147,6 +147,15 @@ export function TransactionSplitScreen({
             {lines.map((line, index) => {
               const number = index + 1
               const lineError = summary.lines[index]?.error ?? null
+              const originalCategory = transaction.splits.find((split) => split.category?.categoryKey === line.categoryId)?.category
+              const originalOption = originalCategory
+                ? { value: originalCategory.categoryKey, label: translateCategoryName(originalCategory.name, t) }
+                : line.categoryId !== null && line.categoryId === transaction.categoryId && transaction.category
+                  ? { value: line.categoryId, label: translateCategoryName(transaction.category, t) }
+                  : null
+              const lineOptions = originalOption && !categoryOptions.some((option) => option.value === line.categoryId)
+                ? [...categoryOptions, originalOption]
+                : categoryOptions
               return (
                 <View key={line.id} style={[styles.line, { borderColor: palette.border }]} testID={`transaction-split-line-${number}`}>
                   <View style={styles.lineHead}>
@@ -166,7 +175,7 @@ export function TransactionSplitScreen({
                     disabled={pending}
                     label={t('transactions.split.category')}
                     onChange={(value) => update(index, { categoryId: value === UNCATEGORIZED ? null : value })}
-                    options={categoryOptions}
+                    options={lineOptions}
                     placeholder={t('transactions.split.uncategorized')}
                     value={line.categoryId ?? UNCATEGORIZED}
                   />

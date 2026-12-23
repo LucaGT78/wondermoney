@@ -8,8 +8,9 @@ import { parseAccountId } from '@/features/accounts/accounts-contract'
 import { canWriteAccount } from '@/features/accounts/account-access'
 import { mapAccounts } from '@/features/accounts/accounts-view-model'
 import { useAccounts } from '@/features/accounts/use-accounts'
-import { mapCategories } from '@/features/categories/categories-view-model'
+import { mapCategories, visibleCategoryViews } from '@/features/categories/categories-view-model'
 import { useCategories } from '@/features/categories/use-categories'
+import { useHideSystemCategories } from '@/features/preferences/use-hide-system-categories'
 import { toTagsState, useCreateTagForPicker, useTags } from '@/features/tags/use-tags'
 import { useCreateTransactionTemplate, useDeleteTransactionTemplate, useTransactionTemplates, useUpdateTransactionTemplate } from '@/features/transaction-templates/use-templates'
 import { ApiError } from '@/lib/api/errors'
@@ -28,6 +29,7 @@ export function ManualTransactionRoute() {
   const initialAccountId = parseAccountId(params.accountId)
   const accounts = useAccounts()
   const categories = useCategories()
+  const hideSystemCategories = useHideSystemCategories()
   const tagsQuery = useTags()
   const createTag = useCreateTagForPicker()
   const templatesQuery = useTransactionTemplates()
@@ -61,11 +63,13 @@ export function ManualTransactionRoute() {
   const loading = accounts.isLoading || categories.isLoading || metadata.types.isLoading || metadata.currencies.isLoading
   const metadataError = accounts.isError || categories.isError || metadata.types.isError || metadata.currencies.isError
   const locale = i18n.resolvedLanguage ?? i18n.language ?? 'en'
+  const categoryViews = categories.data ? mapCategories(categories.data, t, locale) : []
 
   return <ManualTransactionScreen
     // A transaction is added to an account the caller can edit, never one they can only view (#95).
     accounts={accounts.data ? mapAccounts(accounts.data).filter(canWriteAccount) : []}
-    categories={categories.data ? mapCategories(categories.data, t, locale) : []}
+    categories={visibleCategoryViews(categoryViews, hideSystemCategories)}
+    hiddenCategories={hideSystemCategories ? categoryViews.flatMap((category) => [category, ...category.children]).filter((category) => category.system) : []}
     tags={toTagsState(tagsQuery)}
     onCreateTag={createTag}
     templates={templatesQuery.data?.templates ?? []}

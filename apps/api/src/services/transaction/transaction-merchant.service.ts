@@ -1,4 +1,5 @@
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
+import type { EntityManager } from '@mikro-orm/postgresql';
 
 import { DI } from '@app/app';
 import { Tenant } from '@entity/Tenant';
@@ -14,9 +15,9 @@ export interface ResolveTransactionMerchantInput {
 }
 
 class TransactionMerchantService {
-  async resolveMerchant(input: ResolveTransactionMerchantInput): Promise<TransactionMerchant> {
+  async resolveMerchant(input: ResolveTransactionMerchantInput, em: EntityManager = DI.em): Promise<TransactionMerchant> {
     if (input.transactionMerchantId != null) {
-      const merchant = await DI.em.findOne(TransactionMerchant, {
+      const merchant = await em.findOne(TransactionMerchant, {
         deletedAt: undefined,
         tenantKey: input.tenant,
         transactionMerchantKey: input.transactionMerchantId,
@@ -32,7 +33,7 @@ class TransactionMerchantService {
     }
 
     const normalizedName = normalizeMerchantName(name);
-    const existingMerchant = await DI.em.findOne(TransactionMerchant, {
+    const existingMerchant = await em.findOne(TransactionMerchant, {
       deletedAt: undefined,
       normalizedName,
       tenantKey: input.tenant,
@@ -46,12 +47,12 @@ class TransactionMerchantService {
     merchant.tenantKey = input.tenant;
 
     try {
-      await DI.em.persist(merchant).flush();
+      await em.persist(merchant).flush();
       return merchant;
     } catch (error) {
       if (!(error instanceof UniqueConstraintViolationException)) throw error;
 
-      const concurrentMerchant = await DI.em.findOne(TransactionMerchant, {
+      const concurrentMerchant = await em.findOne(TransactionMerchant, {
         deletedAt: undefined,
         normalizedName,
         tenantKey: input.tenant,

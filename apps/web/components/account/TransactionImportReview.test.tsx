@@ -25,6 +25,7 @@ const mocks = vi.hoisted(() => ({
     data: { category: { categoryKey: 10, name: "Car" } },
   })),
   categories: { current: [] as unknown[] },
+  hideSystemCategories: false,
   parse: vi.fn(async () => ({})),
   view: { current: undefined as TransactionImportView | undefined },
   queries: [] as unknown[],
@@ -64,6 +65,9 @@ vi.mock("@/lib/api/category/useCategories", () => ({
 vi.mock("@/lib/api/category/useCreateCategory", () => ({
   default: () => ({ mutateAsync: mocks.createCategory }),
 }));
+vi.mock("@/lib/api/user-preferences/useHideSystemCategories", () => ({
+  default: () => mocks.hideSystemCategories,
+}));
 vi.mock("@/lib/api/useRateLimitToast", () => ({
   useRateLimitToast: () => () => false,
 }));
@@ -84,6 +88,7 @@ beforeEach(() => {
   ])
     fn.mockClear();
   mocks.categories.current = [];
+  mocks.hideSystemCategories = false;
   mocks.queries.length = 0;
 });
 afterEach(() => cleanup());
@@ -554,6 +559,28 @@ test("pre-fills each YNAB category with the category of the same name, and saves
       },
     },
   ]);
+});
+
+test("hidden system categories are not suggested, but saved mappings remain visible", () => {
+  mocks.hideSystemCategories = true;
+  mocks.categories.current = [
+    { categoryKey: 1, name: "HOUSING", isSystemCategory: true, childCategory: [
+      { categoryKey: 2, name: "RENT_MORTGAGE", isSystemCategory: true },
+    ] },
+  ];
+  renderReview({
+    rows,
+    session: session({
+      format: "ynab",
+      categoryMapping: { "Saved": 2 },
+      sourceCategories: [
+        { label: "Suggested", name: "Rent", suggestedCategoryId: 2, rowCount: 1 },
+        { label: "Saved", name: "Saved", rowCount: 1 },
+      ],
+    }),
+  });
+  assert.equal(screen.getByRole("combobox", { name: "Suggested" }).textContent, messages["import-review-categories-none"]);
+  assert.notEqual(screen.getByRole("combobox", { name: "Saved" }).textContent, messages["import-review-categories-none"]);
 });
 
 test("names Actual Budget in the account and category steps of an Actual export, pre-fills matching categories, and saves its accounts", async () => {

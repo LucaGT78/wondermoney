@@ -1,7 +1,7 @@
 import { initMobileI18n } from '@/lib/i18n'
 
 import { resolveCategorySymbol } from '@/components/ui/category-icon'
-import { displayCategoryName, mapCategories, parseSafeCategoryColor, resolveCategoryGlyph } from './categories-view-model'
+import { displayCategoryName, mapCategories, parseSafeCategoryColor, resolveCategoryGlyph, visibleCategoryViews } from './categories-view-model'
 
 describe('category presentation policy', () => {
   it('orders system categories first with a stable id tie-break and keeps custom names verbatim', async () => {
@@ -28,6 +28,23 @@ describe('category presentation policy', () => {
     expect([other?.countsAsSpending, ...(other?.children ?? []).map((category) => [category.id, category.countsAsSpending])]).toEqual([true, [4, false], [5, true]])
     // Only a child of a main category that does not count is locked.
     expect([investments?.lockedByParent, investments?.children[0]?.lockedByParent, other?.children[0]?.lockedByParent]).toEqual([false, true, false])
+  })
+
+  it('hides system categories while retaining personal children and their spending state', async () => {
+    const i18n = await initMobileI18n('en')
+    const root = { textColor: '#111827', bgColor: '#112233', icon: null }
+    const categories = mapCategories({ categories: [
+      { ...root, categoryKey: 1, name: 'OTHER', isSystemCategory: true, countsAsSpending: false, childCategory: [
+        { ...root, categoryKey: 2, name: 'Private', isSystemCategory: false },
+        { ...root, categoryKey: 3, name: 'GIFTS', isSystemCategory: true },
+      ] },
+      { ...root, categoryKey: 4, name: 'Mine', isSystemCategory: false, childCategory: [] },
+    ] }, i18n.t, 'en')
+    const visible = visibleCategoryViews(categories, true)
+    expect(visible.map((category) => category.id)).toEqual([2, 4])
+    expect(visible[0]?.countsAsSpending).toBe(false)
+    expect(visible[0]?.lockedByParent).toBe(true)
+    expect(visibleCategoryViews(categories, false)).toEqual(categories)
   })
 
   it('accepts only opaque six-digit hex colors and allowlisted glyphs', () => {

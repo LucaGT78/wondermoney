@@ -2,8 +2,9 @@ import { type Href, useLocalSearchParams, useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 
 import { useProductRuntime } from '@/components/providers/product-runtime-provider'
-import { mapCategories } from '@/features/categories/categories-view-model'
+import { mapCategories, visibleCategoryViews } from '@/features/categories/categories-view-model'
 import { useCategories } from '@/features/categories/use-categories'
+import { useHideSystemCategories } from '@/features/preferences/use-hide-system-categories'
 import { effectiveMemberFilter, type AccountAttributionDto, type SpentByValue } from '@/features/household/member-attribution'
 import { useHouseholdMembers } from '@/features/household/use-household-members'
 import { useAiHiddenPreference } from '@/features/preferences/use-ai-hidden'
@@ -131,6 +132,7 @@ export function TransactionsRoute({ perAccount = false }: { perAccount?: boolean
   ))), [accountsQuery.data])
   const lead = useTransactionsLead({ fromDate: filters.fromDate, toDate: filters.toDate }, !perAccount)
   const categoriesQuery = useCategories()
+  const hideSystemCategories = useHideSystemCategories()
   const mutation = useTransactionBulkActions()
   const deletion = useDeleteTransactions()
   const amountMutation = useEditTransactionAmount()
@@ -285,7 +287,7 @@ export function TransactionsRoute({ perAccount = false }: { perAccount?: boolean
   }
 
   const categoryState = categoriesQuery.data
-    ? { status: 'loaded' as const, categories: mapCategories(categoriesQuery.data, t, i18n.resolvedLanguage ?? i18n.language) }
+    ? { status: 'loaded' as const, categories: visibleCategoryViews(mapCategories(categoriesQuery.data, t, i18n.resolvedLanguage ?? i18n.language), hideSystemCategories) }
     : categoriesQuery.isLoading
       ? { status: 'loading' as const }
       : { status: 'error' as const }
@@ -294,9 +296,10 @@ export function TransactionsRoute({ perAccount = false }: { perAccount?: boolean
   const reimburseRow = reimburseId === null || !('transactions' in state) ? null : state.transactions.find((row) => row.id === reimburseId) ?? null
   const groupShareRow = groupShareId === null || !('transactions' in state) ? null : state.transactions.find((row) => row.id === groupShareId) ?? null
 
-  const ruleCategories = categoryState.status === 'loaded'
-    ? categoryState.categories.flatMap((category) => [category, ...category.children]).map((category) => ({ id: category.id, name: category.name }))
-    : []
+  const allCategoryViews = categoriesQuery.data ? mapCategories(categoriesQuery.data, t, i18n.resolvedLanguage ?? i18n.language).flatMap((category) => [category, ...category.children]) : []
+  const hiddenCategoryIds = hideSystemCategories ? new Set(allCategoryViews.filter((category) => category.system).map((category) => category.id)) : undefined
+  const seededCategoryIds = new Set(ruleSeed?.actions.filter((action) => action.type === 'set_category').map((action) => Number(action.categoryId)) ?? [])
+  const ruleCategories = allCategoryViews.filter((category) => !hiddenCategoryIds?.has(category.id) || seededCategoryIds.has(category.id)).map((category) => ({ id: category.id, name: category.name }))
 
   return <>
   <TransactionsScreen
@@ -305,6 +308,7 @@ export function TransactionsRoute({ perAccount = false }: { perAccount?: boolean
     total={query.data?.total ?? null}
     hasMore={query.data?.hasMore}
     categories={categoryState}
+    hiddenCategoryIds={hiddenCategoryIds}
     accountCount={accountsQuery.data?.accounts.length}
     pending={mutation.isPending || deletion.bulk.isPending || deletion.single.isPending || amountMutation.isPending || transferMutation.isPending || attributionMutation.isPending || setSplits.isPending || removeSplits.isPending || unlinkReimbursement.isPending}
     accountName={accountName}

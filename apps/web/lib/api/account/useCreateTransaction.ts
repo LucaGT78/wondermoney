@@ -9,6 +9,9 @@ export interface CreateTransactionRequest {
   transactionTypeId: string;
   accountId: string;
   description?: string;
+  destinationAccountId?: string;
+  incomingDescription?: string;
+  outgoingDescription?: string;
   notes?: string;
   originalAmount?: TransactionAmount;
   originalCurrencyId?: string;
@@ -34,10 +37,13 @@ const stringifyAmount = (value: TransactionAmount | undefined) =>
 export const buildCreateTransactionPayload = ({
   categoryId,
   description,
+  destinationAccountId,
   exchangeRate,
   notes,
+  incomingDescription,
   originalAmount,
   originalCurrencyId,
+  outgoingDescription,
   settlementAmount,
   settlementCurrencyId,
   tagIds,
@@ -51,10 +57,13 @@ export const buildCreateTransactionPayload = ({
   return {
     categoryId,
     description,
+    destinationAccountId,
     exchangeRate: hasOriginalAmount ? stringifyAmount(exchangeRate) : undefined,
     notes,
+    incomingDescription,
     originalAmount: stringifyAmount(originalAmount),
     originalCurrencyId: hasOriginalAmount ? originalCurrencyId : undefined,
+    outgoingDescription,
     settlementAmount: stringifyAmount(settlementAmount),
     settlementCurrencyId,
     // Sent only when there are tags, so an API without tag support never sees the field.

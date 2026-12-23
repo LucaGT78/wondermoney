@@ -47,6 +47,7 @@ import { isSplitTransaction } from "@/lib/api/account/useTransactionSplits";
 import type { Category } from "@/lib/api/category/useCategories";
 import { isDemoReadOnlyError } from "@/lib/api/errors";
 import useTags from "@/lib/api/tag/useTags";
+import useHideSystemCategories from "@/lib/api/user-preferences/useHideSystemCategories";
 import { useRateLimitToast } from "@/lib/api/useRateLimitToast";
 import { transactionFxView } from "@/lib/fx/fx-status";
 import { useHouseholdMembers } from "@/lib/household/useHouseholdMembers";
@@ -214,6 +215,7 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
       readOnlyAccountKeys = NO_READ_ONLY_ACCOUNTS,
     }) => {
       const t = useTranslations();
+      const hideSystemCategories = useHideSystemCategories();
       const formatShortDate = useFormatShortDate();
       const splitSummaryLabel = useSplitSummaryLabel();
       const splitCategoryLabel = useSplitCategoryLabel();
@@ -1292,11 +1294,11 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
           if (category.name === "Uncategorized") {
             return false;
           }
-          return usedCategoryKeys.has(category.key);
+          return usedCategoryKeys.has(category.key) && (!hideSystemCategories || !category.isSystemCategory);
         });
 
         return filteredCategories;
-      }, [transactions, categories]);
+      }, [transactions, categories, hideSystemCategories]);
       const transactionsCategoryOptions = useMemo(() => {
         const categoryOptions = transactionsCategories
           .map((category) => ({

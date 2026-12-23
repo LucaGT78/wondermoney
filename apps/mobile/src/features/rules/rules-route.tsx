@@ -5,6 +5,7 @@ import { Alert } from 'react-native'
 
 import { mapCategories } from '@/features/categories/categories-view-model'
 import { useCategories } from '@/features/categories/use-categories'
+import { useHideSystemCategories } from '@/features/preferences/use-hide-system-categories'
 import { ApiError } from '@/lib/api/errors'
 
 import type { RuleDto } from './rules-contract'
@@ -18,6 +19,7 @@ import { useDeleteRule, useRules, useSetRuleActive } from './use-rules'
 export function RulesRoute() {
   const query = useRules()
   const categoriesQuery = useCategories()
+  const hideSystemCategories = useHideSystemCategories()
   const setActive = useSetRuleActive()
   const remove = useDeleteRule()
   const router = useRouter()
@@ -29,9 +31,11 @@ export function RulesRoute() {
   const [demoLocked, setDemoLocked] = useState(false)
 
   const categoryViews = categoriesQuery.data ? mapCategories(categoriesQuery.data, t, locale) : []
-  const categoryOptions = categoryViews.flatMap((category) => [category, ...category.children]).map((category) => ({ id: category.id, name: category.name }))
+  const allCategoryOptions = categoryViews.flatMap((category) => [category, ...category.children])
+  const selectedCategoryIds = new Set(editing?.actions.filter((action) => action.type === 'set_category').map((action) => action.categoryId) ?? [])
+  const categoryOptions = allCategoryOptions.filter((category) => !hideSystemCategories || !category.system || selectedCategoryIds.has(category.id)).map((category) => ({ id: category.id, name: category.name }))
   const lookups: RuleSummaryLookups = {
-    category: (categoryKey) => categoryOptions.find((category) => category.id === categoryKey)?.name,
+    category: (categoryKey) => allCategoryOptions.find((category) => category.id === categoryKey)?.name,
     amount: (value) => new Intl.NumberFormat(locale, { maximumFractionDigits: 4 }).format(value),
   }
 

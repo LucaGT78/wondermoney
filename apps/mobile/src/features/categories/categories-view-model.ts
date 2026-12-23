@@ -59,3 +59,12 @@ export const mapCategories = (response: CategoriesResponse, t: TFunction, locale
   })
   return stableSort(response.categories.map((category) => map(category)), locale)
 }
+
+/** Preserve personal children of a hidden system group, including their spending state. */
+export function visibleCategoryViews(categories: readonly CategoryViewModel[], hideSystemCategories: boolean): CategoryViewModel[] {
+  if (!hideSystemCategories) return [...categories]
+  return categories.flatMap((category) => {
+    const children = category.children.filter((child) => !child.system)
+    return category.system ? children : [{ ...category, children }]
+  })
+}

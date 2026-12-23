@@ -50,9 +50,14 @@ describe('manual transaction contract', () => {
     ['positive sign', { ...valid, settlementAmount: '+12.5' }],
     ['nonfinite amount', { ...valid, settlementAmount: 'Infinity' }],
     ['zero amount', { ...valid, settlementAmount: '0' }],
-    ['missing merchant', { ...valid, existingMerchantId: null, newMerchantName: '   ' }],
   ])('rejects %s before dispatch', (_label, draft) => {
     expect(() => freezeManualTransaction(draft, new Date('2026-07-20T10:00:00Z'))).toThrow()
+  })
+
+  it('creates a request without a merchant when none was chosen', () => {
+    const result = freezeManualTransaction({ ...valid, existingMerchantId: null, newMerchantName: ' ' }, new Date('2026-07-20T10:00:00Z'))
+    expect(result.payload).not.toHaveProperty('transactionMerchantId')
+    expect(result.payload).not.toHaveProperty('transactionMerchantName')
   })
 
   it('uses tolerant metadata schemas and bounded encoded merchant search', () => {

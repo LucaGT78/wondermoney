@@ -23,6 +23,7 @@ let mockQuery = { data, isAccessTransition: false, isLoading: false, error: null
 
 jest.mock('expo-router', () => ({ useLocalSearchParams: () => ({ categoryId: mockParam }), usePreventRemove: (preventRemove: boolean, onPrevented?: (options: { data: { action: object }; repeat: () => void }) => void) => mockUsePreventRemove(preventRemove, onPrevented), useRouter: () => ({ replace: mockReplace }) }))
 jest.mock('@/components/providers/product-runtime-provider', () => ({ useProductRuntime: () => ({ runtime: { epochId: 3, apiClient: { read: mockRead } } }) }))
+jest.mock('@/features/preferences/use-hide-system-categories', () => ({ useHideSystemCategories: () => false }))
 jest.mock('./use-categories', () => {
   const actual = jest.requireActual<typeof import('./use-categories')>('./use-categories')
   return { ...actual, useCategories: () => mockQuery }

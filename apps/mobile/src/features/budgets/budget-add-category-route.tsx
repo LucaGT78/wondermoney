@@ -3,7 +3,8 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useCategories } from '@/features/categories/use-categories'
-import { mapCategories } from '@/features/categories/categories-view-model'
+import { mapCategories, visibleCategoryViews } from '@/features/categories/categories-view-model'
+import { useHideSystemCategories } from '@/features/preferences/use-hide-system-categories'
 
 import { BudgetAddCategoryScreen, type Reconciliation } from './budget-add-category-screen'
 import { availableLeafCategories } from './budget-category-options'
@@ -21,6 +22,7 @@ export function BudgetAddCategoryRoute() {
   const month = serverPeriod?.month ?? null
   const budget = useBudgetMonth(budgetId, year, month)
   const categories = useCategories()
+  const hideSystemCategories = useHideSystemCategories()
   const mutation = useAddBudgetCategory()
   const { t, i18n } = useTranslation()
   const router = useRouter()
@@ -29,7 +31,7 @@ export function BudgetAddCategoryRoute() {
   const submissionGate = useRef(false)
   usePreventRemove(mutation.isPending)
   const represented = new Set(budget.data?.budget.categories.map((row) => row.category_key) ?? [])
-  const tree = categories.data ? mapCategories(categories.data, t, i18n.resolvedLanguage ?? i18n.language ?? 'en') : []
+  const tree = categories.data ? visibleCategoryViews(mapCategories(categories.data, t, i18n.resolvedLanguage ?? i18n.language ?? 'en'), hideSystemCategories) : []
   const leaves = availableLeafCategories(tree, represented)
   const refreshAndFind = async (categoryKey: number): Promise<boolean | null> => {
     const result = await budget.refetch()

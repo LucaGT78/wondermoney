@@ -17,6 +17,7 @@ const t = (key: string) => key;
 
 const formInput = {
   accountId: "12",
+  categoryId: "8",
   description: "",
   settlementAmount: "152,40",
   settlementCurrencyId: "151",
@@ -33,6 +34,23 @@ const buildRequest = (input: Record<string, unknown>, locale = "pt") => {
   const { accountId: _accountId, ...request } = submit(input, locale);
   return buildCreateTransactionPayload(request);
 };
+
+test("requires a category but accepts a transaction without a merchant", () => {
+  const withoutMerchant = {
+    ...formInput,
+    transactionMerchantId: undefined,
+    transactionMerchantName: "",
+  };
+  assert.equal(submit(withoutMerchant).categoryId, "8");
+  assert.equal(buildRequest(withoutMerchant).transactionMerchantId, undefined);
+  assert.equal(
+    createTransactionFormSchema(t, "pt").safeParse({
+      ...withoutMerchant,
+      categoryId: "",
+    }).success,
+    false,
+  );
+});
 
 test("sends an original-currency amount as strings when the switch is on", () => {
   const body = buildRequest({

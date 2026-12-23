@@ -20,6 +20,7 @@ import useAccounts from "@/lib/api/account/useAccounts";
 import useTransactionMerchants from "@/lib/api/account/useTransactionMerchants";
 import useCategories from "@/lib/api/category/useCategories";
 import useTags from "@/lib/api/tag/useTags";
+import useHideSystemCategories from "@/lib/api/user-preferences/useHideSystemCategories";
 import { useHouseholdMembers } from "@/lib/household/useHouseholdMembers";
 import { cn } from "@/lib/utils";
 import {
@@ -44,6 +45,7 @@ export function ReportFiltersBar({ className }: ReportFiltersBarProps) {
   const tRoot = useTranslations();
   const { data: accountsData } = useAccounts();
   const { data: categoriesData } = useCategories();
+  const hideSystemCategories = useHideSystemCategories();
   const { data: merchantsData } = useTransactionMerchants();
   const { data: tagsData } = useTags();
   const { members } = useHouseholdMembers();
@@ -59,7 +61,7 @@ export function ReportFiltersBar({ className }: ReportFiltersBarProps) {
 
   const categories = useMemo(
     () =>
-      getSelectableCategories(categoriesData?.categories ?? []).map(
+      getSelectableCategories(categoriesData?.categories ?? []).filter((category) => !hideSystemCategories || !category.isSystemCategory).map(
         (category) => ({
           key: category.categoryKey.toString(),
           name: category.isSystemCategory
@@ -67,7 +69,7 @@ export function ReportFiltersBar({ className }: ReportFiltersBarProps) {
             : category.name,
         }),
       ),
-    [categoriesData, tRoot],
+    [categoriesData, hideSystemCategories, tRoot],
   );
 
   const merchants = useMemo(
