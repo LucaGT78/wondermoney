@@ -21,6 +21,9 @@ const mocks = vi.hoisted(() => ({
   decide: vi.fn(async () => ({})),
   map: vi.fn(async () => ({})),
   mapCategories: vi.fn(async () => ({})),
+  createCategory: vi.fn(async () => ({
+    data: { category: { categoryKey: 10, name: "Car" } },
+  })),
   categories: { current: [] as unknown[] },
   parse: vi.fn(async () => ({})),
   view: { current: undefined as TransactionImportView | undefined },
@@ -53,7 +56,13 @@ vi.mock("@/lib/api/transaction-import/useTransactionImport", () => {
   };
 });
 vi.mock("@/lib/api/category/useCategories", () => ({
-  default: () => ({ data: { categories: mocks.categories.current } }),
+  default: () => ({
+    data: { categories: mocks.categories.current },
+    refetch: async () => ({ data: { categories: mocks.categories.current } }),
+  }),
+}));
+vi.mock("@/lib/api/category/useCreateCategory", () => ({
+  default: () => ({ mutateAsync: mocks.createCategory }),
 }));
 vi.mock("@/lib/api/useRateLimitToast", () => ({
   useRateLimitToast: () => () => false,
@@ -70,6 +79,7 @@ beforeEach(() => {
     mocks.decide,
     mocks.map,
     mocks.mapCategories,
+    mocks.createCategory,
     mocks.parse,
   ])
     fn.mockClear();
@@ -612,6 +622,117 @@ test("names Actual Budget in the account and category steps of an Actual export,
       input: { create: ["Savings"], mapping: { Checking: 7 } },
     },
   ]);
+});
+
+test("creates and saves the file's category hierarchy without importing transactions", async () => {
+  mocks.createCategory
+    .mockResolvedValueOnce({
+      data: { category: { categoryKey: 10, name: "Car" } },
+    })
+    .mockResolvedValueOnce({
+      data: { category: { categoryKey: 11, name: "Fuel" } },
+    });
+  renderReview({
+    rows,
+    session: session({
+      format: "actual",
+      sourceCategories: [
+        { group: "Car", label: "Car: Fuel", name: "Fuel", rowCount: 2 },
+      ],
+    }),
+  });
+  const user = userEvent.setup();
+  await user.click(
+    screen.getByRole("button", {
+      name: messages["import-review-create-categories"],
+    }),
+  );
+  await user.click(
+    screen.getByRole("button", {
+      name: messages["import-review-create-categories-confirm"],
+    }),
+  );
+  await waitFor(() => assert.equal(mocks.mapCategories.mock.calls.length, 1));
+  assert.deepEqual(mocks.createCategory.mock.calls, [
+    [{ name: "Car" }],
+    [{ name: "Fuel", parentCategoryKey: "10" }],
+  ]);
+  assert.deepEqual(mocks.mapCategories.mock.calls[0], [
+    { id: "import-1", input: { "Car: Fuel": 11 } },
+  ]);
+  assert.equal(mocks.commit.mock.calls.length, 0);
+});
+
+test("reports category creation errors without importing or saving incomplete mappings", async () => {
+  mocks.createCategory.mockRejectedValueOnce(new Error("network failure"));
+  renderReview({
+    rows,
+    session: session({
+      format: "actual",
+      sourceCategories: [
+        { group: "Car", label: "Car: Fuel", name: "Fuel", rowCount: 2 },
+      ],
+    }),
+  });
+  const user = userEvent.setup();
+  await user.click(
+    screen.getByRole("button", {
+      name: messages["import-review-create-categories"],
+    }),
+  );
+  await user.click(
+    screen.getByRole("button", {
+      name: messages["import-review-create-categories-confirm"],
+    }),
+  );
+  assert.equal(
+    (await screen.findByRole("alert")).textContent,
+    messages["import-review-create-categories-error"],
+  );
+  assert.equal(mocks.mapCategories.mock.calls.length, 0);
+  assert.equal(mocks.commit.mock.calls.length, 0);
+});
+
+test("shows the category preparation as busy while creation is in progress", async () => {
+  let release!: () => void;
+  mocks.createCategory
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () =>
+            resolve({ data: { category: { categoryKey: 10, name: "Car" } } });
+        }),
+    )
+    .mockResolvedValueOnce({
+      data: { category: { categoryKey: 11, name: "Fuel" } },
+    });
+  renderReview({
+    rows,
+    session: session({
+      format: "actual",
+      sourceCategories: [
+        { group: "Car", label: "Car: Fuel", name: "Fuel", rowCount: 2 },
+      ],
+    }),
+  });
+  const user = userEvent.setup();
+  await user.click(
+    screen.getByRole("button", {
+      name: messages["import-review-create-categories"],
+    }),
+  );
+  await user.click(
+    screen.getByRole("button", {
+      name: messages["import-review-create-categories-confirm"],
+    }),
+  );
+  const button = screen.getByRole("button", {
+    name: messages["import-review-creating-categories"],
+  });
+  assert.equal(button.getAttribute("aria-busy"), "true");
+  assert.ok(button.hasAttribute("disabled"));
+  release();
+  await waitFor(() => assert.equal(mocks.mapCategories.mock.calls.length, 1));
 });
 
 test("keeps a category the person left uncategorised, even when its name matches", () => {

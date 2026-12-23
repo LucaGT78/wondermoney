@@ -4,6 +4,14 @@ import { suggestCategory } from "@wondermoney/shared/name-match";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Amount } from "@/components/ui/Amount";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +26,7 @@ import {
 import { track } from "@/lib/analytics/track";
 import type { Account } from "@/lib/api/account/useAccounts";
 import useCategories, { type Category } from "@/lib/api/category/useCategories";
+import useCreateCategory from "@/lib/api/category/useCreateCategory";
 import {
   FINISHED_IMPORT_STATUSES,
   type ImportRowStatus,
@@ -41,6 +50,8 @@ import {
   getSelectableCategories,
 } from "@/lib/utils/categories";
 import { useFormatShortDate } from "@/lib/utils/useFormatShortDate";
+
+import { prepareImportedCategories } from "./prepareImportedCategories";
 
 const PAGE_SIZE = 50;
 /** The filters the review offers, in order; a status with no rows is not offered. */
@@ -122,6 +133,7 @@ export default function TransactionImportReview({
   const decide = useDecideTransactionImportRows();
   const mapAccounts = useMapTransactionImportAccounts();
   const mapCategories = useMapTransactionImportCategories();
+  const createCategory = useCreateCategory();
   const parse = useParseTransactionImport();
   const commit = useCommitTransactionImport();
   const cancel = useCancelTransactionImport();
@@ -135,13 +147,28 @@ export default function TransactionImportReview({
   const [categoryPicks, setCategoryPicks] = useState<Record<string, string>>(
     {},
   );
+  const [confirmCategories, setConfirmCategories] = useState(false);
+  const [preparingCategories, setPreparingCategories] = useState(false);
+  const [categoryPreparationError, setCategoryPreparationError] =
+    useState(false);
+  const [categoriesPrepared, setCategoriesPrepared] = useState(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const categoryOptions = useMemo(
     () =>
-      getSelectableCategories(categoriesQuery.data?.categories ?? []).map(
-        (category) => ({
+      (categoriesQuery.data?.categories ?? []).flatMap((parent) =>
+        getSelectableCategories([parent]).map((category) => ({
           category,
-          label: getCategoryDisplayName(t, category.name),
-        }),
+          label:
+            category.categoryKey === parent.categoryKey
+              ? getCategoryDisplayName(t, category.name)
+              : `${getCategoryDisplayName(t, parent.name)}: ${getCategoryDisplayName(t, category.name)}`,
+        })),
       ),
     [categoriesQuery.data, t],
   );
@@ -171,6 +198,7 @@ export default function TransactionImportReview({
   }
 
   const busy =
+    preparingCategories ||
     decide.isPending ||
     mapAccounts.isPending ||
     mapCategories.isPending ||
@@ -269,6 +297,49 @@ export default function TransactionImportReview({
   const reviewable =
     session.status === "ready" || session.status === "needs_mapping";
 
+  const prepareCategories = async () => {
+    setConfirmCategories(false);
+    setPreparingCategories(true);
+    setCategoryPreparationError(false);
+    setCategoriesPrepared(false);
+    try {
+      const current = await categoriesQuery.refetch();
+      if (current.isError || !current.data)
+        throw new Error("Cannot load categories");
+      if (!mounted.current) return;
+      const mapping = await prepareImportedCategories(
+        sourceCategories,
+        current.data.categories,
+        async (input) => {
+          if (!mounted.current) throw new Error("Review closed");
+          return (await createCategory.mutateAsync(input)).data.category;
+        },
+      );
+      if (!mounted.current) return;
+      const refreshed = await categoriesQuery.refetch();
+      if (refreshed.isError || !refreshed.data)
+        throw new Error("Cannot refresh categories");
+      if (!mounted.current) return;
+      await mapCategories.mutateAsync({ id: importId, input: mapping });
+      if (!mounted.current) return;
+      setCategoryPicks(
+        Object.fromEntries(
+          Object.entries(mapping).map(([label, categoryKey]) => [
+            label,
+            String(categoryKey),
+          ]),
+        ),
+      );
+      setCategoriesPrepared(true);
+    } catch (error) {
+      if (!mounted.current) return;
+      notifyIfRateLimited(error);
+      setCategoryPreparationError(true);
+    } finally {
+      if (mounted.current) setPreparingCategories(false);
+    }
+  };
+
   return (
     <section
       className="flex flex-col gap-4 text-sm"
@@ -304,16 +375,67 @@ export default function TransactionImportReview({
       ) : null}
 
       {sourceCategories.length > 0 ? (
-        <CategoryMapping
-          choiceOf={categoryChoice}
-          disabled={busy}
-          format={session.format}
-          options={categoryOptions}
-          sources={sourceCategories}
-          onChoose={(label, value) =>
-            setCategoryPicks((current) => ({ ...current, [label]: value }))
-          }
-        />
+        <>
+          {session.format === "actual" &&
+          sourceCategories.every((source) => source.group?.trim()) ? (
+            <div className="flex flex-col items-start gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                loading={preparingCategories}
+                disabled={busy}
+                onClick={() => setConfirmCategories(true)}
+              >
+                {preparingCategories
+                  ? t("import-review-creating-categories")
+                  : t("import-review-create-categories")}
+              </Button>
+              {categoryPreparationError ? (
+                <p role="alert">{t("import-review-create-categories-error")}</p>
+              ) : null}
+              {categoriesPrepared ? (
+                <p role="status">{t("import-review-create-categories-done")}</p>
+              ) : null}
+            </div>
+          ) : null}
+          <CategoryMapping
+            choiceOf={categoryChoice}
+            disabled={busy}
+            format={session.format}
+            options={categoryOptions}
+            sources={sourceCategories}
+            onChoose={(label, value) =>
+              setCategoryPicks((current) => ({ ...current, [label]: value }))
+            }
+          />
+          <AlertDialog
+            open={confirmCategories}
+            onOpenChange={setConfirmCategories}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  {t("import-review-create-categories")}
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  {t("import-review-create-categories-description")}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setConfirmCategories(false)}
+                >
+                  {t("cancel")}
+                </Button>
+                <Button type="button" onClick={() => void prepareCategories()}>
+                  {t("import-review-create-categories-confirm")}
+                </Button>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
       ) : null}
 
       {dateOrderAmbiguous(session) ? (
