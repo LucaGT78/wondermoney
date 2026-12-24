@@ -118,13 +118,13 @@ export async function createTransaction(req: Request, res: Response, next: NextF
 
   try {
     if (destinationAccountId !== undefined) {
-      if (!categoryId || !incomingDescription || !outgoingDescription || originalAmount !== undefined || originalCurrencyId !== undefined || exchangeRate !== undefined) {
-        throw new BadRequestError('Transfer requires a category, descriptions and one account currency');
+      if (!incomingDescription || !outgoingDescription || originalAmount !== undefined || originalCurrencyId !== undefined || exchangeRate !== undefined) {
+        throw new BadRequestError('Transfer requires descriptions and one account currency');
       }
       const type = await DI.em.findOne(TransactionType, { transactionTypeKey: transactionTypeId });
       if (type?.name !== 'TRANSFER_OUT') throw new BadRequestError('A transfer requires the outgoing transfer type');
       await createManualTransfer(DI.em, {
-        actor: accountActor(req), categoryId, destinationAccountId, incomingDescription, notes,
+        actor: accountActor(req), destinationAccountId, incomingDescription, notes,
         outgoingDescription, settlementAmount, settlementCurrencyId, sourceAccountId: accountId,
         tagIds, transactionDate, transactionMerchantId, transactionMerchantName,
       });

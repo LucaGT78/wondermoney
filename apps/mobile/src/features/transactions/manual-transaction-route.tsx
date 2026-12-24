@@ -20,10 +20,6 @@ import { ManualTransactionScreen } from './manual-transaction-screen'
 import { classifyManualTransactionFailure, isManualTransactionAffectedQuery, type ManualTransactionFailure, useCreateManualTransaction } from './use-create-manual-transaction'
 import { useManualTransactionMetadata } from './use-manual-transaction-metadata'
 
-export const resolveMerchantSearchStatus = ({ isError, isFetching }: { isError: boolean; isFetching: boolean }): 'loading' | 'error' | 'loaded' => (
-  isError ? 'error' : isFetching ? 'loading' : 'loaded'
-)
-
 export function ManualTransactionRoute() {
   const params = useLocalSearchParams<{ accountId?: string | string[] }>()
   const initialAccountId = parseAccountId(params.accountId)
@@ -36,8 +32,7 @@ export function ManualTransactionRoute() {
   const createTemplate = useCreateTransactionTemplate()
   const updateTemplate = useUpdateTransactionTemplate()
   const deleteTemplate = useDeleteTransactionTemplate()
-  const [merchantSearch, setMerchantSearch] = useState('')
-  const metadata = useManualTransactionMetadata(merchantSearch)
+  const metadata = useManualTransactionMetadata()
   const mutation = useCreateManualTransaction()
   const { runtime, blockAccess } = useProductRuntime()
   const queryClient = useQueryClient()
@@ -48,9 +43,9 @@ export function ManualTransactionRoute() {
   usePreventRemove(mutation.isPending)
 
   useEffect(() => {
-    const errors = [metadata.types.error, metadata.currencies.error, metadata.merchants.error]
+    const errors = [metadata.types.error, metadata.currencies.error]
     if (errors.some((error) => error instanceof ApiError && error.code === 'mfa-required')) blockAccess('mfa-required')
-  }, [blockAccess, metadata.currencies.error, metadata.merchants.error, metadata.types.error])
+  }, [blockAccess, metadata.currencies.error, metadata.types.error])
 
   const inspect = (frozen: FrozenManualTransaction, refresh: boolean) => {
     if (refresh && runtime) void queryClient.invalidateQueries({ predicate: (query) => isManualTransactionAffectedQuery(query.queryKey, runtime.epochId) })
@@ -80,14 +75,11 @@ export function ManualTransactionRoute() {
     onDeleteTemplate={(transactionTemplateId) => deleteTemplate.mutate(transactionTemplateId)}
     types={metadata.types.data?.transactionTypes ?? []}
     currencies={metadata.currencies.data?.currencies ?? []}
-    merchants={metadata.merchants.data?.transactionMerchants ?? []}
-    merchantSearchStatus={resolveMerchantSearchStatus(metadata.merchants)}
     initialAccountId={initialAccountId}
     loading={loading}
     metadataError={metadataError}
     pending={mutation.isPending}
     outcome={outcome}
-    onMerchantSearch={setMerchantSearch}
     onEdit={() => setOutcome(null)}
     onBack={() => initialAccountId ? router.replace(`/accounts/${initialAccountId}/transactions` as Href) : router.replace('/accounts/transactions')}
     onInspect={(frozen) => inspect(frozen, true)}

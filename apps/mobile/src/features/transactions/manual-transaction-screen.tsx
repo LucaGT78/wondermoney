@@ -29,7 +29,6 @@ import {
   transactionDirection,
   type FrozenManualTransaction,
   type SettlementCurrencyDto,
-  type TransactionMerchantDto,
   type TransactionTypeDto,
 } from './manual-transaction-contract'
 import type { ManualTransactionFailure } from './use-create-manual-transaction'
@@ -59,14 +58,11 @@ export type ManualTransactionScreenProps = Readonly<{
   onDeleteTemplate?: (transactionTemplateId: number) => void
   types: readonly TransactionTypeDto[]
   currencies: readonly SettlementCurrencyDto[]
-  merchants: readonly TransactionMerchantDto[]
-  merchantSearchStatus: 'loading' | 'error' | 'loaded'
   initialAccountId: number | null
   loading: boolean
   metadataError: boolean
   pending: boolean
   outcome: ManualTransactionFailure | null
-  onMerchantSearch: (value: string) => void
   onBack: () => void
   onEdit: () => void
   onSubmit: (value: FrozenManualTransaction) => Promise<void>
@@ -119,14 +115,11 @@ export function ManualTransactionScreen({
   onDeleteTemplate,
   types,
   currencies,
-  merchants,
-  merchantSearchStatus,
   initialAccountId,
   loading,
   metadataError,
   pending,
   outcome,
-  onMerchantSearch,
   onBack,
   onEdit,
   onSubmit,
@@ -143,9 +136,6 @@ export function ManualTransactionScreen({
   const [typeId, setTypeId] = useState<number | null>(() => defaultTypeOfKind(types, initialKind(types))?.transactionTypeKey ?? null)
   const [amount, setAmount] = useState('')
   const [currencyId, setCurrencyId] = useState<number | null>(null)
-  const [selectedExistingMerchant, setSelectedExistingMerchant] = useState<TransactionMerchantDto | null>(null)
-  const [merchantName, setMerchantName] = useState('')
-  const [createMerchantIntent, setCreateMerchantIntent] = useState(false)
   const [categoryId, setCategoryId] = useState<number | null>(null)
   const [parentCategoryId, setParentCategoryId] = useState<number | null>(null)
   const [tagIds, setTagIds] = useState<readonly number[]>([])
@@ -184,9 +174,6 @@ export function ManualTransactionScreen({
     const parent = categories.find((item) => item.id === templateCategoryId || item.children.some((child) => child.id === templateCategoryId))
     setParentCategoryId(parent?.id ?? templateCategoryId)
     setCategoryId(parent?.id === templateCategoryId && parent.children.length > 0 ? null : templateCategoryId)
-    setSelectedExistingMerchant(template.transactionMerchant)
-    setMerchantName(template.transactionMerchant?.name ?? '')
-    setCreateMerchantIntent(false)
   }
 
   const account = accounts.find((item) => item.accountId === accountId)
@@ -204,11 +191,6 @@ export function ManualTransactionScreen({
   const selectedAccount = accounts.find((item) => item.accountId === (frozen?.accountId ?? accountId))
   const selectedType = types.find((item) => item.transactionTypeKey === Number(frozen?.payload.transactionTypeId ?? typeId))
   const selectedCurrency = currencies.find((item) => item.currencyKey === Number(frozen?.payload.settlementCurrencyId ?? effectiveCurrencyId))
-  const selectedMerchant = frozen?.payload.transactionMerchantId
-    ? selectedExistingMerchant?.transactionMerchantKey === frozen.payload.transactionMerchantId
-      ? selectedExistingMerchant
-      : merchants.find((item) => item.transactionMerchantKey === frozen.payload.transactionMerchantId)
-    : selectedExistingMerchant
   const knownTags = tags.status === 'loaded' ? [...tags.tags, ...createdTags] : createdTags
   const tagNames = (ids: readonly number[]) => ids
     .map((key) => knownTags.find((tag) => tag.tagKey === key)?.name)
@@ -224,14 +206,6 @@ export function ManualTransactionScreen({
   const hiddenParent = hiddenCategories.find((category) => category.id === parentCategoryId)
   const parentCategory = categories.find((category) => category.id === parentCategoryId) ?? (hiddenParent ? { ...hiddenParent, children: [] } : undefined)
   const categoryParents = parentCategory && !categories.some((category) => category.id === parentCategory.id) ? [...categories, parentCategory] : categories
-  const trimmedMerchantName = merchantName.trim()
-  const conclusiveNoMatch = merchantSearchStatus === 'loaded' && trimmedMerchantName.length > 0 && merchants.length === 0
-  const canUseNewMerchant = trimmedMerchantName.length > 0 && (createMerchantIntent || conclusiveNoMatch)
-  const merchantIntentMissing = selectedExistingMerchant === null && trimmedMerchantName.length > 0 && !canUseNewMerchant
-  const merchantChoices = selectedExistingMerchant && !merchants.some((item) => item.transactionMerchantKey === selectedExistingMerchant.transactionMerchantKey)
-    ? [selectedExistingMerchant, ...merchants]
-    : merchants
-
   // Errors show for what was entered and is wrong; a field not filled yet only
   // keeps the ✓ disabled.
   const normalizedAmount = positiveAmount(amount, locale) ?? ''
@@ -239,7 +213,7 @@ export function ManualTransactionScreen({
   const amountError = amount.trim() !== '' && !amountValid ? t('transactionCreate.errors.amount') : null
   const dateValid = isPastOrPresentDay(date)
   const dateError = date !== '' && !dateValid ? t('transactionCreate.errors.date') : null
-  const formReady = accountId !== null && typeId !== null && amountValid && effectiveCurrencyId !== null && dateValid && !merchantIntentMissing && categoryId !== null && (kind !== 'transfer' || destinationAccount !== undefined)
+  const formReady = accountId !== null && typeId !== null && amountValid && effectiveCurrencyId !== null && dateValid && (kind === 'transfer' || categoryId !== null) && (kind !== 'transfer' || destinationAccount !== undefined)
 
   const review = () => {
     setValidationError(false)
@@ -255,9 +229,7 @@ export function ManualTransactionScreen({
         transactionTypeId: typeId as number,
         settlementAmount: normalizedAmount,
         settlementCurrencyId: effectiveCurrencyId as number,
-        existingMerchantId: selectedExistingMerchant?.transactionMerchantKey,
-        newMerchantName: canUseNewMerchant ? merchantName : '',
-        categoryId,
+        ...(kind !== 'transfer' ? { categoryId } : {}),
         tagIds,
         description: kind === 'transfer' ? '' : description,
         notes,
@@ -272,7 +244,6 @@ export function ManualTransactionScreen({
 
   const direction = selectedType ? transactionDirection(selectedType.name) : null
   const localizedType = selectedType ? formatManualTransactionType(t, selectedType.name) : ''
-  const merchantLabel = selectedMerchant?.name ?? frozen?.payload.transactionMerchantName ?? merchantName.trim()
   const formattedAmount = frozen && selectedCurrency
     ? formatMoney(Number(frozen.payload.settlementAmount), { locale, currency: selectedCurrency.code })
     : null
@@ -283,7 +254,11 @@ export function ManualTransactionScreen({
     if (next === kind) return
     setKind(next)
     setTypeId(defaultTypeOfKind(types, next)?.transactionTypeKey ?? null)
-    if (next === 'transfer') setCurrencyId(null)
+    if (next === 'transfer') {
+      setCurrencyId(null)
+      setParentCategoryId(null)
+      setCategoryId(null)
+    }
   }
   const todayIso = localToday()
   const formatDay = (day: Date) => {
@@ -326,7 +301,6 @@ export function ManualTransactionScreen({
                 <ReviewRow label={t('transactionCreate.type')} value={selectedType ? t('transactionCreate.typeValue', { type: localizedType, direction: t(`transactions.${direction}`) }) : ''} />
                 <ReviewRow label={t('transactionCreate.account')} value={selectedAccount?.accountName ?? t('accounts.unnamed')} />
                 {frozen.payload.destinationAccountId ? <ReviewRow label={t('transactionCreate.destinationAccount')} value={destinationAccount?.accountName ?? t('accounts.unnamed')} /> : null}
-                {merchantLabel ? <ReviewRow label={t('transactionCreate.merchant')} value={merchantLabel} /> : null}
                 {parentCategory ? <ReviewRow label={t('transactionCreate.category')} value={parentCategory.name} /> : null}
                 {selectedCategory && parentCategory && selectedCategory.id !== parentCategory.id ? <ReviewRow label={t('transactionCreate.subcategory')} value={selectedCategory.name} /> : null}
                 {frozen.payload.tagIds && frozen.payload.tagIds.length > 0 ? <ReviewRow label={t('tags.title')} value={tagNames(frozen.payload.tagIds)} /> : null}
@@ -376,8 +350,8 @@ export function ManualTransactionScreen({
                 {kind === 'transfer' ? <FormSelectRow key="destination" disabled={pending} label={t('transactionCreate.destinationAccount')} onChange={setDestinationAccountId} options={destinationAccounts.map((item) => ({ value: item.accountId, label: item.accountName ?? t('accounts.unnamed') }))} placeholder={t('transactionCreate.chooseDestination')} value={destinationAccountId} /> : null}
                 {kind === 'transfer' && destinationAccounts.length === 0 ? <FormRowNote key="no-destination">{t('transactionCreate.noDestination')}</FormRowNote> : null}
                 <FormSelectRow key="currency" accessibilityLabel={t('transactionCreate.currency')} disabled={pending || kind === 'transfer'} label={t('transactionCreate.currencyShort')} onChange={setCurrencyId} options={currencies.map((item) => ({ value: item.currencyKey, label: `${item.code}${item.description ? ` · ${item.description}` : ''}` }))} placeholder={t('transactionCreate.choose')} sheetTitle={t('transactionCreate.currency')} value={effectiveCurrencyId} />
-                <FormSelectRow key="category" accessibilityLabel={t('transactionCreate.category')} disabled={pending} label={t('transactionCreate.category')} onChange={(id) => { const parent = categoryParents.find((item) => item.id === id); setParentCategoryId(id); setCategoryId(parent?.children.length ? null : id) }} options={categoryParents.map((item) => ({ value: item.id, label: item.name }))} placeholder={t('transactionCreate.chooseCategory')} value={parentCategoryId} />
-                {parentCategory && parentCategory.children.length > 0 ? <FormSelectRow key="subcategory" accessibilityLabel={t('transactionCreate.subcategory')} disabled={pending} label={t('transactionCreate.subcategory')} onChange={setCategoryId} options={parentCategory.children.map((item) => ({ value: item.id, label: item.name }))} placeholder={t('transactionCreate.chooseSubcategory')} value={categoryId} /> : null}
+                {kind !== 'transfer' ? <FormSelectRow key="category" accessibilityLabel={t('transactionCreate.category')} disabled={pending} label={t('transactionCreate.category')} onChange={(id) => { const parent = categoryParents.find((item) => item.id === id); setParentCategoryId(id); setCategoryId(parent?.children.length ? null : id) }} options={categoryParents.map((item) => ({ value: item.id, label: item.name }))} placeholder={t('transactionCreate.chooseCategory')} value={parentCategoryId} /> : null}
+                {kind !== 'transfer' && parentCategory && parentCategory.children.length > 0 ? <FormSelectRow key="subcategory" accessibilityLabel={t('transactionCreate.subcategory')} disabled={pending} label={t('transactionCreate.subcategory')} onChange={setCategoryId} options={parentCategory.children.map((item) => ({ value: item.id, label: item.name }))} placeholder={t('transactionCreate.chooseSubcategory')} value={categoryId} /> : null}
                 {tags.status === 'loaded' && onCreateTag ? (
                   <FormRow
                     key="tags"
@@ -387,37 +361,6 @@ export function ManualTransactionScreen({
                     onPress={() => setTagsOpen(true)}
                     placeholder={t('tags.none')}
                     value={tagNames(tagIds)}
-                  />
-                ) : null}
-                <View key="merchant">
-                  <FormTextRow
-                    accessibilityLabel={t('transactionCreate.merchantSearch')}
-                    editable={!pending}
-                    label={t('transactionCreate.merchant')}
-                    maxLength={200}
-                    onChangeText={(value) => { setMerchantName(value); onMerchantSearch(value) }}
-                    placeholder={t('transactionCreate.merchantRowPlaceholder')}
-                    value={merchantName}
-                  />
-                  {merchantSearchStatus === 'loading' ? <Text accessibilityRole="progressbar" style={styles.note} tone="muted" variant="meta">{t('transactionCreate.merchantSearching')}</Text> : null}
-                  {merchantSearchStatus === 'error' ? <FormRowNote alert>{t('transactionCreate.merchantSearchUnavailable')}</FormRowNote> : null}
-                  {conclusiveNoMatch ? <FormRowNote>{t('transactionCreate.merchantNoMatches')}</FormRowNote> : null}
-                  {trimmedMerchantName.length > 0 && !conclusiveNoMatch ? (
-                    <View style={styles.note}>
-                      <Button disabled={pending} icon={createMerchantIntent ? 'check' : 'plus'} label={t('transactionCreate.createNewMerchant')} onPress={() => { setSelectedExistingMerchant(null); setCreateMerchantIntent(true) }} size="sm" variant={createMerchantIntent ? 'outline' : 'secondary'} />
-                    </View>
-                  ) : null}
-                </View>
-                {merchantChoices.length > 0 ? (
-                  <FormSelectRow
-                    key="existing-merchant"
-                    disabled={pending}
-                    hint={selectedExistingMerchant ? t('transactionCreate.selectedMerchant', { merchant: selectedExistingMerchant.name }) : null}
-                    label={t('transactionCreate.existingMerchant')}
-                    onChange={(id) => { const merchant = merchantChoices.find((item) => item.transactionMerchantKey === id) ?? null; setSelectedExistingMerchant(merchant); if (merchant) setCreateMerchantIntent(false) }}
-                    options={merchantChoices.map((item) => ({ value: item.transactionMerchantKey, label: item.name }))}
-                    placeholder={t('transactionCreate.choose')}
-                    value={selectedExistingMerchant?.transactionMerchantKey ?? null}
                   />
                 ) : null}
                 {kind !== 'transfer' ? <FormTextRow key="description" accessibilityLabel={t('transactionCreate.descriptionOptional')} editable={!pending} label={t('transactionCreate.description')} maxLength={500} onChangeText={setDescription} placeholder={t('transactionCreate.optional')} value={description} /> : null}

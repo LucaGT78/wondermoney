@@ -10,7 +10,7 @@ const mockWrite = jest.fn()
 const mockBlockAccess = jest.fn()
 jest.mock('@/components/providers/product-runtime-provider', () => ({ useProductRuntime: () => ({ runtime: { epochId: 12, apiClient: { write: mockWrite } }, blockAccess: mockBlockAccess }) }))
 
-const frozen = { accountId: 7, payload: { transactionDate: '2026-07-19T12:00:00.000Z', transactionTypeId: '3', settlementAmount: '12.50', settlementCurrencyId: '151', transactionMerchantId: 9 } } as const
+const frozen = { accountId: 7, payload: { transactionDate: '2026-07-19T12:00:00.000Z', transactionTypeId: '3', settlementAmount: '12.50', settlementCurrencyId: '151' } } as const
 
 describe('useCreateManualTransaction', () => {
   beforeEach(() => { mockWrite.mockReset(); mockBlockAccess.mockReset() })

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@app/app', async () => ({ DI: (await import('@app/database/di')).DI }));
 vi.mock('@service/recurring/post-transaction-ingestion-detection.service', () => ({ triggerRecurringDetectionAfterTransactionIngestion: vi.fn().mockResolvedValue(undefined) }));
 
-import { addAccount, addCategory, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
+import { addAccount, seedHousehold } from '@app/__tests__/__helpers__/finance-fixtures';
 import { useTestDatabase } from '@app/__tests__/__helpers__/pg-test-db';
 import { Account } from '@entity/Account';
 import { Transaction } from '@entity/Transaction';
@@ -21,22 +21,23 @@ describe.runIf(process.env['TEST_POSTGRES_URL'])('concurrent changes to a paired
     const em = db.em();
     const household = await seedHousehold(em);
     const destination = await addAccount(em, household, { balance: 50 });
-    const category = await addCategory(em, household, 'Transfer');
     for (const name of ['TRANSFER_OUT', 'TRANSFER_IN']) {
       if (!await em.findOne(TransactionType, { name })) em.create(TransactionType, { displayName: name, name }, { partial: true });
     }
     await em.flush();
     const actor = { appuserKey: household.appuser.appuserKey, tenantKey: household.tenant.tenantKey };
     await createManualTransfer(db.em(), {
-      actor, categoryId: category.categoryKey, destinationAccountId: destination.accountKey,
+      actor, destinationAccountId: destination.accountKey,
       incomingDescription: 'Incoming transfer', outgoingDescription: 'Outgoing transfer', settlementAmount: 100,
       settlementCurrencyId: household.currency.currencyKey, sourceAccountId: household.account.accountKey,
       transactionDate: new Date('2026-07-20T12:00:00Z'),
     });
-    const rows = await db.em().find(Transaction, {}, { filters: false, populate: ['accountKey'] });
+    const rows = await db.em().find(Transaction, {}, { filters: false, populate: ['accountKey', 'appuserTransactionCategories.categoryKey'] });
     const outgoing = rows.find((row) => row.accountKey?.accountKey === household.account.accountKey);
     const incoming = rows.find((row) => row.accountKey?.accountKey === destination.accountKey);
     if (!outgoing || !incoming) throw new Error('Transfer movements not found');
+    expect(outgoing.appuserTransactionCategories.getItems()).toHaveLength(0);
+    expect(incoming.appuserTransactionCategories.getItems()).toHaveLength(0);
     return { actor, destination, household, incoming, outgoing };
   }
 

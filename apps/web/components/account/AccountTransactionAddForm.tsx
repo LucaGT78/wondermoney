@@ -11,8 +11,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { ComboBox, ComboBoxForm } from "@/components/ui/combobox";
-import { ComboboxCreatable } from "@/components/ui/combobox-creatable";
+import { ComboBoxForm } from "@/components/ui/combobox";
 import DatePicker from "@/components/ui/DatePicker";
 import {
   Form,
@@ -33,11 +32,9 @@ import {
   createTransactionFormSchema,
   type TransactionFormValues,
 } from "@/lib/account/transaction-form-schema";
-import { createNewMerchantSelection } from "@/lib/account/transaction-merchant";
 import { transactionTemplatePrefill } from "@/lib/account/transaction-template";
 import useAccounts, { Account } from "@/lib/api/account/useAccounts";
 import { TransactionOCRInfo } from "@/lib/api/account/useCreateTransactionOcr";
-import useTransactionMerchants from "@/lib/api/account/useTransactionMerchants";
 import type { Category } from "@/lib/api/category/useCategories";
 import useConfigs from "@/lib/api/configs/useConfigs";
 import type { TransactionTemplate } from "@/lib/api/transaction-template/useTransactionTemplates";
@@ -68,9 +65,13 @@ const AccountTransactionAddForm: React.FC<AccountTransactionAddFormProps> = ({
   const t = useTranslations();
   const locale = useLocale();
   const hideSystemCategories = useHideSystemCategories();
+  const { data: configsData, isLoading: isLoadingConfigs } = useConfigs();
+  const transferTypeId = configsData?.transactionTypes
+    .find((item) => item.name.toUpperCase() === "TRANSFER_OUT")
+    ?.transactionTypeKey.toString();
   const formSchema = useMemo(
-    () => createTransactionFormSchema(t, locale),
-    [t, locale],
+    () => createTransactionFormSchema(t, locale, transferTypeId),
+    [t, locale, transferTypeId],
   );
   const defaultAccountId =
     accounts.length === 1 ? accounts[0].accountKey.toString() : "";
@@ -93,12 +94,6 @@ const AccountTransactionAddForm: React.FC<AccountTransactionAddFormProps> = ({
       settlementCurrencyId: ocrData?.settlementCurrencyId
         ? String(ocrData.settlementCurrencyId)
         : "151",
-      transactionMerchantId: ocrData?.transactionMerchantId
-        ? String(ocrData.transactionMerchantId)
-        : ocrData?.transactionMerchantName
-          ? `[NewMerchant]-${ocrData.transactionMerchantName}`
-          : undefined,
-      transactionMerchantName: ocrData?.transactionMerchantName ?? "",
       hasOriginalAmount: false,
       originalAmount: undefined,
       originalCurrencyId: undefined,
@@ -139,23 +134,10 @@ const AccountTransactionAddForm: React.FC<AccountTransactionAddFormProps> = ({
 
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [isTemplateDialogOpen, setIsTemplateDialogOpen] = useState(false);
-  const [newMerchantNames, setNewMerchantNames] = useState<string[]>([]);
   const [parentCategoryId, setParentCategoryId] = useState("");
   const [retainedCategory, setRetainedCategory] = useState<Category | null>(
     null,
   );
-  const [merchantSearch, setMerchantSearch] = useState("");
-  const [debouncedMerchantSearch, setDebouncedMerchantSearch] = useState("");
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      setDebouncedMerchantSearch(merchantSearch);
-    }, 250);
-
-    return () => window.clearTimeout(timeout);
-  }, [merchantSearch]);
-
-  const { data: configsData, isLoading: isLoadingConfigs } = useConfigs();
   const categoryParents = useMemo(() => {
     const categories = configsData?.categories ?? [];
     const visible = hideSystemCategories
@@ -184,13 +166,6 @@ const AccountTransactionAddForm: React.FC<AccountTransactionAddFormProps> = ({
       : category.name;
   const { data: accountsData, isLoading: isLoadingAccountsData } =
     useAccounts();
-  const {
-    data: transactionMerchantsData,
-    isLoading: isLoadingTransactionMerchants,
-  } = useTransactionMerchants({
-    limit: 20,
-    search: debouncedMerchantSearch || undefined,
-  });
 
   const selectableAccounts = accountsData?.accounts ?? accounts;
   const accountsOptions = selectableAccounts.map((account) => ({
@@ -231,29 +206,6 @@ const AccountTransactionAddForm: React.FC<AccountTransactionAddFormProps> = ({
 
     autoSelectedAccountIdRef.current = undefined;
   }, [accounts, selectableAccounts, getValues, setValue]);
-  const transactionMerchantsOptions =
-    transactionMerchantsData?.transactionMerchants
-      .map((transactionMerchant) => ({
-        label: transactionMerchant.name,
-        value: transactionMerchant.transactionMerchantKey.toString(),
-      }))
-      .concat(
-        newMerchantNames.map((merchantName) => ({
-          label: merchantName,
-          value: `[NewMerchant]-${merchantName}`,
-        })),
-      )
-      .concat(
-        !ocrData?.transactionMerchantId && !!ocrData?.transactionMerchantName
-          ? [
-              {
-                label: ocrData.transactionMerchantName,
-                value: `[NewMerchant]-${ocrData.transactionMerchantName}`,
-              },
-            ]
-          : [],
-      );
-
   const transactionTypesOptions = [
     { name: "PAYMENT", label: t("manual-type-payment") },
     { name: "DEPOSIT", label: t("manual-type-income") },
@@ -266,9 +218,6 @@ const AccountTransactionAddForm: React.FC<AccountTransactionAddFormProps> = ({
     );
     return type ? [{ label, value: String(type.transactionTypeKey) }] : [];
   });
-  const transferTypeId = configsData?.transactionTypes
-    .find((item) => item.name.toUpperCase() === "TRANSFER_OUT")
-    ?.transactionTypeKey.toString();
   const isTransfer =
     !ocrData && transferTypeId !== undefined && selectedType === transferTypeId;
   const sourceAccount = selectableAccounts.find(
@@ -331,8 +280,6 @@ const AccountTransactionAddForm: React.FC<AccountTransactionAddFormProps> = ({
         ? ""
         : (prefill.categoryId ?? ""),
     );
-    setValue("transactionMerchantId", prefill.transactionMerchantId ?? "");
-    setValue("transactionMerchantName", prefill.transactionMerchantName);
     if (prefill.transactionTypeId) {
       setValue("transactionTypeId", prefill.transactionTypeId);
     }
@@ -430,8 +377,9 @@ const AccountTransactionAddForm: React.FC<AccountTransactionAddFormProps> = ({
             }
             const sourceName = sourceAccount.accountName || t("unknown");
             const destinationName = destination.accountName || t("unknown");
+            const { categoryId: _categoryId, ...transfer } = data;
             await submitOnce({
-              ...data,
+              ...transfer,
               destinationAccountId: String(destination.accountKey),
               outgoingDescription: t("transfer-description-to", {
                 account: destinationName,
@@ -523,6 +471,9 @@ const AccountTransactionAddForm: React.FC<AccountTransactionAddFormProps> = ({
                       transferTypeId !== undefined &&
                       opt?.value === transferTypeId
                     ) {
+                      setValue("categoryId", "");
+                      setParentCategoryId("");
+                      setRetainedCategory(null);
                       const currency = configsData?.currencies.find(
                         (item) =>
                           item.code === sourceAccount?.currencyKey?.code,
@@ -571,39 +522,6 @@ const AccountTransactionAddForm: React.FC<AccountTransactionAddFormProps> = ({
           ) : null}
           <FormField
             control={form.control}
-            name="transactionMerchantId"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("transaction-merchant")}</FormLabel>
-                <ComboboxCreatable
-                  form={true}
-                  selected={field.value}
-                  onChange={(value) => {
-                    setValue(field.name, value as string);
-                  }}
-                  onCreate={(value) => {
-                    const merchant = createNewMerchantSelection(value);
-
-                    if (!merchant) return;
-
-                    setNewMerchantNames([...newMerchantNames, merchant.name]);
-                    setValue("transactionMerchantId", merchant.id);
-                    setValue("transactionMerchantName", merchant.name);
-                  }}
-                  createLabel={(value) =>
-                    t("create-merchant", { merchant: value })
-                  }
-                  createEmptyHint={t("type-merchant-name-to-create")}
-                  onQueryChange={setMerchantSearch}
-                  placeholder={t("transaction-merchant-placeholder")}
-                  options={transactionMerchantsOptions}
-                />
-                <FormMessage role="alert" />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
             name="settlementAmount"
             render={({ field }) => (
               <FormItem>
@@ -636,59 +554,68 @@ const AccountTransactionAddForm: React.FC<AccountTransactionAddFormProps> = ({
               </FormItem>
             )}
           />
-          <FormField
-            control={control}
-            name="categoryId"
-            render={({ field }) => (
-              <>
-                <FormItem>
-                  <FormLabel required>{t("category")}</FormLabel>
-                  <ComboBoxForm
-                    field={{ value: parentCategoryId }}
-                    options={categoryParents.map((category) => ({
-                      label: categoryLabel(category),
-                      value: String(category.categoryKey),
-                    }))}
-                    placeholder={t("select-category")}
-                    onSelect={(option) => {
-                      const parent = categoryParents.find(
-                        (category) =>
-                          String(category.categoryKey) === option?.value,
-                      );
-                      if (retainedCategory?.categoryKey !== parent?.categoryKey)
-                        setRetainedCategory(null);
-                      setParentCategoryId(option?.value ?? "");
-                      field.onChange(
-                        parent && !parent.childCategory?.length
-                          ? String(parent.categoryKey)
-                          : "",
-                      );
-                    }}
-                  />
-                  {!selectedParent?.childCategory?.length ? (
-                    <FormMessage />
-                  ) : null}
-                </FormItem>
-                {selectedParent &&
-                selectedParent.childCategory &&
-                selectedParent.childCategory.length > 0 ? (
+          {!isTransfer ? (
+            <FormField
+              control={control}
+              name="categoryId"
+              render={({ field }) => (
+                <>
                   <FormItem>
-                    <FormLabel required>{t("subcategory")}</FormLabel>
+                    <FormLabel required>{t("category")}</FormLabel>
                     <ComboBoxForm
-                      field={field}
-                      options={selectedParent.childCategory.map((category) => ({
+                      field={{ value: parentCategoryId }}
+                      options={categoryParents.map((category) => ({
                         label: categoryLabel(category),
                         value: String(category.categoryKey),
                       }))}
-                      placeholder={t("select-subcategory")}
-                      onSelect={(option) => field.onChange(option?.value ?? "")}
+                      placeholder={t("select-category")}
+                      onSelect={(option) => {
+                        const parent = categoryParents.find(
+                          (category) =>
+                            String(category.categoryKey) === option?.value,
+                        );
+                        if (
+                          retainedCategory?.categoryKey !==
+                          parent?.categoryKey
+                        )
+                          setRetainedCategory(null);
+                        setParentCategoryId(option?.value ?? "");
+                        field.onChange(
+                          parent && !parent.childCategory?.length
+                            ? String(parent.categoryKey)
+                            : "",
+                        );
+                      }}
                     />
-                    <FormMessage />
+                    {!selectedParent?.childCategory?.length ? (
+                      <FormMessage />
+                    ) : null}
                   </FormItem>
-                ) : null}
-              </>
-            )}
-          />
+                  {selectedParent &&
+                  selectedParent.childCategory &&
+                  selectedParent.childCategory.length > 0 ? (
+                    <FormItem>
+                      <FormLabel required>{t("subcategory")}</FormLabel>
+                      <ComboBoxForm
+                        field={field}
+                        options={selectedParent.childCategory.map(
+                          (category) => ({
+                            label: categoryLabel(category),
+                            value: String(category.categoryKey),
+                          }),
+                        )}
+                        placeholder={t("select-subcategory")}
+                        onSelect={(option) =>
+                          field.onChange(option?.value ?? "")
+                        }
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  ) : null}
+                </>
+              )}
+            />
+          ) : null}
           {/* Tags only on manual entry: the receipt-confirmation endpoint takes
             no tags, so offering them there would drop them silently. */}
           {!ocrData ? (

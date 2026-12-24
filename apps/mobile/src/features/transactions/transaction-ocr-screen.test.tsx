@@ -63,14 +63,14 @@ describe('TransactionOcrScreen', () => {
     const { view } = await renderScreen({ phase: 'review', scan })
     expect(view.getByLabelText('Date').props.value).toBe('2026-07-18')
     expect(view.getByLabelText('Amount').props.value).toBe('12.5')
-    expect(view.getByLabelText('Merchant').props.value).toBe('Corner shop')
+    expect(view.queryByLabelText('Merchant')).toBeNull()
     expect(view.getByRole('button', { name: 'Confirm and record' })).toBeDisabled()
 
     await chooseAccountTypeAndCurrency(view)
     expect(view.getByRole('button', { name: 'Confirm and record' })).not.toBeDisabled()
   })
 
-  it('submits existingMerchantId when the merchant name is left unedited', async () => {
+  it('confirms without merchant data', async () => {
     const onConfirm = jest.fn()
     const { view } = await renderScreen({ phase: 'review', scan }, { onConfirm })
     await chooseAccountTypeAndCurrency(view)
@@ -81,7 +81,6 @@ describe('TransactionOcrScreen', () => {
       transactionDate: '2026-07-18',
       settlementAmount: '12.5',
       settlementCurrencyId: 2,
-      existingMerchantId: 9,
     })
   })
 
@@ -107,15 +106,6 @@ describe('TransactionOcrScreen', () => {
     expect(view.getByText('Enter an amount greater than zero, without a sign.')).toBeOnTheScreen()
     expect(view.getByRole('button', { name: 'Confirm and record' })).toBeDisabled()
     expect(onConfirm).not.toHaveBeenCalled()
-  })
-
-  it('submits newMerchantName when the merchant name is edited', async () => {
-    const onConfirm = jest.fn()
-    const { view } = await renderScreen({ phase: 'review', scan }, { onConfirm })
-    await chooseAccountTypeAndCurrency(view)
-    await fireEvent.changeText(view.getByLabelText('Merchant'), 'Corner shop groceries')
-    await fireEvent.press(view.getByRole('button', { name: 'Confirm and record' }))
-    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ newMerchantName: 'Corner shop groceries' }))
   })
 
   it('discards a reviewed scan via onReject', async () => {

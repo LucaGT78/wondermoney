@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { NEW_TRANSACTION_MERCHANT_PREFIX } from "@/lib/account/transaction-merchant";
 import { zLocaleNumber, zOptionalLocaleNumber } from "@/lib/utils/number";
 
 /**
@@ -18,6 +17,7 @@ import { zLocaleNumber, zOptionalLocaleNumber } from "@/lib/utils/number";
 export const createTransactionFormSchema = (
   t: (key: string) => string,
   locale: string,
+  transferTypeId?: string,
 ) =>
   z
     .object({
@@ -52,11 +52,17 @@ export const createTransactionFormSchema = (
         .transform((val) => Math.abs(val))
         .pipe(z.number().min(0, t("invalid-value"))),
       settlementCurrencyId: z.string().min(1, t("invalid-value")),
-      transactionMerchantId: z.string().optional(),
-      transactionMerchantName: z.string().trim(),
-      categoryId: z.string().min(1, t("invalid-category")),
+      categoryId: z.string().optional(),
       tagIds: z.array(z.number().int().positive()).max(50).optional(),
     })
+    .refine(
+      (data) =>
+        data.transactionTypeId === transferTypeId || !!data.categoryId,
+      {
+        message: t("invalid-category"),
+        path: ["categoryId"],
+      },
+    )
     .refine(
       (data) => {
         if (!data.hasOriginalAmount) {
@@ -90,19 +96,9 @@ export type TransactionFormValues = z.infer<
   ReturnType<typeof createTransactionFormSchema>
 >;
 
-/**
- * The merchant picker stores either an existing merchant's key or a
- * `[NewMerchant]-<name>` placeholder; the API takes the key as a number and
- * creates a new merchant from `transactionMerchantName` when it is absent.
- */
-export const toTransactionRequest = ({
-  transactionMerchantId,
-  ...values
-}: TransactionFormValues) => ({
-  ...values,
-  transactionMerchantId:
-    transactionMerchantId &&
-    !transactionMerchantId.startsWith(NEW_TRANSACTION_MERCHANT_PREFIX)
-      ? Number(transactionMerchantId)
-      : undefined,
-});
+export const toTransactionRequest = (values: TransactionFormValues) => {
+  const { categoryId, ...transaction } = values;
+  return values.destinationAccountId !== undefined
+    ? transaction
+    : { ...transaction, categoryId };
+};

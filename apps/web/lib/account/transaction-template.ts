@@ -67,8 +67,6 @@ export interface TransactionTemplatePrefill {
   notes: string;
   settlementAmount?: number;
   transactionDate: Date;
-  transactionMerchantId?: string;
-  transactionMerchantName: string;
   transactionTypeId?: string;
 }
 
@@ -93,14 +91,6 @@ export function transactionTemplatePrefill(
     notes: template.notes ?? "",
     ...(template.amount !== null ? { settlementAmount: template.amount } : {}),
     transactionDate: today,
-    ...(template.transactionMerchant
-      ? {
-          transactionMerchantId: String(
-            template.transactionMerchant.transactionMerchantKey,
-          ),
-        }
-      : {}),
-    transactionMerchantName: template.transactionMerchant?.name ?? "",
     ...(type ? { transactionTypeId: String(type.transactionTypeKey) } : {}),
   };
 }

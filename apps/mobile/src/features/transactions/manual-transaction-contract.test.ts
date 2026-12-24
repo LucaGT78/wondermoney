@@ -1,10 +1,8 @@
 import {
   createManualTransactionEndpoint,
-  createTransactionMerchantsEndpoint,
   freezeManualTransaction,
   settlementCurrenciesEndpoint,
   settlementCurrenciesResponseSchema,
-  transactionMerchantsResponseSchema,
   transactionTypesEndpoint,
   transactionTypesResponseSchema,
 } from './manual-transaction-contract'
@@ -16,14 +14,12 @@ describe('manual transaction contract', () => {
     transactionTypeId: 3,
     settlementAmount: '12.50',
     settlementCurrencyId: 151,
-    existingMerchantId: 9,
-    newMerchantName: 'ignored because the existing merchant wins',
     categoryId: 4,
     description: '  Lunch  ',
     notes: '  Split with Ana  ',
   }
 
-  it('freezes the exact mixed API body, prefers an existing merchant, and accepts empty 201', () => {
+  it('freezes the exact mixed API body and accepts empty 201', () => {
     const frozen = freezeManualTransaction(valid, new Date('2026-07-20T10:00:00Z'))
     expect(frozen).toEqual({
       accountId: 7,
@@ -32,7 +28,6 @@ describe('manual transaction contract', () => {
         transactionTypeId: '3',
         settlementAmount: '12.50',
         settlementCurrencyId: '151',
-        transactionMerchantId: 9,
         categoryId: '4',
         description: 'Lunch',
         notes: 'Split with Ana',
@@ -54,24 +49,29 @@ describe('manual transaction contract', () => {
     expect(() => freezeManualTransaction(draft, new Date('2026-07-20T10:00:00Z'))).toThrow()
   })
 
-  it('creates a request without a merchant when none was chosen', () => {
-    const result = freezeManualTransaction({ ...valid, existingMerchantId: null, newMerchantName: ' ' }, new Date('2026-07-20T10:00:00Z'))
+  it('omits a transfer category even if stale category state is provided', () => {
+    const result = freezeManualTransaction({
+      ...valid,
+      destinationAccountId: 8,
+      incomingDescription: 'From Everyday',
+      outgoingDescription: 'To Savings',
+    }, new Date('2026-07-20T10:00:00Z'))
+    expect(result.payload).not.toHaveProperty('categoryId')
+    expect(result.payload).toHaveProperty('destinationAccountId', 8)
+  })
+
+  it('does not include merchant fields in manual transaction requests', () => {
+    const result = freezeManualTransaction(valid, new Date('2026-07-20T10:00:00Z'))
     expect(result.payload).not.toHaveProperty('transactionMerchantId')
     expect(result.payload).not.toHaveProperty('transactionMerchantName')
   })
 
-  it('uses tolerant metadata schemas and bounded encoded merchant search', () => {
+  it('uses tolerant type and currency metadata schemas', () => {
     expect(transactionTypesEndpoint.path).toBe('/v1/account/transaction-types')
     expect(settlementCurrenciesEndpoint.path).toBe('/v1/account/currencies')
-    expect(createTransactionMerchantsEndpoint(' Café & Co ', 20).path).toBe('/v1/account/transaction-merchants?search=Caf%C3%A9%20%26%20Co&limit=20')
     expect(transactionTypesResponseSchema.parse({ transactionTypes: [{ transactionTypeKey: 1, name: 'payment' }] })).toBeTruthy()
     expect(settlementCurrenciesResponseSchema.parse({ currencies: [{ currencyKey: 151, code: 'EUR', description: 'Euro' }] })).toBeTruthy()
-    expect(transactionMerchantsResponseSchema.parse({ transactionMerchants: [{ transactionMerchantKey: 2, name: 'Cafe' }] })).toBeTruthy()
     expect(transactionTypesResponseSchema.parse({ transactionTypes: [{ transactionTypeKey: 1, name: 'payment', extra: true }] })).toEqual({ transactionTypes: [{ transactionTypeKey: 1, name: 'payment' }] })
     expect(settlementCurrenciesResponseSchema.parse({ currencies: [{ currencyKey: 151, code: 'EUR', description: 'Euro', symbol: '€' }], extra: 1 })).toEqual({ currencies: [{ currencyKey: 151, code: 'EUR', description: 'Euro' }] })
-    expect(transactionMerchantsResponseSchema.parse({ transactionMerchants: [{ transactionMerchantKey: 2, name: 'Cafe', logo: null }] })).toEqual({ transactionMerchants: [{ transactionMerchantKey: 2, name: 'Cafe' }] })
-    expect(() => createTransactionMerchantsEndpoint('x'.repeat(201))).toThrow()
-    expect(transactionMerchantsResponseSchema.parse({ transactionMerchants: [{ transactionMerchantKey: 3, name: 'M'.repeat(255) }] }).transactionMerchants[0]!.name).toHaveLength(255)
-    expect(() => createTransactionMerchantsEndpoint('', 51)).toThrow()
   })
 })

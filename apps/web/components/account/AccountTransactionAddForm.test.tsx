@@ -38,9 +38,6 @@ vi.mock("@/lib/api/configs/useConfigs", () => ({
   }),
 }));
 vi.mock("@/lib/api/account/useAccounts", () => ({ default: () => ({}) }));
-vi.mock("@/lib/api/account/useTransactionMerchants", () => ({
-  default: () => ({ data: { transactionMerchants: [] } }),
-}));
 vi.mock("@/lib/api/user-preferences/useHideSystemCategories", () => ({
   default: () => state.hideSystem,
 }));
@@ -74,9 +71,6 @@ vi.mock("@/components/ui/combobox", () => ({
       ))}
     </select>
   ),
-}));
-vi.mock("@/components/ui/combobox-creatable", () => ({
-  ComboboxCreatable: () => null,
 }));
 vi.mock("@/components/ui/DatePicker", () => ({ default: () => null }));
 vi.mock("../tags/TagPicker", () => ({ TagPicker: () => null }));
@@ -185,9 +179,11 @@ test("requires a child for a parent template and clears it when the parent chang
   fireEvent.submit(form);
   await waitFor(() =>
     expect(submit).toHaveBeenCalledWith(
-      expect.objectContaining({ categoryId: "3", transactionMerchantName: "" }),
+      expect.objectContaining({ categoryId: "3" }),
     ),
   );
+  expect(submit.mock.calls[0]![0]).not.toHaveProperty("transactionMerchantId");
+  expect(submit.mock.calls[0]![0]).not.toHaveProperty("transactionMerchantName");
 });
 
 test("promotes a personal child of a hidden system category without changing its id", async () => {
@@ -237,6 +233,7 @@ test("offers three types and sends a paired transfer with the selected destinati
   state.templateCategory = 3;
   const submit = showForm(formAccounts);
   fireEvent.click(screen.getByText("Use template"));
+  expect(screen.queryByText(messages["transaction-merchant"])).toBeNull();
   fireEvent.change(
     screen.getByRole("combobox", {
       name: messages["transaction-account-placeholder"],
@@ -252,6 +249,12 @@ test("offers three types and sends a paired transfer with the selected destinati
     ),
   ).toEqual(["", "3", "4", "5"]);
   fireEvent.change(type, { target: { value: "5" } });
+  expect(
+    screen.queryByRole("combobox", { name: messages["select-category"] }),
+  ).toBeNull();
+  expect(
+    screen.queryByRole("combobox", { name: messages["select-subcategory"] }),
+  ).toBeNull();
   const destination = screen.getByRole("combobox", {
     name: messages["transfer-destination-placeholder"],
   });
@@ -266,14 +269,15 @@ test("offers three types and sends a paired transfer with the selected destinati
   expect(submit).not.toHaveBeenCalled();
   fireEvent.change(destination, { target: { value: "8" } });
   fireEvent.submit(form);
-  await waitFor(() =>
-    expect(submit).toHaveBeenCalledWith(
-      expect.objectContaining({
-        categoryId: "3",
-        destinationAccountId: "8",
-        outgoingDescription: "Transferred to account Savings",
-        incomingDescription: "Transferred from account Everyday",
-      }),
-    ),
-  );
+  await waitFor(() => {
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit.mock.calls[0]![0]).toMatchObject({
+      destinationAccountId: "8",
+      outgoingDescription: "Transferred to account Savings",
+      incomingDescription: "Transferred from account Everyday",
+    });
+    expect(submit.mock.calls[0]![0]).not.toHaveProperty("categoryId");
+    expect(submit.mock.calls[0]![0]).not.toHaveProperty("transactionMerchantId");
+    expect(submit.mock.calls[0]![0]).not.toHaveProperty("transactionMerchantName");
+  });
 });

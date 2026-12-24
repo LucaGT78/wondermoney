@@ -23,7 +23,7 @@ const scanResult = {
   transactionInfo: { settlementAmount: 12.5, settlementCurrencyId: 2, transactionDate: '2026-07-18T10:00:00.000Z', transactionMerchantId: 9, transactionMerchantName: 'Corner shop' },
 }
 const file = { uri: 'file:///receipt.jpg', name: 'receipt.jpg', mimeType: 'image/jpeg' }
-const confirmDraft = { accountId: 7, transactionTypeId: 3, transactionDate: '2026-07-18', settlementAmount: '12.50', settlementCurrencyId: 2, existingMerchantId: 9 }
+const confirmDraft = { accountId: 7, transactionTypeId: 3, transactionDate: '2026-07-18', settlementAmount: '12.50', settlementCurrencyId: 2 }
 
 describe('useTransactionOcr', () => {
   beforeEach(() => { mockWrite.mockReset(); mockBlockAccess.mockReset() })
@@ -87,7 +87,7 @@ describe('useTransactionOcr', () => {
     await act(async () => { await hook.result.current.confirm(confirmDraft) })
 
     expect(mockWrite.mock.calls[1]?.[0].path).toBe('/v1/account/transaction/ocr/5/confirm')
-    expect(mockWrite.mock.calls[1]?.[1].body).toEqual({ accountId: 7, transactionTypeId: 3, transactionDate: '2026-07-18T12:00:00.000Z', settlementAmount: '12.50', settlementCurrencyId: 2, transactionMerchantId: 9 })
+    expect(mockWrite.mock.calls[1]?.[1].body).toEqual({ accountId: 7, transactionTypeId: 3, transactionDate: '2026-07-18T12:00:00.000Z', settlementAmount: '12.50', settlementCurrencyId: 2 })
     expect(hook.result.current.state).toEqual({ phase: 'succeeded' })
     expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ predicate: expect.any(Function) }))
     await hook.unmount(); client.clear()
@@ -108,7 +108,7 @@ describe('useTransactionOcr', () => {
     const hook = await renderHook(() => useTransactionOcr(), { wrapper })
     await act(async () => { await hook.result.current.scan(file) })
 
-    await act(async () => { await hook.result.current.confirm({ ...confirmDraft, existingMerchantId: undefined, newMerchantName: undefined }) })
+    await act(async () => { await hook.result.current.confirm({ ...confirmDraft, transactionDate: 'invalid' }) })
 
     expect(hook.result.current.state).toEqual({ phase: 'review', scan: scanResult, confirmError: 'validation' })
     expect(mockWrite).toHaveBeenCalledTimes(1)

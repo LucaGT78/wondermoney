@@ -22,34 +22,63 @@ const formInput = {
   settlementAmount: "152,40",
   settlementCurrencyId: "151",
   transactionDate: new Date("2026-10-14T10:00:00.000Z"),
-  transactionMerchantId: "[NewMerchant]-Cafe",
-  transactionMerchantName: "Cafe",
   transactionTypeId: "1",
 };
 
-const submit = (input: Record<string, unknown>, locale = "pt") =>
-  toTransactionRequest(createTransactionFormSchema(t, locale).parse(input));
+const submit = (
+  input: Record<string, unknown>,
+  locale = "pt",
+  transferTypeId?: string,
+) =>
+  toTransactionRequest(
+    createTransactionFormSchema(t, locale, transferTypeId).parse(input),
+  );
 
-const buildRequest = (input: Record<string, unknown>, locale = "pt") => {
-  const { accountId: _accountId, ...request } = submit(input, locale);
+const buildRequest = (
+  input: Record<string, unknown>,
+  locale = "pt",
+  transferTypeId?: string,
+) => {
+  const { accountId: _accountId, ...request } = submit(
+    input,
+    locale,
+    transferTypeId,
+  );
   return buildCreateTransactionPayload(request);
 };
 
-test("requires a category but accepts a transaction without a merchant", () => {
-  const withoutMerchant = {
-    ...formInput,
-    transactionMerchantId: undefined,
-    transactionMerchantName: "",
-  };
-  assert.equal(submit(withoutMerchant).categoryId, "8");
-  assert.equal(buildRequest(withoutMerchant).transactionMerchantId, undefined);
+test("requires a category and omits merchant fields", () => {
+  const paymentRequest = submit(formInput);
+  assert.equal(
+    "categoryId" in paymentRequest ? paymentRequest.categoryId : undefined,
+    "8",
+  );
+  assert.equal("transactionMerchantId" in buildRequest(formInput), false);
+  assert.equal("transactionMerchantName" in buildRequest(formInput), false);
   assert.equal(
     createTransactionFormSchema(t, "pt").safeParse({
-      ...withoutMerchant,
+      ...formInput,
       categoryId: "",
     }).success,
     false,
   );
+});
+
+test("allows a transfer without category and drops any stale category value", () => {
+  const transfer = {
+    ...formInput,
+    categoryId: "8",
+    destinationAccountId: "19",
+    incomingDescription: "From savings",
+    outgoingDescription: "To savings",
+    transactionTypeId: "5",
+  };
+  const data = submit(transfer, "pt", "5");
+  assert.equal("categoryId" in data, false);
+  const body = buildRequest(transfer, "pt", "5");
+  assert.equal("categoryId" in body, false);
+  assert.equal("transactionMerchantId" in body, false);
+  assert.equal("transactionMerchantName" in body, false);
 });
 
 test("sends an original-currency amount as strings when the switch is on", () => {
@@ -175,26 +204,6 @@ test("a blank optional amount is no amount", () => {
 
   assert.equal(body.originalAmount, "127");
   assert.equal(body.exchangeRate, undefined);
-});
-
-test("sends a new merchant by name and an existing one by numeric key", () => {
-  const newMerchant = buildRequest(formInput);
-  assert.equal(newMerchant.transactionMerchantId, undefined);
-  assert.equal(newMerchant.transactionMerchantName, "Cafe");
-
-  const existing = buildRequest({ ...formInput, transactionMerchantId: "88" });
-  assert.equal(existing.transactionMerchantId, 88);
-});
-
-test("sends a new merchant name without the surrounding whitespace OCR or typing left on it", () => {
-  const body = buildRequest({
-    ...formInput,
-    transactionMerchantId: "[NewMerchant]-  Cafe Central ",
-    transactionMerchantName: "  Cafe Central ",
-  });
-
-  assert.equal(body.transactionMerchantName, "Cafe Central");
-  assert.equal(body.transactionMerchantId, undefined);
 });
 
 test("sends the chosen tags with a new transaction", () => {

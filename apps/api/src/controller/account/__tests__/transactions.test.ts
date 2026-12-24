@@ -4,23 +4,27 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TransactionAuditEventType } from '@entity/TransactionAuditLog';
 
 const mocks = vi.hoisted(() => ({
+  createManualTransfer: vi.fn(),
   createTransaction: vi.fn(),
   findManualDuplicate: vi.fn(),
+  findTransactionType: vi.fn(),
   log: vi.fn().mockResolvedValue({ transactionAuditLogKey: 1 }),
 }));
 
-vi.mock('../../../app.js', () => ({ DI: { em: {} } }));
+vi.mock('../../../app.js', () => ({ DI: { em: { findOne: mocks.findTransactionType } } }));
 vi.mock('@validators/parser', () => ({ zParse: vi.fn((_schema: unknown, req: unknown) => Promise.resolve(req)) }));
 vi.mock('@service/transaction/transaction-creation.service', () => ({ transactionCreationService: { createTransaction: mocks.createTransaction } }));
+vi.mock('@service/transaction/manual-transfer.service', () => ({ createManualTransfer: mocks.createManualTransfer }));
 vi.mock('@service/transaction/transaction-dedup.service', () => ({ findManualDuplicate: mocks.findManualDuplicate }));
 vi.mock('@service/transaction/transaction-audit.service', () => ({ TransactionAuditService: { log: mocks.log } }));
 
 import { createTransaction } from '../transactions';
 
 const makeRes = () => {
-  const res = { json: vi.fn(), status: vi.fn() } as unknown as Response;
-  (res.status as unknown as ReturnType<typeof vi.fn>).mockReturnValue(res);
-  return res;
+  const status = vi.fn();
+  const res = { json: vi.fn(), status } as unknown as Response;
+  status.mockReturnValue(res);
+  return { res, status };
 };
 
 const baseReq = () => ({
@@ -33,16 +37,17 @@ describe('createTransaction dedup telemetry', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.createTransaction.mockResolvedValue({ tenantKey: { tenantKey: 113 }, transactionKey: 42 });
+    mocks.findTransactionType.mockResolvedValue({ name: 'TRANSFER_OUT' });
   });
 
   it('emits DEDUP_FLAGGED (not DEDUP_SKIPPED) when a manual entry collides but is still created', async () => {
     mocks.findManualDuplicate.mockResolvedValue({ existing: { transactionKey: 99 }, matchedOn: 'internalTransactionId' });
-    const res = makeRes();
+    const { res } = makeRes();
 
     await createTransaction(baseReq(), res, vi.fn());
 
     expect(mocks.createTransaction).toHaveBeenCalledOnce();
-    expect(mocks.log).toHaveBeenCalledWith({}, expect.objectContaining({
+    expect(mocks.log).toHaveBeenCalledWith(expect.objectContaining({ findOne: expect.any(Function) }), expect.objectContaining({
       changes: {
         flaggedAgainstTransactionKey: { from: null, to: 99 },
         matchedOn: { from: null, to: 'internalTransactionId' },
@@ -57,12 +62,39 @@ describe('createTransaction dedup telemetry', () => {
 
   it('creates the transaction and emits nothing when there is no duplicate', async () => {
     mocks.findManualDuplicate.mockResolvedValue(null);
-    const res = makeRes();
+    const { res } = makeRes();
 
     await createTransaction(baseReq(), res, vi.fn());
 
     expect(mocks.createTransaction).toHaveBeenCalledOnce();
     expect(mocks.log).not.toHaveBeenCalled();
     expect(res.json).toHaveBeenCalledWith({ possibleDuplicate: false });
+  });
+
+  it('creates transfers without passing a category to transaction persistence', async () => {
+    const req = {
+      body: {
+        categoryId: '44',
+        destinationAccountId: 8,
+        incomingDescription: 'From Everyday',
+        outgoingDescription: 'To Savings',
+        settlementAmount: 12.5,
+        settlementCurrencyId: 151,
+        transactionDate: new Date('2026-07-30T00:00:00.000Z'),
+        transactionTypeId: 5,
+      },
+      params: { accountId: 7 },
+      tenant: { tenantKey: 113 },
+      user: { appuserKey: 7 },
+    } as unknown as Request;
+    const { res, status } = makeRes();
+
+    await createTransaction(req, res, vi.fn());
+
+    expect(mocks.createManualTransfer).toHaveBeenCalledTimes(1);
+    const transferInput = mocks.createManualTransfer.mock.calls[0]?.[1];
+    expect(transferInput).toMatchObject({ destinationAccountId: 8, sourceAccountId: 7 });
+    expect(transferInput).not.toHaveProperty('categoryId');
+    expect(status).toHaveBeenCalledWith(201);
   });
 });

@@ -42,8 +42,6 @@ export const buildConfirmTransactionOcrPayload = ({
   settlementAmount,
   settlementCurrencyId,
   transactionDate,
-  transactionMerchantId,
-  transactionMerchantName,
   transactionTypeId,
 }: ConfirmTransactionOcrPayload) => ({
   accountId,
@@ -56,8 +54,6 @@ export const buildConfirmTransactionOcrPayload = ({
   settlementAmount: stringifyAmount(settlementAmount),
   settlementCurrencyId,
   transactionDate,
-  transactionMerchantId,
-  transactionMerchantName,
   transactionTypeId,
 });
 

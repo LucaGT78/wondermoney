@@ -45,8 +45,6 @@ export type ConfirmTransactionOcrDraft = Readonly<{
   transactionDate: string
   settlementAmount: string
   settlementCurrencyId: number
-  existingMerchantId?: number | null
-  newMerchantName?: string
   categoryId?: number | null
   description?: string
 }>
@@ -59,8 +57,6 @@ export type FrozenConfirmTransactionOcr = Readonly<{
     transactionDate: string
     settlementAmount: string
     settlementCurrencyId: number
-    transactionMerchantId?: number
-    transactionMerchantName?: string
     categoryIds?: number[]
     description?: string
   }>
@@ -71,8 +67,6 @@ const unsignedPositiveAmount = z.string().trim().regex(/^(?:\d+\.?\d*|\.\d+)$/).
   const amount = Number(value)
   return Number.isFinite(amount) && amount > 0
 })
-const boundedName = z.string().trim().min(1).max(200)
-
 const todayDateOnly = (now: Date): string => {
   const year = now.getFullYear()
   const month = String(now.getMonth() + 1).padStart(2, '0')
@@ -99,14 +93,6 @@ export function freezeConfirmTransactionOcr(draft: ConfirmTransactionOcrDraft, n
   const transactionDate = parsePastOrPresentDate(draft.transactionDate, now)
   const settlementAmount = unsignedPositiveAmount.parse(draft.settlementAmount)
   const settlementCurrencyId = positiveId.parse(draft.settlementCurrencyId)
-  const existingMerchantId = draft.existingMerchantId == null ? null : positiveId.parse(draft.existingMerchantId)
-  const newMerchantName = draft.newMerchantName?.trim() ?? ''
-  const merchant = existingMerchantId !== null
-    ? { transactionMerchantId: existingMerchantId }
-    : newMerchantName.length > 0
-      ? { transactionMerchantName: boundedName.parse(newMerchantName) }
-      : null
-  if (!merchant) throw new Error('Choose an existing merchant or enter a new merchant name.')
 
   const categoryId = draft.categoryId == null ? null : positiveId.parse(draft.categoryId)
   const description = draft.description?.trim() ?? ''
@@ -120,7 +106,6 @@ export function freezeConfirmTransactionOcr(draft: ConfirmTransactionOcrDraft, n
       transactionDate,
       settlementAmount,
       settlementCurrencyId,
-      ...merchant,
       ...(categoryId === null ? {} : { categoryIds: [categoryId] }),
       ...(description ? { description } : {}),
     }),

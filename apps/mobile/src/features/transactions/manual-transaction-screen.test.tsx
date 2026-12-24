@@ -20,14 +20,11 @@ const baseProps: ManualTransactionScreenProps = {
   categories: [{ id: 4, name: 'Food', system: true, color: null, glyph: '□', countsAsSpending: true, children: [] }],
   types: [{ transactionTypeKey: 3, name: 'payment' }],
   currencies: [{ currencyKey: 151, code: 'EUR', description: 'Euro' }],
-  merchants: [{ transactionMerchantKey: 9, name: 'Cafe' }],
-  merchantSearchStatus: 'loaded',
   initialAccountId: 7,
   loading: false,
   metadataError: false,
   pending: false,
   outcome: null,
-  onMerchantSearch: jest.fn(),
   onBack: jest.fn(),
   onEdit: jest.fn(),
   onSubmit: jest.fn().mockResolvedValue(undefined),
@@ -42,7 +39,7 @@ const renderScreen = async (overrides: Partial<ManualTransactionScreenProps> = {
   return { view, props, i18n, rerender }
 }
 
-/** Everything but the merchant: the type starts on the kind's default, the currency on the account's. */
+/** The type starts on the kind's default and the currency follows the account. */
 const fillAmount = async (view: Awaited<ReturnType<typeof renderScreen>>['view'], value = '12.50') => {
   await fireEvent.changeText(view.getByLabelText('Settlement amount'), value)
 }
@@ -50,7 +47,6 @@ const fillAmount = async (view: Awaited<ReturnType<typeof renderScreen>>['view']
 const completeRequiredFields = async (view: Awaited<ReturnType<typeof renderScreen>>['view']) => {
   await fillAmount(view)
   await choose(view, 'Settlement currency', /EUR/)
-  await choose(view, 'Existing merchant', 'Cafe')
   await choose(view, 'Category', 'Food')
 }
 
@@ -65,7 +61,9 @@ describe('manual transaction screen', () => {
     expect(view.getByText(/This will subtract/)).toBeOnTheScreen()
     await fireEvent.press(view.getByRole('button', { name: 'Confirm and record' }))
     expect(submit).toHaveBeenCalledTimes(1)
-    expect(submit).toHaveBeenCalledWith(expect.objectContaining({ accountId: 7, payload: expect.objectContaining({ transactionTypeId: '3', settlementAmount: '12.50', settlementCurrencyId: '151', transactionMerchantId: 9, categoryId: '4', description: 'Lunch' }) }))
+    expect(submit).toHaveBeenCalledWith(expect.objectContaining({ accountId: 7, payload: expect.objectContaining({ transactionTypeId: '3', settlementAmount: '12.50', settlementCurrencyId: '151', categoryId: '4', description: 'Lunch' }) }))
+    expect(submit.mock.calls[0]![0].payload).not.toHaveProperty('transactionMerchantId')
+    expect(submit.mock.calls[0]![0].payload).not.toHaveProperty('transactionMerchantName')
     view.unmount()
   })
 
@@ -90,7 +88,6 @@ describe('manual transaction screen', () => {
     await fireEvent.changeText(view.getByLabelText('Settlement amount'), '12.40+3.15')
     expect(view.getByText('= 15.55')).toBeOnTheScreen()
     await choose(view, 'Settlement currency', /EUR/)
-    await choose(view, 'Existing merchant', 'Cafe')
     await choose(view, 'Category', 'Food')
     await fireEvent.press(view.getByRole('button', { name: 'Review transaction' }))
     await fireEvent.press(view.getByRole('button', { name: 'Confirm and record' }))
@@ -123,41 +120,15 @@ describe('manual transaction screen', () => {
     view.unmount()
   })
 
-  it('distinguishes search errors from no matches and requires an explicit create intent while search is unavailable', async () => {
-    const { view: unavailable } = await renderScreen({ merchants: [], merchantSearchStatus: 'error' })
-    await fireEvent.changeText(unavailable.getByLabelText('Merchant name or search'), 'New shop')
-    expect(unavailable.getByRole('alert')).toHaveTextContent(/search is unavailable/i)
-    expect(unavailable.queryByText(/No existing merchants match/)).toBeNull()
-    expect(unavailable.getByRole('button', { name: 'Review transaction' }).props.accessibilityState.disabled).toBe(true)
-    await fillAmount(unavailable)
-    await choose(unavailable, 'Category', 'Food')
-    expect(unavailable.getByRole('button', { name: 'Review transaction' }).props.accessibilityState.disabled).toBe(true)
-    await fireEvent.press(unavailable.getByRole('button', { name: 'Create new merchant' }))
-    expect(unavailable.getByRole('button', { name: 'Review transaction' }).props.accessibilityState.disabled).toBe(false)
-    unavailable.unmount()
-
-    const { view: noMatches } = await renderScreen({ merchants: [], merchantSearchStatus: 'loaded' })
-    await fillAmount(noMatches)
-    await choose(noMatches, 'Category', 'Food')
-    await fireEvent.changeText(noMatches.getByLabelText('Merchant name or search'), 'Unique shop')
-    expect(noMatches.getByText(/No existing merchants match/)).toBeOnTheScreen()
-    expect(noMatches.queryByRole('alert')).toBeNull()
-    expect(noMatches.getByRole('button', { name: 'Review transaction' }).props.accessibilityState.disabled).toBe(false)
-    noMatches.unmount()
-  })
-
-  it('preserves a selected existing merchant across loading and transient search failure', async () => {
-    const { view, rerender } = await renderScreen()
-    await fillAmount(view)
-    await choose(view, 'Category', 'Food')
-    await choose(view, 'Existing merchant', 'Cafe')
-    await fireEvent.changeText(view.getByLabelText('Merchant name or search'), 'another')
-    await rerender({ merchants: [], merchantSearchStatus: 'loading' })
-    expect(view.getByText('Selected existing merchant: Cafe')).toBeOnTheScreen()
-    expect(view.getByRole('button', { name: 'Review transaction' }).props.accessibilityState.disabled).toBe(false)
-    await rerender({ merchants: [], merchantSearchStatus: 'error' })
-    expect(view.getByRole('button', { name: 'Existing merchant, Cafe' })).toBeOnTheScreen()
-    expect(view.getByText('Selected existing merchant: Cafe')).toBeOnTheScreen()
+  it('does not show a merchant field or include merchant data in a new transaction', async () => {
+    const submit = jest.fn().mockResolvedValue(undefined)
+    const { view } = await renderScreen({ onSubmit: submit })
+    expect(view.queryByLabelText('Merchant name or search')).toBeNull()
+    await completeRequiredFields(view)
+    await fireEvent.press(view.getByRole('button', { name: 'Review transaction' }))
+    await fireEvent.press(view.getByRole('button', { name: 'Confirm and record' }))
+    expect(submit.mock.calls[0]![0].payload).not.toHaveProperty('transactionMerchantId')
+    expect(submit.mock.calls[0]![0].payload).not.toHaveProperty('transactionMerchantName')
     view.unmount()
   })
 
@@ -206,14 +177,17 @@ describe('manual transaction screen', () => {
     expect(view.getByText('Enter an amount greater than zero, without a sign.')).toBeOnTheScreen()
     await fillAmount(view, '12,5')
     expect(view.queryByText('Enter an amount greater than zero, without a sign.')).toBeNull()
-    await choose(view, 'Existing merchant', 'Cafe')
-    await choose(view, 'Category', 'Food')
+    expect(view.queryByRole('button', { name: /^Category,/ })).toBeNull()
+    expect(view.queryByRole('button', { name: /^Subcategory,/ })).toBeNull()
     expect(save()).toBeDisabled()
     await choose(view, 'Destination account', 'Savings')
     expect(save().props.accessibilityState.disabled).toBe(false)
     await fireEvent.press(save())
     await fireEvent.press(view.getByRole('button', { name: 'Confirm and record' }))
     expect(submit).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ transactionTypeId: '6', settlementAmount: '12.5', settlementCurrencyId: '151', destinationAccountId: 8, outgoingDescription: 'Transferred to account Savings', incomingDescription: 'Transferred from account Everyday' }) }))
+    expect(submit.mock.calls[0]![0].payload).not.toHaveProperty('categoryId')
+    expect(submit.mock.calls[0]![0].payload).not.toHaveProperty('transactionMerchantId')
+    expect(submit.mock.calls[0]![0].payload).not.toHaveProperty('transactionMerchantName')
     view.unmount()
   })
 
@@ -226,7 +200,6 @@ describe('manual transaction screen', () => {
     const submit = jest.fn().mockResolvedValue(undefined)
     const { view, i18n } = await renderScreen({ onSubmit: submit }, language)
     await fireEvent.changeText(view.getByLabelText(i18n.t('transactionCreate.amount')), typed)
-    await choose(view, i18n.t('transactionCreate.existingMerchant'), 'Cafe')
     await choose(view, i18n.t('transactionCreate.category'), 'Food')
     await fireEvent.press(view.getByRole('button', { name: i18n.t('transactionCreate.review') }))
     await fireEvent.press(view.getByRole('button', { name: i18n.t('transactionCreate.confirm') }))
@@ -238,7 +211,7 @@ describe('manual transaction screen', () => {
     const { view, i18n } = await renderScreen({}, 'pt-PT')
     await fireEvent.changeText(view.getByLabelText(i18n.t('transactionCreate.amount')), '1.2.3')
     expect(view.getByText(i18n.t('transactionCreate.errors.amount'))).toBeOnTheScreen()
-    await choose(view, i18n.t('transactionCreate.existingMerchant'), 'Cafe')
+    await choose(view, i18n.t('transactionCreate.category'), 'Food')
     expect(view.getByRole('button', { name: i18n.t('transactionCreate.review') }).props.accessibilityState.disabled).toBe(true)
     view.unmount()
   })

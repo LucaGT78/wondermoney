@@ -58,11 +58,10 @@ describe('freezeConfirmTransactionOcr', () => {
     transactionDate: '2026-07-18',
     settlementAmount: '12.50',
     settlementCurrencyId: 2,
-    newMerchantName: 'Corner shop',
   }
 
-  it('resolves an existing-merchant draft into the confirm body', () => {
-    const frozen = freezeConfirmTransactionOcr({ ...baseDraft, newMerchantName: undefined, existingMerchantId: 9 }, now)
+  it('freezes the confirmation body without merchant data', () => {
+    const frozen = freezeConfirmTransactionOcr(baseDraft, now)
     expect(frozen).toEqual({
       transactionOcrImportId: 5,
       payload: {
@@ -71,24 +70,13 @@ describe('freezeConfirmTransactionOcr', () => {
         transactionDate: '2026-07-18T12:00:00.000Z',
         settlementAmount: '12.50',
         settlementCurrencyId: 2,
-        transactionMerchantId: 9,
       },
     })
-  })
-
-  it('resolves a new-merchant-name draft into the confirm body', () => {
-    const frozen = freezeConfirmTransactionOcr(baseDraft, now)
-    expect(frozen.payload).toMatchObject({ transactionMerchantName: 'Corner shop' })
-    expect(frozen.payload).not.toHaveProperty('transactionMerchantId')
   })
 
   it('includes an optional category and description only when provided', () => {
     const frozen = freezeConfirmTransactionOcr({ ...baseDraft, categoryId: 4, description: '  Lunch  ' }, now)
     expect(frozen.payload).toMatchObject({ categoryIds: [4], description: 'Lunch' })
-  })
-
-  it('rejects a draft with neither an existing merchant id nor a new merchant name', () => {
-    expect(() => freezeConfirmTransactionOcr({ ...baseDraft, newMerchantName: undefined }, now)).toThrow('Choose an existing merchant')
   })
 
   it('rejects a future transaction date', () => {

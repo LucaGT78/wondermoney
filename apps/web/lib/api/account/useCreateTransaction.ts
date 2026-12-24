@@ -19,7 +19,7 @@ export interface CreateTransactionRequest {
   settlementAmount: TransactionAmount;
   settlementCurrencyId: string;
   transactionMerchantId?: number;
-  transactionMerchantName: string;
+  transactionMerchantName?: string;
   categoryId?: string;
   /** Household tag keys to put on the new transaction. */
   tagIds?: number[];
@@ -55,7 +55,7 @@ export const buildCreateTransactionPayload = ({
   const hasOriginalAmount = originalAmount !== undefined;
 
   return {
-    categoryId,
+    ...(destinationAccountId === undefined ? { categoryId } : {}),
     description,
     destinationAccountId,
     exchangeRate: hasOriginalAmount ? stringifyAmount(exchangeRate) : undefined,
@@ -69,8 +69,8 @@ export const buildCreateTransactionPayload = ({
     // Sent only when there are tags, so an API without tag support never sees the field.
     ...(tagIds && tagIds.length > 0 ? { tagIds } : {}),
     transactionDate,
-    transactionMerchantId,
-    transactionMerchantName,
+    ...(transactionMerchantId !== undefined ? { transactionMerchantId } : {}),
+    ...(transactionMerchantName !== undefined ? { transactionMerchantName } : {}),
     transactionTypeId,
   };
 };

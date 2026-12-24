@@ -10,7 +10,6 @@ import { TransactionCreationService } from './transaction-creation.service';
 
 interface ManualTransferInput {
   actor: AccountActor;
-  categoryId: number;
   destinationAccountId: number;
   incomingDescription: string;
   notes?: null | string;
@@ -57,7 +56,6 @@ export async function createManualTransfer(em: EntityManager, input: ManualTrans
     const creator = new TransactionCreationService(tx, actor);
     const common = {
       appuserKey: actor.appuserKey,
-      categoryId: input.categoryId,
       deferRecurringDetection: true,
       deferRules: true,
       enteredByHand: true,

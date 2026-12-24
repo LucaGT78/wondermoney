@@ -1,11 +1,9 @@
 import { z } from 'zod'
 
-import { MERCHANT_NAME_READ_MAX_LENGTH } from '@/features/merchants/merchant-contract'
 import { freezeTagIds } from '@/features/tags/tags-contract'
 import { readEndpoint, writeEndpoint } from '@/lib/api/runtime-schema'
 
 const positiveId = z.number().int().positive().safe()
-const boundedName = z.string().trim().min(1).max(200)
 const currencyCode = z.string().regex(/^[A-Z]{3}$/)
 
 export const transactionTypeSchema = z.object({
@@ -27,18 +25,8 @@ export const settlementCurrenciesResponseSchema = z.object({
   currencies: z.array(settlementCurrencySchema),
 })
 
-export const transactionMerchantSchema = z.object({
-  transactionMerchantKey: positiveId,
-  name: z.string().trim().min(1).max(MERCHANT_NAME_READ_MAX_LENGTH),
-})
-
-export const transactionMerchantsResponseSchema = z.object({
-  transactionMerchants: z.array(transactionMerchantSchema),
-})
-
 export type TransactionTypeDto = z.infer<typeof transactionTypeSchema>
 export type SettlementCurrencyDto = z.infer<typeof settlementCurrencySchema>
-export type TransactionMerchantDto = z.infer<typeof transactionMerchantSchema>
 
 export const transactionTypesEndpoint = readEndpoint({
   method: 'GET',
@@ -52,17 +40,6 @@ export const settlementCurrenciesEndpoint = readEndpoint({
   schema: settlementCurrenciesResponseSchema,
 })
 
-export function createTransactionMerchantsEndpoint(search: string, limit = 20) {
-  const normalized = search.trim()
-  if (normalized.length > 200) throw new Error('Merchant search is too long.')
-  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50) throw new Error('Merchant search limit is invalid.')
-  return readEndpoint({
-    method: 'GET',
-    path: `/v1/account/transaction-merchants?search=${encodeURIComponent(normalized)}&limit=${limit}`,
-    schema: transactionMerchantsResponseSchema,
-  })
-}
-
 export type ManualTransactionDraft = Readonly<{
   accountId: number
   destinationAccountId?: number | null
@@ -72,8 +49,6 @@ export type ManualTransactionDraft = Readonly<{
   transactionTypeId: number
   settlementAmount: string
   settlementCurrencyId: number
-  existingMerchantId?: number | null
-  newMerchantName?: string
   categoryId?: number | null
   tagIds?: readonly number[]
   description?: string
@@ -88,8 +63,6 @@ export type ManualTransactionPayload = Readonly<{
   transactionTypeId: string
   settlementAmount: string
   settlementCurrencyId: string
-  transactionMerchantId?: number
-  transactionMerchantName?: string
   categoryId?: string
   tagIds?: readonly number[]
   description?: string
@@ -129,15 +102,9 @@ export function freezeManualTransaction(draft: ManualTransactionDraft, now = new
   const transactionTypeId = positiveId.parse(draft.transactionTypeId)
   const settlementCurrencyId = positiveId.parse(draft.settlementCurrencyId)
   const settlementAmount = unsignedPositiveAmount.parse(draft.settlementAmount)
-  const existingMerchantId = draft.existingMerchantId == null ? null : positiveId.parse(draft.existingMerchantId)
-  const newMerchantName = draft.newMerchantName?.trim() ?? ''
-  const merchant = existingMerchantId !== null
-    ? { transactionMerchantId: existingMerchantId }
-    : newMerchantName.length > 0
-      ? { transactionMerchantName: boundedName.parse(newMerchantName) }
-      : {}
-
-  const categoryId = draft.categoryId == null ? null : positiveId.parse(draft.categoryId)
+  const categoryId = draft.destinationAccountId != null || draft.categoryId == null
+    ? null
+    : positiveId.parse(draft.categoryId)
   const tagIds = freezeTagIds(draft.tagIds ?? [])
   const description = draft.description?.trim() ?? ''
   if (description.length > 500) throw new Error('Description is too long.')
@@ -148,7 +115,8 @@ export function freezeManualTransaction(draft: ManualTransactionDraft, now = new
     incomingDescription: z.string().trim().min(1).max(500).parse(draft.incomingDescription),
     outgoingDescription: z.string().trim().min(1).max(500).parse(draft.outgoingDescription),
   }
-  if ('destinationAccountId' in transfer && transfer.destinationAccountId === accountId) throw new Error('Transfer accounts must be different.')
+  const isTransfer = 'destinationAccountId' in transfer
+  if (isTransfer && transfer.destinationAccountId === accountId) throw new Error('Transfer accounts must be different.')
 
   return Object.freeze({
     accountId,
@@ -158,8 +126,7 @@ export function freezeManualTransaction(draft: ManualTransactionDraft, now = new
       settlementAmount,
       settlementCurrencyId: String(settlementCurrencyId),
       ...transfer,
-      ...merchant,
-      ...(categoryId === null ? {} : { categoryId: String(categoryId) }),
+      ...(!isTransfer && categoryId !== null ? { categoryId: String(categoryId) } : {}),
       // Only when there are tags, so a server without tag support never sees the field.
       ...(tagIds.length > 0 ? { tagIds } : {}),
       ...(description ? { description } : {}),

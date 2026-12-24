@@ -174,10 +174,8 @@ function ReviewForm({ scan, busy, confirmError, accounts, types, currencies, met
   const [currencyId, setCurrencyId] = useState<number | null>(scan.transactionInfo.settlementCurrencyId ?? null)
   const [date, setDate] = useState(isoToDateOnly(scan.transactionInfo.transactionDate))
   const [amount, setAmount] = useState(() => formatNumberInput(scan.transactionInfo.settlementAmount, locale))
-  const [merchantName, setMerchantName] = useState(scan.transactionInfo.transactionMerchantName)
   const [description, setDescription] = useState('')
 
-  const merchantEdited = merchantName.trim() !== scan.transactionInfo.transactionMerchantName
   // Read in the app's language ("1.234,56" in pt and es) and sent as a dot decimal.
   const parsedAmount = parseDecimalInput(amount, locale)
   const settlementAmount = parsedAmount !== null && Number(parsedAmount) > 0 ? parsedAmount : null
@@ -192,9 +190,6 @@ function ReviewForm({ scan, busy, confirmError, accounts, types, currencies, met
       transactionDate: date,
       settlementAmount,
       settlementCurrencyId: currencyId,
-      ...(merchantEdited || !scan.transactionInfo.transactionMerchantId
-        ? { newMerchantName: merchantName }
-        : { existingMerchantId: scan.transactionInfo.transactionMerchantId }),
       ...(description.trim() ? { description } : {}),
     })
   }
@@ -209,7 +204,6 @@ function ReviewForm({ scan, busy, confirmError, accounts, types, currencies, met
       <TextField label={t('transactionOcr.amount')} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" editable={!busy} invalid={amountError !== null} />
       {amountError ? <FormNotice tone="destructive">{amountError}</FormNotice> : null}
       <SelectField label={t('transactionOcr.currency')} placeholder={t('transactionCreate.choose')} options={currencies.map((currency) => ({ value: currency.currencyKey, label: currency.code }))} value={currencyId} onChange={setCurrencyId} disabled={busy} />
-      <TextField label={t('transactionOcr.merchant')} value={merchantName} onChangeText={setMerchantName} maxLength={200} editable={!busy} />
       <TextField label={t('transactionOcr.descriptionOptional')} value={description} onChangeText={setDescription} maxLength={500} editable={!busy} multiline />
       {confirmError ? (
         <FormNotice tone="destructive">{t(`transactionOcr.failures.${confirmError}`)}</FormNotice>

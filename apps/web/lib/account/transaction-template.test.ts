@@ -77,8 +77,6 @@ describe("transactionTemplatePrefill", () => {
       notes: "Cash",
       settlementAmount: 42.5,
       transactionDate: today,
-      transactionMerchantId: "12",
-      transactionMerchantName: "Corner shop",
       transactionTypeId: "3",
     });
   });
@@ -96,7 +94,6 @@ describe("transactionTemplatePrefill", () => {
       description: "",
       notes: "",
       transactionDate: today,
-      transactionMerchantName: "",
       transactionTypeId: "1",
     });
   });

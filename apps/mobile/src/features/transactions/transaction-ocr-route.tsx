@@ -15,7 +15,7 @@ const BLOCKING_PHASES = new Set(['scanning', 'confirming'])
 
 export function TransactionOcrRoute() {
   const accountsQuery = useAccounts()
-  const metadata = useManualTransactionMetadata('')
+  const metadata = useManualTransactionMetadata()
   const ocr = useTransactionOcr()
   const router = useRouter()
   const resendVerification = useResendVerificationEmail()
