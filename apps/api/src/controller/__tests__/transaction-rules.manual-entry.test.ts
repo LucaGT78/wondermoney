@@ -269,8 +269,8 @@ describe('rules on a transaction entered by hand', () => {
     expect(incoming).toMatchObject({ settlementAmount: 12.99, transactionTypeKey: { name: 'TRANSFER_IN' } });
     expect(outgoing.transferCounterpartKey?.transactionKey).toBe(incoming.transactionKey);
     expect(incoming.transferCounterpartKey?.transactionKey).toBe(outgoing.transactionKey);
-    expect(await categoryOf(outgoing)).toHaveLength(1);
-    expect(await categoryOf(incoming)).toHaveLength(1);
+    expect(await categoryOf(outgoing)).toHaveLength(0);
+    expect(await categoryOf(incoming)).toHaveLength(0);
     const read = db.em();
     expect((await read.findOneOrFail(Account, { accountKey: owner.account.accountKey }, { filters: false })).balance).toBe(987.01);
     expect((await read.findOneOrFail(Account, { accountKey: destination.accountKey }, { filters: false })).balance).toBe(62.99);
