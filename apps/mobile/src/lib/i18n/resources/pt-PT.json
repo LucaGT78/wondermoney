@@ -829,6 +829,15 @@
     "optional": "Opcional"
   },
   "transactions": {
+    "ledger": {
+      "transferTo": "Transferência para",
+      "transferFrom": "Transferência de",
+      "payment": "Pagamento",
+      "income": "Entrada",
+      "transferIn": "Transferência IN",
+      "transferOut": "Transferência OUT",
+      "unnamedAccount": "Conta sem nome"
+    },
     "title": "Transações",
     "helper": "Atividade recente em todas as tuas contas",
     "accountHelper": "Atividade recente de {{account}}",

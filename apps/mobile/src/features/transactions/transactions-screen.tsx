@@ -126,6 +126,7 @@ type Props = Readonly<{
   onRefresh: () => void | Promise<void>
   onMarkReviewed: (transactionId: number) => Promise<ReviewResult>
   categories?: TransactionCategoryState
+  ledgerCategories?: readonly CategoryViewModel[]
   hiddenCategoryIds?: ReadonlySet<number>
   pending?: boolean
   onBulkReview?: (transactionIds: BulkScope) => Promise<ReviewResult>
@@ -230,6 +231,7 @@ function TransactionsContent({
   onRefresh,
   onMarkReviewed,
   categories = { status: 'loading' },
+  ledgerCategories,
   hiddenCategoryIds,
   pending = false,
   onBulkReview,
@@ -721,6 +723,8 @@ function TransactionsContent({
   const renderRow = ({ item, index }: ListRenderItemInfo<TransactionViewModel>) => (
     <TransactionRow
       item={item}
+      categoryLedger={perAccount}
+      ledgerCategories={ledgerCategories ?? (categories.status === 'loaded' ? categories.categories : [])}
       isFirst={index === 0}
       monthStart={index === 0 || monthKey(visible[index - 1].date) !== monthKey(item.date)}
       expanded={expandedId === item.id}
@@ -1259,6 +1263,8 @@ const isSelectable = (transaction: TransactionViewModel) => !transaction.synthet
 
 type TransactionRowProps = Readonly<{
   item: TransactionViewModel
+  categoryLedger: boolean
+  ledgerCategories: readonly CategoryViewModel[]
   isFirst: boolean
   /** Opens a month: the row carries web's month line ("October 2025") above it. */
   monthStart: boolean
@@ -1314,6 +1320,8 @@ type TransactionRowProps = Readonly<{
  */
 const TransactionRow = memo(function TransactionRow({
   item,
+  categoryLedger,
+  ledgerCategories,
   isFirst,
   monthStart,
   expanded,
@@ -1365,7 +1373,6 @@ const TransactionRow = memo(function TransactionRow({
         return result === null ? null : `= ${formatNumberInput(result, locale)}`
       })()
     : null
-  const title = item.title ?? t('transactions.unnamed')
   const account = item.accountName ?? t('transactions.accountUnavailable')
   const stored = isSelectable(item)
   const editable = stored && !readOnly
@@ -1378,6 +1385,24 @@ const TransactionRow = memo(function TransactionRow({
     : item.isSplit ? t('transactions.split.summary', { count: splitCategoryCount(item.splits) }) : null
   const installment = item.installment ? installmentLabel(item.installment) : null
   const categoryLabel = item.category ? translateCategoryName(item.category, t) : null
+  const parentCategory = ledgerCategories.find((category) => category.children.some((child) => child.id === item.categoryId))
+  const counterpart = item.transferCounterpartAccount
+  const counterpartName = counterpart
+    ? counterpart.accountName || t('transactions.ledger.unnamedAccount')
+    : item.type === 'TRANSFER_OUT' && item.transferDestination
+      ? item.transferDestination.name || t('transactions.ledger.unnamedAccount')
+      : '—'
+  const ledgerTitle = item.isTransfer
+    ? t(item.type === 'TRANSFER_IN' ? 'transactions.ledger.transferFrom' : 'transactions.ledger.transferTo')
+    : splitLabel ?? parentCategory?.name ?? categoryLabel ?? '—'
+  const title = categoryLedger ? ledgerTitle : item.title ?? t('transactions.unnamed')
+  const ledgerSubcategory = item.isTransfer ? counterpartName : parentCategory ? categoryLabel : null
+  const ledgerKind = item.synthetic ? null
+    : item.type === 'TRANSFER_IN' ? 'transferIn'
+      : item.type === 'TRANSFER_OUT' ? 'transferOut'
+        : shownValue === null || shownValue === 0 ? null
+          : shownValue < 0 ? 'payment' : 'income'
+  const ledgerNotes = [...new Set([item.notes, item.synthetic ? null : item.importedDescription].filter((value): value is string => Boolean(value?.trim())))]
   const badgeKind = reimbursementBadge(item)
   const badgeLabel = badgeKind ? t(`transactions.reimbursement.badges.${badgeKind}`) : null
   const role = reimbursementRoleOf(item)
@@ -1392,7 +1417,7 @@ const TransactionRow = memo(function TransactionRow({
     <View style={[!monthStart && { borderTopWidth: 1, borderTopColor: palette.border }, item.hidden && styles.hiddenRow]}>
       {monthStart ? <ListGroupHeading first={isFirst} title={formatMonth(item.date, locale)} variant="heading" /> : null}
       <ListRow
-        accessibilityLabel={[title, installment, account, signedAmount, direction, fullDate, splitLabel, badgeLabel, memberName ? `${t('memberAttribution.spentBy')}: ${memberName}` : null, fxCopy ? `${fxCopy.label}. ${fxCopy.hint}` : null].filter(Boolean).join(', ')}
+        accessibilityLabel={[title, installment, account, signedAmount, direction, fullDate, categoryLedger ? ledgerSubcategory : splitLabel, categoryLedger && ledgerKind ? t(`transactions.ledger.${ledgerKind}`) : null, ...(categoryLedger ? ledgerNotes : []), badgeLabel, memberName ? `${t('memberAttribution.spentBy')}: ${memberName}` : null, fxCopy ? `${fxCopy.label}. ${fxCopy.hint}` : null].filter(Boolean).join(', ')}
         badge={(
           <>
             <InstallmentBadge installment={item.installment} />
@@ -1414,10 +1439,10 @@ const TransactionRow = memo(function TransactionRow({
           >
             {selected ? <Icon color={palette.primaryForeground} name="check" size={14} weight="bold" /> : null}
           </Pressable>
-        ) : item.merchantAvatar
+        ) : !categoryLedger && item.merchantAvatar
           ? <MerchantAvatar {...item.merchantAvatar} testID="transaction-merchant-avatar" />
           : <EntityMark {...(item.mark ?? { glyph: 'tag' })} testID="transaction-mark" />}
-        meta={[`${account} · ${formatShortDate(item.date, locale)}`, splitLabel ?? categoryLabel]}
+        meta={[`${account} · ${formatShortDate(item.date, locale)}`, categoryLedger ? ledgerSubcategory : splitLabel ?? categoryLabel]}
         moreAccessibilityLabel={t('transactions.rowActions', { name: title })}
         onMorePress={() => onOpenMenu(item.id)}
         // While selecting, the row is the checkbox's larger target; it never
@@ -1425,6 +1450,8 @@ const TransactionRow = memo(function TransactionRow({
         onPress={() => { if (!selecting) onToggleExpand(item.id); else if (selectable && !scopeLocked) onToggleSelect(item.id) }}
         title={title}
       >
+        {categoryLedger && ledgerKind ? <Badge label={t(`transactions.ledger.${ledgerKind}`)} tone={ledgerKind === 'payment' ? 'destructive' : ledgerKind === 'income' ? 'success' : 'info'} testID="transaction-ledger-type" /> : null}
+        {categoryLedger ? ledgerNotes.map((note) => <Text key={note} tone="muted" variant="label">{note}</Text>) : null}
         {!item.reviewed || item.hidden || fxCopy ? (
           <View style={styles.statusLine}>
             {!item.reviewed ? <Text style={styles.statusText} tone="warning" variant="meta">{t('transactions.needsReview')}</Text> : null}

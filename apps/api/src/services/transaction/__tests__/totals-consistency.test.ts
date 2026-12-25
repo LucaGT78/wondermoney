@@ -253,6 +253,36 @@ describe('report and dashboard totals equal the transaction list total', () => {
   });
 
   describe('the transactions page', () => {
+    it('shows notes and a matched transfer account only when the viewer can see that account', async () => {
+      const em = db.em();
+      const { household, viewer } = scenario;
+      const partner = await addPartner(em, household);
+      const visibleAccount = await addAccount(em, household, { name: 'Visible savings' });
+      const privateAccount = await addAccount(em, household, { isPrivate: true, name: 'Private savings', owner: partner });
+      const outType = await type(em, 'TRANSFER_OUT');
+      const inType = await type(em, 'TRANSFER_IN');
+      const sent = await addTransaction(em, household, { amount: -42, date: day(25), status: 'BOOKED', type: outType });
+      const received = await addTransaction(em, household, { account: visibleAccount, amount: 42, date: day(25), status: 'BOOKED', type: inType });
+      const privateSent = await addTransaction(em, household, { amount: -43, date: day(26), status: 'BOOKED', type: outType });
+      const privateReceived = await addTransaction(em, household, { account: privateAccount, amount: 43, appuser: partner, date: day(26), status: 'BOOKED', type: inType });
+      await patch(sent, { notes: 'Imported note', transferCounterpartKey: received });
+      await patch(received, { transferCounterpartKey: sent });
+      await patch(privateSent, { transferCounterpartKey: privateReceived });
+      await patch(privateReceived, { transferCounterpartKey: privateSent });
+
+      for (const scope of ['all-accounts', { accountKey: household.account.accountKey }] as const) {
+        const page = await listTransactions({ filters: {}, limit: 500, scope, tenantKey: household.tenant.tenantKey, viewerAppuserKey: viewer.appuserKey });
+        expect(page.transactions.find((row) => row.transactionKey === sent.transactionKey)).toMatchObject({
+          notes: 'Imported note',
+          transferCounterpartAccount: { accountKey: visibleAccount.accountKey, accountName: 'Visible savings' },
+        });
+        expect(page.transactions.find((row) => row.transactionKey === privateSent.transactionKey)?.transferCounterpartAccount).toBeNull();
+      }
+
+      const incoming = await listTransactions({ filters: {}, limit: 500, scope: { accountKey: visibleAccount.accountKey }, tenantKey: household.tenant.tenantKey, viewerAppuserKey: viewer.appuserKey });
+      expect(incoming.transactions.find((row) => row.transactionKey === received.transactionKey)?.transferCounterpartAccount?.accountKey).toBe(household.account.accountKey);
+    });
+
     it('money in and out are the list\'s, in the viewer\'s currency, transfers included', async () => {
       const listed = await list({ fromDate: new Date(JULY.fromDate), timeZone: TIME_ZONE, toDate: new Date(JULY.toDate) });
 

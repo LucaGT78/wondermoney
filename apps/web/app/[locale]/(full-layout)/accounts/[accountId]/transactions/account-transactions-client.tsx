@@ -309,6 +309,7 @@ export default function AccountTransactionsClient({
             installments={accountForecast?.projectedInstallments ?? []}
           />
           <TransactionsTable
+            categoryLedger
             layout="ledger"
             transactions={transactionsData?.transactions ?? []}
             categories={configsData?.categories ?? []}

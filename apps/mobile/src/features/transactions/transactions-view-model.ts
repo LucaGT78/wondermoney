@@ -14,6 +14,8 @@ export type TransactionViewModel = Readonly<{
   title: string | null
   description: string | null
   rawDescription: string | null
+  notes?: string | null
+  importedDescription?: string | null
   merchant: string | null
   accountId: number
   accountName: string | null
@@ -37,6 +39,7 @@ export type TransactionViewModel = Readonly<{
   isTransfer: boolean
   /** Where an outgoing transfer went, when someone said so. */
   transferDestination: NonNullable<TransactionDto['transferDestination']> | null
+  transferCounterpartAccount?: TransactionDto['transferCounterpartAccount']
   /** The household tags on the row, by name; empty when the server sent none. */
   tags: readonly TagDto[]
   /** The split's lines, in the API's order; empty when the row is not split. */
@@ -101,6 +104,8 @@ export function mapTransactions(input: { transactions: readonly TransactionDto[]
       title: transaction.transactionMerchantKey?.name ?? transaction.description ?? null,
       description: transaction.description ?? null,
       rawDescription: transaction.descriptionDirty ?? transaction.description ?? null,
+      notes: transaction.notes ?? null,
+      importedDescription: transaction.descriptionDirty ?? null,
       merchant: transaction.transactionMerchantKey?.name ?? null,
       accountId: transaction.accountKey.accountKey,
       accountName: transaction.accountKey.accountName ?? null,
@@ -122,6 +127,7 @@ export function mapTransactions(input: { transactions: readonly TransactionDto[]
       categoryCountsAsSpending: transaction.appuserTransactionCategories[0]?.countsAsSpending !== false,
       isTransfer: isTransferType(type),
       transferDestination: transaction.transferDestination ?? null,
+      transferCounterpartAccount: transaction.transferCounterpartAccount ?? null,
       tags: transaction.tags ?? [],
       splits: transaction.splits ?? [],
       isSplit: (transaction.splits?.length ?? 0) > 0,

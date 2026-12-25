@@ -68,6 +68,40 @@ const renderLoaded = async (transactions = [transactionFixture], filters: React.
 }
 
 describe('TransactionsScreen', () => {
+  it('shows the account ledger category, subcategory, type and imported notes instead of the merchant', async () => {
+    const transaction = {
+      ...transactionFixture,
+      appuserTransactionCategories: [{ categoryKey: 8, name: 'Cafes', isSystemCategory: false }],
+      settlementAmount: -12.5,
+      appuserSettlementAmount: -12.5,
+      notes: 'Personal note',
+      descriptionDirty: 'Imported note',
+    }
+    const { view } = await renderLoaded([transaction], {}, { perAccount: true })
+    expect(view.getByText('Groceries')).toBeOnTheScreen()
+    expect(view.getByText('Cafes')).toBeOnTheScreen()
+    expect(view.getByText('Payment')).toBeOnTheScreen()
+    expect(view.getByText('Personal note')).toBeOnTheScreen()
+    expect(view.getByText('Imported note')).toBeOnTheScreen()
+    expect(view.queryByText('Corner shop')).not.toBeOnTheScreen()
+  })
+
+  it('shows each transfer direction and visible counterpart, or a dash if unavailable', async () => {
+    const transfer = { ...transactionFixture, appuserTransactionCategories: [], descriptionDirty: null, reviewed: true }
+    const { view } = await renderLoaded([
+      { ...transfer, transactionKey: 41, transactionTypeKey: { name: 'TRANSFER_OUT' }, settlementAmount: -20, appuserSettlementAmount: -20, transferCounterpartAccount: { accountKey: 8, accountName: 'Savings' } },
+      { ...transfer, transactionKey: 42, transactionTypeKey: { name: 'TRANSFER_IN' }, settlementAmount: 20, appuserSettlementAmount: 20, transferCounterpartAccount: { accountKey: 9, accountName: 'Current' } },
+      { ...transfer, transactionKey: 43, transactionTypeKey: { name: 'TRANSFER_OUT' }, settlementAmount: -5, appuserSettlementAmount: -5 },
+    ], {}, { perAccount: true })
+    expect(view.getByText('Savings')).toBeOnTheScreen()
+    expect(view.getByText('Current')).toBeOnTheScreen()
+    expect(view.getAllByText('Transfer to')).toHaveLength(2)
+    expect(view.getByText('Transfer from')).toBeOnTheScreen()
+    expect(view.getByText('Transfer IN')).toBeOnTheScreen()
+    expect(view.getAllByText('Transfer OUT')).toHaveLength(2)
+    expect(view.getByText('—')).toBeOnTheScreen()
+  })
+
   it('shows localized scan information and progressively discloses read-only detail', async () => {
     const { view, mark } = await renderLoaded()
     expect(view.getByText('Corner shop')).toBeOnTheScreen()
@@ -592,7 +626,7 @@ describe('TransactionsScreen', () => {
   })
 
   it('locks all server, local, paging, refresh, selection, and competing bulk controls while pending', async () => {
-    const rows = Array.from({ length: 51 }, (_, index) => ({ ...transactionFixture, transactionKey: 51 - index, description: `Pending row ${50 - index}`, transactionMerchantKey: undefined }))
+    const rows = Array.from({ length: 51 }, (_, index) => ({ ...transactionFixture, transactionKey: 51 - index, description: `Pending row ${50 - index}`, transactionMerchantKey: undefined, appuserTransactionCategories: [{ categoryKey: 3, name: `Pending row ${50 - index}`, isSystemCategory: false }] }))
     const { view, screen } = await renderLoaded(rows, { limit: 100 }, { perAccount: true, accountName: 'Daily account' })
     await startSelecting(view, 'Pending row 50')
     await fireEvent.press(view.getByRole('checkbox', { name: 'Select Pending row 50' }))

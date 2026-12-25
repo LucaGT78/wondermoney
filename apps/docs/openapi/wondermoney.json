@@ -7294,6 +7294,13 @@
             ],
             "description": "The description as the bank sent it."
           },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The note stored on the transaction, when present."
+          },
           "editedSettlementAmount": {
             "type": [
               "number",
@@ -7503,6 +7510,28 @@
             ],
             "description": "The transaction type; absent on an opening-balance row."
           },
+          "transferCounterpartAccount": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "accountKey": {
+                "type": "integer"
+              },
+              "accountName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "accountKey",
+              "accountName"
+            ],
+            "description": "The other account of a matched transfer, when the viewer may see it."
+          },
           "transferDestination": {
             "$ref": "#/components/schemas/TransferDestination"
           }
@@ -7531,6 +7560,7 @@
           "tags",
           "transactionDate",
           "transactionKey",
+          "transferCounterpartAccount",
           "transferDestination"
         ],
         "additionalProperties": {}

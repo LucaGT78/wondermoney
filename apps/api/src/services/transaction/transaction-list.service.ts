@@ -74,7 +74,9 @@ export interface TransactionRecurringSeriesDto {
  * currency, with their `completeness`) are the first page's too, summed by the same query as the
  * count; they add real transactions only.
  */
-type TransactionRow = ReturnType<typeof toTransactionRow>;
+type TransactionRow = ReturnType<typeof toTransactionRow> & {
+  transferCounterpartAccount: null | { accountKey: number; accountName: null | string };
+};
 
 export async function listTransactions(request: TransactionListRequest) {
   const { cursor, limit, scope, tenantKey, viewerAppuserKey } = request;
@@ -119,6 +121,7 @@ export async function listTransactions(request: TransactionListRequest) {
   // Refunds linked to expenses, either side; only links whose other side the viewer can see.
   const reimbursements = await loadReimbursementLinks(DI.em, { appuserKey: viewerAppuserKey, tenantKey }, transactions);
   const sharedAccountKeys = await loadSharedAccountKeys(DI.em, { appuserKey: viewerAppuserKey, tenantKey });
+  const counterpartAccounts = await loadTransferCounterpartAccounts(transactions, viewerAppuserKey, tenantKey);
   const spendingFlags = await loadCategorySpendingFlags(DI.em, tenantKey);
   const fx = await describeTransactionsFx(transactions, rateScope(tenantKey));
   const members = await loadActiveMembers(DI.em, tenantKey);
@@ -129,6 +132,7 @@ export async function listTransactions(request: TransactionListRequest) {
       // The ledger shows a paperclip only when there is something behind it.
       attachmentCount: attachmentCounts.get(transaction.transactionKey) ?? 0,
       reimbursements: reimbursements.get(transaction.transactionKey) ?? [],
+      transferCounterpartAccount: counterpartAccounts.get(transaction.transferCounterpartKey?.transactionKey ?? 0) ?? null,
     };
     const loanRepayment = summarizeLoanRepayments(loanRepayments.get(transaction.transactionKey) ?? []);
     return loanRepayment ? { ...row, loanRepayment } : row;
@@ -165,6 +169,21 @@ export async function listTransactions(request: TransactionListRequest) {
     totalAmount: listTotal?.amount ?? null,
     transactions: page,
   };
+}
+
+/** Only name the other side when its account belongs to the household and the viewer can see it. */
+async function loadTransferCounterpartAccounts(transactions: Transaction[], viewerAppuserKey: number, tenantKey: number): Promise<Map<number, { accountKey: number; accountName: null | string }>> {
+  const keys = [...new Set(transactions.flatMap((transaction) => transaction.transferCounterpartKey ? [transaction.transferCounterpartKey.transactionKey] : []))];
+  if (keys.length === 0) return new Map();
+  const counterparts = await DI.em.find(Transaction, {
+    accountKey: { $and: [visibleAccountWhere(viewerAppuserKey), { deletedAt: null, tenantKey: { tenantKey } }] },
+    deletedAt: null,
+    tenantKey: { tenantKey },
+    transactionKey: { $in: keys },
+  }, { filters: { [HIDDEN_FILTER]: false }, populate: ['accountKey'] });
+  return new Map(counterparts.flatMap((counterpart) => counterpart.accountKey
+    ? [[counterpart.transactionKey, { accountKey: counterpart.accountKey.accountKey, accountName: accountNameOrNull(counterpart.accountKey.accountName) }] as const]
+    : []));
 }
 
 /** How each row's amount in the user's currency was converted (`fx-display.ts`), at the household's rates. */
@@ -248,6 +267,7 @@ function pickTransactionRow(transaction: Transaction, spendingFlags: CategorySpe
       'accountKey.currencyKey.code',
       'description',
       'descriptionDirty',
+      'notes',
       'settlementAmount',
       'editedSettlementAmount',
       'settlementCurrencyKey.code',
@@ -457,6 +477,7 @@ async function syntheticOpeningBalanceRows(accounts: Account[], filters: Transac
       tags: [],
       transactionDate: account.createdAt,
       transactionKey: -account.accountKey,
+      transferCounterpartAccount: null,
       transferDestination: null,
     }));
 }

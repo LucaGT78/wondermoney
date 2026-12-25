@@ -381,6 +381,7 @@ export const transactionSchema = open('Transaction', {
   dateEditable: z.boolean(),
   description: nullableString,
   descriptionDirty: nullableString.openapi({ description: 'The description as the bank sent it.' }),
+  notes: nullableString.optional().openapi({ description: 'The note stored on the transaction, when present.' }),
   editedSettlementAmount: nullableNumber.optional().openapi({ description: 'The person\u2019s edit of the amount, null when unedited.' }),
   fxRateDate: nullableString.openapi({ description: 'For a `provisional` conversion, the day (`YYYY-MM-DD`) of the old rate it used; null otherwise.' }),
   fxStatus: fxStatusSchema.nullable().openapi({ description: 'How `appuserSettlementAmount` was converted: `missing` has no converted amount (show the original), `provisional` used an old rate. Null for a legacy row.' }),
@@ -413,6 +414,7 @@ export const transactionSchema = open('Transaction', {
   transactionKey: id.openapi({ description: 'Negative on an opening-balance row: the account\u2019s key, negated.' }),
   transactionMerchantKey: transactionMerchantSchema.optional().openapi({ description: 'The merchant; absent without one.' }),
   transactionTypeKey: z.object({ name: z.string() }).optional().openapi({ description: 'The transaction type; absent on an opening-balance row.' }),
+  transferCounterpartAccount: z.object({ accountKey: id, accountName: nullableString }).nullable().openapi({ description: 'The other account of a matched transfer, when the viewer may see it.' }),
   transferDestination: transferDestinationSchema,
 });
 

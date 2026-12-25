@@ -97,6 +97,7 @@ const transactionBaseShape = {
   }),
   description: z.string().max(500).nullable().optional(),
   descriptionDirty: z.string().max(1000).nullable().optional(),
+  notes: z.string().nullable().optional(),
   settlementAmount: money.nullish(),
   editedSettlementAmount: money.nullable().optional(),
   settlementCurrencyKey: currency.nullish(),
@@ -123,6 +124,7 @@ const transactionBaseShape = {
   // Optional: a server from before transfer destinations omits it. A destination of a type this
   // build does not know reads as none rather than failing the list.
   transferDestination: transferDestination.nullable().optional().catch(null),
+  transferCounterpartAccount: z.object({ accountKey: positiveId, accountName: z.string().max(255).nullable() }).nullable().optional(),
   installment: transactionInstallment.nullable().optional().catch(null),
   // Reimbursement links (refund to expense), only those whose other side the reader can see.
   // Optional: a server from before them omits the field, and the row reads as unlinked. A

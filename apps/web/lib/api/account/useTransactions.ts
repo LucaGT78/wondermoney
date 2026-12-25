@@ -40,6 +40,11 @@ export interface Transaction extends FxFields {
    * an older API does not send it.
    */
   transferDestination?: TransferDestinationRow | null;
+  /** The other account of a matched transfer, when visible to the viewer. */
+  transferCounterpartAccount?: {
+    accountKey: number;
+    accountName: string | null;
+  } | null;
   accountKey: {
     /** Null when the account has no name. */
     accountName: string | null;
@@ -47,7 +52,7 @@ export interface Transaction extends FxFields {
     accountFinancialInstitutionKey?: { logoUrl?: string }; // fake transactions dont have this
     currencyKey: { code: SupportedCurrencyCodes }; // fake transactions do have this
   };
-  notes?: string;
+  notes?: string | null;
   settlementAmount: number;
   editedSettlementAmount?: number;
   settlementCurrencyKey: { code: SupportedCurrencyCodes };

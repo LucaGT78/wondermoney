@@ -33,6 +33,16 @@ const omitNullishWireContext = () => {
 }
 
 describe('transactions endpoint contracts', () => {
+  it('keeps notes and a visible transfer counterpart, while accepting older servers', () => {
+    const [current, older] = accountTransactionsResponseSchema.parse({ transactions: [
+      { ...transactionFixture, notes: 'Imported note', transferCounterpartAccount: { accountKey: 8, accountName: 'Savings' } },
+      transactionFixture,
+    ] }).transactions
+    expect(current).toMatchObject({ notes: 'Imported note', transferCounterpartAccount: { accountKey: 8, accountName: 'Savings' } })
+    expect(older?.transferCounterpartAccount).toBeUndefined()
+    expect(older?.notes).toBeUndefined()
+  })
+
   it('requires real flow totals and keeps their currency and completeness', () => {
     const schema = createTransactionFlowsEndpoint({ excludeTransfers: true }).schema
     const completeness = { currencyCode: 'EUR', isComplete: false, unconvertedTransactions: 1 }

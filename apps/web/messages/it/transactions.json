@@ -1,4 +1,12 @@
 {
+  "transactionLedger": {
+    "transfer-to": "Trasferimento a",
+    "transfer-from": "Trasferimento da",
+    "payment": "Pagamento",
+    "income": "Entrata",
+    "transfer-in": "Trasferimento IN",
+    "transfer-out": "Trasferimento OUT"
+  },
   "transactionsPage": {
     "in-view": "Transazioni visualizzate",
     "money-in": "Entrate",

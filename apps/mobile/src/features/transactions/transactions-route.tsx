@@ -286,8 +286,9 @@ export function TransactionsRoute({ perAccount = false }: { perAccount?: boolean
     }
   }
 
+  const ledgerCategories = categoriesQuery.data ? mapCategories(categoriesQuery.data, t, i18n.resolvedLanguage ?? i18n.language) : []
   const categoryState = categoriesQuery.data
-    ? { status: 'loaded' as const, categories: visibleCategoryViews(mapCategories(categoriesQuery.data, t, i18n.resolvedLanguage ?? i18n.language), hideSystemCategories) }
+    ? { status: 'loaded' as const, categories: visibleCategoryViews(ledgerCategories, hideSystemCategories) }
     : categoriesQuery.isLoading
       ? { status: 'loading' as const }
       : { status: 'error' as const }
@@ -296,7 +297,7 @@ export function TransactionsRoute({ perAccount = false }: { perAccount?: boolean
   const reimburseRow = reimburseId === null || !('transactions' in state) ? null : state.transactions.find((row) => row.id === reimburseId) ?? null
   const groupShareRow = groupShareId === null || !('transactions' in state) ? null : state.transactions.find((row) => row.id === groupShareId) ?? null
 
-  const allCategoryViews = categoriesQuery.data ? mapCategories(categoriesQuery.data, t, i18n.resolvedLanguage ?? i18n.language).flatMap((category) => [category, ...category.children]) : []
+  const allCategoryViews = ledgerCategories.flatMap((category) => [category, ...category.children])
   const hiddenCategoryIds = hideSystemCategories ? new Set(allCategoryViews.filter((category) => category.system).map((category) => category.id)) : undefined
   const seededCategoryIds = new Set(ruleSeed?.actions.filter((action) => action.type === 'set_category').map((action) => Number(action.categoryId)) ?? [])
   const ruleCategories = allCategoryViews.filter((category) => !hiddenCategoryIds?.has(category.id) || seededCategoryIds.has(category.id)).map((category) => ({ id: category.id, name: category.name }))
@@ -308,6 +309,7 @@ export function TransactionsRoute({ perAccount = false }: { perAccount?: boolean
     total={query.data?.total ?? null}
     hasMore={query.data?.hasMore}
     categories={categoryState}
+    ledgerCategories={ledgerCategories}
     hiddenCategoryIds={hiddenCategoryIds}
     accountCount={accountsQuery.data?.accounts.length}
     pending={mutation.isPending || deletion.bulk.isPending || deletion.single.isPending || amountMutation.isPending || transferMutation.isPending || attributionMutation.isPending || setSplits.isPending || removeSplits.isPending || unlinkReimbursement.isPending}

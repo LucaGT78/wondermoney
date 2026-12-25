@@ -121,6 +121,7 @@ import {
 interface AccountTransactionTableProps {
   transactions: Transaction[];
   categories: Category[];
+  categoryLedger?: boolean;
   showUnreviewedOnly?: boolean;
   showHiddenTransactions?: boolean;
   onShowHiddenTransactionsChange?: (value: boolean) => void;
@@ -188,11 +189,47 @@ interface AccountTransactionTableProps {
 
 const NO_READ_ONLY_ACCOUNTS: ReadonlySet<number> = new Set();
 
+function ledgerParentCategory(
+  transaction: Transaction,
+  categories: Category[],
+) {
+  const key = transaction.appuserTransactionCategories[0]?.categoryKey;
+  return categories.find((category) =>
+    category.childCategory?.some((child) => child.categoryKey === key),
+  );
+}
+
+function ledgerType(transaction: Transaction) {
+  const type = transaction.transactionTypeKey?.name;
+  if (transaction.transactionKey < 0) return null;
+  if (type === "TRANSFER_IN") return "transfer-in";
+  if (type === "TRANSFER_OUT") return "transfer-out";
+  const amount =
+    transaction.editedSettlementAmount ?? transaction.settlementAmount;
+  return !Number.isFinite(amount) || amount === 0
+    ? null
+    : amount < 0
+      ? "payment"
+      : "income";
+}
+
+function ledgerNotes(transaction: Transaction) {
+  return [
+    ...new Set(
+      [
+        transaction.notes,
+        transaction.transactionKey > 0 ? transaction.descriptionDirty : null,
+      ].filter((value): value is string => Boolean(value?.trim())),
+    ),
+  ];
+}
+
 const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
   React.memo(
     ({
       transactions,
       categories,
+      categoryLedger = false,
       showUnreviewedOnly = false,
       showHiddenTransactions = false,
       onShowHiddenTransactionsChange,
@@ -585,6 +622,12 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
               {mobileTransactions.map((transaction, index) => {
                 const firstCategory =
                   transaction.appuserTransactionCategories[0];
+                const parentCategory = ledgerParentCategory(
+                  transaction,
+                  categories,
+                );
+                const type = transaction.transactionTypeKey?.name;
+                const transfer = isTransferType(type);
                 // A split row says so, with how many categories, instead of one category.
                 const categoryLabel = isSplitTransaction(transaction)
                   ? splitSummaryLabel(transaction.splits ?? [])
@@ -593,6 +636,33 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                       ? t(getCategoryTranslationKey(firstCategory.name))
                       : firstCategory.name
                     : null;
+                const ledgerTitle = transfer
+                  ? t(
+                      type === "TRANSFER_IN"
+                        ? "transactionLedger.transfer-from"
+                        : "transactionLedger.transfer-to",
+                    )
+                  : parentCategory && !isSplitTransaction(transaction)
+                    ? parentCategory.isSystemCategory
+                      ? t(getCategoryTranslationKey(parentCategory.name))
+                      : parentCategory.name
+                    : categoryLabel;
+                const counterpart = transaction.transferCounterpartAccount;
+                const destination =
+                  type === "TRANSFER_OUT"
+                    ? transaction.transferDestination
+                    : null;
+                const counterpartName = counterpart
+                  ? counterpart.accountName ||
+                    t("transferEdit.destination-unnamed-account")
+                  : destination
+                    ? transferDestinationName(
+                        destination,
+                        t("transferEdit.destination-unnamed-account"),
+                      )
+                    : "—";
+                const kind = ledgerType(transaction);
+                const notes = ledgerNotes(transaction);
 
                 return (
                   <div
@@ -634,9 +704,11 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                               />
                             ) : null}
                             <p className="text-foreground min-w-0 truncate text-sm font-medium">
-                              {transaction.transactionMerchantKey?.name ??
-                                transaction.description ??
-                                "—"}
+                              {categoryLedger
+                                ? (ledgerTitle ?? "—")
+                                : (transaction.transactionMerchantKey?.name ??
+                                  transaction.description ??
+                                  "—")}
                             </p>
                             <InstallmentBadge
                               installment={transaction.installment}
@@ -676,10 +748,39 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                                 : null}
                             </span>
                           </p>
-                          {categoryLabel ? (
+                          {categoryLedger && transfer ? (
+                            <p className="text-muted-foreground text-xs">
+                              {counterpartName}
+                            </p>
+                          ) : (
+                              categoryLedger
+                                ? parentCategory && categoryLabel
+                                : categoryLabel
+                            ) ? (
                             <p className="text-muted-foreground truncate text-xs">
                               {categoryLabel}
                             </p>
+                          ) : null}
+                          {categoryLedger && kind ? (
+                            <Badge
+                              variant={
+                                kind === "payment"
+                                  ? "destructive"
+                                  : kind === "income"
+                                    ? "success"
+                                    : "info"
+                              }
+                              className="mt-1 h-5 rounded-full font-normal"
+                            >
+                              {t(`transactionLedger.${kind}`)}
+                            </Badge>
+                          ) : null}
+                          {categoryLedger && notes.length > 0 ? (
+                            <div className="text-muted-foreground mt-1 text-xs break-words whitespace-pre-wrap">
+                              {notes.map((note) => (
+                                <p key={note}>{note}</p>
+                              ))}
+                            </div>
                           ) : null}
                           <TagChipList
                             tags={transaction.tags}
@@ -804,9 +905,28 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
           columnHelper.accessor("description", {
             // The ledger row leads with the merchant; the default layout
             // keeps a Merchant column of its own.
-            header: isLedger ? t("merchant") : t("description"),
+            header: categoryLedger
+              ? t("category")
+              : isLedger
+                ? t("merchant")
+                : t("description"),
             cell: (info) => {
               const description = info.getValue();
+              const transaction = info.row.original;
+              const selectedCategory =
+                transaction.appuserTransactionCategories[0];
+              const parentCategory = ledgerParentCategory(
+                transaction,
+                categories,
+              );
+              const transferType = transaction.transactionTypeKey?.name;
+              const transfer = isTransferType(transferType);
+              const category = parentCategory ?? selectedCategory;
+              const categoryName = category
+                ? category.isSystemCategory
+                  ? t(getCategoryTranslationKey(category.name))
+                  : category.name
+                : "—";
               const recurringSeries = info.row.original.recurringSeries;
               const recurringBadge =
                 recurringSeries &&
@@ -851,17 +971,27 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                * who was paid is what the eye looks for. The description
                * moves to the muted line only when it says something else.
                */
-              const title = isLedger
-                ? merchant || description
-                : description || merchant;
-              const detail = isLedger
-                ? [
-                    distinctMerchant(info.row.original) ? description : null,
-                    account.accountName ?? t("unknown"),
-                  ]
-                    .filter(Boolean)
-                    .join(", ")
-                : null;
+              const title = categoryLedger
+                ? transfer
+                  ? t(
+                      transferType === "TRANSFER_IN"
+                        ? "transactionLedger.transfer-from"
+                        : "transactionLedger.transfer-to",
+                    )
+                  : categoryName
+                : isLedger
+                  ? merchant || description
+                  : description || merchant;
+              const detail = categoryLedger
+                ? (account.accountName ?? t("unknown"))
+                : isLedger
+                  ? [
+                      distinctMerchant(info.row.original) ? description : null,
+                      account.accountName ?? t("unknown"),
+                    ]
+                      .filter(Boolean)
+                      .join(", ")
+                  : null;
 
               /*
                * § 9 rule 10 — one row, several facts, no wrapping.
@@ -877,7 +1007,7 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                   {/* Who was paid, at a glance: the merchant's logo or initial.
                       A row with no merchant keeps the plain title. */}
                   <div className="flex min-w-0 items-center gap-2.5">
-                    {merchantRecord?.name.trim() ? (
+                    {!categoryLedger && merchantRecord?.name.trim() ? (
                       <MerchantAvatar merchant={merchantRecord} />
                     ) : null}
                     <div className="flex min-w-0 flex-col gap-0.5">
@@ -885,14 +1015,43 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                         {/* § 9 rule 3: an absent title is an em-dash, not
                           an empty cell. Returning null here would blank the
                           whole row, taking the account and date with it. */}
-                        <span
-                          className={cn(
-                            "truncate text-sm font-medium",
-                            title ? "text-foreground" : "text-muted-foreground",
-                          )}
-                        >
-                          {title || "—"}
-                        </span>
+                        {categoryLedger &&
+                        !transfer &&
+                        isSplitTransaction(transaction) ? (
+                          <TransactionSplitSummary transaction={transaction} />
+                        ) : categoryLedger &&
+                          !transfer &&
+                          !parentCategory &&
+                          !selectedCategory?.isSystemCategory &&
+                          transaction.transactionKey > 0 &&
+                          canEditRow(transaction) ? (
+                          <CategorySelect
+                            categories={categories}
+                            initialValue={selectedCategory?.categoryKey.toString()}
+                            onChange={(value) =>
+                              onChangeCategory(
+                                transaction.transactionKey,
+                                value,
+                              )
+                            }
+                            loading={
+                              isPendingEditTransaction &&
+                              editTransactionVariables?.transactionKey ===
+                                transaction.transactionKey
+                            }
+                          />
+                        ) : (
+                          <span
+                            className={cn(
+                              "truncate text-sm font-medium",
+                              title
+                                ? "text-foreground"
+                                : "text-muted-foreground",
+                            )}
+                          >
+                            {title || "—"}
+                          </span>
+                        )}
                         {/* § 9 rule 8: the badge sits inline with the title, not
                           in a trailing column of its own. */}
                         {recurringBadge ? (
@@ -903,7 +1062,7 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                             {recurringBadge}
                           </Badge>
                         ) : null}
-                        {transferBadge ? (
+                        {!categoryLedger && transferBadge ? (
                           <Badge
                             variant="secondary"
                             className="text-muted-foreground h-5 shrink-0 rounded-full px-2 text-xs font-normal"
@@ -997,21 +1156,26 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                           {t("transaction-review-filter")}
                         </span>
                       ) : null}
+                      {categoryLedger ? (
+                        <TagChipList tags={transaction.tags} />
+                      ) : null}
                     </div>
                   </div>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger
-                        aria-label={t("original-description")}
-                        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                      >
-                        <Info className="size-4" aria-hidden="true" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        {info.row.original.descriptionDirty}
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  {!categoryLedger ? (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger
+                          aria-label={t("original-description")}
+                          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                        >
+                          <Info className="size-4" aria-hidden="true" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {info.row.original.descriptionDirty}
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  ) : null}
                 </div>
               );
             },
@@ -1078,10 +1242,65 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                 ),
               ]),
           columnHelper.accessor("appuserTransactionCategories", {
-            header: t("category"),
+            header: categoryLedger ? t("subcategory") : t("category"),
             cell: (info) =>
-              info.row.original.transactionKey > 0 &&
-              isSplitTransaction(info.row.original) ? (
+              categoryLedger ? (
+                (() => {
+                  const transaction = info.row.original;
+                  const transferType = transaction.transactionTypeKey?.name;
+                  if (isTransferType(transferType)) {
+                    const counterpart = transaction.transferCounterpartAccount;
+                    const destination =
+                      transferType === "TRANSFER_OUT"
+                        ? transaction.transferDestination
+                        : null;
+                    return (
+                      <span className="text-sm">
+                        {counterpart
+                          ? counterpart.accountName ||
+                            t("transferEdit.destination-unnamed-account")
+                          : destination
+                            ? transferDestinationName(
+                                destination,
+                                t("transferEdit.destination-unnamed-account"),
+                              )
+                            : "—"}
+                      </span>
+                    );
+                  }
+                  const selected = info.getValue().at(0);
+                  const parent = ledgerParentCategory(transaction, categories);
+                  if (!selected || !parent || isSplitTransaction(transaction))
+                    return <span className="text-muted-foreground">—</span>;
+                  if (
+                    transaction.transactionKey > 0 &&
+                    canEditRow(transaction)
+                  ) {
+                    return (
+                      <CategorySelect
+                        categories={categories}
+                        initialValue={selected.categoryKey.toString()}
+                        onChange={(value) =>
+                          onChangeCategory(transaction.transactionKey, value)
+                        }
+                        loading={
+                          isPendingEditTransaction &&
+                          editTransactionVariables?.transactionKey ===
+                            transaction.transactionKey
+                        }
+                      />
+                    );
+                  }
+                  return (
+                    <span className="text-sm">
+                      {selected.isSystemCategory
+                        ? t(getCategoryTranslationKey(selected.name))
+                        : selected.name}
+                    </span>
+                  );
+                })()
+              ) : info.row.original.transactionKey > 0 &&
+                isSplitTransaction(info.row.original) ? (
                 // A split row shows its lines on demand rather than a picker: picking one
                 // category here would remove the split. Splits are edited in the edit sheet.
                 <div className="flex min-w-0 flex-col gap-1">
@@ -1135,6 +1354,33 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
                 </div>
               ),
           }),
+          ...(categoryLedger
+            ? [
+                columnHelper.display({
+                  id: "ledgerTransactionType",
+                  header: t("transaction-type"),
+                  cell: ({ row }) => {
+                    const transaction = row.original;
+                    const kind = ledgerType(transaction);
+                    if (!kind) return "—";
+                    return (
+                      <Badge
+                        variant={
+                          kind === "payment"
+                            ? "destructive"
+                            : kind === "income"
+                              ? "success"
+                              : "info"
+                        }
+                        className="h-5 rounded-full font-normal whitespace-nowrap"
+                      >
+                        {t(`transactionLedger.${kind}`)}
+                      </Badge>
+                    );
+                  },
+                }),
+              ]
+            : []),
           columnHelper.accessor("appuserSettlementAmount", {
             header: () => <div className="text-right">{t("amount")}</div>,
             cell: (info) => (
@@ -1209,6 +1455,26 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
               </CellNumeric>
             ),
           }),
+          ...(categoryLedger
+            ? [
+                columnHelper.display({
+                  id: "ledgerNotes",
+                  header: t("notes"),
+                  cell: ({ row }) => {
+                    const distinctNotes = ledgerNotes(row.original);
+                    return distinctNotes.length ? (
+                      <div className="max-w-80 min-w-40 text-sm break-words whitespace-pre-wrap">
+                        {distinctNotes.map((note) => (
+                          <p key={note}>{note}</p>
+                        ))}
+                      </div>
+                    ) : (
+                      "—"
+                    );
+                  },
+                }),
+              ]
+            : []),
           ...(isDesktop ? desktopColumns : []),
         ],
         [
@@ -1225,6 +1491,7 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
           openLinkedTransaction,
           canEditRow,
           showMembers,
+          categoryLedger,
         ],
       );
 
@@ -1294,7 +1561,10 @@ const AccountTransactionsTable: React.FC<AccountTransactionTableProps> =
           if (category.name === "Uncategorized") {
             return false;
           }
-          return usedCategoryKeys.has(category.key) && (!hideSystemCategories || !category.isSystemCategory);
+          return (
+            usedCategoryKeys.has(category.key) &&
+            (!hideSystemCategories || !category.isSystemCategory)
+          );
         });
 
         return filteredCategories;

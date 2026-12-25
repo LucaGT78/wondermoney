@@ -829,6 +829,15 @@
     "optional": "Optional"
   },
   "transactions": {
+    "ledger": {
+      "transferTo": "Transfer to",
+      "transferFrom": "Transfer from",
+      "payment": "Payment",
+      "income": "Income",
+      "transferIn": "Transfer IN",
+      "transferOut": "Transfer OUT",
+      "unnamedAccount": "Unnamed account"
+    },
     "title": "Transactions",
     "helper": "Recent activity across your accounts",
     "accountHelper": "Recent activity for {{account}}",
